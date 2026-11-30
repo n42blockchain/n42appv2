@@ -5,6 +5,8 @@
 
 import 'dart:typed_data';
 
+import 'package:n42_wallet/core/passkey/passkey_service.dart';
+import 'package:n42_wallet/core/security/secure_storage.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 
@@ -23,6 +25,7 @@ import 'package:n42_wallet/features/wallet/aa/builder/calldata_builder.dart';
 import 'package:n42_wallet/features/wallet/aa/builder/signature_builder.dart';
 import 'package:n42_wallet/features/wallet/aa/account/smart_account_factory.dart';
 import 'package:n42_wallet/features/wallet/aa/bundler/bundler_client.dart';
+import 'package:n42_wallet/features/wallet/aa/provider/passkey_signer_provider.dart';
 import 'package:n42_wallet/features/wallet/aa/utils/user_op_hash.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/eth_api.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
@@ -82,6 +85,10 @@ class AATransferHandler extends BaseTransferHandler {
   final Trustdart? _signer;
   final CoinModel? Function(String)? _coinModelReader;
   final BundlerClient Function(AAChainConfig, String?)? _bundlerFactory;
+  static final _defaultPasskeySigner = PasskeySignerProvider(
+    PasskeyService(SecureStorage()),
+  );
+  final PasskeySignerProvider? _passkeySigner;
   final Set<BundlerClient> _clients = {};
   bool _disposed = false;
 
@@ -89,6 +96,7 @@ class AATransferHandler extends BaseTransferHandler {
     this._chainSymbol, {
     String? bundlerApiKey,
     Trustdart? signer,
+    this._passkeySigner,
     CoinModel? Function(String)? coinModelReader,
     BundlerClient Function(AAChainConfig, String?)? bundlerFactory,
   }) : _bundlerApiKey = bundlerApiKey,
@@ -183,21 +191,23 @@ class AATransferHandler extends BaseTransferHandler {
         return createError('Smart account network does not match transfer');
       }
       signer.checkCurrent();
-      final derived = await trustdart.generateAddress(
-        'ETH',
-        signer.path,
-        'legacy',
-        mnemonic: signer.privateKey == null ? signer.mnemonic : '',
-        pk: signer.privateKey ?? '',
-        isTest: params.isTest,
-      );
-      signer.checkCurrent();
-      final address = derived['legacy'];
-      if (address is! String ||
-          !RegExp(r'^0x[0-9a-fA-F]{40}$').hasMatch(address) ||
-          address.toLowerCase() !=
-              params.smartAccount.ownerAddress.toLowerCase()) {
-        return createError('Signing key does not match smart account owner');
+      if (!params.smartAccount.isPasskeySigner) {
+        final derived = await trustdart.generateAddress(
+          'ETH',
+          signer.path,
+          'legacy',
+          mnemonic: signer.privateKey == null ? signer.mnemonic : '',
+          pk: signer.privateKey ?? '',
+          isTest: params.isTest,
+        );
+        signer.checkCurrent();
+        final address = derived['legacy'];
+        if (address is! String ||
+            !RegExp(r'^0x[0-9a-fA-F]{40}$').hasMatch(address) ||
+            address.toLowerCase() !=
+                params.smartAccount.ownerAddress.toLowerCase()) {
+          return createError('Signing key does not match smart account owner');
+        }
       }
       final userOp = await _buildUserOperation(params, chainConfig);
       signer.checkCurrent();
@@ -283,10 +293,8 @@ class AATransferHandler extends BaseTransferHandler {
             params.smartAccount.address.toLowerCase()) {
       throw SignatureError('Sender does not match smart account');
     }
-    if (params.smartAccount.signerType != SignerType.eoa) {
-      throw SignatureError(
-        'This transfer requires an EOA smart account signer',
-      );
+    if (params.smartAccount.signerType == SignerType.mpc) {
+      throw SignatureError('MPC smart account signing is unsupported');
     }
     Object? ownerIdentity() {
       try {
@@ -330,6 +338,15 @@ class AATransferHandler extends BaseTransferHandler {
     }
 
     final owner = ownerIdentity();
+    if (params.smartAccount.isPasskeySigner) {
+      _validatePasskeyAccount(params.smartAccount);
+      if (owner == null) throw SignatureError('Wallet is not ready');
+      return _AASigningContext('', '', null, () {
+        return !_disposed &&
+            ownerIdentity() == owner &&
+            params.smartAccount.isDeployed;
+      });
+    }
     final wallet = params.privateKey == null ? walletProvider.walletInfo : null;
     if (wallet != null && owner == null) {
       throw SignatureError('Wallet is not ready');
@@ -357,12 +374,26 @@ class AATransferHandler extends BaseTransferHandler {
     });
   }
 
+  void _validatePasskeyAccount(SmartAccount account) {
+    if (!account.isDeployed || account.type != SmartAccountType.custom) {
+      throw SignatureError(
+        'Passkey transfer requires a deployed WebAuthn account',
+      );
+    }
+    if (account.passkeyCredentialId?.isNotEmpty != true ||
+        account.passkeyPublicKeyX == null ||
+        account.passkeyPublicKeyY == null) {
+      throw SignatureError('Smart account has no bound Passkey');
+    }
+  }
+
   /// Build UserOperation for the transfer
   Future<UserOperation> _buildUserOperation(
     AATransferParams params,
     AAChainConfig chainConfig,
   ) async {
     final smartAccount = params.smartAccount;
+    if (smartAccount.isPasskeySigner) _validatePasskeyAccount(smartAccount);
 
     // Nonce (EntryPoint) and gas prices are independent reads: fetch together.
     final reads = await Future.wait<Object>([
@@ -406,8 +437,12 @@ class AATransferHandler extends BaseTransferHandler {
         .setGasFees(
           maxFeePerGas: gasPrices.maxFeePerGas,
           maxPriorityFeePerGas: gasPrices.maxPriorityFeePerGas,
-        )
-        .setDummySignature();
+        );
+    if (smartAccount.isPasskeySigner) {
+      builder.setSignature(SignatureBuilder.createDummyPasskeySignature());
+    } else {
+      builder.setDummySignature();
+    }
 
     // Add init code if account not deployed
     if (smartAccount.needsDeployment) {
@@ -440,6 +475,19 @@ class AATransferHandler extends BaseTransferHandler {
     _AASigningContext signer,
   ) async {
     signer.checkCurrent();
+    if (params.smartAccount.isPasskeySigner) {
+      final passkeySigner = _passkeySigner ?? _defaultPasskeySigner;
+      final signed = await passkeySigner.signUserOperation(
+        userOp: userOp,
+        config: chainConfig,
+        account: params.smartAccount,
+        checkCurrent: signer.checkCurrent,
+      );
+      if (signed == null) {
+        throw SignatureError('Passkey signing did not complete');
+      }
+      return signed;
+    }
     // Get the hash to sign
     final userOpHash = UserOpHasher.hash(
       userOp: userOp,

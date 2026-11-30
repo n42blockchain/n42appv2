@@ -3,6 +3,8 @@
 // Apache License 2.0 and MIT License.
 // See LICENSE file in the project root for full license information.
 
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
@@ -12,28 +14,12 @@ import 'package:n42_wallet/core/passkey/passkey_service.dart';
 import 'package:n42_wallet/core/security/secure_storage.dart';
 import 'package:n42_wallet/features/wallet/aa/builder/passkey_signature_builder.dart';
 import 'package:n42_wallet/features/wallet/aa/builder/signature_builder.dart';
+import 'package:n42_wallet/features/wallet/aa/core/aa_config.dart';
+import 'package:n42_wallet/features/wallet/aa/models/smart_account.dart';
 import 'package:n42_wallet/features/wallet/aa/models/user_operation.dart';
+import 'package:n42_wallet/features/wallet/aa/utils/user_op_hash.dart';
 
-/// Provider for Passkey-based AA signing operations.
-///
-/// **Status: designed but not wired into the production AA path.** The
-/// live transfer signer in `aa_transfer_handler._signUserOperation`
-/// signs UserOperations through `trustdart.signMessage` (ECDSA with
-/// mnemonic/privateKey), never through this provider — `passkeySignerProvider`
-/// has zero consumers across `lib/` and `test/`.
-///
-/// Kept as the canonical reference for the on-chain P-256 signing path:
-/// the supporting infrastructure ([PasskeyService.signUserOperation],
-/// [PasskeySignatureBuilder.formatPasskeySignature],
-/// [SignatureBuilder.attachSignature]) is real and exercised by Passkey
-/// registration/auth — only the final attach-to-transfer step is unwired.
-///
-/// Migration flow when the production path adopts Passkey signing:
-/// 1. Build unsigned UserOperation
-/// 2. Compute userOpHash
-/// 3. Present WebAuthn assertion prompt with userOpHash as challenge
-/// 4. Encode the resulting P-256 signature for on-chain verification
-/// 5. Attach encoded signature to UserOperation
+/// Signs AA UserOperations with the smart account’s bound Passkey.
 class PasskeySignerProvider extends ChangeNotifier {
   final PasskeyService _passkeyService;
 
@@ -45,19 +31,11 @@ class PasskeySignerProvider extends ChangeNotifier {
 
   PasskeySignerProvider(this._passkeyService);
 
-  /// Sign a UserOperation using Passkey.
-  ///
-  /// [userOp] — the unsigned UserOperation.
-  /// [entryPoint] — EntryPoint contract address.
-  /// [chainId] — target chain.
-  /// [credentialId] — specific Passkey to use, or null for primary.
-  ///
-  /// Returns a new UserOperation with the Passkey signature attached.
   Future<UserOperation?> signUserOperation({
     required UserOperation userOp,
-    required String entryPoint,
-    required BigInt chainId,
-    String? credentialId,
+    required AAChainConfig config,
+    required SmartAccount account,
+    required void Function() checkCurrent,
   }) async {
     if (_isSigning) return null;
 
@@ -66,14 +44,36 @@ class PasskeySignerProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // 1. Compute userOpHash
-      final userOpHash = userOp.getUserOpHash(entryPoint, chainId);
-
-      // 2. Sign with Passkey (presents system biometric prompt)
+      final credentialId = account.passkeyCredentialId;
+      if (credentialId == null || credentialId.isEmpty) {
+        throw PasskeyException('Smart account has no bound Passkey');
+      }
+      final credential = await _passkeyService.findCredential(credentialId);
+      if (credential == null ||
+          !_matchesCoordinate(
+            account.passkeyPublicKeyX,
+            credential.publicKeyX,
+          ) ||
+          !_matchesCoordinate(
+            account.passkeyPublicKeyY,
+            credential.publicKeyY,
+          )) {
+        throw PasskeyException(
+          'Bound Passkey does not match the smart account',
+        );
+      }
+      final userOpHash = UserOpHasher.hashPasskeyOperation(userOp, config);
+      checkCurrent();
       final authResult = await _passkeyService.signUserOperation(
-        userOpHash: Uint8List.fromList(userOpHash),
+        userOpHash: userOpHash,
         credentialId: credentialId,
       );
+      checkCurrent();
+      final challenge = base64Url.encode(userOpHash).replaceAll('=', '');
+      if (authResult.credentialId != credentialId ||
+          authResult.challenge != challenge) {
+        throw PasskeyException('Passkey assertion does not match the transfer');
+      }
 
       // 3. Encode as on-chain verifiable signature
       final signature = PasskeySignatureBuilder.formatPasskeySignature(
@@ -96,6 +96,13 @@ class PasskeySignerProvider extends ChangeNotifier {
     }
   }
 
+  static bool _matchesCoordinate(String? expected, String actual) {
+    final hex = RegExp(r'^(?:0x)?([0-9a-f]{64})$', caseSensitive: false);
+    final key = hex.firstMatch(expected ?? '')?.group(1);
+    return key != null &&
+        key.toLowerCase() == hex.firstMatch(actual)?.group(1)?.toLowerCase();
+  }
+
   /// Get the primary Passkey credential for display purposes.
   Future<PasskeyCredential?> getPrimaryCredential() {
     return _passkeyService.getPrimaryCredential();
@@ -115,7 +122,5 @@ final passkeySignerProvider = ChangeNotifierProvider<PasskeySignerProvider>((
 ) {
   final secureStorage = SecureStorage();
   final passkeyService = PasskeyService(secureStorage);
-  final provider = PasskeySignerProvider(passkeyService);
-  ref.onDispose(() => provider.dispose());
-  return provider;
+  return PasskeySignerProvider(passkeyService);
 });

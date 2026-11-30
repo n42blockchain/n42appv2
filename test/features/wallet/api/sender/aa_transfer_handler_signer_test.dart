@@ -1,7 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:eip712/eip712.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:web3dart/web3dart.dart';
+import 'package:n42_wallet/core/passkey/passkey_credential.dart';
+import 'package:n42_wallet/core/passkey/passkey_platform_adapter.dart';
+import 'package:n42_wallet/core/passkey/passkey_service.dart';
+import 'package:n42_wallet/core/security/secure_storage.dart';
+import 'package:n42_wallet/features/wallet/aa/provider/passkey_signer_provider.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/aa/bundler/bundler_client.dart';
 import 'package:n42_wallet/features/wallet/aa/core/aa_config.dart';
@@ -105,12 +113,14 @@ class _Bundler extends BundlerClient {
   int chain = 1;
   int sends = 0;
   int closes = 0;
+  UserOperation? estimated;
   UserOperation? submitted;
   void Function()? onEstimate;
   @override
   Future<BigInt> getChainId() async => BigInt.from(chain);
   @override
   Future<GasEstimateResult> estimateUserOperationGas(UserOperation op) async {
+    estimated = op;
     onEstimate?.call();
     return GasEstimateResult(
       verificationGasLimit: BigInt.from(100000),
@@ -139,6 +149,55 @@ class _Bundler extends BundlerClient {
   }
 }
 
+class _Passkey extends PasskeyService {
+  _Passkey(this.scenario) : super(SecureStorage());
+
+  final String scenario;
+  void Function()? onSign;
+  Uint8List? challenge;
+
+  @override
+  Future<PasskeyCredential?> findCredential(String id) async =>
+      PasskeyCredential(
+        credentialId: id,
+        publicKeyX: scenario == 'passkey wrong key' ? '03' * 32 : '01' * 32,
+        publicKeyY: '02' * 32,
+        rpId: 'n42.world',
+        label: 'fixture',
+        createdAt: DateTime.utc(2026),
+        platform: PasskeyPlatform.ios,
+      );
+
+  @override
+  Future<PasskeyAuthResult> signUserOperation({
+    required Uint8List userOpHash,
+    String? credentialId,
+  }) async {
+    expect(credentialId, 'bound-credential');
+    challenge = userOpHash;
+    onSign?.call();
+    if (scenario == 'passkey cancelled') {
+      throw PasskeyException('Cancelled', code: 'CANCELLED');
+    }
+    final encoded = scenario == 'passkey wrong challenge'
+        ? 'wrong-challenge'
+        : base64Url.encode(userOpHash).replaceAll('=', '');
+    return PasskeyAuthResult(
+      credentialId: scenario == 'passkey wrong assertion'
+          ? 'other-credential'
+          : credentialId!,
+      authenticatorData: Uint8List(37)..[32] = 0x05,
+      clientDataJSON: Uint8List.fromList(
+        utf8.encode('{"type":"webauthn.get","challenge":"$encoded"}'),
+      ),
+      r: BigInt.one,
+      s: BigInt.two,
+      challengeIndex: 36,
+      typeIndex: 9,
+    );
+  }
+}
+
 class _Handler extends AATransferHandler {
   _Handler(
     this.wallet,
@@ -146,11 +205,13 @@ class _Handler extends AATransferHandler {
     this.map,
     _Signer signer,
     BundlerClient Function(AAChainConfig, String?) factory,
+    PasskeySignerProvider passkeySigner,
   ) : super(
         'ETH',
         signer: signer,
         coinModelReader: (_) => wallet.coin,
         bundlerFactory: factory,
+        passkeySigner: passkeySigner,
       );
   final _Wallet wallet;
   final _Api api;
@@ -161,6 +222,54 @@ class _Handler extends AATransferHandler {
   TokenViewApi get tokenViewApi => api;
   @override
   Map<String, dynamic>? getChainMap(String symbol) => map;
+}
+
+Uint8List _entryPointV08Challenge(UserOperation op, AAChainConfig config) {
+  final domain = {
+    'name': 'ERC4337',
+    'version': '1',
+    'chainId': config.chainId,
+    'verifyingContract': config.entryPoint,
+  };
+  final packed = <String, Object>{
+    'sender': op.sender,
+    'nonce': op.nonce.toString(),
+    'initCode': '0x',
+    'callData': '0x${bytesToHex(op.callData)}',
+    'accountGasLimits': '0x${bytesToHex(op.accountGasLimits)}',
+    'preVerificationGas': op.preVerificationGas.toString(),
+    'gasFees': '0x${bytesToHex(op.gasFees)}',
+    'paymasterAndData': '0x',
+  };
+  List<Map<String, String>> fields(Map<String, String> types) => [
+    for (final entry in types.entries) {'name': entry.key, 'type': entry.value},
+  ];
+  return hashTypedData(
+    version: TypedDataVersion.v4,
+    typedData: TypedMessage.fromJson({
+      'primaryType': 'PackedUserOperation',
+      'domain': domain,
+      'message': packed,
+      'types': {
+        'EIP712Domain': fields({
+          'name': 'string',
+          'version': 'string',
+          'chainId': 'uint256',
+          'verifyingContract': 'address',
+        }),
+        'PackedUserOperation': fields({
+          'sender': 'address',
+          'nonce': 'uint256',
+          'initCode': 'bytes',
+          'callData': 'bytes',
+          'accountGasLimits': 'bytes32',
+          'preVerificationGas': 'uint256',
+          'gasFees': 'bytes32',
+          'paymasterAndData': 'bytes',
+        }),
+      },
+    }),
+  );
 }
 
 void main() {
@@ -179,6 +288,14 @@ void main() {
     'literal path',
     'missing key',
     'passkey',
+    'passkey success',
+    'passkey cancelled',
+    'passkey wrong key',
+    'passkey wrong assertion',
+    'passkey wrong challenge',
+    'passkey wallet switch',
+    'passkey deployment',
+    'passkey incompatible account',
     'wrong owner',
     'wrong sender',
     'wrong account chain',
@@ -194,7 +311,9 @@ void main() {
   ]) {
     test('AA signer and network: $scenario', () async {
       final wallet = _Wallet();
-      if (scenario == 'missing key') wallet.current.mnemonic = '';
+      if (scenario == 'missing key' || scenario.startsWith('passkey')) {
+        wallet.current.mnemonic = '';
+      }
       final signer = _Signer();
       final api = _Api();
       final bundler = _Bundler();
@@ -220,6 +339,12 @@ void main() {
         );
         await request.response.close();
       });
+      final passkey = _Passkey(scenario);
+      final passkeySigner = PasskeySignerProvider(passkey);
+      addTearDown(passkeySigner.dispose);
+      if (scenario == 'passkey wallet switch') {
+        passkey.onSign = () => wallet.current = WalletInfo();
+      }
       AAChainConfig? selectedConfig;
       final handler = _Handler(
         wallet,
@@ -239,6 +364,7 @@ void main() {
               : config.chainId;
           return bundler;
         },
+        passkeySigner,
       );
       addTearDown(handler.dispose);
       if (scenario == 'wrong owner') signer.address = _other;
@@ -274,14 +400,23 @@ void main() {
         },
         smartAccount: SmartAccount(
           address: _account,
-          type: SmartAccountType.simpleAccount,
+          type:
+              scenario.startsWith('passkey') &&
+                  scenario != 'passkey incompatible account'
+              ? SmartAccountType.custom
+              : SmartAccountType.simpleAccount,
           ownerAddress: _owner,
           state: scenario.endsWith('deployment')
               ? SmartAccountState.notDeployed
               : SmartAccountState.deployed,
-          signerType: scenario == 'passkey'
+          signerType: scenario.startsWith('passkey')
               ? SignerType.passkey
               : SignerType.eoa,
+          passkeyCredentialId: scenario == 'passkey'
+              ? null
+              : 'bound-credential',
+          passkeyPublicKeyX: '01' * 32,
+          passkeyPublicKeyY: '02' * 32,
           chainId: scenario == 'wrong account chain' ? 137 : chainId,
           salt: BigInt.zero,
           factoryAddress: _other,
@@ -301,6 +436,23 @@ void main() {
         return;
       }
       final result = await handler.transfer(params);
+      if (scenario.startsWith('passkey')) {
+        expect(signer.paths, isEmpty);
+        expect(signer.signatures, 0);
+        expect(bundler.sends, scenario == 'passkey success' ? 1 : 0);
+        if (scenario == 'passkey success') {
+          expect((result.data as Map)['isPending'], isTrue);
+          final operation = bundler.submitted!;
+          expect(operation.signature!.length, greaterThan(65));
+          expect(bundler.estimated!.signature!.length, greaterThan(65));
+          expect(operation.initCode?.isNotEmpty ?? false, isFalse);
+          expect(
+            passkey.challenge,
+            _entryPointV08Challenge(operation, selectedConfig!),
+          );
+        }
+        return;
+      }
       final sent =
           [
             'mainnet',
