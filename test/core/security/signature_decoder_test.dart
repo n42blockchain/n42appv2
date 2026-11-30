@@ -208,6 +208,19 @@ void main() {
         expect(field(result, 'spender'), spender);
       }
     });
+    test('Permit2 separates signing deadline from allowance expiration', () {
+      final result = SignatureDecoder.decodeTypedData({
+        'primaryType': 'PermitSingle',
+        'message': {
+          'spender': spender,
+          'sigDeadline': '0x6553f100',
+          'details': {'token': 'token', 'amount': '999', 'expiration': '0'},
+        },
+      });
+      expect(field(result, 'sigDeadline'), '2023-11-14 22:13:20 UTC');
+      expect(field(result, 'details.expiration'), 'Current block only');
+    });
+
     test('Permit2 batch lists each token and highlights maximum allowance', () {
       final result = SignatureDecoder.decodeTypedData({
         'primaryType': 'PermitBatch',

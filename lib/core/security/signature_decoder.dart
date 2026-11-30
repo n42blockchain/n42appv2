@@ -353,7 +353,12 @@ class SignatureDecoder {
     String type,
   ) {
     final details = message['details'];
-    final fields = _flattenMessage(Map.of(message)..remove('details'));
+    final fields = _flattenMessage(
+      Map.of(message)..remove('details'),
+    ).map((field) {
+      if (field.label != 'sigDeadline') return field;
+      return DecodedField(field.label, _formatPermit2Time(field.value));
+    }).toList();
     final amounts = <DecodedField>[];
     if (details is Map<String, dynamic>) {
       amounts.addAll(_flattenMessage(details, prefix: 'details'));
@@ -375,6 +380,11 @@ class SignatureDecoder {
           BigInt.tryParse(field.value) == maxAllowance) {
         hasUnlimited = true;
         fields.add(DecodedField(field.label, 'UNLIMITED', isHighlighted: true));
+      } else if (field.label.endsWith('.expiration')) {
+        fields.add(DecodedField(
+          field.label,
+          _formatPermit2Time(field.value, isAllowance: true),
+        ));
       } else {
         fields.add(field);
       }
@@ -390,6 +400,19 @@ class SignatureDecoder {
         'Review the permitted amounts and spender carefully',
       ],
     );
+  }
+
+  static String _formatPermit2Time(String value, {bool isAllowance = false}) {
+    final seconds = BigInt.tryParse(value);
+    if (seconds == null || seconds.isNegative) return value;
+    if (isAllowance && seconds == BigInt.zero) return 'Current block only';
+    // DateTime supports at most 100 million days from the Unix epoch.
+    if (seconds > BigInt.from(8640000000000)) return '$value (Unix seconds)';
+    final utc = DateTime.fromMillisecondsSinceEpoch(
+      seconds.toInt() * 1000,
+      isUtc: true,
+    );
+    return '${utc.toIso8601String().split('.').first.replaceFirst('T', ' ')} UTC';
   }
 
   static List<DecodedField> _approvalDomainFields(Map<String, dynamic> domain) => [
