@@ -451,8 +451,8 @@ PODS:
   - TorusSessionManager (6.1.0):
     - curvelib.swift (~> 2.0.0)
     - KeychainSwift (~> 20.0.0)
-  - TrustWalletCore (4.9.3):
-    - WalletCoreSwiftProtobuf (= 4.9.3)
+  - TrustWalletCore (4.10.0):
+    - WalletCoreSwiftProtobuf (= 4.10.0)
   - twitter_login (0.0.1):
     - Flutter
   - url_launcher_ios (0.0.1):
@@ -470,7 +470,7 @@ PODS:
   - walletconnect_pay (0.0.1):
     - Flutter
     - YttriumWrapper (= 0.10.59)
-  - WalletCoreSwiftProtobuf (4.9.3)
+  - WalletCoreSwiftProtobuf (4.10.0)
   - Web3Auth (12.0.1):
     - AnalyticsSwiftCocoapod (~> 1.8.0)
     - BigInt (~> 5.2.0)
@@ -797,7 +797,7 @@ SPEC CHECKSUMS:
   AnalyticsSwiftCocoapod: cc3e4d4e381a080c89a6f5f56845577c298bc627
   app_badge_plus: 0a94831a7789a3de4c2c53947d8b624cb525637e
   app_links: a754cbec3c255bd4bbb4d236ecc06f28cd9a7ce8
-  AppAuth: 5dec4b6a833eb0342b26bacbc5f3af694f71274a
+  AppAuth: b19b479e4e20f31869ce3fc2302312dc3fce98b8
   AppCheckCore: be8fce5469f68d7f6a29aa94b25f097409ff7fdc
   audioplayers_darwin: 835ced6edd4c9fc8ebb0a7cc9e294a91d99917d5
   background_downloader: 50e91d979067b82081aba359d7d916b3ba5fadad
@@ -853,10 +853,10 @@ SPEC CHECKSUMS:
   GoogleAppMeasurement: f2f676480e4c97936df934aa181bc29caea46975
   GoogleDataTransport: a24e58982ab3ba2f64d79613e027fe7f57e88539
   GoogleMLKit: b1eee21a41c57704fe72483b15c85cb2c0cd7444
-  GoogleSignIn: 52f0c3c702ae6ff72fcbcf695a9f26c52f31dc4b
+  GoogleSignIn: 6c0681460b202440022a4029ac0cbd71ef72068f
   GoogleToolboxForMac: d1a2cbf009c453f4d6ded37c105e2f67a32206d8
   GoogleUtilities: 7dc09b3fa9ecb5c2298b952313d14628b61b9da3
-  GTMAppAuth: 66e839a30bb63acb109b8986a0c3f642d56d48fd
+  GTMAppAuth: d5a53b9611d30bb40d92293f72f12c3ac3a08321
   GTMSessionFetcher: 5aea5ba6bd522a239e236100971f10cb71b96ab6
   image_picker_ios: 872ad7b7cb44bf470e7324191b51ee0e26f45cb9
   in_app_purchase_storekit: 22cca7d08eebca9babdf4d07d0baccb73325d3c8
@@ -910,7 +910,7 @@ SPEC CHECKSUMS:
   Torus-fetchNodeDetails: 0ae97719263ee98f5bf5549a86464eea38a828f3
   Torus-utils: 7c53a9c71663c2f458bfdcf1a380d7a5b88f9632
   TorusSessionManager: cd2de693425cefb976c7bca42a45964297d8c2cc
-  TrustWalletCore: 60bc4ff2baaebc1d01cd845ff296d9eeb6a127e7
+  TrustWalletCore: 52549671025a8b57dbb76c8aa4c0d848686ae80d
   twitter_login: ea7069c8a3f4d3d786fae20495352c5e99926f03
   url_launcher_ios: 7a95fa5b60cc718a708b8f2966718e93db0cef1b
   video_compress: f2133a07762889d67f0711ac831faa26f956980e
@@ -918,7 +918,7 @@ SPEC CHECKSUMS:
   video_thumbnail: b637e0ad5f588ca9945f6e2c927f73a69a661140
   wakelock_plus: d4ca1e4e4bc9de42cb55d57b5bdc158af318e3c6
   walletconnect_pay: f32ca9b9f5c9e29583072b082a6ef7b5d4e12288
-  WalletCoreSwiftProtobuf: be3fec8d321af4fc5ca333695fb38bbce4d383cc
+  WalletCoreSwiftProtobuf: caaee8b8f74ee763d58cc0dd6bbe67eb83e8a82c
   Web3Auth: 5459b2d5bcdb150c5e84c7229639422cba684814
   web3auth_flutter: 3c8ec5760dccbc0a3e4fc0c09000ae9eaae1c9d2
   WebRTC-SDK: 71bce2be85c3082d24bbfd1a9930ea07d0c494c1
@@ -926,6 +926,6 @@ SPEC CHECKSUMS:
   WechatOpenSDK-XCFramework: 996f8fe4f5ca9d75529546f7246da459ef31aa0d
   YttriumWrapper: 64983f0edbf609b800ac3074010224fc5341aaeb
 
-PODFILE CHECKSUM: 5253623e9071ddda92625dcdd554d2db131c927b
+PODFILE CHECKSUM: da6095d27b8e23478694954aa68dedc1a7e136a7
 
 COCOAPODS: 1.17.0
