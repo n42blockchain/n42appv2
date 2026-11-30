@@ -154,7 +154,13 @@ class TxRiskAnalyzer {
       final deadline = message['deadline'];
       final isUnlimited = txRiskIsUnlimitedPermitValue(value);
 
-      final fields = <TxRiskField>[];
+      final domain = decoded['domain'];
+      final fields = <TxRiskField>[
+        if (domain case {'verifyingContract': final String address})
+          TxRiskField('Verifying Contract', address),
+        if (domain case {'chainId': final Object chain})
+          TxRiskField('Chain ID', chain.toString()),
+      ];
       if (spender is String && spender.isNotEmpty) {
         fields.add(TxRiskField('Spender', spender));
       }

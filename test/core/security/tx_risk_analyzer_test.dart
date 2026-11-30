@@ -326,6 +326,28 @@ void main() {
         expect(TxRiskAnalyzer.analyzeTypedData('{"foo":"bar"}'), isNull);
       });
 
+      test('EIP-2612 preview exposes token contract and signing chain', () {
+        const contract = '0x1234567890abcdef1234567890abcdef12345678';
+        final result = TxRiskAnalyzer.analyzeTypedData(jsonEncode({
+          'primaryType': 'Permit',
+          'domain': {
+            'name': 'Token',
+            'verifyingContract': contract,
+            'chainId': 137,
+          },
+          'message': {
+            'spender': contract,
+            'value': '100',
+            'deadline': '1800000000',
+          },
+        }))!;
+        final fields = {
+          for (final field in result.fields) field.label: field.value,
+        };
+        expect(fields['Verifying Contract'], contract);
+        expect(fields['Chain ID'], '137');
+      });
+
       test('EIP-2612 Permit with unlimited value is danger', () {
         final data = jsonEncode({
           'primaryType': 'Permit',
