@@ -3,6 +3,7 @@
 // Apache License 2.0 and MIT License.
 // See LICENSE file in the project root for full license information.
 
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:web3dart/web3dart.dart';
@@ -46,6 +47,56 @@ class UserOpHasher {
     combined.setAll(64, chainIdBytes);
 
     return keccak256(combined);
+  }
+
+  /// Hash an already deployed, non-delegated account operation for WebAuthn.
+  static Uint8List hashPasskeyOperation(
+    UserOperation userOp,
+    AAChainConfig config,
+  ) {
+    if ((userOp.initCode?.isNotEmpty ?? false) || userOp.eip7702Auth != null) {
+      throw ArgumentError('Passkey deployment and delegation are unsupported');
+    }
+    final chainId = BigInt.from(config.chainId);
+    if (config.version == EntryPointVersion.v07) {
+      return hash(
+        userOp: userOp,
+        entryPoint: config.entryPoint,
+        chainId: chainId,
+        version: EntryPointVersion.v07,
+      );
+    }
+
+    // EntryPoint v0.8 uses an EIP-712 domain, unlike v0.7.
+    final packedHash = keccak256(
+      Uint8List.fromList([
+        ...keccak256(
+          utf8.encode(
+            'PackedUserOperation(address sender,uint256 nonce,bytes initCode,'
+            'bytes callData,bytes32 accountGasLimits,uint256 preVerificationGas,'
+            'bytes32 gasFees,bytes paymasterAndData)',
+          ),
+        ),
+        ..._packUserOp(userOp, version: EntryPointVersion.v07),
+      ]),
+    );
+    final domainSeparator = keccak256(
+      Uint8List.fromList([
+        ...keccak256(
+          utf8.encode(
+            'EIP712Domain(string name,string version,uint256 chainId,'
+            'address verifyingContract)',
+          ),
+        ),
+        ...keccak256(utf8.encode('ERC4337')),
+        ...keccak256(utf8.encode('1')),
+        ..._bigIntToBytes32(chainId),
+        ..._addressToBytes32(config.entryPoint),
+      ]),
+    );
+    return keccak256(
+      Uint8List.fromList([0x19, 0x01, ...domainSeparator, ...packedHash]),
+    );
   }
 
   /// Get hash as hex string
