@@ -164,6 +164,49 @@ void main() {
       },
     );
 
+    test('a definite RPC rejection does not leave a pending batch', () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      handler.ethCoinModels.single.coin['service'] =
+          'http://127.0.0.1:${server.port}';
+      server.listen((request) async {
+        final body = jsonDecode(await utf8.decoder.bind(request).join()) as Map;
+        request.response.write(
+          jsonEncode({
+            'jsonrpc': '2.0',
+            'id': body['id'],
+            if (body['method'] == 'eth_sendRawTransaction')
+              'error': {
+                'code': -32000,
+                'message': 'insufficient funds for gas * price + value',
+              }
+            else
+              'result': '0x5208',
+          }),
+        );
+        await request.response.close();
+      });
+      const id = '0x1234';
+      await expectLater(
+        handler.handleRequest('wallet_sendCalls', [
+          {
+            'id': id,
+            'version': '2.0.0',
+            'chainId': '0x89',
+            'atomicRequired': false,
+            'calls': [
+              {'to': kOtherAddress},
+            ],
+          },
+        ]),
+        throwsA(anything),
+      );
+      await expectLater(
+        handler.handleRequest('wallet_getCallsStatus', [id]),
+        throwsRpcError(5730),
+      );
+    });
+
     test('SIWE origin mismatch stops before approval', () async {
       final text =
           'app.example wants you to sign in with your Ethereum account:\n$signer\n\n'

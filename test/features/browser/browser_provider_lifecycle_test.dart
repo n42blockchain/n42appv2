@@ -617,7 +617,11 @@ void main() {
     wallet.coinModels = [
       CoinModel()
         ..address = address
-        ..coin = {'coinType': 'ETH', 'blockchainType': 'Ethereum', 'chainId': 1},
+        ..coin = {
+          'coinType': 'ETH',
+          'blockchainType': 'Ethereum',
+          'chainId': 1,
+        },
       // A token of the same chain must not appear as a separate network.
       CoinModel()
         ..address = address
@@ -630,7 +634,11 @@ void main() {
         },
       CoinModel()
         ..address = address
-        ..coin = {'coinType': 'OP', 'blockchainType': 'Ethereum', 'chainId': 10},
+        ..coin = {
+          'coinType': 'OP',
+          'blockchainType': 'Ethereum',
+          'chainId': 10,
+        },
     ];
     final controller = await tab('https://one.example.test');
     controller.scripts.clear();

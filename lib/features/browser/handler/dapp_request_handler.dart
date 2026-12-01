@@ -20,6 +20,7 @@ import 'package:n42_wallet/main.dart' show globalProviderContainer;
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:eip712/eip712.dart';
+import 'package:web3dart/json_rpc.dart' show RPCError;
 import 'package:web3dart/web3dart.dart' as web3;
 import 'package:web3dart/web3dart.dart' show bytesToHex;
 import 'package:wallet/wallet.dart' as wallet_types;
@@ -807,10 +808,21 @@ class DAppRequestHandler {
         );
         validateRequest();
         // A timeout may happen after the node accepted the transaction.
-        bundle.hashes.add(
-          web3.bytesToHex(web3.keccak256(signed), include0x: true),
-        );
-        await client.sendRawTransaction(signed);
+        final hash = web3.bytesToHex(web3.keccak256(signed), include0x: true);
+        bundle.hashes.add(hash);
+        try {
+          final reported = await client.sendRawTransaction(signed);
+          if (reported.toLowerCase() != hash) break;
+        } on RPCError catch (error) {
+          final message = error.message.toLowerCase();
+          if (message.contains('insufficient funds') ||
+              message.contains('intrinsic gas too low') ||
+              message.contains('invalid sender') ||
+              message.contains('max fee per gas less than block base fee')) {
+            bundle.hashes.removeLast();
+          }
+          rethrow;
+        }
       }
     } catch (_) {
       if (bundle.hashes.isEmpty) {
