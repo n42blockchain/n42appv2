@@ -93,6 +93,97 @@ void main() {
       HttpOverrides.global = previousHttpOverrides;
     });
 
+    test(
+      'batch receipts stay on the original RPC and are scoped by origin',
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(() => server.close(force: true));
+        handler.ethCoinModels.single.coin['service'] =
+            'http://127.0.0.1:${server.port}';
+        final sent = <String>[];
+        server.listen((request) async {
+          final body =
+              jsonDecode(await utf8.decoder.bind(request).join()) as Map;
+          final params = body['params'] as List;
+          final Object? result;
+          switch (body['method']) {
+            case 'eth_sendRawTransaction':
+              final hash = web3.bytesToHex(
+                web3.keccak256(web3.hexToBytes(params.single)),
+                include0x: true,
+              );
+              sent.add(hash);
+              result = hash;
+            case 'eth_getTransactionReceipt':
+              result = {'status': '0x1', 'transactionHash': params.single};
+            case 'eth_getTransactionCount':
+              result = '0x${sent.length}';
+            case 'eth_estimateGas':
+              result = '0x5208';
+            default:
+              result = '0x1';
+          }
+          request.response.write(
+            jsonEncode({'jsonrpc': '2.0', 'id': body['id'], 'result': result}),
+          );
+          await request.response.close();
+        });
+        const origin = 'https://first.example';
+        final response = await handler.handleRequest('wallet_sendCalls', [
+          {
+            'version': '2.0.0',
+            'chainId': '0x89',
+            'atomicRequired': false,
+            'calls': [
+              {'to': kOtherAddress, 'value': '0x1'},
+              {'to': kOtherAddress, 'value': '0x2'},
+            ],
+          },
+        ], origin: origin);
+        expect(sent.toSet(), hasLength(2));
+        final params = [response['id']];
+        handler.ethCoinModels.single.coin['service'] = 'http://127.0.0.1:1';
+        final status = await handler.handleRequest(
+          'wallet_getCallsStatus',
+          params,
+          origin: origin,
+        );
+        expect(status['status'], 200);
+        expect(
+          (status['receipts'] as List).map((r) => r['transactionHash']),
+          sent,
+        );
+        await expectLater(
+          handler.handleRequest(
+            'wallet_getCallsStatus',
+            params,
+            origin: 'https://other.example',
+          ),
+          throwsRpcError(5730),
+        );
+      },
+    );
+
+    test('SIWE origin mismatch stops before approval', () async {
+      final text =
+          'app.example wants you to sign in with your Ethereum account:\n$signer\n\n'
+          'URI: https://app.example\nVersion: 1\nChain ID: 137\nNonce: 12345678\nIssued At: 2026-12-01T00:00:00Z';
+      var approvals = 0;
+      handler.onSigningRequest =
+          ({required origin, required method, required details}) async {
+            approvals++;
+            return true;
+          };
+      await expectLater(
+        handler.handleRequest('personal_sign', [
+          web3.bytesToHex(utf8.encode(text), include0x: true),
+          signer,
+        ], origin: 'https://app.example:8443'),
+        throwsRpcError(4001),
+      );
+      expect(approvals, 0);
+    });
+
     test('personal signing succeeds for the approved account', () async {
       final result = await handler.handleRequest('personal_sign', [
         '0x6869',
@@ -497,7 +588,10 @@ void main() {
     late DAppRequestHandler handler;
     setUp(() {
       handler = DAppRequestHandler(
-        ethCoinModels: [makeEthModel(), makeEthModel(chainId: 10)],
+        ethCoinModels: [
+          makeEthModel()..coin['service'] = 'http://127.0.0.1:1',
+          makeEthModel(chainId: 10),
+        ],
       );
     });
 
@@ -568,6 +662,53 @@ void main() {
       );
       expect(
         () => handler.handleRequest('wallet_getCallsStatus', ['0xunknown']),
+        throwsRpcError(5730),
+      );
+    });
+
+    test(
+      'rejecting the second call stops before signing either call',
+      () async {
+        var approvals = 0;
+        handler.onSigningRequest = ({
+          required origin,
+          required method,
+          required details,
+        }) async => ++approvals == 1;
+        await expectLater(
+          handler.handleRequest('wallet_sendCalls', [bundle(calls: 2)]),
+          throwsRpcError(4001),
+        );
+        expect(approvals, 2);
+      },
+    );
+
+    test(
+      'call-level required capabilities are checked before approvals',
+      () async {
+        final request = bundle(calls: 2);
+        request['calls'] = [
+          {'to': kOtherAddress},
+          {
+            'to': kOtherAddress,
+            'capabilities': {'paymaster': {}},
+          },
+        ];
+        await expectLater(
+          handler.handleRequest('wallet_sendCalls', [request]),
+          throwsRpcError(5700),
+        );
+      },
+    );
+
+    test('a rejected batch cannot report confirmed', () async {
+      final request = bundle()..['id'] = '0x1234';
+      await expectLater(
+        handler.handleRequest('wallet_sendCalls', [request]),
+        throwsRpcError(4001),
+      );
+      await expectLater(
+        handler.handleRequest('wallet_getCallsStatus', ['0x1234']),
         throwsRpcError(5730),
       );
     });

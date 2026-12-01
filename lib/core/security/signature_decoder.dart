@@ -102,6 +102,16 @@ class SignatureDecoder {
       );
     }
 
+    if (decoded.contains('wants you to sign in with your Ethereum account')) {
+      return SignatureDecodedResult(
+        title: 'Review sign-in message',
+        description: decoded,
+        riskLevel: TxRiskLevel.caution,
+        fields: [],
+        warnings: ['Unrecognized Sign-In with Ethereum message format.'],
+      );
+    }
+
     // Check for common patterns
     if (decoded.contains('Terms of Service') || decoded.contains('I accept')) {
       return SignatureDecodedResult(
@@ -161,11 +171,10 @@ class SignatureDecoder {
         ? ''
         : (Uri.tryParse(requestOrigin)?.host ?? '');
     if (originHost.isNotEmpty && !siwe.matchesOrigin(requestOrigin!)) {
-      final host = originHost;
       flag(
         TxRiskLevel.danger,
         'This login is for "${siwe.domain}" but the request comes from '
-        '"$host". Signing could log a phishing site into your account there.',
+        '"$requestOrigin". Signing could log a phishing site into your account there.',
       );
     }
     if (signerAddress != null &&
@@ -174,6 +183,13 @@ class SignatureDecoder {
         TxRiskLevel.danger,
         'The message names account ${siwe.address}, not the account signing it.',
       );
+    }
+    if (siwe.version != '1' ||
+        siwe.chainId == null ||
+        siwe.issuedAt == null ||
+        !(Uri.tryParse(siwe.uri ?? '')?.hasScheme ?? false) ||
+        !RegExp(r'^[a-zA-Z0-9]{8,}$').hasMatch(siwe.nonce ?? '')) {
+      flag(TxRiskLevel.caution, 'Invalid or missing required sign-in fields.');
     }
     final expires = siwe.expirationTime;
     if (expires != null && !expires.isAfter(now)) {

@@ -1,9 +1,10 @@
 import 'dart:convert';
 import 'dart:math';
+
 import 'package:n42_wallet/core/utils/abi_string.dart';
 
-export 'package:n42_wallet/core/utils/abi_string.dart' show decodeAbiStringOrBytes32;
-
+export 'package:n42_wallet/core/utils/abi_string.dart'
+    show decodeAbiStringOrBytes32;
 
 import 'dart:typed_data';
 
@@ -23,6 +24,7 @@ import 'package:web3dart/web3dart.dart' as web3;
 import 'package:web3dart/web3dart.dart' show bytesToHex;
 import 'package:wallet/wallet.dart' as wallet_types;
 import 'package:n42_wallet/core/security/rpc_endpoint_policy.dart';
+import 'package:n42_wallet/core/security/siwe_message.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/chain_url_registry.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/custom_evm_chain.dart';
 
@@ -165,7 +167,7 @@ class DAppRequestHandler {
         return _handleSendCalls(params, requestOrigin, validateRequest);
 
       case 'wallet_getCallsStatus':
-        return _handleGetCallsStatus(params);
+        return _handleGetCallsStatus(params, requestOrigin);
 
       case 'eth_signTransaction':
         return _handleSignTransaction(params, requestOrigin, validateRequest);
@@ -392,6 +394,21 @@ class DAppRequestHandler {
     if (requestedAddress != address.toLowerCase()) {
       throw {'code': -32602, 'message': 'Address mismatch'};
     }
+    final stripped = web3.strip0x(rawData);
+    final encodedMessage = _isValidHex(stripped)
+        ? web3.hexToBytes(stripped)
+        : Uint8List.fromList(utf8.encode(rawData));
+    final siwe = SiweMessage.tryParse(
+      utf8.decode(encodedMessage, allowMalformed: true),
+    );
+    if (siwe != null &&
+        (!siwe.matchesOrigin(origin) ||
+            siwe.address.toLowerCase() != requestedAddress)) {
+      throw {
+        'code': 4001,
+        'message': 'Sign-in origin or account does not match',
+      };
+    }
     // Ask user for approval — show the actual DApp origin
     final approved = await _requestApproval(
       origin: origin,
@@ -403,10 +420,6 @@ class DAppRequestHandler {
 
     final privateKey = await _getPrivateKey();
     validateRequest();
-    final stripped = web3.strip0x(rawData);
-    final encodedMessage = _isValidHex(stripped)
-        ? web3.hexToBytes(stripped)
-        : Uint8List.fromList(utf8.encode(rawData));
     final signedData = privateKey.signPersonalMessageToUint8List(
       encodedMessage,
     );
@@ -459,25 +472,13 @@ class DAppRequestHandler {
 
   // ── Transaction methods ────────────────────────────────────────────────────
 
-  /// Shared prelude for eth_sendTransaction / eth_signTransaction: checks the
-  /// from address, asks for approval, then resolves the signing key and client.
-  Future<
-    (
-      Map<String, dynamic>,
-      web3.EthPrivateKey,
-      web3.Web3Client,
-    )
-  > _prepareTx(
-    List<dynamic> params,
+  Future<void> _approveTransaction(
+    Map<String, dynamic> txMap,
     String origin,
     String method,
     void Function() validateRequest,
   ) async {
-    if (params.isEmpty) {
-      throw {'code': -32602, 'message': 'Invalid params'};
-    }
-    final txMap = params[0] as Map<String, dynamic>;
-
+    validateRequest();
     // Validate the from address matches our wallet to prevent spoofing
     final txFrom = (txMap['from'] as String?)?.toLowerCase();
     if (txFrom != null &&
@@ -499,7 +500,20 @@ class DAppRequestHandler {
     );
     if (!approved) throw {'code': 4001, 'message': 'User rejected'};
     validateRequest();
+  }
 
+  Future<(Map<String, dynamic>, web3.EthPrivateKey, web3.Web3Client)>
+  _prepareTx(
+    List<dynamic> params,
+    String origin,
+    String method,
+    void Function() validateRequest,
+  ) async {
+    if (params.isEmpty || params.first is! Map<String, dynamic>) {
+      throw {'code': -32602, 'message': 'Invalid transaction'};
+    }
+    final txMap = params.first as Map<String, dynamic>;
+    await _approveTransaction(txMap, origin, method, validateRequest);
     final privateKey = await _getPrivateKey();
     validateRequest();
     final web3client = await _getWeb3Client();
@@ -673,8 +687,7 @@ class DAppRequestHandler {
   static const _callsVersion = '2.0.0';
   static const _maxCallsPerBundle = 10;
 
-  /// Submitted bundles: id → (chain ID, transaction hashes in call order).
-  final Map<String, (int, List<String>)> _bundles = {};
+  final _bundles = <(String, String, String), _CallBundle>{};
 
   /// This wallet's accounts are EOAs: calls run one after another, never
   /// atomically, so every chain reports `atomic: unsupported`.
@@ -709,11 +722,21 @@ class DAppRequestHandler {
     if (request['atomicRequired'] == true) {
       throw {'code': 5760, 'message': 'Atomicity not supported'};
     }
-    final capabilities = request['capabilities'];
-    if (capabilities is Map &&
-        capabilities.values.any((c) => c is! Map || c['optional'] != true)) {
-      throw {'code': 5700, 'message': 'Unsupported non-optional capability'};
+    if (request['version'] != _callsVersion ||
+        request['atomicRequired'] is! bool) {
+      throw {'code': -32602, 'message': 'Invalid bundle version or atomicity'};
     }
+    void checkCapabilities(Object? capabilities) {
+      if (capabilities == null) return;
+      if (capabilities is! Map) {
+        throw {'code': -32602, 'message': 'Invalid capabilities'};
+      }
+      if (capabilities.values.any((c) => c is! Map || c['optional'] != true)) {
+        throw {'code': 5700, 'message': 'Unsupported non-optional capability'};
+      }
+    }
+
+    checkCapabilities(request['capabilities']);
     final chain = request['chainId']?.toString() ?? '';
     if (chain.toLowerCase() != chainIdHex.toLowerCase()) {
       throw {'code': 5710, 'message': 'Unsupported chain ID'};
@@ -726,27 +749,76 @@ class DAppRequestHandler {
     if (calls.isEmpty || calls.length > _maxCallsPerBundle) {
       throw {'code': 5740, 'message': 'Bundle too large'};
     }
-    final idParam = request['id']?.toString();
-    final id = idParam ?? _newBundleId();
-    if (_bundles.containsKey(id)) {
+    final id = request['id'] ?? _newBundleId();
+    if (id is! String || id.isEmpty || id.length > 8194) {
+      throw {'code': -32602, 'message': 'Invalid bundle ID'};
+    }
+    final key = (origin, address.toLowerCase(), id);
+    if (_bundles.containsKey(key)) {
       throw {'code': 5720, 'message': 'Duplicate bundle ID'};
     }
-
-    final hashes = <String>[];
-    _bundles[id] = (chainIdInt, hashes);
+    final transactions = <Map<String, dynamic>>[];
     for (final call in calls) {
-      if (call is! Map) {
+      if (call is! Map) throw {'code': -32602, 'message': 'Invalid call'};
+      checkCapabilities(call['capabilities']);
+      final to = call['to'];
+      final data = call['data'];
+      final value = call['value'];
+      if ((to != null &&
+              (to is! String ||
+                  !RegExp(r'^0x[0-9a-fA-F]{40}$').hasMatch(to))) ||
+          (data != null &&
+              (data is! String ||
+                  !RegExp(r'^0x(?:[0-9a-fA-F]{2})*$').hasMatch(data))) ||
+          (value != null &&
+              (value is! String ||
+                  !RegExp(r'^0x(?:0|[1-9a-fA-F][0-9a-fA-F]{0,63})$')
+                      .hasMatch(value)))) {
         throw {'code': -32602, 'message': 'Invalid call'};
       }
       final tx = <String, dynamic>{
         'from': address,
-        if (call['to'] != null) 'to': call['to'],
-        if (call['data'] != null) 'data': call['data'],
-        if (call['value'] != null) 'value': call['value'],
+        'to': ?to,
+        'data': ?data,
+        'value': ?value,
       };
-      // A rejection stops the bundle; calls already sent stay recorded so
-      // getCallsStatus reports the partial result.
-      hashes.add(await _handleSendTransaction([tx], origin, validateRequest));
+      transactions.add(tx);
+    }
+    final bundle = _CallBundle(chainIdInt, _rpcUrl, calls.length);
+    _bundles[key] = bundle;
+    try {
+      for (final tx in transactions) {
+        await _approveTransaction(
+          tx,
+          origin,
+          'eth_sendTransaction',
+          validateRequest,
+        );
+      }
+      final signer = await _getPrivateKey();
+      validateRequest();
+      final client = await _getWeb3Client();
+      for (final tx in transactions) {
+        validateRequest();
+        final signed = await client.signTransaction(
+          signer,
+          _buildTransaction(tx),
+          chainId: bundle.chainId,
+        );
+        validateRequest();
+        // A timeout may happen after the node accepted the transaction.
+        bundle.hashes.add(
+          web3.bytesToHex(web3.keccak256(signed), include0x: true),
+        );
+        await client.sendRawTransaction(signed);
+      }
+    } catch (_) {
+      if (bundle.hashes.isEmpty) {
+        _bundles.remove(key);
+        rethrow;
+      }
+    } finally {
+      bundle.submitting = false;
     }
     return {'id': id};
   }
@@ -758,24 +830,27 @@ class DAppRequestHandler {
 
   Future<Map<String, dynamic>> _handleGetCallsStatus(
     List<dynamic> params,
+    String origin,
   ) async {
     final id = params.isNotEmpty ? params.first.toString() : '';
-    final bundle = _bundles[id];
+    final bundle = _bundles[(origin, address.toLowerCase(), id)];
     if (bundle == null) {
       throw {'code': 5730, 'message': 'Unknown bundle ID'};
     }
-    final (chainId, hashes) = bundle;
+    final hashes = List.of(bundle.hashes);
     final receipts = <Map<String, dynamic>>[];
     for (final hash in hashes) {
-      final r = await _forwardToRpc('eth_getTransactionReceipt', [hash]);
+      final r = await _forwardToRpc('eth_getTransactionReceipt', [
+        hash,
+      ], rpc: bundle.rpc);
       if (r is Map) receipts.add(Map<String, dynamic>.from(r));
     }
     final ok = receipts.where((r) => r['status'] == '0x1').length;
     // 100 pending · 200 all confirmed · 500 all reverted · 600 partial.
     final int status;
-    if (receipts.length < hashes.length) {
+    if (bundle.submitting || receipts.length < hashes.length) {
       status = 100;
-    } else if (ok == hashes.length) {
+    } else if (ok == bundle.callCount) {
       status = 200;
     } else if (ok == 0) {
       status = 500;
@@ -785,7 +860,7 @@ class DAppRequestHandler {
     return {
       'version': _callsVersion,
       'id': id,
-      'chainId': '0x${chainId.toRadixString(16)}',
+      'chainId': '0x${bundle.chainId.toRadixString(16)}',
       'atomic': false,
       'status': status,
       'receipts': receipts,
@@ -794,12 +869,17 @@ class DAppRequestHandler {
 
   // ── RPC forwarding ─────────────────────────────────────────────────────────
 
-  Future<dynamic> _forwardToRpc(String method, List<dynamic> params) async {
+  Future<dynamic> _forwardToRpc(
+    String method,
+    List<dynamic> params, {
+    String? rpc,
+  }) async {
+    final endpoint = rpc ?? _rpcUrl;
     final client = Client();
     try {
       final response = await client.post(
-        Uri.parse(_rpcUrl),
-        headers: ProxyConfig.mergeAuthHeaders(_rpcUrl, {
+        Uri.parse(endpoint),
+        headers: ProxyConfig.mergeAuthHeaders(endpoint, {
           'Content-Type': 'application/json',
         }),
         body: json.encode({
@@ -949,4 +1029,13 @@ class DAppRequestHandler {
     _web3client?.dispose();
     _web3client = null;
   }
+}
+
+class _CallBundle {
+  _CallBundle(this.chainId, this.rpc, this.callCount);
+  final int chainId;
+  final String rpc;
+  final int callCount;
+  final hashes = <String>[];
+  bool submitting = true;
 }

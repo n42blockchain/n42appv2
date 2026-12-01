@@ -44,7 +44,8 @@ void main() {
       )!;
       expect(m.scheme, 'https');
       expect(m.domain, 'localhost:3000');
-      expect(m.matchesOrigin('http://localhost:3000'), isTrue);
+      expect(m.matchesOrigin('http://localhost:3000'), isFalse);
+      expect(m.matchesOrigin('https://localhost:3000'), isTrue);
     });
 
     test('rejects text that only resembles a login', () {
@@ -56,6 +57,8 @@ void main() {
       final m = SiweMessage.tryParse(_msg())!;
       expect(m.matchesOrigin('https://app.example.org'), isTrue);
       expect(m.matchesOrigin('https://evil-app.example.org'), isFalse);
+      expect(m.matchesOrigin('https://app.example.org:8443'), isFalse);
+      expect(m.matchesOrigin('https://app.example.org:443'), isTrue);
       expect(m.matchesOrigin('https://app.example.org.evil.io'), isFalse);
     });
   });
@@ -83,6 +86,11 @@ void main() {
       expect(r.riskLevel, TxRiskLevel.safe);
       expect(r.warnings, isEmpty);
       expect(r.fields.first.value, 'app.example.org');
+    });
+
+    test('incomplete login text flags the submitted message for review', () {
+      final result = decode(_msg().split('Nonce:').first);
+      expect(result.riskLevel, isNot(TxRiskLevel.safe));
     });
 
     test('login for another site is dangerous', () {

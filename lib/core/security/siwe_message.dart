@@ -104,9 +104,16 @@ class SiweMessage {
   bool matchesOrigin(String origin) {
     final uri = Uri.tryParse(origin);
     if (uri == null || uri.host.isEmpty) return false;
-    final host = uri.host.toLowerCase();
-    final domain = this.domain.toLowerCase();
-    if (domain == host) return true;
-    return uri.hasPort && domain == '$host:${uri.port}';
+    final claimed = Uri.tryParse('${scheme ?? 'https'}://$domain');
+    if (claimed == null ||
+        claimed.userInfo.isNotEmpty ||
+        claimed.path.isNotEmpty ||
+        claimed.hasQuery ||
+        claimed.hasFragment) {
+      return false;
+    }
+    return claimed.scheme == uri.scheme &&
+        claimed.host == uri.host &&
+        claimed.port == uri.port;
   }
 }
