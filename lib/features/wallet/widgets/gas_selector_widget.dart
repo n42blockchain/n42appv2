@@ -367,12 +367,21 @@ class GasSelectorCompact extends StatelessWidget {
   final GasEstimateModel gasEstimate;
   final VoidCallback? onTap;
 
-  const GasSelectorCompact({super.key, required this.gasEstimate, this.onTap});
+  /// Fee charged outside the gas market, e.g. a rollup's L1 data fee, so the
+  /// displayed total matches what the transaction actually costs.
+  final BigInt? extraFee;
+
+  const GasSelectorCompact({
+    super.key,
+    required this.gasEstimate,
+    this.onTap,
+    this.extraFee,
+  });
 
   @override
   Widget build(BuildContext context) {
     final currentOption = gasEstimate.currentOption;
-    final totalFee = gasEstimate.currentTotalFee;
+    final totalFee = gasEstimate.currentTotalFee + (extraFee ?? BigInt.zero);
     final decimals = gasEstimate.decimals;
     final unit = gasEstimate.unit;
     final formatted = Decimal.parse(

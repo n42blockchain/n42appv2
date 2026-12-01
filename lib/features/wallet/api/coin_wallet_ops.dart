@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
+import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model_build_utils.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model_wallet_access.dart';
@@ -80,6 +81,7 @@ Future<void> buildCoinWallet(
   String pk = "",
   bool setAddress = true,
   int? walletIndex,
+  @visibleForTesting Trustdart? trustdart,
 }) async {
   if (coin.address != null) return;
 
@@ -109,14 +111,29 @@ Future<void> buildCoinWallet(
     addrType: coin.addrType,
     pathIndex: coin.pathIndex,
   );
-  final Map<Object?, Object?> rm = await Trustdart().generateAddress(
-    coinType,
-    derivation.path,
-    derivation.addressType,
-    mnemonic: info.mnemonic ?? "",
-    pk: coin.privateKey ?? "",
-    isTest: coin.isTest,
-  );
+  final signer = trustdart ?? Trustdart();
+  Future<Map<Object?, Object?>> generate(String nativeCoin) =>
+      signer.generateAddress(
+        nativeCoin,
+        derivation.path,
+        derivation.addressType,
+        mnemonic: info.mnemonic ?? "",
+        pk: coin.privateKey ?? "",
+        isTest: coin.isTest,
+      );
+
+  var rm = await generate(coinType);
+  // Native code only knows a fixed list of coin symbols; newer EVM networks
+  // (zkSync, Linea, Scroll, Mantle, ...) come back empty there. Every EVM
+  // network shares Ethereum's address format and is derived from the
+  // configured path, so retry as ETH — the same derivation EvmSender uses
+  // when signing. Chains the native side already recognises never reach this.
+  final isEvm = coin.coin['blockchainType'] == BlockchainType.Ethereum.name;
+  if (isEvm &&
+      coinType != 'ETH' &&
+      ((rm[coin.addrType] as String?) ?? '').isEmpty) {
+    rm = await generate('ETH');
+  }
 
   for (final key in rm.keys) {
     coin.addressType[key as String] = rm[key];

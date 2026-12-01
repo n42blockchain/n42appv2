@@ -18,6 +18,10 @@ void main() {
     4: 'Rinkeby (2023 关停)',
     5: 'Goerli (2023 关停)',
     42: 'Kovan (2022 关停)',
+    69: 'Optimism Kovan (2022 关停)',
+    420: 'Optimism Goerli (2023 关停)',
+    84531: 'Base Goerli (2024 关停)',
+    5001: 'Mantle Testnet (2024 关停)',
     80001: 'Polygon Mumbai (2024-04 关停)',
   };
 
@@ -99,7 +103,7 @@ void main() {
   group('两套注册表一致性', () {
     test('主要 EVM 链的 chainId_test 在两表中一致', () {
       // 权威表驱动转账，目录表用于加链判重；两者矛盾会误导排查。
-      for (final key in const ['ETH', 'MATIC', 'BNB']) {
+      for (final key in const ['ETH', 'MATIC', 'BNB', 'OP', 'BASE', 'MNT']) {
         final a = (chainUrlMap[key] as Map?)?['baseInfo'] as Map?;
         final b = (allChainUrlMap[key] as Map?)?['baseInfo'] as Map?;
         if (a == null || b == null) continue;
@@ -115,7 +119,17 @@ void main() {
       // supportTest 决定 App 内能否切到该链测试网。权威表驱动行为，若它为
       // false，即便 RPC/chainId 都正确，用户也切不过去——BNB(97) 与 TRX(Nile)
       // 都曾因此被关掉，而目录表一直是 true，两表长期矛盾。
-      for (final key in const ['ETH', 'MATIC', 'BNB', 'TRX', 'SOL']) {
+      for (final key in const [
+        'ETH',
+        'MATIC',
+        'BNB',
+        'TRX',
+        'SOL',
+        // L1 数据费需在测试网验证：OP Sepolia / Base Sepolia / Mantle Sepolia
+        'OP',
+        'BASE',
+        'MNT',
+      ]) {
         final chain = chainUrlMap[key];
         if (chain is! Map) continue;
         expect(

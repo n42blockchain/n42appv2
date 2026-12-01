@@ -1,6 +1,8 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,6 +16,7 @@ import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/transation_record_model.dart';
 import 'package:n42_wallet/features/wallet/pages/send/wallet_chain_send_logic.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
+import 'package:n42_wallet/features/wallet/utils/chain/l1_data_fee.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 
 import '../../../../helpers/widget_test_helpers.dart';
@@ -305,38 +308,60 @@ void main() {
     await tester.pump(const Duration(seconds: 8));
   });
 
-  testWidgets('layer two gas adds its fixed L1 data fee', (tester) async {
+  testWidgets('L1 data fee is skipped on chains without one', (tester) async {
     final state = await mount(tester, blockchain: 'Ethereum');
-    final api = _GasPriceApi()
-      ..response = (MessageModel()..data = BigInt.from(16));
-    state.api = api;
-    state.gasPrice = BigInt.from(10);
-    state.gas = BigInt.from(100);
+    state.coinModel.coin['chainId'] = 1;
+    state.totalGasPrice = BigInt.from(500);
 
-    await state.getGasPriceLayer2();
+    await state.refreshL1DataFee();
 
-    expect(api.blockchain, 'Ethereum');
-    expect(api.coinType, 'ETH');
-    expect(api.isTest, isFalse);
-    expect(api.rpc, isNotEmpty);
-    expect(state.gasPriceEth, BigInt.from(16));
-    expect(state.totalGasPrice, BigInt.from(210000));
-    expect(state.load, Load.finish);
+    expect(state.l1DataFee, BigInt.zero);
+    expect(state.totalGasPrice, BigInt.from(500));
   });
 
-  testWidgets('layer two gas error keeps fee response visible', (tester) async {
+  testWidgets('OP Stack L1 data fee is added once and replaced on refresh', (
+    tester,
+  ) async {
     final state = await mount(tester, blockchain: 'Ethereum');
-    final api = _GasPriceApi()
-      ..response = (MessageModel.error()..data = 'l1 unavailable');
-    state.api = api;
+    var fee = BigInt.from(1000);
+    final previousOverrides = HttpOverrides.current;
+    await tester.runAsync(() async {
+      HttpOverrides.global = null;
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      try {
+        server.listen((request) async {
+          final body =
+              jsonDecode(await utf8.decoder.bind(request).join()) as Map;
+          final call = (body['params'] as List).first as Map;
+          expect(call['to'], L1DataFee.opStackOracle);
+          request.response.headers.contentType = ContentType.json;
+          request.response.write(
+            jsonEncode({
+              'jsonrpc': '2.0',
+              'id': body['id'],
+              'result': '0x${fee.toRadixString(16).padLeft(64, '0')}',
+            }),
+          );
+          await request.response.close();
+        });
+        state.coinModel.coin
+          ..['chainId'] = 10
+          ..['service'] = 'http://127.0.0.1:${server.port}';
+        state.totalGasPrice = BigInt.from(500);
 
-    await state.getGasPriceLayer2();
+        await state.refreshL1DataFee();
+        expect(state.l1DataFee, BigInt.from(1000));
+        expect(state.totalGasPrice, BigInt.from(1500));
 
-    expect(state.errorMessage, 'l1 unavailable');
-    expect(state.gasPriceEth, BigInt.zero);
-    expect(state.totalGasPrice, BigInt.zero);
-    expect(state.load, Load.finish);
-    await tester.pump(const Duration(seconds: 8));
+        fee = BigInt.from(400);
+        await state.refreshL1DataFee();
+        expect(state.l1DataFee, BigInt.from(400));
+        expect(state.totalGasPrice, BigInt.from(900));
+      } finally {
+        await server.close(force: true);
+        HttpOverrides.global = previousOverrides;
+      }
+    });
   });
 
   testWidgets(

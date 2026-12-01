@@ -19,6 +19,7 @@ import 'package:n42_wallet/features/utils/data_utils.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/chain_eip1559.dart';
+import 'package:n42_wallet/features/wallet/utils/chain/l1_data_fee.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
 import 'package:n42_wallet/features/wallet/utils/transfer_serializer.dart';
@@ -356,12 +357,12 @@ class EvmSender implements ChainSender {
       }
     }
     // Sign and broadcast
-    final signResult = await _sign(
+    Future<Object> signWithValue(BigInt value) => _sign(
       coinType: coinType,
       path: params.path,
       fromAddress: params.fromAddress,
       toAddress: params.toAddress,
-      valuePrice: valuePrice,
+      valuePrice: value,
       gasPrice: gasPrice,
       gasPrice2: effectiveTip,
       gasLimit: gasLimit,
@@ -376,7 +377,51 @@ class EvmSender implements ChainSender {
       rpc: rpcOverride,
       nonceOverride: params.nonceOverride,
     );
+    var signResult = await signWithValue(valuePrice);
     if (signResult is SendResult) return signResult;
+
+    // Rollups such as OP Stack chains, Scroll and Mantle charge an L1 data
+    // fee on top of gasLimit × gasPrice, and the node rejects a transaction
+    // whose balance cannot cover both. The fee depends on the serialized
+    // bytes, so it is measured on the signed tx.
+    if (L1DataFee.appliesTo(chainId)) {
+      final l1Fee = await L1DataFee.fetch(
+        chainId: chainId,
+        txHex: signResult as String,
+        rpc: rpcOverride,
+        coinType: coinType,
+        isTest: params.isTest,
+      );
+      // Oracle unreachable: keep the previous behaviour rather than block
+      // the send; the node still enforces the balance.
+      if (l1Fee != null) {
+        final fees = totalGasPrice + L1DataFee.withBuffer(l1Fee);
+        if (isContract) {
+          if (fees > chainBalance) {
+            return SendResult.fail(S.current.g_key_wallet_m5(coinType));
+          }
+        } else {
+          if (params.sendMax && valuePrice + fees > chainBalance) {
+            // A smaller value never encodes to more bytes, so the measured
+            // fee still covers the re-signed transaction.
+            final reduced = chainBalance - fees;
+            if (reduced <= BigInt.zero) {
+              return SendResult.fail(S.current.g_key_wallet_m5(coinType));
+            }
+            valuePrice = reduced;
+            adjustedValue = toEther(
+              valuePrice.toString(),
+              params.decimals,
+            ).toDouble();
+            signResult = await signWithValue(valuePrice);
+            if (signResult is SendResult) return signResult;
+          }
+          if (valuePrice + fees > chainBalance) {
+            return SendResult.fail(S.current.g_key_wallet_m5(coinType));
+          }
+        }
+      }
+    }
 
     if (!signerIsCurrent()) {
       return const SendResult.fail('Wallet changed before broadcast');

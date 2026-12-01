@@ -396,21 +396,21 @@ Map<String, dynamic> walletChainConfigsPart1 = {
       "mKey": "OP",
       "path": {"legacy": "m/44'/60'/0'/0/0"},
       "service": "https://mainnet.optimism.io",
-      "service_test": "https://kovan.optimism.io/",
-      "chainId_test": 69,
+      "service_test": "https://sepolia.optimism.io",
+      "chainId_test": 11155420,
       "contract": "",
       "contract_test": "",
       "canEdit": true,
       "rules": "ERC20",
     },
     "mainnetChainID": 10,
-    "testnetChainID": 69,
+    "testnetChainID": 11155420,
     "testnetIndex": 0,
     "testnets": [
       {
         "testnetWS": "",
-        "testnetRPC": "https://kovan.optimism.io/",
-        "testnetChainID": 69,
+        "testnetRPC": "https://sepolia.optimism.io",
+        "testnetChainID": 11155420,
         "testnetContract": <String, dynamic>{},
       },
     ],
@@ -423,7 +423,7 @@ Map<String, dynamic> walletChainConfigsPart1 = {
   CoinType.BASE.name: <String, dynamic>{
     "showList": true,
     "isTest": false,
-    "supportTest": false,
+    "supportTest": true,
     "addrType": "legacy",
     "pathIndex": 0,
     "pathList": [0],
@@ -443,26 +443,24 @@ Map<String, dynamic> walletChainConfigsPart1 = {
       "isContract": false,
       "path": {"legacy": "m/44'/60'/0'/0/0"},
       "service": "https://mainnet.base.org",
-      "service_test": "https://mainnet.base.org",
+      "service_test": "https://sepolia.base.org",
       "chainId": 8453,
-      // BASE 未接入测试网(supportTest:false)。这里必须填 0 而不是主网 8453:
-      // resolveChainId 对 0 返回 null,EvmSender 随即 fail-closed 拒绝发送;
-      // 若填主网 chainId,一旦 supportTest 被打开,"测试网"签出的交易在主网
-      // 同样合法、可被重放。0 是纵深防御。
-      "chainId_test": 0,
+      // 测试网为 Base Sepolia(84532)。切勿填主网 8453:"测试网"签出的交易
+      // 在主网同样合法、可被重放(见 chain_testnet_config_guard_test)。
+      "chainId_test": 84532,
       "contract": "",
       "contract_test": "",
       "canEdit": false,
       "rules": "ERC20",
     },
     "mainnetChainID": 8453,
-    "testnetChainID": 8453,
+    "testnetChainID": 84532,
     "testnetIndex": 0,
     "testnets": [
       {
-        "testnetWS": "https://mainnet.base.org",
-        "testnetRPC": "https://mainnet.base.org",
-        "testnetChainID": 8453,
+        "testnetWS": "",
+        "testnetRPC": "https://sepolia.base.org",
+        "testnetChainID": 84532,
         "testnetContract": <String, dynamic>{},
       },
     ],

@@ -122,6 +122,7 @@ class AdvancedMinerFeeWidget extends StatelessWidget {
     required this.gasEstimate,
     required this.totalGasPrice,
     required this.onGasSettingsTap,
+    this.l1DataFee,
   });
 
   final CoinModel coinModel;
@@ -129,6 +130,9 @@ class AdvancedMinerFeeWidget extends StatelessWidget {
   final GasEstimateModel gasEstimate;
   final BigInt totalGasPrice;
   final VoidCallback onGasSettingsTap;
+
+  /// Rollup L1 data fee shown on top of the gas-market fee.
+  final BigInt? l1DataFee;
 
   @override
   Widget build(BuildContext context) {
@@ -172,7 +176,11 @@ class AdvancedMinerFeeWidget extends StatelessWidget {
             ),
           ),
         SizedBox(height: AppSpacing.space4),
-        GasSelectorCompact(gasEstimate: gasEstimate, onTap: onGasSettingsTap),
+        GasSelectorCompact(
+          gasEstimate: gasEstimate,
+          onTap: onGasSettingsTap,
+          extraFee: l1DataFee,
+        ),
         if (gasExceedsBalance)
           Container(
             margin: EdgeInsets.only(

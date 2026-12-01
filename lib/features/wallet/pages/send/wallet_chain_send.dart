@@ -190,7 +190,7 @@ class _WalletChainSendState extends ConsumerState<WalletChainSend>
     if (result != null && mounted) {
       setState(() {
         gasEstimate = result;
-        totalGasPrice = gasEstimate!.currentTotalFee;
+        totalGasPrice = gasEstimate!.currentTotalFee + l1DataFee;
         gasPrice = gasEstimate!.currentOption.effectiveGasPrice;
         gas = gasEstimate!.gasLimit;
       });
@@ -368,6 +368,7 @@ class _WalletChainSendState extends ConsumerState<WalletChainSend>
         gasEstimate: gasEstimate!,
         totalGasPrice: totalGasPrice,
         onGasSettingsTap: _openGasSettings,
+        l1DataFee: l1DataFee,
       );
     }
     return StandardMinerFeeWidget(

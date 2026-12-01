@@ -1,5 +1,6 @@
 import 'package:n42_wallet/core/security/address_similarity.dart';
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:decimal/decimal.dart';
@@ -19,6 +20,7 @@ import 'package:n42_wallet/features/wallet/api/chain_api/trx_api.dart';
 import 'package:n42_wallet/features/wallet/api/gas_tracker_api.dart';
 import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
 import 'package:n42_wallet/features/wallet/api/sender/chain_sender.dart';
+import 'package:n42_wallet/features/wallet/api/sender/evm_sender.dart';
 import 'package:n42_wallet/features/wallet/api/sender/sender_factory.dart';
 import 'package:n42_wallet/features/wallet/api/coin_wallet_ops.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
@@ -30,7 +32,7 @@ import 'package:n42_wallet/features/wallet/presentation/providers/transaction_pr
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/features/wallet/services/recent_address_service.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/chain_eip1559.dart';
-import 'package:n42_wallet/features/wallet/utils/chain/eth_layer2_chains.dart';
+import 'package:n42_wallet/features/wallet/utils/chain/l1_data_fee.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/wallet/utils/decimal_amount.dart';
 import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
@@ -59,9 +61,10 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
   // Gas & balance state
   BigInt totalGasPrice = BigInt.zero;
   BigInt gasPrice = BigInt.zero;
-  BigInt gasPriceEth = BigInt.zero;
   BigInt gas = BigInt.zero;
-  BigInt gasEth = BigInt.zero;
+
+  /// Rollup L1 data fee (native unit), already included in [totalGasPrice].
+  BigInt l1DataFee = BigInt.zero;
   BigInt transferValue = BigInt.zero;
 
   GasEstimateModel? gasEstimate;
@@ -127,10 +130,7 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
     gas = BigInt.from(getCoinGas(_coinType, contract: _isContract));
     await getBalance();
     await getGasPrice();
-    if (getEthLayer2(_coinType)) {
-      gasEth = BigInt.from(getCoinGas(CoinType.ETH.name));
-      await getGasPriceLayer2();
-    }
+    await refreshL1DataFee();
   }
 
   Future<void> getBalance() async {
@@ -199,11 +199,11 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
       ToastUtils.show(errorMessage);
     }
     if (gasEstimate != null && useAdvancedGas) {
-      totalGasPrice = gasEstimate!.currentTotalFee;
+      totalGasPrice = gasEstimate!.currentTotalFee + l1DataFee;
       gasPrice = gasEstimate!.currentOption.effectiveGasPrice;
       gas = gasEstimate!.gasLimit;
     } else {
-      totalGasPrice = gasPrice * gas;
+      totalGasPrice = gasPrice * gas + l1DataFee;
     }
     load = Load.finish;
     setState(() {});
@@ -222,32 +222,37 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
     }
   }
 
-  Future<void> getGasPriceLayer2() async {
-    setState(() => load = Load.loading);
-    final rpc =
-        chainUrlMap[CoinType.ETH.name]?['baseInfo']?[coinModel.isTest
-            ? 'service_test'
-            : 'service'] ??
-        '';
-    final mm =
-        await tokenViewApi.getGasPrice(
-          _blockchainType,
-          CoinType.ETH.name,
-          isTest: false,
-          rpc: rpc,
-        ) ??
-        MessageModel.error();
-    if (mm.error == false) {
-      gasPriceEth = mm.data;
-    } else {
-      errorMessage = mm.data.toString();
-      ToastUtils.show(errorMessage);
-    }
-    totalGasPrice =
-        totalGasPrice +
-        (BigInt.from(100) * gasPriceEth * BigInt.from(2100)) ~/ BigInt.from(16);
-    load = Load.finish;
-    setState(() {});
+  /// Chain config used for RPC / chain ID: a token uses its parent chain.
+  Map<String, dynamic> get _evmChainSource =>
+      (_isContract && chainModel != null) ? chainModel!.coin : coinModel.coin;
+
+  /// Refreshes the rollup L1 data fee preview and folds it into
+  /// [totalGasPrice]. No-op (fee 0) on chains without an L1 data fee.
+  Future<void> refreshL1DataFee() async {
+    if (_blockchainType != BlockchainType.Ethereum.name) return;
+    final chainId = EvmSender.resolveChainId(
+      _evmChainSource,
+      isTest: coinModel.isTest,
+    );
+    if (chainId == null || !L1DataFee.appliesTo(chainId)) return;
+    final note = _isContract ? '' : noteTextEditingController.text.trim();
+    final size =
+        (_isContract
+            ? L1DataFee.tokenTransferTxSize
+            : L1DataFee.nativeTransferTxSize) +
+        utf8.encode(note).length;
+    final fee = await L1DataFee.estimateForSize(
+      size,
+      chainId: chainId,
+      rpc: _resolveRpc(),
+      coinType: _coinType,
+      isTest: coinModel.isTest,
+    );
+    if (!mounted || fee == null) return;
+    setState(() {
+      totalGasPrice = totalGasPrice - l1DataFee + fee;
+      l1DataFee = fee;
+    });
   }
 
   Future<dynamic> estimateGasEthLocal({
@@ -308,8 +313,9 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
             gas = gas + BigInt.from(noteHex.length * 8);
           }
         }
-        totalGasPrice = gasPrice * gas;
+        totalGasPrice = gasPrice * gas + l1DataFee;
         errorMessage = '';
+        unawaited(refreshL1DataFee());
         return true;
       } else {
         errorMessage = ethMessage.data;

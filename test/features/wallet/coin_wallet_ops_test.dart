@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/api/coin_wallet_ops.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model_wallet_access.dart';
@@ -150,17 +151,68 @@ void main() {
       expect(wallet.didCalculateBalance, isTrue);
     });
   });
+
+  group('address derivation', () {
+    CoinModel evm(String coinType, {String blockchain = 'Ethereum'}) =>
+        CoinModel.fromMap({
+          'blockchainType': blockchain,
+          'coinType': coinType,
+          'path': {'legacy': "m/44'/60'/0'/0/0"},
+        })..addrType = 'legacy';
+
+    final wallet = _WalletAccess(
+      hasBalanceError: false,
+      info: WalletInfo(mnemonic: 'fixture mnemonic'),
+    );
+
+    test('EVM network unknown to native code derives as ETH', () async {
+      final signer = _NativeSigner({'ETH'});
+      final coin = evm('SCROLL');
+
+      await buildCoinWallet(coin, wallet, trustdart: signer);
+
+      expect(coin.address, '0xaddr-ETH');
+      expect(coin.loadError, isFalse);
+      // Same configured path, only the native symbol changes.
+      expect(signer.calls, [
+        ('SCROLL', "m/44'/60'/0'/0/0"),
+        ('ETH', "m/44'/60'/0'/0/0"),
+      ]);
+    });
+
+    test('networks native code recognises keep their own symbol', () async {
+      final signer = _NativeSigner({'ETH', 'OP'});
+      final coin = evm('OP');
+
+      await buildCoinWallet(coin, wallet, trustdart: signer);
+
+      expect(coin.address, '0xaddr-OP');
+      expect(signer.calls.map((c) => c.$1), ['OP']);
+    });
+
+    test('non-EVM chains never fall back to ETH', () async {
+      final signer = _NativeSigner({'ETH'});
+      final coin = evm('STRK', blockchain: 'Starknet');
+
+      await buildCoinWallet(coin, wallet, trustdart: signer);
+
+      expect(coin.address, isNull);
+      expect(coin.loadError, isTrue);
+      expect(signer.calls.map((c) => c.$1), ['STRK']);
+    });
+  });
 }
 
 class _WalletAccess implements ICoinModelWalletAccess {
-  _WalletAccess({required this.hasBalanceError});
+  _WalletAccess({required this.hasBalanceError, this.info});
 
   final bool hasBalanceError;
+  final WalletInfo? info;
   bool didRefresh = false;
   bool didCalculateBalance = false;
 
   @override
-  WalletInfo get walletInfo => throw UnimplementedError();
+  WalletInfo get walletInfo => info ?? (throw UnimplementedError());
 
   @override
   List<WalletInfo> get walletInfoList => throw UnimplementedError();
@@ -181,4 +233,27 @@ class _WalletAccess implements ICoinModelWalletAccess {
 
   @override
   void setAddress(String key, Map<String, dynamic> value) {}
+}
+
+/// Native stand-in that, like the iOS plugin, only recognises some symbols.
+class _NativeSigner extends Trustdart {
+  _NativeSigner(this.known);
+
+  final Set<String> known;
+  final calls = <(String, String)>[];
+
+  @override
+  Future<Map> generateAddress(
+    String coin,
+    String path,
+    String addressType, {
+    String mnemonic = '',
+    String passphrase = '',
+    String pk = '',
+    bool isImport = false,
+    bool isTest = false,
+  }) async {
+    calls.add((coin, path));
+    return known.contains(coin) ? {'legacy': '0xaddr-$coin'} : {};
+  }
 }
