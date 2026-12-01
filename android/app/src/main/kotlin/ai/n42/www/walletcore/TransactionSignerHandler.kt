@@ -981,7 +981,102 @@ class TransactionSignerHandler(private val keyHandler: KeyManagementHandler) {
         }
     }
 
+    /**
+     * Input sequence: BTC opts into BIP-125 replace-by-fee (0xFFFFFFFD) so a
+     * stuck transaction can be sped up or cancelled. Other UTXO chains (BCH,
+     * DOGE, ...) do not support RBF and keep 0xFFFFFFFF (final).
+     */
+    private fun utxoSequence(coinType: CoinType): Int =
+        if (coinType == CoinType.BITCOIN) 0xFFFFFFFD.toInt() else 0xFFFFFFFF.toInt()
+
+    // ── Taproot (BIP-86 key path) via BitcoinV2 ─────────────────────────────
+
+    /** True when any input to spend is a P2TR output (`OP_1 <32 bytes>`). */
+    private fun isTaprootSpend(txData: Map<String, Any>): Boolean {
+        val utxos = txData["utxo"] as? List<*> ?: return false
+        return utxos.any {
+            val script = ((it as? Map<*, *>)?.get("script") as? String)?.lowercase() ?: ""
+            script.startsWith("5120") && script.length == 68
+        }
+    }
+
+    /**
+     * BitcoinV2 input for a key-path Taproot spend of [txData]'s UTXOs (all
+     * owned by [privateKey]): exact payment with change, or a sweep (`max`).
+     */
+    private fun taprootSigningInput(privateKey: PrivateKey, txData: Map<String, Any>): BitcoinV2.SigningInput? {
+        val utxos = txData["utxo"] as? List<Map<String, Any>> ?: return null
+        if (utxos.isEmpty()) return null
+        val toAddress = txData["toAddress"] as? String ?: return null
+        val changeAddress = txData["changeAddress"] as? String ?: return null
+        val byteFee = (txData["byteFee"] as? Number)?.toLong() ?: return null
+        val max = txData["max"] as? Boolean ?: false
+        val amount = (txData["amount"] as? Number)?.toLong() ?: 0L
+        if (!max && amount <= 0L) return null
+        val internalKey = ByteString.copyFrom(privateKey.getPublicKeySecp256k1(true).data())
+        val builder = BitcoinV2.TransactionBuilder.newBuilder()
+            .setVersion(BitcoinV2.TransactionVersion.V2)
+            .setFeePerVb(byteFee)
+            .setInputSelector(BitcoinV2.InputSelector.UseAll)
+            .setFixedDustThreshold(546L)
+        for (utx in utxos) {
+            val txHash = Numeric.hexStringToByteArray(utx["txid"] as? String ?: return null)
+            if (txHash.size != 32) return null
+            txHash.reverse()
+            builder.addInputs(
+                BitcoinV2.Input.newBuilder()
+                    .setOutPoint(
+                        Utxo.OutPoint.newBuilder()
+                            .setHash(ByteString.copyFrom(txHash))
+                            .setVout((utx["vout"] as? Number)?.toInt() ?: return null)
+                    )
+                    // BIP-125 opt-in RBF, same as the V1 path.
+                    .setSequence(BitcoinV2.Input.Sequence.newBuilder().setSequence(0xFFFFFFFD.toInt()))
+                    .setValue((utx["value"] as? String)?.toLongOrNull() ?: return null)
+                    .setSighashType(BitcoinSigHashType.ALL.value())
+                    .setScriptBuilder(BitcoinV2.Input.InputBuilder.newBuilder().setP2TrKeyPath(internalKey))
+            )
+        }
+        if (max) {
+            builder.setMaxAmountOutput(BitcoinV2.Output.newBuilder().setToAddress(toAddress))
+        } else {
+            builder.addOutputs(BitcoinV2.Output.newBuilder().setToAddress(toAddress).setValue(amount))
+            builder.setChangeOutput(BitcoinV2.Output.newBuilder().setToAddress(changeAddress))
+        }
+        return BitcoinV2.SigningInput.newBuilder()
+            .setBuilder(builder)
+            .setChainInfo(BitcoinV2.ChainInfo.newBuilder().setP2PkhPrefix(0).setP2ShPrefix(5).setHrp("bc"))
+            .addPrivateKeys(ByteString.copyFrom(privateKey.data()))
+            .build()
+    }
+
+    private fun signBitcoinTaproot(privateKey: PrivateKey, txData: Map<String, Any>): String {
+        val v2 = taprootSigningInput(privateKey, txData) ?: return ""
+        val output = AnySigner.sign(
+            Bitcoin.SigningInput.newBuilder().setSigningV2(v2).build(),
+            CoinType.BITCOIN,
+            Bitcoin.SigningOutput.parser(),
+        )
+        val signed = output.signingResultV2
+        if (output.errorValue != 0 || signed.errorValue != 0 || signed.encoded.isEmpty) return ""
+        return Numeric.toHexString(signed.encoded.toByteArray())
+    }
+
+    private fun planBitcoinTaproot(privateKey: PrivateKey, txData: Map<String, Any>): String {
+        val v2 = taprootSigningInput(privateKey, txData) ?: return ""
+        val plan = AnySigner.plan(
+            Bitcoin.SigningInput.newBuilder().setSigningV2(v2).build(),
+            CoinType.BITCOIN,
+            Bitcoin.TransactionPlan.parser(),
+        ).planningResultV2
+        if (plan.errorValue != 0 || plan.vsizeEstimate <= 0L) return ""
+        return plan.vsizeEstimate.toString()
+    }
+
     private fun signBitcoinTransaction(wallet: HDWallet?, path: String, txData: Map<String, Any>, coinType: CoinType, pk: PrivateKey?): String {
+        if (coinType == CoinType.BITCOIN && isTaprootSpend(txData)) {
+            return signBitcoinTaproot(pk ?: wallet!!.getKey(coinType, path), txData)
+        }
         val privateKey = pk ?: wallet!!.getKey(coinType, path)
         val utxos: List<Map<String, Any>> = txData["utxo"] as List<Map<String, Any>>
 
@@ -1005,7 +1100,7 @@ class TransactionSignerHandler(private val keyHandler: KeyManagementHandler) {
             val outPoint = Bitcoin.OutPoint.newBuilder()
                 .setHash(ByteString.copyFrom(txHash))
                 .setIndex(utx["vout"] as Int)
-                .setSequence(Long.MAX_VALUE.toInt())
+                .setSequence(utxoSequence(coinType))
                 .build()
 
             val txScript = Numeric.hexStringToByteArray(utx["script"] as String)
@@ -1105,6 +1200,9 @@ class TransactionSignerHandler(private val keyHandler: KeyManagementHandler) {
     }
 
     private fun signBitcoinTransactionMaxValue(wallet: HDWallet?, path: String, txData: Map<String, Any>, coinType: CoinType, pk: PrivateKey?): String {
+        if (coinType == CoinType.BITCOIN && isTaprootSpend(txData)) {
+            return planBitcoinTaproot(pk ?: wallet!!.getKey(coinType, path), txData)
+        }
         val privateKey = pk ?: wallet!!.getKey(coinType, path)
         val utxos: List<Map<String, Any>> = txData["utxo"] as List<Map<String, Any>>
         val useMaxAmount: Boolean = txData["max"] as Boolean
@@ -1128,7 +1226,7 @@ class TransactionSignerHandler(private val keyHandler: KeyManagementHandler) {
             val outPoint = Bitcoin.OutPoint.newBuilder()
                 .setHash(ByteString.copyFrom(txHash))
                 .setIndex(utx["vout"] as Int)
-                .setSequence(Long.MAX_VALUE.toInt())
+                .setSequence(utxoSequence(coinType))
                 .build()
             val txScript = Numeric.hexStringToByteArray(utx["script"] as String)
             val utxo = Bitcoin.UnspentTransaction.newBuilder()

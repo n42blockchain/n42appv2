@@ -2210,5 +2210,18 @@
   "@g_ui3_stake_confirm_message": {"placeholders": {"amount": {}, "symbol": {}, "protocol": {}}},
   "g_ui3_unknown": "Unknown",
   "g_ui3_uptime": "Uptime",
-  "g_ui3_ws_status": "WS Status"
+  "g_ui3_ws_status": "WS Status",
+  "g_ui3_watch_asset_mismatch": "The site's token details differ from the contract. The values shown were read from the contract.",
+  "g_ui3_add_network_warning": "A malicious network can show false balances and record your activity. Only add networks you trust.",
+  "g_ui3_approvals_title": "Token approvals",
+  "g_ui3_approvals_scope": "Checks your tokens against common DEX, aggregator and NFT marketplace contracts.",
+  "g_ui3_approvals_empty": "No approvals to these contracts.",
+  "g_ui3_approvals_unlimited": "Unlimited",
+  "g_ui3_approvals_revoke": "Revoke",
+  "g_ui3_approvals_revoke_confirm": "Revoke {spender}'s permission to spend your {token}? This sends a transaction and costs gas.",
+  "@g_ui3_approvals_revoke_confirm": {"placeholders": {"spender": {}, "token": {}}},
+  "g_ui3_approvals_failed": "Could not check approvals on this network.",
+  "g_key_sim_balance_changes": "Estimated balance changes",
+  "g_ui3_btc_other_addresses": "{amount} BTC is on {count} other addresses of this wallet (for example change addresses created by another app). This app only manages its first address.",
+  "@g_ui3_btc_other_addresses": {"placeholders": {"amount": {}, "count": {}}}
 }

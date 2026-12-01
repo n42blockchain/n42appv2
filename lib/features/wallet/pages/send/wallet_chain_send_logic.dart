@@ -315,7 +315,9 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
         }
         totalGasPrice = gasPrice * gas + l1DataFee;
         errorMessage = '';
-        unawaited(refreshL1DataFee());
+        // Awaited so Max (which reads totalGasPrice right after this returns)
+        // never computes balance − fee from a stale L1 fee.
+        await refreshL1DataFee();
         return true;
       } else {
         errorMessage = ethMessage.data;
@@ -391,8 +393,38 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
     setState(() {});
   }
 
+  /// Amount text written by the last native Max. While the field still holds
+  /// it, the send is a sweep and the sender computes the exact value from the
+  /// fees it actually signs with (gas cap and any rollup L1 fee).
+  String? _maxAmountText;
+
+  bool get _isNativeMaxSend =>
+      !_isContract &&
+      _maxAmountText != null &&
+      valueTextEditingController.text == _maxAmountText;
+
+  /// (fee cap, priority fee) of the gas option shown on the page, so the
+  /// sender signs with the fee the user saw. Null without an advanced EVM
+  /// estimate; the sender then derives its own fee as before.
+  (BigInt, BigInt)? get _selectedFee {
+    final estimate = gasEstimate;
+    if (estimate == null ||
+        !useAdvancedGas ||
+        _blockchainType != BlockchainType.Ethereum.name) {
+      return null;
+    }
+    final option = estimate.currentOption;
+    final eip1559 = option.eip1559;
+    if (eip1559 != null) {
+      return (eip1559.maxFeePerGas, eip1559.maxPriorityFeePerGas);
+    }
+    final legacy = option.legacy;
+    return legacy == null ? null : (legacy.gasPrice, legacy.gasPrice);
+  }
+
   Future<void> maxTag() async {
     if (gasLimitLoad == Load.loading) return;
+    _maxAmountText = null;
     if (_isContract) {
       // 代币 Max 填入的就是整额余额，本身必然合法；不把它作为 amountOverride
       // 传入的话，输入框里残留的旧金额错误会挡掉这次 gas 估算。
@@ -426,6 +458,9 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
           transferValue,
           _decimals,
         );
+        if (_blockchainType == BlockchainType.Ethereum.name) {
+          _maxAmountText = valueTextEditingController.text;
+        }
       }
     } else {
       final reserve = _blockchainType == BlockchainType.Ripple.name
@@ -622,7 +657,9 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
           amount: toEther(trModel.price.toString(), _decimals).toDouble(),
           decimals: nativeDecimals,
           path: path,
-          sendMax: false,
+          sendMax: _isNativeMaxSend,
+          selectedMaxFeePerGas: _selectedFee?.$1,
+          selectedPriorityFeePerGas: _selectedFee?.$2,
           isTest: coinModel.isTest,
           contractAddress: trModel.contract,
           tokenDecimals: _isContract ? _decimals : 0,

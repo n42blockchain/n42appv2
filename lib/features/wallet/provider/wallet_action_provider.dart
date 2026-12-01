@@ -33,6 +33,10 @@ import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:n42_wallet/core/utils/safe_change_notifier.dart';
 import 'package:web3dart/web3dart.dart';
+import 'package:n42_wallet/features/wallet/services/btc_path_compat.dart';
+import 'package:n42_wallet/features/wallet/services/btc_address_discovery.dart';
+import 'package:n42_wallet/core/network/request_url.dart';
+import 'package:n42_wallet/core/utils/app_logger.dart';
 
 part 'wallet_action_provider_wallet.dart';
 part 'wallet_action_provider_token.dart';

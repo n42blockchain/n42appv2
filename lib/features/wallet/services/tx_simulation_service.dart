@@ -6,6 +6,8 @@ import 'dart:typed_data';
 import 'package:n42_wallet/core/security/tx_simulation_result.dart';
 import 'package:n42_wallet/core/utils/result.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/eth_api.dart';
+import 'package:n42_wallet/features/wallet/services/asset_change_tracer.dart';
+import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 
 /// Simulates an EVM transaction via `eth_call` to detect reverts before signing.
 ///
@@ -83,10 +85,34 @@ class TxSimulationService {
 
     // ── Step 2: eth_estimateGas — best-effort, never blocks result ───────────
     final gasEstimate = await _estimateGas(params, coinType, isTest);
-    return TxSimulationResult.success(gasEstimate: gasEstimate);
+    // ── Step 3: balance changes via eth_simulateV1 — best-effort ─────────────
+    final changes = await _assetChanges(params, coinType, isTest);
+    return TxSimulationResult.success(
+      gasEstimate: gasEstimate,
+      assetChanges: changes,
+    );
   }
 
   // ── Private helpers ─────────────────────────────────────────────────────────
+
+  /// Sender's asset changes, or empty when the RPC cannot trace transfers.
+  static Future<List<AssetChange>> _assetChanges(
+    Map<String, dynamic> params,
+    String coinType,
+    bool isTest,
+  ) async {
+    try {
+      final base = (chainUrlMap[coinType] as Map?)?['baseInfo'] as Map?;
+      return await AssetChangeTracer.trace(
+        call: params,
+        coinType: coinType,
+        isTest: isTest,
+        nativeSymbol: '${base?['unit'] ?? coinType}',
+      ).timeout(_callTimeout);
+    } catch (_) {
+      return const [];
+    }
+  }
 
   /// Returns true when the [BlockchainError] represents a genuine EVM execution
   /// revert, as opposed to an RPC infrastructure error.

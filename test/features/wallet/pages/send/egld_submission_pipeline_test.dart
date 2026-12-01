@@ -58,6 +58,7 @@ class _Signer extends Trustdart {
     String pk = '',
     bool isImport = false,
     bool isTest = false,
+    bool logFailure = true,
   }) async => {'legacy': transaction['sender']};
   @override
   Future<String> signTransaction(

@@ -31,6 +31,7 @@ class _Signer extends Trustdart {
     String pk = '',
     bool isImport = false,
     bool isTest = false,
+    bool logFailure = true,
   }) async => {'legacy': '0x${'1' * 40}'};
 
   @override

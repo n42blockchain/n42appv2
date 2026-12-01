@@ -252,6 +252,7 @@ class _NativeSigner extends Trustdart {
     String pk = '',
     bool isImport = false,
     bool isTest = false,
+    bool logFailure = true,
   }) async {
     calls.add((coin, path));
     return known.contains(coin) ? {'legacy': '0xaddr-$coin'} : {};

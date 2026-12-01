@@ -41,6 +41,13 @@ class SendParams {
   // 1559 链的 tip(maxPriorityFeePerGas)下限:RBF 要求 feeCap 与 tipCap 同时
   // ≥ 原值×1.1——只提 maxFee 不提 tip 会被节点拒 "replacement underpriced"。
   final BigInt? tipOverride;
+  // EVM fee the user chose on the send page (gas tracker option). When set,
+  // EvmSender signs with exactly this fee cap / priority fee instead of
+  // deriving its own from eth_gasPrice, so the charge matches what the page
+  // showed. Legacy (non-1559) chains pass their gasPrice as
+  // [selectedMaxFeePerGas]. Replacement overrides above still raise it.
+  final BigInt? selectedMaxFeePerGas;
+  final BigInt? selectedPriorityFeePerGas;
   // 精确 wei 金额(绕过 double 的 15-16 位精度截断):非空时忽略 amount。
   // 原生转账 value。
   final BigInt? valueWeiOverride;
@@ -95,6 +102,8 @@ class SendParams {
     this.nonceOverride,
     this.gasPriceOverride,
     this.tipOverride,
+    this.selectedMaxFeePerGas,
+    this.selectedPriorityFeePerGas,
     this.valueWeiOverride,
     this.tokenValueWeiOverride,
     this.decimalAmountOverride,

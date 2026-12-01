@@ -112,23 +112,28 @@ Future<void> buildCoinWallet(
     pathIndex: coin.pathIndex,
   );
   final signer = trustdart ?? Trustdart();
-  Future<Map<Object?, Object?>> generate(String nativeCoin) =>
-      signer.generateAddress(
-        nativeCoin,
-        derivation.path,
-        derivation.addressType,
-        mnemonic: info.mnemonic ?? "",
-        pk: coin.privateKey ?? "",
-        isTest: coin.isTest,
-      );
+  final isEvm = coin.coin['blockchainType'] == BlockchainType.Ethereum.name;
+  Future<Map<Object?, Object?>> generate(
+    String nativeCoin, {
+    bool logFailure = true,
+  }) => signer.generateAddress(
+    nativeCoin,
+    derivation.path,
+    derivation.addressType,
+    mnemonic: info.mnemonic ?? "",
+    pk: coin.privateKey ?? "",
+    isTest: coin.isTest,
+    logFailure: logFailure,
+  );
 
-  var rm = await generate(coinType);
+  // An EVM symbol unknown to native code is expected to fail here and is
+  // retried as ETH below, so that first failure is not logged as a warning.
+  var rm = await generate(coinType, logFailure: !isEvm || coinType == 'ETH');
   // Native code only knows a fixed list of coin symbols; newer EVM networks
   // (zkSync, Linea, Scroll, Mantle, ...) come back empty there. Every EVM
   // network shares Ethereum's address format and is derived from the
   // configured path, so retry as ETH — the same derivation EvmSender uses
   // when signing. Chains the native side already recognises never reach this.
-  final isEvm = coin.coin['blockchainType'] == BlockchainType.Ethereum.name;
   if (isEvm &&
       coinType != 'ETH' &&
       ((rm[coin.addrType] as String?) ?? '').isEmpty) {

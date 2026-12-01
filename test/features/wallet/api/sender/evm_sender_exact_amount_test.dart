@@ -27,6 +27,7 @@ class _FakeSigner extends Trustdart {
     String pk = '',
     bool isImport = false,
     bool isTest = false,
+    bool logFailure = true,
   }) async {
     derivationCoins.add(coin);
     await onDerive?.call();

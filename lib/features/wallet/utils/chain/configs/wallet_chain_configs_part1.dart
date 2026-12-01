@@ -117,7 +117,9 @@ Map<String, dynamic> walletChainConfigsPart1 = {
       "mKey": "BTC",
       "path": {
         "legacy": "m/44'/0'/0'/0/0",
-        "segwit": "m/84'/1'/0'/0/0",
+        // BIP-84 (coin type 0). Wallets created before 2026-12 kept the old
+        // m/84'/1' path in their stored config; see BtcPathCompat.
+        "segwit": "m/84'/0'/0'/0/0",
         "taproot": "m/86'/0'/0'/0/0",
       },
       "service": "",

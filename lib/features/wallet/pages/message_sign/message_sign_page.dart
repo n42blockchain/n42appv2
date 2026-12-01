@@ -15,6 +15,7 @@ import 'package:n42_wallet/features/wallet/pages/wallet_manage/keystore/keystore
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
+import 'package:n42_wallet/features/wallet/utils/btc_message_signer.dart';
 
 /// 支持主动消息签名的非 EVM 链（CoinType 名）。
 /// EVM 走 web3dart 的 personal_sign(EIP-191 前缀，与 DApp/WalletConnect 一致)；
@@ -22,10 +23,22 @@ import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 /// 其它链的“消息签名”语义不标准，暂不放开以免产生易被误用的原始签名。
 const Set<String> kMsgSignNonEvmCoins = {'TRX', 'APT', 'SUI', 'SOL'};
 
+/// Bitcoin-family coins signed with BIP-137 "Signed Message" (Dart side);
+/// value is the message prefix.
+const Map<String, String> kMsgSignBip137Coins = {
+  'BTC': BtcMessageSigner.bitcoinPrefix,
+  'LTC': BtcMessageSigner.litecoinPrefix,
+};
+
 /// 当前 [model] 对应的链是否支持主动消息签名。入口与页面都用它做门禁。
 bool messageSignSupported(CoinModel model) {
   if (model.config.blockchainType == BlockchainType.Ethereum.name) return true;
-  return kMsgSignNonEvmCoins.contains(model.config.coinType);
+  final coinType = model.config.coinType;
+  if (kMsgSignBip137Coins.containsKey(coinType)) {
+    // Taproot needs BIP-322, which is not implemented.
+    return BtcMessageSigner.kindOf(model.address ?? '') != null;
+  }
+  return kMsgSignNonEvmCoins.contains(coinType);
 }
 
 /// 主动消息签名工具页：用户输入任意消息 → 用当前账户当前链的私钥签名 →
@@ -80,6 +93,18 @@ class _MessageSignPageState extends State<MessageSignPage> {
     return web3.EthPrivateKey.fromHex(web3.bytesToHex(base64Decode(pkB64)));
   }
 
+  /// Raw 32-byte private key for this account's [coinType] path.
+  Future<Uint8List> _resolveRawKey(String coinType) async {
+    final mn = widget.mnemonic ?? '';
+    if (mn.isNotEmpty) {
+      final b64 = await Trustdart().getPrivateKey(mn, coinType, widget.path);
+      return Uint8List.fromList(
+        web3.hexToBytes(decodeExportablePrivateKey(b64)),
+      );
+    }
+    return Uint8List.fromList(base64Decode(widget.pk ?? ''));
+  }
+
   Future<void> _onSign() async {
     final msg = _controller.text.trim();
     if (msg.isEmpty) {
@@ -103,6 +128,20 @@ class _MessageSignPageState extends State<MessageSignPage> {
         sig = web3.bytesToHex(
           key.signPersonalMessageToUint8List(bytes),
           include0x: true,
+        );
+      } else if (kMsgSignBip137Coins.containsKey(coinType)) {
+        final kind = BtcMessageSigner.kindOf(widget.model.address ?? '');
+        if (kind == null) {
+          if (!mounted) return;
+          ToastUtils.show(S.of(context).g_key_msgsign_unsupported);
+          return;
+        }
+        // Bitcoin message signing signs the text itself, never hex bytes.
+        sig = BtcMessageSigner.sign(
+          privateKey: await _resolveRawKey(coinType),
+          message: msg,
+          kind: kind,
+          prefix: kMsgSignBip137Coins[coinType]!,
         );
       } else if (kMsgSignNonEvmCoins.contains(coinType)) {
         sig = await Trustdart().signMessage(

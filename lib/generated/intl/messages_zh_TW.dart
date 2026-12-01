@@ -184,11 +184,17 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m76(address, asset) => "收款地址 ${address} 尚未加入資產 ${asset},無法接收。";
 
+  static String m128(spender, token) =>
+      "撤銷 ${spender} 動用你的 ${token} 的權限？這會發送一筆交易並消耗手續費。";
+
   static String m77(action) => "授權${action}";
 
   static String m78(name) => "${name} · 資產顯示設定";
 
   static String m79(index) => "操作 #${index}：地址或金額無效";
+
+  static String m129(amount, count) =>
+      "此錢包另有 ${amount} BTC 位於 ${count} 個其他地址（例如其他應用產生的找零地址）。本應用只管理第一個地址。";
 
   static String m80(action) => "確認${action}";
 
@@ -1675,6 +1681,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_share_code": MessageLookupByLibrary.simpleMessage("分享QR Code"),
     "g_key_share_link": MessageLookupByLibrary.simpleMessage("分享連結"),
     "g_key_share_method": MessageLookupByLibrary.simpleMessage("分享方法"),
+    "g_key_sim_balance_changes": MessageLookupByLibrary.simpleMessage("預估餘額變化"),
     "g_key_sim_gas_estimate": m31,
     "g_key_sim_reverted": MessageLookupByLibrary.simpleMessage("交易可能會失敗"),
     "g_key_sim_reverted_reason": m32,
@@ -2311,8 +2318,24 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_ui3_account_security": MessageLookupByLibrary.simpleMessage("帳戶安全"),
     "g_ui3_activation_time": MessageLookupByLibrary.simpleMessage("啟用時間"),
+    "g_ui3_add_network_warning": MessageLookupByLibrary.simpleMessage(
+      "惡意網路可能顯示虛假餘額並記錄你的活動。請只新增你信任的網路。",
+    ),
     "g_ui3_address_or_ens": MessageLookupByLibrary.simpleMessage("地址或 ENS 名稱"),
     "g_ui3_algo_recipient_no_asset": m76,
+    "g_ui3_approvals_empty": MessageLookupByLibrary.simpleMessage(
+      "未發現對這些合約的授權。",
+    ),
+    "g_ui3_approvals_failed": MessageLookupByLibrary.simpleMessage(
+      "無法在此網路上檢查授權。",
+    ),
+    "g_ui3_approvals_revoke": MessageLookupByLibrary.simpleMessage("撤銷"),
+    "g_ui3_approvals_revoke_confirm": m128,
+    "g_ui3_approvals_scope": MessageLookupByLibrary.simpleMessage(
+      "檢查你的代幣對常見 DEX、聚合器與 NFT 市場合約的授權。",
+    ),
+    "g_ui3_approvals_title": MessageLookupByLibrary.simpleMessage("代幣授權"),
+    "g_ui3_approvals_unlimited": MessageLookupByLibrary.simpleMessage("無限額"),
     "g_ui3_approve_action": m77,
     "g_ui3_approve_failed": MessageLookupByLibrary.simpleMessage("授權失敗"),
     "g_ui3_asset_controls_body": MessageLookupByLibrary.simpleMessage(
@@ -2359,6 +2382,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_borrow": MessageLookupByLibrary.simpleMessage("借款"),
     "g_ui3_borrow_apr": MessageLookupByLibrary.simpleMessage("借款年利率"),
     "g_ui3_borrow_submitted": MessageLookupByLibrary.simpleMessage("借款已提交"),
+    "g_ui3_btc_other_addresses": m129,
     "g_ui3_calldata_required": MessageLookupByLibrary.simpleMessage(
       "請輸入 Calldata",
     ),
@@ -2676,6 +2700,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "更新帳戶電子郵件",
     ),
     "g_ui3_uptime": MessageLookupByLibrary.simpleMessage("在線率"),
+    "g_ui3_watch_asset_mismatch": MessageLookupByLibrary.simpleMessage(
+      "網站提供的代幣資訊與合約不一致，以上數值為從合約讀取的實際值。",
+    ),
     "g_ui3_ws_status": MessageLookupByLibrary.simpleMessage("WS 狀態"),
     "g_ui_aave_lending": MessageLookupByLibrary.simpleMessage("Aave V3 借貸"),
     "g_ui_account_email": MessageLookupByLibrary.simpleMessage("帳戶電子郵件"),

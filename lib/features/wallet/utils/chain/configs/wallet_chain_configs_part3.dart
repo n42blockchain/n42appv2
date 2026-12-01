@@ -630,8 +630,10 @@ Map<String, dynamic> walletChainConfigsPart3 = {
   },
 
   // 49. STRK - Starknet
+  // Starknet accounts need a Starknet SDK and an account-contract deployment;
+  // neither address derivation nor signing exists yet (see kUnsupportedChains).
   CoinType.STRK.name: <String, dynamic>{
-    "showList": true,
+    "showList": false,
     "isTest": false,
     "supportTest": true,
     "addrType": "legacy",

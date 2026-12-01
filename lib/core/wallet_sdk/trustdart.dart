@@ -45,6 +45,7 @@ class Trustdart {
     String pk = '',
     bool isImport = false,
     bool isTest = false,
+    bool logFailure = true,
   }) async {
     try {
       return await _channel.invokeMethod('generateAddress', <String, String>{
@@ -58,7 +59,7 @@ class Trustdart {
         'isTest': '$isTest',
       });
     } catch (e) {
-      AppLogger.w('Trustdart', 'generateAddress: $e');
+      if (logFailure) AppLogger.w('Trustdart', 'generateAddress: $e');
       return {'legacy': ''};
     }
   }

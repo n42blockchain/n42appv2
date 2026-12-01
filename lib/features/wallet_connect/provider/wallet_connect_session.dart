@@ -513,8 +513,14 @@ mixin WalletConnectSession on ChangeNotifier, WalletConnectConnection {
         _handleSwitchEthereumChain(eventData);
         return;
       case "wallet_addEthereumChain":
-        // Remote DApps cannot install RPC endpoints. Do not report a no-op as success.
-        _rejectUnsupportedMethod(eventData);
+        // Remote DApps cannot install RPC endpoints. A chain the wallet
+        // already has is just switched to (EIP-3085 permits this, and many
+        // DApps call add before switch); anything else stays rejected.
+        if (_walletHasRequestedChain(eventData)) {
+          _handleSwitchEthereumChain(eventData);
+        } else {
+          _rejectUnsupportedMethod(eventData);
+        }
         return;
     }
 
@@ -814,6 +820,23 @@ mixin WalletConnectSession on ChangeNotifier, WalletConnectConnection {
         .cast<String>()
         .toList();
     _respondSuccess(eventData, addrs);
+  }
+
+  /// Whether the chain in a switch/add request is already one of the
+  /// wallet's EVM networks.
+  bool _walletHasRequestedChain(wallet_connect.SessionRequestEvent eventData) {
+    final params = eventData.params;
+    if (params is! List || params.isEmpty || params.first is! Map) return false;
+    final rawId = '${(params.first as Map)['chainId'] ?? ''}';
+    final id = rawId.toLowerCase().startsWith('0x')
+        ? int.tryParse(rawId.substring(2), radix: 16)
+        : int.tryParse(rawId);
+    if (id == null) return false;
+    return coinModels.any(
+      (cm) =>
+          cm.config.blockchainType == BlockchainType.Ethereum.name &&
+          (cm.isTest ? cm.coin['chainId_test'] : cm.coin['chainId']) == id,
+    );
   }
 
   /// Handle wallet_switchEthereumChain: update active chain if supported,

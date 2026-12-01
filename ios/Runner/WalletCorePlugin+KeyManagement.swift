@@ -101,7 +101,11 @@ extension WalletCorePlugin {
         var addressMap: [String: String]?
         if chainType == "Bitcoin"{
             let publicKey = privateKey.getPublicKeySecp256k1(compressed: true)
-            let legacyAddress = BitcoinAddress(publicKey: publicKey, prefix: cType!.p2shPrefix)
+            // Legacy = P2PKH. p2shPrefix here produced a P2SH-versioned
+            // encoding of the key hash (DOGE "9…", BTC "3…") that no script
+            // can spend. BTC testnet P2PKH uses version 111 ("m"/"n").
+            let legacyPrefix: UInt8 = (cType! == .bitcoin && isTest == "true") ? 111 : cType!.p2pkhPrefix
+            let legacyAddress = BitcoinAddress(publicKey: publicKey, prefix: legacyPrefix)
             if coin=="BCH" || coin=="DOGE" || coin=="DASH"{
                 addressMap = ["legacy": legacyAddress!.description,]
             }else{
@@ -114,6 +118,12 @@ extension WalletCorePlugin {
                 addressMap = ["legacy": legacyAddress!.description,
                               "segwit": btcAddr,
                 ]
+                // BIP-86 Taproot (mainnet BTC only): the key comes from the
+                // caller's m/86' path; the address is the tweaked x-only key.
+                if cType! == .bitcoin && isTest != "true" {
+                    addressMap?["taproot"] = cType!.deriveAddressFromPublicKeyAndDerivation(
+                        publicKey: publicKey, derivation: .bitcoinTaproot)
+                }
             }
         }else{
             addressMap = ["legacy": cType!.deriveAddress(privateKey: privateKey)]

@@ -1,0 +1,175 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
+import 'package:n42_wallet/features/wallet/api/sender/chain_sender.dart';
+import 'package:n42_wallet/features/wallet/api/sender/evm_sender.dart';
+import 'package:n42_wallet/generated/l10n.dart';
+
+class _FakeSigner extends Trustdart {
+  final payloads = <Map<String, dynamic>>[];
+
+  @override
+  Future<Map> generateAddress(
+    String coin,
+    String path,
+    String addressType, {
+    String mnemonic = '',
+    String passphrase = '',
+    String pk = '',
+    bool isImport = false,
+    bool isTest = false,
+    bool logFailure = true,
+  }) async => {'legacy': '0x0000000000000000000000000000000000000001'};
+
+  @override
+  Future<String> signTransaction(
+    String coin,
+    String path,
+    Map txData, {
+    String mnemonic = '',
+    String pk = '',
+    String passphrase = '',
+  }) async {
+    payloads.add(Map<String, dynamic>.from(txData));
+    return 'f8${List.filled(100, '0').join()}';
+  }
+}
+
+/// eth_gasPrice = 1_000_000 (embeds a large suggested tip, like OP mainnet).
+class _Rpc {
+  late final HttpServer server;
+  String? latestBaseFee = '0x64'; // 100 wei; null → block lookup fails
+
+  Future<void> start() async {
+    server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    server.listen((request) async {
+      final body = jsonDecode(
+        await utf8.decoder.bind(request).join(),
+      ) as Map<String, dynamic>;
+      final Object? result = switch (body['method'] as String) {
+        'eth_chainId' => '0x1',
+        'eth_getBalance' => '0x${(BigInt.one << 100).toRadixString(16)}',
+        'eth_gasPrice' => '0xf4240',
+        'eth_estimateGas' => '0x5208',
+        'eth_getBlockByNumber' =>
+          latestBaseFee == null ? null : {'baseFeePerGas': latestBaseFee},
+        'eth_sendRawTransaction' => '0xfixturehash',
+        _ => '0x0',
+      };
+      request.response.headers.contentType = ContentType.json;
+      request.response.write(
+        jsonEncode({'jsonrpc': '2.0', 'id': body['id'], 'result': result}),
+      );
+      await request.response.close();
+    });
+  }
+
+  String get url => 'http://127.0.0.1:${server.port}';
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  final previousHttpOverrides = HttpOverrides.current;
+  setUpAll(() async {
+    HttpOverrides.global = null;
+    await S.load(const Locale('en'));
+  });
+  tearDownAll(() => HttpOverrides.global = previousHttpOverrides);
+
+  late _Rpc rpc;
+  late _FakeSigner signer;
+  late EvmSender sender;
+  setUp(() async {
+    rpc = _Rpc();
+    await rpc.start();
+    addTearDown(() => rpc.server.close(force: true));
+    signer = _FakeSigner();
+    sender = EvmSender(trustdart: signer);
+  });
+
+  SendParams params({
+    String coinType = 'ETH',
+    BigInt? cap,
+    BigInt? tip,
+    BigInt? tipOverride,
+    BigInt? gasPriceOverride,
+  }) => SendParams(
+    coinType: coinType,
+    fromAddress: '0x0000000000000000000000000000000000000001',
+    toAddress: '0x0000000000000000000000000000000000000002',
+    amount: 0,
+    decimals: 18,
+    path: '',
+    privateKey: 'fixture-key',
+    chainConfig: {'chainId': 1, 'service': rpc.url},
+    nonceOverride: BigInt.zero,
+    valueWeiOverride: BigInt.from(1000),
+    selectedMaxFeePerGas: cap,
+    selectedPriorityFeePerGas: tip,
+    tipOverride: tipOverride,
+    gasPriceOverride: gasPriceOverride,
+  );
+
+  String hex(int v) => v.toRadixString(16);
+
+  test('without a selection the fee is derived from eth_gasPrice', () async {
+    final r = await sender.send(params());
+    expect(r.success, isTrue);
+    expect(signer.payloads.single['gasPrice'], hex(2000000));
+    expect(signer.payloads.single['gasPrice2'], hex(1000000));
+  });
+
+  test('signs with the fee cap and tip the user selected', () async {
+    final r = await sender.send(
+      params(cap: BigInt.from(20000), tip: BigInt.from(300)),
+    );
+    expect(r.success, isTrue);
+    expect(signer.payloads.single['gasPrice'], hex(20000));
+    expect(signer.payloads.single['gasPrice2'], hex(300));
+  });
+
+  test('a stale cap is lifted to latest base fee + tip', () async {
+    rpc.latestBaseFee = '0x2710'; // 10_000
+    final r = await sender.send(
+      params(cap: BigInt.from(5000), tip: BigInt.from(300)),
+    );
+    expect(r.success, isTrue);
+    expect(signer.payloads.single['gasPrice'], hex(10300));
+    expect(signer.payloads.single['gasPrice2'], hex(300));
+  });
+
+  test('base-fee lookup failure keeps the selected cap', () async {
+    rpc.latestBaseFee = null;
+    final r = await sender.send(
+      params(cap: BigInt.from(5000), tip: BigInt.from(300)),
+    );
+    expect(r.success, isTrue);
+    expect(signer.payloads.single['gasPrice'], hex(5000));
+  });
+
+  test('replacement overrides still raise a selected fee', () async {
+    final r = await sender.send(
+      params(
+        cap: BigInt.from(20000),
+        tip: BigInt.from(300),
+        gasPriceOverride: BigInt.from(50000),
+        tipOverride: BigInt.from(4000),
+      ),
+    );
+    expect(r.success, isTrue);
+    expect(signer.payloads.single['gasPrice'], hex(50000));
+    expect(signer.payloads.single['gasPrice2'], hex(4000));
+  });
+
+  test('legacy chains sign with the selected gasPrice', () async {
+    final r = await sender.send(
+      params(coinType: 'ETC', cap: BigInt.from(7000), tip: BigInt.from(7000)),
+    );
+    expect(r.success, isTrue);
+    expect(signer.payloads.single['gasPrice'], hex(7000));
+    expect(signer.payloads.single['is1559'], 'false');
+  });
+}

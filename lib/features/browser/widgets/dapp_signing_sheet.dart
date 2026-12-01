@@ -7,6 +7,9 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:n42_wallet/generated/l10n.dart';
+import 'package:n42_wallet/core/security/tx_simulation_result.dart';
+import 'package:n42_wallet/features/wallet/services/tx_simulation_service.dart';
+import 'package:n42_wallet/features/widgets/tx_simulation_card.dart';
 
 /// Bottom sheet for DApp signing confirmations (EIP-1193 provider).
 ///
@@ -27,12 +30,25 @@ class DAppSigningSheet extends StatelessWidget {
   /// 否则用户看到的是标题 "Sign Message"、内容空白的框，既看不懂也不像授权。
   bool get _isConnect => method == 'eth_requestAccounts';
 
+  /// EIP-747 add-token request: details come from the contract, not the DApp.
+  bool get _isWatchAsset => method == 'wallet_watchAsset';
+
+  /// EIP-3085 add-network request.
+  bool get _isAddChain => method == 'wallet_addEthereumChain';
+
+  /// Requests rendered by their own field list instead of the signing view.
+  bool get _isInfoRequest => _isWatchAsset || _isAddChain;
+
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
     final isTransaction = method.contains('Transaction');
     final title = _isConnect
         ? s.g_key_dapp_connect_title
+        : _isWatchAsset
+        ? s.g_token_m_key_20
+        : _isAddChain
+        ? s.g_token_m_key_19
         : (isTransaction ? s.s_key_3 : s.g_key_msgsign_title);
 
     // 高度上限 + 底部安全区：sheet 以 isScrollControlled 打开时最大可占满全屏，
@@ -91,7 +107,60 @@ class DAppSigningSheet extends StatelessWidget {
                   //
                   // 必须放在可滚动区内：风险字段/警告较多时该横幅很高，若留在
                   // Flexible 之外会挤压滚动区并把底部按钮顶出屏幕。
-                  if (!_isConnect)
+                  if (_isWatchAsset) ...[
+                    _itemWidget(
+                      context,
+                      s.g_token_m_key_7,
+                      details['symbol'].toString(),
+                    ),
+                    _itemWidget(
+                      context,
+                      s.g_token_m_key_8,
+                      details['decimals'].toString(),
+                    ),
+                    _itemWidget(
+                      context,
+                      s.g_key_nft_contract,
+                      details['contract'].toString(),
+                    ),
+                    _itemWidget(
+                      context,
+                      s.g_mining_key84,
+                      details['network'].toString(),
+                    ),
+                    if (details['mismatch'] == true)
+                      _warningText(context, s.g_ui3_watch_asset_mismatch),
+                  ] else if (_isAddChain) ...[
+                    _itemWidget(
+                      context,
+                      s.g_token_m_key_13,
+                      details['name'].toString(),
+                    ),
+                    _itemWidget(
+                      context,
+                      s.g_token_m_key_14,
+                      details['symbol'].toString(),
+                    ),
+                    _itemWidget(
+                      context,
+                      s.g_token_m_key_15,
+                      details['chainId'].toString(),
+                    ),
+                    _itemWidget(
+                      context,
+                      s.g_token_m_key_17,
+                      details['rpc'].toString(),
+                    ),
+                    if (details['builtIn'] != true)
+                      _warningText(context, s.g_ui3_add_network_warning),
+                    if (details['idnHost'] != null)
+                      _warningText(
+                        context,
+                        s.g_ui3_rpc_idn_hostname_warning(
+                          details['idnHost'].toString(),
+                        ),
+                      ),
+                  ] else if (!_isConnect)
                     Builder(
                       builder: (context) {
                         final analysis = _decode(s);
@@ -118,10 +187,14 @@ class DAppSigningSheet extends StatelessWidget {
                         s.g_key_dapp_connect_account,
                         details['address'].toString(),
                       ),
-                  ] else ...[
+                  ] else if (!_isInfoRequest) ...[
                     _itemWidget(context, s.g_ui3_method, method),
                   ],
-                  if (!_isConnect)
+                  if (isTransaction &&
+                      details['coinType'] is String &&
+                      details['to'] is String)
+                    _DAppTxSimulation(details: details),
+                  if (!_isConnect && !_isInfoRequest)
                     if (isTransaction) ...[
                       if (details['from'] != null)
                         _itemWidget(
@@ -216,6 +289,16 @@ class DAppSigningSheet extends StatelessWidget {
   /// 调用方隐藏横幅、不影响原始数据的展示。
   /// Pops the sheet once. A fast double tap would otherwise pop a second
   /// time and close the browser page underneath.
+  Widget _warningText(BuildContext context, String text) => Padding(
+    padding: EdgeInsets.only(top: AppSpacing.space4),
+    child: Text(
+      text,
+      style: AppTypography.body.copyWith(
+        color: AppColorTokens.of(context).danger,
+      ),
+    ),
+  );
+
   void _close(BuildContext context, bool approved) {
     final route = ModalRoute.of(context);
     if (route != null && !route.isCurrent) return;
@@ -249,7 +332,12 @@ class DAppSigningSheet extends StatelessWidget {
         // personal_sign / eth_sign
         final msg = (details['message'] ?? details['data'] ?? '').toString();
         if (msg.isEmpty) return null;
-        result = SignatureDecoder.decodePersonalSign(msg);
+        result = SignatureDecoder.decodePersonalSign(
+          msg,
+          requestOrigin: origin,
+          signerAddress: details['address']?.toString(),
+          chainId: details['chainId'] is int ? details['chainId'] as int : null,
+        );
       }
 
       return TxRiskAnalysis(
@@ -311,4 +399,48 @@ class DAppSigningSheet extends StatelessWidget {
     if (s.length <= maxLen) return s;
     return '${s.substring(0, maxLen)}...';
   }
+}
+
+/// Simulates a DApp transaction while the user reviews it: whether it
+/// reverts and which assets it moves out of / into the wallet.
+class _DAppTxSimulation extends StatefulWidget {
+  const _DAppTxSimulation({required this.details});
+
+  final Map<String, dynamic> details;
+
+  @override
+  State<_DAppTxSimulation> createState() => _DAppTxSimulationState();
+}
+
+class _DAppTxSimulationState extends State<_DAppTxSimulation> {
+  late final Future<TxSimulationResult> _result;
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.details;
+    final rawValue = d['value']?.toString() ?? '';
+    final value = rawValue.startsWith('0x') && rawValue.length > 2
+        ? BigInt.tryParse(rawValue.substring(2), radix: 16)
+        : null;
+    _result = TxSimulationService.simulate(
+      coinType: d['coinType'] as String,
+      from: d['from']?.toString() ?? '',
+      to: d['to'] as String,
+      data: d['data']?.toString() ?? '0x',
+      value: value,
+      isTest: d['isTest'] == true,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<TxSimulationResult>(
+    future: _result,
+    builder: (context, snapshot) => Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.space4),
+      child: TxSimulationCard(
+        result: snapshot.data ?? TxSimulationResult.simulating(),
+      ),
+    ),
+  );
 }

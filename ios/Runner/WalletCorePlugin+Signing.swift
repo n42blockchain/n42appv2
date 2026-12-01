@@ -736,7 +736,110 @@ extension WalletCorePlugin {
         return txHash
     }
 
+    /// Input sequence: BTC opts into BIP-125 replace-by-fee (0xFFFFFFFD) so a
+    /// stuck transaction can be sped up or cancelled. Other UTXO chains (BCH,
+    /// DOGE, ...) do not support RBF and keep 0xFFFFFFFF (final).
+    func utxoSequence(_ coinType: CoinType) -> UInt32 {
+        return coinType == .bitcoin ? 0xFFFF_FFFD : UInt32.max
+    }
+
+    // MARK: - Taproot (BIP-86 key path) via BitcoinV2
+
+    /// True when any input to spend is a P2TR output (`OP_1 <32 bytes>`).
+    /// The V1 signer cannot spend those; everything else keeps using V1.
+    func isTaprootSpend(_ txData: [String: Any]) -> Bool {
+        guard let utxos = txData["utxo"] as? [[String: Any]] else { return false }
+        return utxos.contains { (($0["script"] as? String) ?? "").lowercased().hasPrefix("5120")
+            && (($0["script"] as? String) ?? "").count == 68 }
+    }
+
+    /// BitcoinV2 input for a key-path Taproot spend of [txData]'s UTXOs
+    /// (all inputs must belong to [privateKey]): exact-amount payment with
+    /// change back to `changeAddress`, or a sweep when `max` is set.
+    func taprootSigningInput(privateKey: PrivateKey, txData: [String: Any]) -> BitcoinV2SigningInput? {
+        guard let utxos = txData["utxo"] as? [[String: Any]], !utxos.isEmpty,
+              let toAddress = txData["toAddress"] as? String,
+              let changeAddress = txData["changeAddress"] as? String,
+              let byteFee = (txData["byteFee"] as? NSNumber)?.int64Value else { return nil }
+        let max = txData["max"] as? Bool ?? false
+        let amount = (txData["amount"] as? NSNumber)?.int64Value
+        if !max && (amount ?? 0) <= 0 { return nil }
+        let internalKey = privateKey.getPublicKeySecp256k1(compressed: true).data
+        var inputs: [BitcoinV2Input] = []
+        for utx in utxos {
+            guard let txid = utx["txid"] as? String,
+                  let txidBytes = Data(hexString: txid), txidBytes.count == 32,
+                  let vout = (utx["vout"] as? NSNumber)?.uint32Value,
+                  let valueText = utx["value"] as? String, let value = Int64(valueText) else { return nil }
+            inputs.append(BitcoinV2Input.with {
+                $0.outPoint = UtxoOutPoint.with {
+                    $0.hash = Data(txidBytes.reversed())
+                    $0.vout = vout
+                }
+                // BIP-125 opt-in RBF, same as the V1 path.
+                $0.sequence = BitcoinV2Input.Sequence.with { $0.sequence = 0xFFFF_FFFD }
+                $0.value = value
+                $0.sighashType = BitcoinSigHashType.all.rawValue
+                $0.scriptBuilder = BitcoinV2Input.InputBuilder.with { $0.p2TrKeyPath = internalKey }
+            })
+        }
+        return BitcoinV2SigningInput.with {
+            $0.builder = BitcoinV2TransactionBuilder.with {
+                $0.version = .v2
+                $0.feePerVb = byteFee
+                $0.inputSelector = .useAll
+                $0.fixedDustThreshold = 546
+                $0.inputs = inputs
+                if max {
+                    $0.maxAmountOutput = BitcoinV2Output.with { $0.toAddress = toAddress }
+                } else {
+                    $0.outputs = [BitcoinV2Output.with {
+                        $0.toAddress = toAddress
+                        $0.value = amount!
+                    }]
+                    $0.changeOutput = BitcoinV2Output.with { $0.toAddress = changeAddress }
+                }
+            }
+            $0.chainInfo = BitcoinV2ChainInfo.with {
+                $0.p2PkhPrefix = 0
+                $0.p2ShPrefix = 5
+                $0.hrp = "bc"
+            }
+            $0.privateKeys = [privateKey.data]
+        }
+    }
+
+    func signBitcoinTaproot(privateKey: PrivateKey, txData: [String: Any]) -> String? {
+        guard let v2 = taprootSigningInput(privateKey: privateKey, txData: txData) else { return nil }
+        let output: BitcoinSigningOutput = AnySigner.sign(
+            input: BitcoinSigningInput.with { $0.signingV2 = v2 }, coin: .bitcoin)
+        let result = output.signingResultV2
+        guard output.error == .ok, result.error == .ok, !result.encoded.isEmpty else {
+            NSLog("[WalletCore] taproot sign failed: %@ %@", output.errorMessage, result.errorMessage)
+            return nil
+        }
+        return result.encoded.hexString
+    }
+
+    /// Virtual size of the Taproot spend, as the V1 maxValue path reports
+    /// the signed byte size.
+    func planBitcoinTaproot(privateKey: PrivateKey, txData: [String: Any]) -> String? {
+        guard let v2 = taprootSigningInput(privateKey: privateKey, txData: txData) else { return nil }
+        let plan: BitcoinTransactionPlan = AnySigner.plan(
+            input: BitcoinSigningInput.with { $0.signingV2 = v2 }, coin: .bitcoin)
+        let result = plan.planningResultV2
+        guard plan.error == .ok, result.error == .ok, result.vsizeEstimate > 0 else {
+            NSLog("[WalletCore] taproot plan failed: %@", result.errorMessage)
+            return nil
+        }
+        return String(result.vsizeEstimate)
+    }
+
     func signBitcoinTransaction(wallet: HDWallet?, path: String, txData:  [String: Any],coinType: CoinType,pk: PrivateKey?) -> String? {
+        if coinType == .bitcoin && isTaprootSpend(txData) {
+            guard let key = resolveSigningPrivateKey(wallet: wallet, coin: coinType, path: path, privateKey: pk) else { return nil }
+            return signBitcoinTaproot(privateKey: key, txData: txData)
+        }
         //if wallet == nil { return nil}
         //let privateKey = wallet!.getKey(coin: coinType, derivationPath: path)
         guard let privateKey = resolveSigningPrivateKey(wallet: wallet, coin: coinType, path: path, privateKey: pk) else {
@@ -767,7 +870,7 @@ extension WalletCorePlugin {
                 $0.outPoint.hash = Data.reverse(hexString: utx["txid"] as! String)
                 //Data(Data(hexString: utx["txid"] as! String)!.reversed())
                 $0.outPoint.index = utx["vout"] as! UInt32
-                $0.outPoint.sequence = UINT32_MAX
+                $0.outPoint.sequence = utxoSequence(coinType)
                 $0.amount = Int64.init(utx["value"] as! String)!
                 $0.script = lockScript
 
@@ -865,6 +968,10 @@ extension WalletCorePlugin {
     }
 
     func signBitcoinTransaction_maxValue(wallet: HDWallet?, path: String, txData:  [String: Any],coinType: CoinType,pk: PrivateKey?) -> String? {
+        if coinType == .bitcoin && isTaprootSpend(txData) {
+            guard let key = resolveSigningPrivateKey(wallet: wallet, coin: coinType, path: path, privateKey: pk) else { return nil }
+            return planBitcoinTaproot(privateKey: key, txData: txData)
+        }
         //if wallet == nil { return nil}
         //let privateKey = wallet!.getKey(coin: coinType, derivationPath: path)
         guard let privateKey = resolveSigningPrivateKey(wallet: wallet, coin: coinType, path: path, privateKey: pk) else {
@@ -902,7 +1009,7 @@ extension WalletCorePlugin {
                 $0.outPoint.hash = Data.reverse(hexString: utx["txid"] as! String)
                 //Data(Data(hexString: utx["txid"] as! String)!.reversed())
                 $0.outPoint.index = utx["vout"] as! UInt32
-                $0.outPoint.sequence = UINT32_MAX
+                $0.outPoint.sequence = utxoSequence(coinType)
                 $0.amount = Int64.init(utx["value"] as! String)!
                 $0.script = lockScript//.data
 

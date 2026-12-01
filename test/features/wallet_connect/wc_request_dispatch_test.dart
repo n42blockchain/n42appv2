@@ -130,6 +130,22 @@ void main() {
     },
   );
 
+  test('remote add-chain for a chain the wallet has just switches', () async {
+    provider.coinModels.add(sessionCoin(type: 'MATIC', chainId: 137));
+    await provider.setActionDataMap(
+      sessionRequest('wallet_addEthereumChain', [
+        {
+          'chainId': '0x89',
+          'rpcUrls': ['https://attacker.example'],
+        },
+      ]),
+    );
+    expect(provider.coinModels, hasLength(2)); // nothing installed
+    expect(provider.coinModelsIndex, 1);
+    expect(client.responses.single.$2.error, isNull);
+    expect(provider.initializedChains, isEmpty);
+  });
+
   test(
     'null signing params stop before key initialization or preview',
     () async {

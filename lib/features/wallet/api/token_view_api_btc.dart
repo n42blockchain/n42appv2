@@ -27,6 +27,37 @@ extension TokenViewApiBtc on TokenViewApi {
     }
   }
 
+  /// Fee rate (sat/vB) for a Bitcoin-family coin.
+  ///
+  /// - BTC: the existing fee endpoint.
+  /// - LTC: litecoinspace.org (mempool-based) `halfHourFee`; the static rate
+  ///   is the fallback.
+  /// - BCH / DOGE / DASH: static rates. Public estimators for these chains
+  ///   (e.g. BlockCypher) overshoot by 2–40× while blocks are rarely full, and
+  ///   the static values already clear each network's relay minimum.
+  ///
+  /// Never fails: on any error the static rate from [getCoinGas] is returned.
+  Future<int> getUtxoFeeRate(String coinType, {bool isTest = false}) async {
+    final fallback = getCoinGas(coinType);
+    try {
+      if (coinType == CoinType.BTC.name) {
+        final mm = await getGasFeeBtc(isTest: isTest);
+        final rate = mm.error ? null : mm.data;
+        return rate is int && rate > 0 ? rate : fallback;
+      }
+      if (coinType == CoinType.LTC.name && !isTest) {
+        final data = await BaseApi.requestEmptyH.get(
+          'https://litecoinspace.org/api/v1/fees/recommended',
+          params: {},
+        );
+        final rate = data is Map ? data['halfHourFee'] : null;
+        // Clamp to a sane window so a bad response cannot strand or overpay.
+        if (rate is int && rate >= 1 && rate <= 500) return rate;
+      }
+    } catch (_) {}
+    return fallback;
+  }
+
   /// 获取 BTC 类余额
   Future<MessageModel> getBalanceBtc(
     String coinType,

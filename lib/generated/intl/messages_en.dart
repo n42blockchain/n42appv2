@@ -198,11 +198,17 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m76(address, asset) =>
       "The recipient address ${address} has not opted in to asset ${asset} and cannot receive it.";
 
+  static String m128(spender, token) =>
+      "Revoke ${spender}\'s permission to spend your ${token}? This sends a transaction and costs gas.";
+
   static String m77(action) => "Approve ${action}";
 
   static String m78(name) => "${name} · Asset controls";
 
   static String m79(index) => "Operation #${index}: invalid address or amount";
+
+  static String m129(amount, count) =>
+      "${amount} BTC is on ${count} other addresses of this wallet (for example change addresses created by another app). This app only manages its first address.";
 
   static String m80(action) => "Confirm ${action}";
 
@@ -2260,6 +2266,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_share_code": MessageLookupByLibrary.simpleMessage("Share QR code"),
     "g_key_share_link": MessageLookupByLibrary.simpleMessage("Share link"),
     "g_key_share_method": MessageLookupByLibrary.simpleMessage("Share method"),
+    "g_key_sim_balance_changes": MessageLookupByLibrary.simpleMessage(
+      "Estimated balance changes",
+    ),
     "g_key_sim_gas_estimate": m31,
     "g_key_sim_reverted": MessageLookupByLibrary.simpleMessage(
       "Transaction will likely fail",
@@ -3198,10 +3207,30 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_activation_time": MessageLookupByLibrary.simpleMessage(
       "Activation Time",
     ),
+    "g_ui3_add_network_warning": MessageLookupByLibrary.simpleMessage(
+      "A malicious network can show false balances and record your activity. Only add networks you trust.",
+    ),
     "g_ui3_address_or_ens": MessageLookupByLibrary.simpleMessage(
       "Address or ENS name",
     ),
     "g_ui3_algo_recipient_no_asset": m76,
+    "g_ui3_approvals_empty": MessageLookupByLibrary.simpleMessage(
+      "No approvals to these contracts.",
+    ),
+    "g_ui3_approvals_failed": MessageLookupByLibrary.simpleMessage(
+      "Could not check approvals on this network.",
+    ),
+    "g_ui3_approvals_revoke": MessageLookupByLibrary.simpleMessage("Revoke"),
+    "g_ui3_approvals_revoke_confirm": m128,
+    "g_ui3_approvals_scope": MessageLookupByLibrary.simpleMessage(
+      "Checks your tokens against common DEX, aggregator and NFT marketplace contracts.",
+    ),
+    "g_ui3_approvals_title": MessageLookupByLibrary.simpleMessage(
+      "Token approvals",
+    ),
+    "g_ui3_approvals_unlimited": MessageLookupByLibrary.simpleMessage(
+      "Unlimited",
+    ),
     "g_ui3_approve_action": m77,
     "g_ui3_approve_failed": MessageLookupByLibrary.simpleMessage(
       "Approval failed",
@@ -3258,6 +3287,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_borrow_submitted": MessageLookupByLibrary.simpleMessage(
       "Borrow submitted",
     ),
+    "g_ui3_btc_other_addresses": m129,
     "g_ui3_calldata_required": MessageLookupByLibrary.simpleMessage(
       "Calldata is required",
     ),
@@ -3673,6 +3703,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Update account email",
     ),
     "g_ui3_uptime": MessageLookupByLibrary.simpleMessage("Uptime"),
+    "g_ui3_watch_asset_mismatch": MessageLookupByLibrary.simpleMessage(
+      "The site\'s token details differ from the contract. The values shown were read from the contract.",
+    ),
     "g_ui3_ws_status": MessageLookupByLibrary.simpleMessage("WS Status"),
     "g_ui_aave_lending": MessageLookupByLibrary.simpleMessage(
       "Aave V3 Lending",

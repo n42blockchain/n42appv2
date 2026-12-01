@@ -23,6 +23,7 @@ class _FakeSigner extends Trustdart {
     String pk = '',
     bool isImport = false,
     bool isTest = false,
+    bool logFailure = true,
   }) async => {'legacy': '0x0000000000000000000000000000000000000001'};
 
   @override

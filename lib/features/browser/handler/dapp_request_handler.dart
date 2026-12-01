@@ -1,12 +1,20 @@
 import 'dart:convert';
+import 'dart:math';
+import 'package:n42_wallet/core/utils/abi_string.dart';
+
+export 'package:n42_wallet/core/utils/abi_string.dart' show decodeAbiStringOrBytes32;
+
+
 import 'dart:typed_data';
 
 import 'package:http/http.dart';
 import 'package:n42_wallet/core/config/proxy_config.dart';
 import 'package:n42_wallet/core/providers/service_providers.dart';
+import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
+import 'package:n42_wallet/features/wallet/provider/wallet_action_provider.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart'
-    show selectedWalletIndexProvider;
+    show selectedWalletIndexProvider, wapBridgeProvider;
 import 'package:n42_wallet/main.dart' show globalProviderContainer;
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
@@ -14,6 +22,9 @@ import 'package:eip712/eip712.dart';
 import 'package:web3dart/web3dart.dart' as web3;
 import 'package:web3dart/web3dart.dart' show bytesToHex;
 import 'package:wallet/wallet.dart' as wallet_types;
+import 'package:n42_wallet/core/security/rpc_endpoint_policy.dart';
+import 'package:n42_wallet/features/wallet/utils/chain/chain_url_registry.dart';
+import 'package:n42_wallet/features/wallet/utils/chain/custom_evm_chain.dart';
 
 /// Callback to show a signing confirmation dialog.
 /// Returns `true` if the user approved, `false` if rejected.
@@ -120,8 +131,10 @@ class DAppRequestHandler {
         return _handleSwitchChain(params);
 
       case 'wallet_addEthereumChain':
-        // Try to switch if we already support the chain; otherwise error
-        return _handleSwitchChain(params);
+        return _handleAddChain(params, requestOrigin, validateRequest);
+
+      case 'wallet_watchAsset':
+        return _handleWatchAsset(params, requestOrigin, validateRequest);
 
       case 'personal_sign':
         return _handlePersonalSign(params, requestOrigin, validateRequest);
@@ -144,6 +157,15 @@ class DAppRequestHandler {
 
       case 'eth_sendTransaction':
         return _handleSendTransaction(params, requestOrigin, validateRequest);
+
+      case 'wallet_getCapabilities':
+        return _handleGetCapabilities(params);
+
+      case 'wallet_sendCalls':
+        return _handleSendCalls(params, requestOrigin, validateRequest);
+
+      case 'wallet_getCallsStatus':
+        return _handleGetCallsStatus(params);
 
       case 'eth_signTransaction':
         return _handleSignTransaction(params, requestOrigin, validateRequest);
@@ -174,7 +196,8 @@ class DAppRequestHandler {
 
   // ── Chain switching ────────────────────────────────────────────────────────
 
-  String? _handleSwitchChain(List<dynamic> params) {
+  /// Parses the `chainId` hex quantity from switch/add chain params.
+  static int _parseChainIdParam(List<dynamic> params) {
     if (params.isEmpty) {
       throw {'code': -32602, 'message': 'Missing params'};
     }
@@ -193,24 +216,163 @@ class DAppRequestHandler {
         ? chainIdRaw.substring(2)
         : chainIdRaw;
     final targetChainId = int.tryParse(chainIdStripped, radix: 16);
-    if (targetChainId == null) {
+    if (targetChainId == null || targetChainId <= 0) {
       throw {'code': -32602, 'message': 'Invalid chainId format'};
     }
+    return targetChainId;
+  }
 
+  int? _indexOfChain(int chainId) {
     for (int i = 0; i < ethCoinModels.length; i++) {
       final cm = ethCoinModels[i];
       final cmChainId = cm.isTest
           ? cm.coin['chainId_test']
           : cm.coin['chainId'];
-      if (cmChainId == targetChainId) {
-        if (_selectedChainIndex != i) _chainRevision++;
-        _selectedChainIndex = i;
-        _web3client?.dispose();
-        _web3client = null;
-        return null; // success (null means no error)
-      }
+      if (cmChainId == chainId) return i;
     }
-    throw {'code': 4902, 'message': 'Unrecognized chain ID'};
+    return null;
+  }
+
+  String? _handleSwitchChain(List<dynamic> params) {
+    final targetChainId = _parseChainIdParam(params);
+    final i = _indexOfChain(targetChainId);
+    if (i == null) throw {'code': 4902, 'message': 'Unrecognized chain ID'};
+    if (_selectedChainIndex != i) _chainRevision++;
+    _selectedChainIndex = i;
+    _web3client?.dispose();
+    _web3client = null;
+    return null; // success (null means no error)
+  }
+
+  /// Chain added by the last `wallet_addEthereumChain`, to be switched to
+  /// once the browser rebuilds the handler with the new wallet chain list.
+  int? _chainToSwitchAfterAdd;
+
+  /// Returns and clears the chain to switch to after an add (see above).
+  int? takeChainToSwitchAfterAdd() {
+    final id = _chainToSwitchAfterAdd;
+    _chainToSwitchAfterAdd = null;
+    return id;
+  }
+
+  /// EIP-3085. A chain already in the wallet is simply switched to. A
+  /// built-in chain is added from the wallet's own registry (the DApp's RPC
+  /// is ignored). Anything else becomes a custom network only after the user
+  /// approves it and its RPC proves the requested chain ID and genesis.
+  Future<String?> _handleAddChain(
+    List<dynamic> params,
+    String origin,
+    void Function() validateRequest,
+  ) async {
+    final chainId = _parseChainIdParam(params);
+    if (_indexOfChain(chainId) != null) return _handleSwitchChain(params);
+    final request = params[0] as Map;
+
+    final builtInKey = CustomEvmChain.builtInKeyFor(chainId);
+    if (builtInKey != null) {
+      final wap = globalProviderContainer.read(wapBridgeProvider);
+      final config = json.decode(
+        json.encode(allChainUrlMap[builtInKey]),
+      ) as Map<String, dynamic>;
+      final base = config['baseInfo'] as Map<String, dynamic>;
+      final approved = await _requestApproval(
+        origin: origin,
+        method: 'wallet_addEthereumChain',
+        details: {
+          'name': base['name'],
+          'symbol': base['unit'],
+          'chainId': chainId,
+          'rpc': Uri.tryParse('${base['service']}')?.host ?? '',
+          'builtIn': true,
+        },
+      );
+      if (!approved) throw {'code': 4001, 'message': 'User rejected'};
+      validateRequest();
+      await wap.addWalletChain(config);
+      _chainToSwitchAfterAdd = chainId;
+      return null;
+    }
+
+    final name = request['chainName']?.toString().trim() ?? '';
+    final currency = request['nativeCurrency'];
+    final symbol = currency is Map
+        ? currency['symbol']?.toString().trim().toUpperCase() ?? ''
+        : '';
+    final decimals = currency is Map ? currency['decimals'] : null;
+    final rpcs = request['rpcUrls'];
+    final rpc = rpcs is List && rpcs.isNotEmpty ? rpcs.first.toString() : '';
+    final explorers = request['blockExplorerUrls'];
+    final explorer = explorers is List && explorers.isNotEmpty
+        ? explorers.first.toString()
+        : '';
+    if (name.isEmpty || name.length > 30) {
+      throw {'code': -32602, 'message': 'Invalid chainName'};
+    }
+    if (!RegExp(r'^[A-Z0-9]{1,10}$').hasMatch(symbol)) {
+      throw {'code': -32602, 'message': 'Invalid nativeCurrency.symbol'};
+    }
+    // EIP-3085: the native currency of an EVM chain has 18 decimals.
+    if (decimals != 18) {
+      throw {'code': -32602, 'message': 'nativeCurrency.decimals must be 18'};
+    }
+    if (!RpcEndpointPolicy.isValid(rpc)) {
+      throw {'code': -32602, 'message': 'rpcUrls must contain an https URL'};
+    }
+    if (explorer.isNotEmpty &&
+        !(Uri.tryParse(explorer)?.isScheme('https') ?? false)) {
+      throw {'code': -32602, 'message': 'Invalid blockExplorerUrls'};
+    }
+    // The symbol is the wallet's chain key: it must not shadow a built-in
+    // chain or one the user already added.
+    final wap = globalProviderContainer.read(wapBridgeProvider);
+    if (allChainUrlMap[symbol] != null || wap.walletMap[symbol] != null) {
+      throw {'code': -32602, 'message': 'Symbol already used by a network'};
+    }
+
+    final endpoint = RpcEndpointPolicy.parse(rpc);
+    final approved = await _requestApproval(
+      origin: origin,
+      method: 'wallet_addEthereumChain',
+      details: {
+        'name': name,
+        'symbol': symbol,
+        'chainId': chainId,
+        'rpc': endpoint.host,
+        'builtIn': false,
+        'idnHost': RpcEndpointPolicy.needsHostnameWarning(endpoint)
+            ? endpoint.host
+            : null,
+      },
+    );
+    if (!approved) throw {'code': 4001, 'message': 'User rejected'};
+    validateRequest();
+
+    final check = await CustomEvmChain.verifyRpc(rpc, chainId);
+    if (!check.isOk) {
+      throw {
+        'code': -32603,
+        'message': switch (check.failure!) {
+          CustomRpcFailure.unreachable => 'RPC is unreachable',
+          CustomRpcFailure.chainIdMismatch =>
+            'RPC reports chain ID ${check.reportedChainId}, not $chainId',
+          CustomRpcFailure.genesisUnverified => 'RPC genesis unverified',
+        },
+      };
+    }
+    validateRequest();
+    await wap.addWalletChain(
+      CustomEvmChain.buildConfig(
+        symbol: symbol,
+        name: name,
+        decimals: 18,
+        chainId: chainId,
+        rpc: rpc,
+        genesisHash: check.genesisHash!,
+        browser: explorer,
+      ),
+    );
+    _chainToSwitchAfterAdd = chainId;
+    return null;
   }
 
   // ── Signing methods ────────────────────────────────────────────────────────
@@ -234,7 +396,7 @@ class DAppRequestHandler {
     final approved = await _requestApproval(
       origin: origin,
       method: 'personal_sign',
-      details: {'message': rawData},
+      details: {'message': rawData, 'address': address, 'chainId': chainIdInt},
     );
     if (!approved) throw {'code': 4001, 'message': 'User rejected'};
     validateRequest();
@@ -324,10 +486,16 @@ class DAppRequestHandler {
       throw {'code': -32602, 'message': 'From address does not match wallet'};
     }
 
+    final chain = ethCoinModels[_selectedChainIndex];
     final approved = await _requestApproval(
       origin: origin,
       method: method,
-      details: txMap,
+      // Chain identity lets the sheet simulate the call (balance changes).
+      details: {
+        ...txMap,
+        'coinType': chain.config.coinType,
+        'isTest': chain.isTest,
+      },
     );
     if (!approved) throw {'code': 4001, 'message': 'User rejected'};
     validateRequest();
@@ -383,6 +551,245 @@ class DAppRequestHandler {
     );
     validateRequest();
     return bytesToHex(signed, include0x: true);
+  }
+
+  // ── EIP-747 wallet_watchAsset ─────────────────────────────────────────────
+
+  /// Adds an ERC-20 token to the wallet after the user confirms.
+  ///
+  /// Symbol and decimals are read from the contract on the current chain;
+  /// the DApp's values are only compared, never trusted, so a page cannot
+  /// plant a token that mislabels its units or impersonates another ticker.
+  /// The DApp-supplied image URL is ignored.
+  Future<bool> _handleWatchAsset(
+    List<dynamic> params,
+    String origin,
+    void Function() validateRequest,
+  ) async {
+    final request = params.isNotEmpty ? params.first : null;
+    if (request is! Map) {
+      throw {'code': -32602, 'message': 'Invalid wallet_watchAsset params'};
+    }
+    if (request['type']?.toString().toUpperCase() != 'ERC20') {
+      throw {'code': -32602, 'message': 'Only ERC20 assets are supported'};
+    }
+    final options = request['options'];
+    final contract = options is Map ? options['address']?.toString() : null;
+    if (contract == null ||
+        !RegExp(r'^0x[0-9a-fA-F]{40}$').hasMatch(contract)) {
+      throw {'code': -32602, 'message': 'Invalid token address'};
+    }
+
+    final chainModel = ethCoinModels[_selectedChainIndex];
+    final coinType = chainModel.config.coinType;
+    final wap = globalProviderContainer.read(wapBridgeProvider);
+    final chain = (wap.walletMap[coinType.toUpperCase()] as Map?)
+        ?.cast<String, dynamic>();
+    if (chain == null) {
+      throw {'code': 4901, 'message': 'Chain not available in this wallet'};
+    }
+    final key = contract.toUpperCase();
+    Object? existing = chain['mainnets'];
+    if (chain['isTest'] == true) {
+      final testnets = chain['testnets'];
+      final first = testnets is List && testnets.isNotEmpty
+          ? testnets.first
+          : null;
+      existing = first is Map ? first['testnetContract'] : null;
+    }
+    if (existing is Map && existing[key] != null) return true;
+
+    final String symbol;
+    final int decimals;
+    try {
+      final rawSymbol = await _forwardToRpc('eth_call', [
+        {'to': contract, 'data': '0x95d89b41'},
+        'latest',
+      ]);
+      final rawDecimals = await _forwardToRpc('eth_call', [
+        {'to': contract, 'data': '0x313ce567'},
+        'latest',
+      ]);
+      symbol = decodeAbiStringOrBytes32(rawSymbol);
+      decimals = BigInt.parse(
+        (rawDecimals as String).substring(2),
+        radix: 16,
+      ).toInt();
+    } catch (_) {
+      throw {'code': -32602, 'message': 'Not an ERC20 token on this network'};
+    }
+    if (symbol.isEmpty || decimals < 0 || decimals > 36) {
+      throw {'code': -32602, 'message': 'Not an ERC20 token on this network'};
+    }
+    validateRequest();
+
+    final claimedSymbol = options['symbol']?.toString();
+    final claimedDecimals = int.tryParse('${options['decimals']}');
+    final approved = await _requestApproval(
+      origin: origin,
+      method: 'wallet_watchAsset',
+      details: {
+        'contract': contract,
+        'symbol': symbol,
+        'decimals': decimals,
+        'network': chainModel.coin['name']?.toString() ?? coinType,
+        'mismatch':
+            (claimedSymbol != null && claimedSymbol != symbol) ||
+            (claimedDecimals != null && claimedDecimals != decimals),
+      },
+    );
+    if (!approved) {
+      throw {'code': 4001, 'message': 'User rejected the request'};
+    }
+    validateRequest();
+
+    final baseInfo = (chain['baseInfo'] as Map?)?.cast<String, dynamic>();
+    if (baseInfo == null) {
+      throw {'code': 4901, 'message': 'Chain not available in this wallet'};
+    }
+    final token = json.decode(json.encode(baseInfo)) as Map<String, dynamic>
+      ..['isContract'] = true
+      ..['contract'] = contract
+      ..['contract_test'] = ''
+      ..['balance'] = '0'
+      ..['balance_test'] = '0'
+      ..['coinPrice'] = 0.0
+      ..['percentage'] = 0.0
+      ..['canEdit'] = true
+      ..['customer'] = true
+      ..['icon'] = ''
+      ..['name'] = symbol
+      ..['miniName'] = symbol
+      ..['unit'] = symbol
+      ..['mKey'] = key
+      ..['decimals'] = decimals
+      ..['decimals_verified'] = true;
+    wap.addWalletChainToken(token);
+    return true;
+  }
+
+  // ── EIP-5792 wallet_sendCalls ─────────────────────────────────────────────
+
+  static const _callsVersion = '2.0.0';
+  static const _maxCallsPerBundle = 10;
+
+  /// Submitted bundles: id → (chain ID, transaction hashes in call order).
+  final Map<String, (int, List<String>)> _bundles = {};
+
+  /// This wallet's accounts are EOAs: calls run one after another, never
+  /// atomically, so every chain reports `atomic: unsupported`.
+  Map<String, dynamic> _handleGetCapabilities(List<dynamic> params) {
+    if (params.isEmpty ||
+        params.first.toString().toLowerCase() != address.toLowerCase()) {
+      throw {'code': 4100, 'message': 'Unauthorized account'};
+    }
+    final requested = params.length > 1 && params[1] is List
+        ? (params[1] as List).map((e) => e.toString().toLowerCase()).toSet()
+        : null;
+    return {
+      for (final cm in ethCoinModels)
+        '0x${(cm.isTest ? cm.coin['chainId_test'] : cm.coin['chainId']).toRadixString(16)}':
+            {
+              'atomic': {'status': 'unsupported'},
+            },
+    }..removeWhere((k, _) => requested != null && !requested.contains(k));
+  }
+
+  /// Sends each call as its own `eth_sendTransaction`, so every call keeps
+  /// the normal approval, simulation and signing checks.
+  Future<Map<String, String>> _handleSendCalls(
+    List<dynamic> params,
+    String origin,
+    void Function() validateRequest,
+  ) async {
+    final request = params.isNotEmpty ? params.first : null;
+    if (request is! Map || request['calls'] is! List) {
+      throw {'code': -32602, 'message': 'Invalid wallet_sendCalls params'};
+    }
+    if (request['atomicRequired'] == true) {
+      throw {'code': 5760, 'message': 'Atomicity not supported'};
+    }
+    final capabilities = request['capabilities'];
+    if (capabilities is Map &&
+        capabilities.values.any((c) => c is! Map || c['optional'] != true)) {
+      throw {'code': 5700, 'message': 'Unsupported non-optional capability'};
+    }
+    final chain = request['chainId']?.toString() ?? '';
+    if (chain.toLowerCase() != chainIdHex.toLowerCase()) {
+      throw {'code': 5710, 'message': 'Unsupported chain ID'};
+    }
+    final from = request['from']?.toString();
+    if (from != null && from.toLowerCase() != address.toLowerCase()) {
+      throw {'code': 4100, 'message': 'Unauthorized account'};
+    }
+    final calls = (request['calls'] as List).cast<Object?>();
+    if (calls.isEmpty || calls.length > _maxCallsPerBundle) {
+      throw {'code': 5740, 'message': 'Bundle too large'};
+    }
+    final idParam = request['id']?.toString();
+    final id = idParam ?? _newBundleId();
+    if (_bundles.containsKey(id)) {
+      throw {'code': 5720, 'message': 'Duplicate bundle ID'};
+    }
+
+    final hashes = <String>[];
+    _bundles[id] = (chainIdInt, hashes);
+    for (final call in calls) {
+      if (call is! Map) {
+        throw {'code': -32602, 'message': 'Invalid call'};
+      }
+      final tx = <String, dynamic>{
+        'from': address,
+        if (call['to'] != null) 'to': call['to'],
+        if (call['data'] != null) 'data': call['data'],
+        if (call['value'] != null) 'value': call['value'],
+      };
+      // A rejection stops the bundle; calls already sent stay recorded so
+      // getCallsStatus reports the partial result.
+      hashes.add(await _handleSendTransaction([tx], origin, validateRequest));
+    }
+    return {'id': id};
+  }
+
+  String _newBundleId() {
+    final r = Random.secure();
+    return '0x${List.generate(32, (_) => r.nextInt(256).toRadixString(16).padLeft(2, '0')).join()}';
+  }
+
+  Future<Map<String, dynamic>> _handleGetCallsStatus(
+    List<dynamic> params,
+  ) async {
+    final id = params.isNotEmpty ? params.first.toString() : '';
+    final bundle = _bundles[id];
+    if (bundle == null) {
+      throw {'code': 5730, 'message': 'Unknown bundle ID'};
+    }
+    final (chainId, hashes) = bundle;
+    final receipts = <Map<String, dynamic>>[];
+    for (final hash in hashes) {
+      final r = await _forwardToRpc('eth_getTransactionReceipt', [hash]);
+      if (r is Map) receipts.add(Map<String, dynamic>.from(r));
+    }
+    final ok = receipts.where((r) => r['status'] == '0x1').length;
+    // 100 pending · 200 all confirmed · 500 all reverted · 600 partial.
+    final int status;
+    if (receipts.length < hashes.length) {
+      status = 100;
+    } else if (ok == hashes.length) {
+      status = 200;
+    } else if (ok == 0) {
+      status = 500;
+    } else {
+      status = 600;
+    }
+    return {
+      'version': _callsVersion,
+      'id': id,
+      'chainId': '0x${chainId.toRadixString(16)}',
+      'atomic': false,
+      'status': status,
+      'receipts': receipts,
+    };
   }
 
   // ── RPC forwarding ─────────────────────────────────────────────────────────

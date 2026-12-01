@@ -95,7 +95,13 @@ mixin _BtcSendTxMixin on _BtcSendLogicMixin {
     int input2Price = 0;
     bool inputValueOK = false;
 
-    for (final Map<String, dynamic> unspent in unspents) {
+    // Largest first: keeps small (possibly inscribed) outputs untouched
+    // unless the payment needs them, and minimises the input count.
+    final ordered = utxosLargestFirst(
+      unspents,
+      isTest: widget.coinModel.isTest,
+    );
+    for (final Map<String, dynamic> unspent in ordered) {
       if (widget.coinModel.isTest && unspent['hex'] == null) {
         final utxoTx = await BtcApi(test: true).getUTXOTxid(unspent['txid']);
         if (utxoTx.error == false) {

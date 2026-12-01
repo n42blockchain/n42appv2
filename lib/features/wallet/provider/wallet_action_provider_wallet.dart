@@ -223,6 +223,15 @@ extension WalletActionProviderWallet on WalletActionProvider {
         final chainConfig = chainUrlMap[chainKey];
         if (chainConfig == null) continue;
 
+        final existing = wallet.coinInfo![chainKey];
+        if (kUnsupportedChains.contains(chainKey) &&
+            existing is Map &&
+            existing['showList'] != false) {
+          existing['showList'] = false;
+          hasChanges = true;
+          continue;
+        }
+
         if (!wallet.coinInfo!.containsKey(chainKey)) {
           // 新链：添加到钱包
           if (chainConfig['showList'] == true) {
@@ -368,12 +377,49 @@ extension WalletActionProviderWallet on WalletActionProvider {
     await addWalletInfo(wInfo);
   }
 
+  /// An imported mnemonic whose BTC history is on this app's former native
+  /// SegWit path (m/84'/1') keeps that path, so restoring a wallet never
+  /// hides its existing balance. See [BtcPathCompat].
+  Future<void> _keepLegacyBtcPathIfUsed(WalletInfo info) async {
+    final btc = info.coinInfo?[CoinType.BTC.name];
+    final base = btc is Map ? btc['baseInfo'] : null;
+    final paths = base is Map ? base['path'] : null;
+    if (paths is! Map || paths['segwit'] != BtcPathCompat.standardSegwitPath) {
+      return;
+    }
+    final api = RequestUrl().getUrl2(CoinType.BTC.name, 'api', isTest: false);
+    final path = await BtcPathCompat.pathForImport(
+      deriveAddress: (p) async =>
+          (await Trustdart().generateAddress(
+                CoinType.BTC.name,
+                p,
+                'segwit',
+                mnemonic: info.mnemonic ?? '',
+                logFailure: false,
+              ))['segwit']
+              as String?,
+      lookup: (a) => BtcAddressDiscovery.esploraActivity(
+        api,
+        a,
+      ).timeout(const Duration(seconds: 8), onTimeout: () => null),
+    );
+    if (path == BtcPathCompat.standardSegwitPath) return;
+    // coinInfo may be the shared chainUrlMap itself: copy before editing.
+    final coinInfo = _deepCopyMap(info.coinInfo!);
+    ((coinInfo[CoinType.BTC.name] as Map)['baseInfo']
+            as Map)['path']['segwit'] =
+        path;
+    info.coinInfo = coinInfo;
+    AppLogger.i('Wallet', 'imported wallet keeps legacy BTC SegWit path');
+  }
+
   ///添加钱包
   Future<void> addWalletInfo(WalletInfo info) async {
     try {
       final ownerUuid = walletDataOwnerUuid;
       if (ownerUuid != userUUID) return;
       info.walletUuid = ownerUuid;
+      if (info.hasMnemonic) await _keepLegacyBtcPathIfUsed(info);
       // 克隆一份数据，不污染数据源（存储时不保存助记词）
       final newWalletInfo = WalletInfo.fromJson(info.toJson());
       _walletInfoLsit.add(info);

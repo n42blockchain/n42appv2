@@ -136,8 +136,10 @@ class EthereumProviderJs {
             caveats: [{type: "restrictReturnedAccounts", value: _accounts.slice()}]
           }]);
         case "wallet_watchAsset":
-          // Accept but do nothing — return true as success per EIP-747
-          return Promise.resolve(true);
+          // EIP-747 passes a single object; native expects a params array.
+          // Native verifies the token on-chain and asks the user to confirm.
+          if (!Array.isArray(params)) params = [params];
+          break;
         case "web3_clientVersion":
           return Promise.resolve("N42Wallet/1.0.0");
         case "web3_sha3":

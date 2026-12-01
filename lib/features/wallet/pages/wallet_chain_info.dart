@@ -35,6 +35,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
+import 'package:n42_wallet/features/wallet/widgets/btc_other_addresses_banner.dart';
+import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
 
 class WalletChainInfo extends ConsumerStatefulWidget {
   final CoinModel coinModel;
@@ -374,6 +376,15 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
                   InAppBrowser.open(context, browserUrl);
                 },
               ),
+              // HD wallets imported from elsewhere may hold BTC on addresses
+              // this app does not manage; say so instead of showing 0.
+              if (cm.config.coinType == CoinType.BTC.name &&
+                  (cm.privateKey ?? '').isEmpty &&
+                  (globalWapAdapter.walletInfo.mnemonic ?? '').isNotEmpty)
+                BtcOtherAddressesBanner(
+                  coinModel: cm,
+                  mnemonic: globalWapAdapter.walletInfo.mnemonic!,
+                ),
               if ((marketInfo?['coin_gecko_id'] ?? '').toString().isNotEmpty)
                 WalletCoinMarketPreview(
                   geckoId: marketInfo!['coin_gecko_id'].toString(),

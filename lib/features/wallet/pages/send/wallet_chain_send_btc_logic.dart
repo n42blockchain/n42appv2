@@ -72,7 +72,8 @@ mixin _BtcSendLogicMixin on ConsumerState<WalletChainSendBtc> {
   }
 
   Future<void> getGasFeeBtc() async {
-    if (widget.coinModel.config.coinType == CoinType.BTC.name) {
+    final coinType = widget.coinModel.config.coinType;
+    if (coinType == CoinType.BTC.name) {
       if (_fee.loading) return;
       _fee.loading = true;
       setState(() {});
@@ -90,7 +91,12 @@ mixin _BtcSendLogicMixin on ConsumerState<WalletChainSendBtc> {
       }
       _fee.loading = false;
     } else {
-      final averageValue = getCoinGas(widget.coinModel.config.coinType);
+      // LTC: live rate with static fallback; BCH/DOGE/DASH: static rate.
+      final averageValue = await tokenViewApi.getUtxoFeeRate(
+        coinType,
+        isTest: widget.coinModel.isTest,
+      );
+      if (!mounted) return;
       _fee.averageRate = averageValue;
       _fee.selectedRate = averageValue;
     }

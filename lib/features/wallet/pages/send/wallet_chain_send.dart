@@ -184,7 +184,8 @@ class _WalletChainSendState extends ConsumerState<WalletChainSend>
     final result = await Navigator.push<GasEstimateModel>(
       context,
       MaterialPageRoute(
-        builder: (_) => GasSettingsPage(gasEstimate: gasEstimate!),
+        builder: (_) =>
+            GasSettingsPage(gasEstimate: gasEstimate!, l1DataFee: l1DataFee),
       ),
     );
     if (result != null && mounted) {

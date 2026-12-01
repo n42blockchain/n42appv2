@@ -172,7 +172,11 @@ class _OneCoinWalletManageState extends ConsumerState<OneCoinWalletManage>
   @override
   void showChangeAddress() {
     final Map<String, dynamic> paths = widget.model.coin['path'];
-    final keyList = paths.keys.toList();
+    // Taproot addresses are only derived for BTC mainnet; offering the type
+    // on testnet would leave the account without an address.
+    final keyList = paths.keys
+        .where((k) => !(k == 'taproot' && widget.model.isTest))
+        .toList();
     final children = keyList.map((key) {
       final isSelected = widget.model.addrType == key;
       final textColor = AppThemeUtils.getColorByKey(

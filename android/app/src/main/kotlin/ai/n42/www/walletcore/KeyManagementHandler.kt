@@ -299,7 +299,12 @@ class KeyManagementHandler {
         }
         if (chainType == "Bitcoin") {
             val publicKey = privateKey.getPublicKeySecp256k1(true)
-            val address = BitcoinAddress(publicKey, cType.p2shPrefix())
+            // Legacy = P2PKH. p2shPrefix here produced a P2SH-versioned
+            // encoding of the key hash (DOGE "9…", BTC "3…") that no script
+            // can spend. BTC testnet P2PKH uses version 111 ("m"/"n").
+            val legacyPrefix: Byte =
+                if (cType == CoinType.BITCOIN && isTest == "true") 111.toByte() else cType.p2pkhPrefix()
+            val address = BitcoinAddress(publicKey, legacyPrefix)
             if (coin == "BCH" || coin == "DOGE" || coin == "DASH") {
                 return mapOf("legacy" to address.description())
             } else {
@@ -308,7 +313,13 @@ class KeyManagementHandler {
                 } else {
                     cType.deriveAddress(privateKey)
                 }
-                return mapOf("legacy" to address.description(), "segwit" to btcAddr)
+                val map = mutableMapOf<String, String?>("legacy" to address.description(), "segwit" to btcAddr)
+                // BIP-86 Taproot (mainnet BTC only): the key comes from the
+                // caller's m/86' path; the address is the tweaked x-only key.
+                if (cType == CoinType.BITCOIN && isTest != "true") {
+                    map["taproot"] = cType.deriveAddressFromPublicKeyAndDerivation(publicKey, Derivation.BITCOINTAPROOT)
+                }
+                return map
             }
         } else {
             return mapOf("legacy" to cType.deriveAddress(privateKey))

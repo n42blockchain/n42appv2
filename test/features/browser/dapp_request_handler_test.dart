@@ -455,18 +455,128 @@ void main() {
       );
     });
 
-    test('wallet_addEthereumChain 已知链等价于切换，未知链抛 4902', () async {
+    test('wallet_addEthereumChain 已知链等价于切换，未知链校验参数', () async {
       final result = await handler.handleRequest('wallet_addEthereumChain', [
         {'chainId': '0x89'},
       ]);
       expect(result, isNull);
       expect(handler.selectedChainIndex, 1);
+      expect(handler.takeChainToSwitchAfterAdd(), isNull);
 
+      // EIP-3085: an unknown chain must come with valid metadata before the
+      // user is even asked.
+      Map<String, dynamic> chain({
+        String name = 'Foo Chain',
+        String symbol = 'FOO',
+        Object decimals = 18,
+        List<String> rpcUrls = const ['https://rpc.foo.example'],
+      }) => {
+        'chainId': '0xdeadbeef',
+        'chainName': name,
+        'nativeCurrency': {'symbol': symbol, 'decimals': decimals},
+        'rpcUrls': rpcUrls,
+      };
+      for (final bad in [
+        {'chainId': '0xdeadbeef'},
+        chain(name: ''),
+        chain(symbol: 'BAD SYMBOL'),
+        chain(decimals: 6),
+        chain(rpcUrls: const ['http://rpc.foo.example']),
+        chain(rpcUrls: const []),
+      ]) {
+        expect(
+          () => handler.handleRequest('wallet_addEthereumChain', [bad]),
+          throwsRpcError(-32602),
+          reason: '$bad',
+        );
+      }
+    });
+  });
+
+  group('EIP-5792 wallet_sendCalls', () {
+    late DAppRequestHandler handler;
+    setUp(() {
+      handler = DAppRequestHandler(
+        ethCoinModels: [makeEthModel(), makeEthModel(chainId: 10)],
+      );
+    });
+
+    Map<String, dynamic> bundle({
+      String chainId = '0x1',
+      bool atomicRequired = false,
+      int calls = 1,
+      Map<String, dynamic>? capabilities,
+    }) => {
+      'version': '2.0.0',
+      'from': kWalletAddress,
+      'chainId': chainId,
+      'atomicRequired': atomicRequired,
+      'calls': [
+        for (var i = 0; i < calls; i++) {'to': kOtherAddress, 'value': '0x1'},
+      ],
+      'capabilities': ?capabilities,
+    };
+
+    test('capabilities report non-atomic EOA batching per chain', () async {
+      final caps = await handler.handleRequest('wallet_getCapabilities', [
+        kWalletAddress,
+      ]);
+      expect(caps, {
+        '0x1': {
+          'atomic': {'status': 'unsupported'},
+        },
+        '0xa': {
+          'atomic': {'status': 'unsupported'},
+        },
+      });
+      final only = await handler.handleRequest('wallet_getCapabilities', [
+        kWalletAddress,
+        ['0xa'],
+      ]);
+      expect((only as Map).keys, ['0xa']);
       expect(
-        () => handler.handleRequest('wallet_addEthereumChain', [
-          {'chainId': '0xdeadbeef'},
+        () => handler.handleRequest('wallet_getCapabilities', [kOtherAddress]),
+        throwsRpcError(4100),
+      );
+    });
+
+    test('bundle preconditions map to the EIP-5792 error codes', () {
+      expect(
+        () => handler.handleRequest('wallet_sendCalls', [
+          bundle(atomicRequired: true),
         ]),
-        throwsRpcError(4902),
+        throwsRpcError(5760),
+      );
+      expect(
+        () =>
+            handler.handleRequest('wallet_sendCalls', [bundle(chainId: '0xa')]),
+        throwsRpcError(5710),
+      );
+      expect(
+        () => handler.handleRequest('wallet_sendCalls', [bundle(calls: 11)]),
+        throwsRpcError(5740),
+      );
+      expect(
+        () => handler.handleRequest('wallet_sendCalls', [
+          bundle(
+            capabilities: {
+              'paymasterService': {'url': 'https://pm.example'},
+            },
+          ),
+        ]),
+        throwsRpcError(5700),
+      );
+      expect(
+        () => handler.handleRequest('wallet_getCallsStatus', ['0xunknown']),
+        throwsRpcError(5730),
+      );
+    });
+
+    test('each call needs its own approval; rejection stops the bundle', () {
+      // No approval UI wired → the first call is rejected like a user "no".
+      expect(
+        () => handler.handleRequest('wallet_sendCalls', [bundle(calls: 2)]),
+        throwsRpcError(4001),
       );
     });
   });
@@ -510,9 +620,25 @@ void main() {
     });
 
     test('未知方法抛 -32601（不盲目转发到 RPC）', () {
+      // wallet_watchAsset is supported now; malformed params are -32602.
       expect(
         () => handler.handleRequest('wallet_watchAsset', []),
-        throwsRpcError(-32601),
+        throwsRpcError(-32602),
+      );
+      expect(
+        () => handler.handleRequest('wallet_watchAsset', [
+          {'type': 'ERC721', 'options': {}},
+        ]),
+        throwsRpcError(-32602),
+      );
+      expect(
+        () => handler.handleRequest('wallet_watchAsset', [
+          {
+            'type': 'ERC20',
+            'options': {'address': 'not-an-address'},
+          },
+        ]),
+        throwsRpcError(-32602),
       );
       expect(
         () => handler.handleRequest('evil_customMethod', []),

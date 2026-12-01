@@ -6,6 +6,7 @@
 import 'dart:convert';
 
 import 'package:n42_wallet/core/security/tx_risk_models.dart';
+import 'package:n42_wallet/core/security/siwe_message.dart';
 
 /// Human-readable signature and transaction decoder.
 ///
@@ -66,7 +67,17 @@ class SignatureDecoder {
   }
 
   /// Decode a personal_sign message into human-readable format.
-  static SignatureDecodedResult decodePersonalSign(String message) {
+  ///
+  /// With [requestOrigin], [signerAddress] and [chainId], a Sign-In with
+  /// Ethereum message is checked against the request: a login for another
+  /// site or another account is flagged as dangerous (phishing pattern).
+  static SignatureDecodedResult decodePersonalSign(
+    String message, {
+    String? requestOrigin,
+    String? signerAddress,
+    int? chainId,
+    DateTime? now,
+  }) {
     // Try to decode as UTF-8
     String decoded;
     if (message.startsWith('0x')) {
@@ -78,6 +89,17 @@ class SignatureDecoder {
       }
     } else {
       decoded = message;
+    }
+
+    final siwe = SiweMessage.tryParse(decoded);
+    if (siwe != null) {
+      return _decodeSiwe(
+        siwe,
+        requestOrigin: requestOrigin,
+        signerAddress: signerAddress,
+        chainId: chainId,
+        now: now ?? DateTime.now(),
+      );
     }
 
     // Check for common patterns
@@ -116,6 +138,78 @@ class SignatureDecoder {
       warnings: decoded.length > 500
           ? ['Message is very long — review carefully']
           : [],
+    );
+  }
+
+  static SignatureDecodedResult _decodeSiwe(
+    SiweMessage siwe, {
+    required DateTime now,
+    String? requestOrigin,
+    String? signerAddress,
+    int? chainId,
+  }) {
+    final warnings = <String>[];
+    var risk = TxRiskLevel.safe;
+    void flag(TxRiskLevel level, String warning) {
+      warnings.add(warning);
+      if (level.index > risk.index) risk = level;
+    }
+
+    // Only a real URL origin can be compared; placeholders such as "DApp"
+    // (no origin known) must not be reported as a mismatch.
+    final originHost = requestOrigin == null
+        ? ''
+        : (Uri.tryParse(requestOrigin)?.host ?? '');
+    if (originHost.isNotEmpty && !siwe.matchesOrigin(requestOrigin!)) {
+      final host = originHost;
+      flag(
+        TxRiskLevel.danger,
+        'This login is for "${siwe.domain}" but the request comes from '
+        '"$host". Signing could log a phishing site into your account there.',
+      );
+    }
+    if (signerAddress != null &&
+        siwe.address.toLowerCase() != signerAddress.toLowerCase()) {
+      flag(
+        TxRiskLevel.danger,
+        'The message names account ${siwe.address}, not the account signing it.',
+      );
+    }
+    final expires = siwe.expirationTime;
+    if (expires != null && !expires.isAfter(now)) {
+      flag(TxRiskLevel.caution, 'This login request has already expired.');
+    }
+    final notBefore = siwe.notBefore;
+    if (notBefore != null && notBefore.isAfter(now)) {
+      flag(TxRiskLevel.caution, 'This login request is not valid yet.');
+    }
+    if (chainId != null && siwe.chainId != null && siwe.chainId != chainId) {
+      flag(
+        TxRiskLevel.caution,
+        'The message is for chain ${siwe.chainId}, but the wallet is on '
+        'chain $chainId.',
+      );
+    }
+
+    return SignatureDecodedResult(
+      title: 'Sign-In with Ethereum',
+      description:
+          siwe.statement ??
+          'This signature logs you in. It does NOT approve any transaction.',
+      riskLevel: risk,
+      fields: [
+        DecodedField('Website', siwe.domain, isHighlighted: true),
+        DecodedField('Account', siwe.address),
+        if (siwe.uri != null) DecodedField('URI', siwe.uri!),
+        if (siwe.chainId != null)
+          DecodedField('Chain ID', siwe.chainId.toString()),
+        if (siwe.nonce != null) DecodedField('Nonce', siwe.nonce!),
+        if (siwe.issuedAt != null)
+          DecodedField('Issued At', siwe.issuedAt!.toUtc().toIso8601String()),
+        if (expires != null)
+          DecodedField('Expires', expires.toUtc().toIso8601String()),
+      ],
+      warnings: warnings,
     );
   }
 

@@ -118,6 +118,7 @@ class FakeSigner extends Trustdart {
     String pk = '',
     bool isImport = false,
     bool isTest = false,
+    bool logFailure = true,
   }) async {
     expect(coin, 'SOL');
     expect(addressType, 'legacy');

@@ -17416,6 +17416,116 @@ class S {
       args: [],
     );
   }
+
+  /// `The site's token details differ from the contract. The values shown were read from the contract.`
+  String get g_ui3_watch_asset_mismatch {
+    return Intl.message(
+      'The site\'s token details differ from the contract. The values shown were read from the contract.',
+      name: 'g_ui3_watch_asset_mismatch',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `A malicious network can show false balances and record your activity. Only add networks you trust.`
+  String get g_ui3_add_network_warning {
+    return Intl.message(
+      'A malicious network can show false balances and record your activity. Only add networks you trust.',
+      name: 'g_ui3_add_network_warning',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Token approvals`
+  String get g_ui3_approvals_title {
+    return Intl.message(
+      'Token approvals',
+      name: 'g_ui3_approvals_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Checks your tokens against common DEX, aggregator and NFT marketplace contracts.`
+  String get g_ui3_approvals_scope {
+    return Intl.message(
+      'Checks your tokens against common DEX, aggregator and NFT marketplace contracts.',
+      name: 'g_ui3_approvals_scope',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No approvals to these contracts.`
+  String get g_ui3_approvals_empty {
+    return Intl.message(
+      'No approvals to these contracts.',
+      name: 'g_ui3_approvals_empty',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unlimited`
+  String get g_ui3_approvals_unlimited {
+    return Intl.message(
+      'Unlimited',
+      name: 'g_ui3_approvals_unlimited',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Revoke`
+  String get g_ui3_approvals_revoke {
+    return Intl.message(
+      'Revoke',
+      name: 'g_ui3_approvals_revoke',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Revoke {spender}'s permission to spend your {token}? This sends a transaction and costs gas.`
+  String g_ui3_approvals_revoke_confirm(Object spender, Object token) {
+    return Intl.message(
+      'Revoke $spender\'s permission to spend your $token? This sends a transaction and costs gas.',
+      name: 'g_ui3_approvals_revoke_confirm',
+      desc: '',
+      args: [spender, token],
+    );
+  }
+
+  /// `Could not check approvals on this network.`
+  String get g_ui3_approvals_failed {
+    return Intl.message(
+      'Could not check approvals on this network.',
+      name: 'g_ui3_approvals_failed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Estimated balance changes`
+  String get g_key_sim_balance_changes {
+    return Intl.message(
+      'Estimated balance changes',
+      name: 'g_key_sim_balance_changes',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `{amount} BTC is on {count} other addresses of this wallet (for example change addresses created by another app). This app only manages its first address.`
+  String g_ui3_btc_other_addresses(Object amount, Object count) {
+    return Intl.message(
+      '$amount BTC is on $count other addresses of this wallet (for example change addresses created by another app). This app only manages its first address.',
+      name: 'g_ui3_btc_other_addresses',
+      desc: '',
+      args: [amount, count],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

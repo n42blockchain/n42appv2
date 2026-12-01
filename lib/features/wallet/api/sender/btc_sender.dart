@@ -3,6 +3,7 @@
 // Apache License 2.0 and MIT License.
 // See LICENSE file in the project root for full license information.
 
+import 'package:meta/meta.dart';
 import 'package:n42_wallet/core/app/app_globals.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
@@ -10,12 +11,12 @@ import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/btc_api.dart';
 import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
-import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
 import 'package:n42_wallet/features/wallet/utils/validation/signature_validator.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 
 import 'chain_sender.dart';
+import 'package:n42_wallet/features/wallet/utils/transaction/utxo_order.dart';
 
 /// Bitcoin-family sender: BTC, LTC, DOGE, BCH, DASH.
 class BtcSender implements ChainSender {
@@ -37,16 +38,9 @@ class BtcSender implements ChainSender {
     }
 
     // Get fee rate — use caller-provided value when available (skips API call)
-    final int averageValue;
-    if (params.btcFeeRate != null) {
-      averageValue = params.btcFeeRate!;
-    } else if (coinType == CoinType.BTC.name) {
-      final gasFeeMM = await _tokenViewApi.getGasFeeBtc(isTest: isTestNet);
-      if (gasFeeMM.error) return SendResult.fail(gasFeeMM.data?.toString());
-      averageValue = gasFeeMM.data as int;
-    } else {
-      averageValue = getCoinGas(coinType);
-    }
+    final int averageValue =
+        params.btcFeeRate ??
+        await _tokenViewApi.getUtxoFeeRate(coinType, isTest: isTestNet);
 
     final valuePrice = ethToWeiString(params.amountDecimalString, 8);
     final bool allValue;
@@ -71,7 +65,9 @@ class BtcSender implements ChainSender {
       if (balance == BigInt.zero) {
         return SendResult.fail(S.current.g_key_wallet_m5(coinType));
       }
-      allValue = balance == valuePrice && params.sendMax;
+      // "Max" means sweep every UTXO. The displayed amount can be rounded, so
+      // requiring it to equal the balance exactly silently disabled sweeping.
+      allValue = params.sendMax;
       final List<Map<String, dynamic>> utxos = [];
       final mmutxo = await _getUTXO(
         coinType,
@@ -83,6 +79,7 @@ class BtcSender implements ChainSender {
         1000,
         1,
         allValue,
+        inputVBytes: estimatedInputVBytes(fromAddress),
         isTest: isTestNet,
       );
       if (mmutxo.error) return SendResult.fail(mmutxo.data?.toString());
@@ -107,11 +104,16 @@ class BtcSender implements ChainSender {
 
     double adjustedAmount = params.amount;
     if (allValue) {
-      final feeInBtc = toEther(byteSizeFees.toString(), 8).toDouble();
-      if (feeInBtc >= params.amount) {
+      // Integer satoshis: double subtraction could drift by a satoshi.
+      final totalUtxoValue = collectedUtxos.fold<BigInt>(
+        BigInt.zero,
+        (s, u) => s + BigInt.parse(u['value'] as String),
+      );
+      final received = totalUtxoValue - BigInt.from(byteSizeFees);
+      if (received <= BigInt.zero) {
         return SendResult.fail(S.current.g_key_wallet_m5(coinType));
       }
-      adjustedAmount = params.amount - feeInBtc;
+      adjustedAmount = toEther(received.toString(), 8).toDouble();
     } else {
       final totalUtxoValue = BigInt.from(
         collectedUtxos.fold<int>(
@@ -192,6 +194,27 @@ class BtcSender implements ChainSender {
     return SendResult.ok(sendMm.data?.toString(), actualAmount: adjustedAmount);
   }
 
+  /// Virtual size of the transaction [params] would sign at [feeRate],
+  /// spending exactly [params.prebuiltUtxos]. Used to price replacements
+  /// (BIP-125 requires the new fee to cover the new size at the relay rate).
+  Future<int> estimateSignedVBytes(SendParams params, int feeRate) {
+    final coinType = params.coinType.toUpperCase();
+    final from = coinType == CoinType.BCH.name
+        ? globalWapAdapter.getAddress(coinType, addrType: 'legacy')
+        : params.fromAddress;
+    return _getSignByteSize(
+      coinType,
+      params.path,
+      params.prebuiltUtxos ?? const [],
+      ethToWeiString(params.amountDecimalString, 8),
+      feeRate,
+      from,
+      params.toAddress,
+      max: params.sendMax,
+      privateKey: params.privateKey,
+    );
+  }
+
   Future<MessageModel> _getUTXO(
     String coinType,
     BigInt value,
@@ -202,6 +225,7 @@ class BtcSender implements ChainSender {
     int pageSize,
     int pageNum,
     bool allValue, {
+    required int inputVBytes,
     bool isTest = false,
   }) async {
     final mm = await _tokenViewApi.getUTXOBtc(
@@ -213,8 +237,9 @@ class BtcSender implements ChainSender {
     );
     if (mm.error) return mm;
 
-    final unspents = mm.data as List<dynamic>;
-    final bool lastPage = unspents.length < (pageSize * pageNum);
+    final page = mm.data as List<dynamic>;
+    final bool lastPage = page.length < (pageSize * pageNum);
+    final unspents = utxosLargestFirst(page, isTest: isTest);
 
     final mmutxoC = await _calculateGasFee(
       value,
@@ -222,6 +247,7 @@ class BtcSender implements ChainSender {
       utxos,
       input2Price,
       gasFee,
+      inputVBytes: inputVBytes,
       isTest: isTest,
     );
     if (!mmutxoC.error) return mmutxoC;
@@ -240,6 +266,7 @@ class BtcSender implements ChainSender {
       pageSize,
       pageNum + 1,
       allValue,
+      inputVBytes: inputVBytes,
       isTest: isTest,
     );
   }
@@ -250,6 +277,7 @@ class BtcSender implements ChainSender {
     List<Map<String, dynamic>> utxos,
     int input2Price,
     int gasFee, {
+    required int inputVBytes,
     bool isTest = false,
   }) async {
     final int valuePriceInt = value.toInt();
@@ -287,13 +315,30 @@ class BtcSender implements ChainSender {
         });
       }
 
-      final byteSizeFees = (utxos.length * 148 + 78) * gasFee;
+      final byteSizeFees = (utxos.length * inputVBytes + 78) * gasFee;
       if (byteSizeFees + valuePriceInt <= input2Price) break;
     }
 
     final rmm = MessageModel();
     rmm.data = {'utxo': utxos, 'inputPrice': input2Price};
     return rmm;
+  }
+
+  /// Virtual size of one input spent from [address], for UTXO selection.
+  /// The exact fee is computed afterwards by the native signer; this only
+  /// decides how many UTXOs to gather. Legacy's 148 bytes over-selected
+  /// SegWit inputs (~68 vB) by more than 2×.
+  @visibleForTesting
+  static int estimatedInputVBytes(String address) {
+    final a = address.toLowerCase();
+    if (a.startsWith('bc1p') || a.startsWith('tb1p')) return 58; // P2TR
+    if (a.startsWith('bc1q') ||
+        a.startsWith('tb1q') ||
+        a.startsWith('ltc1q') ||
+        a.startsWith('tltc1q')) {
+      return 68; // P2WPKH
+    }
+    return 148; // P2PKH
   }
 
   Future<int> _getSignByteSize(

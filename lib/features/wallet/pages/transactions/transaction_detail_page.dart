@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:n42_wallet/features/wallet/models/coin_model.dart';
+import 'package:n42_wallet/features/wallet/pages/transactions/btc_replace_actions.dart';
 
 class TransactionDetailPage extends StatefulWidget {
   final String? time;
@@ -28,6 +30,13 @@ class TransactionDetailPage extends StatefulWidget {
   /// Explanation shown under [status] when its outcome is not known.
   final String? statusHint;
 
+  /// BTC account that sent [txHash]; enables speed-up / cancel (RBF) while
+  /// the transaction is unconfirmed.
+  final CoinModel? btcReplaceAccount;
+
+  /// Called with the replacement transaction's hash.
+  final ValueChanged<String>? onReplaced;
+
   const TransactionDetailPage({
     this.time,
     this.from,
@@ -42,6 +51,8 @@ class TransactionDetailPage extends StatefulWidget {
     this.isTest,
     this.status,
     this.statusHint,
+    this.btcReplaceAccount,
+    this.onReplaced,
     super.key,
   });
 
@@ -110,6 +121,13 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
             _buildItem(s.g_key_t_15, widget.gasPrice),
             _buildItem(s.g_key_t_6, widget.gasUsed),
             _buildItem(s.g_key_wallet_k37, widget.txHash, copy: true),
+            if (widget.btcReplaceAccount != null &&
+                (widget.txHash ?? '').isNotEmpty)
+              BtcReplaceActions(
+                coinModel: widget.btcReplaceAccount!,
+                txHash: widget.txHash!,
+                onReplaced: widget.onReplaced,
+              ),
           ],
         ),
       ),

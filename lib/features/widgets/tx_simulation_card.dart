@@ -24,15 +24,22 @@ class TxSimulationCard extends StatelessWidget {
 
     return switch (result.status) {
       TxSimStatus.simulating => _SimulatingCard(label: s.g_key_sim_simulating),
-      TxSimStatus.success => _StatusCard(
-        icon: Icons.check_circle_outline,
-        color: AppColorTokens.of(context).success,
-        label: s.g_key_sim_success,
-        // Show gas estimate when available — helps users judge tx complexity
-        detail: result.gasEstimate != null
-            ? s.g_key_sim_gas_estimate(_formatGas(result.gasEstimate!))
-            : null,
-        detailSelectable: false,
+      TxSimStatus.success => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _StatusCard(
+            icon: Icons.check_circle_outline,
+            color: AppColorTokens.of(context).success,
+            label: s.g_key_sim_success,
+            // Show gas estimate when available — helps users judge tx complexity
+            detail: result.gasEstimate != null
+                ? s.g_key_sim_gas_estimate(_formatGas(result.gasEstimate!))
+                : null,
+            detailSelectable: false,
+          ),
+          if (result.assetChanges.isNotEmpty)
+            _AssetChangesCard(changes: result.assetChanges),
+        ],
       ),
       TxSimStatus.reverted => _StatusCard(
         icon: Icons.cancel_outlined,
@@ -67,7 +74,76 @@ class TxSimulationCard extends StatelessWidget {
   }
 }
 
+/// Text for one balance change, e.g. "-0.5 USDC" or "+1 BAYC #42".
+String formatAssetChange(AssetChange change) {
+  final sign = change.amount.isNegative ? '-' : '+';
+  if (change.isNft) return '${sign}1 ${change.symbol} #${change.tokenId}';
+  final value = _units(change.amount.abs(), change.decimals);
+  return '$sign$value ${change.symbol}';
+}
+
+/// Exact base-unit → decimal string (no floating point), trailing zeros cut.
+String _units(BigInt value, int decimals) {
+  if (decimals <= 0) return value.toString();
+  final s = value.toString().padLeft(decimals + 1, '0');
+  final whole = s.substring(0, s.length - decimals);
+  final frac = s
+      .substring(s.length - decimals)
+      .replaceFirst(RegExp(r'0+$'), '');
+  return frac.isEmpty ? whole : '$whole.$frac';
+}
+
 // ── Internal widgets ──────────────────────────────────────────────────────────
+
+class _AssetChangesCard extends StatelessWidget {
+  const _AssetChangesCard({required this.changes});
+
+  final List<AssetChange> changes;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColorTokens.of(context);
+    final surface = [colors.bgSurface];
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      width: double.infinity,
+      margin: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space2,
+      ),
+      padding: EdgeInsets.all(AppSpacing.space4),
+      decoration: BoxDecoration(
+        color: colors.bgSurface,
+        borderRadius: AppRadius.brMd,
+        border: Border.all(color: colors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            S.of(context).g_key_sim_balance_changes,
+            style: AppTypography.caption.copyWith(
+              fontWeight: FontWeight.w600,
+              color: colors.textSubtitle,
+            ),
+          ),
+          SizedBox(height: AppSpacing.space2),
+          for (final c in changes)
+            Text(
+              formatAssetChange(c),
+              style: AppTypography.body.copyWith(
+                color: AppContrast.ensure(
+                  c.amount.isNegative ? colors.danger : colors.success,
+                  surface,
+                  darken: !dark,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
 
 class _SimulatingCard extends StatelessWidget {
   final String label;

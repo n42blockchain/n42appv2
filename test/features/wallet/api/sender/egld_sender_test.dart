@@ -46,6 +46,7 @@ class _Signer extends Trustdart {
     String pk = '',
     bool isImport = false,
     bool isTest = false,
+    bool logFailure = true,
   }) async {
     expect(coin, 'EGLD');
     expect(addressType, 'legacy');

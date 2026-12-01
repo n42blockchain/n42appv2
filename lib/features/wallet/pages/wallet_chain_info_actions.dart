@@ -20,6 +20,9 @@ import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/wallet/pages/approvals/token_approvals_page.dart';
+import 'package:n42_wallet/features/wallet/services/token_approval_service.dart';
+import 'package:n42_wallet/features/wallet/models/aggregated_token.dart';
 
 /// Action sheet mixin for WalletChainInfo.
 /// Provides the bottom sheet with Send / Receive / Explorer / Buy / Sell /
@@ -93,6 +96,48 @@ mixin WalletChainInfoActionsMixin<T extends ConsumerStatefulWidget>
     );
   }
 
+  /// ERC-20 tokens to check on this coin's network: the wallet's own tokens
+  /// for this chain plus the built-in multi-chain stablecoins (USDT/USDC).
+  ///
+  /// Token models of one wallet all belong to its account; their `address`
+  /// may still be unset (copied from the chain before it was derived), so
+  /// tokens are matched by chain and network, not by address.
+  List<ApprovalToken> _approvalTokens() {
+    final coinType = coinModel.config.coinType;
+    final seen = <String>{};
+    final out = <ApprovalToken>[];
+    void add(String contract, String symbol, int decimals) {
+      if (!RegExp(r'^0x[0-9a-fA-F]{40}$').hasMatch(contract)) return;
+      if (!seen.add(contract.toLowerCase())) return;
+      out.add(
+        ApprovalToken(address: contract, symbol: symbol, decimals: decimals),
+      );
+    }
+
+    if (!coinModel.isTest) {
+      for (final token in AggregatedTokens.all) {
+        for (final c in token.chains) {
+          if (c.chainSymbol == coinType) {
+            add(c.contract, token.symbol, c.decimals);
+          }
+        }
+      }
+    }
+    for (final cm in ref.read(wapBridgeProvider).coinModels) {
+      if (cm.config.coinType != coinType ||
+          cm.isTest != coinModel.isTest ||
+          !cm.config.isContract) {
+        continue;
+      }
+      add(
+        '${cm.coin['contract']}',
+        '${cm.coin['unit'] ?? cm.coin['miniName'] ?? ''}',
+        (cm.coin['decimals'] as num?)?.toInt() ?? 18,
+      );
+    }
+    return out;
+  }
+
   void showActionButtonListWidget() {
     final sw = ScreenUtil().setWidth;
     final l10n = S.of(context);
@@ -159,6 +204,18 @@ mixin WalletChainInfoActionsMixin<T extends ConsumerStatefulWidget>
               ),
             ),
           ),
+        ),
+      );
+    }
+
+    // Token approvals — native EVM coin page only (lists that chain's tokens).
+    if (coinModel.config.blockchainType == BlockchainType.Ethereum.name &&
+        coinModel.coin['isContract'] != true) {
+      addItem(
+        icon: Icon(Icons.verified_user_outlined, color: _blue, size: sw(40.0)),
+        label: l10n.g_ui3_approvals_title,
+        onTap: () => pushAndClose(
+          TokenApprovalsPage(chain: coinModel, tokens: _approvalTokens()),
         ),
       );
     }

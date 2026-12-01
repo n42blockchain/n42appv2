@@ -2128,5 +2128,16 @@
   "g_ui3_stake_confirm_message": "透過 {protocol} 質押 {amount} {symbol}？這將從您的錢包發送一筆鏈上交易。",
   "g_ui3_unknown": "未知",
   "g_ui3_uptime": "在線率",
-  "g_ui3_ws_status": "WS 狀態"
+  "g_ui3_ws_status": "WS 狀態",
+  "g_ui3_watch_asset_mismatch": "網站提供的代幣資訊與合約不一致，以上數值為從合約讀取的實際值。",
+  "g_ui3_add_network_warning": "惡意網路可能顯示虛假餘額並記錄你的活動。請只新增你信任的網路。",
+  "g_ui3_approvals_title": "代幣授權",
+  "g_ui3_approvals_scope": "檢查你的代幣對常見 DEX、聚合器與 NFT 市場合約的授權。",
+  "g_ui3_approvals_empty": "未發現對這些合約的授權。",
+  "g_ui3_approvals_unlimited": "無限額",
+  "g_ui3_approvals_revoke": "撤銷",
+  "g_ui3_approvals_revoke_confirm": "撤銷 {spender} 動用你的 {token} 的權限？這會發送一筆交易並消耗手續費。",
+  "g_ui3_approvals_failed": "無法在此網路上檢查授權。",
+  "g_key_sim_balance_changes": "預估餘額變化",
+  "g_ui3_btc_other_addresses": "此錢包另有 {amount} BTC 位於 {count} 個其他地址（例如其他應用產生的找零地址）。本應用只管理第一個地址。"
 }

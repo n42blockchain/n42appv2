@@ -613,6 +613,60 @@ void main() {
     );
   }
 
+  test('DApps can switch to any EVM network and the page is told', () async {
+    wallet.coinModels = [
+      CoinModel()
+        ..address = address
+        ..coin = {'coinType': 'ETH', 'blockchainType': 'Ethereum', 'chainId': 1},
+      // A token of the same chain must not appear as a separate network.
+      CoinModel()
+        ..address = address
+        ..coin = {
+          'coinType': 'ETH',
+          'blockchainType': 'Ethereum',
+          'chainId': 1,
+          'isContract': true,
+          'contract': '0x0000000000000000000000000000000000000003',
+        },
+      CoinModel()
+        ..address = address
+        ..coin = {'coinType': 'OP', 'blockchainType': 'Ethereum', 'chainId': 10},
+    ];
+    final controller = await tab('https://one.example.test');
+    controller.scripts.clear();
+    await message(
+      controller,
+      'wallet_switchEthereumChain',
+      params: [
+        {'chainId': '0xa'},
+      ],
+    );
+    expect(response(controller).$3, isNull);
+    expect(
+      controller.scripts.any((s) => s.contains('_n42SetChain("0xa")')),
+      isTrue,
+    );
+    await message(controller, 'eth_chainId');
+    expect(response(controller).$2, '0xa');
+  });
+
+  test('wallet_revokePermissions clears the page accounts', () async {
+    final controller = await tab('https://one.example.test');
+    controller.scripts.clear();
+    await message(
+      controller,
+      'wallet_revokePermissions',
+      params: [
+        {'eth_accounts': {}},
+      ],
+    );
+    expect(response(controller).$3, isNull);
+    expect(
+      controller.scripts.any((s) => s.contains('_n42SetAccounts([])')),
+      isTrue,
+    );
+  });
+
   test('provider chain lookup follows replacement wallet models with the same count', () async {
     final controller = await tab('https://one.example.test');
     await message(controller, 'eth_chainId');

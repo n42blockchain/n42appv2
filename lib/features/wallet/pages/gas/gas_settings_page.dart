@@ -25,10 +25,14 @@ class GasSettingsPage extends StatefulWidget {
   /// 是否允许自定义
   final bool allowCustom;
 
+  /// Rollup L1 data fee, shown on top of every speed's gas fee.
+  final BigInt? l1DataFee;
+
   const GasSettingsPage({
     super.key,
     required this.gasEstimate,
     this.allowCustom = true,
+    this.l1DataFee,
   });
 
   @override
@@ -164,6 +168,7 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
                     SizedBox(height: AppSpacing.space8),
                     GasSelectorWidget(
                       gasEstimate: _gasEstimate,
+                      extraFee: widget.l1DataFee,
                       onSpeedChanged: _onSpeedChanged,
                       showDetails: true,
                       expandable: true,
@@ -393,7 +398,7 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
   }
 
   Widget _buildConfirmButton(BuildContext context) {
-    final totalFee = _calculateTotalFee();
+    final totalFee = _calculateTotalFee() + (widget.l1DataFee ?? BigInt.zero);
     final formatted = toEther(totalFee.toString(), _gasEstimate.decimals);
     final su = ScreenUtil();
 

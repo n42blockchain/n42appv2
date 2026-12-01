@@ -88,6 +88,7 @@ class Signer extends Trustdart {
     String pk = '',
     bool isImport = false,
     bool isTest = false,
+    bool logFailure = true,
   }) async {
     credentials.add((mnemonic, pk));
     return {'legacy': address};

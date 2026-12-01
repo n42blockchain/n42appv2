@@ -110,9 +110,18 @@ class BrowserProvider extends ChangeNotifier {
   /// Build/refresh the injected-provider request handler from the wallet's
   /// current EVM coin models. Returns null if no EVM account exists.
   DAppRequestHandler? _ensureDappHandler() {
-    final evm = globalWapAdapter.coinModels
-        .where((cm) => cm.config.coinType == CoinType.ETH.name)
-        .toList();
+    // Every native EVM network in the wallet, one model per chain ID. The
+    // former coinType == ETH filter exposed only Ethereum mainnet (and its
+    // tokens), so DApps could not switch to OP, Base, BNB, ... at all.
+    final seenChains = <int>{};
+    final evm = globalWapAdapter.coinModels.where((cm) {
+      if (cm.config.blockchainType != BlockchainType.Ethereum.name) {
+        return false;
+      }
+      if (cm.config.isContract) return false;
+      final id = cm.isTest ? cm.coin['chainId_test'] : cm.coin['chainId'];
+      return id is int && id > 0 && seenChains.add(id);
+    }).toList();
     if (evm.isEmpty) {
       _dappHandler?.dispose();
       _dappHandler = null;
@@ -121,8 +130,22 @@ class BrowserProvider extends ChangeNotifier {
     // Wallet switches can replace every model while preserving the count.
     // Compare the actual models so a new request cannot use the old account.
     if (_dappHandler == null || !listEquals(_dappHandler!.ethCoinModels, evm)) {
+      // Keep the DApp on the chain it selected when the wallet's chain list
+      // changes (e.g. after wallet_addEthereumChain); falling back to index 0
+      // would silently move it to another chain without chainChanged.
+      final previousChain = _dappHandler?.chainIdInt;
+      final keepIndex = previousChain == null
+          ? -1
+          : evm.indexWhere(
+              (cm) =>
+                  (cm.isTest ? cm.coin['chainId_test'] : cm.coin['chainId']) ==
+                  previousChain,
+            );
       _dappHandler?.dispose();
-      final handler = DAppRequestHandler(ethCoinModels: evm);
+      final handler = DAppRequestHandler(
+        ethCoinModels: evm,
+        initialChainIndex: keepIndex < 0 ? 0 : keepIndex,
+      );
       handler.onSigningRequest =
           ({
             required String origin,
@@ -749,6 +772,24 @@ class BrowserProvider extends ChangeNotifier {
                 : null,
           );
           return;
+        case 'wallet_revokePermissions':
+          // EIP-2255: the DApp gives up its eth_accounts permission. Forget
+          // the connection for this origin so the next request prompts again.
+          final first = params.isNotEmpty ? params.first : null;
+          if (first is! Map || !first.containsKey('eth_accounts')) {
+            await _rejectProvider(wvc, id, -32602, 'Unsupported permission');
+            return;
+          }
+          _connectedAccounts.remove(origin);
+          AppLogger.i('Browser', 'permissions revoked by $origin');
+          try {
+            await wvc.runJavaScript(
+              'window.ethereum && window.ethereum._n42SetAccounts([])',
+            );
+          } catch (_) {}
+          if (!isCurrentDocument()) return;
+          await _resolveProvider(wvc, id, null);
+          return;
         case 'eth_requestAccounts':
           if (!_isAccountConnected(origin, handler.address)) {
             final cb = onSigningRequest;
@@ -811,6 +852,28 @@ class BrowserProvider extends ChangeNotifier {
         isRequestActive: () => isCurrentDocument() && isCurrentWallet(),
       );
       if (!isCurrentDocument()) return;
+      if (method == 'wallet_switchEthereumChain' ||
+          method == 'wallet_addEthereumChain') {
+        var active = handler;
+        final added = handler.takeChainToSwitchAfterAdd();
+        if (added != null) {
+          // The wallet chain list changed: rebuild, then switch as MetaMask
+          // does after an add.
+          active = _ensureDappHandler() ?? handler;
+          await active.handleRequest('wallet_switchEthereumChain', [
+            {'chainId': '0x${added.toRadixString(16)}'},
+          ], origin: origin);
+        }
+        // The page answers eth_chainId from its own cache; without this it
+        // keeps reporting the old chain while the wallet signs for the new.
+        try {
+          await wvc.runJavaScript(
+            'window.ethereum && window.ethereum._n42SetChain('
+            '${json.encode(active.chainIdHex)})',
+          );
+        } catch (_) {}
+        if (!isCurrentDocument()) return;
+      }
       await _resolveProvider(wvc, id, result);
     } catch (e) {
       if (id == null || !isCurrentDocument()) return;

@@ -6,6 +6,7 @@ import 'package:n42_wallet/features/wallet/presentation/providers/wallet_provide
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 
 /// 链管理页面 — 支持拖拽重排链顺序 & 切换链显示/隐藏
 class ManageChainsPage extends ConsumerWidget {
@@ -97,10 +98,13 @@ class ManageChainsPage extends ConsumerWidget {
                 color: AppColorTokens.of(context).textSubtitle,
               ),
             ),
+            // Unsupported chains stay off: they have no address or signer.
             trailing: Switch.adaptive(
-              value: cm.showList,
+              value: cm.showList && !kUnsupportedChains.contains(coinType),
               activeThumbColor: AppColorTokens.of(context).brand,
-              onChanged: (_) => wap.toggleChainVisibility(cm),
+              onChanged: kUnsupportedChains.contains(coinType)
+                  ? null
+                  : (_) => wap.toggleChainVisibility(cm),
             ),
           );
         },

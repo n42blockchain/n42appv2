@@ -341,6 +341,14 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
           statusHint: _isUnconfirmed
               ? S.current.g_tx_status_unconfirmed_hint
               : null,
+          // Only the sending BTC account may replace its own transaction.
+          btcReplaceAccount:
+              !readOnly &&
+                  coinModel != null &&
+                  transactionModel.coin['coinType'] == 'BTC'
+              ? coinModel
+              : null,
+          onReplaced: (_) => onBack(),
         ),
       ),
     );

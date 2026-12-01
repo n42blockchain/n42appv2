@@ -253,9 +253,28 @@ class EvmSender implements ChainSender {
     if (mmg.error) return SendResult.fail(mmg.data?.toString());
 
     final baseFee = mmg.data as BigInt;
-    var gasPrice = get1559WithChainSymbol(coinType)
-        ? baseFee * BigInt.from(2)
-        : baseFee;
+    final is1559 = get1559WithChainSymbol(coinType);
+    var gasPrice = is1559 ? baseFee * BigInt.from(2) : baseFee;
+    // eth_gasPrice already embeds the node's suggested tip (OP: 1e6 wei on a
+    // ~1e4 base fee), so using it as the tip overpaid and made the charge
+    // ~14x what the send page displayed. Prefer the fee the user selected.
+    BigInt? selectedTip;
+    final selectedCap = params.selectedMaxFeePerGas;
+    if (selectedCap != null && selectedCap > BigInt.zero) {
+      gasPrice = selectedCap;
+      if (is1559) {
+        var tip = params.selectedPriorityFeePerGas ?? BigInt.zero;
+        if (tip < BigInt.zero) tip = BigInt.zero;
+        if (tip > gasPrice) tip = gasPrice;
+        selectedTip = tip;
+        // A stale page estimate must not sign a cap below what the next block
+        // needs; lift it to the latest base fee + tip when that is known.
+        final latestBase = await _latestBaseFee(rpcOverride);
+        if (latestBase != null && gasPrice < latestBase + tip) {
+          gasPrice = latestBase + tip;
+        }
+      }
+    }
     // 加速/取消：期望 gasPrice 下限。取 max(网络当前, 期望值)，既保证覆盖交易
     // 一定 ≥ 网络当前（否则矿工不会替换），又保证 ≥ 原交易×提价系数。
     if (params.gasPriceOverride != null &&
@@ -265,7 +284,7 @@ class EvmSender implements ChainSender {
 
     // Finalize both replacement fee caps before estimation and reservation.
     // Raising the fee cap after the balance check under-reserves the signed fee.
-    var effectiveTip = baseFee;
+    var effectiveTip = selectedTip ?? baseFee;
     if (params.tipOverride != null && params.tipOverride! > effectiveTip) {
       effectiveTip = params.tipOverride!;
       if (gasPrice < effectiveTip) gasPrice = effectiveTip;
@@ -686,6 +705,24 @@ class EvmSender implements ChainSender {
 
   static bool _isValidUint256(BigInt value) =>
       value >= BigInt.zero && value <= _maxUint256;
+
+  /// `baseFeePerGas` of the latest block via the chain's own RPC, or null when
+  /// there is no direct RPC or the call fails.
+  Future<BigInt?> _latestBaseFee(String? rpc) async {
+    if (rpc == null) return null;
+    try {
+      final block = await EthAPI.init(null, rpc, null).baseRPCEth(
+        'eth_getBlockByNumber',
+        ['latest', false],
+        enableRetry: false,
+      );
+      final raw = (block.valueOrNull as Map?)?['baseFeePerGas'];
+      if (raw is! String || !raw.startsWith('0x')) return null;
+      return BigInt.tryParse(raw.substring(2), radix: 16);
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// 从完整链配置解析当前网络的 EIP-155 chain ID。
   ///

@@ -31,9 +31,14 @@ class GasSelectorWidget extends StatefulWidget {
   /// 初始是否展开
   final bool initialExpanded;
 
+  /// Fee charged outside the gas market (rollup L1 data fee), added to the
+  /// displayed total.
+  final BigInt? extraFee;
+
   const GasSelectorWidget({
     super.key,
     required this.gasEstimate,
+    this.extraFee,
     this.onSpeedChanged,
     this.showDetails = true,
     this.expandable = true,
@@ -350,7 +355,8 @@ class _GasSelectorWidgetState extends State<GasSelectorWidget> {
   }
 
   String _formatTotalFee() {
-    final totalFee = widget.gasEstimate.currentTotalFee;
+    final totalFee =
+        widget.gasEstimate.currentTotalFee + (widget.extraFee ?? BigInt.zero);
     final decimals = widget.gasEstimate.decimals;
     final unit = widget.gasEstimate.unit;
     final formatted = toEther(totalFee.toString(), decimals);
