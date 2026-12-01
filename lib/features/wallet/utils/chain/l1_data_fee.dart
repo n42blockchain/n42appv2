@@ -93,6 +93,9 @@ class L1DataFee {
   );
 
   static final Uint8List _getL1FeeSelector = _selector('getL1Fee(bytes)');
+  static final String _operatorFeeSelector = bytesToHex(
+    _selector('getOperatorFee(uint256)'),
+  );
   static final String tokenRatioCall =
       '0x${bytesToHex(_selector('tokenRatio()'))}';
 
@@ -108,42 +111,22 @@ class L1DataFee {
     return '0x${bytesToHex(out.toBytes())}';
   }
 
-  /// L1 fee in the chain's native unit for the given serialized transaction,
-  /// or null when the chain has no L1 fee or the oracle cannot be queried.
-  ///
-  /// Passing a signed transaction over-estimates (the oracles already pad for
-  /// a signature; measured +30–50% on Scroll and Mantle), which is the safe
-  /// direction for reservation.
-  static Future<BigInt?> fetch({
-    required int chainId,
-    required String txHex,
-    String? rpc,
-    String? coinType,
-    bool isTest = false,
-  }) {
-    final clean = txHex.startsWith('0x') ? txHex.substring(2) : txHex;
-    return _query(
-      chainId,
-      Uint8List.fromList(hexToBytes(clean)),
-      rpc,
-      coinType,
-      isTest,
-    );
-  }
-
-  /// Fee preview before a transaction exists: queries the oracle with
-  /// incompressible bytes of the expected size, giving an upper bound.
+  /// Use representative envelope bytes and any known calldata. No signing
+  /// material is needed for either the preview or the final reservation.
   static Future<BigInt?> estimateForSize(
     int txSize, {
+    List<int> payload = const [],
+    required BigInt gasLimit,
     required int chainId,
     String? rpc,
     String? coinType,
     bool isTest = false,
   }) {
-    final data = Uint8List.fromList(
-      List<int>.generate(txSize, (i) => (i * 131 + 7) % 255 + 1),
-    );
-    return _query(chainId, data, rpc, coinType, isTest);
+    final data = Uint8List.fromList([
+      ...List<int>.generate(txSize, (i) => (i * 131 + 7) % 255 + 1),
+      ...payload,
+    ]);
+    return _query(chainId, data, gasLimit, rpc, coinType, isTest);
   }
 
   /// Adds a 20% margin: L1 base/blob fees can move between estimation and
@@ -154,6 +137,7 @@ class L1DataFee {
   static Future<BigInt?> _query(
     int chainId,
     Uint8List txData,
+    BigInt gasLimit,
     String? rpc,
     String? coinType,
     bool isTest,
@@ -163,18 +147,22 @@ class L1DataFee {
     Future<BigInt?> call(String data) =>
         _ethCall(oracle.address, data, rpc, coinType, isTest);
 
+    final queryOperator =
+        oracle.address == opStackOracle && gasLimit > BigInt.zero;
     final results = await Future.wait([
       call(encodeGetL1Fee(txData)),
       if (oracle.scaleByTokenRatio) call(tokenRatioCall),
+      if (queryOperator)
+        call('0x$_operatorFeeSelector${bytesToHex(_uint256(gasLimit))}'),
     ]);
-    final fee = results.first;
-    if (fee == null) return null;
-    if (!oracle.scaleByTokenRatio) return fee;
-    final ratio = results[1];
-    // Without the ratio the MNT amount would be ~4000× too small; report
-    // "unknown" rather than an under-estimate.
+    final dataFee = results.first;
+    if (dataFee == null) return null;
+    final ratio = oracle.scaleByTokenRatio ? results[1] : BigInt.one;
     if (ratio == null || ratio <= BigInt.zero) return null;
-    return fee * ratio;
+    // Older OP forks do not implement getOperatorFee. Where available it
+    // returns native units, independently of the L1 data price conversion.
+    final operatorFee = queryOperator ? results.last : null;
+    return dataFee * ratio + (operatorFee ?? BigInt.zero);
   }
 
   static Future<BigInt?> _ethCall(
@@ -204,7 +192,9 @@ class L1DataFee {
   /// Decodes a single uint256 return value; null for empty/malformed output
   /// (e.g. no contract at the oracle address).
   static BigInt? decodeUint256(Object? raw) {
-    if (raw is! String || !raw.startsWith('0x') || raw.length != 66) {
+    if (raw is! String ||
+        raw.length != 66 ||
+        !RegExp(r'^0x[0-9a-fA-F]{64}$').hasMatch(raw)) {
       return null;
     }
     return BigInt.tryParse(raw.substring(2), radix: 16);

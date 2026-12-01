@@ -267,11 +267,11 @@ class EvmSender implements ChainSender {
         if (tip < BigInt.zero) tip = BigInt.zero;
         if (tip > gasPrice) tip = gasPrice;
         selectedTip = tip;
-        // A stale page estimate must not sign a cap below what the next block
-        // needs; lift it to the latest base fee + tip when that is known.
+        // The selected cap is the maximum the user approved. EIP-1559
+        // already limits the effective tip when base + tip exceeds the cap.
         final latestBase = await _latestBaseFee(rpcOverride);
-        if (latestBase != null && gasPrice < latestBase + tip) {
-          gasPrice = latestBase + tip;
+        if (latestBase != null && gasPrice < latestBase) {
+          return const SendResult.fail('Base fee exceeds the selected fee cap');
         }
       }
     }
@@ -290,7 +290,15 @@ class EvmSender implements ChainSender {
       if (gasPrice < effectiveTip) gasPrice = effectiveTip;
     }
 
-    // Estimate gas
+    final data = buildMsgData(
+      calldata: params.calldata,
+      message: params.memo,
+      isAndroid: Platform.isAndroid,
+    );
+    if (data.length.isOdd || !RegExp(r'^[0-9a-fA-F]*$').hasMatch(data)) {
+      return const SendResult.fail('Invalid transaction data');
+    }
+    // Estimate the same calldata the native signer will use.
     final estimateMm = await _tokenViewApi.getGasEstimateEthV2(
       params.fromAddress,
       params.toAddress,
@@ -302,7 +310,7 @@ class EvmSender implements ChainSender {
       // 关键:raw calldata 必须参与估算——否则对合约地址的"无 data 裸估"
       // 要么 revert 要么估出 21000,上链后 out-of-gas(接线复审 P0-1,
       // 波及 DEX approve/swap、Aave、staking、DApp 签名与交易加速重放)。
-      data: params.calldata ?? '',
+      data: data.isEmpty || isContract ? '' : '0x$data',
       isTest: params.isTest,
       rpc: rpcOverride,
     );
@@ -325,7 +333,21 @@ class EvmSender implements ChainSender {
     // insufficient funds.
     gasLimit = (gasLimit * 6 + 4) ~/ 5;
 
-    final totalGasPrice = gasPrice * BigInt.from(gasLimit);
+    var totalGasPrice = gasPrice * BigInt.from(gasLimit);
+    if (L1DataFee.appliesTo(chainId)) {
+      final l1Fee = await L1DataFee.estimateForSize(
+        isContract
+            ? L1DataFee.tokenTransferTxSize
+            : L1DataFee.nativeTransferTxSize,
+        payload: hexToBytes(data),
+        gasLimit: BigInt.from(gasLimit),
+        chainId: chainId,
+        rpc: rpcOverride,
+        coinType: coinType,
+        isTest: params.isTest,
+      );
+      if (l1Fee != null) totalGasPrice += L1DataFee.withBuffer(l1Fee);
+    }
 
     // Calculate value and validate
     BigInt valuePrice;
@@ -368,20 +390,12 @@ class EvmSender implements ChainSender {
       }
     }
 
-    // 原生 valueWeiOverride 已在上面 native 分支应用;此处仅保留额外的
-    // 上限复核(加速重放路径同样受益)。
-    if (params.valueWeiOverride != null && !isContract) {
-      if (totalGasPrice + valuePrice > chainBalance) {
-        return SendResult.fail(S.current.g_key_wallet_m5(coinType));
-      }
-    }
-    // Sign and broadcast
-    Future<Object> signWithValue(BigInt value) => _sign(
+    final signResult = await _sign(
       coinType: coinType,
       path: params.path,
       fromAddress: params.fromAddress,
       toAddress: params.toAddress,
-      valuePrice: value,
+      valuePrice: valuePrice,
       gasPrice: gasPrice,
       gasPrice2: effectiveTip,
       gasLimit: gasLimit,
@@ -396,52 +410,7 @@ class EvmSender implements ChainSender {
       rpc: rpcOverride,
       nonceOverride: params.nonceOverride,
     );
-    var signResult = await signWithValue(valuePrice);
     if (signResult is SendResult) return signResult;
-
-    // Rollups such as OP Stack chains, Scroll and Mantle charge an L1 data
-    // fee on top of gasLimit × gasPrice, and the node rejects a transaction
-    // whose balance cannot cover both. The fee depends on the serialized
-    // bytes, so it is measured on the signed tx.
-    if (L1DataFee.appliesTo(chainId)) {
-      final l1Fee = await L1DataFee.fetch(
-        chainId: chainId,
-        txHex: signResult as String,
-        rpc: rpcOverride,
-        coinType: coinType,
-        isTest: params.isTest,
-      );
-      // Oracle unreachable: keep the previous behaviour rather than block
-      // the send; the node still enforces the balance.
-      if (l1Fee != null) {
-        final fees = totalGasPrice + L1DataFee.withBuffer(l1Fee);
-        if (isContract) {
-          if (fees > chainBalance) {
-            return SendResult.fail(S.current.g_key_wallet_m5(coinType));
-          }
-        } else {
-          if (params.sendMax && valuePrice + fees > chainBalance) {
-            // A smaller value never encodes to more bytes, so the measured
-            // fee still covers the re-signed transaction.
-            final reduced = chainBalance - fees;
-            if (reduced <= BigInt.zero) {
-              return SendResult.fail(S.current.g_key_wallet_m5(coinType));
-            }
-            valuePrice = reduced;
-            adjustedValue = toEther(
-              valuePrice.toString(),
-              params.decimals,
-            ).toDouble();
-            signResult = await signWithValue(valuePrice);
-            if (signResult is SendResult) return signResult;
-          }
-          if (valuePrice + fees > chainBalance) {
-            return SendResult.fail(S.current.g_key_wallet_m5(coinType));
-          }
-        }
-      }
-    }
-
     if (!signerIsCurrent()) {
       return const SendResult.fail('Wallet changed before broadcast');
     }

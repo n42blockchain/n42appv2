@@ -236,13 +236,13 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
     );
     if (chainId == null || !L1DataFee.appliesTo(chainId)) return;
     final note = _isContract ? '' : noteTextEditingController.text.trim();
-    final size =
-        (_isContract
-            ? L1DataFee.tokenTransferTxSize
-            : L1DataFee.nativeTransferTxSize) +
-        utf8.encode(note).length;
+    final size = _isContract
+        ? L1DataFee.tokenTransferTxSize
+        : L1DataFee.nativeTransferTxSize;
     final fee = await L1DataFee.estimateForSize(
       size,
+      payload: utf8.encode(note),
+      gasLimit: gas,
       chainId: chainId,
       rpc: _resolveRpc(),
       coinType: _coinType,

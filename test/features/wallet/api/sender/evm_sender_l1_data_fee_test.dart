@@ -56,6 +56,7 @@ class _Rpc {
 
   /// Mantle `tokenRatio()` reply; null simulates a failed call.
   BigInt? tokenRatio = BigInt.one;
+  BigInt operatorFee = BigInt.zero;
 
   static final _oracles = {
     L1DataFee.opStackOracle.toLowerCase(),
@@ -77,6 +78,8 @@ class _Rpc {
         final data = call['data'] as String;
         if (_oracles.contains(to) && data == L1DataFee.tokenRatioCall) {
           result = tokenRatio == null ? '0x' : _word(tokenRatio!);
+        } else if (_oracles.contains(to) && data.length == 74) {
+          result = _word(operatorFee);
         } else if (_oracles.contains(to)) {
           oracleCalls.add(data);
           oracleTargets.add(to);
@@ -169,6 +172,7 @@ void main() {
       );
       expect(L1DataFee.decodeUint256('0x'), isNull);
       expect(L1DataFee.decodeUint256(null), isNull);
+      expect(L1DataFee.decodeUint256('0x-${'1' * 63}'), isNull);
     });
 
     test('encodes tokenRatio() with the canonical selector', () {
@@ -192,17 +196,33 @@ void main() {
       params(value: rpc.nativeBalance, sendMax: true),
     );
     expect(result.success, isTrue);
-    // 10000 - 78 (L2) - 1200 (1000 L1 fee + 20%) = 8722, re-signed once.
-    expect(signer.payloads, hasLength(2));
+    // 10000 - 78 (L2) - 1200 (1000 L1 fee + 20%) = 8722, signed once.
+    expect(signer.payloads, hasLength(1));
     expect(signer.payloads.last['amount'], BigInt.from(8722).toRadixString(16));
     expect(rpc.oracleCalls, hasLength(1));
     expect(rpc.methods.last, 'eth_sendRawTransaction');
+  });
+
+  test('send max reserves a separate operator fee in native units', () async {
+    rpc
+      ..chainId = 5000
+      ..tokenRatio = BigInt.from(2)
+      ..operatorFee = BigInt.from(100);
+    final result = await sender.send(
+      params(coinType: 'MNT', value: rpc.nativeBalance, sendMax: true),
+    );
+    expect(result.success, isTrue);
+    expect(
+      signer.payloads.single['amount'],
+      (10000 - 52 - 2520).toRadixString(16),
+    );
   });
 
   test('fixed amount that cannot also pay the L1 fee is rejected', () async {
     final result = await sender.send(params(value: BigInt.from(9000)));
     expect(result.success, isFalse);
     expect(result.error, S.current.g_key_wallet_m5('OP'));
+    expect(signer.payloads, isEmpty);
     expect(rpc.methods, isNot(contains('eth_sendRawTransaction')));
   });
 
@@ -216,6 +236,7 @@ void main() {
     );
     expect(result.success, isFalse);
     expect(result.error, S.current.g_key_wallet_m5('OP'));
+    expect(signer.payloads, isEmpty);
     expect(rpc.methods, isNot(contains('eth_sendRawTransaction')));
   });
 

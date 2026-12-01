@@ -131,14 +131,13 @@ void main() {
     expect(signer.payloads.single['gasPrice2'], hex(300));
   });
 
-  test('a stale cap is lifted to latest base fee + tip', () async {
+  test('a stale cap cannot exceed the user-approved maximum', () async {
     rpc.latestBaseFee = '0x2710'; // 10_000
     final r = await sender.send(
       params(cap: BigInt.from(5000), tip: BigInt.from(300)),
     );
-    expect(r.success, isTrue);
-    expect(signer.payloads.single['gasPrice'], hex(10300));
-    expect(signer.payloads.single['gasPrice2'], hex(300));
+    expect(r.success, isFalse);
+    expect(signer.payloads, isEmpty);
   });
 
   test('base-fee lookup failure keeps the selected cap', () async {
