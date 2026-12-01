@@ -202,117 +202,123 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m76(address, asset) =>
       "பெறுநர் முகவரி ${address} சொத்து ${asset}-க்கு ஆப்ட்-இன் செய்யவில்லை, எனவே அதைப் பெற முடியாது.";
 
-  static String m77(action) => "${action}-ஐ அங்கீகரி";
+  static String m77(spender, token) =>
+      "உங்கள் ${token} டோக்கன்களைச் செலவிட ${spender} பெற்ற அனுமதியை ரத்து செய்யவா? இதற்குப் பரிவர்த்தனை அனுப்பப்படும், எரிவாயுக் கட்டணம் வசூலிக்கப்படும்.";
 
-  static String m78(name) => "${name} · சொத்து காட்சி அமைப்புகள்";
+  static String m78(action) => "${action}-ஐ அங்கீகரி";
 
-  static String m79(index) => "செயல்பாடு #${index}: தவறான முகவரி அல்லது தொகை";
+  static String m79(name) => "${name} · சொத்து காட்சி அமைப்புகள்";
 
-  static String m80(action) => "${action}-ஐ உறுதிப்படுத்து";
+  static String m80(index) => "செயல்பாடு #${index}: தவறான முகவரி அல்லது தொகை";
 
-  static String m81(key) => "பொது விசை: ${key}";
+  static String m81(amount, count) =>
+      "இந்தப் பணப்பையின் மற்ற ${count} முகவரிகளில் ${amount} BTC உள்ளது. மற்றொரு செயலி உருவாக்கிய மீதித் தொகைக்கான முகவரிகளும் இதில் அடங்கலாம். இந்தச் செயலி முதல் முகவரியை மட்டுமே நிர்வகிக்கிறது.";
 
-  static String m82(count) => "${count} சாதனங்கள் கண்டறியப்பட்டன";
+  static String m82(action) => "${action}-ஐ உறுதிப்படுத்து";
 
-  static String m83(name) => "${name} வடிப்பான்";
+  static String m83(key) => "பொது விசை: ${key}";
 
-  static String m84(name, gift) => "${name} ${gift} அனுப்பினார்";
+  static String m84(count) => "${count} சாதனங்கள் கண்டறியப்பட்டன";
 
-  static String m85(reason) => "ஏற்ற முடியவில்லை: ${reason}";
+  static String m85(name) => "${name} வடிப்பான்";
 
-  static String m86(name) => "${name} இணைந்தார்";
+  static String m86(name, gift) => "${name} ${gift} அனுப்பினார்";
 
-  static String m87(count) => "${count} பார்வையாளர்கள்";
+  static String m87(reason) => "ஏற்ற முடியவில்லை: ${reason}";
 
-  static String m88(value) => "${value}-க்கான பேரன்ட் செயின் இல்லை";
+  static String m88(name) => "${name} இணைந்தார்";
 
-  static String m89(time) => "${time} இல் மூடப்படும்";
+  static String m89(count) => "${count} பார்வையாளர்கள்";
 
-  static String m90(shares) => "வைத்திருப்பது: ${shares}";
+  static String m90(value) => "${value}-க்கான பேரன்ட் செயின் இல்லை";
 
-  static String m91(amount, symbol) => "அளவு ${amount} ${symbol}";
+  static String m91(time) => "${time} இல் மூடப்படும்";
 
-  static String m92(name) => "${name} ஐ அகற்றவா?";
+  static String m92(shares) => "வைத்திருப்பது: ${shares}";
 
-  static String m93(host) =>
+  static String m93(amount, symbol) => "அளவு ${amount} ${symbol}";
+
+  static String m94(name) => "${name} ஐ அகற்றவா?";
+
+  static String m95(host) =>
       "சர்வதேசமயமாக்கப்பட்ட RPC ஹோஸ்ட் பெயர்: ${host}\\nஇந்தப் பெயர் வேறொரு சேவையைப் போல் இருக்கலாம். ASCII ஹோஸ்ட் பெயரைத் தனியாகச் சரிபார்க்கவும்.";
 
-  static String m94(amount, symbol, protocol) =>
+  static String m96(amount, symbol, protocol) =>
       "${protocol} மூலம் ${amount} ${symbol} ஸ்டேக் செய்யவா? இது உங்கள் வாலட்டிலிருந்து ஒரு ஆன்-செயின் பரிவர்த்தனையை அனுப்பும்.";
 
-  static String m95(name, decimals) => "${name} · ${decimals} தசம இடங்கள்";
+  static String m97(name, decimals) => "${name} · ${decimals} தசம இடங்கள்";
 
-  static String m96(asset, contract, address) =>
+  static String m98(asset, contract, address) =>
       "கொள்கை ${asset} (${contract}) கணக்கு ${address}ல் சேர்க்கப்படவில்லை.";
 
-  static String m97(imported, skipped) =>
+  static String m99(imported, skipped) =>
       "பணப்பைகள் இறக்குமதி செய்யப்பட்டன: ${imported}. தவிர்க்கப்பட்டன: ${skipped}.";
 
-  static String m98(value) => "இருப்பு: ${value}";
+  static String m100(value) => "இருப்பு: ${value}";
 
-  static String m99(value) => "அடிப்படை கட்டணம்: ${value} கீவி";
+  static String m101(value) => "அடிப்படை கட்டணம்: ${value} கீவி";
 
-  static String m100(value) =>
+  static String m102(value) =>
       "${value} வினาடிகளுக்குப் பிறகு கிளிப்போர்டு தானாக சுத்தமாகும்";
 
-  static String m101(value) => "வரி ${value}: தகவல்கள் காணப்படவில்லை";
+  static String m103(value) => "வரி ${value}: தகவல்கள் காணப்படவில்லை";
 
-  static String m102(value) => "${value} நாள்";
+  static String m104(value) => "${value} நாள்";
 
-  static String m103(value) => "${value} உடன் இணைக்கப்பட்டது";
+  static String m105(value) => "${value} உடன் இணைக்கப்பட்டது";
 
-  static String m104(value) => "கேஸ்: ${value}";
+  static String m106(value) => "கேஸ்: ${value}";
 
-  static String m105(value) => "${value} மணி";
+  static String m107(value) => "${value} மணி";
 
-  static String m106(value) =>
+  static String m108(value) =>
       "சரிபார்க்கப்பட்ட பெறுநர்கள் இறக்குமதி செய்யப்பட்டன (${value})";
 
-  static String m107(quote, base) => "விலை வரம்பு (${quote} பை ${base})";
+  static String m109(quote, base) => "விலை வரம்பு (${quote} பை ${base})";
 
-  static String m108(value) => "வரம்பு ${value}";
+  static String m110(value) => "வரம்பு ${value}";
 
-  static String m109(value) => "சந்தைகள் (${value})";
+  static String m111(value) => "சந்தைகள் (${value})";
 
-  static String m110(value) => "குறைந்தபட்ச இருப்பு: ${value}";
+  static String m112(value) => "குறைந்தபட்ச இருப்பு: ${value}";
 
-  static String m111(value) => "ஆர்டர்கள் (${value})";
+  static String m113(value) => "ஆர்டர்கள் (${value})";
 
-  static String m112(value) => "நிலைகள் (${value})";
+  static String m114(value) => "நிலைகள் (${value})";
 
-  static String m113(value) => "பெறுநர்கள்: ${value}";
+  static String m115(value) => "பெறுநர்கள்: ${value}";
 
-  static String m114(value) => "டொக்கன் கண்டுபிடிக்கப்பட்டது: ${value}";
+  static String m116(value) => "டொக்கன் கண்டுபிடிக்கப்பட்டது: ${value}";
 
-  static String m115(value) => "தொகுதி: ${value}";
+  static String m117(value) => "தொகுதி: ${value}";
 
-  static String m116(value) => "பரிவர்த்தனை: ${value}";
+  static String m118(value) => "பரிவர்த்தனை: ${value}";
 
-  static String m117(valid, issues) =>
+  static String m119(valid, issues) =>
       "சரிபார்க்கப்பட்டது: ${valid}. பிரச்சினைகள்: ${issues}.";
 
-  static String m118(value) => "… மேலும் ${value} பிரச்சினைகள்";
+  static String m120(value) => "… மேலும் ${value} பிரச்சினைகள்";
 
-  static String m119(volume, interest) =>
+  static String m121(volume, interest) =>
       "வாக்கு: ${volume} · பிடிப்பு: ${interest}";
 
-  static String m120(value) => "பணப்பை ${value}";
+  static String m122(value) => "பணப்பை ${value}";
 
-  static String m121(value) =>
+  static String m123(value) =>
       "${value} மணிநேரங்களுக்கு முன்பு புதுப்பிக்கப்பட்டது";
 
-  static String m122(value) =>
+  static String m124(value) =>
       "${value} நிமிடங்களுக்கு முன்பு புதுப்பிக்கப்பட்டது";
 
-  static String m123(number) => "பிளாக் எண் ${number}";
+  static String m125(number) => "பிளாக் எண் ${number}";
 
-  static String m124(index) => "சாதனம் ${index}";
+  static String m126(index) => "சாதனம் ${index}";
 
-  static String m125(value) => "${value} மில்லிவிநாடி";
+  static String m127(value) => "${value} மில்லிவிநாடி";
 
-  static String m126(count) => "${count} பரிவர்த்தனைகள்";
+  static String m128(count) => "${count} பரிவர்த்தனைகள்";
 
-  static String m127(value) => "0~${value} எழுத்துகள்";
+  static String m129(value) => "0~${value} எழுத்துகள்";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -2466,6 +2472,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "இணைப்பைப் பகிரவும்",
     ),
     "g_key_share_method": MessageLookupByLibrary.simpleMessage("பகிர்வு முறை"),
+    "g_key_sim_balance_changes": MessageLookupByLibrary.simpleMessage(
+      "இருப்பில் எதிர்பார்க்கப்படும் மாற்றங்கள்",
+    ),
     "g_key_sim_gas_estimate": m31,
     "g_key_sim_reverted": MessageLookupByLibrary.simpleMessage(
       "பரிவர்த்தனை தோல்வியடைய வாய்ப்புள்ளது",
@@ -3532,18 +3541,40 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_activation_time": MessageLookupByLibrary.simpleMessage(
       "செயல்படுத்திய நேரம்",
     ),
+    "g_ui3_add_network_warning": MessageLookupByLibrary.simpleMessage(
+      "தீங்கு விளைவிக்கும் பிணையம் தவறான இருப்பைக் காட்டலாம், உங்கள் செயல்பாடுகளைப் பதிவு செய்யலாம். நம்பகமான பிணையங்களை மட்டும் சேர்க்கவும்.",
+    ),
     "g_ui3_address_or_ens": MessageLookupByLibrary.simpleMessage(
       "முகவரி அல்லது ENS பெயர்",
     ),
     "g_ui3_algo_recipient_no_asset": m76,
-    "g_ui3_approve_action": m77,
+    "g_ui3_approvals_empty": MessageLookupByLibrary.simpleMessage(
+      "இந்த ஒப்பந்தங்களுக்கு அனுமதிகள் இல்லை.",
+    ),
+    "g_ui3_approvals_failed": MessageLookupByLibrary.simpleMessage(
+      "இந்தப் பிணையத்தில் அனுமதிகளைச் சரிபார்க்க முடியவில்லை.",
+    ),
+    "g_ui3_approvals_revoke": MessageLookupByLibrary.simpleMessage(
+      "திரும்பப் பெறு",
+    ),
+    "g_ui3_approvals_revoke_confirm": m77,
+    "g_ui3_approvals_scope": MessageLookupByLibrary.simpleMessage(
+      "பொதுவான DEX, திரட்டிகள் மற்றும் NFT சந்தை ஒப்பந்தங்களுக்கு உங்கள் டோக்கன்களைப் பயன்படுத்த அனுமதி உள்ளதா எனச் சரிபார்க்கிறது.",
+    ),
+    "g_ui3_approvals_title": MessageLookupByLibrary.simpleMessage(
+      "டோக்கன் அனுமதிகள்",
+    ),
+    "g_ui3_approvals_unlimited": MessageLookupByLibrary.simpleMessage(
+      "வரம்பற்ற",
+    ),
+    "g_ui3_approve_action": m78,
     "g_ui3_approve_failed": MessageLookupByLibrary.simpleMessage(
       "ஒப்புதல் தோல்வியடைந்தது",
     ),
     "g_ui3_asset_controls_body": MessageLookupByLibrary.simpleMessage(
       "இந்த அமைப்புகள் இந்த வாலட்டின் காட்சியை மட்டுமே பாதிக்கும். மறைப்பது ஒப்புதல்களைத் திரும்பப் பெறாது, இருப்பையும் மாற்றாது. தனிமைப்படுத்தினால் வாலட் பட்டியலிலிருந்து இந்தச் சொத்தைத் திறப்பதும் முடக்கப்படும். DApp தொடர்புகள் தடுக்கப்படாது.",
     ),
-    "g_ui3_asset_controls_title": m78,
+    "g_ui3_asset_controls_title": m79,
     "g_ui3_asset_display_controls": MessageLookupByLibrary.simpleMessage(
       "சொத்து காட்சி அமைப்புகள்",
     ),
@@ -3590,12 +3621,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_batch_nft_transfer": MessageLookupByLibrary.simpleMessage(
       "NFT மொத்தப் பரிமாற்றம்",
     ),
-    "g_ui3_batch_operation_invalid": m79,
+    "g_ui3_batch_operation_invalid": m80,
     "g_ui3_borrow": MessageLookupByLibrary.simpleMessage("கடன் வாங்கு"),
     "g_ui3_borrow_apr": MessageLookupByLibrary.simpleMessage("கடன் APR"),
     "g_ui3_borrow_submitted": MessageLookupByLibrary.simpleMessage(
       "கடன் சமர்ப்பிக்கப்பட்டது",
     ),
+    "g_ui3_btc_other_addresses": m81,
     "g_ui3_calldata_required": MessageLookupByLibrary.simpleMessage(
       "Calldata தேவை",
     ),
@@ -3614,7 +3646,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_close_all_tabs_confirm": MessageLookupByLibrary.simpleMessage(
       "எல்லா தாவல்களையும் மூடவா?",
     ),
-    "g_ui3_confirm_action": m80,
+    "g_ui3_confirm_action": m82,
     "g_ui3_copy_template": MessageLookupByLibrary.simpleMessage(
       "வார்ப்புருவை நகலெடு",
     ),
@@ -3700,7 +3732,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_falcon_owner_changed": MessageLookupByLibrary.simpleMessage(
       "வாலட் உரிமையாளர் மாறியுள்ளார்",
     ),
-    "g_ui3_falcon_public_key": m81,
+    "g_ui3_falcon_public_key": m83,
     "g_ui3_falcon_query_previous": MessageLookupByLibrary.simpleMessage(
       "முந்தைய சமர்ப்பிப்பைச் சரிபார்",
     ),
@@ -3734,7 +3766,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_hw_bt_permission_title": MessageLookupByLibrary.simpleMessage(
       "புளூடூத் அனுமதி தேவை",
     ),
-    "g_ui3_hw_devices_found": m82,
+    "g_ui3_hw_devices_found": m84,
     "g_ui3_hw_ledger_device": MessageLookupByLibrary.simpleMessage(
       "Ledger சாதனம்",
     ),
@@ -3843,7 +3875,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_filter_mono": MessageLookupByLibrary.simpleMessage(
       "கருப்பு வெள்ளை",
     ),
-    "g_ui3_live_filter_named": m83,
+    "g_ui3_live_filter_named": m85,
     "g_ui3_live_filter_natural": MessageLookupByLibrary.simpleMessage("இயற்கை"),
     "g_ui3_live_filter_original": MessageLookupByLibrary.simpleMessage("அசல்"),
     "g_ui3_live_filter_vivid": MessageLookupByLibrary.simpleMessage(
@@ -3858,13 +3890,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_gift_diamond": MessageLookupByLibrary.simpleMessage("வைரம்"),
     "g_ui3_live_gift_rocket": MessageLookupByLibrary.simpleMessage("ராக்கெட்"),
     "g_ui3_live_gift_rose": MessageLookupByLibrary.simpleMessage("ரோஜா"),
-    "g_ui3_live_gift_sent": m84,
+    "g_ui3_live_gift_sent": m86,
     "g_ui3_live_hold_compare": MessageLookupByLibrary.simpleMessage(
       "அசலைப் பார்க்க அழுத்திப் பிடி",
     ),
     "g_ui3_live_like": MessageLookupByLibrary.simpleMessage("விருப்பம்"),
     "g_ui3_live_list": MessageLookupByLibrary.simpleMessage("நேரலைகள்"),
-    "g_ui3_live_load_failed": m85,
+    "g_ui3_live_load_failed": m87,
     "g_ui3_live_mute": MessageLookupByLibrary.simpleMessage("ஒலியடக்கு"),
     "g_ui3_live_pause_video": MessageLookupByLibrary.simpleMessage(
       "வீடியோவை இடைநிறுத்து",
@@ -3908,11 +3940,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_unmute": MessageLookupByLibrary.simpleMessage(
       "ஒலியடக்கத்தை நீக்கு",
     ),
-    "g_ui3_live_user_joined": m86,
+    "g_ui3_live_user_joined": m88,
     "g_ui3_live_video_unavailable": MessageLookupByLibrary.simpleMessage(
       "வீடியோ கிடைக்கவில்லை. பிற நேரலை அம்சங்கள் இயங்குகின்றன.",
     ),
-    "g_ui3_live_viewers": m87,
+    "g_ui3_live_viewers": m89,
     "g_ui3_live_waiting_video": MessageLookupByLibrary.simpleMessage(
       "வீடியோவுக்காகக் காத்திருக்கிறது…",
     ),
@@ -3922,7 +3954,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_min_balance": MessageLookupByLibrary.simpleMessage(
       "குறைந்தபட்ச இருப்பு",
     ),
-    "g_ui3_missing_parent_chain": m88,
+    "g_ui3_missing_parent_chain": m90,
     "g_ui3_nft_transfer_unsupported": MessageLookupByLibrary.simpleMessage(
       "NFT பரிமாற்றம் ஆதரிக்கப்படவில்லை",
     ),
@@ -3946,27 +3978,27 @@ class MessageLookup extends MessageLookupByLibrary {
       "பணத்தைத் திரும்பப் பெறு",
     ),
     "g_ui3_pred_closed": MessageLookupByLibrary.simpleMessage("மூடப்பட்டது"),
-    "g_ui3_pred_closes_in": m89,
-    "g_ui3_pred_held": m90,
+    "g_ui3_pred_closes_in": m91,
+    "g_ui3_pred_held": m92,
     "g_ui3_pred_redeem_winnings": MessageLookupByLibrary.simpleMessage(
       "வெற்றித் தொகையைப் பெறு",
     ),
     "g_ui3_pred_resolve": MessageLookupByLibrary.simpleMessage("முடிவை அறிவி"),
-    "g_ui3_pred_volume": m91,
+    "g_ui3_pred_volume": m93,
     "g_ui3_receipt_lookup_failed": MessageLookupByLibrary.simpleMessage(
       "ரசீதைத் தேட முடியவில்லை",
     ),
     "g_ui3_remove_asset_message": MessageLookupByLibrary.simpleMessage(
       "இது இனி இந்த வாலட்டில் காட்டப்படாது. செயினில் உள்ள உங்கள் சொத்துகள் பாதிக்கப்படாது.",
     ),
-    "g_ui3_remove_asset_title": m92,
+    "g_ui3_remove_asset_title": m94,
     "g_ui3_remove_search_history_title": MessageLookupByLibrary.simpleMessage(
       "இந்தச் சமீபத்தியத் தேடலை நீக்கவா?",
     ),
     "g_ui3_rpc_genesis_unverified": MessageLookupByLibrary.simpleMessage(
       "RPC ஜெனிசிஸ் பிளாக்கைச் சரிபார்க்க முடியவில்லை. நெட்வொர்க் சேர்க்கப்படவில்லை.",
     ),
-    "g_ui3_rpc_idn_hostname_warning": m93,
+    "g_ui3_rpc_idn_hostname_warning": m95,
     "g_ui3_rpc_url_not_configured": MessageLookupByLibrary.simpleMessage(
       "RPC URL அமைக்கப்படவில்லை",
     ),
@@ -3996,7 +4028,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_similar_address_title": MessageLookupByLibrary.simpleMessage(
       "பெறுநரின் முழு முகவரியைச் சரிபார்க்கவும்",
     ),
-    "g_ui3_stake_confirm_message": m94,
+    "g_ui3_stake_confirm_message": m96,
     "g_ui3_supply": MessageLookupByLibrary.simpleMessage("வழங்கு"),
     "g_ui3_supply_apy": MessageLookupByLibrary.simpleMessage("வழங்கல் APY"),
     "g_ui3_supply_submitted": MessageLookupByLibrary.simpleMessage(
@@ -4015,7 +4047,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_token_contract_required": MessageLookupByLibrary.simpleMessage(
       "டோக்கன் ஒப்பந்த முகவரி தேவை",
     ),
-    "g_ui3_token_name_decimals": m95,
+    "g_ui3_token_name_decimals": m97,
     "g_ui3_turn_off": MessageLookupByLibrary.simpleMessage("முடக்கு"),
     "g_ui3_turn_off_verification_message": MessageLookupByLibrary.simpleMessage(
       "சேமிக்கப்பட்ட அமைப்பு அகற்றப்படும். மீண்டும் இயக்க, அதை மீண்டும் அமைக்க வேண்டும்.",
@@ -4031,6 +4063,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "கணக்கு மின்னஞ்சலைப் புதுப்பி",
     ),
     "g_ui3_uptime": MessageLookupByLibrary.simpleMessage("இயக்க நேரம்"),
+    "g_ui3_watch_asset_mismatch": MessageLookupByLibrary.simpleMessage(
+      "தளத்தில் உள்ள டோக்கன் விவரங்கள் ஒப்பந்தத்துடன் பொருந்தவில்லை. காட்டப்படும் மதிப்புகள் ஒப்பந்தத்திலிருந்து பெறப்பட்டவை.",
+    ),
     "g_ui3_ws_status": MessageLookupByLibrary.simpleMessage("WS நிலை"),
     "g_ui_aave_lending": MessageLookupByLibrary.simpleMessage("Aave V3 கடன்"),
     "g_ui_account_email": MessageLookupByLibrary.simpleMessage(
@@ -4039,7 +4074,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_algo_asset_add_fee": MessageLookupByLibrary.simpleMessage(
       "இந்த கொள்கையைச் சேர்க்க நெட்வொர்க் கட்டணம் தேவை. தொடர சேர் என தட்டுக்களைத் தட்டவும்.",
     ),
-    "g_ui_algo_asset_missing": m96,
+    "g_ui_algo_asset_missing": m98,
     "g_ui_assistant_hint": MessageLookupByLibrary.simpleMessage(
       "இருப்பு, போர்ட்போலியோ, கேஸ் பற்றி கேளுங்கள்",
     ),
@@ -4077,7 +4112,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_import_failed": MessageLookupByLibrary.simpleMessage(
       "காப்புப்பிரதியை மீட்டெடுக்க முடியவில்லை. கடவுச்சொல்லையும் காப்புப்பிரதி கோப்பையும் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
     ),
-    "g_ui_backup_import_result": m97,
+    "g_ui_backup_import_result": m99,
     "g_ui_backup_import_wallets": MessageLookupByLibrary.simpleMessage(
       "பணப்பைகளை இறக்கு",
     ),
@@ -4126,8 +4161,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_warning": MessageLookupByLibrary.simpleMessage(
       "இந்தக் காப்புப்பிரதியில் உங்கள் ரகசிய விசைகள் / மீட்பு சொற்கள், பணப்பை கடவுச்சொற்கள் மற்றும் பணப்பை அமைப்புகள் உள்ளன. காப்புப்பிரதி கோப்பையும் கடவுச்சொல்லையும் பாதுகாப்பாக வைத்திருங்கள். அவற்றை யாருடனும் ஒருபோதும் பகிர வேண்டாம்.",
     ),
-    "g_ui_balance_value": m98,
-    "g_ui_base_fee_value": m99,
+    "g_ui_balance_value": m100,
+    "g_ui_base_fee_value": m101,
     "g_ui_buy_n_description": MessageLookupByLibrary.simpleMessage(
       "N42 புரோட்டோகால் மூலம் N ஐ வாங்கவும்",
     ),
@@ -4146,7 +4181,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_checking_approval": MessageLookupByLibrary.simpleMessage(
       "அனுமதியை சோதிக்கிறது…",
     ),
-    "g_ui_clipboard_clear": m100,
+    "g_ui_clipboard_clear": m102,
     "g_ui_clipboard_empty": MessageLookupByLibrary.simpleMessage(
       "கிளிப்போர்ட் � празியாக உள்ளது",
     ),
@@ -4168,16 +4203,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_csv_header_only": MessageLookupByLibrary.simpleMessage(
       "தரவு வரிகள் காணப்படவில்லை (தலைப்பு மட்டுமே கண்டறியப்பட்டது).",
     ),
-    "g_ui_csv_missing_fields": m101,
+    "g_ui_csv_missing_fields": m103,
     "g_ui_csv_no_data": MessageLookupByLibrary.simpleMessage(
       "குறிப்புகளை நீக்கிய பிறகு எந்த தரவும் காணப்படவில்லை.",
     ),
     "g_ui_custom_tag": MessageLookupByLibrary.simpleMessage(
       "தனிப்பட்ட குறிப்பு...",
     ),
-    "g_ui_days": m102,
+    "g_ui_days": m104,
     "g_ui_destination_tag": MessageLookupByLibrary.simpleMessage("இலக்கு டேக்"),
-    "g_ui_device_connected": m103,
+    "g_ui_device_connected": m105,
     "g_ui_dex_description": MessageLookupByLibrary.simpleMessage(
       "Uniswap / 1inch / Jupiter மூலம் டொக்கன்களை மாற்றவும்",
     ),
@@ -4206,9 +4241,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_gas_prediction": MessageLookupByLibrary.simpleMessage(
       "அடுத்த பிளாக் கேச் மதிப்பீடு",
     ),
-    "g_ui_gas_value": m104,
-    "g_ui_hours": m105,
-    "g_ui_import_valid": m106,
+    "g_ui_gas_value": m106,
+    "g_ui_hours": m107,
+    "g_ui_import_valid": m108,
     "g_ui_invalid_email": MessageLookupByLibrary.simpleMessage(
       "செல்லுபடியாகும் மின்னஞ்சல் முகவரியை உள்ளிடவும்",
     ),
@@ -4220,17 +4255,17 @@ class MessageLookup extends MessageLookupByLibrary {
       "விலை வரம்பு ஆர்டர்கள்",
     ),
     "g_ui_limit_price": MessageLookupByLibrary.simpleMessage("விலை வரம்பு"),
-    "g_ui_limit_price_pair": m107,
-    "g_ui_limit_value": m108,
+    "g_ui_limit_price_pair": m109,
+    "g_ui_limit_value": m110,
     "g_ui_liquidation_price": MessageLookupByLibrary.simpleMessage(
       "தேர்வு விலை",
     ),
     "g_ui_margin_utilization": MessageLookupByLibrary.simpleMessage("பயன்பாடு"),
-    "g_ui_markets_count": m109,
+    "g_ui_markets_count": m111,
     "g_ui_memo": MessageLookupByLibrary.simpleMessage("குறிப்பு"),
     "g_ui_mempool": MessageLookupByLibrary.simpleMessage("மெம்பூல்"),
     "g_ui_message": MessageLookupByLibrary.simpleMessage("செய்தி"),
-    "g_ui_min_balance_value": m110,
+    "g_ui_min_balance_value": m112,
     "g_ui_mnemonic_wallet": MessageLookupByLibrary.simpleMessage(
       "மீட்பு சொற்கள் கொண்ட பணப்பை",
     ),
@@ -4287,7 +4322,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_order_triggered": MessageLookupByLibrary.simpleMessage(
       "தொடங்கப்பட்டது",
     ),
-    "g_ui_orders_count": m111,
+    "g_ui_orders_count": m113,
     "g_ui_orders_load_failed": MessageLookupByLibrary.simpleMessage(
       "விலை வரம்பு ஆர்டர்களை பதிவிறக்க முடியவில்லை",
     ),
@@ -4304,12 +4339,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "பிரபலமான டொக்கன்கள்",
     ),
     "g_ui_position_size": MessageLookupByLibrary.simpleMessage("அளவு"),
-    "g_ui_positions_count": m112,
+    "g_ui_positions_count": m114,
     "g_ui_private_key_wallet": MessageLookupByLibrary.simpleMessage(
       "ரகசிய விசை கொண்ட பணப்பை",
     ),
     "g_ui_read_only": MessageLookupByLibrary.simpleMessage("படிக்க மட்டுமே"),
-    "g_ui_recipients_count": m113,
+    "g_ui_recipients_count": m115,
     "g_ui_room_id": MessageLookupByLibrary.simpleMessage("அறை ஐடி"),
     "g_ui_save_failed": MessageLookupByLibrary.simpleMessage(
       "சேமிப்பு தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்.",
@@ -4328,31 +4363,31 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_token_contract_hint": MessageLookupByLibrary.simpleMessage(
       "தொகுதி கான்ட்ராக்ட் (0x...)",
     ),
-    "g_ui_token_found": m114,
+    "g_ui_token_found": m116,
     "g_ui_token_lookup": MessageLookupByLibrary.simpleMessage(
       "டொக்கன் தகவலை தேடுகிறோம்…",
     ),
     "g_ui_token_manual": MessageLookupByLibrary.simpleMessage(
       "பட்டியலில் டொக்கன் காணப்படவில்லை — சிம்பல் மற்றும் தசம எண்ணிக்கையை கையால் நிரப்பவும்",
     ),
-    "g_ui_token_value": m115,
+    "g_ui_token_value": m117,
     "g_ui_trade_delete_failed": MessageLookupByLibrary.simpleMessage(
       "பரிவர்த்தனையை நீக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
     ),
     "g_ui_trade_save_failed": MessageLookupByLibrary.simpleMessage(
       "பரிவர்த்தனையை சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
     ),
-    "g_ui_transaction_hash_value": m116,
+    "g_ui_transaction_hash_value": m118,
     "g_ui_unknown_status": MessageLookupByLibrary.simpleMessage("தெரியாத நிலை"),
     "g_ui_update": MessageLookupByLibrary.simpleMessage("புதுப்பி"),
     "g_ui_update_email": MessageLookupByLibrary.simpleMessage(
       "மின்னஞ்சலை புதுப்பி",
     ),
-    "g_ui_validation_counts": m117,
+    "g_ui_validation_counts": m119,
     "g_ui_validation_issues": MessageLookupByLibrary.simpleMessage(
       "சரிபார்ப்பு பிரச்சினைகள்",
     ),
-    "g_ui_validation_more": m118,
+    "g_ui_validation_more": m120,
     "g_ui_verification_code": MessageLookupByLibrary.simpleMessage(
       "உறுதிப்படுத்தும் குறியீடு",
     ),
@@ -4365,7 +4400,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_volume_24h": MessageLookupByLibrary.simpleMessage(
       "24 மணி நேரத்திற்கு பரிமாற்ற அளவு",
     ),
-    "g_ui_volume_interest": m119,
+    "g_ui_volume_interest": m121,
     "g_ui_wallet_ai": MessageLookupByLibrary.simpleMessage("பணப்பை AI"),
     "g_ui_wallet_get_started": MessageLookupByLibrary.simpleMessage(
       "தொடங்க பணப்பையை உருவாக்கவோ அல்லது இறக்குவதற்கோ தொடங்கவும்",
@@ -4376,7 +4411,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_wallet_loading": MessageLookupByLibrary.simpleMessage(
       "பணப்பை ஏற்றுகிறது...",
     ),
-    "g_ui_wallet_number": m120,
+    "g_ui_wallet_number": m122,
     "g_version_later": MessageLookupByLibrary.simpleMessage("பின்னர்"),
     "g_wallet_balance_warning": MessageLookupByLibrary.simpleMessage(
       "இருப்பு புதுப்பிக்கப்பட முடியவில்லை",
@@ -4397,11 +4432,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_wallet_prices_cached": MessageLookupByLibrary.simpleMessage(
       "சேமிக்கப்பட்ட விலைகள்",
     ),
-    "g_wallet_prices_hours": m121,
+    "g_wallet_prices_hours": m123,
     "g_wallet_prices_just_updated": MessageLookupByLibrary.simpleMessage(
       "இப்போது புதுப்பிக்கப்பட்டது",
     ),
-    "g_wallet_prices_minutes": m122,
+    "g_wallet_prices_minutes": m124,
     "g_wallet_prices_partial": MessageLookupByLibrary.simpleMessage(
       "பாகமான விலைகள்",
     ),
@@ -4471,7 +4506,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3BackgroundPaused": MessageLookupByLibrary.simpleMessage(
       "பின்னணியில் இடைநிறுத்தப்பட்டது",
     ),
-    "miningV3Block": m123,
+    "miningV3Block": m125,
     "miningV3BlockHash": MessageLookupByLibrary.simpleMessage("பிளாக் ஹாஷ்"),
     "miningV3Certified": MessageLookupByLibrary.simpleMessage(
       "சான்றிதழ் பெற்ற பிளாக்குகள்",
@@ -4494,7 +4529,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3CopyHash": MessageLookupByLibrary.simpleMessage(
       "பிளாக் ஹாஷை நகலெடு",
     ),
-    "miningV3Device": m124,
+    "miningV3Device": m126,
     "miningV3Duration": MessageLookupByLibrary.simpleMessage("அமர்வு நேரம்"),
     "miningV3EmptyBody": MessageLookupByLibrary.simpleMessage(
       "சரிபார்க்கப்பட்ட பிளாக்குகளையும் சான்றிதழ்களையும் காண மைனிங்கைத் தொடங்குங்கள்.",
@@ -4520,7 +4555,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3LoadMore": MessageLookupByLibrary.simpleMessage(
       "மேலும் பிளாக்குகளைக் காட்டு",
     ),
-    "miningV3Milliseconds": m125,
+    "miningV3Milliseconds": m127,
     "miningV3Node": MessageLookupByLibrary.simpleMessage("சரிபார்ப்பு நோட்"),
     "miningV3NodeHint": MessageLookupByLibrary.simpleMessage(
       "பிளாக்குகளைச் சரிபார்க்கத் தொடங்க ஒரு நோட்டுடன் இணையுங்கள்.",
@@ -4592,7 +4627,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "பதிவுசெய்யப்பட்ட நேரம்",
     ),
     "miningV3Title": MessageLookupByLibrary.simpleMessage("மைனிங்"),
-    "miningV3Transactions": m126,
+    "miningV3Transactions": m128,
     "miningV3TransactionsLabel": MessageLookupByLibrary.simpleMessage(
       "பரிவர்த்தனைகள்",
     ),
@@ -4603,7 +4638,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "சரிபார்க்கப்பட்ட பிளாக்குகள்",
     ),
     "next": MessageLookupByLibrary.simpleMessage("அடுத்து"),
-    "nicknameMessage": m127,
+    "nicknameMessage": m129,
     "personalInformation": MessageLookupByLibrary.simpleMessage(
       "சுயவிவரத்தைத் திருத்து",
     ),

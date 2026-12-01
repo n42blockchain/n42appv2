@@ -2058,5 +2058,16 @@
   "g_ui3_stake_confirm_message": "Zastakować {amount} {symbol} przez {protocol}? Z Twojego portfela zostanie wysłana transakcja on-chain.",
   "g_ui3_unknown": "Nieznane",
   "g_ui3_uptime": "Dostępność",
-  "g_ui3_ws_status": "Status WS"
+  "g_ui3_ws_status": "Status WS",
+  "g_ui3_watch_asset_mismatch": "Dane tokena w witrynie różnią się od danych kontraktu. Wyświetlane wartości pochodzą z kontraktu.",
+  "g_ui3_add_network_warning": "Złośliwa sieć może pokazywać fałszywe salda i rejestrować Twoją aktywność. Dodawaj tylko zaufane sieci.",
+  "g_ui3_approvals_title": "Uprawnienia do tokenów",
+  "g_ui3_approvals_scope": "Sprawdza uprawnienia do Twoich tokenów nadane popularnym kontraktom giełd DEX, agregatorów i rynków NFT.",
+  "g_ui3_approvals_empty": "Te kontrakty nie mają uprawnień.",
+  "g_ui3_approvals_unlimited": "Nieograniczone",
+  "g_ui3_approvals_revoke": "Odwołaj",
+  "g_ui3_approvals_revoke_confirm": "Cofnąć uprawnienie podmiotu {spender} do wydawania Twoich tokenów {token}? Zostanie wysłana transakcja wymagająca opłaty sieciowej.",
+  "g_ui3_approvals_failed": "Nie udało się sprawdzić uprawnień w tej sieci.",
+  "g_key_sim_balance_changes": "Szacowane zmiany salda",
+  "g_ui3_btc_other_addresses": "Na innych adresach tego portfela jest {amount} BTC (liczba adresów: {count}). Mogą to być adresy reszty utworzone przez inną aplikację. Ta aplikacja zarządza tylko pierwszym adresem."
 }

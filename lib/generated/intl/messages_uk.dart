@@ -201,114 +201,120 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m76(address, asset) =>
       "Адреса одержувача ${address} не підключила актив ${asset} (opt-in) і не може його отримати.";
 
-  static String m77(action) => "Схвалити: ${action}";
+  static String m77(spender, token) =>
+      "Відкликати у ${spender} дозвіл витрачати ваші ${token}? Буде надіслано транзакцію з комісією за газ.";
 
-  static String m78(name) => "${name} · Налаштування відображення активу";
+  static String m78(action) => "Схвалити: ${action}";
 
-  static String m79(index) => "Операція #${index}: недійсна адреса або сума";
+  static String m79(name) => "${name} · Налаштування відображення активу";
 
-  static String m80(action) => "Підтвердити: ${action}";
+  static String m80(index) => "Операція #${index}: недійсна адреса або сума";
 
-  static String m81(key) => "Відкритий ключ: ${key}";
+  static String m81(amount, count) =>
+      "На інших адресах цього гаманця (${count}) зберігається ${amount} BTC. Це можуть бути адреси для решти, створені іншим застосунком. Цей застосунок керує лише першою адресою.";
 
-  static String m82(count) => "Знайдено пристроїв: ${count}";
+  static String m82(action) => "Підтвердити: ${action}";
 
-  static String m83(name) => "Фільтр «${name}»";
+  static String m83(key) => "Відкритий ключ: ${key}";
 
-  static String m84(name, gift) => "${name} надсилає ${gift}";
+  static String m84(count) => "Знайдено пристроїв: ${count}";
 
-  static String m85(reason) => "Не вдалося завантажити: ${reason}";
+  static String m85(name) => "Фільтр «${name}»";
 
-  static String m86(name) => "${name} приєднується";
+  static String m86(name, gift) => "${name} надсилає ${gift}";
 
-  static String m87(count) => "Глядачів: ${count}";
+  static String m87(reason) => "Не вдалося завантажити: ${reason}";
 
-  static String m88(value) => "Відсутній батьківський ланцюг для ${value}";
+  static String m88(name) => "${name} приєднується";
 
-  static String m89(time) => "Закриється через ${time}";
+  static String m89(count) => "Глядачів: ${count}";
 
-  static String m90(shares) => "Маю: ${shares}";
+  static String m90(value) => "Відсутній батьківський ланцюг для ${value}";
 
-  static String m91(amount, symbol) => "Обсяг ${amount} ${symbol}";
+  static String m91(time) => "Закриється через ${time}";
 
-  static String m92(name) => "Вилучити ${name}?";
+  static String m92(shares) => "Маю: ${shares}";
 
-  static String m93(host) =>
+  static String m93(amount, symbol) => "Обсяг ${amount} ${symbol}";
+
+  static String m94(name) => "Вилучити ${name}?";
+
+  static String m95(host) =>
       "Інтернаціоналізоване ім\'я хоста RPC: ${host}\\nЦе ім\'я може бути схожим на інший сервіс. Самостійно перевірте ім\'я хоста в ASCII.";
 
-  static String m94(amount, symbol, protocol) =>
+  static String m96(amount, symbol, protocol) =>
       "Застейкати ${amount} ${symbol} через ${protocol}? З вашого гаманця буде надіслано ончейн-транзакцію.";
 
-  static String m95(name, decimals) =>
+  static String m97(name, decimals) =>
       "${name} · знаків після коми: ${decimals}";
 
-  static String m96(asset, contract, address) =>
+  static String m98(asset, contract, address) =>
       "Актив ${asset} (${contract}) не додано до облікового запису ${address}.";
 
-  static String m97(imported, skipped) =>
+  static String m99(imported, skipped) =>
       "Імпортовано гаманців: ${imported}. Пропущено: ${skipped}.";
 
-  static String m98(value) => "Баланс: ${value}";
+  static String m100(value) => "Баланс: ${value}";
 
-  static String m99(value) => "Базова комісія: ${value} Gwei";
+  static String m101(value) => "Базова комісія: ${value} Gwei";
 
-  static String m100(value) =>
+  static String m102(value) =>
       "Буфер обміну автоматично очищається через ${value}с";
 
-  static String m101(value) => "Рядок ${value}: відсутні поля";
+  static String m103(value) => "Рядок ${value}: відсутні поля";
 
-  static String m102(value) => "${value}д";
+  static String m104(value) => "${value}д";
 
-  static String m103(value) => "Підключено до ${value}";
+  static String m105(value) => "Підключено до ${value}";
 
-  static String m104(value) => "Газ: ${value}";
+  static String m106(value) => "Газ: ${value}";
 
-  static String m105(value) => "${value}г";
+  static String m107(value) => "${value}г";
 
-  static String m106(value) => "Імпортувати валідних отримувачів (${value})";
+  static String m108(value) => "Імпортувати валідних отримувачів (${value})";
 
-  static String m107(quote, base) => "Ціна ліміту (${quote} на ${base})";
+  static String m109(quote, base) => "Ціна ліміту (${quote} на ${base})";
 
-  static String m108(value) => "Ліміт ${value}";
+  static String m110(value) => "Ліміт ${value}";
 
-  static String m109(value) => "Ринки (${value})";
+  static String m111(value) => "Ринки (${value})";
 
-  static String m110(value) => "Мінімальний баланс: ${value}";
+  static String m112(value) => "Мінімальний баланс: ${value}";
 
-  static String m111(value) => "Замовлення (${value})";
+  static String m113(value) => "Замовлення (${value})";
 
-  static String m112(value) => "Позиції (${value})";
+  static String m114(value) => "Позиції (${value})";
 
-  static String m113(value) => "Отримувачі: ${value}";
+  static String m115(value) => "Отримувачі: ${value}";
 
-  static String m114(value) => "Токен знайдено: ${value}";
+  static String m116(value) => "Токен знайдено: ${value}";
 
-  static String m115(value) => "Токен: ${value}";
+  static String m117(value) => "Токен: ${value}";
 
-  static String m116(value) => "Транзакція: ${value}";
+  static String m118(value) => "Транзакція: ${value}";
 
-  static String m117(valid, issues) =>
+  static String m119(valid, issues) =>
       "Правильно: ${valid}. Проблеми: ${issues}.";
 
-  static String m118(value) => "… і ще ${value} проблем";
+  static String m120(value) => "… і ще ${value} проблем";
 
-  static String m119(volume, interest) => "Об\'єм: ${volume} · OI: ${interest}";
+  static String m121(volume, interest) => "Об\'єм: ${volume} · OI: ${interest}";
 
-  static String m120(value) => "Гаманець ${value}";
+  static String m122(value) => "Гаманець ${value}";
 
-  static String m121(value) => "Оновлено ${value}год тому";
+  static String m123(value) => "Оновлено ${value}год тому";
 
-  static String m122(value) => "Оновлено ${value}хв тому";
+  static String m124(value) => "Оновлено ${value}хв тому";
 
-  static String m123(number) => "Блок № ${number}";
+  static String m125(number) => "Блок № ${number}";
 
-  static String m124(index) => "Пристрій ${index}";
+  static String m126(index) => "Пристрій ${index}";
 
-  static String m125(value) => "${value} мс";
+  static String m127(value) => "${value} мс";
 
-  static String m126(count) => "Транзакцій: ${count}";
+  static String m128(count) => "Транзакцій: ${count}";
 
-  static String m127(value) => "0~${value} символів";
+  static String m129(value) => "0~${value} символів";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -2382,6 +2388,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_share_method": MessageLookupByLibrary.simpleMessage(
       "Метод спільного використання",
     ),
+    "g_key_sim_balance_changes": MessageLookupByLibrary.simpleMessage(
+      "Очікувані зміни балансу",
+    ),
     "g_key_sim_gas_estimate": m31,
     "g_key_sim_reverted": MessageLookupByLibrary.simpleMessage(
       "Транзакція, ймовірно, не вдасться",
@@ -3400,18 +3409,40 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_activation_time": MessageLookupByLibrary.simpleMessage(
       "Час активації",
     ),
+    "g_ui3_add_network_warning": MessageLookupByLibrary.simpleMessage(
+      "Шкідлива мережа може показувати неправдиві баланси й записувати ваші дії. Додавайте лише надійні мережі.",
+    ),
     "g_ui3_address_or_ens": MessageLookupByLibrary.simpleMessage(
       "Адреса або ім\'я ENS",
     ),
     "g_ui3_algo_recipient_no_asset": m76,
-    "g_ui3_approve_action": m77,
+    "g_ui3_approvals_empty": MessageLookupByLibrary.simpleMessage(
+      "Ці контракти не мають дозволів.",
+    ),
+    "g_ui3_approvals_failed": MessageLookupByLibrary.simpleMessage(
+      "Не вдалося перевірити дозволи в цій мережі.",
+    ),
+    "g_ui3_approvals_revoke": MessageLookupByLibrary.simpleMessage(
+      "Відкликати",
+    ),
+    "g_ui3_approvals_revoke_confirm": m77,
+    "g_ui3_approvals_scope": MessageLookupByLibrary.simpleMessage(
+      "Перевіряє дозволи для ваших токенів, надані поширеним контрактам DEX, агрегаторів і торговельних майданчиків NFT.",
+    ),
+    "g_ui3_approvals_title": MessageLookupByLibrary.simpleMessage(
+      "Дозволи на витрачання токенів",
+    ),
+    "g_ui3_approvals_unlimited": MessageLookupByLibrary.simpleMessage(
+      "Необмежений",
+    ),
+    "g_ui3_approve_action": m78,
     "g_ui3_approve_failed": MessageLookupByLibrary.simpleMessage(
       "Не вдалося схвалити",
     ),
     "g_ui3_asset_controls_body": MessageLookupByLibrary.simpleMessage(
       "Ці налаштування впливають лише на відображення в цьому гаманці. Приховування не відкликає дозволи й не змінює баланси. Карантин також забороняє відкривати цей актив зі списку гаманця. Взаємодію з DApp не заблоковано.",
     ),
-    "g_ui3_asset_controls_title": m78,
+    "g_ui3_asset_controls_title": m79,
     "g_ui3_asset_display_controls": MessageLookupByLibrary.simpleMessage(
       "Налаштування відображення активів",
     ),
@@ -3458,12 +3489,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_batch_nft_transfer": MessageLookupByLibrary.simpleMessage(
       "Пакетний переказ NFT",
     ),
-    "g_ui3_batch_operation_invalid": m79,
+    "g_ui3_batch_operation_invalid": m80,
     "g_ui3_borrow": MessageLookupByLibrary.simpleMessage("Позичити"),
     "g_ui3_borrow_apr": MessageLookupByLibrary.simpleMessage("APR позики"),
     "g_ui3_borrow_submitted": MessageLookupByLibrary.simpleMessage(
       "Позику надіслано",
     ),
+    "g_ui3_btc_other_addresses": m81,
     "g_ui3_calldata_required": MessageLookupByLibrary.simpleMessage(
       "Потрібні calldata",
     ),
@@ -3482,7 +3514,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_close_all_tabs_confirm": MessageLookupByLibrary.simpleMessage(
       "Закрити всі вкладки?",
     ),
-    "g_ui3_confirm_action": m80,
+    "g_ui3_confirm_action": m82,
     "g_ui3_copy_template": MessageLookupByLibrary.simpleMessage(
       "Копіювати шаблон",
     ),
@@ -3562,7 +3594,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_falcon_owner_changed": MessageLookupByLibrary.simpleMessage(
       "Власника гаманця змінено",
     ),
-    "g_ui3_falcon_public_key": m81,
+    "g_ui3_falcon_public_key": m83,
     "g_ui3_falcon_query_previous": MessageLookupByLibrary.simpleMessage(
       "Перевірити попереднє надсилання",
     ),
@@ -3596,7 +3628,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_hw_bt_permission_title": MessageLookupByLibrary.simpleMessage(
       "Потрібен дозвіл Bluetooth",
     ),
-    "g_ui3_hw_devices_found": m82,
+    "g_ui3_hw_devices_found": m84,
     "g_ui3_hw_ledger_device": MessageLookupByLibrary.simpleMessage(
       "Пристрій Ledger",
     ),
@@ -3701,7 +3733,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_filter": MessageLookupByLibrary.simpleMessage("Фільтр"),
     "g_ui3_live_filter_cool": MessageLookupByLibrary.simpleMessage("Холодний"),
     "g_ui3_live_filter_mono": MessageLookupByLibrary.simpleMessage("Ч/б"),
-    "g_ui3_live_filter_named": m83,
+    "g_ui3_live_filter_named": m85,
     "g_ui3_live_filter_natural": MessageLookupByLibrary.simpleMessage(
       "Природний",
     ),
@@ -3716,13 +3748,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_gift_diamond": MessageLookupByLibrary.simpleMessage("Діамант"),
     "g_ui3_live_gift_rocket": MessageLookupByLibrary.simpleMessage("Ракета"),
     "g_ui3_live_gift_rose": MessageLookupByLibrary.simpleMessage("Троянда"),
-    "g_ui3_live_gift_sent": m84,
+    "g_ui3_live_gift_sent": m86,
     "g_ui3_live_hold_compare": MessageLookupByLibrary.simpleMessage(
       "Утримуйте, щоб побачити оригінал",
     ),
     "g_ui3_live_like": MessageLookupByLibrary.simpleMessage("Подобається"),
     "g_ui3_live_list": MessageLookupByLibrary.simpleMessage("Прямі ефіри"),
-    "g_ui3_live_load_failed": m85,
+    "g_ui3_live_load_failed": m87,
     "g_ui3_live_mute": MessageLookupByLibrary.simpleMessage("Вимкнути звук"),
     "g_ui3_live_pause_video": MessageLookupByLibrary.simpleMessage(
       "Призупинити відео",
@@ -3760,11 +3792,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "Перемкніться на задню камеру з підтримкою ліхтарика",
     ),
     "g_ui3_live_unmute": MessageLookupByLibrary.simpleMessage("Увімкнути звук"),
-    "g_ui3_live_user_joined": m86,
+    "g_ui3_live_user_joined": m88,
     "g_ui3_live_video_unavailable": MessageLookupByLibrary.simpleMessage(
       "Відео недоступне. Інші функції ефіру працюють.",
     ),
-    "g_ui3_live_viewers": m87,
+    "g_ui3_live_viewers": m89,
     "g_ui3_live_waiting_video": MessageLookupByLibrary.simpleMessage(
       "Очікування відео…",
     ),
@@ -3774,7 +3806,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_min_balance": MessageLookupByLibrary.simpleMessage(
       "Мінімальний баланс",
     ),
-    "g_ui3_missing_parent_chain": m88,
+    "g_ui3_missing_parent_chain": m90,
     "g_ui3_nft_transfer_unsupported": MessageLookupByLibrary.simpleMessage(
       "Переказ NFT не підтримується",
     ),
@@ -3796,29 +3828,29 @@ class MessageLookup extends MessageLookupByLibrary {
       "Отримати повернення",
     ),
     "g_ui3_pred_closed": MessageLookupByLibrary.simpleMessage("Закрито"),
-    "g_ui3_pred_closes_in": m89,
-    "g_ui3_pred_held": m90,
+    "g_ui3_pred_closes_in": m91,
+    "g_ui3_pred_held": m92,
     "g_ui3_pred_redeem_winnings": MessageLookupByLibrary.simpleMessage(
       "Забрати виграш",
     ),
     "g_ui3_pred_resolve": MessageLookupByLibrary.simpleMessage(
       "Підбити підсумок",
     ),
-    "g_ui3_pred_volume": m91,
+    "g_ui3_pred_volume": m93,
     "g_ui3_receipt_lookup_failed": MessageLookupByLibrary.simpleMessage(
       "Не вдалося отримати квитанцію",
     ),
     "g_ui3_remove_asset_message": MessageLookupByLibrary.simpleMessage(
       "Він більше не відображатиметься в цьому гаманці. Ваші активи в блокчейні не зміняться.",
     ),
-    "g_ui3_remove_asset_title": m92,
+    "g_ui3_remove_asset_title": m94,
     "g_ui3_remove_search_history_title": MessageLookupByLibrary.simpleMessage(
       "Видалити цей нещодавній пошук?",
     ),
     "g_ui3_rpc_genesis_unverified": MessageLookupByLibrary.simpleMessage(
       "Не вдалося перевірити генезис-блок RPC. Мережу не додано.",
     ),
-    "g_ui3_rpc_idn_hostname_warning": m93,
+    "g_ui3_rpc_idn_hostname_warning": m95,
     "g_ui3_rpc_url_not_configured": MessageLookupByLibrary.simpleMessage(
       "URL RPC не налаштовано",
     ),
@@ -3846,7 +3878,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_similar_address_title": MessageLookupByLibrary.simpleMessage(
       "Перевірте повну адресу одержувача",
     ),
-    "g_ui3_stake_confirm_message": m94,
+    "g_ui3_stake_confirm_message": m96,
     "g_ui3_supply": MessageLookupByLibrary.simpleMessage("Внести"),
     "g_ui3_supply_apy": MessageLookupByLibrary.simpleMessage("APY депозиту"),
     "g_ui3_supply_submitted": MessageLookupByLibrary.simpleMessage(
@@ -3863,7 +3895,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_token_contract_required": MessageLookupByLibrary.simpleMessage(
       "Потрібна адреса контракту токена",
     ),
-    "g_ui3_token_name_decimals": m95,
+    "g_ui3_token_name_decimals": m97,
     "g_ui3_turn_off": MessageLookupByLibrary.simpleMessage("Вимкнути"),
     "g_ui3_turn_off_verification_message": MessageLookupByLibrary.simpleMessage(
       "Збережені налаштування буде видалено. Щоб знову ввімкнути перевірку, її доведеться налаштувати заново.",
@@ -3879,6 +3911,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Змінити ел. пошту облікового запису",
     ),
     "g_ui3_uptime": MessageLookupByLibrary.simpleMessage("Аптайм"),
+    "g_ui3_watch_asset_mismatch": MessageLookupByLibrary.simpleMessage(
+      "Дані токена на сайті відрізняються від даних контракту. Показано значення, отримані з контракту.",
+    ),
     "g_ui3_ws_status": MessageLookupByLibrary.simpleMessage("Статус WS"),
     "g_ui_aave_lending": MessageLookupByLibrary.simpleMessage(
       "Забезпечення Aave V3",
@@ -3889,7 +3924,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_algo_asset_add_fee": MessageLookupByLibrary.simpleMessage(
       "Додавання цього активу вимагає комісії мережі. Натисніть Додати, щоб продовжити.",
     ),
-    "g_ui_algo_asset_missing": m96,
+    "g_ui_algo_asset_missing": m98,
     "g_ui_assistant_hint": MessageLookupByLibrary.simpleMessage(
       "Запитайте про баланс, портфель, комісію",
     ),
@@ -3927,7 +3962,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_import_failed": MessageLookupByLibrary.simpleMessage(
       "Не вдалося відновити резервну копію. Перевірте пароль та файл резервної копії, потім спробуйте ще раз.",
     ),
-    "g_ui_backup_import_result": m97,
+    "g_ui_backup_import_result": m99,
     "g_ui_backup_import_wallets": MessageLookupByLibrary.simpleMessage(
       "Імпорт гаманців",
     ),
@@ -3976,8 +4011,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_warning": MessageLookupByLibrary.simpleMessage(
       "Ця резервна копія містить ваші приватні ключі / мнемонічні фрази, паролі гаманця та налаштування гаманця. Зберігайте файл резервної копії та пароль у безпеці. Ніколи не передавайте їх іншим особам.",
     ),
-    "g_ui_balance_value": m98,
-    "g_ui_base_fee_value": m99,
+    "g_ui_balance_value": m100,
+    "g_ui_base_fee_value": m101,
     "g_ui_buy_n_description": MessageLookupByLibrary.simpleMessage(
       "Купити N через протокол N42",
     ),
@@ -3996,7 +4031,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_checking_approval": MessageLookupByLibrary.simpleMessage(
       "Перевірка дозволу…",
     ),
-    "g_ui_clipboard_clear": m100,
+    "g_ui_clipboard_clear": m102,
     "g_ui_clipboard_empty": MessageLookupByLibrary.simpleMessage(
       "Буфер обміну порожній",
     ),
@@ -4018,16 +4053,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_csv_header_only": MessageLookupByLibrary.simpleMessage(
       "Не знайдено рядків даних (виявлено лише заголовок).",
     ),
-    "g_ui_csv_missing_fields": m101,
+    "g_ui_csv_missing_fields": m103,
     "g_ui_csv_no_data": MessageLookupByLibrary.simpleMessage(
       "Після видалення коментарів дані не знайдено.",
     ),
     "g_ui_custom_tag": MessageLookupByLibrary.simpleMessage("Власна мітка..."),
-    "g_ui_days": m102,
+    "g_ui_days": m104,
     "g_ui_destination_tag": MessageLookupByLibrary.simpleMessage(
       "Тег призначення",
     ),
-    "g_ui_device_connected": m103,
+    "g_ui_device_connected": m105,
     "g_ui_dex_description": MessageLookupByLibrary.simpleMessage(
       "Обміняти токени через Uniswap / 1inch / Jupiter",
     ),
@@ -4058,9 +4093,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_gas_prediction": MessageLookupByLibrary.simpleMessage(
       "Прогноз газу на наступний блок",
     ),
-    "g_ui_gas_value": m104,
-    "g_ui_hours": m105,
-    "g_ui_import_valid": m106,
+    "g_ui_gas_value": m106,
+    "g_ui_hours": m107,
+    "g_ui_import_valid": m108,
     "g_ui_invalid_email": MessageLookupByLibrary.simpleMessage(
       "Введіть правильну адресу електронної пошти",
     ),
@@ -4072,19 +4107,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "Лімітовані замовлення",
     ),
     "g_ui_limit_price": MessageLookupByLibrary.simpleMessage("Ціна ліміту"),
-    "g_ui_limit_price_pair": m107,
-    "g_ui_limit_value": m108,
+    "g_ui_limit_price_pair": m109,
+    "g_ui_limit_value": m110,
     "g_ui_liquidation_price": MessageLookupByLibrary.simpleMessage(
       "Ціна ліквідації",
     ),
     "g_ui_margin_utilization": MessageLookupByLibrary.simpleMessage(
       "Використання маржі",
     ),
-    "g_ui_markets_count": m109,
+    "g_ui_markets_count": m111,
     "g_ui_memo": MessageLookupByLibrary.simpleMessage("Нотатка"),
     "g_ui_mempool": MessageLookupByLibrary.simpleMessage("Мемпул"),
     "g_ui_message": MessageLookupByLibrary.simpleMessage("Повідомлення"),
-    "g_ui_min_balance_value": m110,
+    "g_ui_min_balance_value": m112,
     "g_ui_mnemonic_wallet": MessageLookupByLibrary.simpleMessage(
       "Гаманець з мнемонічною фразою",
     ),
@@ -4133,7 +4168,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Розмістити лімітоване замовлення",
     ),
     "g_ui_order_triggered": MessageLookupByLibrary.simpleMessage("Запущено"),
-    "g_ui_orders_count": m111,
+    "g_ui_orders_count": m113,
     "g_ui_orders_load_failed": MessageLookupByLibrary.simpleMessage(
       "Неможливо завантажити лімітовані замовлення",
     ),
@@ -4152,14 +4187,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_position_size": MessageLookupByLibrary.simpleMessage(
       "Розмір позиції",
     ),
-    "g_ui_positions_count": m112,
+    "g_ui_positions_count": m114,
     "g_ui_private_key_wallet": MessageLookupByLibrary.simpleMessage(
       "Гаманець з приватним ключем",
     ),
     "g_ui_read_only": MessageLookupByLibrary.simpleMessage(
       "Тільки для читання",
     ),
-    "g_ui_recipients_count": m113,
+    "g_ui_recipients_count": m115,
     "g_ui_room_id": MessageLookupByLibrary.simpleMessage("ID кімнати"),
     "g_ui_save_failed": MessageLookupByLibrary.simpleMessage(
       "Збереження не вдалося. Спробуйте ще раз.",
@@ -4178,21 +4213,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_token_contract_hint": MessageLookupByLibrary.simpleMessage(
       "Контракт токена (0x...)",
     ),
-    "g_ui_token_found": m114,
+    "g_ui_token_found": m116,
     "g_ui_token_lookup": MessageLookupByLibrary.simpleMessage(
       "Пошук інформації про токен...",
     ),
     "g_ui_token_manual": MessageLookupByLibrary.simpleMessage(
       "Токен не знайдено у списку — введіть символ та кількість десяткових розрядів вручну",
     ),
-    "g_ui_token_value": m115,
+    "g_ui_token_value": m117,
     "g_ui_trade_delete_failed": MessageLookupByLibrary.simpleMessage(
       "Не вдалося видалити торгівлю. Спробуйте ще раз.",
     ),
     "g_ui_trade_save_failed": MessageLookupByLibrary.simpleMessage(
       "Не вдалося зберегти торгівлю. Спробуйте ще раз.",
     ),
-    "g_ui_transaction_hash_value": m116,
+    "g_ui_transaction_hash_value": m118,
     "g_ui_unknown_status": MessageLookupByLibrary.simpleMessage(
       "Невідомий статус",
     ),
@@ -4200,11 +4235,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_update_email": MessageLookupByLibrary.simpleMessage(
       "Оновити електронну пошту",
     ),
-    "g_ui_validation_counts": m117,
+    "g_ui_validation_counts": m119,
     "g_ui_validation_issues": MessageLookupByLibrary.simpleMessage(
       "Проблеми валідації",
     ),
-    "g_ui_validation_more": m118,
+    "g_ui_validation_more": m120,
     "g_ui_verification_code": MessageLookupByLibrary.simpleMessage(
       "Код підтвердження",
     ),
@@ -4215,7 +4250,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_volume_24h": MessageLookupByLibrary.simpleMessage(
       "Обсяг за 24 години",
     ),
-    "g_ui_volume_interest": m119,
+    "g_ui_volume_interest": m121,
     "g_ui_wallet_ai": MessageLookupByLibrary.simpleMessage(
       "Штучний інтелект гаманця",
     ),
@@ -4228,7 +4263,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_wallet_loading": MessageLookupByLibrary.simpleMessage(
       "Завантаження гаманця...",
     ),
-    "g_ui_wallet_number": m120,
+    "g_ui_wallet_number": m122,
     "g_version_later": MessageLookupByLibrary.simpleMessage("Пізніше"),
     "g_wallet_balance_warning": MessageLookupByLibrary.simpleMessage(
       "Баланс не може бути оновлений",
@@ -4249,11 +4284,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_wallet_prices_cached": MessageLookupByLibrary.simpleMessage(
       "Збережені ціни",
     ),
-    "g_wallet_prices_hours": m121,
+    "g_wallet_prices_hours": m123,
     "g_wallet_prices_just_updated": MessageLookupByLibrary.simpleMessage(
       "Оновлено зараз",
     ),
-    "g_wallet_prices_minutes": m122,
+    "g_wallet_prices_minutes": m124,
     "g_wallet_prices_partial": MessageLookupByLibrary.simpleMessage(
       "Часткові ціни",
     ),
@@ -4321,7 +4356,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3BackgroundPaused": MessageLookupByLibrary.simpleMessage(
       "Призупинено у фоновому режимі",
     ),
-    "miningV3Block": m123,
+    "miningV3Block": m125,
     "miningV3BlockHash": MessageLookupByLibrary.simpleMessage("Хеш блока"),
     "miningV3Certified": MessageLookupByLibrary.simpleMessage(
       "Блоки із сертифікатом",
@@ -4340,7 +4375,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3CopyHash": MessageLookupByLibrary.simpleMessage(
       "Копіювати хеш блока",
     ),
-    "miningV3Device": m124,
+    "miningV3Device": m126,
     "miningV3Duration": MessageLookupByLibrary.simpleMessage("Час сеансу"),
     "miningV3EmptyBody": MessageLookupByLibrary.simpleMessage(
       "Почніть майнінг, щоб побачити перевірені блоки та сертифікати.",
@@ -4362,7 +4397,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3LoadMore": MessageLookupByLibrary.simpleMessage(
       "Показати ще блоки",
     ),
-    "miningV3Milliseconds": m125,
+    "miningV3Milliseconds": m127,
     "miningV3Node": MessageLookupByLibrary.simpleMessage("Вузол перевірки"),
     "miningV3NodeHint": MessageLookupByLibrary.simpleMessage(
       "Підключіться до вузла, щоб почати перевірку блоків.",
@@ -4432,7 +4467,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "miningV3Time": MessageLookupByLibrary.simpleMessage("Час запису"),
     "miningV3Title": MessageLookupByLibrary.simpleMessage("Майнінг"),
-    "miningV3Transactions": m126,
+    "miningV3Transactions": m128,
     "miningV3TransactionsLabel": MessageLookupByLibrary.simpleMessage(
       "Транзакції",
     ),
@@ -4443,7 +4478,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Перевірені блоки",
     ),
     "next": MessageLookupByLibrary.simpleMessage("Далі"),
-    "nicknameMessage": m127,
+    "nicknameMessage": m129,
     "personalInformation": MessageLookupByLibrary.simpleMessage(
       "Редагувати профіль",
     ),

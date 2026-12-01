@@ -201,115 +201,121 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m76(address, asset) =>
       "గ్రహీత చిరునామా ${address} ఆస్తి ${asset}కు ఆప్ట్-ఇన్ చేయలేదు, కాబట్టి దాన్ని స్వీకరించలేదు.";
 
-  static String m77(action) => "${action}ను ఆమోదించు";
+  static String m77(spender, token) =>
+      "మీ ${token} ఖర్చు చేయడానికి ${spender}కు ఇచ్చిన అనుమతిని రద్దు చేయాలా? లావాదేవీ పంపబడుతుంది, గ్యాస్ రుసుము చెల్లించాలి.";
 
-  static String m78(name) => "${name} · ఆస్తి ప్రదర్శన సెట్టింగ్‌లు";
+  static String m78(action) => "${action}ను ఆమోదించు";
 
-  static String m79(index) => "ఆపరేషన్ #${index}: చెల్లని చిరునామా లేదా మొత్తం";
+  static String m79(name) => "${name} · ఆస్తి ప్రదర్శన సెట్టింగ్‌లు";
 
-  static String m80(action) => "${action}ను నిర్ధారించు";
+  static String m80(index) => "ఆపరేషన్ #${index}: చెల్లని చిరునామా లేదా మొత్తం";
 
-  static String m81(key) => "పబ్లిక్ కీ: ${key}";
+  static String m81(amount, count) =>
+      "ఈ వాలెట్‌లోని మరో ${count} చిరునామాల్లో ${amount} BTC ఉంది. ఇతర యాప్‌లు సృష్టించిన చిల్లర తిరిగి పొందే చిరునామాలు వీటిలో ఉండవచ్చు. ఈ యాప్ మొదటి చిరునామాను మాత్రమే నిర్వహిస్తుంది.";
 
-  static String m82(count) => "${count} పరికరాలు కనుగొనబడ్డాయి";
+  static String m82(action) => "${action}ను నిర్ధారించు";
 
-  static String m83(name) => "${name} ఫిల్టర్";
+  static String m83(key) => "పబ్లిక్ కీ: ${key}";
 
-  static String m84(name, gift) => "${name} ${gift} పంపారు";
+  static String m84(count) => "${count} పరికరాలు కనుగొనబడ్డాయి";
 
-  static String m85(reason) => "లోడ్ చేయడం విఫలమైంది: ${reason}";
+  static String m85(name) => "${name} ఫిల్టర్";
 
-  static String m86(name) => "${name} చేరారు";
+  static String m86(name, gift) => "${name} ${gift} పంపారు";
 
-  static String m87(count) => "${count} వీక్షకులు";
+  static String m87(reason) => "లోడ్ చేయడం విఫలమైంది: ${reason}";
 
-  static String m88(value) => "${value} కోసం పేరెంట్ చైన్ లేదు";
+  static String m88(name) => "${name} చేరారు";
 
-  static String m89(time) => "${time}లో ముగుస్తుంది";
+  static String m89(count) => "${count} వీక్షకులు";
 
-  static String m90(shares) => "కలిగి ఉన్నవి: ${shares}";
+  static String m90(value) => "${value} కోసం పేరెంట్ చైన్ లేదు";
 
-  static String m91(amount, symbol) => "వాల్యూమ్ ${amount} ${symbol}";
+  static String m91(time) => "${time}లో ముగుస్తుంది";
 
-  static String m92(name) => "${name}ను తీసివేయాలా?";
+  static String m92(shares) => "కలిగి ఉన్నవి: ${shares}";
 
-  static String m93(host) =>
+  static String m93(amount, symbol) => "వాల్యూమ్ ${amount} ${symbol}";
+
+  static String m94(name) => "${name}ను తీసివేయాలా?";
+
+  static String m95(host) =>
       "అంతర్జాతీయీకరించిన RPC హోస్ట్‌నేమ్: ${host}\\nఈ పేరు మరొక సేవను పోలి ఉండవచ్చు. ASCII హోస్ట్‌నేమ్‌ను విడిగా ధృవీకరించండి.";
 
-  static String m94(amount, symbol, protocol) =>
+  static String m96(amount, symbol, protocol) =>
       "${protocol} ద్వారా ${amount} ${symbol} స్టేక్ చేయాలా? ఇది మీ వాలెట్ నుండి ఆన్-చైన్ లావాదేవీని పంపుతుంది.";
 
-  static String m95(name, decimals) => "${name} · ${decimals} దశాంశ స్థానాలు";
+  static String m97(name, decimals) => "${name} · ${decimals} దశాంశ స్థానాలు";
 
-  static String m96(asset, contract, address) =>
+  static String m98(asset, contract, address) =>
       "యాక్టివ్ సంపత్తి ${asset} (${contract}) అకౌంట్ ${address}లో చేర్చబడలేదు.";
 
-  static String m97(imported, skipped) =>
+  static String m99(imported, skipped) =>
       "వాలెట్లు దిగుమతి చేయబడించాయి: ${imported}. దాటించబడించాయి: ${skipped}.";
 
-  static String m98(value) => "బ్యాలెన్స్: ${value}";
+  static String m100(value) => "బ్యాలెన్స్: ${value}";
 
-  static String m99(value) => "బేస్ ఫీ: ${value} గ్వీ";
+  static String m101(value) => "బేస్ ఫీ: ${value} గ్వీ";
 
-  static String m100(value) =>
+  static String m102(value) =>
       "${value} సెకన్లలో క్లిప్‌బోర్డ్ స్వయంగా క్లియర్ అవుతుంది";
 
-  static String m101(value) => "పంక్తి ${value}: ఫీల్డ్ లేవు";
+  static String m103(value) => "పంక్తి ${value}: ఫీల్డ్ లేవు";
 
-  static String m102(value) => "${value} రోజులు";
+  static String m104(value) => "${value} రోజులు";
 
-  static String m103(value) => "${value} కి కనెక్ట్ అయ్యింది";
+  static String m105(value) => "${value} కి కనెక్ట్ అయ్యింది";
 
-  static String m104(value) => "గేస్: ${value}";
+  static String m106(value) => "గేస్: ${value}";
 
-  static String m105(value) => "${value} గంటలు";
+  static String m107(value) => "${value} గంటలు";
 
-  static String m106(value) =>
+  static String m108(value) =>
       "సరిపోయే ప్రయోజనాలు దిగుమతి చేయబడించాయి (${value})";
 
-  static String m107(quote, base) => "లిమిట్ ధర (${quote} ప్రతి ${base})";
+  static String m109(quote, base) => "లిమిట్ ధర (${quote} ప్రతి ${base})";
 
-  static String m108(value) => "లిమిట్ ${value}";
+  static String m110(value) => "లిమిట్ ${value}";
 
-  static String m109(value) => "మార్కెట్లు (${value})";
+  static String m111(value) => "మార్కెట్లు (${value})";
 
-  static String m110(value) => "స్వల్ప బ్యాలెన్స్: ${value}";
+  static String m112(value) => "స్వల్ప బ్యాలెన్స్: ${value}";
 
-  static String m111(value) => "లావాదేవీలు (${value})";
+  static String m113(value) => "లావాదేవీలు (${value})";
 
-  static String m112(value) => "పొజిషన్లు (${value})";
+  static String m114(value) => "పొజిషన్లు (${value})";
 
-  static String m113(value) => "ప్రయోజనాలు: ${value}";
+  static String m115(value) => "ప్రయోజనాలు: ${value}";
 
-  static String m114(value) => "టోకెన్ కనబడింది: ${value}";
+  static String m116(value) => "టోకెన్ కనబడింది: ${value}";
 
-  static String m115(value) => "టోకెన్: ${value}";
+  static String m117(value) => "టోకెన్: ${value}";
 
-  static String m116(value) => "లావాదేవీ: ${value}";
+  static String m118(value) => "లావాదేవీ: ${value}";
 
-  static String m117(valid, issues) =>
+  static String m119(valid, issues) =>
       "సరిగా ఉన్నవి: ${valid}. సమస్యలు: ${issues}.";
 
-  static String m118(value) => "… మరియు ${value} మరింత సమస్యలు";
+  static String m120(value) => "… మరియు ${value} మరింత సమస్యలు";
 
-  static String m119(volume, interest) =>
+  static String m121(volume, interest) =>
       "పరిమాణం: ${volume} · ఆసక్తి: ${interest}";
 
-  static String m120(value) => "వాలెట్ ${value}";
+  static String m122(value) => "వాలెట్ ${value}";
 
-  static String m121(value) => "${value} గంటల క్రితం అప్డేట్ చేయబడింది";
+  static String m123(value) => "${value} గంటల క్రితం అప్డేట్ చేయబడింది";
 
-  static String m122(value) => "${value} నిమిషాల క్రితం అప్డేట్ చేయబడింది";
+  static String m124(value) => "${value} నిమిషాల క్రితం అప్డేట్ చేయబడింది";
 
-  static String m123(number) => "బ్లాక్ సంఖ్య ${number}";
+  static String m125(number) => "బ్లాక్ సంఖ్య ${number}";
 
-  static String m124(index) => "పరికరం ${index}";
+  static String m126(index) => "పరికరం ${index}";
 
-  static String m125(value) => "${value} మిల్లీసెకన్లు";
+  static String m127(value) => "${value} మిల్లీసెకన్లు";
 
-  static String m126(count) => "${count} లావాదేవీలు";
+  static String m128(count) => "${count} లావాదేవీలు";
 
-  static String m127(value) => "0~${value} అక్షరాలు";
+  static String m129(value) => "0~${value} అక్షరాలు";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -2422,6 +2428,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_share_method": MessageLookupByLibrary.simpleMessage(
       "భాగస్వామ్యం పద్ధతి",
     ),
+    "g_key_sim_balance_changes": MessageLookupByLibrary.simpleMessage(
+      "నిల్వలో అంచనా మార్పులు",
+    ),
     "g_key_sim_gas_estimate": m31,
     "g_key_sim_reverted": MessageLookupByLibrary.simpleMessage(
       "లావాదేవీ విఫలమయ్యే అవకాశం ఉంది",
@@ -3446,18 +3455,40 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_activation_time": MessageLookupByLibrary.simpleMessage(
       "యాక్టివేషన్ సమయం",
     ),
+    "g_ui3_add_network_warning": MessageLookupByLibrary.simpleMessage(
+      "హానికరమైన నెట్‌వర్క్ తప్పుడు నిల్వలను చూపవచ్చు, మీ కార్యకలాపాలను నమోదు చేయవచ్చు. విశ్వసించే నెట్‌వర్క్‌లను మాత్రమే జోడించండి.",
+    ),
     "g_ui3_address_or_ens": MessageLookupByLibrary.simpleMessage(
       "చిరునామా లేదా ENS పేరు",
     ),
     "g_ui3_algo_recipient_no_asset": m76,
-    "g_ui3_approve_action": m77,
+    "g_ui3_approvals_empty": MessageLookupByLibrary.simpleMessage(
+      "ఈ కాంట్రాక్ట్‌లకు అనుమతులు లేవు.",
+    ),
+    "g_ui3_approvals_failed": MessageLookupByLibrary.simpleMessage(
+      "ఈ నెట్‌వర్క్‌లో అనుమతులను తనిఖీ చేయలేకపోయాము.",
+    ),
+    "g_ui3_approvals_revoke": MessageLookupByLibrary.simpleMessage(
+      "ఉపసంహరించుకోండి",
+    ),
+    "g_ui3_approvals_revoke_confirm": m77,
+    "g_ui3_approvals_scope": MessageLookupByLibrary.simpleMessage(
+      "సాధారణ DEX, అగ్రిగేటర్ మరియు NFT మార్కెట్ కాంట్రాక్ట్‌లకు మీ టోకెన్‌లను ఖర్చు చేసే అనుమతి ఉందో లేదో తనిఖీ చేస్తుంది.",
+    ),
+    "g_ui3_approvals_title": MessageLookupByLibrary.simpleMessage(
+      "టోకెన్ అనుమతులు",
+    ),
+    "g_ui3_approvals_unlimited": MessageLookupByLibrary.simpleMessage(
+      "అపరిమిత",
+    ),
+    "g_ui3_approve_action": m78,
     "g_ui3_approve_failed": MessageLookupByLibrary.simpleMessage(
       "ఆమోదం విఫలమైంది",
     ),
     "g_ui3_asset_controls_body": MessageLookupByLibrary.simpleMessage(
       "ఈ సెట్టింగ్‌లు ఈ వాలెట్‌లోని ప్రదర్శనను మాత్రమే ప్రభావితం చేస్తాయి. దాచడం వల్ల అనుమతులు రద్దు కావు, బ్యాలెన్స్‌లు మారవు. క్వారంటైన్ చేస్తే వాలెట్ జాబితా నుండి ఈ ఆస్తిని తెరవడం కూడా నిలిపివేయబడుతుంది. DApp పరస్పర చర్యలు బ్లాక్ చేయబడవు.",
     ),
-    "g_ui3_asset_controls_title": m78,
+    "g_ui3_asset_controls_title": m79,
     "g_ui3_asset_display_controls": MessageLookupByLibrary.simpleMessage(
       "ఆస్తి ప్రదర్శన సెట్టింగ్‌లు",
     ),
@@ -3506,12 +3537,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_batch_nft_transfer": MessageLookupByLibrary.simpleMessage(
       "బ్యాచ్ NFT బదిలీ",
     ),
-    "g_ui3_batch_operation_invalid": m79,
+    "g_ui3_batch_operation_invalid": m80,
     "g_ui3_borrow": MessageLookupByLibrary.simpleMessage("అప్పు తీసుకో"),
     "g_ui3_borrow_apr": MessageLookupByLibrary.simpleMessage("అప్పు APR"),
     "g_ui3_borrow_submitted": MessageLookupByLibrary.simpleMessage(
       "అప్పు అభ్యర్థన సమర్పించబడింది",
     ),
+    "g_ui3_btc_other_addresses": m81,
     "g_ui3_calldata_required": MessageLookupByLibrary.simpleMessage(
       "Calldata తప్పనిసరి",
     ),
@@ -3530,7 +3562,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_close_all_tabs_confirm": MessageLookupByLibrary.simpleMessage(
       "అన్ని ట్యాబ్‌లను మూసివేయాలా?",
     ),
-    "g_ui3_confirm_action": m80,
+    "g_ui3_confirm_action": m82,
     "g_ui3_copy_template": MessageLookupByLibrary.simpleMessage(
       "టెంప్లేట్‌ను కాపీ చేయి",
     ),
@@ -3614,7 +3646,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_falcon_owner_changed": MessageLookupByLibrary.simpleMessage(
       "వాలెట్ యజమాని మారారు",
     ),
-    "g_ui3_falcon_public_key": m81,
+    "g_ui3_falcon_public_key": m83,
     "g_ui3_falcon_query_previous": MessageLookupByLibrary.simpleMessage(
       "మునుపటి సమర్పణను తనిఖీ చేయండి",
     ),
@@ -3648,7 +3680,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_hw_bt_permission_title": MessageLookupByLibrary.simpleMessage(
       "బ్లూటూత్ అనుమతి అవసరం",
     ),
-    "g_ui3_hw_devices_found": m82,
+    "g_ui3_hw_devices_found": m84,
     "g_ui3_hw_ledger_device": MessageLookupByLibrary.simpleMessage(
       "Ledger పరికరం",
     ),
@@ -3757,7 +3789,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_filter_mono": MessageLookupByLibrary.simpleMessage(
       "నలుపు తెలుపు",
     ),
-    "g_ui3_live_filter_named": m83,
+    "g_ui3_live_filter_named": m85,
     "g_ui3_live_filter_natural": MessageLookupByLibrary.simpleMessage("సహజం"),
     "g_ui3_live_filter_original": MessageLookupByLibrary.simpleMessage("అసలు"),
     "g_ui3_live_filter_vivid": MessageLookupByLibrary.simpleMessage("వైబ్రంట్"),
@@ -3768,13 +3800,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_gift_diamond": MessageLookupByLibrary.simpleMessage("వజ్రం"),
     "g_ui3_live_gift_rocket": MessageLookupByLibrary.simpleMessage("రాకెట్"),
     "g_ui3_live_gift_rose": MessageLookupByLibrary.simpleMessage("గులాబీ"),
-    "g_ui3_live_gift_sent": m84,
+    "g_ui3_live_gift_sent": m86,
     "g_ui3_live_hold_compare": MessageLookupByLibrary.simpleMessage(
       "అసలును చూడటానికి నొక్కి పట్టుకోండి",
     ),
     "g_ui3_live_like": MessageLookupByLibrary.simpleMessage("లైక్"),
     "g_ui3_live_list": MessageLookupByLibrary.simpleMessage("లైవ్ స్ట్రీమ్‌లు"),
-    "g_ui3_live_load_failed": m85,
+    "g_ui3_live_load_failed": m87,
     "g_ui3_live_mute": MessageLookupByLibrary.simpleMessage("మ్యూట్ చేయండి"),
     "g_ui3_live_pause_video": MessageLookupByLibrary.simpleMessage(
       "వీడియోను పాజ్ చేయండి",
@@ -3818,11 +3850,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_unmute": MessageLookupByLibrary.simpleMessage(
       "అన్‌మ్యూట్ చేయండి",
     ),
-    "g_ui3_live_user_joined": m86,
+    "g_ui3_live_user_joined": m88,
     "g_ui3_live_video_unavailable": MessageLookupByLibrary.simpleMessage(
       "వీడియో అందుబాటులో లేదు. ఇతర లైవ్ ఫీచర్లు పనిచేస్తాయి.",
     ),
-    "g_ui3_live_viewers": m87,
+    "g_ui3_live_viewers": m89,
     "g_ui3_live_waiting_video": MessageLookupByLibrary.simpleMessage(
       "వీడియో కోసం వేచి ఉంది…",
     ),
@@ -3832,7 +3864,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_min_balance": MessageLookupByLibrary.simpleMessage(
       "కనీస బ్యాలెన్స్",
     ),
-    "g_ui3_missing_parent_chain": m88,
+    "g_ui3_missing_parent_chain": m90,
     "g_ui3_nft_transfer_unsupported": MessageLookupByLibrary.simpleMessage(
       "NFT బదిలీకి మద్దతు లేదు",
     ),
@@ -3856,29 +3888,29 @@ class MessageLookup extends MessageLookupByLibrary {
       "రీఫండ్ పొందండి",
     ),
     "g_ui3_pred_closed": MessageLookupByLibrary.simpleMessage("ముగిసింది"),
-    "g_ui3_pred_closes_in": m89,
-    "g_ui3_pred_held": m90,
+    "g_ui3_pred_closes_in": m91,
+    "g_ui3_pred_held": m92,
     "g_ui3_pred_redeem_winnings": MessageLookupByLibrary.simpleMessage(
       "గెలుపు మొత్తాన్ని రీడీమ్ చేయండి",
     ),
     "g_ui3_pred_resolve": MessageLookupByLibrary.simpleMessage(
       "ఫలితం ప్రకటించండి",
     ),
-    "g_ui3_pred_volume": m91,
+    "g_ui3_pred_volume": m93,
     "g_ui3_receipt_lookup_failed": MessageLookupByLibrary.simpleMessage(
       "రసీదు శోధన విఫలమైంది",
     ),
     "g_ui3_remove_asset_message": MessageLookupByLibrary.simpleMessage(
       "ఇది ఇకపై ఈ వాలెట్‌లో కనిపించదు. చెయిన్‌లోని మీ ఆస్తులపై ప్రభావం ఉండదు.",
     ),
-    "g_ui3_remove_asset_title": m92,
+    "g_ui3_remove_asset_title": m94,
     "g_ui3_remove_search_history_title": MessageLookupByLibrary.simpleMessage(
       "ఈ ఇటీవలి శోధనను తీసివేయాలా?",
     ),
     "g_ui3_rpc_genesis_unverified": MessageLookupByLibrary.simpleMessage(
       "RPC జెనెసిస్ బ్లాక్‌ను ధృవీకరించలేకపోయాము. నెట్‌వర్క్ జోడించబడలేదు.",
     ),
-    "g_ui3_rpc_idn_hostname_warning": m93,
+    "g_ui3_rpc_idn_hostname_warning": m95,
     "g_ui3_rpc_url_not_configured": MessageLookupByLibrary.simpleMessage(
       "RPC URL కాన్ఫిగర్ చేయబడలేదు",
     ),
@@ -3908,7 +3940,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_similar_address_title": MessageLookupByLibrary.simpleMessage(
       "గ్రహీత పూర్తి చిరునామాను తనిఖీ చేయండి",
     ),
-    "g_ui3_stake_confirm_message": m94,
+    "g_ui3_stake_confirm_message": m96,
     "g_ui3_supply": MessageLookupByLibrary.simpleMessage("సరఫరా చేయి"),
     "g_ui3_supply_apy": MessageLookupByLibrary.simpleMessage("సరఫరా APY"),
     "g_ui3_supply_submitted": MessageLookupByLibrary.simpleMessage(
@@ -3927,7 +3959,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_token_contract_required": MessageLookupByLibrary.simpleMessage(
       "టోకెన్ కాంట్రాక్ట్ చిరునామా తప్పనిసరి",
     ),
-    "g_ui3_token_name_decimals": m95,
+    "g_ui3_token_name_decimals": m97,
     "g_ui3_turn_off": MessageLookupByLibrary.simpleMessage("ఆఫ్ చేయి"),
     "g_ui3_turn_off_verification_message": MessageLookupByLibrary.simpleMessage(
       "దీని సేవ్ చేసిన సెటప్ తీసివేయబడుతుంది. మళ్లీ ఆన్ చేయడానికి మీరు దీన్ని మళ్లీ సెటప్ చేయాలి.",
@@ -3943,6 +3975,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "ఖాతా ఇమెయిల్‌ను అప్‌డేట్ చేయండి",
     ),
     "g_ui3_uptime": MessageLookupByLibrary.simpleMessage("అప్‌టైమ్"),
+    "g_ui3_watch_asset_mismatch": MessageLookupByLibrary.simpleMessage(
+      "సైట్‌లోని టోకెన్ వివరాలు కాంట్రాక్ట్ వివరాలతో సరిపోలడం లేదు. చూపిన విలువలు కాంట్రాక్ట్ నుంచి చదివినవి.",
+    ),
     "g_ui3_ws_status": MessageLookupByLibrary.simpleMessage("WS స్థితి"),
     "g_ui_aave_lending": MessageLookupByLibrary.simpleMessage(
       "Aave V3 లోనింగ్",
@@ -3953,7 +3988,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_algo_asset_add_fee": MessageLookupByLibrary.simpleMessage(
       "ఈ సంపత్తిని చేర్చడానికి నెట్‌వర్క్ ఫీజు అవసరం. కొనసాగించడానికి చేర్చు బటన్ నొక్కండి.",
     ),
-    "g_ui_algo_asset_missing": m96,
+    "g_ui_algo_asset_missing": m98,
     "g_ui_assistant_hint": MessageLookupByLibrary.simpleMessage(
       "బ్యాలెన్స్, పోర్ట్‌ఫోలియో, గ్యాస్ గురించి అడగండి",
     ),
@@ -3991,7 +4026,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_import_failed": MessageLookupByLibrary.simpleMessage(
       "బ్యాకప్ తిరిగి సేకరించలేము. పాస్‌వర్డ్ మరియు బ్యాకప్ ఫైల్ సరిగా ఉన్నాయో తనిఖీ చేసి, తిరిగి ప్రయత్నించండి.",
     ),
-    "g_ui_backup_import_result": m97,
+    "g_ui_backup_import_result": m99,
     "g_ui_backup_import_wallets": MessageLookupByLibrary.simpleMessage(
       "వాలెట్ లను దిగుమతి చేయి",
     ),
@@ -4040,8 +4075,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_warning": MessageLookupByLibrary.simpleMessage(
       "ఈ బ్యాకప్ మీ ప్రైవేట్ కీలు / మెనోనిక్స్, వాలెట్ పాస్‌వర్డ్ మరియు వాలెట్ సెట్టింగ్స్ ను కలిగి ఉంటుంది. బ్యాకప్ ఫైల్ మరియు పాస్‌వర్డ్ ను సురక్షితంగా ఉంచండి. ఎవరికీ దీనిని పంచుకోకండి.",
     ),
-    "g_ui_balance_value": m98,
-    "g_ui_base_fee_value": m99,
+    "g_ui_balance_value": m100,
+    "g_ui_base_fee_value": m101,
     "g_ui_buy_n_description": MessageLookupByLibrary.simpleMessage(
       "N42 ప్రోటోకాల్ ద్వారా N కొనుగోలు చేయండి",
     ),
@@ -4058,7 +4093,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_checking_approval": MessageLookupByLibrary.simpleMessage(
       "అనుమతి సరిచూస్తున్న...",
     ),
-    "g_ui_clipboard_clear": m100,
+    "g_ui_clipboard_clear": m102,
     "g_ui_clipboard_empty": MessageLookupByLibrary.simpleMessage(
       "క్లిప్‌బోర్డ్ ఖాళీగా ఉంది",
     ),
@@ -4080,16 +4115,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_csv_header_only": MessageLookupByLibrary.simpleMessage(
       "డేటా పంక్తులు కనబడలేదు (హెడర్ మాత్రమే గుర్తించబడింది).",
     ),
-    "g_ui_csv_missing_fields": m101,
+    "g_ui_csv_missing_fields": m103,
     "g_ui_csv_no_data": MessageLookupByLibrary.simpleMessage(
       "టిప్పణులు తీసివేసిన తరువాత డేటా కనబడలేదు.",
     ),
     "g_ui_custom_tag": MessageLookupByLibrary.simpleMessage("స్వంత ట్యాగ్..."),
-    "g_ui_days": m102,
+    "g_ui_days": m104,
     "g_ui_destination_tag": MessageLookupByLibrary.simpleMessage(
       "ప్రయోగ ట్యాగ్",
     ),
-    "g_ui_device_connected": m103,
+    "g_ui_device_connected": m105,
     "g_ui_dex_description": MessageLookupByLibrary.simpleMessage(
       "Uniswap / 1inch / Jupiter ద్వారా టోకెన్లను మార్పిడి చేయండి",
     ),
@@ -4120,9 +4155,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_gas_prediction": MessageLookupByLibrary.simpleMessage(
       "తదుపరి బ్లాక్ గ్యాస్ అంచనా",
     ),
-    "g_ui_gas_value": m104,
-    "g_ui_hours": m105,
-    "g_ui_import_valid": m106,
+    "g_ui_gas_value": m106,
+    "g_ui_hours": m107,
+    "g_ui_import_valid": m108,
     "g_ui_invalid_email": MessageLookupByLibrary.simpleMessage(
       "సరైన ఇమెయిల్ చిరునామాను నమోదు చేయండి",
     ),
@@ -4134,17 +4169,17 @@ class MessageLookup extends MessageLookupByLibrary {
       "లిమిట్ ఆర్డర్లు",
     ),
     "g_ui_limit_price": MessageLookupByLibrary.simpleMessage("లిమిట్ ధర"),
-    "g_ui_limit_price_pair": m107,
-    "g_ui_limit_value": m108,
+    "g_ui_limit_price_pair": m109,
+    "g_ui_limit_value": m110,
     "g_ui_liquidation_price": MessageLookupByLibrary.simpleMessage(
       "లిక్విడేషన్ ధర",
     ),
     "g_ui_margin_utilization": MessageLookupByLibrary.simpleMessage("వాడకం"),
-    "g_ui_markets_count": m109,
+    "g_ui_markets_count": m111,
     "g_ui_memo": MessageLookupByLibrary.simpleMessage("మెమో"),
     "g_ui_mempool": MessageLookupByLibrary.simpleMessage("మెంపూల్"),
     "g_ui_message": MessageLookupByLibrary.simpleMessage("సందేశం"),
-    "g_ui_min_balance_value": m110,
+    "g_ui_min_balance_value": m112,
     "g_ui_mnemonic_wallet": MessageLookupByLibrary.simpleMessage(
       "మెనిమోనిక్ వాలెట్",
     ),
@@ -4201,7 +4236,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_order_triggered": MessageLookupByLibrary.simpleMessage(
       "ప్రకటించబడింది",
     ),
-    "g_ui_orders_count": m111,
+    "g_ui_orders_count": m113,
     "g_ui_orders_load_failed": MessageLookupByLibrary.simpleMessage(
       "లిమిట్ ఆర్డర్లను లోడ్ చేయలేకపోయాము",
     ),
@@ -4218,12 +4253,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "ప్రముఖ టోకెన్లు",
     ),
     "g_ui_position_size": MessageLookupByLibrary.simpleMessage("పరిమాణం"),
-    "g_ui_positions_count": m112,
+    "g_ui_positions_count": m114,
     "g_ui_private_key_wallet": MessageLookupByLibrary.simpleMessage(
       "ప్రైవేట్ కీ వాలెట్",
     ),
     "g_ui_read_only": MessageLookupByLibrary.simpleMessage("చదవడానికి మాత్రమే"),
-    "g_ui_recipients_count": m113,
+    "g_ui_recipients_count": m115,
     "g_ui_room_id": MessageLookupByLibrary.simpleMessage("రూమ్ ఐడి"),
     "g_ui_save_failed": MessageLookupByLibrary.simpleMessage(
       "సేవ్ విఫలమైంది. మళ్లీ ప్రయత్నించండి.",
@@ -4242,21 +4277,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_token_contract_hint": MessageLookupByLibrary.simpleMessage(
       "టోకెన్ కాంట్రాక్ట్ (0x...)",
     ),
-    "g_ui_token_found": m114,
+    "g_ui_token_found": m116,
     "g_ui_token_lookup": MessageLookupByLibrary.simpleMessage(
       "టోకెన్ సమాచారం వెతుకుతున్నది…",
     ),
     "g_ui_token_manual": MessageLookupByLibrary.simpleMessage(
       "టోకెన్ జాబితాలో కనిపించలేదు — సింబల్ & దశలను చేయండి",
     ),
-    "g_ui_token_value": m115,
+    "g_ui_token_value": m117,
     "g_ui_trade_delete_failed": MessageLookupByLibrary.simpleMessage(
       "లావాదేవీని తొలగించలేకపోయాము. మళ్లీ ప్రయత్నించండి.",
     ),
     "g_ui_trade_save_failed": MessageLookupByLibrary.simpleMessage(
       "లావాదేవీని సేవ్ చేయలేకపోయాము. మళ్లీ ప్రయత్నించండి.",
     ),
-    "g_ui_transaction_hash_value": m116,
+    "g_ui_transaction_hash_value": m118,
     "g_ui_unknown_status": MessageLookupByLibrary.simpleMessage(
       "తెలియని స్థితి",
     ),
@@ -4264,11 +4299,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_update_email": MessageLookupByLibrary.simpleMessage(
       "ఇమెయిల్ అప్‌డేట్ చేయి",
     ),
-    "g_ui_validation_counts": m117,
+    "g_ui_validation_counts": m119,
     "g_ui_validation_issues": MessageLookupByLibrary.simpleMessage(
       "సరిపోయే సమస్యలు",
     ),
-    "g_ui_validation_more": m118,
+    "g_ui_validation_more": m120,
     "g_ui_verification_code": MessageLookupByLibrary.simpleMessage(
       "నిరూపణ కోడ్",
     ),
@@ -4279,7 +4314,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "మార్కెట్ డేటాను చూడండి",
     ),
     "g_ui_volume_24h": MessageLookupByLibrary.simpleMessage("24 గంటల పరిమాణం"),
-    "g_ui_volume_interest": m119,
+    "g_ui_volume_interest": m121,
     "g_ui_wallet_ai": MessageLookupByLibrary.simpleMessage("వాలెట్ AI"),
     "g_ui_wallet_get_started": MessageLookupByLibrary.simpleMessage(
       "ప్రారంభించడానికి వాలెట్ సృష్టించండి లేదా దానిని దిగుమతి చేయండి",
@@ -4290,7 +4325,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_wallet_loading": MessageLookupByLibrary.simpleMessage(
       "వాలెట్ లోడ్ అవుతోంది...",
     ),
-    "g_ui_wallet_number": m120,
+    "g_ui_wallet_number": m122,
     "g_version_later": MessageLookupByLibrary.simpleMessage("తరువాత"),
     "g_wallet_balance_warning": MessageLookupByLibrary.simpleMessage(
       "బ్యాలెన్స్ నింపబడలేదు",
@@ -4311,11 +4346,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_wallet_prices_cached": MessageLookupByLibrary.simpleMessage(
       "సేవ్ చేసిన ధరలు",
     ),
-    "g_wallet_prices_hours": m121,
+    "g_wallet_prices_hours": m123,
     "g_wallet_prices_just_updated": MessageLookupByLibrary.simpleMessage(
       "ఇప్పుడే అప్డేట్ చేయబడింది",
     ),
-    "g_wallet_prices_minutes": m122,
+    "g_wallet_prices_minutes": m124,
     "g_wallet_prices_partial": MessageLookupByLibrary.simpleMessage(
       "పార్షియల్ ధరలు",
     ),
@@ -4385,7 +4420,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3BackgroundPaused": MessageLookupByLibrary.simpleMessage(
       "నేపథ్యంలో పాజ్ చేయబడింది",
     ),
-    "miningV3Block": m123,
+    "miningV3Block": m125,
     "miningV3BlockHash": MessageLookupByLibrary.simpleMessage("బ్లాక్ హాష్"),
     "miningV3Certified": MessageLookupByLibrary.simpleMessage(
       "సర్టిఫికెట్ పొందిన బ్లాక్‌లు",
@@ -4408,7 +4443,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3CopyHash": MessageLookupByLibrary.simpleMessage(
       "బ్లాక్ హాష్‌ను కాపీ చేయండి",
     ),
-    "miningV3Device": m124,
+    "miningV3Device": m126,
     "miningV3Duration": MessageLookupByLibrary.simpleMessage("సెషన్ సమయం"),
     "miningV3EmptyBody": MessageLookupByLibrary.simpleMessage(
       "ధృవీకరించిన బ్లాక్‌లు, సర్టిఫికెట్లను చూడటానికి మైనింగ్ ప్రారంభించండి.",
@@ -4430,7 +4465,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3LoadMore": MessageLookupByLibrary.simpleMessage(
       "మరిన్ని బ్లాక్‌లను చూపండి",
     ),
-    "miningV3Milliseconds": m125,
+    "miningV3Milliseconds": m127,
     "miningV3Node": MessageLookupByLibrary.simpleMessage("ధృవీకరణ నోడ్"),
     "miningV3NodeHint": MessageLookupByLibrary.simpleMessage(
       "బ్లాక్‌ల ధృవీకరణ ప్రారంభించడానికి నోడ్‌కు కనెక్ట్ అవ్వండి.",
@@ -4502,7 +4537,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "miningV3Time": MessageLookupByLibrary.simpleMessage("నమోదైన సమయం"),
     "miningV3Title": MessageLookupByLibrary.simpleMessage("మైనింగ్"),
-    "miningV3Transactions": m126,
+    "miningV3Transactions": m128,
     "miningV3TransactionsLabel": MessageLookupByLibrary.simpleMessage(
       "లావాదేవీలు",
     ),
@@ -4513,7 +4548,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "ధృవీకరించిన బ్లాక్‌లు",
     ),
     "next": MessageLookupByLibrary.simpleMessage("తదుపరి"),
-    "nicknameMessage": m127,
+    "nicknameMessage": m129,
     "personalInformation": MessageLookupByLibrary.simpleMessage(
       "ప్రొఫైల్‌ని సవరించండి",
     ),

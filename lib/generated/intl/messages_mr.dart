@@ -200,112 +200,118 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m76(address, asset) =>
       "प्राप्तकर्ता पत्ता ${address} ने मालमत्ता ${asset} साठी ऑप्ट-इन केलेले नाही, त्यामुळे तो ती प्राप्त करू शकत नाही.";
 
-  static String m77(action) => "${action} मंजूर करा";
+  static String m77(spender, token) =>
+      "तुमचे ${token} खर्च करण्याची ${spender} यांची परवानगी रद्द करायची? यासाठी व्यवहार पाठवला जाईल आणि गॅस शुल्क लागेल.";
 
-  static String m78(name) => "${name} · मालमत्ता प्रदर्शन सेटिंग्ज";
+  static String m78(action) => "${action} मंजूर करा";
 
-  static String m79(index) => "ऑपरेशन #${index}: अवैध पत्ता किंवा रक्कम";
+  static String m79(name) => "${name} · मालमत्ता प्रदर्शन सेटिंग्ज";
 
-  static String m80(action) => "${action} ची पुष्टी करा";
+  static String m80(index) => "ऑपरेशन #${index}: अवैध पत्ता किंवा रक्कम";
 
-  static String m81(key) => "सार्वजनिक की: ${key}";
+  static String m81(amount, count) =>
+      "या वॉलेटच्या इतर ${count} पत्त्यांवर ${amount} BTC आहेत. यात दुसऱ्या अ‍ॅपने तयार केलेले उरलेली रक्कम घेण्याचे पत्ते असू शकतात. हे अ‍ॅप फक्त पहिला पत्ता व्यवस्थापित करते.";
 
-  static String m82(count) => "${count} डिव्हाइस सापडले";
+  static String m82(action) => "${action} ची पुष्टी करा";
 
-  static String m83(name) => "${name} फिल्टर";
+  static String m83(key) => "सार्वजनिक की: ${key}";
 
-  static String m84(name, gift) => "${name} यांनी ${gift} पाठवले";
+  static String m84(count) => "${count} डिव्हाइस सापडले";
 
-  static String m85(reason) => "लोड करता आले नाही: ${reason}";
+  static String m85(name) => "${name} फिल्टर";
 
-  static String m86(name) => "${name} सामील झाले";
+  static String m86(name, gift) => "${name} यांनी ${gift} पाठवले";
 
-  static String m87(count) => "${count} प्रेक्षक";
+  static String m87(reason) => "लोड करता आले नाही: ${reason}";
 
-  static String m88(value) => "${value} साठी पॅरेंट चेन आढळली नाही";
+  static String m88(name) => "${name} सामील झाले";
 
-  static String m89(time) => "${time} मध्ये बंद होईल";
+  static String m89(count) => "${count} प्रेक्षक";
 
-  static String m90(shares) => "धारण: ${shares}";
+  static String m90(value) => "${value} साठी पॅरेंट चेन आढळली नाही";
 
-  static String m91(amount, symbol) => "व्हॉल्यूम ${amount} ${symbol}";
+  static String m91(time) => "${time} मध्ये बंद होईल";
 
-  static String m92(name) => "${name} काढायचे?";
+  static String m92(shares) => "धारण: ${shares}";
 
-  static String m93(host) =>
+  static String m93(amount, symbol) => "व्हॉल्यूम ${amount} ${symbol}";
+
+  static String m94(name) => "${name} काढायचे?";
+
+  static String m95(host) =>
       "आंतरराष्ट्रीयीकृत RPC होस्टनेम: ${host}\\nहे नाव दुसऱ्या सेवेसारखे दिसू शकते. ASCII होस्टनेम स्वतंत्रपणे पडताळा.";
 
-  static String m94(amount, symbol, protocol) =>
+  static String m96(amount, symbol, protocol) =>
       "${protocol} द्वारे ${amount} ${symbol} स्टेक करायचे? यामुळे तुमच्या वॉलेटमधून एक ऑन-चेन व्यवहार पाठवला जाईल.";
 
-  static String m95(name, decimals) => "${name} · ${decimals} दशांश स्थाने";
+  static String m97(name, decimals) => "${name} · ${decimals} दशांश स्थाने";
 
-  static String m96(asset, contract, address) =>
+  static String m98(asset, contract, address) =>
       "पाकीट ${address} मध्ये प्रतिमान ${contract} असलेले पारित वस्तू ${asset} जोडली नाही.";
 
-  static String m97(imported, skipped) =>
+  static String m99(imported, skipped) =>
       "पाकीटे आयत्या: ${imported}. बाजूला ठेवली: ${skipped}.";
 
-  static String m98(value) => "शिल्लक: ${value}";
+  static String m100(value) => "शिल्लक: ${value}";
 
-  static String m99(value) => "बेस फी: ${value} ग्वी";
+  static String m101(value) => "बेस फी: ${value} ग्वी";
 
-  static String m100(value) => "क्लिपबोर्ड स्वतःच तयार होते ${value} सेकंदात";
+  static String m102(value) => "क्लिपबोर्ड स्वतःच तयार होते ${value} सेकंदात";
 
-  static String m101(value) => "पंक्ती ${value}: गैरमौजूद फील्ड्स";
+  static String m103(value) => "पंक्ती ${value}: गैरमौजूद फील्ड्स";
 
-  static String m102(value) => "${value} दिवस";
+  static String m104(value) => "${value} दिवस";
 
-  static String m103(value) => "${value} शी जोडले गेले";
+  static String m105(value) => "${value} शी जोडले गेले";
 
-  static String m104(value) => "गॅस: ${value}";
+  static String m106(value) => "गॅस: ${value}";
 
-  static String m105(value) => "${value} तास";
+  static String m107(value) => "${value} तास";
 
-  static String m106(value) => "वैध प्राप्तकर्ते दाखल केले (${value})";
+  static String m108(value) => "वैध प्राप्तकर्ते दाखल केले (${value})";
 
-  static String m107(quote, base) => "मर्यादा किंमत (${quote} प्रति ${base})";
+  static String m109(quote, base) => "मर्यादा किंमत (${quote} प्रति ${base})";
 
-  static String m108(value) => "मर्यादा ${value}";
+  static String m110(value) => "मर्यादा ${value}";
 
-  static String m109(value) => "बाजार (${value})";
+  static String m111(value) => "बाजार (${value})";
 
-  static String m110(value) => "कमीतकमी शिल्लक: ${value}";
+  static String m112(value) => "कमीतकमी शिल्लक: ${value}";
 
-  static String m111(value) => "आदेश (${value})";
+  static String m113(value) => "आदेश (${value})";
 
-  static String m112(value) => "पोजिशन (${value})";
+  static String m114(value) => "पोजिशन (${value})";
 
-  static String m113(value) => "प्राप्तकर्ते: ${value}";
+  static String m115(value) => "प्राप्तकर्ते: ${value}";
 
-  static String m114(value) => "टोकन आढळला: ${value}";
+  static String m116(value) => "टोकन आढळला: ${value}";
 
-  static String m115(value) => "टोकन: ${value}";
+  static String m117(value) => "टोकन: ${value}";
 
-  static String m116(value) => "व्यवहार: ${value}";
+  static String m118(value) => "व्यवहार: ${value}";
 
-  static String m117(valid, issues) => "वैध: ${valid}. समस्या: ${issues}.";
+  static String m119(valid, issues) => "वैध: ${valid}. समस्या: ${issues}.";
 
-  static String m118(value) => "… आणखी ${value} समस्या";
+  static String m120(value) => "… आणखी ${value} समस्या";
 
-  static String m119(volume, interest) =>
+  static String m121(volume, interest) =>
       "वॉल्यूम: ${volume} · OI: ${interest}";
 
-  static String m120(value) => "पाकीट ${value}";
+  static String m122(value) => "पाकीट ${value}";
 
-  static String m121(value) => "${value} तासांपूर्वी अद्यतनित केले";
+  static String m123(value) => "${value} तासांपूर्वी अद्यतनित केले";
 
-  static String m122(value) => "${value} मिनिटांपूर्वी अद्यतनित केले";
+  static String m124(value) => "${value} मिनिटांपूर्वी अद्यतनित केले";
 
-  static String m123(number) => "ब्लॉक #${number}";
+  static String m125(number) => "ब्लॉक #${number}";
 
-  static String m124(index) => "डिव्हाइस ${index}";
+  static String m126(index) => "डिव्हाइस ${index}";
 
-  static String m125(value) => "${value} मिलिसेकंद";
+  static String m127(value) => "${value} मिलिसेकंद";
 
-  static String m126(count) => "${count} व्यवहार";
+  static String m128(count) => "${count} व्यवहार";
 
-  static String m127(value) => "0~${value} वर्ण";
+  static String m129(value) => "0~${value} वर्ण";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -2281,6 +2287,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_share_code": MessageLookupByLibrary.simpleMessage("QR कोड शेअर करा"),
     "g_key_share_link": MessageLookupByLibrary.simpleMessage("लिंक शेअर करा"),
     "g_key_share_method": MessageLookupByLibrary.simpleMessage("शेअर पद्धत"),
+    "g_key_sim_balance_changes": MessageLookupByLibrary.simpleMessage(
+      "शिलकीतील अंदाजित बदल",
+    ),
     "g_key_sim_gas_estimate": m31,
     "g_key_sim_reverted": MessageLookupByLibrary.simpleMessage(
       "व्यवहार अयशस्वी होण्याची शक्यता आहे",
@@ -3225,18 +3234,38 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_activation_time": MessageLookupByLibrary.simpleMessage(
       "सक्रियकरण वेळ",
     ),
+    "g_ui3_add_network_warning": MessageLookupByLibrary.simpleMessage(
+      "दुर्भावनायुक्त नेटवर्क खोटी शिल्लक दाखवू शकते आणि तुमच्या हालचालींची नोंद ठेवू शकते. फक्त विश्वासू नेटवर्क जोडा.",
+    ),
     "g_ui3_address_or_ens": MessageLookupByLibrary.simpleMessage(
       "पत्ता किंवा ENS नाव",
     ),
     "g_ui3_algo_recipient_no_asset": m76,
-    "g_ui3_approve_action": m77,
+    "g_ui3_approvals_empty": MessageLookupByLibrary.simpleMessage(
+      "या करारांना परवानगी दिलेली नाही.",
+    ),
+    "g_ui3_approvals_failed": MessageLookupByLibrary.simpleMessage(
+      "या नेटवर्कवरील परवानग्या तपासता आल्या नाहीत.",
+    ),
+    "g_ui3_approvals_revoke": MessageLookupByLibrary.simpleMessage("रद्द करा"),
+    "g_ui3_approvals_revoke_confirm": m77,
+    "g_ui3_approvals_scope": MessageLookupByLibrary.simpleMessage(
+      "प्रचलित DEX, अ‍ॅग्रिगेटर आणि NFT बाजारांच्या करारांना तुमचे टोकन वापरण्याची परवानगी आहे का ते तपासते.",
+    ),
+    "g_ui3_approvals_title": MessageLookupByLibrary.simpleMessage(
+      "टोकन वापरण्याच्या परवानग्या",
+    ),
+    "g_ui3_approvals_unlimited": MessageLookupByLibrary.simpleMessage(
+      "अमर्यादित",
+    ),
+    "g_ui3_approve_action": m78,
     "g_ui3_approve_failed": MessageLookupByLibrary.simpleMessage(
       "मंजुरी अयशस्वी झाली",
     ),
     "g_ui3_asset_controls_body": MessageLookupByLibrary.simpleMessage(
       "या सेटिंग्ज फक्त या वॉलेटमधील प्रदर्शनावर परिणाम करतात. लपवल्याने मंजुरी रद्द होत नाहीत किंवा शिल्लक बदलत नाही. क्वारंटाइन केल्याने वॉलेट सूचीतून ही मालमत्ता उघडणेही बंद होते. DApp संवाद अवरोधित होत नाहीत.",
     ),
-    "g_ui3_asset_controls_title": m78,
+    "g_ui3_asset_controls_title": m79,
     "g_ui3_asset_display_controls": MessageLookupByLibrary.simpleMessage(
       "मालमत्ता प्रदर्शन सेटिंग्ज",
     ),
@@ -3281,12 +3310,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_batch_nft_transfer": MessageLookupByLibrary.simpleMessage(
       "एकत्रित NFT हस्तांतरण",
     ),
-    "g_ui3_batch_operation_invalid": m79,
+    "g_ui3_batch_operation_invalid": m80,
     "g_ui3_borrow": MessageLookupByLibrary.simpleMessage("कर्ज घ्या"),
     "g_ui3_borrow_apr": MessageLookupByLibrary.simpleMessage("कर्ज APR"),
     "g_ui3_borrow_submitted": MessageLookupByLibrary.simpleMessage(
       "कर्ज सबमिट केले",
     ),
+    "g_ui3_btc_other_addresses": m81,
     "g_ui3_calldata_required": MessageLookupByLibrary.simpleMessage(
       "Calldata आवश्यक आहे",
     ),
@@ -3305,7 +3335,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_close_all_tabs_confirm": MessageLookupByLibrary.simpleMessage(
       "सर्व टॅब बंद करायचे?",
     ),
-    "g_ui3_confirm_action": m80,
+    "g_ui3_confirm_action": m82,
     "g_ui3_copy_template": MessageLookupByLibrary.simpleMessage(
       "टेम्पलेट कॉपी करा",
     ),
@@ -3387,7 +3417,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_falcon_owner_changed": MessageLookupByLibrary.simpleMessage(
       "वॉलेटचा मालक बदलला",
     ),
-    "g_ui3_falcon_public_key": m81,
+    "g_ui3_falcon_public_key": m83,
     "g_ui3_falcon_query_previous": MessageLookupByLibrary.simpleMessage(
       "मागील सबमिशन तपासा",
     ),
@@ -3421,7 +3451,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_hw_bt_permission_title": MessageLookupByLibrary.simpleMessage(
       "ब्लूटूथ परवानगी आवश्यक",
     ),
-    "g_ui3_hw_devices_found": m82,
+    "g_ui3_hw_devices_found": m84,
     "g_ui3_hw_ledger_device": MessageLookupByLibrary.simpleMessage(
       "Ledger डिव्हाइस",
     ),
@@ -3526,7 +3556,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_filter": MessageLookupByLibrary.simpleMessage("फिल्टर"),
     "g_ui3_live_filter_cool": MessageLookupByLibrary.simpleMessage("थंड"),
     "g_ui3_live_filter_mono": MessageLookupByLibrary.simpleMessage("कृष्णधवल"),
-    "g_ui3_live_filter_named": m83,
+    "g_ui3_live_filter_named": m85,
     "g_ui3_live_filter_natural": MessageLookupByLibrary.simpleMessage(
       "नैसर्गिक",
     ),
@@ -3539,13 +3569,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_gift_diamond": MessageLookupByLibrary.simpleMessage("हिरा"),
     "g_ui3_live_gift_rocket": MessageLookupByLibrary.simpleMessage("रॉकेट"),
     "g_ui3_live_gift_rose": MessageLookupByLibrary.simpleMessage("गुलाब"),
-    "g_ui3_live_gift_sent": m84,
+    "g_ui3_live_gift_sent": m86,
     "g_ui3_live_hold_compare": MessageLookupByLibrary.simpleMessage(
       "मूळ पाहण्यासाठी दाबून ठेवा",
     ),
     "g_ui3_live_like": MessageLookupByLibrary.simpleMessage("लाईक"),
     "g_ui3_live_list": MessageLookupByLibrary.simpleMessage("लाइव्ह स्ट्रीम"),
-    "g_ui3_live_load_failed": m85,
+    "g_ui3_live_load_failed": m87,
     "g_ui3_live_mute": MessageLookupByLibrary.simpleMessage("म्यूट करा"),
     "g_ui3_live_pause_video": MessageLookupByLibrary.simpleMessage(
       "व्हिडिओ थांबवा",
@@ -3583,11 +3613,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "फ्लॅशलाइटला सपोर्ट करणाऱ्या मागील कॅमेऱ्यावर जा",
     ),
     "g_ui3_live_unmute": MessageLookupByLibrary.simpleMessage("अनम्यूट करा"),
-    "g_ui3_live_user_joined": m86,
+    "g_ui3_live_user_joined": m88,
     "g_ui3_live_video_unavailable": MessageLookupByLibrary.simpleMessage(
       "व्हिडिओ उपलब्ध नाही. इतर लाइव्ह वैशिष्ट्ये सुरू आहेत.",
     ),
-    "g_ui3_live_viewers": m87,
+    "g_ui3_live_viewers": m89,
     "g_ui3_live_waiting_video": MessageLookupByLibrary.simpleMessage(
       "व्हिडिओची प्रतीक्षा…",
     ),
@@ -3595,7 +3625,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_market": MessageLookupByLibrary.simpleMessage("मार्केट"),
     "g_ui3_method": MessageLookupByLibrary.simpleMessage("मेथड"),
     "g_ui3_min_balance": MessageLookupByLibrary.simpleMessage("किमान शिल्लक"),
-    "g_ui3_missing_parent_chain": m88,
+    "g_ui3_missing_parent_chain": m90,
     "g_ui3_nft_transfer_unsupported": MessageLookupByLibrary.simpleMessage(
       "NFT हस्तांतरण समर्थित नाही",
     ),
@@ -3617,29 +3647,29 @@ class MessageLookup extends MessageLookupByLibrary {
       "परतावा मिळवा",
     ),
     "g_ui3_pred_closed": MessageLookupByLibrary.simpleMessage("बंद"),
-    "g_ui3_pred_closes_in": m89,
-    "g_ui3_pred_held": m90,
+    "g_ui3_pred_closes_in": m91,
+    "g_ui3_pred_held": m92,
     "g_ui3_pred_redeem_winnings": MessageLookupByLibrary.simpleMessage(
       "जिंकलेली रक्कम मिळवा",
     ),
     "g_ui3_pred_resolve": MessageLookupByLibrary.simpleMessage(
       "निकाल जाहीर करा",
     ),
-    "g_ui3_pred_volume": m91,
+    "g_ui3_pred_volume": m93,
     "g_ui3_receipt_lookup_failed": MessageLookupByLibrary.simpleMessage(
       "पावती शोध अयशस्वी झाला",
     ),
     "g_ui3_remove_asset_message": MessageLookupByLibrary.simpleMessage(
       "हे या वॉलेटमध्ये यापुढे दिसणार नाही. चेनवरील तुमच्या मालमत्तेवर परिणाम होणार नाही.",
     ),
-    "g_ui3_remove_asset_title": m92,
+    "g_ui3_remove_asset_title": m94,
     "g_ui3_remove_search_history_title": MessageLookupByLibrary.simpleMessage(
       "ही अलीकडील शोध काढायची?",
     ),
     "g_ui3_rpc_genesis_unverified": MessageLookupByLibrary.simpleMessage(
       "RPC जेनेसिस ब्लॉक पडताळता आला नाही. नेटवर्क जोडले गेले नाही.",
     ),
-    "g_ui3_rpc_idn_hostname_warning": m93,
+    "g_ui3_rpc_idn_hostname_warning": m95,
     "g_ui3_rpc_url_not_configured": MessageLookupByLibrary.simpleMessage(
       "RPC URL कॉन्फिगर केलेला नाही",
     ),
@@ -3667,7 +3697,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_similar_address_title": MessageLookupByLibrary.simpleMessage(
       "प्राप्तकर्त्याचा पूर्ण पत्ता तपासा",
     ),
-    "g_ui3_stake_confirm_message": m94,
+    "g_ui3_stake_confirm_message": m96,
     "g_ui3_supply": MessageLookupByLibrary.simpleMessage("जमा करा"),
     "g_ui3_supply_apy": MessageLookupByLibrary.simpleMessage("जमा APY"),
     "g_ui3_supply_submitted": MessageLookupByLibrary.simpleMessage(
@@ -3686,7 +3716,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_token_contract_required": MessageLookupByLibrary.simpleMessage(
       "टोकन कॉन्ट्रॅक्ट पत्ता आवश्यक आहे",
     ),
-    "g_ui3_token_name_decimals": m95,
+    "g_ui3_token_name_decimals": m97,
     "g_ui3_turn_off": MessageLookupByLibrary.simpleMessage("बंद करा"),
     "g_ui3_turn_off_verification_message": MessageLookupByLibrary.simpleMessage(
       "त्याचे जतन केलेले सेटअप काढले जाईल. ते पुन्हा चालू करण्यासाठी तुम्हाला पुन्हा सेट अप करावे लागेल.",
@@ -3702,6 +3732,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "खात्याचा ईमेल अपडेट करा",
     ),
     "g_ui3_uptime": MessageLookupByLibrary.simpleMessage("अपटाइम"),
+    "g_ui3_watch_asset_mismatch": MessageLookupByLibrary.simpleMessage(
+      "साइटवरील टोकनची माहिती करारातील माहितीपेक्षा वेगळी आहे. दाखवलेली मूल्ये करारातून घेतली आहेत.",
+    ),
     "g_ui3_ws_status": MessageLookupByLibrary.simpleMessage("WS स्थिती"),
     "g_ui_aave_lending": MessageLookupByLibrary.simpleMessage(
       "एव्ह व्ही३ लेंडिंग",
@@ -3710,7 +3743,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_algo_asset_add_fee": MessageLookupByLibrary.simpleMessage(
       "ही वस्तू जोडण्यासाठी नेटवर्क फी लागते. चालू करण्यासाठी जोडा दाबा.",
     ),
-    "g_ui_algo_asset_missing": m96,
+    "g_ui_algo_asset_missing": m98,
     "g_ui_assistant_hint": MessageLookupByLibrary.simpleMessage(
       "शिल्लक, पोर्टफोलिओ, गॅस बद्दल विचारा",
     ),
@@ -3744,7 +3777,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_import_failed": MessageLookupByLibrary.simpleMessage(
       "बॅकअप पुन्हा बनवता आला नाही. पासवर्ड आणि बॅकअप फाइल तपासून पुन्हा प्रयत्न करा.",
     ),
-    "g_ui_backup_import_result": m97,
+    "g_ui_backup_import_result": m99,
     "g_ui_backup_import_wallets": MessageLookupByLibrary.simpleMessage(
       "पाकीटे आयत्या",
     ),
@@ -3793,8 +3826,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_warning": MessageLookupByLibrary.simpleMessage(
       "हा बॅकअप तुमच्या प्राइवेट की / म्नेमोनिक्स, पाकीट पासवर्ड आणि पाकीट सेटिंग्जचा समावेश करतो. बॅकअप फाइल आणि पासवर्ड सुरक्षित ठेवा. कोणाशीही ते शेअर करू नका.",
     ),
-    "g_ui_balance_value": m98,
-    "g_ui_base_fee_value": m99,
+    "g_ui_balance_value": m100,
+    "g_ui_base_fee_value": m101,
     "g_ui_buy_n_description": MessageLookupByLibrary.simpleMessage(
       "N42 प्रोटोकॉलद्वारे N खरेदी करा",
     ),
@@ -3811,7 +3844,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_checking_approval": MessageLookupByLibrary.simpleMessage(
       "अनुमती तपासत आहे…",
     ),
-    "g_ui_clipboard_clear": m100,
+    "g_ui_clipboard_clear": m102,
     "g_ui_clipboard_empty": MessageLookupByLibrary.simpleMessage(
       "क्लिपबोर्ड खाली आहे",
     ),
@@ -3833,16 +3866,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_csv_header_only": MessageLookupByLibrary.simpleMessage(
       "डेटा ओळी आढळल्या नाहीत (फक्त हेडर आढळले).",
     ),
-    "g_ui_csv_missing_fields": m101,
+    "g_ui_csv_missing_fields": m103,
     "g_ui_csv_no_data": MessageLookupByLibrary.simpleMessage(
       "टिप्पण्या काढल्यानंतर कोणतीही डेटा आढळली नाही.",
     ),
     "g_ui_custom_tag": MessageLookupByLibrary.simpleMessage(
       "स्वयंस्फूर्त टॅग...",
     ),
-    "g_ui_days": m102,
+    "g_ui_days": m104,
     "g_ui_destination_tag": MessageLookupByLibrary.simpleMessage("गैर टॅग"),
-    "g_ui_device_connected": m103,
+    "g_ui_device_connected": m105,
     "g_ui_dex_description": MessageLookupByLibrary.simpleMessage(
       "Uniswap / 1inch / Jupiter द्वारे टोकन बदला",
     ),
@@ -3871,9 +3904,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_gas_prediction": MessageLookupByLibrary.simpleMessage(
       "पुढील ब्लॉक गॅस अंदाज",
     ),
-    "g_ui_gas_value": m104,
-    "g_ui_hours": m105,
-    "g_ui_import_valid": m106,
+    "g_ui_gas_value": m106,
+    "g_ui_hours": m107,
+    "g_ui_import_valid": m108,
     "g_ui_invalid_email": MessageLookupByLibrary.simpleMessage(
       "वैध ईमेल पत्ता दर्शवा",
     ),
@@ -3883,17 +3916,17 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_ui_limit_orders": MessageLookupByLibrary.simpleMessage("सीमा व्यवहार"),
     "g_ui_limit_price": MessageLookupByLibrary.simpleMessage("सीमा किंमत"),
-    "g_ui_limit_price_pair": m107,
-    "g_ui_limit_value": m108,
+    "g_ui_limit_price_pair": m109,
+    "g_ui_limit_value": m110,
     "g_ui_liquidation_price": MessageLookupByLibrary.simpleMessage(
       "तरलता किंमत",
     ),
     "g_ui_margin_utilization": MessageLookupByLibrary.simpleMessage("वापर"),
-    "g_ui_markets_count": m109,
+    "g_ui_markets_count": m111,
     "g_ui_memo": MessageLookupByLibrary.simpleMessage("मेमो"),
     "g_ui_mempool": MessageLookupByLibrary.simpleMessage("मेमपॉल"),
     "g_ui_message": MessageLookupByLibrary.simpleMessage("संदेश"),
-    "g_ui_min_balance_value": m110,
+    "g_ui_min_balance_value": m112,
     "g_ui_mnemonic_wallet": MessageLookupByLibrary.simpleMessage(
       "म्नेमोनिक पाकीट",
     ),
@@ -3940,7 +3973,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "सीमा व्यवहार ठेवा",
     ),
     "g_ui_order_triggered": MessageLookupByLibrary.simpleMessage("सक्रिय केले"),
-    "g_ui_orders_count": m111,
+    "g_ui_orders_count": m113,
     "g_ui_orders_load_failed": MessageLookupByLibrary.simpleMessage(
       "सीमा व्यवहार लोड करणे शक्य नाही",
     ),
@@ -3957,12 +3990,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "लोकप्रिय टोकन",
     ),
     "g_ui_position_size": MessageLookupByLibrary.simpleMessage("आकार"),
-    "g_ui_positions_count": m112,
+    "g_ui_positions_count": m114,
     "g_ui_private_key_wallet": MessageLookupByLibrary.simpleMessage(
       "प्राइवेट की पाकीट",
     ),
     "g_ui_read_only": MessageLookupByLibrary.simpleMessage("फक्त वाचन"),
-    "g_ui_recipients_count": m113,
+    "g_ui_recipients_count": m115,
     "g_ui_room_id": MessageLookupByLibrary.simpleMessage("रूम ID"),
     "g_ui_save_failed": MessageLookupByLibrary.simpleMessage(
       "साठवणी अयशस्वी. कृपया पुन्हा प्रयत्न करा.",
@@ -3979,21 +4012,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_token_contract_hint": MessageLookupByLibrary.simpleMessage(
       "टोकन कॉन्ट्रॅक्ट (0x...)",
     ),
-    "g_ui_token_found": m114,
+    "g_ui_token_found": m116,
     "g_ui_token_lookup": MessageLookupByLibrary.simpleMessage(
       "टोकन माहिती शोधत आहे…",
     ),
     "g_ui_token_manual": MessageLookupByLibrary.simpleMessage(
       "टोकन यादीत आढळला नाही — स्वरूप आणि दशांश संख्या स्वतः भरा",
     ),
-    "g_ui_token_value": m115,
+    "g_ui_token_value": m117,
     "g_ui_trade_delete_failed": MessageLookupByLibrary.simpleMessage(
       "व्यवहार हटवता आला नाही. कृपया पुन्हा प्रयत्न करा.",
     ),
     "g_ui_trade_save_failed": MessageLookupByLibrary.simpleMessage(
       "व्यवहार जतन करता आला नाही. कृपया पुन्हा प्रयत्न करा.",
     ),
-    "g_ui_transaction_hash_value": m116,
+    "g_ui_transaction_hash_value": m118,
     "g_ui_unknown_status": MessageLookupByLibrary.simpleMessage(
       "अज्ञात स्थिती",
     ),
@@ -4001,11 +4034,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_update_email": MessageLookupByLibrary.simpleMessage(
       "ईमेल अद्यतनित करा",
     ),
-    "g_ui_validation_counts": m117,
+    "g_ui_validation_counts": m119,
     "g_ui_validation_issues": MessageLookupByLibrary.simpleMessage(
       "प्रमाणीकरण समस्या",
     ),
-    "g_ui_validation_more": m118,
+    "g_ui_validation_more": m120,
     "g_ui_verification_code": MessageLookupByLibrary.simpleMessage(
       "प्रमाणीकरण कोड",
     ),
@@ -4014,7 +4047,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_volume_24h": MessageLookupByLibrary.simpleMessage(
       "24 तासांचे व्हॉल्यूम",
     ),
-    "g_ui_volume_interest": m119,
+    "g_ui_volume_interest": m121,
     "g_ui_wallet_ai": MessageLookupByLibrary.simpleMessage("पाकीट एआय"),
     "g_ui_wallet_get_started": MessageLookupByLibrary.simpleMessage(
       "सुरुवात करण्यासाठी पाकीट तयार करा किंवा आयएमपी करा",
@@ -4025,7 +4058,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_wallet_loading": MessageLookupByLibrary.simpleMessage(
       "पाकीट लोड करत आहे...",
     ),
-    "g_ui_wallet_number": m120,
+    "g_ui_wallet_number": m122,
     "g_version_later": MessageLookupByLibrary.simpleMessage("नंतर"),
     "g_wallet_balance_warning": MessageLookupByLibrary.simpleMessage(
       "शिल्लक अद्यतनित करता आली नाही",
@@ -4044,11 +4077,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_wallet_prices_cached": MessageLookupByLibrary.simpleMessage(
       "साठवलेली किंमत",
     ),
-    "g_wallet_prices_hours": m121,
+    "g_wallet_prices_hours": m123,
     "g_wallet_prices_just_updated": MessageLookupByLibrary.simpleMessage(
       "आता अद्यतनित केले",
     ),
-    "g_wallet_prices_minutes": m122,
+    "g_wallet_prices_minutes": m124,
     "g_wallet_prices_partial": MessageLookupByLibrary.simpleMessage(
       "अर्धवट किंमत",
     ),
@@ -4120,7 +4153,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3BackgroundPaused": MessageLookupByLibrary.simpleMessage(
       "पार्श्वभूमीत थांबवले आहे",
     ),
-    "miningV3Block": m123,
+    "miningV3Block": m125,
     "miningV3BlockHash": MessageLookupByLibrary.simpleMessage("ब्लॉक हॅश"),
     "miningV3Certified": MessageLookupByLibrary.simpleMessage(
       "प्रमाणपत्र मिळालेले ब्लॉक",
@@ -4137,7 +4170,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3CopyHash": MessageLookupByLibrary.simpleMessage(
       "ब्लॉक हॅश कॉपी करा",
     ),
-    "miningV3Device": m124,
+    "miningV3Device": m126,
     "miningV3Duration": MessageLookupByLibrary.simpleMessage("सत्राचा वेळ"),
     "miningV3EmptyBody": MessageLookupByLibrary.simpleMessage(
       "तुमचे पडताळलेले ब्लॉक आणि प्रमाणपत्रे पाहण्यासाठी मायनिंग सुरू करा.",
@@ -4159,7 +4192,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3LoadMore": MessageLookupByLibrary.simpleMessage(
       "आणखी ब्लॉक दाखवा",
     ),
-    "miningV3Milliseconds": m125,
+    "miningV3Milliseconds": m127,
     "miningV3Node": MessageLookupByLibrary.simpleMessage("पडताळणी नोड"),
     "miningV3NodeHint": MessageLookupByLibrary.simpleMessage(
       "ब्लॉक पडताळणे सुरू करण्यासाठी नोडशी जोडा.",
@@ -4223,7 +4256,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "miningV3Time": MessageLookupByLibrary.simpleMessage("नोंदवलेला वेळ"),
     "miningV3Title": MessageLookupByLibrary.simpleMessage("मायनिंग"),
-    "miningV3Transactions": m126,
+    "miningV3Transactions": m128,
     "miningV3TransactionsLabel": MessageLookupByLibrary.simpleMessage(
       "व्यवहार",
     ),
@@ -4232,7 +4265,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "miningV3Verified": MessageLookupByLibrary.simpleMessage("पडताळलेले ब्लॉक"),
     "next": MessageLookupByLibrary.simpleMessage("पुढे"),
-    "nicknameMessage": m127,
+    "nicknameMessage": m129,
     "personalInformation": MessageLookupByLibrary.simpleMessage(
       "प्रोफाइल संपादित करा",
     ),

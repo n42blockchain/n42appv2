@@ -202,114 +202,120 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m76(address, asset) =>
       "Адрес получателя ${address} не подключил актив ${asset} (opt-in) и не может его получить.";
 
-  static String m77(action) => "Одобрить: ${action}";
+  static String m77(spender, token) =>
+      "Отозвать у ${spender} разрешение расходовать ваши ${token}? Будет отправлена транзакция с комиссией за газ.";
 
-  static String m78(name) => "${name} · Настройки отображения актива";
+  static String m78(action) => "Одобрить: ${action}";
 
-  static String m79(index) => "Операция #${index}: неверный адрес или сумма";
+  static String m79(name) => "${name} · Настройки отображения актива";
 
-  static String m80(action) => "Подтвердить: ${action}";
+  static String m80(index) => "Операция #${index}: неверный адрес или сумма";
 
-  static String m81(key) => "Открытый ключ: ${key}";
+  static String m81(amount, count) =>
+      "На других адресах этого кошелька (${count}) находится ${amount} BTC. Это могут быть адреса для сдачи, созданные другим приложением. Это приложение управляет только первым адресом.";
 
-  static String m82(count) => "Найдено устройств: ${count}";
+  static String m82(action) => "Подтвердить: ${action}";
 
-  static String m83(name) => "Фильтр «${name}»";
+  static String m83(key) => "Открытый ключ: ${key}";
 
-  static String m84(name, gift) => "${name} отправляет ${gift}";
+  static String m84(count) => "Найдено устройств: ${count}";
 
-  static String m85(reason) => "Не удалось загрузить: ${reason}";
+  static String m85(name) => "Фильтр «${name}»";
 
-  static String m86(name) => "${name} присоединяется";
+  static String m86(name, gift) => "${name} отправляет ${gift}";
 
-  static String m87(count) => "Зрителей: ${count}";
+  static String m87(reason) => "Не удалось загрузить: ${reason}";
 
-  static String m88(value) => "Отсутствует родительская сеть для ${value}";
+  static String m88(name) => "${name} присоединяется";
 
-  static String m89(time) => "Закроется через ${time}";
+  static String m89(count) => "Зрителей: ${count}";
 
-  static String m90(shares) => "Владею: ${shares}";
+  static String m90(value) => "Отсутствует родительская сеть для ${value}";
 
-  static String m91(amount, symbol) => "Объём ${amount} ${symbol}";
+  static String m91(time) => "Закроется через ${time}";
 
-  static String m92(name) => "Удалить ${name}?";
+  static String m92(shares) => "Владею: ${shares}";
 
-  static String m93(host) =>
+  static String m93(amount, symbol) => "Объём ${amount} ${symbol}";
+
+  static String m94(name) => "Удалить ${name}?";
+
+  static String m95(host) =>
       "Интернационализированное имя хоста RPC: ${host}\\nЭто имя может быть похоже на другой сервис. Самостоятельно проверьте имя хоста в ASCII.";
 
-  static String m94(amount, symbol, protocol) =>
+  static String m96(amount, symbol, protocol) =>
       "Застейкать ${amount} ${symbol} через ${protocol}? С вашего кошелька будет отправлена ончейн-транзакция.";
 
-  static String m95(name, decimals) =>
+  static String m97(name, decimals) =>
       "${name} · знаков после запятой: ${decimals}";
 
-  static String m96(asset, contract, address) =>
+  static String m98(asset, contract, address) =>
       "Актив ${asset} (${contract}) не был добавлен в кошелёк ${address}.";
 
-  static String m97(imported, skipped) =>
+  static String m99(imported, skipped) =>
       "Кошельки импортированы: ${imported}. Пропущено: ${skipped}.";
 
-  static String m98(value) => "Баланс: ${value}";
+  static String m100(value) => "Баланс: ${value}";
 
-  static String m99(value) => "Базовая плата: ${value} Gwei";
+  static String m101(value) => "Базовая плата: ${value} Gwei";
 
-  static String m100(value) =>
+  static String m102(value) =>
       "Буфер обмена автоматически очистится через ${value} сек";
 
-  static String m101(value) => "Строка ${value}: отсутствуют поля";
+  static String m103(value) => "Строка ${value}: отсутствуют поля";
 
-  static String m102(value) => "${value}д";
+  static String m104(value) => "${value}д";
 
-  static String m103(value) => "Подключено к ${value}";
+  static String m105(value) => "Подключено к ${value}";
 
-  static String m104(value) => "Газ: ${value}";
+  static String m106(value) => "Газ: ${value}";
 
-  static String m105(value) => "${value}ч";
+  static String m107(value) => "${value}ч";
 
-  static String m106(value) => "Импорт допустимых получателей (${value})";
+  static String m108(value) => "Импорт допустимых получателей (${value})";
 
-  static String m107(quote, base) => "Лимитная цена (${quote} за ${base})";
+  static String m109(quote, base) => "Лимитная цена (${quote} за ${base})";
 
-  static String m108(value) => "Лимит ${value}";
+  static String m110(value) => "Лимит ${value}";
 
-  static String m109(value) => "Рынки (${value})";
+  static String m111(value) => "Рынки (${value})";
 
-  static String m110(value) => "Минимальный баланс: ${value}";
+  static String m112(value) => "Минимальный баланс: ${value}";
 
-  static String m111(value) => "Заказы (${value})";
+  static String m113(value) => "Заказы (${value})";
 
-  static String m112(value) => "Позиции (${value})";
+  static String m114(value) => "Позиции (${value})";
 
-  static String m113(value) => "Получатели: ${value}";
+  static String m115(value) => "Получатели: ${value}";
 
-  static String m114(value) => "Токен найден: ${value}";
+  static String m116(value) => "Токен найден: ${value}";
 
-  static String m115(value) => "Токен: ${value}";
+  static String m117(value) => "Токен: ${value}";
 
-  static String m116(value) => "Транзакция: ${value}";
+  static String m118(value) => "Транзакция: ${value}";
 
-  static String m117(valid, issues) =>
+  static String m119(valid, issues) =>
       "Допустимо: ${valid}. Проблемы: ${issues}.";
 
-  static String m118(value) => "… и ещё ${value} проблем";
+  static String m120(value) => "… и ещё ${value} проблем";
 
-  static String m119(volume, interest) => "Объём: ${volume} · OI: ${interest}";
+  static String m121(volume, interest) => "Объём: ${volume} · OI: ${interest}";
 
-  static String m120(value) => "Кошелёк ${value}";
+  static String m122(value) => "Кошелёк ${value}";
 
-  static String m121(value) => "Обновлено ${value} часов назад";
+  static String m123(value) => "Обновлено ${value} часов назад";
 
-  static String m122(value) => "Обновлено ${value} минут назад";
+  static String m124(value) => "Обновлено ${value} минут назад";
 
-  static String m123(number) => "Блок № ${number}";
+  static String m125(number) => "Блок № ${number}";
 
-  static String m124(index) => "Устройство ${index}";
+  static String m126(index) => "Устройство ${index}";
 
-  static String m125(value) => "${value} мс";
+  static String m127(value) => "${value} мс";
 
-  static String m126(count) => "Транзакций: ${count}";
+  static String m128(count) => "Транзакций: ${count}";
 
-  static String m127(value) => "0~${value} символов";
+  static String m129(value) => "0~${value} символов";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -2382,6 +2388,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_share_method": MessageLookupByLibrary.simpleMessage(
       "Способ распространения",
     ),
+    "g_key_sim_balance_changes": MessageLookupByLibrary.simpleMessage(
+      "Ожидаемые изменения баланса",
+    ),
     "g_key_sim_gas_estimate": m31,
     "g_key_sim_reverted": MessageLookupByLibrary.simpleMessage(
       "Транзакция, скорее всего, не удастся",
@@ -3410,18 +3419,38 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_activation_time": MessageLookupByLibrary.simpleMessage(
       "Время активации",
     ),
+    "g_ui3_add_network_warning": MessageLookupByLibrary.simpleMessage(
+      "Вредоносная сеть может показывать ложные балансы и отслеживать ваши действия. Добавляйте только доверенные сети.",
+    ),
     "g_ui3_address_or_ens": MessageLookupByLibrary.simpleMessage(
       "Адрес или имя ENS",
     ),
     "g_ui3_algo_recipient_no_asset": m76,
-    "g_ui3_approve_action": m77,
+    "g_ui3_approvals_empty": MessageLookupByLibrary.simpleMessage(
+      "У этих контрактов нет разрешений.",
+    ),
+    "g_ui3_approvals_failed": MessageLookupByLibrary.simpleMessage(
+      "Не удалось проверить разрешения в этой сети.",
+    ),
+    "g_ui3_approvals_revoke": MessageLookupByLibrary.simpleMessage("Отозвать"),
+    "g_ui3_approvals_revoke_confirm": m77,
+    "g_ui3_approvals_scope": MessageLookupByLibrary.simpleMessage(
+      "Проверяет разрешения для ваших токенов, выданные распространённым контрактам DEX, агрегаторов и торговых площадок NFT.",
+    ),
+    "g_ui3_approvals_title": MessageLookupByLibrary.simpleMessage(
+      "Разрешения на расходование токенов",
+    ),
+    "g_ui3_approvals_unlimited": MessageLookupByLibrary.simpleMessage(
+      "Без ограничений",
+    ),
+    "g_ui3_approve_action": m78,
     "g_ui3_approve_failed": MessageLookupByLibrary.simpleMessage(
       "Ошибка одобрения",
     ),
     "g_ui3_asset_controls_body": MessageLookupByLibrary.simpleMessage(
       "Эти настройки влияют только на отображение в этом кошельке. Скрытие не отзывает разрешения и не меняет балансы. Карантин также запрещает открывать этот актив из списка кошелька. Взаимодействие с DApp не блокируется.",
     ),
-    "g_ui3_asset_controls_title": m78,
+    "g_ui3_asset_controls_title": m79,
     "g_ui3_asset_display_controls": MessageLookupByLibrary.simpleMessage(
       "Настройки отображения активов",
     ),
@@ -3466,12 +3495,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_batch_nft_transfer": MessageLookupByLibrary.simpleMessage(
       "Пакетный перевод NFT",
     ),
-    "g_ui3_batch_operation_invalid": m79,
+    "g_ui3_batch_operation_invalid": m80,
     "g_ui3_borrow": MessageLookupByLibrary.simpleMessage("Занять"),
     "g_ui3_borrow_apr": MessageLookupByLibrary.simpleMessage("APR займа"),
     "g_ui3_borrow_submitted": MessageLookupByLibrary.simpleMessage(
       "Заём отправлен",
     ),
+    "g_ui3_btc_other_addresses": m81,
     "g_ui3_calldata_required": MessageLookupByLibrary.simpleMessage(
       "Требуется calldata",
     ),
@@ -3490,7 +3520,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_close_all_tabs_confirm": MessageLookupByLibrary.simpleMessage(
       "Закрыть все вкладки?",
     ),
-    "g_ui3_confirm_action": m80,
+    "g_ui3_confirm_action": m82,
     "g_ui3_copy_template": MessageLookupByLibrary.simpleMessage(
       "Копировать шаблон",
     ),
@@ -3570,7 +3600,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_falcon_owner_changed": MessageLookupByLibrary.simpleMessage(
       "Владелец кошелька изменился",
     ),
-    "g_ui3_falcon_public_key": m81,
+    "g_ui3_falcon_public_key": m83,
     "g_ui3_falcon_query_previous": MessageLookupByLibrary.simpleMessage(
       "Проверить предыдущую отправку",
     ),
@@ -3604,7 +3634,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_hw_bt_permission_title": MessageLookupByLibrary.simpleMessage(
       "Требуется доступ к Bluetooth",
     ),
-    "g_ui3_hw_devices_found": m82,
+    "g_ui3_hw_devices_found": m84,
     "g_ui3_hw_ledger_device": MessageLookupByLibrary.simpleMessage(
       "Устройство Ledger",
     ),
@@ -3711,7 +3741,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_filter": MessageLookupByLibrary.simpleMessage("Фильтр"),
     "g_ui3_live_filter_cool": MessageLookupByLibrary.simpleMessage("Холодный"),
     "g_ui3_live_filter_mono": MessageLookupByLibrary.simpleMessage("Ч/б"),
-    "g_ui3_live_filter_named": m83,
+    "g_ui3_live_filter_named": m85,
     "g_ui3_live_filter_natural": MessageLookupByLibrary.simpleMessage(
       "Естественный",
     ),
@@ -3730,13 +3760,13 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_ui3_live_gift_rocket": MessageLookupByLibrary.simpleMessage("Ракета"),
     "g_ui3_live_gift_rose": MessageLookupByLibrary.simpleMessage("Роза"),
-    "g_ui3_live_gift_sent": m84,
+    "g_ui3_live_gift_sent": m86,
     "g_ui3_live_hold_compare": MessageLookupByLibrary.simpleMessage(
       "Удерживайте для просмотра оригинала",
     ),
     "g_ui3_live_like": MessageLookupByLibrary.simpleMessage("Нравится"),
     "g_ui3_live_list": MessageLookupByLibrary.simpleMessage("Прямые эфиры"),
-    "g_ui3_live_load_failed": m85,
+    "g_ui3_live_load_failed": m87,
     "g_ui3_live_mute": MessageLookupByLibrary.simpleMessage("Выключить звук"),
     "g_ui3_live_pause_video": MessageLookupByLibrary.simpleMessage(
       "Приостановить видео",
@@ -3774,11 +3804,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "Переключитесь на заднюю камеру с поддержкой фонарика",
     ),
     "g_ui3_live_unmute": MessageLookupByLibrary.simpleMessage("Включить звук"),
-    "g_ui3_live_user_joined": m86,
+    "g_ui3_live_user_joined": m88,
     "g_ui3_live_video_unavailable": MessageLookupByLibrary.simpleMessage(
       "Видео недоступно. Остальные функции эфира работают.",
     ),
-    "g_ui3_live_viewers": m87,
+    "g_ui3_live_viewers": m89,
     "g_ui3_live_waiting_video": MessageLookupByLibrary.simpleMessage(
       "Ожидание видео…",
     ),
@@ -3788,7 +3818,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_min_balance": MessageLookupByLibrary.simpleMessage(
       "Минимальный баланс",
     ),
-    "g_ui3_missing_parent_chain": m88,
+    "g_ui3_missing_parent_chain": m90,
     "g_ui3_nft_transfer_unsupported": MessageLookupByLibrary.simpleMessage(
       "Перевод NFT не поддерживается",
     ),
@@ -3810,27 +3840,27 @@ class MessageLookup extends MessageLookupByLibrary {
       "Получить возврат",
     ),
     "g_ui3_pred_closed": MessageLookupByLibrary.simpleMessage("Закрыто"),
-    "g_ui3_pred_closes_in": m89,
-    "g_ui3_pred_held": m90,
+    "g_ui3_pred_closes_in": m91,
+    "g_ui3_pred_held": m92,
     "g_ui3_pred_redeem_winnings": MessageLookupByLibrary.simpleMessage(
       "Забрать выигрыш",
     ),
     "g_ui3_pred_resolve": MessageLookupByLibrary.simpleMessage("Подвести итог"),
-    "g_ui3_pred_volume": m91,
+    "g_ui3_pred_volume": m93,
     "g_ui3_receipt_lookup_failed": MessageLookupByLibrary.simpleMessage(
       "Не удалось получить квитанцию",
     ),
     "g_ui3_remove_asset_message": MessageLookupByLibrary.simpleMessage(
       "Он больше не будет отображаться в этом кошельке. Ваши активы в блокчейне не затрагиваются.",
     ),
-    "g_ui3_remove_asset_title": m92,
+    "g_ui3_remove_asset_title": m94,
     "g_ui3_remove_search_history_title": MessageLookupByLibrary.simpleMessage(
       "Удалить этот недавний поиск?",
     ),
     "g_ui3_rpc_genesis_unverified": MessageLookupByLibrary.simpleMessage(
       "Не удалось проверить генезис-блок RPC. Сеть не добавлена.",
     ),
-    "g_ui3_rpc_idn_hostname_warning": m93,
+    "g_ui3_rpc_idn_hostname_warning": m95,
     "g_ui3_rpc_url_not_configured": MessageLookupByLibrary.simpleMessage(
       "URL RPC не настроен",
     ),
@@ -3858,7 +3888,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_similar_address_title": MessageLookupByLibrary.simpleMessage(
       "Проверьте полный адрес получателя",
     ),
-    "g_ui3_stake_confirm_message": m94,
+    "g_ui3_stake_confirm_message": m96,
     "g_ui3_supply": MessageLookupByLibrary.simpleMessage("Внести"),
     "g_ui3_supply_apy": MessageLookupByLibrary.simpleMessage("APY депозита"),
     "g_ui3_supply_submitted": MessageLookupByLibrary.simpleMessage(
@@ -3877,7 +3907,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_token_contract_required": MessageLookupByLibrary.simpleMessage(
       "Требуется адрес контракта токена",
     ),
-    "g_ui3_token_name_decimals": m95,
+    "g_ui3_token_name_decimals": m97,
     "g_ui3_turn_off": MessageLookupByLibrary.simpleMessage("Отключить"),
     "g_ui3_turn_off_verification_message": MessageLookupByLibrary.simpleMessage(
       "Сохранённые настройки будут удалены. Чтобы снова включить проверку, её придётся настроить заново.",
@@ -3893,6 +3923,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Изменить эл. почту аккаунта",
     ),
     "g_ui3_uptime": MessageLookupByLibrary.simpleMessage("Аптайм"),
+    "g_ui3_watch_asset_mismatch": MessageLookupByLibrary.simpleMessage(
+      "Данные токена на сайте отличаются от данных контракта. Показаны значения, полученные из контракта.",
+    ),
     "g_ui3_ws_status": MessageLookupByLibrary.simpleMessage("Статус WS"),
     "g_ui_aave_lending": MessageLookupByLibrary.simpleMessage("Займы Aave V3"),
     "g_ui_account_email": MessageLookupByLibrary.simpleMessage(
@@ -3901,7 +3934,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_algo_asset_add_fee": MessageLookupByLibrary.simpleMessage(
       "Добавление этого актива требует сетевой комиссии. Нажмите «Добавить», чтобы продолжить.",
     ),
-    "g_ui_algo_asset_missing": m96,
+    "g_ui_algo_asset_missing": m98,
     "g_ui_assistant_hint": MessageLookupByLibrary.simpleMessage(
       "Спросите о балансе, портфеле, газе",
     ),
@@ -3939,7 +3972,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_import_failed": MessageLookupByLibrary.simpleMessage(
       "Не удалось восстановить резервную копию. Проверьте пароль и файл резервной копии, затем попробуйте снова.",
     ),
-    "g_ui_backup_import_result": m97,
+    "g_ui_backup_import_result": m99,
     "g_ui_backup_import_wallets": MessageLookupByLibrary.simpleMessage(
       "Импортировать кошельки",
     ),
@@ -3988,8 +4021,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_warning": MessageLookupByLibrary.simpleMessage(
       "Эта резервная копия содержит ваши закрытые ключи / мнемонические фразы, пароли кошелька и настройки кошелька. Храните файл резервной копии и пароль в безопасности. Никогда не сообщайте их никому.",
     ),
-    "g_ui_balance_value": m98,
-    "g_ui_base_fee_value": m99,
+    "g_ui_balance_value": m100,
+    "g_ui_base_fee_value": m101,
     "g_ui_buy_n_description": MessageLookupByLibrary.simpleMessage(
       "Покупка N через протокол N42",
     ),
@@ -4006,7 +4039,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_checking_approval": MessageLookupByLibrary.simpleMessage(
       "Проверка разрешения…",
     ),
-    "g_ui_clipboard_clear": m100,
+    "g_ui_clipboard_clear": m102,
     "g_ui_clipboard_empty": MessageLookupByLibrary.simpleMessage(
       "Буфер обмена пуст",
     ),
@@ -4028,16 +4061,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_csv_header_only": MessageLookupByLibrary.simpleMessage(
       "Строки данных не найдены (обнаружен только заголовок).",
     ),
-    "g_ui_csv_missing_fields": m101,
+    "g_ui_csv_missing_fields": m103,
     "g_ui_csv_no_data": MessageLookupByLibrary.simpleMessage(
       "Данные не найдены после удаления комментариев.",
     ),
     "g_ui_custom_tag": MessageLookupByLibrary.simpleMessage("Создать метку..."),
-    "g_ui_days": m102,
+    "g_ui_days": m104,
     "g_ui_destination_tag": MessageLookupByLibrary.simpleMessage(
       "Тег назначения",
     ),
-    "g_ui_device_connected": m103,
+    "g_ui_device_connected": m105,
     "g_ui_dex_description": MessageLookupByLibrary.simpleMessage(
       "Обмен токенов через Uniswap / 1inch / Jupiter",
     ),
@@ -4066,9 +4099,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_gas_prediction": MessageLookupByLibrary.simpleMessage(
       "Прогноз стоимости газа в следующем блоке",
     ),
-    "g_ui_gas_value": m104,
-    "g_ui_hours": m105,
-    "g_ui_import_valid": m106,
+    "g_ui_gas_value": m106,
+    "g_ui_hours": m107,
+    "g_ui_import_valid": m108,
     "g_ui_invalid_email": MessageLookupByLibrary.simpleMessage(
       "Введите корректный адрес электронной почты",
     ),
@@ -4078,21 +4111,21 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_ui_limit_orders": MessageLookupByLibrary.simpleMessage("Ордера лимита"),
     "g_ui_limit_price": MessageLookupByLibrary.simpleMessage("Цена лимита"),
-    "g_ui_limit_price_pair": m107,
-    "g_ui_limit_value": m108,
+    "g_ui_limit_price_pair": m109,
+    "g_ui_limit_value": m110,
     "g_ui_liquidation_price": MessageLookupByLibrary.simpleMessage(
       "Цена ликвидации",
     ),
     "g_ui_margin_utilization": MessageLookupByLibrary.simpleMessage(
       "Использование",
     ),
-    "g_ui_markets_count": m109,
+    "g_ui_markets_count": m111,
     "g_ui_memo": MessageLookupByLibrary.simpleMessage("Примечание"),
     "g_ui_mempool": MessageLookupByLibrary.simpleMessage(
       "Очередь транзакций (mempool)",
     ),
     "g_ui_message": MessageLookupByLibrary.simpleMessage("Сообщение"),
-    "g_ui_min_balance_value": m110,
+    "g_ui_min_balance_value": m112,
     "g_ui_mnemonic_wallet": MessageLookupByLibrary.simpleMessage(
       "Мнемонический кошелёк",
     ),
@@ -4143,7 +4176,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Создать ордер лимита",
     ),
     "g_ui_order_triggered": MessageLookupByLibrary.simpleMessage("Сработано"),
-    "g_ui_orders_count": m111,
+    "g_ui_orders_count": m113,
     "g_ui_orders_load_failed": MessageLookupByLibrary.simpleMessage(
       "Не удалось загрузить ордера лимита",
     ),
@@ -4160,12 +4193,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Популярные токены",
     ),
     "g_ui_position_size": MessageLookupByLibrary.simpleMessage("Размер"),
-    "g_ui_positions_count": m112,
+    "g_ui_positions_count": m114,
     "g_ui_private_key_wallet": MessageLookupByLibrary.simpleMessage(
       "Кошелёк с закрытым ключом",
     ),
     "g_ui_read_only": MessageLookupByLibrary.simpleMessage("Только для чтения"),
-    "g_ui_recipients_count": m113,
+    "g_ui_recipients_count": m115,
     "g_ui_room_id": MessageLookupByLibrary.simpleMessage("ID комнаты"),
     "g_ui_save_failed": MessageLookupByLibrary.simpleMessage(
       "Сохранение не удалось. Попробуйте снова.",
@@ -4184,21 +4217,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_token_contract_hint": MessageLookupByLibrary.simpleMessage(
       "Адрес контракта токена (0x...)",
     ),
-    "g_ui_token_found": m114,
+    "g_ui_token_found": m116,
     "g_ui_token_lookup": MessageLookupByLibrary.simpleMessage(
       "Поиск информации о токене…",
     ),
     "g_ui_token_manual": MessageLookupByLibrary.simpleMessage(
       "Токен не найден в списке — введите символ и количество знаков вручную",
     ),
-    "g_ui_token_value": m115,
+    "g_ui_token_value": m117,
     "g_ui_trade_delete_failed": MessageLookupByLibrary.simpleMessage(
       "Не удалось удалить сделку. Пожалуйста, попробуйте снова.",
     ),
     "g_ui_trade_save_failed": MessageLookupByLibrary.simpleMessage(
       "Не удалось сохранить сделку. Пожалуйста, попробуйте снова.",
     ),
-    "g_ui_transaction_hash_value": m116,
+    "g_ui_transaction_hash_value": m118,
     "g_ui_unknown_status": MessageLookupByLibrary.simpleMessage(
       "Неизвестный статус",
     ),
@@ -4206,11 +4239,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_update_email": MessageLookupByLibrary.simpleMessage(
       "Обновить электронную почту",
     ),
-    "g_ui_validation_counts": m117,
+    "g_ui_validation_counts": m119,
     "g_ui_validation_issues": MessageLookupByLibrary.simpleMessage(
       "Проблемы проверки",
     ),
-    "g_ui_validation_more": m118,
+    "g_ui_validation_more": m120,
     "g_ui_verification_code": MessageLookupByLibrary.simpleMessage(
       "Код подтверждения",
     ),
@@ -4219,7 +4252,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Просмотр данных рынка",
     ),
     "g_ui_volume_24h": MessageLookupByLibrary.simpleMessage("Объём за 24 часа"),
-    "g_ui_volume_interest": m119,
+    "g_ui_volume_interest": m121,
     "g_ui_wallet_ai": MessageLookupByLibrary.simpleMessage("AI кошелёк"),
     "g_ui_wallet_get_started": MessageLookupByLibrary.simpleMessage(
       "Создайте или импортируйте кошелёк, чтобы начать",
@@ -4230,7 +4263,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_wallet_loading": MessageLookupByLibrary.simpleMessage(
       "Загрузка кошелька...",
     ),
-    "g_ui_wallet_number": m120,
+    "g_ui_wallet_number": m122,
     "g_version_later": MessageLookupByLibrary.simpleMessage("Позже"),
     "g_wallet_balance_warning": MessageLookupByLibrary.simpleMessage(
       "Баланс не удалось обновить",
@@ -4251,11 +4284,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_wallet_prices_cached": MessageLookupByLibrary.simpleMessage(
       "Сохранённые цены",
     ),
-    "g_wallet_prices_hours": m121,
+    "g_wallet_prices_hours": m123,
     "g_wallet_prices_just_updated": MessageLookupByLibrary.simpleMessage(
       "Обновлено сейчас",
     ),
-    "g_wallet_prices_minutes": m122,
+    "g_wallet_prices_minutes": m124,
     "g_wallet_prices_partial": MessageLookupByLibrary.simpleMessage(
       "Частичные цены",
     ),
@@ -4325,7 +4358,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3BackgroundPaused": MessageLookupByLibrary.simpleMessage(
       "Приостановлено в фоновом режиме",
     ),
-    "miningV3Block": m123,
+    "miningV3Block": m125,
     "miningV3BlockHash": MessageLookupByLibrary.simpleMessage("Хеш блока"),
     "miningV3Certified": MessageLookupByLibrary.simpleMessage(
       "Блоки с сертификатом",
@@ -4344,7 +4377,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3CopyHash": MessageLookupByLibrary.simpleMessage(
       "Скопировать хеш блока",
     ),
-    "miningV3Device": m124,
+    "miningV3Device": m126,
     "miningV3Duration": MessageLookupByLibrary.simpleMessage("Время сеанса"),
     "miningV3EmptyBody": MessageLookupByLibrary.simpleMessage(
       "Начните майнинг, чтобы увидеть проверенные блоки и сертификаты.",
@@ -4368,7 +4401,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3LoadMore": MessageLookupByLibrary.simpleMessage(
       "Показать ещё блоки",
     ),
-    "miningV3Milliseconds": m125,
+    "miningV3Milliseconds": m127,
     "miningV3Node": MessageLookupByLibrary.simpleMessage("Узел проверки"),
     "miningV3NodeHint": MessageLookupByLibrary.simpleMessage(
       "Подключитесь к узлу, чтобы начать проверку блоков.",
@@ -4436,7 +4469,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "miningV3Time": MessageLookupByLibrary.simpleMessage("Время записи"),
     "miningV3Title": MessageLookupByLibrary.simpleMessage("Майнинг"),
-    "miningV3Transactions": m126,
+    "miningV3Transactions": m128,
     "miningV3TransactionsLabel": MessageLookupByLibrary.simpleMessage(
       "Транзакции",
     ),
@@ -4447,7 +4480,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Проверенные блоки",
     ),
     "next": MessageLookupByLibrary.simpleMessage("Далее"),
-    "nicknameMessage": m127,
+    "nicknameMessage": m129,
     "personalInformation": MessageLookupByLibrary.simpleMessage(
       "Редактировать профиль",
     ),

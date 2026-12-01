@@ -2051,5 +2051,16 @@
   "g_ui3_stake_confirm_message": "Stakovat {amount} {symbol} přes {protocol}? Z vaší peněženky se odešle on-chain transakce.",
   "g_ui3_unknown": "Neznámé",
   "g_ui3_uptime": "Dostupnost",
-  "g_ui3_ws_status": "Stav WS"
+  "g_ui3_ws_status": "Stav WS",
+  "g_ui3_watch_asset_mismatch": "Údaje o tokenu na webu se liší od údajů v kontraktu. Zobrazené hodnoty pocházejí z kontraktu.",
+  "g_ui3_add_network_warning": "Škodlivá síť může zobrazovat falešné zůstatky a zaznamenávat vaši aktivitu. Přidávejte pouze důvěryhodné sítě.",
+  "g_ui3_approvals_title": "Oprávnění k tokenům",
+  "g_ui3_approvals_scope": "Kontroluje oprávnění k vašim tokenům pro běžné kontrakty decentralizovaných burz, agregátorů a tržišť NFT.",
+  "g_ui3_approvals_empty": "Tyto kontrakty nemají žádná oprávnění.",
+  "g_ui3_approvals_unlimited": "Neomezené",
+  "g_ui3_approvals_revoke": "Odvolat",
+  "g_ui3_approvals_revoke_confirm": "Odebrat subjektu {spender} oprávnění utrácet vaše tokeny {token}? Odešle se transakce se síťovým poplatkem.",
+  "g_ui3_approvals_failed": "Oprávnění v této síti se nepodařilo ověřit.",
+  "g_key_sim_balance_changes": "Odhadované změny zůstatku",
+  "g_ui3_btc_other_addresses": "Na dalších adresách této peněženky je {amount} BTC (počet adres: {count}). Může jít o adresy pro vrácení zbytku vytvořené jinou aplikací. Tato aplikace spravuje pouze první adresu."
 }

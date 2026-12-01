@@ -199,113 +199,119 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m76(address, asset) =>
       "وصول کنندہ کا پتہ ${address} نے اثاثہ ${asset} کے لیے آپٹ اِن نہیں کیا، اس لیے یہ اسے وصول نہیں کر سکتا۔";
 
-  static String m77(action) => "${action} کی منظوری دیں";
+  static String m77(spender, token) =>
+      "کیا ${spender} کو آپ کے ${token} خرچ کرنے کی اجازت واپس لے لی جائے؟ اس کے لیے ایک ٹرانزیکشن بھیجی جائے گی اور گیس فیس ادا کرنا ہوگی۔";
 
-  static String m78(name) => "${name} · اثاثہ ڈسپلے کی ترتیبات";
+  static String m78(action) => "${action} کی منظوری دیں";
 
-  static String m79(index) => "آپریشن #${index}: غلط پتہ یا رقم";
+  static String m79(name) => "${name} · اثاثہ ڈسپلے کی ترتیبات";
 
-  static String m80(action) => "${action} کی تصدیق کریں";
+  static String m80(index) => "آپریشن #${index}: غلط پتہ یا رقم";
 
-  static String m81(key) => "پبلک کی: ${key}";
+  static String m81(amount, count) =>
+      "اس والیٹ کے دیگر ${count} پتوں پر ${amount} BTC موجود ہیں، مثلاً کسی دوسری ایپ کے بنائے گئے بقایا رقم کے پتے۔ یہ ایپ صرف پہلے پتے کا انتظام کرتی ہے۔";
 
-  static String m82(count) => "${count} ڈیوائسز ملیں";
+  static String m82(action) => "${action} کی تصدیق کریں";
 
-  static String m83(name) => "${name} فلٹر";
+  static String m83(key) => "پبلک کی: ${key}";
 
-  static String m84(name, gift) => "${name} نے ${gift} بھیجا";
+  static String m84(count) => "${count} ڈیوائسز ملیں";
 
-  static String m85(reason) => "لوڈ نہیں ہو سکا: ${reason}";
+  static String m85(name) => "${name} فلٹر";
 
-  static String m86(name) => "${name} شامل ہوئے";
+  static String m86(name, gift) => "${name} نے ${gift} بھیجا";
 
-  static String m87(count) => "${count} ناظرین";
+  static String m87(reason) => "لوڈ نہیں ہو سکا: ${reason}";
 
-  static String m88(value) => "${value} کے لیے پیرنٹ چین موجود نہیں";
+  static String m88(name) => "${name} شامل ہوئے";
 
-  static String m89(time) => "${time} میں بند ہوگا";
+  static String m89(count) => "${count} ناظرین";
 
-  static String m90(shares) => "موجود: ${shares}";
+  static String m90(value) => "${value} کے لیے پیرنٹ چین موجود نہیں";
 
-  static String m91(amount, symbol) => "حجم ${amount} ${symbol}";
+  static String m91(time) => "${time} میں بند ہوگا";
 
-  static String m92(name) => "${name} ہٹائیں؟";
+  static String m92(shares) => "موجود: ${shares}";
 
-  static String m93(host) =>
+  static String m93(amount, symbol) => "حجم ${amount} ${symbol}";
+
+  static String m94(name) => "${name} ہٹائیں؟";
+
+  static String m95(host) =>
       "بین الاقوامی RPC ہوسٹ نیم: ${host}\\nیہ نام کسی دوسری سروس جیسا ہو سکتا ہے۔ ASCII ہوسٹ نیم کی الگ سے تصدیق کریں۔";
 
-  static String m94(amount, symbol, protocol) =>
+  static String m96(amount, symbol, protocol) =>
       "${protocol} کے ذریعے ${amount} ${symbol} اسٹیک کریں؟ اس سے آپ کے والیٹ سے ایک آن چین ٹرانزیکشن بھیجی جائے گی۔";
 
-  static String m95(name, decimals) => "${name} · ${decimals} اعشاری مقامات";
+  static String m97(name, decimals) => "${name} · ${decimals} اعشاری مقامات";
 
-  static String m96(asset, contract, address) =>
+  static String m98(asset, contract, address) =>
       "اثاثہ ${asset} (${contract}) اکاؤنٹ ${address} میں شامل نہیں کیا گیا۔";
 
-  static String m97(imported, skipped) =>
+  static String m99(imported, skipped) =>
       "درآمد شدہ والیٹس: ${imported}۔ چھوڑے گئے: ${skipped}۔";
 
-  static String m98(value) => "بیلنس: ${value}";
+  static String m100(value) => "بیلنس: ${value}";
 
-  static String m99(value) => "بنیادی فیس: ${value} Gwei";
+  static String m101(value) => "بنیادی فیس: ${value} Gwei";
 
-  static String m100(value) =>
+  static String m102(value) =>
       "کلپ بورڈ ${value} سیکنڈ بعد خود بخود صاف ہو جائے گا";
 
-  static String m101(value) => "قطار ${value}: خانے نامکمل ہیں";
+  static String m103(value) => "قطار ${value}: خانے نامکمل ہیں";
 
-  static String m102(value) => "${value} دن";
+  static String m104(value) => "${value} دن";
 
-  static String m103(value) => "${value} سے جڑ گیا";
+  static String m105(value) => "${value} سے جڑ گیا";
 
-  static String m104(value) => "گیس فیس: ${value}";
+  static String m106(value) => "گیس فیس: ${value}";
 
-  static String m105(value) => "${value} گھنٹے";
+  static String m107(value) => "${value} گھنٹے";
 
-  static String m106(value) => "درست وصول کنندگان درآمد کریں (${value})";
+  static String m108(value) => "درست وصول کنندگان درآمد کریں (${value})";
 
-  static String m107(quote, base) => "حد قیمت (فی ${base}، ${quote} میں)";
+  static String m109(quote, base) => "حد قیمت (فی ${base}، ${quote} میں)";
 
-  static String m108(value) => "حد قیمت ${value}";
+  static String m110(value) => "حد قیمت ${value}";
 
-  static String m109(value) => "مارکیٹس (${value})";
+  static String m111(value) => "مارکیٹس (${value})";
 
-  static String m110(value) => "کم از کم بیلنس: ${value}";
+  static String m112(value) => "کم از کم بیلنس: ${value}";
 
-  static String m111(value) => "آرڈرز (${value})";
+  static String m113(value) => "آرڈرز (${value})";
 
-  static String m112(value) => "پوزیشنز (${value})";
+  static String m114(value) => "پوزیشنز (${value})";
 
-  static String m113(value) => "وصول کنندگان: ${value}";
+  static String m115(value) => "وصول کنندگان: ${value}";
 
-  static String m114(value) => "ٹوکن مل گیا: ${value}";
+  static String m116(value) => "ٹوکن مل گیا: ${value}";
 
-  static String m115(value) => "ٹوکن: ${value}";
+  static String m117(value) => "ٹوکن: ${value}";
 
-  static String m116(value) => "ٹرانزیکشن: ${value}";
+  static String m118(value) => "ٹرانزیکشن: ${value}";
 
-  static String m117(valid, issues) => "درست: ${valid}۔ مسائل: ${issues}۔";
+  static String m119(valid, issues) => "درست: ${valid}۔ مسائل: ${issues}۔";
 
-  static String m118(value) => "…اور مزید ${value} مسائل";
+  static String m120(value) => "…اور مزید ${value} مسائل";
 
-  static String m119(volume, interest) =>
+  static String m121(volume, interest) =>
       "تجارتی حجم: ${volume} · کھلے معاہدے: ${interest}";
 
-  static String m120(value) => "والیٹ ${value}";
+  static String m122(value) => "والیٹ ${value}";
 
-  static String m121(value) => "${value} گھنٹے پہلے اپ ڈیٹ ہوا";
+  static String m123(value) => "${value} گھنٹے پہلے اپ ڈیٹ ہوا";
 
-  static String m122(value) => "${value} منٹ پہلے اپ ڈیٹ ہوا";
+  static String m124(value) => "${value} منٹ پہلے اپ ڈیٹ ہوا";
 
-  static String m123(number) => "بلاک نمبر ${number}";
+  static String m125(number) => "بلاک نمبر ${number}";
 
-  static String m124(index) => "آلہ ${index}";
+  static String m126(index) => "آلہ ${index}";
 
-  static String m125(value) => "${value} ملی سیکنڈ";
+  static String m127(value) => "${value} ملی سیکنڈ";
 
-  static String m126(count) => "${count} ٹرانزیکشنز";
+  static String m128(count) => "${count} ٹرانزیکشنز";
 
-  static String m127(value) => "0~${value} حروف";
+  static String m129(value) => "0~${value} حروف";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -2337,6 +2343,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_share_method": MessageLookupByLibrary.simpleMessage(
       "بانٹنے کا طریقہ",
     ),
+    "g_key_sim_balance_changes": MessageLookupByLibrary.simpleMessage(
+      "بیلنس میں متوقع تبدیلیاں",
+    ),
     "g_key_sim_gas_estimate": m31,
     "g_key_sim_reverted": MessageLookupByLibrary.simpleMessage(
       "ممکنہ طور پر لین دین ناکام ہو جائے گا۔",
@@ -3317,18 +3326,40 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_activation_time": MessageLookupByLibrary.simpleMessage(
       "فعال ہونے کا وقت",
     ),
+    "g_ui3_add_network_warning": MessageLookupByLibrary.simpleMessage(
+      "نقصان دہ نیٹ ورک غلط بیلنس دکھا سکتا ہے اور آپ کی سرگرمی ریکارڈ کر سکتا ہے۔ صرف قابل اعتماد نیٹ ورک شامل کریں۔",
+    ),
     "g_ui3_address_or_ens": MessageLookupByLibrary.simpleMessage(
       "پتہ یا ENS نام",
     ),
     "g_ui3_algo_recipient_no_asset": m76,
-    "g_ui3_approve_action": m77,
+    "g_ui3_approvals_empty": MessageLookupByLibrary.simpleMessage(
+      "ان معاہدوں کو کوئی اجازت نہیں دی گئی۔",
+    ),
+    "g_ui3_approvals_failed": MessageLookupByLibrary.simpleMessage(
+      "اس نیٹ ورک پر اجازتیں نہیں جانچی جا سکیں۔",
+    ),
+    "g_ui3_approvals_revoke": MessageLookupByLibrary.simpleMessage(
+      "منسوخ کریں۔",
+    ),
+    "g_ui3_approvals_revoke_confirm": m77,
+    "g_ui3_approvals_scope": MessageLookupByLibrary.simpleMessage(
+      "عام DEX، ایگریگیٹر اور NFT مارکیٹ کے معاہدوں کو آپ کے ٹوکن خرچ کرنے کی دی گئی اجازتیں جانچتا ہے۔",
+    ),
+    "g_ui3_approvals_title": MessageLookupByLibrary.simpleMessage(
+      "ٹوکن خرچ کرنے کی اجازتیں",
+    ),
+    "g_ui3_approvals_unlimited": MessageLookupByLibrary.simpleMessage(
+      "لا محدود",
+    ),
+    "g_ui3_approve_action": m78,
     "g_ui3_approve_failed": MessageLookupByLibrary.simpleMessage(
       "منظوری ناکام ہو گئی",
     ),
     "g_ui3_asset_controls_body": MessageLookupByLibrary.simpleMessage(
       "یہ ترتیبات صرف اس والیٹ کے ڈسپلے پر اثر انداز ہوتی ہیں۔ چھپانے سے منظوریاں منسوخ نہیں ہوتیں اور بیلنس تبدیل نہیں ہوتے۔ قرنطینہ کرنے سے والیٹ فہرست سے یہ اثاثہ کھولنا بھی بند ہو جاتا ہے۔ DApp کے ساتھ تعاملات بلاک نہیں ہوتے۔",
     ),
-    "g_ui3_asset_controls_title": m78,
+    "g_ui3_asset_controls_title": m79,
     "g_ui3_asset_display_controls": MessageLookupByLibrary.simpleMessage(
       "اثاثہ ڈسپلے کی ترتیبات",
     ),
@@ -3373,12 +3404,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_batch_nft_transfer": MessageLookupByLibrary.simpleMessage(
       "بیچ NFT منتقلی",
     ),
-    "g_ui3_batch_operation_invalid": m79,
+    "g_ui3_batch_operation_invalid": m80,
     "g_ui3_borrow": MessageLookupByLibrary.simpleMessage("قرض لیں"),
     "g_ui3_borrow_apr": MessageLookupByLibrary.simpleMessage("قرض APR"),
     "g_ui3_borrow_submitted": MessageLookupByLibrary.simpleMessage(
       "قرض کی درخواست بھیج دی گئی",
     ),
+    "g_ui3_btc_other_addresses": m81,
     "g_ui3_calldata_required": MessageLookupByLibrary.simpleMessage(
       "Calldata درکار ہے",
     ),
@@ -3397,7 +3429,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_close_all_tabs_confirm": MessageLookupByLibrary.simpleMessage(
       "تمام ٹیبز بند کریں؟",
     ),
-    "g_ui3_confirm_action": m80,
+    "g_ui3_confirm_action": m82,
     "g_ui3_copy_template": MessageLookupByLibrary.simpleMessage(
       "ٹیمپلیٹ کاپی کریں",
     ),
@@ -3479,7 +3511,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_falcon_owner_changed": MessageLookupByLibrary.simpleMessage(
       "والیٹ کا مالک تبدیل ہو گیا",
     ),
-    "g_ui3_falcon_public_key": m81,
+    "g_ui3_falcon_public_key": m83,
     "g_ui3_falcon_query_previous": MessageLookupByLibrary.simpleMessage(
       "پچھلی ترسیل معلوم کریں",
     ),
@@ -3513,7 +3545,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_hw_bt_permission_title": MessageLookupByLibrary.simpleMessage(
       "بلوٹوتھ کی اجازت درکار ہے",
     ),
-    "g_ui3_hw_devices_found": m82,
+    "g_ui3_hw_devices_found": m84,
     "g_ui3_hw_ledger_device": MessageLookupByLibrary.simpleMessage(
       "Ledger ڈیوائس",
     ),
@@ -3618,7 +3650,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_filter_mono": MessageLookupByLibrary.simpleMessage(
       "سیاہ و سفید",
     ),
-    "g_ui3_live_filter_named": m83,
+    "g_ui3_live_filter_named": m85,
     "g_ui3_live_filter_natural": MessageLookupByLibrary.simpleMessage("قدرتی"),
     "g_ui3_live_filter_original": MessageLookupByLibrary.simpleMessage("اصل"),
     "g_ui3_live_filter_vivid": MessageLookupByLibrary.simpleMessage("شوخ"),
@@ -3629,13 +3661,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_gift_diamond": MessageLookupByLibrary.simpleMessage("ہیرا"),
     "g_ui3_live_gift_rocket": MessageLookupByLibrary.simpleMessage("راکٹ"),
     "g_ui3_live_gift_rose": MessageLookupByLibrary.simpleMessage("گلاب"),
-    "g_ui3_live_gift_sent": m84,
+    "g_ui3_live_gift_sent": m86,
     "g_ui3_live_hold_compare": MessageLookupByLibrary.simpleMessage(
       "اصل دیکھنے کے لیے دبائے رکھیں",
     ),
     "g_ui3_live_like": MessageLookupByLibrary.simpleMessage("پسند"),
     "g_ui3_live_list": MessageLookupByLibrary.simpleMessage("لائیو اسٹریمز"),
-    "g_ui3_live_load_failed": m85,
+    "g_ui3_live_load_failed": m87,
     "g_ui3_live_mute": MessageLookupByLibrary.simpleMessage("خاموش کریں"),
     "g_ui3_live_pause_video": MessageLookupByLibrary.simpleMessage(
       "ویڈیو روکیں",
@@ -3673,11 +3705,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "فلیش لائٹ سپورٹ کرنے والے پچھلے کیمرے پر جائیں",
     ),
     "g_ui3_live_unmute": MessageLookupByLibrary.simpleMessage("آواز آن کریں"),
-    "g_ui3_live_user_joined": m86,
+    "g_ui3_live_user_joined": m88,
     "g_ui3_live_video_unavailable": MessageLookupByLibrary.simpleMessage(
       "ویڈیو دستیاب نہیں۔ لائیو کی دیگر خصوصیات کام کر رہی ہیں۔",
     ),
-    "g_ui3_live_viewers": m87,
+    "g_ui3_live_viewers": m89,
     "g_ui3_live_waiting_video": MessageLookupByLibrary.simpleMessage(
       "ویڈیو کا انتظار…",
     ),
@@ -3685,7 +3717,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_market": MessageLookupByLibrary.simpleMessage("مارکیٹ"),
     "g_ui3_method": MessageLookupByLibrary.simpleMessage("میتھڈ"),
     "g_ui3_min_balance": MessageLookupByLibrary.simpleMessage("کم از کم بیلنس"),
-    "g_ui3_missing_parent_chain": m88,
+    "g_ui3_missing_parent_chain": m90,
     "g_ui3_nft_transfer_unsupported": MessageLookupByLibrary.simpleMessage(
       "NFT کی منتقلی معاون نہیں ہے",
     ),
@@ -3707,27 +3739,27 @@ class MessageLookup extends MessageLookupByLibrary {
       "رقم واپس لیں",
     ),
     "g_ui3_pred_closed": MessageLookupByLibrary.simpleMessage("بند"),
-    "g_ui3_pred_closes_in": m89,
-    "g_ui3_pred_held": m90,
+    "g_ui3_pred_closes_in": m91,
+    "g_ui3_pred_held": m92,
     "g_ui3_pred_redeem_winnings": MessageLookupByLibrary.simpleMessage(
       "جیت کی رقم وصول کریں",
     ),
     "g_ui3_pred_resolve": MessageLookupByLibrary.simpleMessage("نتیجہ طے کریں"),
-    "g_ui3_pred_volume": m91,
+    "g_ui3_pred_volume": m93,
     "g_ui3_receipt_lookup_failed": MessageLookupByLibrary.simpleMessage(
       "رسید کی تلاش ناکام ہو گئی",
     ),
     "g_ui3_remove_asset_message": MessageLookupByLibrary.simpleMessage(
       "یہ اب اس والیٹ میں نظر نہیں آئے گا۔ چین پر موجود آپ کے اثاثے متاثر نہیں ہوں گے۔",
     ),
-    "g_ui3_remove_asset_title": m92,
+    "g_ui3_remove_asset_title": m94,
     "g_ui3_remove_search_history_title": MessageLookupByLibrary.simpleMessage(
       "یہ حالیہ تلاش ہٹائیں؟",
     ),
     "g_ui3_rpc_genesis_unverified": MessageLookupByLibrary.simpleMessage(
       "RPC جینیسس بلاک کی تصدیق نہیں ہو سکی۔ نیٹ ورک شامل نہیں کیا گیا۔",
     ),
-    "g_ui3_rpc_idn_hostname_warning": m93,
+    "g_ui3_rpc_idn_hostname_warning": m95,
     "g_ui3_rpc_url_not_configured": MessageLookupByLibrary.simpleMessage(
       "RPC URL کنفیگر نہیں ہے",
     ),
@@ -3755,7 +3787,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_similar_address_title": MessageLookupByLibrary.simpleMessage(
       "وصول کنندہ کا مکمل پتہ چیک کریں",
     ),
-    "g_ui3_stake_confirm_message": m94,
+    "g_ui3_stake_confirm_message": m96,
     "g_ui3_supply": MessageLookupByLibrary.simpleMessage("جمع کریں"),
     "g_ui3_supply_apy": MessageLookupByLibrary.simpleMessage("جمع APY"),
     "g_ui3_supply_submitted": MessageLookupByLibrary.simpleMessage(
@@ -3774,7 +3806,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_token_contract_required": MessageLookupByLibrary.simpleMessage(
       "ٹوکن کنٹریکٹ ایڈریس درکار ہے",
     ),
-    "g_ui3_token_name_decimals": m95,
+    "g_ui3_token_name_decimals": m97,
     "g_ui3_turn_off": MessageLookupByLibrary.simpleMessage("بند کریں"),
     "g_ui3_turn_off_verification_message": MessageLookupByLibrary.simpleMessage(
       "اس کا محفوظ شدہ سیٹ اپ ہٹا دیا جائے گا۔ دوبارہ آن کرنے کے لیے آپ کو اسے پھر سے سیٹ اپ کرنا ہوگا۔",
@@ -3790,6 +3822,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "اکاؤنٹ کی ای میل اپ ڈیٹ کریں",
     ),
     "g_ui3_uptime": MessageLookupByLibrary.simpleMessage("اپ ٹائم"),
+    "g_ui3_watch_asset_mismatch": MessageLookupByLibrary.simpleMessage(
+      "سائٹ پر ٹوکن کی تفصیلات معاہدے سے مختلف ہیں۔ دکھائی گئی قدریں معاہدے سے لی گئی ہیں۔",
+    ),
     "g_ui3_ws_status": MessageLookupByLibrary.simpleMessage("WS اسٹیٹس"),
     "g_ui_aave_lending": MessageLookupByLibrary.simpleMessage(
       "Aave V3 قرض دہی",
@@ -3800,7 +3835,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_algo_asset_add_fee": MessageLookupByLibrary.simpleMessage(
       "یہ اثاثہ شامل کرنے کے لیے نیٹ ورک فیس درکار ہے۔ جاری رکھنے کے لیے شامل کریں دبائیں۔",
     ),
-    "g_ui_algo_asset_missing": m96,
+    "g_ui_algo_asset_missing": m98,
     "g_ui_assistant_hint": MessageLookupByLibrary.simpleMessage(
       "بیلنس، پورٹ فولیو اور گیس فیس کے بارے میں پوچھیں",
     ),
@@ -3836,7 +3871,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_import_failed": MessageLookupByLibrary.simpleMessage(
       "بیک اپ بحال نہیں ہو سکا۔ پاس ورڈ اور بیک اپ فائل کی جانچ کر کے دوبارہ کوشش کریں۔",
     ),
-    "g_ui_backup_import_result": m97,
+    "g_ui_backup_import_result": m99,
     "g_ui_backup_import_wallets": MessageLookupByLibrary.simpleMessage(
       "والیٹس درآمد کریں",
     ),
@@ -3885,8 +3920,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_warning": MessageLookupByLibrary.simpleMessage(
       "اس بیک اپ میں آپ کی نجی کلیدیں / بازیابی کے الفاظ، والیٹ کے پاس ورڈ اور والیٹ کی ترتیبات شامل ہیں۔ بیک اپ فائل اور پاس ورڈ محفوظ رکھیں۔ انہیں کبھی کسی کے ساتھ شیئر نہ کریں۔",
     ),
-    "g_ui_balance_value": m98,
-    "g_ui_base_fee_value": m99,
+    "g_ui_balance_value": m100,
+    "g_ui_base_fee_value": m101,
     "g_ui_buy_n_description": MessageLookupByLibrary.simpleMessage(
       "N42 پروٹوکول کے ذریعے N خریدیں",
     ),
@@ -3905,7 +3940,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_checking_approval": MessageLookupByLibrary.simpleMessage(
       "اجازت کی جانچ ہو رہی ہے…",
     ),
-    "g_ui_clipboard_clear": m100,
+    "g_ui_clipboard_clear": m102,
     "g_ui_clipboard_empty": MessageLookupByLibrary.simpleMessage(
       "کلپ بورڈ خالی ہے",
     ),
@@ -3925,16 +3960,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_csv_header_only": MessageLookupByLibrary.simpleMessage(
       "ڈیٹا کی کوئی قطار نہیں ملی (صرف عنوان کی قطار ملی ہے)۔",
     ),
-    "g_ui_csv_missing_fields": m101,
+    "g_ui_csv_missing_fields": m103,
     "g_ui_csv_no_data": MessageLookupByLibrary.simpleMessage(
       "تبصرے ہٹانے کے بعد کوئی ڈیٹا نہیں ملا۔",
     ),
     "g_ui_custom_tag": MessageLookupByLibrary.simpleMessage(
       "اپنی مرضی کا ٹیگ…",
     ),
-    "g_ui_days": m102,
+    "g_ui_days": m104,
     "g_ui_destination_tag": MessageLookupByLibrary.simpleMessage("منزل کا ٹیگ"),
-    "g_ui_device_connected": m103,
+    "g_ui_device_connected": m105,
     "g_ui_dex_description": MessageLookupByLibrary.simpleMessage(
       "Uniswap / 1inch / Jupiter کے ذریعے ٹوکن تبدیل کریں",
     ),
@@ -3965,9 +4000,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_gas_prediction": MessageLookupByLibrary.simpleMessage(
       "اگلے بلاک کی گیس فیس کی پیش گوئی",
     ),
-    "g_ui_gas_value": m104,
-    "g_ui_hours": m105,
-    "g_ui_import_valid": m106,
+    "g_ui_gas_value": m106,
+    "g_ui_hours": m107,
+    "g_ui_import_valid": m108,
     "g_ui_invalid_email": MessageLookupByLibrary.simpleMessage(
       "درست ای میل پتہ درج کریں",
     ),
@@ -3979,21 +4014,21 @@ class MessageLookup extends MessageLookupByLibrary {
       "حد قیمت والے آرڈرز",
     ),
     "g_ui_limit_price": MessageLookupByLibrary.simpleMessage("حد قیمت"),
-    "g_ui_limit_price_pair": m107,
-    "g_ui_limit_value": m108,
+    "g_ui_limit_price_pair": m109,
+    "g_ui_limit_value": m110,
     "g_ui_liquidation_price": MessageLookupByLibrary.simpleMessage(
       "لیکویڈیشن کی قیمت",
     ),
     "g_ui_margin_utilization": MessageLookupByLibrary.simpleMessage(
       "استعمال کی شرح",
     ),
-    "g_ui_markets_count": m109,
+    "g_ui_markets_count": m111,
     "g_ui_memo": MessageLookupByLibrary.simpleMessage("یادداشت"),
     "g_ui_mempool": MessageLookupByLibrary.simpleMessage(
       "زیرِ التوا ٹرانزیکشنز کا پول",
     ),
     "g_ui_message": MessageLookupByLibrary.simpleMessage("پیغام"),
-    "g_ui_min_balance_value": m110,
+    "g_ui_min_balance_value": m112,
     "g_ui_mnemonic_wallet": MessageLookupByLibrary.simpleMessage(
       "بازیابی کے الفاظ والا والیٹ",
     ),
@@ -4048,7 +4083,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_order_triggered": MessageLookupByLibrary.simpleMessage(
       "فعال کر دیا گیا",
     ),
-    "g_ui_orders_count": m111,
+    "g_ui_orders_count": m113,
     "g_ui_orders_load_failed": MessageLookupByLibrary.simpleMessage(
       "حد قیمت والے آرڈرز لوڈ نہیں ہو سکے",
     ),
@@ -4063,12 +4098,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_ui_popular_tokens": MessageLookupByLibrary.simpleMessage("مقبول ٹوکن"),
     "g_ui_position_size": MessageLookupByLibrary.simpleMessage("مقدار"),
-    "g_ui_positions_count": m112,
+    "g_ui_positions_count": m114,
     "g_ui_private_key_wallet": MessageLookupByLibrary.simpleMessage(
       "نجی کلید والا والیٹ",
     ),
     "g_ui_read_only": MessageLookupByLibrary.simpleMessage("صرف دیکھنے کے لیے"),
-    "g_ui_recipients_count": m113,
+    "g_ui_recipients_count": m115,
     "g_ui_room_id": MessageLookupByLibrary.simpleMessage("کمرے کی ID"),
     "g_ui_save_failed": MessageLookupByLibrary.simpleMessage(
       "محفوظ کرنا ناکام ہو گیا۔ دوبارہ کوشش کریں۔",
@@ -4087,31 +4122,31 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_token_contract_hint": MessageLookupByLibrary.simpleMessage(
       "ٹوکن کا معاہدہ (0x...)",
     ),
-    "g_ui_token_found": m114,
+    "g_ui_token_found": m116,
     "g_ui_token_lookup": MessageLookupByLibrary.simpleMessage(
       "ٹوکن کی معلومات تلاش کی جا رہی ہیں…",
     ),
     "g_ui_token_manual": MessageLookupByLibrary.simpleMessage(
       "ٹوکن فہرست میں نہیں ملا؛ علامت اور اعشاری مقامات کی تعداد خود درج کریں",
     ),
-    "g_ui_token_value": m115,
+    "g_ui_token_value": m117,
     "g_ui_trade_delete_failed": MessageLookupByLibrary.simpleMessage(
       "تجارت کا ریکارڈ حذف نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
     ),
     "g_ui_trade_save_failed": MessageLookupByLibrary.simpleMessage(
       "تجارت کا ریکارڈ محفوظ نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
     ),
-    "g_ui_transaction_hash_value": m116,
+    "g_ui_transaction_hash_value": m118,
     "g_ui_unknown_status": MessageLookupByLibrary.simpleMessage("نامعلوم حالت"),
     "g_ui_update": MessageLookupByLibrary.simpleMessage("اپ ڈیٹ کریں"),
     "g_ui_update_email": MessageLookupByLibrary.simpleMessage(
       "ای میل اپ ڈیٹ کریں",
     ),
-    "g_ui_validation_counts": m117,
+    "g_ui_validation_counts": m119,
     "g_ui_validation_issues": MessageLookupByLibrary.simpleMessage(
       "تصدیق کے مسائل",
     ),
-    "g_ui_validation_more": m118,
+    "g_ui_validation_more": m120,
     "g_ui_verification_code": MessageLookupByLibrary.simpleMessage(
       "تصدیقی کوڈ",
     ),
@@ -4124,7 +4159,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_volume_24h": MessageLookupByLibrary.simpleMessage(
       "24 گھنٹے کا تجارتی حجم",
     ),
-    "g_ui_volume_interest": m119,
+    "g_ui_volume_interest": m121,
     "g_ui_wallet_ai": MessageLookupByLibrary.simpleMessage("والیٹ AI"),
     "g_ui_wallet_get_started": MessageLookupByLibrary.simpleMessage(
       "شروع کرنے کے لیے والیٹ بنائیں یا درآمد کریں",
@@ -4135,7 +4170,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_wallet_loading": MessageLookupByLibrary.simpleMessage(
       "والیٹ لوڈ ہو رہا ہے…",
     ),
-    "g_ui_wallet_number": m120,
+    "g_ui_wallet_number": m122,
     "g_version_later": MessageLookupByLibrary.simpleMessage("بعد میں"),
     "g_wallet_balance_warning": MessageLookupByLibrary.simpleMessage(
       "بیلنس تازہ نہیں ہو سکا",
@@ -4154,11 +4189,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_wallet_prices_cached": MessageLookupByLibrary.simpleMessage(
       "محفوظ کردہ قیمتیں",
     ),
-    "g_wallet_prices_hours": m121,
+    "g_wallet_prices_hours": m123,
     "g_wallet_prices_just_updated": MessageLookupByLibrary.simpleMessage(
       "ابھی اپ ڈیٹ ہوا",
     ),
-    "g_wallet_prices_minutes": m122,
+    "g_wallet_prices_minutes": m124,
     "g_wallet_prices_partial": MessageLookupByLibrary.simpleMessage(
       "کچھ قیمتیں دستیاب ہیں",
     ),
@@ -4226,7 +4261,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3BackgroundPaused": MessageLookupByLibrary.simpleMessage(
       "پس منظر میں موقوف",
     ),
-    "miningV3Block": m123,
+    "miningV3Block": m125,
     "miningV3BlockHash": MessageLookupByLibrary.simpleMessage("بلاک ہیش"),
     "miningV3Certified": MessageLookupByLibrary.simpleMessage(
       "سرٹیفکیٹ والے بلاکس",
@@ -4247,7 +4282,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3CopyHash": MessageLookupByLibrary.simpleMessage(
       "بلاک ہیش کاپی کریں",
     ),
-    "miningV3Device": m124,
+    "miningV3Device": m126,
     "miningV3Duration": MessageLookupByLibrary.simpleMessage("سیشن کا دورانیہ"),
     "miningV3EmptyBody": MessageLookupByLibrary.simpleMessage(
       "اپنے تصدیق شدہ بلاکس اور سرٹیفکیٹس دیکھنے کے لیے مائننگ شروع کریں۔",
@@ -4269,7 +4304,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3LoadMore": MessageLookupByLibrary.simpleMessage(
       "مزید بلاکس دکھائیں",
     ),
-    "miningV3Milliseconds": m125,
+    "miningV3Milliseconds": m127,
     "miningV3Node": MessageLookupByLibrary.simpleMessage("تصدیقی نوڈ"),
     "miningV3NodeHint": MessageLookupByLibrary.simpleMessage(
       "بلاکس کی تصدیق شروع کرنے کے لیے نوڈ سے جڑیں۔",
@@ -4329,7 +4364,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3SuccessRate": MessageLookupByLibrary.simpleMessage("کامیاب تصدیق"),
     "miningV3Time": MessageLookupByLibrary.simpleMessage("ریکارڈ شدہ وقت"),
     "miningV3Title": MessageLookupByLibrary.simpleMessage("مائننگ"),
-    "miningV3Transactions": m126,
+    "miningV3Transactions": m128,
     "miningV3TransactionsLabel": MessageLookupByLibrary.simpleMessage(
       "ٹرانزیکشنز",
     ),
@@ -4338,7 +4373,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "miningV3Verified": MessageLookupByLibrary.simpleMessage("تصدیق شدہ بلاکس"),
     "next": MessageLookupByLibrary.simpleMessage("اگلا"),
-    "nicknameMessage": m127,
+    "nicknameMessage": m129,
     "personalInformation": MessageLookupByLibrary.simpleMessage(
       "پروفائل میں ترمیم کریں۔",
     ),

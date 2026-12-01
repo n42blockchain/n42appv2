@@ -2051,5 +2051,16 @@
   "g_ui3_stake_confirm_message": "هل تريد تخزين {amount} {symbol} عبر {protocol}؟ سيؤدي ذلك إلى إرسال معاملة على السلسلة من محفظتك.",
   "g_ui3_unknown": "غير معروف",
   "g_ui3_uptime": "مدة التشغيل",
-  "g_ui3_ws_status": "حالة WS"
+  "g_ui3_ws_status": "حالة WS",
+  "g_ui3_watch_asset_mismatch": "تختلف بيانات الرمز في الموقع عن العقد. القيم المعروضة مأخوذة من العقد.",
+  "g_ui3_add_network_warning": "قد تعرض شبكة خبيثة أرصدة مزيفة وتسجل نشاطك. أضف الشبكات الموثوقة فقط.",
+  "g_ui3_approvals_title": "أذونات الرموز",
+  "g_ui3_approvals_scope": "يفحص أذونات رموزك لعقود منصات التداول اللامركزية والمجمّعات وأسواق NFT الشائعة.",
+  "g_ui3_approvals_empty": "لم تُمنح هذه العقود أي أذونات.",
+  "g_ui3_approvals_unlimited": "غير محدود",
+  "g_ui3_approvals_revoke": "إبطال",
+  "g_ui3_approvals_revoke_confirm": "هل تريد إلغاء إذن {spender} بإنفاق {token}؟ سيُرسل طلب معاملة برسوم شبكة.",
+  "g_ui3_approvals_failed": "تعذر فحص الأذونات على هذه الشبكة.",
+  "g_key_sim_balance_changes": "تغيّرات الرصيد المقدّرة",
+  "g_ui3_btc_other_addresses": "يوجد {amount} BTC في {count} من عناوين المحفظة الأخرى، مثل عناوين الباقي التي أنشأها تطبيق آخر. يدير هذا التطبيق العنوان الأول فقط."
 }

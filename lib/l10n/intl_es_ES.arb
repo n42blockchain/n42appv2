@@ -2023,5 +2023,16 @@
   "g_ui3_stake_confirm_message": "¿Hacer staking de {amount} {symbol} con {protocol}? Se enviará una transacción en cadena desde tu monedero.",
   "g_ui3_unknown": "Desconocido",
   "g_ui3_uptime": "Disponibilidad",
-  "g_ui3_ws_status": "Estado de WS"
+  "g_ui3_ws_status": "Estado de WS",
+  "g_ui3_watch_asset_mismatch": "Los datos del token en el sitio difieren de los del contrato. Los valores mostrados se han leído del contrato.",
+  "g_ui3_add_network_warning": "Una red maliciosa puede mostrar saldos falsos y registrar tu actividad. Añade solo redes de confianza.",
+  "g_ui3_approvals_title": "Permisos de tokens",
+  "g_ui3_approvals_scope": "Comprueba los permisos de tus tokens para contratos habituales de DEX, agregadores y mercados de NFT.",
+  "g_ui3_approvals_empty": "Estos contratos no tienen permisos.",
+  "g_ui3_approvals_unlimited": "Ilimitado",
+  "g_ui3_approvals_revoke": "Revocar",
+  "g_ui3_approvals_revoke_confirm": "¿Revocar el permiso de {spender} para gastar tus {token}? Se enviará una transacción con una comisión de gas.",
+  "g_ui3_approvals_failed": "No se pudieron comprobar los permisos en esta red.",
+  "g_key_sim_balance_changes": "Cambios estimados en el saldo",
+  "g_ui3_btc_other_addresses": "Hay {amount} BTC en otras {count} direcciones de esta cartera, como direcciones de cambio creadas por otra aplicación. Esta aplicación solo gestiona la primera dirección."
 }

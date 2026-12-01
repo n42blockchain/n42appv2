@@ -2058,5 +2058,16 @@
   "g_ui3_stake_confirm_message": "{amount} {symbol}, {protocol} ile stake edilsin mi? Bu işlem cüzdanınızdan zincir üstü bir işlem gönderir.",
   "g_ui3_unknown": "Bilinmiyor",
   "g_ui3_uptime": "Çalışma süresi",
-  "g_ui3_ws_status": "WS durumu"
+  "g_ui3_ws_status": "WS durumu",
+  "g_ui3_watch_asset_mismatch": "Sitedeki token bilgileri sözleşmedekilerden farklı. Gösterilen değerler sözleşmeden okundu.",
+  "g_ui3_add_network_warning": "Kötü amaçlı bir ağ yanlış bakiye gösterebilir ve etkinliğinizi kaydedebilir. Yalnızca güvendiğiniz ağları ekleyin.",
+  "g_ui3_approvals_title": "Token harcama izinleri",
+  "g_ui3_approvals_scope": "Tokenlarınız için yaygın DEX, toplayıcı ve NFT pazarı sözleşmelerine verilen izinleri denetler.",
+  "g_ui3_approvals_empty": "Bu sözleşmelere verilmiş izin yok.",
+  "g_ui3_approvals_unlimited": "Sınırsız",
+  "g_ui3_approvals_revoke": "İptal et",
+  "g_ui3_approvals_revoke_confirm": "{spender} için {token} harcama izni kaldırılsın mı? Bir işlem gönderilir ve ağ ücreti ödenir.",
+  "g_ui3_approvals_failed": "Bu ağdaki izinler denetlenemedi.",
+  "g_key_sim_balance_changes": "Tahmini bakiye değişiklikleri",
+  "g_ui3_btc_other_addresses": "Bu cüzdanın diğer {count} adresinde {amount} BTC var. Bunlar başka bir uygulamanın oluşturduğu para üstü adresleri olabilir. Bu uygulama yalnızca ilk adresi yönetir."
 }

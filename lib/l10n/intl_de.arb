@@ -2030,5 +2030,16 @@
   "g_ui3_stake_confirm_message": "{amount} {symbol} über {protocol} staken? Dadurch wird eine On-Chain-Transaktion aus deiner Wallet gesendet.",
   "g_ui3_unknown": "Unbekannt",
   "g_ui3_uptime": "Betriebszeit",
-  "g_ui3_ws_status": "WS-Status"
+  "g_ui3_ws_status": "WS-Status",
+  "g_ui3_watch_asset_mismatch": "Die Token-Angaben der Website weichen vom Vertrag ab. Die angezeigten Werte stammen aus dem Vertrag.",
+  "g_ui3_add_network_warning": "Ein bösartiges Netzwerk kann falsche Guthaben anzeigen und deine Aktivitäten aufzeichnen. Füge nur vertrauenswürdige Netzwerke hinzu.",
+  "g_ui3_approvals_title": "Token-Freigaben",
+  "g_ui3_approvals_scope": "Prüft die Freigaben deiner Token für gängige Verträge von DEXs, Aggregatoren und NFT-Marktplätzen.",
+  "g_ui3_approvals_empty": "Für diese Verträge liegen keine Freigaben vor.",
+  "g_ui3_approvals_unlimited": "Unbegrenzt",
+  "g_ui3_approvals_revoke": "Widerrufen",
+  "g_ui3_approvals_revoke_confirm": "Die Berechtigung von {spender} widerrufen, deine {token} auszugeben? Dafür wird eine Transaktion mit Gasgebühren gesendet.",
+  "g_ui3_approvals_failed": "Die Freigaben in diesem Netzwerk konnten nicht geprüft werden.",
+  "g_key_sim_balance_changes": "Geschätzte Guthabenänderungen",
+  "g_ui3_btc_other_addresses": "Auf {count} weiteren Adressen dieser Wallet liegen {amount} BTC. Dazu können Wechselgeldadressen anderer Apps gehören. Diese App verwaltet nur die erste Adresse."
 }

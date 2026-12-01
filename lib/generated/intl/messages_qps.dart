@@ -216,119 +216,125 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m76(address, asset) =>
       "[# Ťĥé ŗéçìƥìéñť àððŗéšš ${address} ĥàš ñöť öƥťéð ìñ ťö àššéť ${asset} àñð çàññöť ŗéçéìṽé ìť. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]";
 
-  static String m77(action) => "[# Àƥƥŗöṽé ${action} ~~~~#]";
+  static String m77(spender, token) =>
+      "[# Ŗéṽöķé ${spender}\'š ƥéŗṁìššìöñ ťö šƥéñð ýöüŗ ${token}? Ťĥìš šéñðš à ťŗàñšàçťìöñ àñð çöšťš ĝàš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]";
 
-  static String m78(name) => "[# ${name} · Àššéť çöñťŗöĺš ~~~~~~~~#]";
+  static String m78(action) => "[# Àƥƥŗöṽé ${action} ~~~~#]";
 
-  static String m79(index) =>
+  static String m79(name) => "[# ${name} · Àššéť çöñťŗöĺš ~~~~~~~~#]";
+
+  static String m80(index) =>
       "[# Öƥéŗàťìöñ #${index}: ìñṽàĺìð àððŗéšš öŗ àṁöüñť ~~~~~~~~~~~~~~~~~~~#]";
 
-  static String m80(action) => "[# Çöñƒìŗṁ ${action} ~~~~#]";
+  static String m81(amount, count) =>
+      "[# ${amount} ƁŤÇ ìš öñ ${count} öťĥéŗ àððŗéššéš öƒ ťĥìš ŵàĺĺéť (ƒöŗ éẋàṁƥĺé çĥàñĝé àððŗéššéš çŗéàťéð ƀý àñöťĥéŗ àƥƥ). Ťĥìš àƥƥ öñĺý ṁàñàĝéš ìťš ƒìŗšť àððŗéšš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]";
 
-  static String m81(key) => "[# Ƥüƀĺìç ķéý: ${key} ~~~~~~#]";
+  static String m82(action) => "[# Çöñƒìŗṁ ${action} ~~~~#]";
 
-  static String m82(count) => "[# ${count} ðéṽìçé(š) ƒöüñð ~~~~~~~~#]";
+  static String m83(key) => "[# Ƥüƀĺìç ķéý: ${key} ~~~~~~#]";
 
-  static String m83(name) => "[# ${name} ƒìĺťéŗ ~~~#]";
+  static String m84(count) => "[# ${count} ðéṽìçé(š) ƒöüñð ~~~~~~~~#]";
 
-  static String m84(name, gift) => "[# ${name} šéñť ${gift} ~~~#]";
+  static String m85(name) => "[# ${name} ƒìĺťéŗ ~~~#]";
 
-  static String m85(reason) => "[# Ƒàìĺéð ťö ĺöàð: ${reason} ~~~~~~~~#]";
+  static String m86(name, gift) => "[# ${name} šéñť ${gift} ~~~#]";
 
-  static String m86(name) => "[# ${name} ĵöìñéð ~~~#]";
+  static String m87(reason) => "[# Ƒàìĺéð ťö ĺöàð: ${reason} ~~~~~~~~#]";
 
-  static String m87(count) => "[# ${count} ṽìéŵéŗš ~~~~#]";
+  static String m88(name) => "[# ${name} ĵöìñéð ~~~#]";
 
-  static String m88(value) =>
+  static String m89(count) => "[# ${count} ṽìéŵéŗš ~~~~#]";
+
+  static String m90(value) =>
       "[# Ṁìššìñĝ ƥàŗéñť çĥàìñ ƒöŗ ${value} ~~~~~~~~~~~~#]";
 
-  static String m89(time) => "[# Çĺöšéš ìñ ${time} ~~~~~#]";
+  static String m91(time) => "[# Çĺöšéš ìñ ${time} ~~~~~#]";
 
-  static String m90(shares) => "[# Ĥéĺð ${shares} ~~#]";
+  static String m92(shares) => "[# Ĥéĺð ${shares} ~~#]";
 
-  static String m91(amount, symbol) => "[# Ṽöĺüṁé ${amount} ${symbol} ~~~~#]";
+  static String m93(amount, symbol) => "[# Ṽöĺüṁé ${amount} ${symbol} ~~~~#]";
 
-  static String m92(name) => "[# Ŗéṁöṽé ${name}? ~~~~#]";
+  static String m94(name) => "[# Ŗéṁöṽé ${name}? ~~~~#]";
 
-  static String m93(host) =>
+  static String m95(host) =>
       "[# Ìñťéŗñàťìöñàĺìžéð ŖƤÇ ĥöšťñàṁé: ${host}\\ñŤĥìš ñàṁé ṁàý ŗéšéṁƀĺé àñöťĥéŗ šéŗṽìçé. Ṽéŗìƒý ťĥé ÀŠÇÌÌ ĥöšťñàṁé ìñðéƥéñðéñťĺý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]";
 
-  static String m94(amount, symbol, protocol) =>
+  static String m96(amount, symbol, protocol) =>
       "[# Šťàķé ${amount} ${symbol} ŵìťĥ ${protocol}? Ťĥìš šéñðš àñ öñ-çĥàìñ ťŗàñšàçťìöñ ƒŗöṁ ýöüŗ ŵàĺĺéť. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]";
 
-  static String m95(name, decimals) =>
+  static String m97(name, decimals) =>
       "[# ${name} · ${decimals} ðéçìṁàĺš ~~~~~~#]";
 
-  static String m96(asset, contract, address) =>
+  static String m98(asset, contract, address) =>
       "[# Àššéť ${asset} (${contract}) ĥàš ñöť ƀééñ àððéð ťö àççöüñť ${address}. ~~~~~~~~~~~~~~~~~~~~#]";
 
-  static String m97(imported, skipped) =>
+  static String m99(imported, skipped) =>
       "[# Ŵàĺĺéťš ìṁƥöŗťéð: ${imported}. Šķìƥƥéð: ${skipped}. ~~~~~~~~~~~~~~~#]";
 
-  static String m98(value) => "[# Ɓàĺàñçé: ${value} ~~~~#]";
+  static String m100(value) => "[# Ɓàĺàñçé: ${value} ~~~~#]";
 
-  static String m99(value) => "[# Ɓàšé Ƒéé: ${value} Ĝŵéì ~~~~~~~#]";
+  static String m101(value) => "[# Ɓàšé Ƒéé: ${value} Ĝŵéì ~~~~~~~#]";
 
-  static String m100(value) =>
+  static String m102(value) =>
       "[# Çĺìƥƀöàŗð àüťö-çĺéàŗš ìñ ${value}š ~~~~~~~~~~~~~#]";
 
-  static String m101(value) => "[# Ŗöŵ ${value}: ṁìššìñĝ ƒìéĺðš ~~~~~~~~~~#]";
+  static String m103(value) => "[# Ŗöŵ ${value}: ṁìššìñĝ ƒìéĺðš ~~~~~~~~~~#]";
 
-  static String m102(value) => "[# ${value}ð ~#]";
+  static String m104(value) => "[# ${value}ð ~#]";
 
-  static String m103(value) => "[# Çöññéçťéð ťö ${value} ~~~~~~#]";
+  static String m105(value) => "[# Çöññéçťéð ťö ${value} ~~~~~~#]";
 
-  static String m104(value) => "[# Ĝàš: ${value} ~~#]";
+  static String m106(value) => "[# Ĝàš: ${value} ~~#]";
 
-  static String m105(value) => "[# ${value}ĥ ~#]";
+  static String m107(value) => "[# ${value}ĥ ~#]";
 
-  static String m106(value) =>
+  static String m108(value) =>
       "[# Ìṁƥöŗť ṽàĺìð ŗéçìƥìéñťš (${value}) ~~~~~~~~~~~~~#]";
 
-  static String m107(quote, base) =>
+  static String m109(quote, base) =>
       "[# Ĺìṁìť Ƥŗìçé (${quote} ƥéŗ ${base}) ~~~~~~~~~#]";
 
-  static String m108(value) => "[# Ĺìṁìť ${value} ~~~#]";
+  static String m110(value) => "[# Ĺìṁìť ${value} ~~~#]";
 
-  static String m109(value) => "[# Ṁàŗķéťš (${value}) ~~~~~#]";
+  static String m111(value) => "[# Ṁàŗķéťš (${value}) ~~~~~#]";
 
-  static String m110(value) => "[# Ṁìñìṁüṁ ƀàĺàñçé: ${value} ~~~~~~~~#]";
+  static String m112(value) => "[# Ṁìñìṁüṁ ƀàĺàñçé: ${value} ~~~~~~~~#]";
 
-  static String m111(value) => "[# Öŗðéŗš (${value}) ~~~~#]";
+  static String m113(value) => "[# Öŗðéŗš (${value}) ~~~~#]";
 
-  static String m112(value) => "[# Ƥöšìťìöñš (${value}) ~~~~~~#]";
+  static String m114(value) => "[# Ƥöšìťìöñš (${value}) ~~~~~~#]";
 
-  static String m113(value) => "[# Ŗéçìƥìéñťš: ${value} ~~~~~~#]";
+  static String m115(value) => "[# Ŗéçìƥìéñťš: ${value} ~~~~~~#]";
 
-  static String m114(value) => "[# Ťöķéñ ƒöüñð: ${value} ~~~~~~#]";
+  static String m116(value) => "[# Ťöķéñ ƒöüñð: ${value} ~~~~~~#]";
 
-  static String m115(value) => "[# Ťöķéñ: ${value} ~~~#]";
+  static String m117(value) => "[# Ťöķéñ: ${value} ~~~#]";
 
-  static String m116(value) => "[# Ťŗàñšàçťìöñ: ${value} ~~~~~~#]";
+  static String m118(value) => "[# Ťŗàñšàçťìöñ: ${value} ~~~~~~#]";
 
-  static String m117(valid, issues) =>
+  static String m119(valid, issues) =>
       "[# Ṽàĺìð: ${valid}. Ìššüéš: ${issues}. ~~~~~~~~~#]";
 
-  static String m118(value) => "[# … àñð ${value} ṁöŗé ìššüéš ~~~~~~~~~#]";
+  static String m120(value) => "[# … àñð ${value} ṁöŗé ìššüéš ~~~~~~~~~#]";
 
-  static String m119(volume, interest) =>
+  static String m121(volume, interest) =>
       "[# Ṽöĺ: ${volume} · ÖÌ: ${interest} ~~~~~~#]";
 
-  static String m120(value) => "[# Ŵàĺĺéť ${value} ~~~#]";
+  static String m122(value) => "[# Ŵàĺĺéť ${value} ~~~#]";
 
-  static String m121(value) => "[# Üƥðàťéð ${value}ĥ àĝö ~~~~~~#]";
+  static String m123(value) => "[# Üƥðàťéð ${value}ĥ àĝö ~~~~~~#]";
 
-  static String m122(value) => "[# Üƥðàťéð ${value}ṁ àĝö ~~~~~~#]";
+  static String m124(value) => "[# Üƥðàťéð ${value}ṁ àĝö ~~~~~~#]";
 
-  static String m123(number) => "[# Ɓĺöçķ #${number} ~~~#]";
+  static String m125(number) => "[# Ɓĺöçķ #${number} ~~~#]";
 
-  static String m124(index) => "[# Ðéṽìçé ${index} ~~~#]";
+  static String m126(index) => "[# Ðéṽìçé ${index} ~~~#]";
 
-  static String m125(value) => "[# ${value} ṁš ~#]";
+  static String m127(value) => "[# ${value} ṁš ~#]";
 
-  static String m126(count) => "[# ${count} ťẋ ~#]";
+  static String m128(count) => "[# ${count} ťẋ ~#]";
 
-  static String m127(value) => "[# 0~${value} çĥàŗàçťéŗš ~~~~~~#]";
+  static String m129(value) => "[# 0~${value} çĥàŗàçťéŗš ~~~~~~#]";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -2706,6 +2712,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_share_method": MessageLookupByLibrary.simpleMessage(
       "[# Šĥàŗé ṁéťĥöð ~~~~~~#]",
     ),
+    "g_key_sim_balance_changes": MessageLookupByLibrary.simpleMessage(
+      "[# Éšťìṁàťéð ƀàĺàñçé çĥàñĝéš ~~~~~~~~~~~~#]",
+    ),
     "g_key_sim_gas_estimate": m31,
     "g_key_sim_reverted": MessageLookupByLibrary.simpleMessage(
       "[# Ťŗàñšàçťìöñ ŵìĺĺ ĺìķéĺý ƒàìĺ ~~~~~~~~~~~~~~#]",
@@ -3962,18 +3971,40 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_activation_time": MessageLookupByLibrary.simpleMessage(
       "[# Àçťìṽàťìöñ Ťìṁé ~~~~~~~#]",
     ),
+    "g_ui3_add_network_warning": MessageLookupByLibrary.simpleMessage(
+      "[# À ṁàĺìçìöüš ñéťŵöŗķ çàñ šĥöŵ ƒàĺšé ƀàĺàñçéš àñð ŗéçöŗð ýöüŗ àçťìṽìťý. Öñĺý àðð ñéťŵöŗķš ýöü ťŗüšť. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
+    ),
     "g_ui3_address_or_ens": MessageLookupByLibrary.simpleMessage(
       "[# Àððŗéšš öŗ ÉÑŠ ñàṁé ~~~~~~~~~#]",
     ),
     "g_ui3_algo_recipient_no_asset": m76,
-    "g_ui3_approve_action": m77,
+    "g_ui3_approvals_empty": MessageLookupByLibrary.simpleMessage(
+      "[# Ñö àƥƥŗöṽàĺš ťö ťĥéšé çöñťŗàçťš. ~~~~~~~~~~~~~~~~#]",
+    ),
+    "g_ui3_approvals_failed": MessageLookupByLibrary.simpleMessage(
+      "[# Çöüĺð ñöť çĥéçķ àƥƥŗöṽàĺš öñ ťĥìš ñéťŵöŗķ. ~~~~~~~~~~~~~~~~~~~~~#]",
+    ),
+    "g_ui3_approvals_revoke": MessageLookupByLibrary.simpleMessage(
+      "[# Ŗéṽöķé ~~~#]",
+    ),
+    "g_ui3_approvals_revoke_confirm": m77,
+    "g_ui3_approvals_scope": MessageLookupByLibrary.simpleMessage(
+      "[# Çĥéçķš ýöüŗ ťöķéñš àĝàìñšť çöṁṁöñ ÐÉẊ, àĝĝŗéĝàťöŗ àñð ÑƑŤ ṁàŗķéťƥĺàçé çöñťŗàçťš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
+    ),
+    "g_ui3_approvals_title": MessageLookupByLibrary.simpleMessage(
+      "[# Ťöķéñ àƥƥŗöṽàĺš ~~~~~~~#]",
+    ),
+    "g_ui3_approvals_unlimited": MessageLookupByLibrary.simpleMessage(
+      "[# Üñĺìṁìťéð ~~~~#]",
+    ),
+    "g_ui3_approve_action": m78,
     "g_ui3_approve_failed": MessageLookupByLibrary.simpleMessage(
       "[# Àƥƥŗöṽàĺ ƒàìĺéð ~~~~~~~#]",
     ),
     "g_ui3_asset_controls_body": MessageLookupByLibrary.simpleMessage(
       "[# Ťĥéšé çöñťŗöĺš öñĺý àƒƒéçť ťĥìš ŵàĺĺéť ðìšƥĺàý. Ĥìðìñĝ ðöéš ñöť ŗéṽöķé àƥƥŗöṽàĺš öŗ çĥàñĝé ƀàĺàñçéš. Ɋüàŗàñťìñé àĺšö ðìšàƀĺéš öƥéñìñĝ ťĥìš àššéť ƒŗöṁ ťĥé ŵàĺĺéť ĺìšť. ÐÀƥƥ ìñťéŗàçťìöñš àŗé ñöť ƀĺöçķéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
     ),
-    "g_ui3_asset_controls_title": m78,
+    "g_ui3_asset_controls_title": m79,
     "g_ui3_asset_display_controls": MessageLookupByLibrary.simpleMessage(
       "[# Àššéť ðìšƥĺàý çöñťŗöĺš ~~~~~~~~~~~#]",
     ),
@@ -4022,7 +4053,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_batch_nft_transfer": MessageLookupByLibrary.simpleMessage(
       "[# Ɓàťçĥ ÑƑŤ Ťŗàñšƒéŗ ~~~~~~~~~#]",
     ),
-    "g_ui3_batch_operation_invalid": m79,
+    "g_ui3_batch_operation_invalid": m80,
     "g_ui3_borrow": MessageLookupByLibrary.simpleMessage("[# Ɓöŗŗöŵ ~~~#]"),
     "g_ui3_borrow_apr": MessageLookupByLibrary.simpleMessage(
       "[# Ɓöŗŗöŵ ÀƤŖ ~~~~~#]",
@@ -4030,6 +4061,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_borrow_submitted": MessageLookupByLibrary.simpleMessage(
       "[# Ɓöŗŗöŵ šüƀṁìťťéð ~~~~~~~~#]",
     ),
+    "g_ui3_btc_other_addresses": m81,
     "g_ui3_calldata_required": MessageLookupByLibrary.simpleMessage(
       "[# Çàĺĺðàťà ìš ŗéɋüìŗéð ~~~~~~~~~~#]",
     ),
@@ -4043,12 +4075,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "[# Çĺéàŗ çàçĥéð šìťé ðàťà ƒöŗ ťĥé ƀŗöŵšéŗ? Šìťéš ṁàý àšķ ýöü ťö šìĝñ ìñ àĝàìñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
     ),
     "g_ui3_clear_search_history_title": MessageLookupByLibrary.simpleMessage(
-      "[# Çĺéàŕ ŕéçéńţ śéàŕçĥéś? ~~~#]",
+      "[# Çĺéàŗ ŗéçéñť šéàŗçĥéš? ~~~~~~~~~~~#]",
     ),
     "g_ui3_close_all_tabs_confirm": MessageLookupByLibrary.simpleMessage(
       "[# Çĺöšé àĺĺ ťàƀš? ~~~~~~~#]",
     ),
-    "g_ui3_confirm_action": m80,
+    "g_ui3_confirm_action": m82,
     "g_ui3_copy_template": MessageLookupByLibrary.simpleMessage(
       "[# Çöƥý Ťéṁƥĺàťé ~~~~~~#]",
     ),
@@ -4136,7 +4168,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_falcon_owner_changed": MessageLookupByLibrary.simpleMessage(
       "[# Ŵàĺĺéť öŵñéŗ çĥàñĝéð ~~~~~~~~~~#]",
     ),
-    "g_ui3_falcon_public_key": m81,
+    "g_ui3_falcon_public_key": m83,
     "g_ui3_falcon_query_previous": MessageLookupByLibrary.simpleMessage(
       "[# Ɋüéŗý ƥŗéṽìöüš šüƀṁìššìöñ ~~~~~~~~~~~~#]",
     ),
@@ -4170,7 +4202,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_hw_bt_permission_title": MessageLookupByLibrary.simpleMessage(
       "[# Ɓĺüéťööťĥ Ƥéŗṁìššìöñ Ŗéɋüìŗéð ~~~~~~~~~~~~~~#]",
     ),
-    "g_ui3_hw_devices_found": m82,
+    "g_ui3_hw_devices_found": m84,
     "g_ui3_hw_ledger_device": MessageLookupByLibrary.simpleMessage(
       "[# Ĺéðĝéŗ Ðéṽìçé ~~~~~~#]",
     ),
@@ -4295,7 +4327,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_filter_mono": MessageLookupByLibrary.simpleMessage(
       "[# Ṁöñö ~~#]",
     ),
-    "g_ui3_live_filter_named": m83,
+    "g_ui3_live_filter_named": m85,
     "g_ui3_live_filter_natural": MessageLookupByLibrary.simpleMessage(
       "[# Ñàťüŗàĺ ~~~#]",
     ),
@@ -4324,7 +4356,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_gift_rose": MessageLookupByLibrary.simpleMessage(
       "[# Ŗöšé ~~#]",
     ),
-    "g_ui3_live_gift_sent": m84,
+    "g_ui3_live_gift_sent": m86,
     "g_ui3_live_hold_compare": MessageLookupByLibrary.simpleMessage(
       "[# Ĥöĺð ťö ṽìéŵ öŗìĝìñàĺ ~~~~~~~~~~#]",
     ),
@@ -4332,7 +4364,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_list": MessageLookupByLibrary.simpleMessage(
       "[# Ĺìṽé šťŗéàṁš ~~~~~~#]",
     ),
-    "g_ui3_live_load_failed": m85,
+    "g_ui3_live_load_failed": m87,
     "g_ui3_live_mute": MessageLookupByLibrary.simpleMessage("[# Ṁüťé ~~#]"),
     "g_ui3_live_pause_video": MessageLookupByLibrary.simpleMessage(
       "[# Ƥàüšé ṽìðéö ~~~~~#]",
@@ -4380,11 +4412,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_unmute": MessageLookupByLibrary.simpleMessage(
       "[# Üñṁüťé ~~~#]",
     ),
-    "g_ui3_live_user_joined": m86,
+    "g_ui3_live_user_joined": m88,
     "g_ui3_live_video_unavailable": MessageLookupByLibrary.simpleMessage(
       "[# Ṽìðéö ìš üñàṽàìĺàƀĺé. Öťĥéŗ ĺìṽé ƒéàťüŗéš šťìĺĺ ŵöŗķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
     ),
-    "g_ui3_live_viewers": m87,
+    "g_ui3_live_viewers": m89,
     "g_ui3_live_waiting_video": MessageLookupByLibrary.simpleMessage(
       "[# Ŵàìťìñĝ ƒöŗ ṽìðéö… ~~~~~~~~~#]",
     ),
@@ -4394,7 +4426,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_min_balance": MessageLookupByLibrary.simpleMessage(
       "[# Ṁìñìṁüṁ ƀàĺàñçé ~~~~~~~#]",
     ),
-    "g_ui3_missing_parent_chain": m88,
+    "g_ui3_missing_parent_chain": m90,
     "g_ui3_nft_transfer_unsupported": MessageLookupByLibrary.simpleMessage(
       "[# ÑƑŤ ťŗàñšƒéŗ ìš ñöť šüƥƥöŗťéð ~~~~~~~~~~~~~~#]",
     ),
@@ -4420,29 +4452,29 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_pred_closed": MessageLookupByLibrary.simpleMessage(
       "[# Çĺöšéð ~~~#]",
     ),
-    "g_ui3_pred_closes_in": m89,
-    "g_ui3_pred_held": m90,
+    "g_ui3_pred_closes_in": m91,
+    "g_ui3_pred_held": m92,
     "g_ui3_pred_redeem_winnings": MessageLookupByLibrary.simpleMessage(
       "[# Ŗéðééṁ ŵìññìñĝš ~~~~~~~#]",
     ),
     "g_ui3_pred_resolve": MessageLookupByLibrary.simpleMessage(
       "[# Ŗéšöĺṽé ~~~#]",
     ),
-    "g_ui3_pred_volume": m91,
+    "g_ui3_pred_volume": m93,
     "g_ui3_receipt_lookup_failed": MessageLookupByLibrary.simpleMessage(
       "[# Ŗéçéìƥť ĺööķüƥ ƒàìĺéð ~~~~~~~~~~#]",
     ),
     "g_ui3_remove_asset_message": MessageLookupByLibrary.simpleMessage(
       "[# Ìť ŵìĺĺ ñö ĺöñĝéŗ ƀé šĥöŵñ ìñ ťĥìš ŵàĺĺéť. Ýöüŗ àššéťš öñ çĥàìñ àŗé ñöť àƒƒéçťéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
     ),
-    "g_ui3_remove_asset_title": m92,
+    "g_ui3_remove_asset_title": m94,
     "g_ui3_remove_search_history_title": MessageLookupByLibrary.simpleMessage(
-      "[# Ŕéḿóṽé ţĥíś ŕéçéńţ śéàŕçĥ? ~~~#]",
+      "[# Ŗéṁöṽé ťĥìš ŗéçéñť šéàŗçĥ? ~~~~~~~~~~~~~#]",
     ),
     "g_ui3_rpc_genesis_unverified": MessageLookupByLibrary.simpleMessage(
       "[# Çàññöť ṽéŗìƒý ťĥé ŖƤÇ ĝéñéšìš ƀĺöçķ. Ñéťŵöŗķ ŵàš ñöť àððéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
     ),
-    "g_ui3_rpc_idn_hostname_warning": m93,
+    "g_ui3_rpc_idn_hostname_warning": m95,
     "g_ui3_rpc_url_not_configured": MessageLookupByLibrary.simpleMessage(
       "[# ŖƤÇ ÜŖĹ ñöť çöñƒìĝüŗéð ~~~~~~~~~~~#]",
     ),
@@ -4472,7 +4504,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_similar_address_title": MessageLookupByLibrary.simpleMessage(
       "[# Çĥéçķ ťĥé ƒüĺĺ ŗéçìƥìéñť àððŗéšš ~~~~~~~~~~~~~~~~#]",
     ),
-    "g_ui3_stake_confirm_message": m94,
+    "g_ui3_stake_confirm_message": m96,
     "g_ui3_supply": MessageLookupByLibrary.simpleMessage("[# Šüƥƥĺý ~~~#]"),
     "g_ui3_supply_apy": MessageLookupByLibrary.simpleMessage(
       "[# Šüƥƥĺý ÀƤÝ ~~~~~#]",
@@ -4493,7 +4525,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_token_contract_required": MessageLookupByLibrary.simpleMessage(
       "[# Ťöķéñ çöñťŗàçť àððŗéšš ìš ŗéɋüìŗéð ~~~~~~~~~~~~~~~~~#]",
     ),
-    "g_ui3_token_name_decimals": m95,
+    "g_ui3_token_name_decimals": m97,
     "g_ui3_turn_off": MessageLookupByLibrary.simpleMessage(
       "[# Ťüŗñ Öƒƒ ~~~~#]",
     ),
@@ -4511,6 +4543,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "[# Üƥðàťé àççöüñť éṁàìĺ ~~~~~~~~~~#]",
     ),
     "g_ui3_uptime": MessageLookupByLibrary.simpleMessage("[# Üƥťìṁé ~~~#]"),
+    "g_ui3_watch_asset_mismatch": MessageLookupByLibrary.simpleMessage(
+      "[# Ťĥé šìťé\'š ťöķéñ ðéťàìĺš ðìƒƒéŗ ƒŗöṁ ťĥé çöñťŗàçť. Ťĥé ṽàĺüéš šĥöŵñ ŵéŗé ŗéàð ƒŗöṁ ťĥé çöñťŗàçť. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
+    ),
     "g_ui3_ws_status": MessageLookupByLibrary.simpleMessage(
       "[# ŴŠ Šťàťüš ~~~~#]",
     ),
@@ -4523,7 +4558,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_algo_asset_add_fee": MessageLookupByLibrary.simpleMessage(
       "[# Àððìñĝ ťĥìš àššéť ŗéɋüìŗéš à ñéťŵöŗķ ƒéé. Ťàƥ Àðð ťö çöñťìñüé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
     ),
-    "g_ui_algo_asset_missing": m96,
+    "g_ui_algo_asset_missing": m98,
     "g_ui_assistant_hint": MessageLookupByLibrary.simpleMessage(
       "[# Àšķ àƀöüť ƀàĺàñçé, ƥöŗťƒöĺìö, ĝàš ~~~~~~~~~~~~~~~~#]",
     ),
@@ -4563,7 +4598,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_import_failed": MessageLookupByLibrary.simpleMessage(
       "[# Çöüĺð ñöť ŗéšťöŗé ťĥé ƀàçķüƥ. Çĥéçķ ťĥé ƥàššŵöŗð àñð ƀàçķüƥ ƒìĺé, ťĥéñ ťŗý àĝàìñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
     ),
-    "g_ui_backup_import_result": m97,
+    "g_ui_backup_import_result": m99,
     "g_ui_backup_import_wallets": MessageLookupByLibrary.simpleMessage(
       "[# Ìṁƥöŗť Ŵàĺĺéťš ~~~~~~~#]",
     ),
@@ -4612,8 +4647,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_warning": MessageLookupByLibrary.simpleMessage(
       "[# Ťĥìš ƀàçķüƥ çöñťàìñš ýöüŗ ƥŗìṽàťé ķéýš / ṁñéṁöñìçš, ŵàĺĺéť ƥàššŵöŗðš àñð ŵàĺĺéť šéťťìñĝš. Ķééƥ ťĥé ƀàçķüƥ ƒìĺé àñð ƥàššŵöŗð šàƒé. Ñéṽéŗ šĥàŗé ťĥéṁ ŵìťĥ àñýöñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
     ),
-    "g_ui_balance_value": m98,
-    "g_ui_base_fee_value": m99,
+    "g_ui_balance_value": m100,
+    "g_ui_base_fee_value": m101,
     "g_ui_buy_n_description": MessageLookupByLibrary.simpleMessage(
       "[# Ƥüŗçĥàšé Ñ ṽìà Ñ42 ƥŗöťöçöĺ ~~~~~~~~~~~~~#]",
     ),
@@ -4632,7 +4667,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_checking_approval": MessageLookupByLibrary.simpleMessage(
       "[# Çĥéçķìñĝ àƥƥŗöṽàĺ… ~~~~~~~~~#]",
     ),
-    "g_ui_clipboard_clear": m100,
+    "g_ui_clipboard_clear": m102,
     "g_ui_clipboard_empty": MessageLookupByLibrary.simpleMessage(
       "[# Çĺìƥƀöàŗð ìš éṁƥťý ~~~~~~~~~#]",
     ),
@@ -4654,18 +4689,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_csv_header_only": MessageLookupByLibrary.simpleMessage(
       "[# Ñö ðàťà ŗöŵš ƒöüñð (öñĺý ĥéàðéŗ ðéťéçťéð). ~~~~~~~~~~~~~~~~~~~~~#]",
     ),
-    "g_ui_csv_missing_fields": m101,
+    "g_ui_csv_missing_fields": m103,
     "g_ui_csv_no_data": MessageLookupByLibrary.simpleMessage(
       "[# Ñö ðàťà ƒöüñð àƒťéŗ ŗéṁöṽìñĝ çöṁṁéñťš. ~~~~~~~~~~~~~~~~~~~#]",
     ),
     "g_ui_custom_tag": MessageLookupByLibrary.simpleMessage(
       "[# Çüšťöṁ ťàĝ... ~~~~~~#]",
     ),
-    "g_ui_days": m102,
+    "g_ui_days": m104,
     "g_ui_destination_tag": MessageLookupByLibrary.simpleMessage(
       "[# Ðéšťìñàťìöñ Ťàĝ ~~~~~~~#]",
     ),
-    "g_ui_device_connected": m103,
+    "g_ui_device_connected": m105,
     "g_ui_dex_description": MessageLookupByLibrary.simpleMessage(
       "[# Šŵàƥ ťöķéñš ṽìà Üñìšŵàƥ / 1ìñçĥ / Ĵüƥìťéŗ ~~~~~~~~~~~~~~~~~~~~#]",
     ),
@@ -4700,9 +4735,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_gas_prediction": MessageLookupByLibrary.simpleMessage(
       "[# Ñéẋť Ɓĺöçķ Ĝàš Ƥŗéðìçťìöñ ~~~~~~~~~~~~#]",
     ),
-    "g_ui_gas_value": m104,
-    "g_ui_hours": m105,
-    "g_ui_import_valid": m106,
+    "g_ui_gas_value": m106,
+    "g_ui_hours": m107,
+    "g_ui_import_valid": m108,
     "g_ui_invalid_email": MessageLookupByLibrary.simpleMessage(
       "[# Éñťéŗ à ṽàĺìð éṁàìĺ àððŗéšš ~~~~~~~~~~~~~#]",
     ),
@@ -4718,19 +4753,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_limit_price": MessageLookupByLibrary.simpleMessage(
       "[# Ĺìṁìť Ƥŗìçé ~~~~~#]",
     ),
-    "g_ui_limit_price_pair": m107,
-    "g_ui_limit_value": m108,
+    "g_ui_limit_price_pair": m109,
+    "g_ui_limit_value": m110,
     "g_ui_liquidation_price": MessageLookupByLibrary.simpleMessage(
       "[# Ĺìɋüìðàťìöñ Ƥŗìçé ~~~~~~~~#]",
     ),
     "g_ui_margin_utilization": MessageLookupByLibrary.simpleMessage(
       "[# Üťìĺìžàťìöñ ~~~~~#]",
     ),
-    "g_ui_markets_count": m109,
+    "g_ui_markets_count": m111,
     "g_ui_memo": MessageLookupByLibrary.simpleMessage("[# Ṁéṁö ~~#]"),
     "g_ui_mempool": MessageLookupByLibrary.simpleMessage("[# Ṁéṁƥööĺ ~~~#]"),
     "g_ui_message": MessageLookupByLibrary.simpleMessage("[# Ṁéššàĝé ~~~#]"),
-    "g_ui_min_balance_value": m110,
+    "g_ui_min_balance_value": m112,
     "g_ui_mnemonic_wallet": MessageLookupByLibrary.simpleMessage(
       "[# Ṁñéṁöñìç ŵàĺĺéť ~~~~~~~#]",
     ),
@@ -4787,7 +4822,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_order_triggered": MessageLookupByLibrary.simpleMessage(
       "[# Ťŗìĝĝéŗéð ~~~~#]",
     ),
-    "g_ui_orders_count": m111,
+    "g_ui_orders_count": m113,
     "g_ui_orders_load_failed": MessageLookupByLibrary.simpleMessage(
       "[# Üñàƀĺé ťö ĺöàð ĺìṁìť öŗðéŗš ~~~~~~~~~~~~~#]",
     ),
@@ -4804,14 +4839,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "[# Ƥöƥüĺàŗ Ťöķéñš ~~~~~~~#]",
     ),
     "g_ui_position_size": MessageLookupByLibrary.simpleMessage("[# Šìžé ~~#]"),
-    "g_ui_positions_count": m112,
+    "g_ui_positions_count": m114,
     "g_ui_private_key_wallet": MessageLookupByLibrary.simpleMessage(
       "[# Ƥŗìṽàťé ķéý ŵàĺĺéť ~~~~~~~~~#]",
     ),
     "g_ui_read_only": MessageLookupByLibrary.simpleMessage(
       "[# Ŗéàð-öñĺý ~~~~#]",
     ),
-    "g_ui_recipients_count": m113,
+    "g_ui_recipients_count": m115,
     "g_ui_room_id": MessageLookupByLibrary.simpleMessage("[# Ŗööṁ ÌÐ ~~~#]"),
     "g_ui_save_failed": MessageLookupByLibrary.simpleMessage(
       "[# Šàṽé ƒàìĺéð. Ƥĺéàšé ťŗý àĝàìñ. ~~~~~~~~~~~~~~~#]",
@@ -4832,21 +4867,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_token_contract_hint": MessageLookupByLibrary.simpleMessage(
       "[# Ťöķéñ Çöñťŗàçť (0ẋ...) ~~~~~~~~~~~#]",
     ),
-    "g_ui_token_found": m114,
+    "g_ui_token_found": m116,
     "g_ui_token_lookup": MessageLookupByLibrary.simpleMessage(
       "[# Ĺööķìñĝ üƥ ťöķéñ ìñƒö… ~~~~~~~~~~~#]",
     ),
     "g_ui_token_manual": MessageLookupByLibrary.simpleMessage(
       "[# Ťöķéñ ñöť ƒöüñð ìñ ĺìšť — ƒìĺĺ šýṁƀöĺ & ðéçìṁàĺš ṁàñüàĺĺý ~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
     ),
-    "g_ui_token_value": m115,
+    "g_ui_token_value": m117,
     "g_ui_trade_delete_failed": MessageLookupByLibrary.simpleMessage(
       "[# Çöüĺð ñöť ðéĺéťé ťĥé ťŗàðé. Ƥĺéàšé ťŗý àĝàìñ. ~~~~~~~~~~~~~~~~~~~~~~#]",
     ),
     "g_ui_trade_save_failed": MessageLookupByLibrary.simpleMessage(
       "[# Çöüĺð ñöť šàṽé ťĥé ťŗàðé. Ƥĺéàšé ťŗý àĝàìñ. ~~~~~~~~~~~~~~~~~~~~~#]",
     ),
-    "g_ui_transaction_hash_value": m116,
+    "g_ui_transaction_hash_value": m118,
     "g_ui_unknown_status": MessageLookupByLibrary.simpleMessage(
       "[# Üñķñöŵñ šťàťüš ~~~~~~~#]",
     ),
@@ -4854,11 +4889,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_update_email": MessageLookupByLibrary.simpleMessage(
       "[# Üƥðàťé éṁàìĺ ~~~~~~#]",
     ),
-    "g_ui_validation_counts": m117,
+    "g_ui_validation_counts": m119,
     "g_ui_validation_issues": MessageLookupByLibrary.simpleMessage(
       "[# Ṽàĺìðàťìöñ Ìššüéš ~~~~~~~~#]",
     ),
-    "g_ui_validation_more": m118,
+    "g_ui_validation_more": m120,
     "g_ui_verification_code": MessageLookupByLibrary.simpleMessage(
       "[# Ṽéŗìƒìçàťìöñ çöðé ~~~~~~~~#]",
     ),
@@ -4871,7 +4906,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_volume_24h": MessageLookupByLibrary.simpleMessage(
       "[# 24ĥ Ṽöĺüṁé ~~~~~#]",
     ),
-    "g_ui_volume_interest": m119,
+    "g_ui_volume_interest": m121,
     "g_ui_wallet_ai": MessageLookupByLibrary.simpleMessage(
       "[# Ŵàĺĺéť ÀÌ ~~~~#]",
     ),
@@ -4884,7 +4919,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_wallet_loading": MessageLookupByLibrary.simpleMessage(
       "[# Ĺöàðìñĝ ŵàĺĺéť... ~~~~~~~~#]",
     ),
-    "g_ui_wallet_number": m120,
+    "g_ui_wallet_number": m122,
     "g_version_later": MessageLookupByLibrary.simpleMessage("[# Ĺàťéŗ ~~#]"),
     "g_wallet_balance_warning": MessageLookupByLibrary.simpleMessage(
       "[# Ɓàĺàñçé çöüĺð ñöť ƀé ŗéƒŗéšĥéð ~~~~~~~~~~~~~~~#]",
@@ -4907,11 +4942,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_wallet_prices_cached": MessageLookupByLibrary.simpleMessage(
       "[# Šàṽéð ƥŗìçéš ~~~~~~#]",
     ),
-    "g_wallet_prices_hours": m121,
+    "g_wallet_prices_hours": m123,
     "g_wallet_prices_just_updated": MessageLookupByLibrary.simpleMessage(
       "[# Üƥðàťéð ñöŵ ~~~~~#]",
     ),
-    "g_wallet_prices_minutes": m122,
+    "g_wallet_prices_minutes": m124,
     "g_wallet_prices_partial": MessageLookupByLibrary.simpleMessage(
       "[# Ƥàŗťìàĺ ƥŗìçéš ~~~~~~~#]",
     ),
@@ -4981,7 +5016,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "[# Ñééðš àťťéñťìöñ ~~~~~~~#]",
     ),
     "miningV3AutoNode": MessageLookupByLibrary.simpleMessage(
-      "[# Àüťöṁàťìç (ŗéçöṁṁéñðéð) ~~~~~~~~~~~~#]",
+      "[# Àüťöṁàťìç (ŗéçöṁṁéñðéð) ~~~~~~~~~~~#]",
     ),
     "miningV3AverageTime": MessageLookupByLibrary.simpleMessage(
       "[# Àṽĝ. ṽéŗìƒìçàťìöñ ~~~~~~~~#]",
@@ -4989,7 +5024,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3BackgroundPaused": MessageLookupByLibrary.simpleMessage(
       "[# Ƥàüšéð ìñ ƀàçķĝŗöüñð ~~~~~~~~~~#]",
     ),
-    "miningV3Block": m123,
+    "miningV3Block": m125,
     "miningV3BlockHash": MessageLookupByLibrary.simpleMessage(
       "[# Ɓĺöçķ ĥàšĥ ~~~~~#]",
     ),
@@ -5014,7 +5049,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3CopyHash": MessageLookupByLibrary.simpleMessage(
       "[# Çöƥý ƀĺöçķ ĥàšĥ ~~~~~~~#]",
     ),
-    "miningV3Device": m124,
+    "miningV3Device": m126,
     "miningV3Duration": MessageLookupByLibrary.simpleMessage(
       "[# Šéššìöñ ťìṁé ~~~~~~#]",
     ),
@@ -5042,7 +5077,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3LoadMore": MessageLookupByLibrary.simpleMessage(
       "[# Šĥöŵ ṁöŗé ƀĺöçķš ~~~~~~~~#]",
     ),
-    "miningV3Milliseconds": m125,
+    "miningV3Milliseconds": m127,
     "miningV3Node": MessageLookupByLibrary.simpleMessage(
       "[# Ṽéŗìƒìçàťìöñ ñöðé ~~~~~~~~#]",
     ),
@@ -5111,7 +5146,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "[# Šťàŗť ṁìñìñĝ ~~~~~~#]",
     ),
     "miningV3StartIssueHint": MessageLookupByLibrary.simpleMessage(
-      "[# Çĥööšé àñöťĥéŗ ñöðé àñð ťŗý àĝàìñ. ~~~~~~~~~~~~~~~~~~#]",
+      "[# Çĥööšé àñöťĥéŗ ñöðé àñð ťŗý àĝàìñ. ~~~~~~~~~~~~~~~~~#]",
     ),
     "miningV3SuccessRate": MessageLookupByLibrary.simpleMessage(
       "[# Ṽéŗìƒìçàťìöñ šüççéšš ~~~~~~~~~~#]",
@@ -5120,7 +5155,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "[# Ŗéçöŗðéð ťìṁé ~~~~~~#]",
     ),
     "miningV3Title": MessageLookupByLibrary.simpleMessage("[# Ṁìñìñĝ ~~~#]"),
-    "miningV3Transactions": m126,
+    "miningV3Transactions": m128,
     "miningV3TransactionsLabel": MessageLookupByLibrary.simpleMessage(
       "[# Ťŗàñšàçťìöñš ~~~~~~#]",
     ),
@@ -5131,7 +5166,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "[# Ṽéŗìƒìéð ƀĺöçķš ~~~~~~~#]",
     ),
     "next": MessageLookupByLibrary.simpleMessage("[# Ñéẋť ~~#]"),
-    "nicknameMessage": m127,
+    "nicknameMessage": m129,
     "personalInformation": MessageLookupByLibrary.simpleMessage(
       "[# Éðìť Ƥŗöƒìĺé ~~~~~~#]",
     ),

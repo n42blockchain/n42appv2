@@ -199,113 +199,119 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m76(address, asset) =>
       "Alamat penerima ${address} belum melakukan opt-in untuk aset ${asset} sehingga tidak dapat menerimanya.";
 
-  static String m77(action) => "Setujui ${action}";
+  static String m77(spender, token) =>
+      "Cabut izin ${spender} untuk membelanjakan ${token} Anda? Transaksi akan dikirim dan dikenai biaya gas.";
 
-  static String m78(name) => "${name} · Pengaturan tampilan aset";
+  static String m78(action) => "Setujui ${action}";
 
-  static String m79(index) =>
+  static String m79(name) => "${name} · Pengaturan tampilan aset";
+
+  static String m80(index) =>
       "Operasi #${index}: alamat atau jumlah tidak valid";
 
-  static String m80(action) => "Konfirmasi ${action}";
+  static String m81(amount, count) =>
+      "Ada ${amount} BTC di ${count} alamat lain dalam dompet ini, misalnya alamat kembalian yang dibuat aplikasi lain. Aplikasi ini hanya mengelola alamat pertama.";
 
-  static String m81(key) => "Kunci publik: ${key}";
+  static String m82(action) => "Konfirmasi ${action}";
 
-  static String m82(count) => "${count} perangkat ditemukan";
+  static String m83(key) => "Kunci publik: ${key}";
 
-  static String m83(name) => "Filter ${name}";
+  static String m84(count) => "${count} perangkat ditemukan";
 
-  static String m84(name, gift) => "${name} mengirim ${gift}";
+  static String m85(name) => "Filter ${name}";
 
-  static String m85(reason) => "Gagal memuat: ${reason}";
+  static String m86(name, gift) => "${name} mengirim ${gift}";
 
-  static String m86(name) => "${name} bergabung";
+  static String m87(reason) => "Gagal memuat: ${reason}";
 
-  static String m87(count) => "${count} penonton";
+  static String m88(name) => "${name} bergabung";
 
-  static String m88(value) => "Rantai induk untuk ${value} tidak ada";
+  static String m89(count) => "${count} penonton";
 
-  static String m89(time) => "Ditutup dalam ${time}";
+  static String m90(value) => "Rantai induk untuk ${value} tidak ada";
 
-  static String m90(shares) => "Dimiliki: ${shares}";
+  static String m91(time) => "Ditutup dalam ${time}";
 
-  static String m91(amount, symbol) => "Volume: ${amount} ${symbol}";
+  static String m92(shares) => "Dimiliki: ${shares}";
 
-  static String m92(name) => "Hapus ${name}?";
+  static String m93(amount, symbol) => "Volume: ${amount} ${symbol}";
 
-  static String m93(host) =>
+  static String m94(name) => "Hapus ${name}?";
+
+  static String m95(host) =>
       "Nama host RPC terinternasionalisasi: ${host}\\nNama ini mungkin mirip layanan lain. Verifikasi nama host ASCII secara terpisah.";
 
-  static String m94(amount, symbol, protocol) =>
+  static String m96(amount, symbol, protocol) =>
       "Stake ${amount} ${symbol} melalui ${protocol}? Ini akan mengirim transaksi on-chain dari dompet Anda.";
 
-  static String m95(name, decimals) => "${name} · ${decimals} desimal";
+  static String m97(name, decimals) => "${name} · ${decimals} desimal";
 
-  static String m96(asset, contract, address) =>
+  static String m98(asset, contract, address) =>
       "Aset ${asset} (${contract}) belum ditambahkan ke akun ${address}.";
 
-  static String m97(imported, skipped) =>
+  static String m99(imported, skipped) =>
       "Dompet yang diimpor: ${imported}. Dilewati: ${skipped}.";
 
-  static String m98(value) => "Saldo: ${value}";
+  static String m100(value) => "Saldo: ${value}";
 
-  static String m99(value) => "Biaya Dasar: ${value} Gwei";
+  static String m101(value) => "Biaya Dasar: ${value} Gwei";
 
-  static String m100(value) =>
+  static String m102(value) =>
       "Papan klip akan dihapus otomatis dalam ${value}s";
 
-  static String m101(value) => "Baris ${value}: bidang yang hilang";
+  static String m103(value) => "Baris ${value}: bidang yang hilang";
 
-  static String m102(value) => "${value}h";
+  static String m104(value) => "${value}h";
 
-  static String m103(value) => "Terhubung ke ${value}";
+  static String m105(value) => "Terhubung ke ${value}";
 
-  static String m104(value) => "Gas: ${value}";
+  static String m106(value) => "Gas: ${value}";
 
-  static String m105(value) => "${value}j";
+  static String m107(value) => "${value}j";
 
-  static String m106(value) => "Penerima yang valid (${value})";
+  static String m108(value) => "Penerima yang valid (${value})";
 
-  static String m107(quote, base) => "Harga Batas (${quote} per ${base})";
+  static String m109(quote, base) => "Harga Batas (${quote} per ${base})";
 
-  static String m108(value) => "Batas ${value}";
+  static String m110(value) => "Batas ${value}";
 
-  static String m109(value) => "Pasar (${value})";
+  static String m111(value) => "Pasar (${value})";
 
-  static String m110(value) => "Saldo minimum: ${value}";
+  static String m112(value) => "Saldo minimum: ${value}";
 
-  static String m111(value) => "Pesanan (${value})";
+  static String m113(value) => "Pesanan (${value})";
 
-  static String m112(value) => "Posisi (${value})";
+  static String m114(value) => "Posisi (${value})";
 
-  static String m113(value) => "Penerima: ${value}";
+  static String m115(value) => "Penerima: ${value}";
 
-  static String m114(value) => "Token ditemukan: ${value}";
+  static String m116(value) => "Token ditemukan: ${value}";
 
-  static String m115(value) => "Token: ${value}";
+  static String m117(value) => "Token: ${value}";
 
-  static String m116(value) => "Transaksi: ${value}";
+  static String m118(value) => "Transaksi: ${value}";
 
-  static String m117(valid, issues) => "Valid: ${valid}. Masalah: ${issues}.";
+  static String m119(valid, issues) => "Valid: ${valid}. Masalah: ${issues}.";
 
-  static String m118(value) => "… dan ${value} masalah lainnya";
+  static String m120(value) => "… dan ${value} masalah lainnya";
 
-  static String m119(volume, interest) => "Vol: ${volume} · OI: ${interest}";
+  static String m121(volume, interest) => "Vol: ${volume} · OI: ${interest}";
 
-  static String m120(value) => "Dompet ${value}";
+  static String m122(value) => "Dompet ${value}";
 
-  static String m121(value) => "Diperbarui ${value} jam lalu";
+  static String m123(value) => "Diperbarui ${value} jam lalu";
 
-  static String m122(value) => "Diperbarui ${value} menit lalu";
+  static String m124(value) => "Diperbarui ${value} menit lalu";
 
-  static String m123(number) => "Blok #${number}";
+  static String m125(number) => "Blok #${number}";
 
-  static String m124(index) => "Perangkat ${index}";
+  static String m126(index) => "Perangkat ${index}";
 
-  static String m125(value) => "${value} milidetik";
+  static String m127(value) => "${value} milidetik";
 
-  static String m126(count) => "${count} transaksi";
+  static String m128(count) => "${count} transaksi";
 
-  static String m127(value) => "0~${value} karakter";
+  static String m129(value) => "0~${value} karakter";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -2329,6 +2335,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_share_method": MessageLookupByLibrary.simpleMessage(
       "Metode berbagi",
     ),
+    "g_key_sim_balance_changes": MessageLookupByLibrary.simpleMessage(
+      "Perkiraan perubahan saldo",
+    ),
     "g_key_sim_gas_estimate": m31,
     "g_key_sim_reverted": MessageLookupByLibrary.simpleMessage(
       "Kemungkinan besar transaksi akan gagal",
@@ -3331,18 +3340,36 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_activation_time": MessageLookupByLibrary.simpleMessage(
       "Waktu Aktivasi",
     ),
+    "g_ui3_add_network_warning": MessageLookupByLibrary.simpleMessage(
+      "Jaringan berbahaya dapat menampilkan saldo palsu dan mencatat aktivitas Anda. Tambahkan hanya jaringan tepercaya.",
+    ),
     "g_ui3_address_or_ens": MessageLookupByLibrary.simpleMessage(
       "Alamat atau nama ENS",
     ),
     "g_ui3_algo_recipient_no_asset": m76,
-    "g_ui3_approve_action": m77,
+    "g_ui3_approvals_empty": MessageLookupByLibrary.simpleMessage(
+      "Tidak ada izin untuk kontrak ini.",
+    ),
+    "g_ui3_approvals_failed": MessageLookupByLibrary.simpleMessage(
+      "Izin pada jaringan ini tidak dapat diperiksa.",
+    ),
+    "g_ui3_approvals_revoke": MessageLookupByLibrary.simpleMessage("Cabut"),
+    "g_ui3_approvals_revoke_confirm": m77,
+    "g_ui3_approvals_scope": MessageLookupByLibrary.simpleMessage(
+      "Memeriksa izin token Anda untuk kontrak DEX, agregator, dan pasar NFT yang umum digunakan.",
+    ),
+    "g_ui3_approvals_title": MessageLookupByLibrary.simpleMessage("Izin token"),
+    "g_ui3_approvals_unlimited": MessageLookupByLibrary.simpleMessage(
+      "Tak Terbatas",
+    ),
+    "g_ui3_approve_action": m78,
     "g_ui3_approve_failed": MessageLookupByLibrary.simpleMessage(
       "Persetujuan gagal",
     ),
     "g_ui3_asset_controls_body": MessageLookupByLibrary.simpleMessage(
       "Pengaturan ini hanya memengaruhi tampilan di dompet ini. Menyembunyikan tidak mencabut persetujuan atau mengubah saldo. Karantina juga menonaktifkan pembukaan aset ini dari daftar dompet. Interaksi DApp tidak diblokir.",
     ),
-    "g_ui3_asset_controls_title": m78,
+    "g_ui3_asset_controls_title": m79,
     "g_ui3_asset_display_controls": MessageLookupByLibrary.simpleMessage(
       "Pengaturan tampilan aset",
     ),
@@ -3389,12 +3416,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_batch_nft_transfer": MessageLookupByLibrary.simpleMessage(
       "Transfer NFT massal",
     ),
-    "g_ui3_batch_operation_invalid": m79,
+    "g_ui3_batch_operation_invalid": m80,
     "g_ui3_borrow": MessageLookupByLibrary.simpleMessage("Pinjam"),
     "g_ui3_borrow_apr": MessageLookupByLibrary.simpleMessage("APR pinjaman"),
     "g_ui3_borrow_submitted": MessageLookupByLibrary.simpleMessage(
       "Pinjaman dikirim",
     ),
+    "g_ui3_btc_other_addresses": m81,
     "g_ui3_calldata_required": MessageLookupByLibrary.simpleMessage(
       "Calldata wajib diisi",
     ),
@@ -3413,7 +3441,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_close_all_tabs_confirm": MessageLookupByLibrary.simpleMessage(
       "Tutup semua tab?",
     ),
-    "g_ui3_confirm_action": m80,
+    "g_ui3_confirm_action": m82,
     "g_ui3_copy_template": MessageLookupByLibrary.simpleMessage(
       "Salin templat",
     ),
@@ -3495,7 +3523,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_falcon_owner_changed": MessageLookupByLibrary.simpleMessage(
       "Pemilik dompet berubah",
     ),
-    "g_ui3_falcon_public_key": m81,
+    "g_ui3_falcon_public_key": m83,
     "g_ui3_falcon_query_previous": MessageLookupByLibrary.simpleMessage(
       "Periksa pengiriman sebelumnya",
     ),
@@ -3529,7 +3557,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_hw_bt_permission_title": MessageLookupByLibrary.simpleMessage(
       "Izin Bluetooth diperlukan",
     ),
-    "g_ui3_hw_devices_found": m82,
+    "g_ui3_hw_devices_found": m84,
     "g_ui3_hw_ledger_device": MessageLookupByLibrary.simpleMessage(
       "Perangkat Ledger",
     ),
@@ -3638,7 +3666,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_filter_mono": MessageLookupByLibrary.simpleMessage(
       "Hitam putih",
     ),
-    "g_ui3_live_filter_named": m83,
+    "g_ui3_live_filter_named": m85,
     "g_ui3_live_filter_natural": MessageLookupByLibrary.simpleMessage("Alami"),
     "g_ui3_live_filter_original": MessageLookupByLibrary.simpleMessage("Asli"),
     "g_ui3_live_filter_vivid": MessageLookupByLibrary.simpleMessage("Cerah"),
@@ -3649,13 +3677,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_gift_diamond": MessageLookupByLibrary.simpleMessage("Berlian"),
     "g_ui3_live_gift_rocket": MessageLookupByLibrary.simpleMessage("Roket"),
     "g_ui3_live_gift_rose": MessageLookupByLibrary.simpleMessage("Mawar"),
-    "g_ui3_live_gift_sent": m84,
+    "g_ui3_live_gift_sent": m86,
     "g_ui3_live_hold_compare": MessageLookupByLibrary.simpleMessage(
       "Tahan untuk melihat asli",
     ),
     "g_ui3_live_like": MessageLookupByLibrary.simpleMessage("Suka"),
     "g_ui3_live_list": MessageLookupByLibrary.simpleMessage("Siaran langsung"),
-    "g_ui3_live_load_failed": m85,
+    "g_ui3_live_load_failed": m87,
     "g_ui3_live_mute": MessageLookupByLibrary.simpleMessage("Bisukan"),
     "g_ui3_live_pause_video": MessageLookupByLibrary.simpleMessage(
       "Jeda video",
@@ -3693,11 +3721,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "Beralih ke kamera belakang yang mendukung senter",
     ),
     "g_ui3_live_unmute": MessageLookupByLibrary.simpleMessage("Bunyikan"),
-    "g_ui3_live_user_joined": m86,
+    "g_ui3_live_user_joined": m88,
     "g_ui3_live_video_unavailable": MessageLookupByLibrary.simpleMessage(
       "Video tidak tersedia. Fitur siaran lainnya tetap berfungsi.",
     ),
-    "g_ui3_live_viewers": m87,
+    "g_ui3_live_viewers": m89,
     "g_ui3_live_waiting_video": MessageLookupByLibrary.simpleMessage(
       "Menunggu video…",
     ),
@@ -3705,7 +3733,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_market": MessageLookupByLibrary.simpleMessage("Pasar"),
     "g_ui3_method": MessageLookupByLibrary.simpleMessage("Metode"),
     "g_ui3_min_balance": MessageLookupByLibrary.simpleMessage("Saldo minimum"),
-    "g_ui3_missing_parent_chain": m88,
+    "g_ui3_missing_parent_chain": m90,
     "g_ui3_nft_transfer_unsupported": MessageLookupByLibrary.simpleMessage(
       "Transfer NFT tidak didukung",
     ),
@@ -3727,29 +3755,29 @@ class MessageLookup extends MessageLookupByLibrary {
       "Klaim pengembalian dana",
     ),
     "g_ui3_pred_closed": MessageLookupByLibrary.simpleMessage("Ditutup"),
-    "g_ui3_pred_closes_in": m89,
-    "g_ui3_pred_held": m90,
+    "g_ui3_pred_closes_in": m91,
+    "g_ui3_pred_held": m92,
     "g_ui3_pred_redeem_winnings": MessageLookupByLibrary.simpleMessage(
       "Tukarkan kemenangan",
     ),
     "g_ui3_pred_resolve": MessageLookupByLibrary.simpleMessage(
       "Tetapkan hasil",
     ),
-    "g_ui3_pred_volume": m91,
+    "g_ui3_pred_volume": m93,
     "g_ui3_receipt_lookup_failed": MessageLookupByLibrary.simpleMessage(
       "Pencarian tanda terima gagal",
     ),
     "g_ui3_remove_asset_message": MessageLookupByLibrary.simpleMessage(
       "Aset ini tidak akan ditampilkan lagi di dompet ini. Aset Anda di chain tidak terpengaruh.",
     ),
-    "g_ui3_remove_asset_title": m92,
+    "g_ui3_remove_asset_title": m94,
     "g_ui3_remove_search_history_title": MessageLookupByLibrary.simpleMessage(
       "Hapus pencarian terbaru ini?",
     ),
     "g_ui3_rpc_genesis_unverified": MessageLookupByLibrary.simpleMessage(
       "Tidak dapat memverifikasi blok genesis RPC. Jaringan tidak ditambahkan.",
     ),
-    "g_ui3_rpc_idn_hostname_warning": m93,
+    "g_ui3_rpc_idn_hostname_warning": m95,
     "g_ui3_rpc_url_not_configured": MessageLookupByLibrary.simpleMessage(
       "URL RPC belum dikonfigurasi",
     ),
@@ -3777,7 +3805,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_similar_address_title": MessageLookupByLibrary.simpleMessage(
       "Periksa alamat penerima lengkap",
     ),
-    "g_ui3_stake_confirm_message": m94,
+    "g_ui3_stake_confirm_message": m96,
     "g_ui3_supply": MessageLookupByLibrary.simpleMessage("Pasok"),
     "g_ui3_supply_apy": MessageLookupByLibrary.simpleMessage("APY pasokan"),
     "g_ui3_supply_submitted": MessageLookupByLibrary.simpleMessage(
@@ -3796,7 +3824,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_token_contract_required": MessageLookupByLibrary.simpleMessage(
       "Alamat kontrak token wajib diisi",
     ),
-    "g_ui3_token_name_decimals": m95,
+    "g_ui3_token_name_decimals": m97,
     "g_ui3_turn_off": MessageLookupByLibrary.simpleMessage("Nonaktifkan"),
     "g_ui3_turn_off_verification_message": MessageLookupByLibrary.simpleMessage(
       "Pengaturan tersimpannya akan dihapus. Anda perlu mengaturnya ulang untuk mengaktifkannya kembali.",
@@ -3812,6 +3840,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Perbarui email akun",
     ),
     "g_ui3_uptime": MessageLookupByLibrary.simpleMessage("Waktu aktif"),
+    "g_ui3_watch_asset_mismatch": MessageLookupByLibrary.simpleMessage(
+      "Detail token dari situs berbeda dengan kontrak. Nilai yang ditampilkan dibaca dari kontrak.",
+    ),
     "g_ui3_ws_status": MessageLookupByLibrary.simpleMessage("Status WS"),
     "g_ui_aave_lending": MessageLookupByLibrary.simpleMessage(
       "Peminjaman Aave V3",
@@ -3820,7 +3851,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_algo_asset_add_fee": MessageLookupByLibrary.simpleMessage(
       "Menambahkan aset ini memerlukan biaya jaringan. Ketuk Tambah untuk melanjutkan.",
     ),
-    "g_ui_algo_asset_missing": m96,
+    "g_ui_algo_asset_missing": m98,
     "g_ui_assistant_hint": MessageLookupByLibrary.simpleMessage(
       "Tanya tentang saldo, portofolio, gas",
     ),
@@ -3854,7 +3885,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_import_failed": MessageLookupByLibrary.simpleMessage(
       "Tidak dapat mengembalikan cadangan. Periksa kata sandi dan file cadangan, lalu coba lagi.",
     ),
-    "g_ui_backup_import_result": m97,
+    "g_ui_backup_import_result": m99,
     "g_ui_backup_import_wallets": MessageLookupByLibrary.simpleMessage(
       "Impor Dompet",
     ),
@@ -3903,8 +3934,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_warning": MessageLookupByLibrary.simpleMessage(
       "Cadangan ini berisi kunci pribadi / mnemonic, kata sandi dompet, dan pengaturan dompet. Simpan file cadangan dan kata sandi dengan aman. Jangan pernah berbagi dengan siapa pun.",
     ),
-    "g_ui_balance_value": m98,
-    "g_ui_base_fee_value": m99,
+    "g_ui_balance_value": m100,
+    "g_ui_base_fee_value": m101,
     "g_ui_buy_n_description": MessageLookupByLibrary.simpleMessage(
       "Beli N melalui protokol N42",
     ),
@@ -3921,7 +3952,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_checking_approval": MessageLookupByLibrary.simpleMessage(
       "Memeriksa persetujuan...",
     ),
-    "g_ui_clipboard_clear": m100,
+    "g_ui_clipboard_clear": m102,
     "g_ui_clipboard_empty": MessageLookupByLibrary.simpleMessage(
       "Papan klip kosong",
     ),
@@ -3941,14 +3972,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_csv_header_only": MessageLookupByLibrary.simpleMessage(
       "Tidak ditemukan baris data (hanya header yang terdeteksi).",
     ),
-    "g_ui_csv_missing_fields": m101,
+    "g_ui_csv_missing_fields": m103,
     "g_ui_csv_no_data": MessageLookupByLibrary.simpleMessage(
       "Tidak ditemukan data setelah menghapus komentar.",
     ),
     "g_ui_custom_tag": MessageLookupByLibrary.simpleMessage("Label kustom..."),
-    "g_ui_days": m102,
+    "g_ui_days": m104,
     "g_ui_destination_tag": MessageLookupByLibrary.simpleMessage("Tag Tujuan"),
-    "g_ui_device_connected": m103,
+    "g_ui_device_connected": m105,
     "g_ui_dex_description": MessageLookupByLibrary.simpleMessage(
       "Tukar token melalui Uniswap / 1inch / Jupiter",
     ),
@@ -3981,9 +4012,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_gas_prediction": MessageLookupByLibrary.simpleMessage(
       "Perkiraan Gas Blok Berikutnya",
     ),
-    "g_ui_gas_value": m104,
-    "g_ui_hours": m105,
-    "g_ui_import_valid": m106,
+    "g_ui_gas_value": m106,
+    "g_ui_hours": m107,
+    "g_ui_import_valid": m108,
     "g_ui_invalid_email": MessageLookupByLibrary.simpleMessage(
       "Masukkan alamat email yang valid",
     ),
@@ -3993,19 +4024,19 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_ui_limit_orders": MessageLookupByLibrary.simpleMessage("Pesanan Batas"),
     "g_ui_limit_price": MessageLookupByLibrary.simpleMessage("Harga Batas"),
-    "g_ui_limit_price_pair": m107,
-    "g_ui_limit_value": m108,
+    "g_ui_limit_price_pair": m109,
+    "g_ui_limit_value": m110,
     "g_ui_liquidation_price": MessageLookupByLibrary.simpleMessage(
       "Harga Likuidasi",
     ),
     "g_ui_margin_utilization": MessageLookupByLibrary.simpleMessage(
       "Pemanfaatan",
     ),
-    "g_ui_markets_count": m109,
+    "g_ui_markets_count": m111,
     "g_ui_memo": MessageLookupByLibrary.simpleMessage("Memo"),
     "g_ui_mempool": MessageLookupByLibrary.simpleMessage("Mempool"),
     "g_ui_message": MessageLookupByLibrary.simpleMessage("Pesan"),
-    "g_ui_min_balance_value": m110,
+    "g_ui_min_balance_value": m112,
     "g_ui_mnemonic_wallet": MessageLookupByLibrary.simpleMessage(
       "Dompet mnemonic",
     ),
@@ -4054,7 +4085,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Tempatkan Pesanan Batas",
     ),
     "g_ui_order_triggered": MessageLookupByLibrary.simpleMessage("Dipicu"),
-    "g_ui_orders_count": m111,
+    "g_ui_orders_count": m113,
     "g_ui_orders_load_failed": MessageLookupByLibrary.simpleMessage(
       "Tidak dapat memuat pesanan batas",
     ),
@@ -4071,12 +4102,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Token Populer",
     ),
     "g_ui_position_size": MessageLookupByLibrary.simpleMessage("Ukuran"),
-    "g_ui_positions_count": m112,
+    "g_ui_positions_count": m114,
     "g_ui_private_key_wallet": MessageLookupByLibrary.simpleMessage(
       "Dompet kunci pribadi",
     ),
     "g_ui_read_only": MessageLookupByLibrary.simpleMessage("Hanya Baca"),
-    "g_ui_recipients_count": m113,
+    "g_ui_recipients_count": m115,
     "g_ui_room_id": MessageLookupByLibrary.simpleMessage("ID Ruangan"),
     "g_ui_save_failed": MessageLookupByLibrary.simpleMessage(
       "Gagal menyimpan. Silakan coba lagi.",
@@ -4093,31 +4124,31 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_token_contract_hint": MessageLookupByLibrary.simpleMessage(
       "Kontrak Token (0x...)",
     ),
-    "g_ui_token_found": m114,
+    "g_ui_token_found": m116,
     "g_ui_token_lookup": MessageLookupByLibrary.simpleMessage(
       "Mencari informasi token...",
     ),
     "g_ui_token_manual": MessageLookupByLibrary.simpleMessage(
       "Token tidak ditemukan dalam daftar — isi simbol dan desimal secara manual",
     ),
-    "g_ui_token_value": m115,
+    "g_ui_token_value": m117,
     "g_ui_trade_delete_failed": MessageLookupByLibrary.simpleMessage(
       "Tidak dapat menghapus perdagangan. Silakan coba lagi.",
     ),
     "g_ui_trade_save_failed": MessageLookupByLibrary.simpleMessage(
       "Tidak dapat menyimpan perdagangan. Silakan coba lagi.",
     ),
-    "g_ui_transaction_hash_value": m116,
+    "g_ui_transaction_hash_value": m118,
     "g_ui_unknown_status": MessageLookupByLibrary.simpleMessage(
       "Status tidak diketahui",
     ),
     "g_ui_update": MessageLookupByLibrary.simpleMessage("Perbarui"),
     "g_ui_update_email": MessageLookupByLibrary.simpleMessage("Perbarui email"),
-    "g_ui_validation_counts": m117,
+    "g_ui_validation_counts": m119,
     "g_ui_validation_issues": MessageLookupByLibrary.simpleMessage(
       "Masalah Validasi",
     ),
-    "g_ui_validation_more": m118,
+    "g_ui_validation_more": m120,
     "g_ui_verification_code": MessageLookupByLibrary.simpleMessage(
       "Kode verifikasi",
     ),
@@ -4126,7 +4157,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Lihat Data Pasar",
     ),
     "g_ui_volume_24h": MessageLookupByLibrary.simpleMessage("Volume 24 jam"),
-    "g_ui_volume_interest": m119,
+    "g_ui_volume_interest": m121,
     "g_ui_wallet_ai": MessageLookupByLibrary.simpleMessage("AI Dompet"),
     "g_ui_wallet_get_started": MessageLookupByLibrary.simpleMessage(
       "Buat atau impor dompet untuk memulai",
@@ -4137,7 +4168,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_wallet_loading": MessageLookupByLibrary.simpleMessage(
       "Memuat dompet...",
     ),
-    "g_ui_wallet_number": m120,
+    "g_ui_wallet_number": m122,
     "g_version_later": MessageLookupByLibrary.simpleMessage("Nanti"),
     "g_wallet_balance_warning": MessageLookupByLibrary.simpleMessage(
       "Saldo tidak dapat diperbarui",
@@ -4156,11 +4187,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_wallet_prices_cached": MessageLookupByLibrary.simpleMessage(
       "Harga yang disimpan",
     ),
-    "g_wallet_prices_hours": m121,
+    "g_wallet_prices_hours": m123,
     "g_wallet_prices_just_updated": MessageLookupByLibrary.simpleMessage(
       "Diperbarui sekarang",
     ),
-    "g_wallet_prices_minutes": m122,
+    "g_wallet_prices_minutes": m124,
     "g_wallet_prices_partial": MessageLookupByLibrary.simpleMessage(
       "Harga sebagian",
     ),
@@ -4232,7 +4263,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3BackgroundPaused": MessageLookupByLibrary.simpleMessage(
       "Dijeda di latar belakang",
     ),
-    "miningV3Block": m123,
+    "miningV3Block": m125,
     "miningV3BlockHash": MessageLookupByLibrary.simpleMessage("Hash blok"),
     "miningV3Certified": MessageLookupByLibrary.simpleMessage(
       "Blok bersertifikat",
@@ -4247,7 +4278,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "miningV3Copied": MessageLookupByLibrary.simpleMessage("Hash blok disalin"),
     "miningV3CopyHash": MessageLookupByLibrary.simpleMessage("Salin hash blok"),
-    "miningV3Device": m124,
+    "miningV3Device": m126,
     "miningV3Duration": MessageLookupByLibrary.simpleMessage("Waktu sesi"),
     "miningV3EmptyBody": MessageLookupByLibrary.simpleMessage(
       "Mulai menambang untuk melihat blok terverifikasi dan sertifikat Anda.",
@@ -4269,7 +4300,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3LoadMore": MessageLookupByLibrary.simpleMessage(
       "Tampilkan lebih banyak blok",
     ),
-    "miningV3Milliseconds": m125,
+    "miningV3Milliseconds": m127,
     "miningV3Node": MessageLookupByLibrary.simpleMessage("Node verifikasi"),
     "miningV3NodeHint": MessageLookupByLibrary.simpleMessage(
       "Hubungkan ke node untuk mulai memverifikasi blok.",
@@ -4337,7 +4368,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "miningV3Time": MessageLookupByLibrary.simpleMessage("Waktu pencatatan"),
     "miningV3Title": MessageLookupByLibrary.simpleMessage("Penambangan"),
-    "miningV3Transactions": m126,
+    "miningV3Transactions": m128,
     "miningV3TransactionsLabel": MessageLookupByLibrary.simpleMessage(
       "Transaksi",
     ),
@@ -4348,7 +4379,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Blok terverifikasi",
     ),
     "next": MessageLookupByLibrary.simpleMessage("Selanjutnya"),
-    "nicknameMessage": m127,
+    "nicknameMessage": m129,
     "personalInformation": MessageLookupByLibrary.simpleMessage("Edit Profil"),
     "photograph": MessageLookupByLibrary.simpleMessage("Foto"),
     "please_input_address": MessageLookupByLibrary.simpleMessage(

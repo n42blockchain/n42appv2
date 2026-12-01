@@ -2030,5 +2030,16 @@
   "g_ui3_stake_confirm_message": "Mettere in staking {amount} {symbol} con {protocol}? Verrà inviata una transazione on-chain dal tuo wallet.",
   "g_ui3_unknown": "Sconosciuto",
   "g_ui3_uptime": "Disponibilità",
-  "g_ui3_ws_status": "Stato WS"
+  "g_ui3_ws_status": "Stato WS",
+  "g_ui3_watch_asset_mismatch": "I dati del token sul sito differiscono da quelli del contratto. I valori mostrati sono stati letti dal contratto.",
+  "g_ui3_add_network_warning": "Una rete dannosa può mostrare saldi falsi e registrare la tua attività. Aggiungi solo reti attendibili.",
+  "g_ui3_approvals_title": "Autorizzazioni dei token",
+  "g_ui3_approvals_scope": "Verifica le autorizzazioni dei tuoi token per i contratti più comuni di DEX, aggregatori e mercati NFT.",
+  "g_ui3_approvals_empty": "Questi contratti non hanno autorizzazioni.",
+  "g_ui3_approvals_unlimited": "Illimitato",
+  "g_ui3_approvals_revoke": "Revoca",
+  "g_ui3_approvals_revoke_confirm": "Revocare a {spender} il permesso di spendere i tuoi {token}? Verrà inviata una transazione con una commissione gas.",
+  "g_ui3_approvals_failed": "Impossibile verificare le autorizzazioni su questa rete.",
+  "g_key_sim_balance_changes": "Variazioni stimate del saldo",
+  "g_ui3_btc_other_addresses": "Ci sono {amount} BTC su altri {count} indirizzi di questo portafoglio, ad esempio indirizzi di resto creati da un’altra app. Questa app gestisce solo il primo indirizzo."
 }

@@ -2030,5 +2030,16 @@
   "g_ui3_stake_confirm_message": "Stake {amount} {symbol} qua {protocol}? Thao tác này sẽ gửi một giao dịch on-chain từ ví của bạn.",
   "g_ui3_unknown": "Không xác định",
   "g_ui3_uptime": "Thời gian hoạt động",
-  "g_ui3_ws_status": "Trạng thái WS"
+  "g_ui3_ws_status": "Trạng thái WS",
+  "g_ui3_watch_asset_mismatch": "Thông tin token trên trang web khác với thông tin trong hợp đồng. Các giá trị hiển thị được đọc từ hợp đồng.",
+  "g_ui3_add_network_warning": "Mạng độc hại có thể hiển thị số dư giả và ghi lại hoạt động của bạn. Chỉ thêm mạng bạn tin cậy.",
+  "g_ui3_approvals_title": "Quyền sử dụng token",
+  "g_ui3_approvals_scope": "Kiểm tra quyền sử dụng token bạn đã cấp cho các hợp đồng DEX, bộ tổng hợp và sàn NFT phổ biến.",
+  "g_ui3_approvals_empty": "Các hợp đồng này chưa được cấp quyền.",
+  "g_ui3_approvals_unlimited": "Không giới hạn",
+  "g_ui3_approvals_revoke": "Thu hồi",
+  "g_ui3_approvals_revoke_confirm": "Thu hồi quyền sử dụng {token} của {spender}? Một giao dịch sẽ được gửi và bạn sẽ phải trả phí gas.",
+  "g_ui3_approvals_failed": "Không thể kiểm tra quyền trên mạng này.",
+  "g_key_sim_balance_changes": "Thay đổi số dư ước tính",
+  "g_ui3_btc_other_addresses": "Có {amount} BTC ở {count} địa chỉ khác của ví này, chẳng hạn như địa chỉ nhận tiền thừa do ứng dụng khác tạo. Ứng dụng này chỉ quản lý địa chỉ đầu tiên."
 }

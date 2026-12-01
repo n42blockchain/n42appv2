@@ -2030,5 +2030,16 @@
   "g_ui3_stake_confirm_message": "{protocol} で {amount} {symbol} をステーキングしますか？ウォレットからオンチェーン取引が送信されます。",
   "g_ui3_unknown": "不明",
   "g_ui3_uptime": "稼働率",
-  "g_ui3_ws_status": "WS ステータス"
+  "g_ui3_ws_status": "WS ステータス",
+  "g_ui3_watch_asset_mismatch": "サイトのトークン情報がコントラクトの情報と異なります。表示中の値はコントラクトから取得したものです。",
+  "g_ui3_add_network_warning": "悪意のあるネットワークは偽の残高を表示したり、操作履歴を記録したりすることがあります。信頼できるネットワークのみ追加してください。",
+  "g_ui3_approvals_title": "トークンの利用許可",
+  "g_ui3_approvals_scope": "主なDEX、アグリゲーター、NFTマーケットプレイスのコントラクトに付与したトークンの利用許可を確認します。",
+  "g_ui3_approvals_empty": "これらのコントラクトに利用許可はありません。",
+  "g_ui3_approvals_unlimited": "無制限",
+  "g_ui3_approvals_revoke": "取り消し",
+  "g_ui3_approvals_revoke_confirm": "{spender} に付与した {token} の利用許可を取り消しますか？ トランザクションが送信され、ガス代がかかります。",
+  "g_ui3_approvals_failed": "このネットワークの利用許可を確認できませんでした。",
+  "g_key_sim_balance_changes": "残高の推定変動",
+  "g_ui3_btc_other_addresses": "このウォレットの他の {count} 件のアドレスに {amount} BTC があります。他のアプリが作成したお釣り用アドレスなどが該当します。このアプリは最初のアドレスのみ管理します。"
 }

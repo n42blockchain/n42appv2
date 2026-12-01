@@ -184,116 +184,116 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m76(address, asset) => "收款地址 ${address} 尚未加入資產 ${asset},無法接收。";
 
-  static String m128(spender, token) =>
+  static String m77(spender, token) =>
       "撤銷 ${spender} 動用你的 ${token} 的權限？這會發送一筆交易並消耗手續費。";
 
-  static String m77(action) => "授權${action}";
+  static String m78(action) => "授權${action}";
 
-  static String m78(name) => "${name} · 資產顯示設定";
+  static String m79(name) => "${name} · 資產顯示設定";
 
-  static String m79(index) => "操作 #${index}：地址或金額無效";
+  static String m80(index) => "操作 #${index}：地址或金額無效";
 
-  static String m129(amount, count) =>
+  static String m81(amount, count) =>
       "此錢包另有 ${amount} BTC 位於 ${count} 個其他地址（例如其他應用產生的找零地址）。本應用只管理第一個地址。";
 
-  static String m80(action) => "確認${action}";
+  static String m82(action) => "確認${action}";
 
-  static String m81(key) => "公鑰：${key}";
+  static String m83(key) => "公鑰：${key}";
 
-  static String m82(count) => "找到 ${count} 台裝置";
+  static String m84(count) => "找到 ${count} 台裝置";
 
-  static String m83(name) => "${name}濾鏡";
+  static String m85(name) => "${name}濾鏡";
 
-  static String m84(name, gift) => "${name} 送出 ${gift}";
+  static String m86(name, gift) => "${name} 送出 ${gift}";
 
-  static String m85(reason) => "載入失敗：${reason}";
+  static String m87(reason) => "載入失敗：${reason}";
 
-  static String m86(name) => "${name} 來了";
+  static String m88(name) => "${name} 來了";
 
-  static String m87(count) => "${count} 人";
+  static String m89(count) => "${count} 人";
 
-  static String m88(value) => "缺少 ${value} 的父鏈";
+  static String m90(value) => "缺少 ${value} 的父鏈";
 
-  static String m89(time) => "${time} 後截止";
+  static String m91(time) => "${time} 後截止";
 
-  static String m90(shares) => "持 ${shares}";
+  static String m92(shares) => "持 ${shares}";
 
-  static String m91(amount, symbol) => "成交量 ${amount} ${symbol}";
+  static String m93(amount, symbol) => "成交量 ${amount} ${symbol}";
 
-  static String m92(name) => "移除 ${name}？";
+  static String m94(name) => "移除 ${name}？";
 
-  static String m93(host) =>
+  static String m95(host) =>
       "國際化 RPC 主機名稱：${host}\\n此名稱可能與其他服務相似，請另行核實其 ASCII 主機名稱。";
 
-  static String m94(amount, symbol, protocol) =>
+  static String m96(amount, symbol, protocol) =>
       "透過 ${protocol} 質押 ${amount} ${symbol}？這將從您的錢包發送一筆鏈上交易。";
 
-  static String m95(name, decimals) => "${name} · ${decimals} 位小數";
+  static String m97(name, decimals) => "${name} · ${decimals} 位小數";
 
-  static String m96(asset, contract, address) =>
+  static String m98(asset, contract, address) =>
       "帳戶 ${address} 尚未新增資產 ${asset}（${contract}）。";
 
-  static String m97(imported, skipped) => "已匯入錢包：${imported}。已略過：${skipped}。";
+  static String m99(imported, skipped) => "已匯入錢包：${imported}。已略過：${skipped}。";
 
-  static String m98(value) => "餘額：${value}";
+  static String m100(value) => "餘額：${value}";
 
-  static String m99(value) => "基礎費用：${value} Gwei";
+  static String m101(value) => "基礎費用：${value} Gwei";
 
-  static String m100(value) => "剪貼簿將於 ${value} 秒後自動清除";
+  static String m102(value) => "剪貼簿將於 ${value} 秒後自動清除";
 
-  static String m101(value) => "第 ${value} 列：缺少欄位";
+  static String m103(value) => "第 ${value} 列：缺少欄位";
 
-  static String m102(value) => "${value} 天";
+  static String m104(value) => "${value} 天";
 
-  static String m103(value) => "已連線至 ${value}";
+  static String m105(value) => "已連線至 ${value}";
 
-  static String m104(value) => "Gas 費用：${value}";
+  static String m106(value) => "Gas 費用：${value}";
 
-  static String m105(value) => "${value} 小時";
+  static String m107(value) => "${value} 小時";
 
-  static String m106(value) => "匯入有效收款人（${value}）";
+  static String m108(value) => "匯入有效收款人（${value}）";
 
-  static String m107(quote, base) => "限價（每 ${base} 的 ${quote} 價格）";
+  static String m109(quote, base) => "限價（每 ${base} 的 ${quote} 價格）";
 
-  static String m108(value) => "限價 ${value}";
+  static String m110(value) => "限價 ${value}";
 
-  static String m109(value) => "行情（${value}）";
+  static String m111(value) => "行情（${value}）";
 
-  static String m110(value) => "最低餘額：${value}";
+  static String m112(value) => "最低餘額：${value}";
 
-  static String m111(value) => "訂單（${value}）";
+  static String m113(value) => "訂單（${value}）";
 
-  static String m112(value) => "持倉（${value}）";
+  static String m114(value) => "持倉（${value}）";
 
-  static String m113(value) => "收款人：${value}";
+  static String m115(value) => "收款人：${value}";
 
-  static String m114(value) => "已找到代幣：${value}";
+  static String m116(value) => "已找到代幣：${value}";
 
-  static String m115(value) => "代幣：${value}";
+  static String m117(value) => "代幣：${value}";
 
-  static String m116(value) => "交易：${value}";
+  static String m118(value) => "交易：${value}";
 
-  static String m117(valid, issues) => "有效：${valid}。問題：${issues}。";
+  static String m119(valid, issues) => "有效：${valid}。問題：${issues}。";
 
-  static String m118(value) => "…另有 ${value} 個問題";
+  static String m120(value) => "…另有 ${value} 個問題";
 
-  static String m119(volume, interest) => "成交量：${volume} · 未平倉量：${interest}";
+  static String m121(volume, interest) => "成交量：${volume} · 未平倉量：${interest}";
 
-  static String m120(value) => "錢包 ${value}";
+  static String m122(value) => "錢包 ${value}";
 
-  static String m121(value) => "${value} 小時前更新";
+  static String m123(value) => "${value} 小時前更新";
 
-  static String m122(value) => "${value} 分鐘前更新";
+  static String m124(value) => "${value} 分鐘前更新";
 
-  static String m123(number) => "區塊 #${number}";
+  static String m125(number) => "區塊 #${number}";
 
-  static String m124(index) => "裝置 ${index}";
+  static String m126(index) => "裝置 ${index}";
 
-  static String m125(value) => "${value} 毫秒";
+  static String m127(value) => "${value} 毫秒";
 
-  static String m126(count) => "${count} 筆交易";
+  static String m128(count) => "${count} 筆交易";
 
-  static String m127(value) => "0~${value} 個字符";
+  static String m129(value) => "0~${value} 個字符";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -2330,18 +2330,18 @@ class MessageLookup extends MessageLookupByLibrary {
       "無法在此網路上檢查授權。",
     ),
     "g_ui3_approvals_revoke": MessageLookupByLibrary.simpleMessage("撤銷"),
-    "g_ui3_approvals_revoke_confirm": m128,
+    "g_ui3_approvals_revoke_confirm": m77,
     "g_ui3_approvals_scope": MessageLookupByLibrary.simpleMessage(
       "檢查你的代幣對常見 DEX、聚合器與 NFT 市場合約的授權。",
     ),
     "g_ui3_approvals_title": MessageLookupByLibrary.simpleMessage("代幣授權"),
     "g_ui3_approvals_unlimited": MessageLookupByLibrary.simpleMessage("無限額"),
-    "g_ui3_approve_action": m77,
+    "g_ui3_approve_action": m78,
     "g_ui3_approve_failed": MessageLookupByLibrary.simpleMessage("授權失敗"),
     "g_ui3_asset_controls_body": MessageLookupByLibrary.simpleMessage(
       "這些設定只影響本錢包的顯示。隱藏不會撤銷授權，也不會改變餘額。隔離還會禁止從錢包列表開啟此資產。DApp 互動不受限制。",
     ),
-    "g_ui3_asset_controls_title": m78,
+    "g_ui3_asset_controls_title": m79,
     "g_ui3_asset_display_controls": MessageLookupByLibrary.simpleMessage(
       "資產顯示設定",
     ),
@@ -2378,11 +2378,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_batch_nft_transfer": MessageLookupByLibrary.simpleMessage(
       "批次轉移 NFT",
     ),
-    "g_ui3_batch_operation_invalid": m79,
+    "g_ui3_batch_operation_invalid": m80,
     "g_ui3_borrow": MessageLookupByLibrary.simpleMessage("借款"),
     "g_ui3_borrow_apr": MessageLookupByLibrary.simpleMessage("借款年利率"),
     "g_ui3_borrow_submitted": MessageLookupByLibrary.simpleMessage("借款已提交"),
-    "g_ui3_btc_other_addresses": m129,
+    "g_ui3_btc_other_addresses": m81,
     "g_ui3_calldata_required": MessageLookupByLibrary.simpleMessage(
       "請輸入 Calldata",
     ),
@@ -2399,7 +2399,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_close_all_tabs_confirm": MessageLookupByLibrary.simpleMessage(
       "關閉所有分頁？",
     ),
-    "g_ui3_confirm_action": m80,
+    "g_ui3_confirm_action": m82,
     "g_ui3_copy_template": MessageLookupByLibrary.simpleMessage("複製範本"),
     "g_ui3_csv_address_desc": MessageLookupByLibrary.simpleMessage(
       "必填 — EVM 地址(0x + 40 位十六進位)",
@@ -2469,7 +2469,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "操作失敗，請檢查輸入、備份密碼及裝置認證。如已嘗試發送，請先查詢上一筆結果，勿重複支付。",
     ),
     "g_ui3_falcon_owner_changed": MessageLookupByLibrary.simpleMessage("帳戶已切換"),
-    "g_ui3_falcon_public_key": m81,
+    "g_ui3_falcon_public_key": m83,
     "g_ui3_falcon_query_previous": MessageLookupByLibrary.simpleMessage(
       "查詢上一筆發送狀態",
     ),
@@ -2497,7 +2497,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_hw_bt_permission_title": MessageLookupByLibrary.simpleMessage(
       "需要藍牙權限",
     ),
-    "g_ui3_hw_devices_found": m82,
+    "g_ui3_hw_devices_found": m84,
     "g_ui3_hw_ledger_device": MessageLookupByLibrary.simpleMessage("Ledger 裝置"),
     "g_ui3_hw_no_devices": MessageLookupByLibrary.simpleMessage("未找到裝置"),
     "g_ui3_hw_scan_again": MessageLookupByLibrary.simpleMessage("重新掃描"),
@@ -2570,7 +2570,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_filter": MessageLookupByLibrary.simpleMessage("濾鏡"),
     "g_ui3_live_filter_cool": MessageLookupByLibrary.simpleMessage("清冷"),
     "g_ui3_live_filter_mono": MessageLookupByLibrary.simpleMessage("黑白"),
-    "g_ui3_live_filter_named": m83,
+    "g_ui3_live_filter_named": m85,
     "g_ui3_live_filter_natural": MessageLookupByLibrary.simpleMessage("自然"),
     "g_ui3_live_filter_original": MessageLookupByLibrary.simpleMessage("原圖"),
     "g_ui3_live_filter_vivid": MessageLookupByLibrary.simpleMessage("鮮明"),
@@ -2581,11 +2581,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_gift_diamond": MessageLookupByLibrary.simpleMessage("鑽石"),
     "g_ui3_live_gift_rocket": MessageLookupByLibrary.simpleMessage("火箭"),
     "g_ui3_live_gift_rose": MessageLookupByLibrary.simpleMessage("玫瑰"),
-    "g_ui3_live_gift_sent": m84,
+    "g_ui3_live_gift_sent": m86,
     "g_ui3_live_hold_compare": MessageLookupByLibrary.simpleMessage("按住查看原圖"),
     "g_ui3_live_like": MessageLookupByLibrary.simpleMessage("按讚"),
     "g_ui3_live_list": MessageLookupByLibrary.simpleMessage("直播列表"),
-    "g_ui3_live_load_failed": m85,
+    "g_ui3_live_load_failed": m87,
     "g_ui3_live_mute": MessageLookupByLibrary.simpleMessage("靜音"),
     "g_ui3_live_pause_video": MessageLookupByLibrary.simpleMessage("暫停畫面"),
     "g_ui3_live_permission_required": MessageLookupByLibrary.simpleMessage(
@@ -2607,17 +2607,17 @@ class MessageLookup extends MessageLookupByLibrary {
       "請切換到支援補光燈的後置鏡頭",
     ),
     "g_ui3_live_unmute": MessageLookupByLibrary.simpleMessage("開啟麥克風"),
-    "g_ui3_live_user_joined": m86,
+    "g_ui3_live_user_joined": m88,
     "g_ui3_live_video_unavailable": MessageLookupByLibrary.simpleMessage(
       "影像暫不可用，其他直播功能可繼續使用",
     ),
-    "g_ui3_live_viewers": m87,
+    "g_ui3_live_viewers": m89,
     "g_ui3_live_waiting_video": MessageLookupByLibrary.simpleMessage("等待畫面…"),
     "g_ui3_long": MessageLookupByLibrary.simpleMessage("做多"),
     "g_ui3_market": MessageLookupByLibrary.simpleMessage("市價"),
     "g_ui3_method": MessageLookupByLibrary.simpleMessage("方法"),
     "g_ui3_min_balance": MessageLookupByLibrary.simpleMessage("最低餘額"),
-    "g_ui3_missing_parent_chain": m88,
+    "g_ui3_missing_parent_chain": m90,
     "g_ui3_nft_transfer_unsupported": MessageLookupByLibrary.simpleMessage(
       "不支援轉移此 NFT",
     ),
@@ -2631,25 +2631,25 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_pred_awaiting": MessageLookupByLibrary.simpleMessage("待開獎"),
     "g_ui3_pred_claim_refund": MessageLookupByLibrary.simpleMessage("領取退款"),
     "g_ui3_pred_closed": MessageLookupByLibrary.simpleMessage("已截止"),
-    "g_ui3_pred_closes_in": m89,
-    "g_ui3_pred_held": m90,
+    "g_ui3_pred_closes_in": m91,
+    "g_ui3_pred_held": m92,
     "g_ui3_pred_redeem_winnings": MessageLookupByLibrary.simpleMessage("贖回獎金"),
     "g_ui3_pred_resolve": MessageLookupByLibrary.simpleMessage("開獎"),
-    "g_ui3_pred_volume": m91,
+    "g_ui3_pred_volume": m93,
     "g_ui3_receipt_lookup_failed": MessageLookupByLibrary.simpleMessage(
       "交易回執查詢失敗",
     ),
     "g_ui3_remove_asset_message": MessageLookupByLibrary.simpleMessage(
       "它將不再顯示在此錢包中，鏈上資產不受影響。",
     ),
-    "g_ui3_remove_asset_title": m92,
+    "g_ui3_remove_asset_title": m94,
     "g_ui3_remove_search_history_title": MessageLookupByLibrary.simpleMessage(
       "移除這筆最近的搜尋紀錄？",
     ),
     "g_ui3_rpc_genesis_unverified": MessageLookupByLibrary.simpleMessage(
       "無法驗證 RPC 創世區塊，未新增網路。",
     ),
-    "g_ui3_rpc_idn_hostname_warning": m93,
+    "g_ui3_rpc_idn_hostname_warning": m95,
     "g_ui3_rpc_url_not_configured": MessageLookupByLibrary.simpleMessage(
       "未設定 RPC 位址",
     ),
@@ -2673,7 +2673,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_similar_address_title": MessageLookupByLibrary.simpleMessage(
       "請核對完整收款地址",
     ),
-    "g_ui3_stake_confirm_message": m94,
+    "g_ui3_stake_confirm_message": m96,
     "g_ui3_supply": MessageLookupByLibrary.simpleMessage("存入"),
     "g_ui3_supply_apy": MessageLookupByLibrary.simpleMessage("存款年化收益率"),
     "g_ui3_supply_submitted": MessageLookupByLibrary.simpleMessage("存入已提交"),
@@ -2686,7 +2686,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_token_contract_required": MessageLookupByLibrary.simpleMessage(
       "請輸入代幣合約地址",
     ),
-    "g_ui3_token_name_decimals": m95,
+    "g_ui3_token_name_decimals": m97,
     "g_ui3_turn_off": MessageLookupByLibrary.simpleMessage("關閉"),
     "g_ui3_turn_off_verification_message": MessageLookupByLibrary.simpleMessage(
       "已儲存的設定將被清除，重新開啟時需要重新設定。",
@@ -2709,7 +2709,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_algo_asset_add_fee": MessageLookupByLibrary.simpleMessage(
       "新增此資產需要支付網路費用。點選「新增」以繼續。",
     ),
-    "g_ui_algo_asset_missing": m96,
+    "g_ui_algo_asset_missing": m98,
     "g_ui_assistant_hint": MessageLookupByLibrary.simpleMessage(
       "詢問餘額、投資組合或 Gas 費用",
     ),
@@ -2733,7 +2733,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_import_failed": MessageLookupByLibrary.simpleMessage(
       "無法還原備份，請檢查密碼和備份檔案後重試。",
     ),
-    "g_ui_backup_import_result": m97,
+    "g_ui_backup_import_result": m99,
     "g_ui_backup_import_wallets": MessageLookupByLibrary.simpleMessage("匯入錢包"),
     "g_ui_backup_invalid_file": MessageLookupByLibrary.simpleMessage(
       "不是有效的 N42Wallet 備份檔案",
@@ -2776,8 +2776,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_warning": MessageLookupByLibrary.simpleMessage(
       "此備份包含您的私鑰／助記詞、錢包密碼與錢包設定。請妥善保管備份檔案和密碼，切勿與任何人分享。",
     ),
-    "g_ui_balance_value": m98,
-    "g_ui_base_fee_value": m99,
+    "g_ui_balance_value": m100,
+    "g_ui_base_fee_value": m101,
     "g_ui_buy_n_description": MessageLookupByLibrary.simpleMessage(
       "透過 N42 協議購買 N",
     ),
@@ -2788,7 +2788,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_cancel_order": MessageLookupByLibrary.simpleMessage("取消訂單"),
     "g_ui_change_email": MessageLookupByLibrary.simpleMessage("變更電子郵件"),
     "g_ui_checking_approval": MessageLookupByLibrary.simpleMessage("正在檢查授權…"),
-    "g_ui_clipboard_clear": m100,
+    "g_ui_clipboard_clear": m102,
     "g_ui_clipboard_empty": MessageLookupByLibrary.simpleMessage("剪貼簿是空的"),
     "g_ui_coins_load_failed": MessageLookupByLibrary.simpleMessage(
       "幣種載入失敗，請重試。",
@@ -2800,12 +2800,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_csv_header_only": MessageLookupByLibrary.simpleMessage(
       "沒有資料列（僅偵測到標題列）。",
     ),
-    "g_ui_csv_missing_fields": m101,
+    "g_ui_csv_missing_fields": m103,
     "g_ui_csv_no_data": MessageLookupByLibrary.simpleMessage("移除註解後沒有資料。"),
     "g_ui_custom_tag": MessageLookupByLibrary.simpleMessage("自訂標籤…"),
-    "g_ui_days": m102,
+    "g_ui_days": m104,
     "g_ui_destination_tag": MessageLookupByLibrary.simpleMessage("目的地標籤"),
-    "g_ui_device_connected": m103,
+    "g_ui_device_connected": m105,
     "g_ui_dex_description": MessageLookupByLibrary.simpleMessage(
       "透過 Uniswap / 1inch / Jupiter 兌換代幣",
     ),
@@ -2830,9 +2830,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_ui_free_margin": MessageLookupByLibrary.simpleMessage("可用"),
     "g_ui_gas_prediction": MessageLookupByLibrary.simpleMessage("下一區塊 Gas 預測"),
-    "g_ui_gas_value": m104,
-    "g_ui_hours": m105,
-    "g_ui_import_valid": m106,
+    "g_ui_gas_value": m106,
+    "g_ui_hours": m107,
+    "g_ui_import_valid": m108,
     "g_ui_invalid_email": MessageLookupByLibrary.simpleMessage("請輸入有效的電子郵件地址"),
     "g_ui_issues_label": MessageLookupByLibrary.simpleMessage("問題："),
     "g_ui_keystone_paired": MessageLookupByLibrary.simpleMessage(
@@ -2840,15 +2840,15 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_ui_limit_orders": MessageLookupByLibrary.simpleMessage("限價單"),
     "g_ui_limit_price": MessageLookupByLibrary.simpleMessage("限價"),
-    "g_ui_limit_price_pair": m107,
-    "g_ui_limit_value": m108,
+    "g_ui_limit_price_pair": m109,
+    "g_ui_limit_value": m110,
     "g_ui_liquidation_price": MessageLookupByLibrary.simpleMessage("清算價"),
     "g_ui_margin_utilization": MessageLookupByLibrary.simpleMessage("使用率"),
-    "g_ui_markets_count": m109,
+    "g_ui_markets_count": m111,
     "g_ui_memo": MessageLookupByLibrary.simpleMessage("備註"),
     "g_ui_mempool": MessageLookupByLibrary.simpleMessage("交易記憶池"),
     "g_ui_message": MessageLookupByLibrary.simpleMessage("訊息"),
-    "g_ui_min_balance_value": m110,
+    "g_ui_min_balance_value": m112,
     "g_ui_mnemonic_wallet": MessageLookupByLibrary.simpleMessage("助記詞錢包"),
     "g_ui_mpc_intro": MessageLookupByLibrary.simpleMessage(
       "使用社群帳戶登入以建立安全的 MPC 錢包。您的私鑰會拆分為加密分片，無需保管助記詞。",
@@ -2875,17 +2875,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_order_executed": MessageLookupByLibrary.simpleMessage("已執行"),
     "g_ui_order_place": MessageLookupByLibrary.simpleMessage("下限價單"),
     "g_ui_order_triggered": MessageLookupByLibrary.simpleMessage("已觸發"),
-    "g_ui_orders_count": m111,
+    "g_ui_orders_count": m113,
     "g_ui_orders_load_failed": MessageLookupByLibrary.simpleMessage("無法載入限價單"),
     "g_ui_password_mismatch": MessageLookupByLibrary.simpleMessage("兩次密碼不一致"),
     "g_ui_paste_connection": MessageLookupByLibrary.simpleMessage("貼上連線連結"),
     "g_ui_pending_mempool": MessageLookupByLibrary.simpleMessage("待處理（交易記憶池）"),
     "g_ui_popular_tokens": MessageLookupByLibrary.simpleMessage("熱門代幣"),
     "g_ui_position_size": MessageLookupByLibrary.simpleMessage("數量"),
-    "g_ui_positions_count": m112,
+    "g_ui_positions_count": m114,
     "g_ui_private_key_wallet": MessageLookupByLibrary.simpleMessage("私鑰錢包"),
     "g_ui_read_only": MessageLookupByLibrary.simpleMessage("唯讀"),
-    "g_ui_recipients_count": m113,
+    "g_ui_recipients_count": m115,
     "g_ui_room_id": MessageLookupByLibrary.simpleMessage("房間 ID"),
     "g_ui_save_failed": MessageLookupByLibrary.simpleMessage("儲存失敗，請重試。"),
     "g_ui_send_code": MessageLookupByLibrary.simpleMessage("傳送驗證碼"),
@@ -2896,37 +2896,37 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_token_contract_hint": MessageLookupByLibrary.simpleMessage(
       "代幣合約（0x…）",
     ),
-    "g_ui_token_found": m114,
+    "g_ui_token_found": m116,
     "g_ui_token_lookup": MessageLookupByLibrary.simpleMessage("正在查詢代幣資訊…"),
     "g_ui_token_manual": MessageLookupByLibrary.simpleMessage(
       "清單中找不到代幣，請手動填寫符號與小數位數",
     ),
-    "g_ui_token_value": m115,
+    "g_ui_token_value": m117,
     "g_ui_trade_delete_failed": MessageLookupByLibrary.simpleMessage(
       "無法刪除交易，請重試。",
     ),
     "g_ui_trade_save_failed": MessageLookupByLibrary.simpleMessage(
       "無法儲存交易，請重試。",
     ),
-    "g_ui_transaction_hash_value": m116,
+    "g_ui_transaction_hash_value": m118,
     "g_ui_unknown_status": MessageLookupByLibrary.simpleMessage("未知狀態"),
     "g_ui_update": MessageLookupByLibrary.simpleMessage("更新"),
     "g_ui_update_email": MessageLookupByLibrary.simpleMessage("更新電子郵件"),
-    "g_ui_validation_counts": m117,
+    "g_ui_validation_counts": m119,
     "g_ui_validation_issues": MessageLookupByLibrary.simpleMessage("驗證問題"),
-    "g_ui_validation_more": m118,
+    "g_ui_validation_more": m120,
     "g_ui_verification_code": MessageLookupByLibrary.simpleMessage("驗證碼"),
     "g_ui_verify_code": MessageLookupByLibrary.simpleMessage("驗證驗證碼"),
     "g_ui_view_market": MessageLookupByLibrary.simpleMessage("查看行情資料"),
     "g_ui_volume_24h": MessageLookupByLibrary.simpleMessage("24 小時成交量"),
-    "g_ui_volume_interest": m119,
+    "g_ui_volume_interest": m121,
     "g_ui_wallet_ai": MessageLookupByLibrary.simpleMessage("錢包 AI"),
     "g_ui_wallet_get_started": MessageLookupByLibrary.simpleMessage(
       "建立或匯入錢包以開始使用",
     ),
     "g_ui_wallet_load_failed": MessageLookupByLibrary.simpleMessage("錢包載入失敗"),
     "g_ui_wallet_loading": MessageLookupByLibrary.simpleMessage("正在載入錢包…"),
-    "g_ui_wallet_number": m120,
+    "g_ui_wallet_number": m122,
     "g_version_later": MessageLookupByLibrary.simpleMessage("之後"),
     "g_wallet_balance_warning": MessageLookupByLibrary.simpleMessage("餘額未能更新"),
     "g_wallet_coin_total_value": MessageLookupByLibrary.simpleMessage("總價值"),
@@ -2935,11 +2935,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_wallet_group_single": MessageLookupByLibrary.simpleMessage("單鏈 · 單鏈導入"),
     "g_wallet_pin_token": MessageLookupByLibrary.simpleMessage("置頂幣種"),
     "g_wallet_prices_cached": MessageLookupByLibrary.simpleMessage("使用快取行情"),
-    "g_wallet_prices_hours": m121,
+    "g_wallet_prices_hours": m123,
     "g_wallet_prices_just_updated": MessageLookupByLibrary.simpleMessage(
       "剛剛更新",
     ),
-    "g_wallet_prices_minutes": m122,
+    "g_wallet_prices_minutes": m124,
     "g_wallet_prices_partial": MessageLookupByLibrary.simpleMessage("部分行情"),
     "g_wallet_prices_unavailable": MessageLookupByLibrary.simpleMessage(
       "行情暫不可用",
@@ -2975,7 +2975,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3AutoNode": MessageLookupByLibrary.simpleMessage("自動（建議）"),
     "miningV3AverageTime": MessageLookupByLibrary.simpleMessage("近期平均驗證"),
     "miningV3BackgroundPaused": MessageLookupByLibrary.simpleMessage("已在背景暫停"),
-    "miningV3Block": m123,
+    "miningV3Block": m125,
     "miningV3BlockHash": MessageLookupByLibrary.simpleMessage("區塊雜湊"),
     "miningV3Certified": MessageLookupByLibrary.simpleMessage("已認證區塊"),
     "miningV3CertifiedStatus": MessageLookupByLibrary.simpleMessage("已認證"),
@@ -2984,7 +2984,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3ConnectionIssue": MessageLookupByLibrary.simpleMessage("連線已中斷"),
     "miningV3Copied": MessageLookupByLibrary.simpleMessage("已複製區塊雜湊"),
     "miningV3CopyHash": MessageLookupByLibrary.simpleMessage("複製區塊雜湊"),
-    "miningV3Device": m124,
+    "miningV3Device": m126,
     "miningV3Duration": MessageLookupByLibrary.simpleMessage("本次運行時長"),
     "miningV3EmptyBody": MessageLookupByLibrary.simpleMessage(
       "開始挖礦後，即可查看已驗證區塊和認證狀態。",
@@ -2998,7 +2998,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "miningV3Latency": MessageLookupByLibrary.simpleMessage("驗證耗時"),
     "miningV3LoadMore": MessageLookupByLibrary.simpleMessage("顯示更多區塊"),
-    "miningV3Milliseconds": m125,
+    "miningV3Milliseconds": m127,
     "miningV3Node": MessageLookupByLibrary.simpleMessage("驗證節點"),
     "miningV3NodeHint": MessageLookupByLibrary.simpleMessage("連線至節點後即可開始驗證區塊。"),
     "miningV3Pause": MessageLookupByLibrary.simpleMessage("暫停挖礦"),
@@ -3036,12 +3036,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3SuccessRate": MessageLookupByLibrary.simpleMessage("驗證成功率"),
     "miningV3Time": MessageLookupByLibrary.simpleMessage("記錄時間"),
     "miningV3Title": MessageLookupByLibrary.simpleMessage("挖礦"),
-    "miningV3Transactions": m126,
+    "miningV3Transactions": m128,
     "miningV3TransactionsLabel": MessageLookupByLibrary.simpleMessage("交易數量"),
     "miningV3Uncertified": MessageLookupByLibrary.simpleMessage("未取得認證"),
     "miningV3Verified": MessageLookupByLibrary.simpleMessage("已驗證區塊"),
     "next": MessageLookupByLibrary.simpleMessage("下一個"),
-    "nicknameMessage": m127,
+    "nicknameMessage": m129,
     "personalInformation": MessageLookupByLibrary.simpleMessage("編輯個人資料"),
     "photograph": MessageLookupByLibrary.simpleMessage("照片"),
     "please_input_address": MessageLookupByLibrary.simpleMessage("請輸入地址"),

@@ -188,111 +188,117 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m76(address, asset) =>
       "받는 주소 ${address}이(가) 자산 ${asset}에 옵트인하지 않아 받을 수 없습니다.";
 
-  static String m77(action) => "${action} 승인";
+  static String m77(spender, token) =>
+      "${spender}의 ${token} 사용 권한을 취소할까요? 트랜잭션이 전송되며 가스비가 발생합니다.";
 
-  static String m78(name) => "${name} · 자산 표시 설정";
+  static String m78(action) => "${action} 승인";
 
-  static String m79(index) => "작업 #${index}: 주소 또는 금액이 잘못되었습니다";
+  static String m79(name) => "${name} · 자산 표시 설정";
 
-  static String m80(action) => "${action} 확인";
+  static String m80(index) => "작업 #${index}: 주소 또는 금액이 잘못되었습니다";
 
-  static String m81(key) => "공개 키: ${key}";
+  static String m81(amount, count) =>
+      "이 지갑의 다른 주소 ${count}개에 ${amount} BTC가 있습니다. 다른 앱에서 만든 거스름돈 주소 등이 이에 해당합니다. 이 앱은 첫 번째 주소만 관리합니다.";
 
-  static String m82(count) => "기기 ${count}대 발견";
+  static String m82(action) => "${action} 확인";
 
-  static String m83(name) => "${name} 필터";
+  static String m83(key) => "공개 키: ${key}";
 
-  static String m84(name, gift) => "${name}님이 ${gift}을(를) 보냈습니다";
+  static String m84(count) => "기기 ${count}대 발견";
 
-  static String m85(reason) => "불러오기 실패: ${reason}";
+  static String m85(name) => "${name} 필터";
 
-  static String m86(name) => "${name}님이 입장했습니다";
+  static String m86(name, gift) => "${name}님이 ${gift}을(를) 보냈습니다";
 
-  static String m87(count) => "${count}명 시청 중";
+  static String m87(reason) => "불러오기 실패: ${reason}";
 
-  static String m88(value) => "${value}의 상위 체인이 없습니다";
+  static String m88(name) => "${name}님이 입장했습니다";
 
-  static String m89(time) => "${time} 후 마감";
+  static String m89(count) => "${count}명 시청 중";
 
-  static String m90(shares) => "보유 ${shares}";
+  static String m90(value) => "${value}의 상위 체인이 없습니다";
 
-  static String m91(amount, symbol) => "거래량 ${amount} ${symbol}";
+  static String m91(time) => "${time} 후 마감";
 
-  static String m92(name) => "${name}을(를) 삭제할까요?";
+  static String m92(shares) => "보유 ${shares}";
 
-  static String m93(host) =>
+  static String m93(amount, symbol) => "거래량 ${amount} ${symbol}";
+
+  static String m94(name) => "${name}을(를) 삭제할까요?";
+
+  static String m95(host) =>
       "국제화 RPC 호스트 이름: ${host}\\n이 이름은 다른 서비스와 비슷할 수 있습니다. ASCII 호스트 이름을 별도로 확인하세요.";
 
-  static String m94(amount, symbol, protocol) =>
+  static String m96(amount, symbol, protocol) =>
       "${protocol}에서 ${amount} ${symbol}을(를) 스테이킹할까요? 지갑에서 온체인 거래가 전송됩니다.";
 
-  static String m95(name, decimals) => "${name} · 소수점 ${decimals}자리";
+  static String m97(name, decimals) => "${name} · 소수점 ${decimals}자리";
 
-  static String m96(asset, contract, address) =>
+  static String m98(asset, contract, address) =>
       "자산 ${asset} (${contract})가 계정 ${address}에 추가되지 않았습니다.";
 
-  static String m97(imported, skipped) =>
+  static String m99(imported, skipped) =>
       "지갑 가져오기: ${imported}. 건너뛴 항목: ${skipped}.";
 
-  static String m98(value) => "잔액: ${value}";
+  static String m100(value) => "잔액: ${value}";
 
-  static String m99(value) => "기본 수수료: ${value} Gwei";
+  static String m101(value) => "기본 수수료: ${value} Gwei";
 
-  static String m100(value) => "${value}초 후 클립보드가 자동으로 지워집니다";
+  static String m102(value) => "${value}초 후 클립보드가 자동으로 지워집니다";
 
-  static String m101(value) => "행 ${value}: 누락된 필드";
+  static String m103(value) => "행 ${value}: 누락된 필드";
 
-  static String m102(value) => "${value}일";
+  static String m104(value) => "${value}일";
 
-  static String m103(value) => "${value}에 연결됨";
+  static String m105(value) => "${value}에 연결됨";
 
-  static String m104(value) => "가스: ${value}";
+  static String m106(value) => "가스: ${value}";
 
-  static String m105(value) => "${value}시간";
+  static String m107(value) => "${value}시간";
 
-  static String m106(value) => "유효한 수신자 수입 (${value})";
+  static String m108(value) => "유효한 수신자 수입 (${value})";
 
-  static String m107(quote, base) => "지정가 (${quote}당 ${base})";
+  static String m109(quote, base) => "지정가 (${quote}당 ${base})";
 
-  static String m108(value) => "한도 ${value}";
+  static String m110(value) => "한도 ${value}";
 
-  static String m109(value) => "시장 (${value})";
+  static String m111(value) => "시장 (${value})";
 
-  static String m110(value) => "최소 잔액: ${value}";
+  static String m112(value) => "최소 잔액: ${value}";
 
-  static String m111(value) => "주문 (${value})";
+  static String m113(value) => "주문 (${value})";
 
-  static String m112(value) => "포지션 (${value})";
+  static String m114(value) => "포지션 (${value})";
 
-  static String m113(value) => "수신자: ${value}";
+  static String m115(value) => "수신자: ${value}";
 
-  static String m114(value) => "토큰을 찾음: ${value}";
+  static String m116(value) => "토큰을 찾음: ${value}";
 
-  static String m115(value) => "토큰: ${value}";
+  static String m117(value) => "토큰: ${value}";
 
-  static String m116(value) => "거래: ${value}";
+  static String m118(value) => "거래: ${value}";
 
-  static String m117(valid, issues) => "유효: ${valid}. 문제: ${issues}.";
+  static String m119(valid, issues) => "유효: ${valid}. 문제: ${issues}.";
 
-  static String m118(value) => "… 및 ${value}개의 기타 문제";
+  static String m120(value) => "… 및 ${value}개의 기타 문제";
 
-  static String m119(volume, interest) => "거래량: ${volume} · 관심: ${interest}";
+  static String m121(volume, interest) => "거래량: ${volume} · 관심: ${interest}";
 
-  static String m120(value) => "지갑 ${value}";
+  static String m122(value) => "지갑 ${value}";
 
-  static String m121(value) => "${value}시간 전 업데이트됨";
+  static String m123(value) => "${value}시간 전 업데이트됨";
 
-  static String m122(value) => "${value}분 전 업데이트됨";
+  static String m124(value) => "${value}분 전 업데이트됨";
 
-  static String m123(number) => "블록 #${number}";
+  static String m125(number) => "블록 #${number}";
 
-  static String m124(index) => "기기 ${index}";
+  static String m126(index) => "기기 ${index}";
 
-  static String m125(value) => "${value}밀리초";
+  static String m127(value) => "${value}밀리초";
 
-  static String m126(count) => "거래 ${count}건";
+  static String m128(count) => "거래 ${count}건";
 
-  static String m127(value) => "0~${value}자";
+  static String m129(value) => "0~${value}자";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -1834,6 +1840,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_share_code": MessageLookupByLibrary.simpleMessage("QR 코드 공유"),
     "g_key_share_link": MessageLookupByLibrary.simpleMessage("링크 공유"),
     "g_key_share_method": MessageLookupByLibrary.simpleMessage("공유 방법"),
+    "g_key_sim_balance_changes": MessageLookupByLibrary.simpleMessage(
+      "예상 잔액 변동",
+    ),
     "g_key_sim_gas_estimate": m31,
     "g_key_sim_reverted": MessageLookupByLibrary.simpleMessage(
       "거래가 실패할 가능성이 높습니다",
@@ -2568,16 +2577,32 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_ui3_account_security": MessageLookupByLibrary.simpleMessage("계정 보안"),
     "g_ui3_activation_time": MessageLookupByLibrary.simpleMessage("활성화 시간"),
+    "g_ui3_add_network_warning": MessageLookupByLibrary.simpleMessage(
+      "악성 네트워크는 가짜 잔액을 표시하거나 활동을 기록할 수 있습니다. 신뢰하는 네트워크만 추가하세요.",
+    ),
     "g_ui3_address_or_ens": MessageLookupByLibrary.simpleMessage(
       "주소 또는 ENS 이름",
     ),
     "g_ui3_algo_recipient_no_asset": m76,
-    "g_ui3_approve_action": m77,
+    "g_ui3_approvals_empty": MessageLookupByLibrary.simpleMessage(
+      "이 컨트랙트에 부여한 권한이 없습니다.",
+    ),
+    "g_ui3_approvals_failed": MessageLookupByLibrary.simpleMessage(
+      "이 네트워크에서 승인 내역을 확인할 수 없습니다.",
+    ),
+    "g_ui3_approvals_revoke": MessageLookupByLibrary.simpleMessage("취소"),
+    "g_ui3_approvals_revoke_confirm": m77,
+    "g_ui3_approvals_scope": MessageLookupByLibrary.simpleMessage(
+      "주요 DEX, 애그리게이터 및 NFT 마켓플레이스 컨트랙트에 부여한 토큰 사용 권한을 확인합니다.",
+    ),
+    "g_ui3_approvals_title": MessageLookupByLibrary.simpleMessage("토큰 사용 승인"),
+    "g_ui3_approvals_unlimited": MessageLookupByLibrary.simpleMessage("무제한"),
+    "g_ui3_approve_action": m78,
     "g_ui3_approve_failed": MessageLookupByLibrary.simpleMessage("승인 실패"),
     "g_ui3_asset_controls_body": MessageLookupByLibrary.simpleMessage(
       "이 설정은 이 지갑의 표시 방식에만 적용됩니다. 숨겨도 승인이 취소되거나 잔액이 바뀌지 않습니다. 격리하면 지갑 목록에서 이 자산을 열 수도 없게 됩니다. DApp 상호작용은 차단되지 않습니다.",
     ),
-    "g_ui3_asset_controls_title": m78,
+    "g_ui3_asset_controls_title": m79,
     "g_ui3_asset_display_controls": MessageLookupByLibrary.simpleMessage(
       "자산 표시 설정",
     ),
@@ -2618,12 +2643,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_batch_nft_transfer": MessageLookupByLibrary.simpleMessage(
       "NFT 일괄 전송",
     ),
-    "g_ui3_batch_operation_invalid": m79,
+    "g_ui3_batch_operation_invalid": m80,
     "g_ui3_borrow": MessageLookupByLibrary.simpleMessage("대출"),
     "g_ui3_borrow_apr": MessageLookupByLibrary.simpleMessage("대출 APR"),
     "g_ui3_borrow_submitted": MessageLookupByLibrary.simpleMessage(
       "대출이 제출되었습니다",
     ),
+    "g_ui3_btc_other_addresses": m81,
     "g_ui3_calldata_required": MessageLookupByLibrary.simpleMessage(
       "Calldata를 입력하세요",
     ),
@@ -2642,7 +2668,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_close_all_tabs_confirm": MessageLookupByLibrary.simpleMessage(
       "모든 탭을 닫을까요?",
     ),
-    "g_ui3_confirm_action": m80,
+    "g_ui3_confirm_action": m82,
     "g_ui3_copy_template": MessageLookupByLibrary.simpleMessage("템플릿 복사"),
     "g_ui3_csv_address_desc": MessageLookupByLibrary.simpleMessage(
       "필수 — EVM 주소(0x + 16진수 40자)",
@@ -2716,7 +2742,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_falcon_owner_changed": MessageLookupByLibrary.simpleMessage(
       "지갑 소유자가 변경되었습니다",
     ),
-    "g_ui3_falcon_public_key": m81,
+    "g_ui3_falcon_public_key": m83,
     "g_ui3_falcon_query_previous": MessageLookupByLibrary.simpleMessage(
       "이전 전송 조회",
     ),
@@ -2748,7 +2774,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_hw_bt_permission_title": MessageLookupByLibrary.simpleMessage(
       "블루투스 권한 필요",
     ),
-    "g_ui3_hw_devices_found": m82,
+    "g_ui3_hw_devices_found": m84,
     "g_ui3_hw_ledger_device": MessageLookupByLibrary.simpleMessage("Ledger 기기"),
     "g_ui3_hw_no_devices": MessageLookupByLibrary.simpleMessage("기기를 찾을 수 없음"),
     "g_ui3_hw_scan_again": MessageLookupByLibrary.simpleMessage("다시 검색"),
@@ -2829,7 +2855,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_filter": MessageLookupByLibrary.simpleMessage("필터"),
     "g_ui3_live_filter_cool": MessageLookupByLibrary.simpleMessage("쿨톤"),
     "g_ui3_live_filter_mono": MessageLookupByLibrary.simpleMessage("흑백"),
-    "g_ui3_live_filter_named": m83,
+    "g_ui3_live_filter_named": m85,
     "g_ui3_live_filter_natural": MessageLookupByLibrary.simpleMessage("내추럴"),
     "g_ui3_live_filter_original": MessageLookupByLibrary.simpleMessage("원본"),
     "g_ui3_live_filter_vivid": MessageLookupByLibrary.simpleMessage("선명"),
@@ -2840,13 +2866,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_gift_diamond": MessageLookupByLibrary.simpleMessage("다이아몬드"),
     "g_ui3_live_gift_rocket": MessageLookupByLibrary.simpleMessage("로켓"),
     "g_ui3_live_gift_rose": MessageLookupByLibrary.simpleMessage("장미"),
-    "g_ui3_live_gift_sent": m84,
+    "g_ui3_live_gift_sent": m86,
     "g_ui3_live_hold_compare": MessageLookupByLibrary.simpleMessage(
       "길게 눌러 원본 보기",
     ),
     "g_ui3_live_like": MessageLookupByLibrary.simpleMessage("좋아요"),
     "g_ui3_live_list": MessageLookupByLibrary.simpleMessage("라이브 목록"),
-    "g_ui3_live_load_failed": m85,
+    "g_ui3_live_load_failed": m87,
     "g_ui3_live_mute": MessageLookupByLibrary.simpleMessage("음소거"),
     "g_ui3_live_pause_video": MessageLookupByLibrary.simpleMessage("영상 일시정지"),
     "g_ui3_live_permission_required": MessageLookupByLibrary.simpleMessage(
@@ -2872,11 +2898,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "플래시를 지원하는 후면 카메라로 전환하세요",
     ),
     "g_ui3_live_unmute": MessageLookupByLibrary.simpleMessage("음소거 해제"),
-    "g_ui3_live_user_joined": m86,
+    "g_ui3_live_user_joined": m88,
     "g_ui3_live_video_unavailable": MessageLookupByLibrary.simpleMessage(
       "영상을 사용할 수 없습니다. 다른 라이브 기능은 계속 사용할 수 있습니다.",
     ),
-    "g_ui3_live_viewers": m87,
+    "g_ui3_live_viewers": m89,
     "g_ui3_live_waiting_video": MessageLookupByLibrary.simpleMessage(
       "영상 대기 중…",
     ),
@@ -2884,7 +2910,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_market": MessageLookupByLibrary.simpleMessage("시장가"),
     "g_ui3_method": MessageLookupByLibrary.simpleMessage("메서드"),
     "g_ui3_min_balance": MessageLookupByLibrary.simpleMessage("최소 잔액"),
-    "g_ui3_missing_parent_chain": m88,
+    "g_ui3_missing_parent_chain": m90,
     "g_ui3_nft_transfer_unsupported": MessageLookupByLibrary.simpleMessage(
       "NFT 전송은 지원되지 않습니다",
     ),
@@ -2900,25 +2926,25 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_pred_awaiting": MessageLookupByLibrary.simpleMessage("결과 대기 중"),
     "g_ui3_pred_claim_refund": MessageLookupByLibrary.simpleMessage("환불 받기"),
     "g_ui3_pred_closed": MessageLookupByLibrary.simpleMessage("마감"),
-    "g_ui3_pred_closes_in": m89,
-    "g_ui3_pred_held": m90,
+    "g_ui3_pred_closes_in": m91,
+    "g_ui3_pred_held": m92,
     "g_ui3_pred_redeem_winnings": MessageLookupByLibrary.simpleMessage("상금 받기"),
     "g_ui3_pred_resolve": MessageLookupByLibrary.simpleMessage("결과 확정"),
-    "g_ui3_pred_volume": m91,
+    "g_ui3_pred_volume": m93,
     "g_ui3_receipt_lookup_failed": MessageLookupByLibrary.simpleMessage(
       "영수증 조회 실패",
     ),
     "g_ui3_remove_asset_message": MessageLookupByLibrary.simpleMessage(
       "이 지갑에 더 이상 표시되지 않습니다. 온체인 자산에는 영향이 없습니다.",
     ),
-    "g_ui3_remove_asset_title": m92,
+    "g_ui3_remove_asset_title": m94,
     "g_ui3_remove_search_history_title": MessageLookupByLibrary.simpleMessage(
       "이 최근 검색어를 삭제하시겠습니까?",
     ),
     "g_ui3_rpc_genesis_unverified": MessageLookupByLibrary.simpleMessage(
       "RPC 제네시스 블록을 확인할 수 없습니다. 네트워크가 추가되지 않았습니다.",
     ),
-    "g_ui3_rpc_idn_hostname_warning": m93,
+    "g_ui3_rpc_idn_hostname_warning": m95,
     "g_ui3_rpc_url_not_configured": MessageLookupByLibrary.simpleMessage(
       "RPC URL이 설정되지 않았습니다",
     ),
@@ -2944,7 +2970,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_similar_address_title": MessageLookupByLibrary.simpleMessage(
       "받는 주소 전체를 확인하세요",
     ),
-    "g_ui3_stake_confirm_message": m94,
+    "g_ui3_stake_confirm_message": m96,
     "g_ui3_supply": MessageLookupByLibrary.simpleMessage("공급"),
     "g_ui3_supply_apy": MessageLookupByLibrary.simpleMessage("공급 APY"),
     "g_ui3_supply_submitted": MessageLookupByLibrary.simpleMessage(
@@ -2961,7 +2987,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_token_contract_required": MessageLookupByLibrary.simpleMessage(
       "토큰 컨트랙트 주소를 입력하세요",
     ),
-    "g_ui3_token_name_decimals": m95,
+    "g_ui3_token_name_decimals": m97,
     "g_ui3_turn_off": MessageLookupByLibrary.simpleMessage("끄기"),
     "g_ui3_turn_off_verification_message": MessageLookupByLibrary.simpleMessage(
       "저장된 설정이 삭제됩니다. 다시 켜려면 처음부터 설정해야 합니다.",
@@ -2975,13 +3001,16 @@ class MessageLookup extends MessageLookupByLibrary {
       "계정 이메일 변경",
     ),
     "g_ui3_uptime": MessageLookupByLibrary.simpleMessage("가동률"),
+    "g_ui3_watch_asset_mismatch": MessageLookupByLibrary.simpleMessage(
+      "사이트의 토큰 정보가 컨트랙트와 다릅니다. 표시된 값은 컨트랙트에서 읽은 값입니다.",
+    ),
     "g_ui3_ws_status": MessageLookupByLibrary.simpleMessage("WS 상태"),
     "g_ui_aave_lending": MessageLookupByLibrary.simpleMessage("Aave V3 대출"),
     "g_ui_account_email": MessageLookupByLibrary.simpleMessage("계정 이메일"),
     "g_ui_algo_asset_add_fee": MessageLookupByLibrary.simpleMessage(
       "이 자산을 추가하려면 네트워크 수수료가 필요합니다. 추가를 계속하려면 추가를 탭하세요.",
     ),
-    "g_ui_algo_asset_missing": m96,
+    "g_ui_algo_asset_missing": m98,
     "g_ui_assistant_hint": MessageLookupByLibrary.simpleMessage(
       "잔액, 포트폴리오, 가스에 대해 문의하세요",
     ),
@@ -3011,7 +3040,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_import_failed": MessageLookupByLibrary.simpleMessage(
       "백업을 복원할 수 없습니다. 비밀번호와 백업 파일을 확인한 후 다시 시도하세요.",
     ),
-    "g_ui_backup_import_result": m97,
+    "g_ui_backup_import_result": m99,
     "g_ui_backup_import_wallets": MessageLookupByLibrary.simpleMessage(
       "지갑 가져오기",
     ),
@@ -3058,8 +3087,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_warning": MessageLookupByLibrary.simpleMessage(
       "이 백업 파일에는 개인키/멘모닉, 지갑 비밀번호 및 지갑 설정이 포함되어 있습니다. 백업 파일과 비밀번호를 안전하게 보관하세요. 절대 누구에게도 공유하지 마세요.",
     ),
-    "g_ui_balance_value": m98,
-    "g_ui_base_fee_value": m99,
+    "g_ui_balance_value": m100,
+    "g_ui_base_fee_value": m101,
     "g_ui_buy_n_description": MessageLookupByLibrary.simpleMessage(
       "N42 프로토콜을 통해 N 구매",
     ),
@@ -3070,7 +3099,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_cancel_order": MessageLookupByLibrary.simpleMessage("주문 취소"),
     "g_ui_change_email": MessageLookupByLibrary.simpleMessage("이메일 변경"),
     "g_ui_checking_approval": MessageLookupByLibrary.simpleMessage("승인 확인 중…"),
-    "g_ui_clipboard_clear": m100,
+    "g_ui_clipboard_clear": m102,
     "g_ui_clipboard_empty": MessageLookupByLibrary.simpleMessage(
       "클립보드가 비어 있습니다",
     ),
@@ -3084,14 +3113,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_csv_header_only": MessageLookupByLibrary.simpleMessage(
       "데이터 행이 없음 (헤더만 감지됨).",
     ),
-    "g_ui_csv_missing_fields": m101,
+    "g_ui_csv_missing_fields": m103,
     "g_ui_csv_no_data": MessageLookupByLibrary.simpleMessage(
       "주석을 제거한 후 데이터를 찾을 수 없습니다.",
     ),
     "g_ui_custom_tag": MessageLookupByLibrary.simpleMessage("사용자 정의 태그..."),
-    "g_ui_days": m102,
+    "g_ui_days": m104,
     "g_ui_destination_tag": MessageLookupByLibrary.simpleMessage("수신자 태그"),
-    "g_ui_device_connected": m103,
+    "g_ui_device_connected": m105,
     "g_ui_dex_description": MessageLookupByLibrary.simpleMessage(
       "Uniswap / 1inch / Jupiter를 통해 토큰 스왑",
     ),
@@ -3118,9 +3147,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_ui_free_margin": MessageLookupByLibrary.simpleMessage("사용 가능"),
     "g_ui_gas_prediction": MessageLookupByLibrary.simpleMessage("다음 블록 가스 예측"),
-    "g_ui_gas_value": m104,
-    "g_ui_hours": m105,
-    "g_ui_import_valid": m106,
+    "g_ui_gas_value": m106,
+    "g_ui_hours": m107,
+    "g_ui_import_valid": m108,
     "g_ui_invalid_email": MessageLookupByLibrary.simpleMessage(
       "올바른 이메일 주소를 입력하세요",
     ),
@@ -3130,15 +3159,15 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_ui_limit_orders": MessageLookupByLibrary.simpleMessage("지정가 주문"),
     "g_ui_limit_price": MessageLookupByLibrary.simpleMessage("지정가"),
-    "g_ui_limit_price_pair": m107,
-    "g_ui_limit_value": m108,
+    "g_ui_limit_price_pair": m109,
+    "g_ui_limit_value": m110,
     "g_ui_liquidation_price": MessageLookupByLibrary.simpleMessage("청산 가격"),
     "g_ui_margin_utilization": MessageLookupByLibrary.simpleMessage("사용률"),
-    "g_ui_markets_count": m109,
+    "g_ui_markets_count": m111,
     "g_ui_memo": MessageLookupByLibrary.simpleMessage("메모"),
     "g_ui_mempool": MessageLookupByLibrary.simpleMessage("메모풀"),
     "g_ui_message": MessageLookupByLibrary.simpleMessage("메시지"),
-    "g_ui_min_balance_value": m110,
+    "g_ui_min_balance_value": m112,
     "g_ui_mnemonic_wallet": MessageLookupByLibrary.simpleMessage("멘모닉 지갑"),
     "g_ui_mpc_intro": MessageLookupByLibrary.simpleMessage(
       "소셜 계정으로 로그인하여 보안 MPC 지갑을 생성하세요. 개인 키는 암호화된 조각으로 분할되며, 시드 페이즈를 잃을 염려가 없습니다.",
@@ -3171,7 +3200,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_order_executed": MessageLookupByLibrary.simpleMessage("실행됨"),
     "g_ui_order_place": MessageLookupByLibrary.simpleMessage("지정가 주문 등록"),
     "g_ui_order_triggered": MessageLookupByLibrary.simpleMessage("트리거됨"),
-    "g_ui_orders_count": m111,
+    "g_ui_orders_count": m113,
     "g_ui_orders_load_failed": MessageLookupByLibrary.simpleMessage(
       "지정가 주문을 불러올 수 없습니다",
     ),
@@ -3182,10 +3211,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_pending_mempool": MessageLookupByLibrary.simpleMessage("대기 중 (메모풀)"),
     "g_ui_popular_tokens": MessageLookupByLibrary.simpleMessage("인기 토큰"),
     "g_ui_position_size": MessageLookupByLibrary.simpleMessage("포지션 크기"),
-    "g_ui_positions_count": m112,
+    "g_ui_positions_count": m114,
     "g_ui_private_key_wallet": MessageLookupByLibrary.simpleMessage("개인키 지갑"),
     "g_ui_read_only": MessageLookupByLibrary.simpleMessage("읽기 전용"),
-    "g_ui_recipients_count": m113,
+    "g_ui_recipients_count": m115,
     "g_ui_room_id": MessageLookupByLibrary.simpleMessage("룸 ID"),
     "g_ui_save_failed": MessageLookupByLibrary.simpleMessage(
       "저장 실패. 다시 시도하세요.",
@@ -3198,32 +3227,32 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_token_contract_hint": MessageLookupByLibrary.simpleMessage(
       "토큰 계약 (0x...)",
     ),
-    "g_ui_token_found": m114,
+    "g_ui_token_found": m116,
     "g_ui_token_lookup": MessageLookupByLibrary.simpleMessage(
       "토큰 정보를 검색 중입니다…",
     ),
     "g_ui_token_manual": MessageLookupByLibrary.simpleMessage(
       "목록에 토큰이 없음 — 심볼 및 소수 자릿수를 수동으로 입력하세요",
     ),
-    "g_ui_token_value": m115,
+    "g_ui_token_value": m117,
     "g_ui_trade_delete_failed": MessageLookupByLibrary.simpleMessage(
       "거래를 삭제할 수 없습니다. 다시 시도해 주세요.",
     ),
     "g_ui_trade_save_failed": MessageLookupByLibrary.simpleMessage(
       "거래를 저장할 수 없습니다. 다시 시도해 주세요.",
     ),
-    "g_ui_transaction_hash_value": m116,
+    "g_ui_transaction_hash_value": m118,
     "g_ui_unknown_status": MessageLookupByLibrary.simpleMessage("알 수 없는 상태"),
     "g_ui_update": MessageLookupByLibrary.simpleMessage("업데이트"),
     "g_ui_update_email": MessageLookupByLibrary.simpleMessage("이메일 업데이트"),
-    "g_ui_validation_counts": m117,
+    "g_ui_validation_counts": m119,
     "g_ui_validation_issues": MessageLookupByLibrary.simpleMessage("검증 문제"),
-    "g_ui_validation_more": m118,
+    "g_ui_validation_more": m120,
     "g_ui_verification_code": MessageLookupByLibrary.simpleMessage("인증 코드"),
     "g_ui_verify_code": MessageLookupByLibrary.simpleMessage("코드 인증"),
     "g_ui_view_market": MessageLookupByLibrary.simpleMessage("시장 데이터 보기"),
     "g_ui_volume_24h": MessageLookupByLibrary.simpleMessage("24시간 거래량"),
-    "g_ui_volume_interest": m119,
+    "g_ui_volume_interest": m121,
     "g_ui_wallet_ai": MessageLookupByLibrary.simpleMessage("지갑 AI"),
     "g_ui_wallet_get_started": MessageLookupByLibrary.simpleMessage(
       "시작하려면 지갑을 생성하거나 가져오세요",
@@ -3232,7 +3261,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "지갑 로딩에 실패했습니다",
     ),
     "g_ui_wallet_loading": MessageLookupByLibrary.simpleMessage("지갑을 로딩 중..."),
-    "g_ui_wallet_number": m120,
+    "g_ui_wallet_number": m122,
     "g_version_later": MessageLookupByLibrary.simpleMessage("나중에"),
     "g_wallet_balance_warning": MessageLookupByLibrary.simpleMessage(
       "잔액을 새로 고칠 수 없습니다",
@@ -3245,11 +3274,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_wallet_pin_token": MessageLookupByLibrary.simpleMessage("토큰 고정"),
     "g_wallet_prices_cached": MessageLookupByLibrary.simpleMessage("저장된 가격"),
-    "g_wallet_prices_hours": m121,
+    "g_wallet_prices_hours": m123,
     "g_wallet_prices_just_updated": MessageLookupByLibrary.simpleMessage(
       "지금 업데이트됨",
     ),
-    "g_wallet_prices_minutes": m122,
+    "g_wallet_prices_minutes": m124,
     "g_wallet_prices_partial": MessageLookupByLibrary.simpleMessage("부분 가격"),
     "g_wallet_prices_unavailable": MessageLookupByLibrary.simpleMessage(
       "가격 정보 없음",
@@ -3295,7 +3324,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3BackgroundPaused": MessageLookupByLibrary.simpleMessage(
       "백그라운드에서 일시 중지됨",
     ),
-    "miningV3Block": m123,
+    "miningV3Block": m125,
     "miningV3BlockHash": MessageLookupByLibrary.simpleMessage("블록 해시"),
     "miningV3Certified": MessageLookupByLibrary.simpleMessage("인증서가 발급된 블록"),
     "miningV3CertifiedStatus": MessageLookupByLibrary.simpleMessage("인증됨"),
@@ -3304,7 +3333,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3ConnectionIssue": MessageLookupByLibrary.simpleMessage("연결 중단됨"),
     "miningV3Copied": MessageLookupByLibrary.simpleMessage("블록 해시 복사됨"),
     "miningV3CopyHash": MessageLookupByLibrary.simpleMessage("블록 해시 복사"),
-    "miningV3Device": m124,
+    "miningV3Device": m126,
     "miningV3Duration": MessageLookupByLibrary.simpleMessage("세션 시간"),
     "miningV3EmptyBody": MessageLookupByLibrary.simpleMessage(
       "채굴을 시작하면 검증된 블록과 인증서가 표시됩니다.",
@@ -3324,7 +3353,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "miningV3Latency": MessageLookupByLibrary.simpleMessage("검증 시간"),
     "miningV3LoadMore": MessageLookupByLibrary.simpleMessage("블록 더 보기"),
-    "miningV3Milliseconds": m125,
+    "miningV3Milliseconds": m127,
     "miningV3Node": MessageLookupByLibrary.simpleMessage("검증 노드"),
     "miningV3NodeHint": MessageLookupByLibrary.simpleMessage(
       "노드에 연결하여 블록 검증을 시작하세요.",
@@ -3370,12 +3399,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3SuccessRate": MessageLookupByLibrary.simpleMessage("검증 성공률"),
     "miningV3Time": MessageLookupByLibrary.simpleMessage("기록 시각"),
     "miningV3Title": MessageLookupByLibrary.simpleMessage("채굴"),
-    "miningV3Transactions": m126,
+    "miningV3Transactions": m128,
     "miningV3TransactionsLabel": MessageLookupByLibrary.simpleMessage("거래"),
     "miningV3Uncertified": MessageLookupByLibrary.simpleMessage("미인증"),
     "miningV3Verified": MessageLookupByLibrary.simpleMessage("검증된 블록"),
     "next": MessageLookupByLibrary.simpleMessage("다음"),
-    "nicknameMessage": m127,
+    "nicknameMessage": m129,
     "personalInformation": MessageLookupByLibrary.simpleMessage("프로필 편집"),
     "photograph": MessageLookupByLibrary.simpleMessage("사진 촬영"),
     "please_input_address": MessageLookupByLibrary.simpleMessage("주소를 입력하세요"),

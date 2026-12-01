@@ -200,113 +200,119 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m76(address, asset) =>
       "Alıcı adresi ${address}, ${asset} varlığına katılım (opt-in) sağlamadığı için bunu alamaz.";
 
-  static String m77(action) => "${action} için onay ver";
+  static String m77(spender, token) =>
+      "${spender} için ${token} harcama izni kaldırılsın mı? Bir işlem gönderilir ve ağ ücreti ödenir.";
 
-  static String m78(name) => "${name} · Varlık görünüm ayarları";
+  static String m78(action) => "${action} için onay ver";
 
-  static String m79(index) => "İşlem #${index}: geçersiz adres veya tutar";
+  static String m79(name) => "${name} · Varlık görünüm ayarları";
 
-  static String m80(action) => "${action} işlemini onayla";
+  static String m80(index) => "İşlem #${index}: geçersiz adres veya tutar";
 
-  static String m81(key) => "Açık anahtar: ${key}";
+  static String m81(amount, count) =>
+      "Bu cüzdanın diğer ${count} adresinde ${amount} BTC var. Bunlar başka bir uygulamanın oluşturduğu para üstü adresleri olabilir. Bu uygulama yalnızca ilk adresi yönetir.";
 
-  static String m82(count) => "${count} cihaz bulundu";
+  static String m82(action) => "${action} işlemini onayla";
 
-  static String m83(name) => "${name} filtresi";
+  static String m83(key) => "Açık anahtar: ${key}";
 
-  static String m84(name, gift) => "${name}, ${gift} gönderdi";
+  static String m84(count) => "${count} cihaz bulundu";
 
-  static String m85(reason) => "Yüklenemedi: ${reason}";
+  static String m85(name) => "${name} filtresi";
 
-  static String m86(name) => "${name} katıldı";
+  static String m86(name, gift) => "${name}, ${gift} gönderdi";
 
-  static String m87(count) => "${count} izleyici";
+  static String m87(reason) => "Yüklenemedi: ${reason}";
 
-  static String m88(value) => "${value} için üst zincir eksik";
+  static String m88(name) => "${name} katıldı";
 
-  static String m89(time) => "${time} içinde kapanıyor";
+  static String m89(count) => "${count} izleyici";
 
-  static String m90(shares) => "Elde: ${shares}";
+  static String m90(value) => "${value} için üst zincir eksik";
 
-  static String m91(amount, symbol) => "Hacim ${amount} ${symbol}";
+  static String m91(time) => "${time} içinde kapanıyor";
 
-  static String m92(name) => "${name} kaldırılsın mı?";
+  static String m92(shares) => "Elde: ${shares}";
 
-  static String m93(host) =>
+  static String m93(amount, symbol) => "Hacim ${amount} ${symbol}";
+
+  static String m94(name) => "${name} kaldırılsın mı?";
+
+  static String m95(host) =>
       "Uluslararasılaştırılmış RPC ana makine adı: ${host}\\nBu ad başka bir hizmete benzeyebilir. ASCII ana makine adını ayrıca doğrulayın.";
 
-  static String m94(amount, symbol, protocol) =>
+  static String m96(amount, symbol, protocol) =>
       "${amount} ${symbol}, ${protocol} ile stake edilsin mi? Bu işlem cüzdanınızdan zincir üstü bir işlem gönderir.";
 
-  static String m95(name, decimals) => "${name} · ${decimals} ondalık basamak";
+  static String m97(name, decimals) => "${name} · ${decimals} ondalık basamak";
 
-  static String m96(asset, contract, address) =>
+  static String m98(asset, contract, address) =>
       "Varlık ${asset} (${contract}), hesap ${address} ekleme yapılmadı.";
 
-  static String m97(imported, skipped) =>
+  static String m99(imported, skipped) =>
       "Cüzdanlar içe aktarıldı: ${imported}. Atlananlar: ${skipped}.";
 
-  static String m98(value) => "Bakiye: ${value}";
+  static String m100(value) => "Bakiye: ${value}";
 
-  static String m99(value) => "Temel Ücret: ${value} Gwei";
+  static String m101(value) => "Temel Ücret: ${value} Gwei";
 
-  static String m100(value) =>
+  static String m102(value) =>
       "${value} saniye içinde panoya otomatik temizlenir";
 
-  static String m101(value) => "${value} satırında eksik alanlar var";
+  static String m103(value) => "${value} satırında eksik alanlar var";
 
-  static String m102(value) => "${value}g";
+  static String m104(value) => "${value}g";
 
-  static String m103(value) => "${value} cihazına bağlandı";
+  static String m105(value) => "${value} cihazına bağlandı";
 
-  static String m104(value) => "Gas: ${value}";
+  static String m106(value) => "Gas: ${value}";
 
-  static String m105(value) => "${value}sa";
+  static String m107(value) => "${value}sa";
 
-  static String m106(value) => "Geçerli alıcılar içe aktarıldı (${value})";
+  static String m108(value) => "Geçerli alıcılar içe aktarıldı (${value})";
 
-  static String m107(quote, base) => "Limit Fiyatı (${quote} başına ${base})";
+  static String m109(quote, base) => "Limit Fiyatı (${quote} başına ${base})";
 
-  static String m108(value) => "Limit ${value}";
+  static String m110(value) => "Limit ${value}";
 
-  static String m109(value) => "Piyasalar (${value})";
+  static String m111(value) => "Piyasalar (${value})";
 
-  static String m110(value) => "Minimum bakiye: ${value}";
+  static String m112(value) => "Minimum bakiye: ${value}";
 
-  static String m111(value) => "Siparişler (${value})";
+  static String m113(value) => "Siparişler (${value})";
 
-  static String m112(value) => "Pozisyonlar (${value})";
+  static String m114(value) => "Pozisyonlar (${value})";
 
-  static String m113(value) => "Alıcılar: ${value}";
+  static String m115(value) => "Alıcılar: ${value}";
 
-  static String m114(value) => "Token bulundu: ${value}";
+  static String m116(value) => "Token bulundu: ${value}";
 
-  static String m115(value) => "Token: ${value}";
+  static String m117(value) => "Token: ${value}";
 
-  static String m116(value) => "İşlem: ${value}";
+  static String m118(value) => "İşlem: ${value}";
 
-  static String m117(valid, issues) =>
+  static String m119(valid, issues) =>
       "Geçerli: ${valid}. Sorunlar: ${issues}.";
 
-  static String m118(value) => "… ve ${value} daha fazla sorun";
+  static String m120(value) => "… ve ${value} daha fazla sorun";
 
-  static String m119(volume, interest) => "Hacim: ${volume} · OI: ${interest}";
+  static String m121(volume, interest) => "Hacim: ${volume} · OI: ${interest}";
 
-  static String m120(value) => "Cüzdan ${value}";
+  static String m122(value) => "Cüzdan ${value}";
 
-  static String m121(value) => "${value} saat önce güncellendi";
+  static String m123(value) => "${value} saat önce güncellendi";
 
-  static String m122(value) => "${value} dakika önce güncellendi";
+  static String m124(value) => "${value} dakika önce güncellendi";
 
-  static String m123(number) => "Blok #${number}";
+  static String m125(number) => "Blok #${number}";
 
-  static String m124(index) => "Cihaz ${index}";
+  static String m126(index) => "Cihaz ${index}";
 
-  static String m125(value) => "${value} ms";
+  static String m127(value) => "${value} ms";
 
-  static String m126(count) => "${count} işlem";
+  static String m128(count) => "${count} işlem";
 
-  static String m127(value) => "0~${value} karakter";
+  static String m129(value) => "0~${value} karakter";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -2310,6 +2316,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_share_method": MessageLookupByLibrary.simpleMessage(
       "Paylaşım yöntemi",
     ),
+    "g_key_sim_balance_changes": MessageLookupByLibrary.simpleMessage(
+      "Tahmini bakiye değişiklikleri",
+    ),
     "g_key_sim_gas_estimate": m31,
     "g_key_sim_reverted": MessageLookupByLibrary.simpleMessage(
       "İşlem muhtemelen başarısız olacak",
@@ -3276,18 +3285,38 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_activation_time": MessageLookupByLibrary.simpleMessage(
       "Etkinleştirme Zamanı",
     ),
+    "g_ui3_add_network_warning": MessageLookupByLibrary.simpleMessage(
+      "Kötü amaçlı bir ağ yanlış bakiye gösterebilir ve etkinliğinizi kaydedebilir. Yalnızca güvendiğiniz ağları ekleyin.",
+    ),
     "g_ui3_address_or_ens": MessageLookupByLibrary.simpleMessage(
       "Adres veya ENS adı",
     ),
     "g_ui3_algo_recipient_no_asset": m76,
-    "g_ui3_approve_action": m77,
+    "g_ui3_approvals_empty": MessageLookupByLibrary.simpleMessage(
+      "Bu sözleşmelere verilmiş izin yok.",
+    ),
+    "g_ui3_approvals_failed": MessageLookupByLibrary.simpleMessage(
+      "Bu ağdaki izinler denetlenemedi.",
+    ),
+    "g_ui3_approvals_revoke": MessageLookupByLibrary.simpleMessage("İptal et"),
+    "g_ui3_approvals_revoke_confirm": m77,
+    "g_ui3_approvals_scope": MessageLookupByLibrary.simpleMessage(
+      "Tokenlarınız için yaygın DEX, toplayıcı ve NFT pazarı sözleşmelerine verilen izinleri denetler.",
+    ),
+    "g_ui3_approvals_title": MessageLookupByLibrary.simpleMessage(
+      "Token harcama izinleri",
+    ),
+    "g_ui3_approvals_unlimited": MessageLookupByLibrary.simpleMessage(
+      "Sınırsız",
+    ),
+    "g_ui3_approve_action": m78,
     "g_ui3_approve_failed": MessageLookupByLibrary.simpleMessage(
       "Onay başarısız oldu",
     ),
     "g_ui3_asset_controls_body": MessageLookupByLibrary.simpleMessage(
       "Bu ayarlar yalnızca bu cüzdandaki görünümü etkiler. Gizlemek onayları iptal etmez veya bakiyeleri değiştirmez. Karantina ayrıca bu varlığın cüzdan listesinden açılmasını engeller. DApp etkileşimleri engellenmez.",
     ),
-    "g_ui3_asset_controls_title": m78,
+    "g_ui3_asset_controls_title": m79,
     "g_ui3_asset_display_controls": MessageLookupByLibrary.simpleMessage(
       "Varlık görünüm ayarları",
     ),
@@ -3330,12 +3359,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_batch_nft_transfer": MessageLookupByLibrary.simpleMessage(
       "Toplu NFT Transferi",
     ),
-    "g_ui3_batch_operation_invalid": m79,
+    "g_ui3_batch_operation_invalid": m80,
     "g_ui3_borrow": MessageLookupByLibrary.simpleMessage("Borç al"),
     "g_ui3_borrow_apr": MessageLookupByLibrary.simpleMessage("Borçlanma APR"),
     "g_ui3_borrow_submitted": MessageLookupByLibrary.simpleMessage(
       "Borçlanma işlemi gönderildi",
     ),
+    "g_ui3_btc_other_addresses": m81,
     "g_ui3_calldata_required": MessageLookupByLibrary.simpleMessage(
       "Calldata gerekli",
     ),
@@ -3354,7 +3384,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_close_all_tabs_confirm": MessageLookupByLibrary.simpleMessage(
       "Tüm sekmeler kapatılsın mı?",
     ),
-    "g_ui3_confirm_action": m80,
+    "g_ui3_confirm_action": m82,
     "g_ui3_copy_template": MessageLookupByLibrary.simpleMessage(
       "Şablonu kopyala",
     ),
@@ -3436,7 +3466,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_falcon_owner_changed": MessageLookupByLibrary.simpleMessage(
       "Cüzdan sahibi değişti",
     ),
-    "g_ui3_falcon_public_key": m81,
+    "g_ui3_falcon_public_key": m83,
     "g_ui3_falcon_query_previous": MessageLookupByLibrary.simpleMessage(
       "Önceki gönderimi sorgula",
     ),
@@ -3470,7 +3500,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_hw_bt_permission_title": MessageLookupByLibrary.simpleMessage(
       "Bluetooth izni gerekli",
     ),
-    "g_ui3_hw_devices_found": m82,
+    "g_ui3_hw_devices_found": m84,
     "g_ui3_hw_ledger_device": MessageLookupByLibrary.simpleMessage(
       "Ledger cihazı",
     ),
@@ -3577,7 +3607,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_filter_mono": MessageLookupByLibrary.simpleMessage(
       "Siyah beyaz",
     ),
-    "g_ui3_live_filter_named": m83,
+    "g_ui3_live_filter_named": m85,
     "g_ui3_live_filter_natural": MessageLookupByLibrary.simpleMessage("Doğal"),
     "g_ui3_live_filter_original": MessageLookupByLibrary.simpleMessage(
       "Orijinal",
@@ -3590,13 +3620,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_gift_diamond": MessageLookupByLibrary.simpleMessage("Elmas"),
     "g_ui3_live_gift_rocket": MessageLookupByLibrary.simpleMessage("Roket"),
     "g_ui3_live_gift_rose": MessageLookupByLibrary.simpleMessage("Gül"),
-    "g_ui3_live_gift_sent": m84,
+    "g_ui3_live_gift_sent": m86,
     "g_ui3_live_hold_compare": MessageLookupByLibrary.simpleMessage(
       "Orijinali görmek için basılı tutun",
     ),
     "g_ui3_live_like": MessageLookupByLibrary.simpleMessage("Beğen"),
     "g_ui3_live_list": MessageLookupByLibrary.simpleMessage("Canlı yayınlar"),
-    "g_ui3_live_load_failed": m85,
+    "g_ui3_live_load_failed": m87,
     "g_ui3_live_mute": MessageLookupByLibrary.simpleMessage("Sesi kapat"),
     "g_ui3_live_pause_video": MessageLookupByLibrary.simpleMessage(
       "Videoyu duraklat",
@@ -3634,11 +3664,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "Feneri destekleyen bir arka kameraya geçin",
     ),
     "g_ui3_live_unmute": MessageLookupByLibrary.simpleMessage("Sesi aç"),
-    "g_ui3_live_user_joined": m86,
+    "g_ui3_live_user_joined": m88,
     "g_ui3_live_video_unavailable": MessageLookupByLibrary.simpleMessage(
       "Video kullanılamıyor. Diğer canlı yayın özellikleri çalışmaya devam ediyor.",
     ),
-    "g_ui3_live_viewers": m87,
+    "g_ui3_live_viewers": m89,
     "g_ui3_live_waiting_video": MessageLookupByLibrary.simpleMessage(
       "Video bekleniyor…",
     ),
@@ -3646,7 +3676,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_market": MessageLookupByLibrary.simpleMessage("Piyasa"),
     "g_ui3_method": MessageLookupByLibrary.simpleMessage("Yöntem"),
     "g_ui3_min_balance": MessageLookupByLibrary.simpleMessage("Minimum bakiye"),
-    "g_ui3_missing_parent_chain": m88,
+    "g_ui3_missing_parent_chain": m90,
     "g_ui3_nft_transfer_unsupported": MessageLookupByLibrary.simpleMessage(
       "NFT transferi desteklenmiyor",
     ),
@@ -3668,27 +3698,27 @@ class MessageLookup extends MessageLookupByLibrary {
       "İadeyi al",
     ),
     "g_ui3_pred_closed": MessageLookupByLibrary.simpleMessage("Kapandı"),
-    "g_ui3_pred_closes_in": m89,
-    "g_ui3_pred_held": m90,
+    "g_ui3_pred_closes_in": m91,
+    "g_ui3_pred_held": m92,
     "g_ui3_pred_redeem_winnings": MessageLookupByLibrary.simpleMessage(
       "Kazancı al",
     ),
     "g_ui3_pred_resolve": MessageLookupByLibrary.simpleMessage("Sonuçlandır"),
-    "g_ui3_pred_volume": m91,
+    "g_ui3_pred_volume": m93,
     "g_ui3_receipt_lookup_failed": MessageLookupByLibrary.simpleMessage(
       "Makbuz sorgulanamadı",
     ),
     "g_ui3_remove_asset_message": MessageLookupByLibrary.simpleMessage(
       "Artık bu cüzdanda gösterilmeyecek. Zincir üzerindeki varlıklarınız etkilenmez.",
     ),
-    "g_ui3_remove_asset_title": m92,
+    "g_ui3_remove_asset_title": m94,
     "g_ui3_remove_search_history_title": MessageLookupByLibrary.simpleMessage(
       "Bu son arama silinsin mi?",
     ),
     "g_ui3_rpc_genesis_unverified": MessageLookupByLibrary.simpleMessage(
       "RPC genesis bloğu doğrulanamıyor. Ağ eklenmedi.",
     ),
-    "g_ui3_rpc_idn_hostname_warning": m93,
+    "g_ui3_rpc_idn_hostname_warning": m95,
     "g_ui3_rpc_url_not_configured": MessageLookupByLibrary.simpleMessage(
       "RPC URL\'si yapılandırılmadı",
     ),
@@ -3716,7 +3746,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_similar_address_title": MessageLookupByLibrary.simpleMessage(
       "Alıcı adresinin tamamını kontrol edin",
     ),
-    "g_ui3_stake_confirm_message": m94,
+    "g_ui3_stake_confirm_message": m96,
     "g_ui3_supply": MessageLookupByLibrary.simpleMessage("Yatır"),
     "g_ui3_supply_apy": MessageLookupByLibrary.simpleMessage("Yatırma APY"),
     "g_ui3_supply_submitted": MessageLookupByLibrary.simpleMessage(
@@ -3735,7 +3765,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_token_contract_required": MessageLookupByLibrary.simpleMessage(
       "Token sözleşme adresi gerekli",
     ),
-    "g_ui3_token_name_decimals": m95,
+    "g_ui3_token_name_decimals": m97,
     "g_ui3_turn_off": MessageLookupByLibrary.simpleMessage("Kapat"),
     "g_ui3_turn_off_verification_message": MessageLookupByLibrary.simpleMessage(
       "Kayıtlı kurulumu silinecek. Yeniden açmak için tekrar kurmanız gerekecek.",
@@ -3751,6 +3781,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Hesap e-postasını güncelle",
     ),
     "g_ui3_uptime": MessageLookupByLibrary.simpleMessage("Çalışma süresi"),
+    "g_ui3_watch_asset_mismatch": MessageLookupByLibrary.simpleMessage(
+      "Sitedeki token bilgileri sözleşmedekilerden farklı. Gösterilen değerler sözleşmeden okundu.",
+    ),
     "g_ui3_ws_status": MessageLookupByLibrary.simpleMessage("WS durumu"),
     "g_ui_aave_lending": MessageLookupByLibrary.simpleMessage(
       "Aave V3 Kredi Verme",
@@ -3761,7 +3794,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_algo_asset_add_fee": MessageLookupByLibrary.simpleMessage(
       "Bu varlığı eklemek bir ağ ücreti gerektirir. Devam etmek için Ekle\'ye dokunun.",
     ),
-    "g_ui_algo_asset_missing": m96,
+    "g_ui_algo_asset_missing": m98,
     "g_ui_assistant_hint": MessageLookupByLibrary.simpleMessage(
       "Bakiye, portföy, gas hakkında soru sorun",
     ),
@@ -3797,7 +3830,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_import_failed": MessageLookupByLibrary.simpleMessage(
       "Yedek geri yüklenemedi. Şifre ve yedek dosyasını kontrol edip tekrar deneyin.",
     ),
-    "g_ui_backup_import_result": m97,
+    "g_ui_backup_import_result": m99,
     "g_ui_backup_import_wallets": MessageLookupByLibrary.simpleMessage(
       "Cüzdanları İçe Aktar",
     ),
@@ -3846,8 +3879,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_warning": MessageLookupByLibrary.simpleMessage(
       "Bu yedek, özel anahtarlarınızı / anımsatıcı kelimelerinizi, cüzdan şifrenizi ve cüzdan ayarlarınızı içerir. Yedek dosyasını ve şifreyi güvenli bir yerde saklayın. Kimseyle asla paylaşmayın.",
     ),
-    "g_ui_balance_value": m98,
-    "g_ui_base_fee_value": m99,
+    "g_ui_balance_value": m100,
+    "g_ui_base_fee_value": m101,
     "g_ui_buy_n_description": MessageLookupByLibrary.simpleMessage(
       "N42 protokolüyle N satın alın",
     ),
@@ -3866,7 +3899,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_checking_approval": MessageLookupByLibrary.simpleMessage(
       "Onay kontrol ediliyor…",
     ),
-    "g_ui_clipboard_clear": m100,
+    "g_ui_clipboard_clear": m102,
     "g_ui_clipboard_empty": MessageLookupByLibrary.simpleMessage("Pano boş"),
     "g_ui_coins_load_failed": MessageLookupByLibrary.simpleMessage(
       "Coinler yüklenemedi. Lütfen tekrar deneyin.",
@@ -3886,16 +3919,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_csv_header_only": MessageLookupByLibrary.simpleMessage(
       "Veri satırı bulunamadı (sadece başlık tespit edildi).",
     ),
-    "g_ui_csv_missing_fields": m101,
+    "g_ui_csv_missing_fields": m103,
     "g_ui_csv_no_data": MessageLookupByLibrary.simpleMessage(
       "Yorumlar kaldırıldıktan sonra veri bulunamadı.",
     ),
     "g_ui_custom_tag": MessageLookupByLibrary.simpleMessage("Özel etiket..."),
-    "g_ui_days": m102,
+    "g_ui_days": m104,
     "g_ui_destination_tag": MessageLookupByLibrary.simpleMessage(
       "Hedef Etiketi",
     ),
-    "g_ui_device_connected": m103,
+    "g_ui_device_connected": m105,
     "g_ui_dex_description": MessageLookupByLibrary.simpleMessage(
       "Uniswap / 1inch / Jupiter üzerinden tokenları değiştirin",
     ),
@@ -3924,9 +3957,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_gas_prediction": MessageLookupByLibrary.simpleMessage(
       "Bir sonraki Blok Gas Tahmini",
     ),
-    "g_ui_gas_value": m104,
-    "g_ui_hours": m105,
-    "g_ui_import_valid": m106,
+    "g_ui_gas_value": m106,
+    "g_ui_hours": m107,
+    "g_ui_import_valid": m108,
     "g_ui_invalid_email": MessageLookupByLibrary.simpleMessage(
       "Geçerli bir e-posta adresi girin",
     ),
@@ -3938,19 +3971,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "Limit Siparişleri",
     ),
     "g_ui_limit_price": MessageLookupByLibrary.simpleMessage("Limit Fiyatı"),
-    "g_ui_limit_price_pair": m107,
-    "g_ui_limit_value": m108,
+    "g_ui_limit_price_pair": m109,
+    "g_ui_limit_value": m110,
     "g_ui_liquidation_price": MessageLookupByLibrary.simpleMessage(
       "Sıvılama Fiyatı",
     ),
     "g_ui_margin_utilization": MessageLookupByLibrary.simpleMessage(
       "Kullanım oranı",
     ),
-    "g_ui_markets_count": m109,
+    "g_ui_markets_count": m111,
     "g_ui_memo": MessageLookupByLibrary.simpleMessage("Not"),
     "g_ui_mempool": MessageLookupByLibrary.simpleMessage("İşlem havuzu"),
     "g_ui_message": MessageLookupByLibrary.simpleMessage("Mesaj"),
-    "g_ui_min_balance_value": m110,
+    "g_ui_min_balance_value": m112,
     "g_ui_mnemonic_wallet": MessageLookupByLibrary.simpleMessage(
       "Anlamlı kelime cüzdanı",
     ),
@@ -3999,7 +4032,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Limit Siparişi Ver",
     ),
     "g_ui_order_triggered": MessageLookupByLibrary.simpleMessage("Tetiklendi"),
-    "g_ui_orders_count": m111,
+    "g_ui_orders_count": m113,
     "g_ui_orders_load_failed": MessageLookupByLibrary.simpleMessage(
       "Limit siparişleri yüklenemedi",
     ),
@@ -4016,12 +4049,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Popüler Tokenler",
     ),
     "g_ui_position_size": MessageLookupByLibrary.simpleMessage("Büyüklük"),
-    "g_ui_positions_count": m112,
+    "g_ui_positions_count": m114,
     "g_ui_private_key_wallet": MessageLookupByLibrary.simpleMessage(
       "Özel anahtar cüzdanı",
     ),
     "g_ui_read_only": MessageLookupByLibrary.simpleMessage("Sadece Okunabilir"),
-    "g_ui_recipients_count": m113,
+    "g_ui_recipients_count": m115,
     "g_ui_room_id": MessageLookupByLibrary.simpleMessage("OdA Kimliği"),
     "g_ui_save_failed": MessageLookupByLibrary.simpleMessage(
       "Kaydetme başarısız. Lütfen tekrar deneyin.",
@@ -4038,21 +4071,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_token_contract_hint": MessageLookupByLibrary.simpleMessage(
       "Token Sözleşmesi (0x...)",
     ),
-    "g_ui_token_found": m114,
+    "g_ui_token_found": m116,
     "g_ui_token_lookup": MessageLookupByLibrary.simpleMessage(
       "Token bilgisi aranıyor…",
     ),
     "g_ui_token_manual": MessageLookupByLibrary.simpleMessage(
       "Token listesinde bulunamadı — simge ve ondalık değerleri manuel olarak doldurun",
     ),
-    "g_ui_token_value": m115,
+    "g_ui_token_value": m117,
     "g_ui_trade_delete_failed": MessageLookupByLibrary.simpleMessage(
       "İşlem silinemedi. Lütfen tekrar deneyin.",
     ),
     "g_ui_trade_save_failed": MessageLookupByLibrary.simpleMessage(
       "İşlem kaydedilemedi. Lütfen tekrar deneyin.",
     ),
-    "g_ui_transaction_hash_value": m116,
+    "g_ui_transaction_hash_value": m118,
     "g_ui_unknown_status": MessageLookupByLibrary.simpleMessage(
       "Bilinmeyen durum",
     ),
@@ -4060,11 +4093,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_update_email": MessageLookupByLibrary.simpleMessage(
       "E-postayı güncelle",
     ),
-    "g_ui_validation_counts": m117,
+    "g_ui_validation_counts": m119,
     "g_ui_validation_issues": MessageLookupByLibrary.simpleMessage(
       "Doğrulama Sorunları",
     ),
-    "g_ui_validation_more": m118,
+    "g_ui_validation_more": m120,
     "g_ui_verification_code": MessageLookupByLibrary.simpleMessage(
       "Doğrulama kodu",
     ),
@@ -4073,7 +4106,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Piyasa Verilerini Görüntüle",
     ),
     "g_ui_volume_24h": MessageLookupByLibrary.simpleMessage("24 saat hacmi"),
-    "g_ui_volume_interest": m119,
+    "g_ui_volume_interest": m121,
     "g_ui_wallet_ai": MessageLookupByLibrary.simpleMessage("Cüzdan AI"),
     "g_ui_wallet_get_started": MessageLookupByLibrary.simpleMessage(
       "Başlamak için bir cüzdan oluşturun veya içeri aktarın",
@@ -4084,7 +4117,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_wallet_loading": MessageLookupByLibrary.simpleMessage(
       "Cüzdan yükleniyor...",
     ),
-    "g_ui_wallet_number": m120,
+    "g_ui_wallet_number": m122,
     "g_version_later": MessageLookupByLibrary.simpleMessage("Sonra"),
     "g_wallet_balance_warning": MessageLookupByLibrary.simpleMessage(
       "Bakiye yenilenemedi",
@@ -4103,11 +4136,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_wallet_prices_cached": MessageLookupByLibrary.simpleMessage(
       "Kaydedilmiş fiyatlar",
     ),
-    "g_wallet_prices_hours": m121,
+    "g_wallet_prices_hours": m123,
     "g_wallet_prices_just_updated": MessageLookupByLibrary.simpleMessage(
       "Şimdi güncellendi",
     ),
-    "g_wallet_prices_minutes": m122,
+    "g_wallet_prices_minutes": m124,
     "g_wallet_prices_partial": MessageLookupByLibrary.simpleMessage(
       "Kısmi fiyatlar",
     ),
@@ -4175,7 +4208,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3BackgroundPaused": MessageLookupByLibrary.simpleMessage(
       "Arka planda duraklatıldı",
     ),
-    "miningV3Block": m123,
+    "miningV3Block": m125,
     "miningV3BlockHash": MessageLookupByLibrary.simpleMessage("Blok özeti"),
     "miningV3Certified": MessageLookupByLibrary.simpleMessage(
       "Sertifikalı bloklar",
@@ -4194,7 +4227,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3CopyHash": MessageLookupByLibrary.simpleMessage(
       "Blok özetini kopyala",
     ),
-    "miningV3Device": m124,
+    "miningV3Device": m126,
     "miningV3Duration": MessageLookupByLibrary.simpleMessage("Oturum süresi"),
     "miningV3EmptyBody": MessageLookupByLibrary.simpleMessage(
       "Doğrulanan bloklarınızı ve sertifikalarınızı görmek için madenciliği başlatın.",
@@ -4218,7 +4251,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3LoadMore": MessageLookupByLibrary.simpleMessage(
       "Daha fazla blok göster",
     ),
-    "miningV3Milliseconds": m125,
+    "miningV3Milliseconds": m127,
     "miningV3Node": MessageLookupByLibrary.simpleMessage("Doğrulama düğümü"),
     "miningV3NodeHint": MessageLookupByLibrary.simpleMessage(
       "Blokları doğrulamaya başlamak için bir düğüme bağlanın.",
@@ -4282,7 +4315,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "miningV3Time": MessageLookupByLibrary.simpleMessage("Kayıt zamanı"),
     "miningV3Title": MessageLookupByLibrary.simpleMessage("Madencilik"),
-    "miningV3Transactions": m126,
+    "miningV3Transactions": m128,
     "miningV3TransactionsLabel": MessageLookupByLibrary.simpleMessage(
       "İşlemler",
     ),
@@ -4291,7 +4324,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Doğrulanan bloklar",
     ),
     "next": MessageLookupByLibrary.simpleMessage("Sonraki"),
-    "nicknameMessage": m127,
+    "nicknameMessage": m129,
     "personalInformation": MessageLookupByLibrary.simpleMessage(
       "Profili Düzenle",
     ),

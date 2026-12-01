@@ -2030,5 +2030,16 @@
   "g_ui3_stake_confirm_message": "Stake {amount} {symbol} melalui {protocol}? Ini akan mengirim transaksi on-chain dari dompet Anda.",
   "g_ui3_unknown": "Tidak dikenal",
   "g_ui3_uptime": "Waktu aktif",
-  "g_ui3_ws_status": "Status WS"
+  "g_ui3_ws_status": "Status WS",
+  "g_ui3_watch_asset_mismatch": "Detail token dari situs berbeda dengan kontrak. Nilai yang ditampilkan dibaca dari kontrak.",
+  "g_ui3_add_network_warning": "Jaringan berbahaya dapat menampilkan saldo palsu dan mencatat aktivitas Anda. Tambahkan hanya jaringan tepercaya.",
+  "g_ui3_approvals_title": "Izin token",
+  "g_ui3_approvals_scope": "Memeriksa izin token Anda untuk kontrak DEX, agregator, dan pasar NFT yang umum digunakan.",
+  "g_ui3_approvals_empty": "Tidak ada izin untuk kontrak ini.",
+  "g_ui3_approvals_unlimited": "Tak Terbatas",
+  "g_ui3_approvals_revoke": "Cabut",
+  "g_ui3_approvals_revoke_confirm": "Cabut izin {spender} untuk membelanjakan {token} Anda? Transaksi akan dikirim dan dikenai biaya gas.",
+  "g_ui3_approvals_failed": "Izin pada jaringan ini tidak dapat diperiksa.",
+  "g_key_sim_balance_changes": "Perkiraan perubahan saldo",
+  "g_ui3_btc_other_addresses": "Ada {amount} BTC di {count} alamat lain dalam dompet ini, misalnya alamat kembalian yang dibuat aplikasi lain. Aplikasi ini hanya mengelola alamat pertama."
 }

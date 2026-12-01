@@ -2051,5 +2051,16 @@
   "g_ui3_stake_confirm_message": "Weka hisa {amount} {symbol} kupitia {protocol}? Hii itatuma muamala kwenye mnyororo kutoka kwenye pochi yako.",
   "g_ui3_unknown": "Haijulikani",
   "g_ui3_uptime": "Muda wa kufanya kazi",
-  "g_ui3_ws_status": "Hali ya WS"
+  "g_ui3_ws_status": "Hali ya WS",
+  "g_ui3_watch_asset_mismatch": "Maelezo ya tokeni kwenye tovuti yanatofautiana na yaliyo kwenye mkataba. Thamani zinazoonyeshwa zimesomwa kutoka kwenye mkataba.",
+  "g_ui3_add_network_warning": "Mtandao hasidi unaweza kuonyesha salio la uongo na kurekodi shughuli zako. Ongeza mitandao unayoamini pekee.",
+  "g_ui3_approvals_title": "Ruhusa za kutumia tokeni",
+  "g_ui3_approvals_scope": "Hukagua ruhusa za kutumia tokeni zako ulizotoa kwa mikataba ya kawaida ya DEX, vijumlishi na masoko ya NFT.",
+  "g_ui3_approvals_empty": "Mikataba hii haina ruhusa.",
+  "g_ui3_approvals_unlimited": "Bila kikomo",
+  "g_ui3_approvals_revoke": "Batilisha",
+  "g_ui3_approvals_revoke_confirm": "Ungependa kuondoa ruhusa ya {spender} kutumia {token} zako? Muamala utatumwa na utalipia ada ya mtandao.",
+  "g_ui3_approvals_failed": "Imeshindikana kukagua ruhusa kwenye mtandao huu.",
+  "g_key_sim_balance_changes": "Makadirio ya mabadiliko ya salio",
+  "g_ui3_btc_other_addresses": "Kuna {amount} BTC katika anwani nyingine {count} za pochi hii, kama vile anwani za chenji zilizoundwa na programu nyingine. Programu hii husimamia anwani ya kwanza pekee."
 }
