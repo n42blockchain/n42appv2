@@ -1238,8 +1238,18 @@ class TransactionSignerHandler(private val keyHandler: KeyManagementHandler) {
         }
         val plan = AnySigner.plan(input.build(), coinType, Bitcoin.TransactionPlan.parser())
         val output = AnySigner.sign(input.setPlan(plan).build(), coinType, Bitcoin.SigningOutput.parser())
-        val size = output.encoded.toByteArray().size
-        return size.toString()
+        if (output.errorValue != 0 || output.encoded.isEmpty) return ""
+        val encoded = output.encoded
+        val total = encoded.size()
+        if (coinType != CoinType.BITCOIN || total <= 6 ||
+            encoded.byteAt(4).toInt() != 0 || encoded.byteAt(5).toInt() != 1) return total.toString()
+        // BIP-141 weight = 3 * stripped size + total serialized size.
+        fun compactSize(count: Int) = if (count < 253) 1 else if (count <= 65535) 3 else 5
+        val tx = output.transaction
+        var stripped = 8 + compactSize(tx.inputsCount) + compactSize(tx.outputsCount)
+        for (input in tx.inputsList) stripped += 40 + compactSize(input.script.size()) + input.script.size()
+        for (out in tx.outputsList) stripped += 8 + compactSize(out.script.size()) + out.script.size()
+        return ((3 * stripped + total + 3) / 4).toString()
     }
 
     private fun signFilecoinTransaction(wallet: HDWallet?, path: String, txData: Map<String, Any>, pk: PrivateKey?): String? {

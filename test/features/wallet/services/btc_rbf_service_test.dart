@@ -17,7 +17,7 @@ Map<String, dynamic> _tx({
     {
       'txid': 'bb' * 32,
       'vout': 1,
-      'prevout': {
+      'prevout': <String, dynamic>{
         'scriptpubkey': '0014${'cc' * 20}',
         'scriptpubkey_address': inputOwner,
         'value': 100000,
@@ -53,6 +53,26 @@ void main() {
     expect(BtcRbfService.parse(_tx(confirmed: true), _me), isNull);
     expect(BtcRbfService.parse(_tx(inputOwner: _them), _me), isNull);
     expect(BtcRbfService.parse(null, _me), isNull);
+  });
+
+  test('Base58 input ownership is case sensitive', () {
+    const owner = '1BoatSLRHtKNngkdXEeobR76b53LETtpyT';
+    expect(
+      BtcRbfService.parse(_tx(inputOwner: owner.toLowerCase()), owner),
+      isNull,
+    );
+  });
+
+  test('malformed prevout data never reaches the native signer', () {
+    for (final prevout in [
+      {'scriptpubkey': null, 'value': 100000},
+      {'scriptpubkey': 'xx', 'value': 100000},
+      {'scriptpubkey': '01', 'value': -1},
+    ]) {
+      final tx = _tx();
+      (tx['vin'].single['prevout'] as Map).addAll(prevout);
+      expect(BtcRbfService.parse(tx, _me), isNull);
+    }
   });
 
   test('a batch payment can be cancelled but not sped up', () {

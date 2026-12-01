@@ -51,6 +51,21 @@ class BtcApi {
     }
   }
 
+  /// Esplora's UTXO list omits the locking script needed by the signer.
+  Future<String?> getPrevoutScript(Map<String, dynamic> utxo) async {
+    final id = utxo['txid'];
+    final index = utxo['vout'];
+    if (id is! String || index is! int || index < 0) return null;
+    final tx = await getUTXOTxid(id);
+    final outputs = !tx.error && tx.data is Map ? tx.data['vout'] : null;
+    if (outputs is! List || index >= outputs.length) return null;
+    final output = outputs[index];
+    final hex = output is Map ? output['scriptpubkey'] : null;
+    return hex is String && RegExp(r'^(?:[a-fA-F0-9]{2})+$').hasMatch(hex)
+        ? hex
+        : null;
+  }
+
   Future<MessageModel> getBalance(String address) async {
     try {
       final data = await BaseApi.requestEmptyH.get(

@@ -16,6 +16,7 @@ import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 
 import 'chain_sender.dart';
+
 import 'package:n42_wallet/features/wallet/utils/transaction/utxo_order.dart';
 
 /// Bitcoin-family sender: BTC, LTC, DOGE, BCH, DASH.
@@ -100,6 +101,7 @@ class BtcSender implements ChainSender {
       max: allValue,
       privateKey: params.privateKey,
     );
+    if (byteSize <= 0) return SendResult.fail(S.current.g_key_wallet_m6);
     final byteSizeFees = byteSize * averageValue;
 
     double adjustedAmount = params.amount;
@@ -238,7 +240,7 @@ class BtcSender implements ChainSender {
     if (mm.error) return mm;
 
     final page = mm.data as List<dynamic>;
-    final bool lastPage = page.length < (pageSize * pageNum);
+    final bool lastPage = isTest || page.length < pageSize;
     final unspents = utxosLargestFirst(page, isTest: isTest);
 
     final mmutxoC = await _calculateGasFee(
@@ -248,13 +250,17 @@ class BtcSender implements ChainSender {
       input2Price,
       gasFee,
       inputVBytes: inputVBytes,
+      allValue: allValue,
       isTest: isTest,
     );
-    if (!mmutxoC.error) return mmutxoC;
+    if (mmutxoC.error) return mmutxoC;
+    final collected = mmutxoC.data['inputPrice'] as int;
+    final fee = (utxos.length * inputVBytes + 78) * gasFee;
+    if (!allValue && BigInt.from(collected - fee) >= value) return mmutxoC;
 
     if (lastPage) {
-      if (!allValue) mmutxoC.data = S.current.g_key_wallet_m5(coinType);
-      return mmutxoC;
+      if (allValue && utxos.isNotEmpty) return mmutxoC;
+      return MessageModel.error()..data = S.current.g_key_wallet_m5(coinType);
     }
     return _getUTXO(
       coinType,
@@ -278,6 +284,7 @@ class BtcSender implements ChainSender {
     int input2Price,
     int gasFee, {
     required int inputVBytes,
+    required bool allValue,
     bool isTest = false,
   }) async {
     final int valuePriceInt = value.toInt();
@@ -285,13 +292,9 @@ class BtcSender implements ChainSender {
     for (final item in unspents) {
       final u = item as Map<String, dynamic>;
       if (isTest) {
+        u['hex'] ??= await BtcApi(test: true).getPrevoutScript(u);
         if (u['hex'] == null) {
-          final utxoTx = await BtcApi(test: true)
-              .getUTXOTxid(u['txid'] as String);
-          if (!utxoTx.error) {
-            u['hex'] =
-                (utxoTx.data as Map)['vout']?[u['vout']]?['scriptpubkey'];
-          }
+          return MessageModel.error()..data = S.current.g_key_wallet_m6;
         }
         final amount = u['value'] as int;
         input2Price += amount;
@@ -316,7 +319,7 @@ class BtcSender implements ChainSender {
       }
 
       final byteSizeFees = (utxos.length * inputVBytes + 78) * gasFee;
-      if (byteSizeFees + valuePriceInt <= input2Price) break;
+      if (!allValue && byteSizeFees + valuePriceInt <= input2Price) break;
     }
 
     final rmm = MessageModel();
@@ -355,13 +358,13 @@ class BtcSender implements ChainSender {
     final btcTxMap = <String, dynamic>{
       'utxo': utxos,
       'toAddress': toAddress,
-      'amount': price,
+      'amount': price.toInt(),
       'byteFee': byteFee,
       'changeAddress': address,
       'max': max,
     };
     String signByteSize;
-    if (privateKey == null) {
+    if (privateKey == null || privateKey.isEmpty) {
       signByteSize = await _trustdart.signTransactionMaxValue(
         coinType,
         path,
@@ -376,6 +379,6 @@ class BtcSender implements ChainSender {
         pk: privateKey,
       );
     }
-    return signByteSize.isEmpty ? 0 : int.parse(signByteSize);
+    return int.tryParse(signByteSize) ?? 0;
   }
 }

@@ -68,12 +68,19 @@ class BtcRbfService {
     } catch (_) {
       return null;
     }
+    if (tx is! Map || tx['txid'] != txid) return null;
     return parse(tx, ownAddress);
   }
 
   /// Parses an Esplora `/tx/:txid` response (exposed for tests).
   static BtcReplaceableTx? parse(Object? tx, String ownAddress) {
-    if (tx is! Map) return null;
+    final txidPattern = RegExp(r'^[0-9a-fA-F]{64}$');
+    if (ownAddress.isEmpty ||
+        tx is! Map ||
+        tx['txid'] is! String ||
+        !txidPattern.hasMatch(tx['txid'])) {
+      return null;
+    }
     final status = tx['status'];
     if (status is! Map || status['confirmed'] != false) return null;
     final vin = tx['vin'];
@@ -85,16 +92,22 @@ class BtcRbfService {
     }
     if (fee is! int || fee <= 0 || weight is! int || weight <= 0) return null;
 
-    final own = ownAddress.toLowerCase();
     final utxos = <Map<String, dynamic>>[];
     var inputTotal = 0;
     for (final input in vin) {
       if (input is! Map) return null;
       final prevout = input['prevout'];
       if (prevout is! Map ||
-          '${prevout['scriptpubkey_address']}'.toLowerCase() != own ||
+          prevout['scriptpubkey_address'] != ownAddress ||
           prevout['value'] is! int ||
-          input['vout'] is! int) {
+          prevout['value'] <= 0 ||
+          prevout['scriptpubkey'] is! String ||
+          !RegExp(r'^(?:[0-9a-fA-F]{2})+$').hasMatch(prevout['scriptpubkey']) ||
+          input['txid'] is! String ||
+          !txidPattern.hasMatch(input['txid']) ||
+          input['vout'] is! int ||
+          input['vout'] < 0 ||
+          input['vout'] > 0xffffffff) {
         return null;
       }
       final value = prevout['value'] as int;
@@ -107,9 +120,18 @@ class BtcRbfService {
       });
     }
 
+    if (vout.any((o) => o is! Map || o['value'] is! int || o['value'] < 0)) {
+      return null;
+    }
+    final outputTotal = vout.fold<int>(
+      0,
+      (sum, o) => sum + (o['value'] as int),
+    );
+    if (inputTotal - outputTotal != fee) return null;
+
     final external = [
       for (final o in vout)
-        if (o is Map && '${o['scriptpubkey_address']}'.toLowerCase() != own) o,
+        if (o is Map && o['scriptpubkey_address'] != ownAddress) o,
     ];
     final single = external.length == 1 ? external.single : null;
     return BtcReplaceableTx(

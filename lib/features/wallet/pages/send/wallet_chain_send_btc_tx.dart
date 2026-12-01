@@ -24,7 +24,7 @@ mixin _BtcSendTxMixin on _BtcSendLogicMixin {
         return;
       }
       unspents.addAll(mm.data);
-      if (unspents.length < utxoPageSize * utxoPageNum) {
+      if (widget.coinModel.isTest || mm.data.length < utxoPageSize) {
         utxoLastPage = true;
       } else {
         utxoPageNum++;
@@ -32,7 +32,7 @@ mixin _BtcSendTxMixin on _BtcSendLogicMixin {
       utxoLoad = Load.finish;
       setState(() {});
       if (allUTXO) {
-        getUTXO(allUTXO: allUTXO);
+        await getUTXO(allUTXO: true);
       } else {
         calculateGasFee();
       }
@@ -48,8 +48,12 @@ mixin _BtcSendTxMixin on _BtcSendLogicMixin {
     setState(() {});
   }
 
-  Map<String, dynamic> _buildUtxoEntry(Map<String, dynamic> unspent) {
+  Future<Map<String, dynamic>?> _buildUtxoEntry(
+    Map<String, dynamic> unspent,
+  ) async {
     if (widget.coinModel.isTest) {
+      unspent['hex'] ??= await BtcApi(test: true).getPrevoutScript(unspent);
+      if (unspent['hex'] == null) return null;
       return {
         'txid': unspent['txid'],
         'vout': unspent['vout'],
@@ -102,15 +106,14 @@ mixin _BtcSendTxMixin on _BtcSendLogicMixin {
       isTest: widget.coinModel.isTest,
     );
     for (final Map<String, dynamic> unspent in ordered) {
-      if (widget.coinModel.isTest && unspent['hex'] == null) {
-        final utxoTx = await BtcApi(test: true).getUTXOTxid(unspent['txid']);
-        if (utxoTx.error == false) {
-          unspent['hex'] =
-              utxoTx.data['vout']?[unspent['vout']]?['scriptpubkey'];
-        }
+      final entry = await _buildUtxoEntry(unspent);
+      if (!mounted) return;
+      if (entry == null) {
+        _showUtxoError(S.current.g_key_wallet_m6);
+        return;
       }
       input2Price += _utxoAmount(unspent);
-      utxos.add(_buildUtxoEntry(unspent));
+      utxos.add(entry);
 
       // Formula-based check: price + estimated_fee <= available inputs.
       final estimatedFee = (utxos.length * 148 + 78) * _fee.selectedRate;
@@ -235,16 +238,34 @@ mixin _BtcSendTxMixin on _BtcSendLogicMixin {
   Future<void> maxTag() async {
     price = widget.coinModel.balance.toInt();
     await getUTXO(allUTXO: true);
-    if (errorMessage != '') return;
-    final utxos = [
-      for (final Map<String, dynamic> unspent in unspents)
-        _buildUtxoEntry(unspent),
-    ];
+    if (!mounted || errorMessage.isNotEmpty || !utxoLastPage) return;
+    final utxos = <Map<String, dynamic>>[];
+    for (final unspent in unspents) {
+      final entry = await _buildUtxoEntry(unspent);
+      if (!mounted) return;
+      if (entry == null) {
+        _showUtxoError(S.current.g_key_wallet_m6);
+        return;
+      }
+      utxos.add(entry);
+    }
     inputUTXO = utxos;
     final byteSize = await getSignByteSize(utxos, max: true);
     if (!mounted) return;
+    if (byteSize <= 0) {
+      _showUtxoError(S.current.g_key_wallet_m6);
+      return;
+    }
     _fee.totalFees = byteSize * _fee.selectedRate;
-    price = widget.coinModel.balance.toInt() - _fee.totalFees;
+    price =
+        unspents.fold<int>(0, (sum, u) => sum + _utxoAmount(u)) -
+        _fee.totalFees;
+    if (price <= 0) {
+      _showUtxoError(
+        S.current.g_key_wallet_m5(widget.coinModel.config.coinType),
+      );
+      return;
+    }
     _fee.maxPrice = price;
     valueTextEditingController.text = toEther(price.toString(), 8).toString();
     amountErrorMessage = '';
@@ -262,7 +283,11 @@ mixin _BtcSendTxMixin on _BtcSendLogicMixin {
     );
     final btcTxMap = <String, dynamic>{
       'utxo': utxos,
-      'toAddress': _kBtcFeeEstimationAddress,
+      'toAddress':
+          toTextEditingController.text.trim().isNotEmpty &&
+              toErrorMessage.isEmpty
+          ? toTextEditingController.text.trim()
+          : widget.coinModel.address ?? _kBtcFeeEstimationAddress,
       'amount': price,
       'byteFee': _fee.selectedRate,
       'changeAddress': widget.coinModel.address,

@@ -1023,7 +1023,17 @@ extension WalletCorePlugin {
 
 
         var output: BitcoinSigningOutput = AnySigner.sign(input: input, coin: coinType)
-        return String.init(output.encoded.count)
+        guard output.error == .ok, !output.encoded.isEmpty else { return nil }
+        let total = output.encoded.count
+        guard coinType == .bitcoin, total > 6, output.encoded[4] == 0,
+              output.encoded[5] == 1 else { return String(total) }
+        // BIP-141 weight = 3 * stripped size + total serialized size.
+        func compactSize(_ count: Int) -> Int { count < 253 ? 1 : (count <= 65535 ? 3 : 5) }
+        let tx = output.transaction
+        var stripped = 8 + compactSize(tx.inputs.count) + compactSize(tx.outputs.count)
+        for input in tx.inputs { stripped += 40 + compactSize(input.script.count) + input.script.count }
+        for output in tx.outputs { stripped += 8 + compactSize(output.script.count) + output.script.count }
+        return String((3 * stripped + total + 3) / 4)
         //return String.init(output.transaction.outputs[0].value)
         //return output.transaction.outputs[0].value
     }
