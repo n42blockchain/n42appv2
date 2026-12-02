@@ -125,6 +125,47 @@ void main() {
     expect(video.calls, isEmpty);
   });
 
+  final missingResults = <Map<Permission, PermissionStatus>>[
+    {},
+    {Permission.camera: PermissionStatus.granted},
+    {Permission.microphone: PermissionStatus.granted},
+  ];
+  for (var index = 0; index < missingResults.length; index++) {
+    testWidgets(
+      'does not create a room for incomplete permission result $index',
+      (tester) async {
+        tester.view.physicalSize = const Size(400, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final chat = _RecordingLiveChatService();
+        final video = _FailingLiveVideoService();
+
+        await tester.pumpWidget(
+          wrapForTest(
+            GoLivePage(
+              chatServiceForTesting: chat,
+              videoServiceForTesting: video,
+              permissionRequestForTesting: () async => missingResults[index],
+            ),
+          ),
+        );
+
+        final l10n = S.of(tester.element(find.byType(GoLivePage)));
+        await tester.tap(find.text(l10n.g_ui3_live_start));
+        await tester.pumpAndSettle();
+
+        expect(
+          find.text('Bad state: ${l10n.g_ui3_live_permission_required}'),
+          findsOneWidget,
+        );
+        expect(chat.calls, isEmpty);
+        expect(video.calls, isEmpty);
+      },
+    );
+  }
+
   testWidgets('rolls back a created room when Matrix join fails', (
     tester,
   ) async {
