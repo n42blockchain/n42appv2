@@ -10,7 +10,6 @@ import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 import 'package:n42_wallet/core/utils/event_bus.dart';
 import 'package:n42_wallet/core/storage/sp_util.dart';
 import 'package:n42_wallet/core/security/secure_storage.dart';
-import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/core/providers/service_providers.dart';
 import 'package:n42_wallet/main.dart' show globalProviderContainer;
 import 'package:n42_wallet/core/network/external_http.dart';
@@ -93,8 +92,22 @@ class WalletActionProvider extends ChangeNotifier
   final MarketApi _marketApi;
   final Future<dynamic> Function(String) _stablecoinPriceRequest;
   final DateTime Function() _now;
+  final List<
+    ({
+      WalletInfo wallet,
+      String owner,
+      int index,
+      String chainKey,
+      int chainId,
+      bool testnet,
+      String contract,
+    })
+  >
+  _pendingConfirmedTokenWrites = [];
+
   final Future<void> Function(WalletInfo, int)? _assetVisibilityWriter;
   Future<void>? _priceRefreshInFlight;
+  Future<void> _walletCreationTail = Future<void>.value();
   bool _priceRefreshFailed = false;
   bool get priceRefreshFailed => _priceRefreshFailed;
   bool _hasPartialPrices = false;
@@ -548,8 +561,53 @@ class WalletActionProvider extends ChangeNotifier
     setBalanceTotal(tBalance);
   }
 
+  // Bind each response to the wallet and network that started the request.
+  bool Function() _captureBalanceContext(CoinModel coinModel) {
+    final owner = userUUID;
+    final index = walletIndex;
+    final selected = index >= 0 && index < walletInfoLsit.length
+        ? walletInfoLsit[index]
+        : null;
+    final address = coinModel.address;
+    final testnet = coinModel.isTest;
+    final data = coinModel.coin;
+    final rpc = resolveBalanceRpcOverride(coinModel);
+    final asset = (
+      coinModel.config.coinType,
+      coinModel.config.mKey,
+      coinModel.config.chainId,
+      coinModel.config.chainIdTest,
+      coinModel.config.contract,
+      coinModel.config.contractTest,
+    );
+    return () =>
+        !isDisposed &&
+        userUUID == owner &&
+        walletIndex == index &&
+        identical(
+          selected,
+          index >= 0 && index < walletInfoLsit.length
+              ? walletInfoLsit[index]
+              : null,
+        ) &&
+        identical(data, coinModel.coin) &&
+        coinModel.address == address &&
+        coinModel.isTest == testnet &&
+        (
+              coinModel.config.coinType,
+              coinModel.config.mKey,
+              coinModel.config.chainId,
+              coinModel.config.chainIdTest,
+              coinModel.config.contract,
+              coinModel.config.contractTest,
+            ) ==
+            asset &&
+        resolveBalanceRpcOverride(coinModel) == rpc;
+  }
+
   @override
   Future<bool> getBalanceWithCoinModel(CoinModel coinModel) async {
+    final contextIsCurrent = _captureBalanceContext(coinModel);
     if (coinModel.address == null) {
       debugPrint(
         'WalletActionProvider: Skipping balance fetch for ${coinModel.config.miniName} - address is null',
@@ -585,6 +643,7 @@ class WalletActionProvider extends ChangeNotifier
         contract,
         rpcOverride,
       );
+      if (!contextIsCurrent()) return true;
       if (decimals == null) {
         coinModel.loadError = true;
         return true;
@@ -605,6 +664,7 @@ class WalletActionProvider extends ChangeNotifier
         ) ??
         MessageModel.error();
 
+    if (!contextIsCurrent()) return true;
     _applyMarketPrice(coinModel);
 
     if (mm.error) {

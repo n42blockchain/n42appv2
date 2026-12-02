@@ -15,9 +15,27 @@ import 'package:n42_wallet/shared/domain/entities/user_info.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _WalletStoragePlatform extends TestFlutterSecureStoragePlatform {
-  _WalletStoragePlatform(super.data, {this.failingReadKey});
+  _WalletStoragePlatform(
+    super.data, {
+    this.failingReadKey,
+    this.failingWriteKey,
+    this.onWalletWrite,
+  });
 
   final String? failingReadKey;
+  final String? failingWriteKey;
+  final void Function()? onWalletWrite;
+
+  @override
+  Future<void> write({
+    required String key,
+    required String value,
+    required Map<String, String> options,
+  }) async {
+    if (key == failingWriteKey) throw StateError('synthetic write failure');
+    if (key == 'walletInfo') onWalletWrite?.call();
+    await super.write(key: key, value: value, options: options);
+  }
 
   @override
   Future<String?> read({
@@ -73,6 +91,202 @@ void main() {
         .setMockMethodCallHandler(trustdart, null);
     app.globalProviderContainer.dispose();
     AppGlobals.userInfo = previousUser;
+  });
+
+  test(
+    'overlapping wallet creation preserves both durable records and indexes',
+    () async {
+      final drafts = List.generate(
+        2,
+        (index) => WalletInfo(
+          walletName: 'Synthetic concurrent $index',
+          walletUuid: accountUuid,
+          timestamp: 'synthetic-concurrent-$index',
+          coinInfo: <String, dynamic>{},
+        ),
+      );
+      await Future.wait(drafts.map(store.addWalletInfo));
+      expect(store.walletInfoLsit, hasLength(2));
+      expect(store.walletIndex, 1);
+      final raw = await secureStorage.read(key: 'walletInfo', options: {});
+      final persisted = jsonDecode(raw!) as Map<String, dynamic>;
+      final wallets = persisted[accountUuid]['wallet'] as List;
+      expect(wallets.map((wallet) => wallet['timestamp']), [
+        'synthetic-concurrent-0',
+        'synthetic-concurrent-1',
+      ]);
+      expect(persisted[accountUuid]['index'], 1);
+    },
+  );
+
+  test('a failed creation does not poison the next queued save', () async {
+    FlutterSecureStoragePlatform.instance = _WalletStoragePlatform(
+      {},
+      failingReadKey: 'walletInfo',
+    );
+    await expectLater(
+      store.addWalletInfo(
+        WalletInfo(
+          walletName: 'Synthetic failed queued draft',
+          walletUuid: accountUuid,
+          coinInfo: <String, dynamic>{},
+        ),
+      ),
+      throwsStateError,
+    );
+    FlutterSecureStoragePlatform.instance = secureStorage;
+    await store.addWalletInfo(
+      WalletInfo(
+        walletName: 'Synthetic successful queued draft',
+        walletUuid: accountUuid,
+        coinInfo: <String, dynamic>{},
+      ),
+    );
+    expect(
+      store.walletInfoLsit.single.walletName,
+      'Synthetic successful queued draft',
+    );
+  });
+
+  test(
+    'queued ownerless drafts retain the owner captured at submission',
+    () async {
+      var writes = 0;
+      final storage = _WalletStoragePlatform(
+        {},
+        onWalletWrite: () {
+          writes++;
+          AppGlobals.userInfo = UserInfo(uuid: 'synthetic-other-account');
+        },
+      );
+      FlutterSecureStoragePlatform.instance = storage;
+      await expectLater(
+        Future.wait([
+          store.addWalletInfo(WalletInfo(walletName: 'Synthetic first draft')),
+          store.addWalletInfo(WalletInfo(walletName: 'Synthetic queued draft')),
+        ]),
+        throwsStateError,
+      );
+      expect(writes, 1);
+      expect(store.walletInfoLsit, isEmpty);
+      final raw = await storage.read(key: 'walletInfo', options: {});
+      expect((jsonDecode(raw!) as Map).keys, [accountUuid]);
+    },
+  );
+
+  test(
+    'failed native mnemonic generation never persists an empty wallet',
+    () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(trustdart, (call) async => '');
+      final before = await secureStorage.read(key: 'walletInfo', options: {});
+      await expectLater(store.createWallet(), throwsStateError);
+      expect(store.walletInfoLsit, isEmpty);
+      expect(await secureStorage.read(key: 'walletInfo', options: {}), before);
+    },
+  );
+
+  test('wallet creation propagates storage failure to its caller', () async {
+    final initialCount = store.walletInfoLsit.length;
+    FlutterSecureStoragePlatform.instance = _WalletStoragePlatform(
+      {},
+      failingReadKey: 'walletInfo',
+    );
+    await expectLater(
+      store.addWalletInfo(
+        WalletInfo(
+          walletName: 'Synthetic failed wallet',
+          walletUuid: accountUuid,
+          coinInfo: <String, dynamic>{},
+        ),
+      ),
+      throwsStateError,
+    );
+    expect(store.walletInfoLsit.length, initialCount);
+  });
+
+  test(
+    'secondary key failure keeps the draft hidden and recovery data durable',
+    () async {
+      final initialCount = store.walletInfoLsit.length;
+      const timestamp = 'synthetic-secondary-failure';
+      final storage = _WalletStoragePlatform(
+        {},
+        failingWriteKey: 'mnemonic_${accountUuid}_$timestamp',
+      );
+      FlutterSecureStoragePlatform.instance = storage;
+      await expectLater(
+        store.addWalletInfo(
+          WalletInfo(
+            walletName: 'Synthetic recovery draft',
+            walletUuid: accountUuid,
+            timestamp: timestamp,
+            mnemonic: generatedMnemonic,
+            coinInfo: <String, dynamic>{},
+          ),
+        ),
+        throwsStateError,
+      );
+      expect(store.walletInfoLsit.length, initialCount);
+      final raw = await storage.read(key: 'walletInfo', options: {});
+      final persisted = jsonDecode(raw!) as Map<String, dynamic>;
+      expect(
+        persisted[accountUuid]['wallet'][0]['mnemonic'],
+        generatedMnemonic,
+      );
+      final restarted = WalletActionProvider()..buildwallet = true;
+      await restarted.getWalletInfo();
+      expect(restarted.walletInfoLsit, hasLength(1));
+      expect(restarted.walletInfoLsit.single.mnemonic, generatedMnemonic);
+      expect(restarted.walletInfoLsit.single.timestamp, timestamp);
+    },
+  );
+
+  test(
+    'account switch during persistence never publishes the old draft',
+    () async {
+      final storage = _WalletStoragePlatform(
+        {},
+        onWalletWrite: () {
+          AppGlobals.userInfo = UserInfo(uuid: 'synthetic-other-account');
+        },
+      );
+      FlutterSecureStoragePlatform.instance = storage;
+      await expectLater(
+        store.addWalletInfo(
+          WalletInfo(
+            walletName: 'Synthetic interrupted draft',
+            walletUuid: accountUuid,
+            timestamp: 'synthetic-account-switch',
+            mnemonic: generatedMnemonic,
+            coinInfo: <String, dynamic>{},
+          ),
+        ),
+        throwsStateError,
+      );
+      expect(store.walletInfoLsit, isEmpty);
+      final raw = await storage.read(key: 'walletInfo', options: {});
+      final persisted = jsonDecode(raw!) as Map<String, dynamic>;
+      expect(persisted.keys, [accountUuid]);
+      AppGlobals.userInfo = UserInfo(uuid: accountUuid);
+      final restarted = WalletActionProvider()..buildwallet = true;
+      await restarted.getWalletInfo();
+      expect(restarted.walletInfoLsit.single.mnemonic, generatedMnemonic);
+    },
+  );
+
+  test('wallet creation rejects a draft from another account', () async {
+    final initialCount = store.walletInfoLsit.length;
+    await expectLater(
+      store.addWalletInfo(
+        WalletInfo(
+          walletName: 'Synthetic stale draft',
+          walletUuid: 'another-account',
+        ),
+      ),
+      throwsStateError,
+    );
+    expect(store.walletInfoLsit.length, initialCount);
   });
 
   test(

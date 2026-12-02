@@ -603,6 +603,15 @@ class DAppRequestHandler {
     if (chain == null) {
       throw {'code': 4901, 'message': 'Chain not available in this wallet'};
     }
+    final selectedId = chainIdInt;
+    final suggestedId = options['chainId'];
+    if (suggestedId != null && suggestedId != selectedId) {
+      throw {
+        'code': 4902,
+        'message': 'Asset chain is not the selected network',
+      };
+    }
+    final rpc = _rpcUrl;
     final key = contract.toUpperCase();
     Object? existing = chain['mainnets'];
     if (chain['isTest'] == true) {
@@ -617,19 +626,39 @@ class DAppRequestHandler {
     final String symbol;
     final int decimals;
     try {
+      final rpcId = await _forwardToRpc('eth_chainId', [], rpc: rpc);
+      if (rpcId is! String ||
+          !RegExp(r'^0x[0-9a-fA-F]{1,16}$').hasMatch(rpcId) ||
+          BigInt.parse(rpcId.substring(2), radix: 16) !=
+              BigInt.from(selectedId)) {
+        throw const FormatException('RPC chain ID mismatch');
+      }
+      final code = await _forwardToRpc('eth_getCode', [
+        contract,
+        'latest',
+      ], rpc: rpc);
+      if (code is! String ||
+          code.length > 2097154 ||
+          !RegExp(r'^0x(?:[0-9a-fA-F]{2})+$').hasMatch(code)) {
+        throw const FormatException('Missing contract code');
+      }
       final rawSymbol = await _forwardToRpc('eth_call', [
         {'to': contract, 'data': '0x95d89b41'},
         'latest',
-      ]);
+      ], rpc: rpc);
       final rawDecimals = await _forwardToRpc('eth_call', [
         {'to': contract, 'data': '0x313ce567'},
         'latest',
-      ]);
+      ], rpc: rpc);
       symbol = decodeAbiStringOrBytes32(rawSymbol);
-      decimals = BigInt.parse(
-        (rawDecimals as String).substring(2),
-        radix: 16,
-      ).toInt();
+      if (rawDecimals is! String ||
+          !RegExp(r'^0x[0-9a-fA-F]{64}$').hasMatch(rawDecimals)) {
+        throw const FormatException('Invalid token decimals');
+      }
+      final precision = BigInt.parse(rawDecimals.substring(2), radix: 16);
+      if (precision > BigInt.from(36))
+        throw const FormatException('Unsupported precision');
+      decimals = precision.toInt();
     } catch (_) {
       throw {'code': -32602, 'message': 'Not an ERC20 token on this network'};
     }
@@ -658,28 +687,13 @@ class DAppRequestHandler {
     }
     validateRequest();
 
-    final baseInfo = (chain['baseInfo'] as Map?)?.cast<String, dynamic>();
-    if (baseInfo == null) {
-      throw {'code': 4901, 'message': 'Chain not available in this wallet'};
-    }
-    final token = json.decode(json.encode(baseInfo)) as Map<String, dynamic>
-      ..['isContract'] = true
-      ..['contract'] = contract
-      ..['contract_test'] = ''
-      ..['balance'] = '0'
-      ..['balance_test'] = '0'
-      ..['coinPrice'] = 0.0
-      ..['percentage'] = 0.0
-      ..['canEdit'] = true
-      ..['customer'] = true
-      ..['icon'] = ''
-      ..['name'] = symbol
-      ..['miniName'] = symbol
-      ..['unit'] = symbol
-      ..['mKey'] = key
-      ..['decimals'] = decimals
-      ..['decimals_verified'] = true;
-    wap.addWalletChainToken(token);
+    await wap.addConfirmedWalletToken(
+      parent: chainModel,
+      contract: contract,
+      symbol: symbol,
+      decimals: decimals,
+      validateRequest: validateRequest,
+    );
     return true;
   }
 

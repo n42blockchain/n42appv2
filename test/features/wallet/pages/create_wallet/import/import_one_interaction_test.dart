@@ -152,6 +152,39 @@ void main() {
     },
   );
 
+  testWidgets('editing during validation discards the stale success', (
+    tester,
+  ) async {
+    await openImport(tester);
+    validationGate = Completer<bool>();
+    await enterPhrase(tester, syntheticPhrase);
+    await submit(tester);
+    await enterPhrase(tester, 'different unvalidated phrase');
+    validationGate!.complete(true);
+    await tester.pumpAndSettle();
+
+    expect(validationRequests, [syntheticPhrase]);
+    expect(find.byType(CreatePassword), findsNothing);
+    expect(inputText(tester), 'different unvalidated phrase');
+    expect(toasts, isEmpty);
+  });
+
+  testWidgets('editing during validation discards the stale rejection', (
+    tester,
+  ) async {
+    await openImport(tester);
+    validationGate = Completer<bool>();
+    await enterPhrase(tester, syntheticPhrase);
+    await submit(tester);
+    await enterPhrase(tester, 'replacement phrase');
+    validationGate!.complete(false);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CreatePassword), findsNothing);
+    expect(inputText(tester), 'replacement phrase');
+    expect(toasts, isEmpty);
+  });
+
   testWidgets('manual input normalizes whitespace before import', (
     tester,
   ) async {
@@ -177,6 +210,28 @@ void main() {
     expect(validationRequests, [syntheticPhrase]);
     expect(inputText(tester), syntheticPhrase);
   });
+
+  for (final accepted in [true, false]) {
+    testWidgets(
+      'late clipboard validation ($accepted) preserves manual input',
+      (tester) async {
+        clipboard = syntheticPhrase;
+        validationGate = Completer<bool>();
+        await openImport(tester);
+        await enterPhrase(tester, 'manual replacement phrase');
+        validationGate!.complete(accepted);
+        await tester.pumpAndSettle();
+
+        expect(inputText(tester), 'manual replacement phrase');
+        expect(find.byType(CreatePassword), findsNothing);
+        expect(toasts, isEmpty);
+        validationGate = null;
+        await submit(tester);
+        await tester.pumpAndSettle();
+        expect(validationRequests.last, 'manual replacement phrase');
+      },
+    );
+  }
 
   testWidgets('invalid phrase stays on the import page', (tester) async {
     mnemonicIsValid = false;
