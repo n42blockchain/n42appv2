@@ -146,9 +146,13 @@ jobs:
         id: root_tests
         run: |
           ulimit -n 4096
-          flutter test test/ --coverage --concurrency=4 --machine > test_results.jsonl
-          python3 scripts/quality_gate.py tests test_results.jsonl | tee test_output.txt
+          test_status=0
+          flutter test test/ --no-pub --coverage --concurrency=4 --machine > test_results.jsonl || test_status=$?
+          report_status=0
+          python3 scripts/quality_gate.py tests test_results.jsonl | tee test_output.txt || report_status=$?
           cat test_output.txt >> "$GITHUB_STEP_SUMMARY"
+          if [ "$test_status" -ne 0 ]; then exit "$test_status"; fi
+          exit "$report_status"
 
       - name: Export the resolved Chat Git revision
         id: chat_export
@@ -162,10 +166,11 @@ jobs:
           from urllib.parse import urljoin, urlparse, unquote
           source = pathlib.Path(unquote(urlparse(urljoin(config_path.as_uri(), chat['rootUri'])).path))
           lock = pathlib.Path('pubspec.lock').read_text()
-          block = re.search(r'^  n42_chat:\n(.*?)(?=^  \w+:)', lock, re.M | re.S).group(1)
+          block = re.search(r'^  n42_chat:\n(.*?)(?=^  \w+:|\Z)', lock, re.M | re.S).group(1)
           assert re.search(r'^    source: git$', block, re.M), 'Chat must resolve from Git'
           revision = re.search(r'resolved-ref: ["\']?([0-9a-f]{40})', block).group(1)
-          declared = re.search(r'ref: ([0-9a-f]{40})', pathlib.Path('pubspec.yaml').read_text()).group(1)
+          declaration = re.search(r'^  n42_chat:\n(.*?)(?=^  \w+:|^\S|\Z)', pathlib.Path('pubspec.yaml').read_text(), re.M | re.S).group(1)
+          declared = re.search(r'^      ref: ([0-9a-f]{40})\s*$', declaration, re.M).group(1)
           assert revision == declared, (revision, declared)
           checkout = subprocess.check_output(['git', '-C', str(source), 'rev-parse', 'HEAD'], text=True).strip()
           assert checkout == revision, (checkout, revision)

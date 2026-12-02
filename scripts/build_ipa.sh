@@ -105,8 +105,11 @@ flutter build ipa \
   --build-number="$CURRENT_BUILD_NUMBER" \
   ${BUILD_ARGS[@]+"${BUILD_ARGS[@]}"}
 
+python3 scripts/release/login_build_evidence.py --settings ios/Flutter/Generated.xcconfig --output build/release-evidence/wallet-ipa-login-build.json
+
 echo "=== Fixing objective_c.framework in archive ==="
 ARCHIVE_PATH="build/ios/archive/Runner.xcarchive"
+ARCHIVE_APP="$ARCHIVE_PATH/Products/Applications/Runner.app"
 bash scripts/check_ios_version.sh "$ARCHIVE_PATH/Products/Applications/Runner.app"
 ARCHIVE_OBJ_C="$ARCHIVE_PATH/Products/Applications/Runner.app/Frameworks/objective_c.framework/objective_c"
 ARCHIVE_OBJ_C_PLIST="$ARCHIVE_PATH/Products/Applications/Runner.app/Frameworks/objective_c.framework/Info.plist"
@@ -144,9 +147,18 @@ if [ -f "$ARCHIVE_OBJ_C" ]; then
 
   if [ "$NEEDS_FIX" = true ]; then
     echo "  Re-signing framework..."
-    IDENTITY=$(security find-identity -v -p codesigning | head -1 | sed 's/.*"\(.*\)"/\1/')
+    # Use the archive's signer, not the first unrelated identity in the keychain.
+    IDENTITY=$(codesign --display --verbose=4 "$ARCHIVE_APP" 2>&1 | \
+      sed -n 's/^Authority=//p' | head -1)
+    if [ -z "$IDENTITY" ]; then
+      echo "Cannot identify the archive signing authority." >&2
+      exit 1
+    fi
     codesign --force --sign "$IDENTITY" --preserve-metadata=identifier,entitlements \
       "$ARCHIVE_PATH/Products/Applications/Runner.app/Frameworks/objective_c.framework"
+    # Nested code changes invalidate the containing app's resource seal.
+    codesign --force --sign "$IDENTITY" \
+      --preserve-metadata=identifier,entitlements,requirements,flags "$ARCHIVE_APP"
     echo "  Done!"
   else
     echo "  No fixes needed."
@@ -154,6 +166,9 @@ if [ -f "$ARCHIVE_OBJ_C" ]; then
 else
   echo "  objective_c.framework not found in archive, skipping."
 fi
+
+# Fail before export if the repaired archive or any nested signature is invalid.
+codesign --verify --deep --strict "$ARCHIVE_APP"
 
 echo "=== Exporting IPA ==="
 mkdir -p build/ios/ipa
@@ -190,6 +205,7 @@ xcodebuild -exportArchive \
 
 echo ""
 python3 scripts/release/wallet_capability_manifest.py --artifact build/ios/ipa/N42Wallet.ipa --require-source build/release-evidence/wallet-ipa-source.json --output build/release-evidence/wallet-ipa.json
+python3 scripts/release/verify_ios_chat_crypto.py --ipa build/ios/ipa/N42Wallet.ipa --output build/release-evidence/wallet-ipa-chat-crypto.json
 python3 scripts/release/verify_ios_social_auth.py \
   --ipa build/ios/ipa/N42Wallet.ipa \
   --google-plist ios/Runner/GoogleService-Info.plist \
