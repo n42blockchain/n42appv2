@@ -2496,9 +2496,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "اکاؤنٹ کی تصدیق کامیاب ہو گئی۔",
     ),
     "g_key_t_52": m38,
-    "g_key_t_54": MessageLookupByLibrary.simpleMessage(
-      "وصول کرنے والے پتے کا کوئی اکاؤنٹ نہیں ہے، اور پہلی منتقلی کم از کم 10XRP ہے۔",
-    ),
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("استعمال شدہ گیس"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("گیس"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage(

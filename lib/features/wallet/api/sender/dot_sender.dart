@@ -85,11 +85,20 @@ class DotSender implements ChainSender {
       return SendResult.fail(runtimeVersion.data?.toString());
     }
 
-    final blockHash = await dotApi.getGenesisHash(isTest: params.isTest);
-    if (blockHash.error) return SendResult.fail(blockHash.data?.toString());
-
+    // The mortal era starts at `blockNumber` and the signature commits to
+    // that block's hash, so both must describe the same block: read the
+    // header first, then the hash at its height.
     final blockNumber = await dotApi.getChainHeader(isTest: params.isTest);
     if (blockNumber.error) return SendResult.fail(blockNumber.data?.toString());
+    final eraBlock = _dataUtils
+        .hexToBigInt((blockNumber.data as Map<String, dynamic>)['number'])
+        .toInt();
+
+    final blockHash = await dotApi.getGenesisHash(
+      index: eraBlock,
+      isTest: params.isTest,
+    );
+    if (blockHash.error) return SendResult.fail(blockHash.data?.toString());
 
     final signMap = <String, dynamic>{
       'amount': _dataUtils.bigIntToHex(valuePrice, need0x: true),
@@ -101,9 +110,7 @@ class DotSender implements ChainSender {
           (runtimeVersion.data as Map<String, dynamic>)['specVersion'],
       'transactionVersion':
           (runtimeVersion.data as Map<String, dynamic>)['transactionVersion'],
-      'blockNumber': _dataUtils
-          .hexToBigInt((blockNumber.data as Map<String, dynamic>)['number'])
-          .toInt(),
+      'blockNumber': eraBlock,
     };
 
     String signStr;
@@ -128,7 +135,9 @@ class DotSender implements ChainSender {
 
     if (signStr.isEmpty) return SendResult.fail(S.current.g_key_wallet_m6);
 
-    final sendMm = await dotApi.submitTxHash(signStr, isTest: params.isTest);
+    // Substrate RPC rejects extrinsics without the 0x prefix.
+    final extrinsic = signStr.startsWith('0x') ? signStr : '0x$signStr';
+    final sendMm = await dotApi.submitTxHash(extrinsic, isTest: params.isTest);
     if (sendMm.error) return SendResult.fail(sendMm.data?.toString());
     return SendResult.ok(sendMm.data?.toString(), actualAmount: adjustedAmount);
   }

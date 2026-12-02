@@ -350,39 +350,46 @@ mixin _XrpSendWidgetsMixin on _XrpSendLogicMixin {
                 ),
               ),
               // 44pt hit area around the 24pt pill; text-safe brand fill.
-              AppTapArea(
-                onTap: () {
-                  if (accountXrp['load'] == Load.loading) return;
-                  checkAccountXRP(toTextEditingController.text);
-                },
-                child: Container(
-                  padding: EdgeInsets.symmetric(
-                    vertical: AppSpacing.space2,
-                    horizontal: AppSpacing.space4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColorTokens.of(context).brandFill,
-                    borderRadius: const BorderRadius.all(Radius.circular(10.0)),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (accountXrp['load'] == Load.loading)
-                        SizedBox(
-                          height: ScreenUtil().setWidth(30.0),
-                          width: ScreenUtil().setWidth(30.0),
-                          child: CircularProgressIndicator(color: whiteColor),
-                        ),
-                      Flexible(
-                        child: Text(
-                          S.of(context).g_key_t_47,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.caption.copyWith(
-                            color: whiteColor,
+              // Flexible bounds the pill's width; without it the inner Row's
+              // Flexible label threw "non-zero flex but unbounded width".
+              Flexible(
+                child: AppTapArea(
+                  onTap: () {
+                    if (accountXrp['load'] == Load.loading) return;
+                    checkAccountXRP(toTextEditingController.text);
+                  },
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      vertical: AppSpacing.space2,
+                      horizontal: AppSpacing.space4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColorTokens.of(context).brandFill,
+                      borderRadius: const BorderRadius.all(
+                        Radius.circular(10.0),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (accountXrp['load'] == Load.loading)
+                          SizedBox(
+                            height: ScreenUtil().setWidth(30.0),
+                            width: ScreenUtil().setWidth(30.0),
+                            child: CircularProgressIndicator(color: whiteColor),
+                          ),
+                        Flexible(
+                          child: Text(
+                            S.of(context).g_key_t_47,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.caption.copyWith(
+                              color: whiteColor,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

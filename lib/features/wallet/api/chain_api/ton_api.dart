@@ -9,7 +9,8 @@ import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 
 class TonApi {
   String url = "";
-  TonApi({bool isTest = false}) {
+  final bool isTestNet;
+  TonApi({bool isTest = false}) : isTestNet = isTest {
     // TON RPC now goes through server proxy — API key injected server-side.
     url = isTest
         ? RequestUrl().getUrl2(CoinType.TON.name, "rpc", isTest: true)
@@ -55,6 +56,26 @@ class TonApi {
       rmm.data = rmm.data['@extra'];
     }
     return rmm;
+  }
+
+  /// State of the transaction an external message created, by message hash
+  /// (toncenter v3): 1 = succeeded, 2 = failed (aborted, or a compute/action
+  /// phase failed), 0 = not on chain yet, -1 = lookup failed.
+  Future<int> getTxStateByMessageHash(String msgHash) async {
+    final base = isTestNet
+        ? 'https://testnet.toncenter.com/api/v3/'
+        : 'https://toncenter.com/api/v3/';
+    try {
+      final data = await BaseApi.requestEmptyH.get(
+        '${base}transactionsByMessage',
+        params: {'msg_hash': msgHash, 'direction': 'in'},
+        defaultReturn: false,
+        timeout: const Duration(seconds: 10),
+      );
+      return tonTxState(data);
+    } catch (_) {
+      return -1;
+    }
   }
 
   Future<Result<dynamic, AppError>> baseRPCTon(
@@ -128,4 +149,18 @@ class TonApi {
       );
     }
   }
+}
+
+/// See [TonApi.getTxStateByMessageHash].
+int tonTxState(Object? data) {
+  if (data is! Map || data['transactions'] is! List) return -1;
+  final txs = data['transactions'] as List;
+  if (txs.isEmpty) return 0;
+  final d = (txs.first as Map)['description'];
+  if (d is! Map) return -1;
+  bool ok(Object? phase) => phase is! Map || phase['success'] != false;
+  if (d['aborted'] == true || !ok(d['compute_ph']) || !ok(d['action'])) {
+    return 2;
+  }
+  return 1;
 }

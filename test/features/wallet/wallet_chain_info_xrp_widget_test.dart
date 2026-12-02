@@ -82,8 +82,9 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.info_outline));
     await tester.pumpAndSettle();
-    expect(find.text('10 XRP (10,000,000 drops)'), findsOneWidget);
-    expect(find.text('2 XRP (2,000,000 drops)'), findsOneWidget);
+    // Network reserves since Dec 2024: 1 XRP base, 0.2 XRP per object.
+    expect(find.text('1 XRP (1,000,000 drops)'), findsOneWidget);
+    expect(find.text('0.2 XRP (200,000 drops)'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await tester.pumpWidget(const SizedBox.shrink());

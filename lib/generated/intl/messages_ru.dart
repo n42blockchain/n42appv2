@@ -2543,9 +2543,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Верификация аккаунта успешна",
     ),
     "g_key_t_52": m38,
-    "g_key_t_54": MessageLookupByLibrary.simpleMessage(
-      "У адреса получателя нет аккаунта, и первый перевод должен быть минимум 10XRP",
-    ),
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("Использовано газа"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("Газ"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage(

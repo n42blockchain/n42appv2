@@ -90,6 +90,9 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m30(value) =>
       "Remove custom network ${value}? Balances on this network will no longer be shown. Your assets on chain are not affected.";
 
+  static String m130(max) =>
+      "Memo is too long: at most ${max} bytes (a Chinese character counts as 3).";
+
   static String m31(value) => "Est. gas: ~${value} units";
 
   static String m32(reason) => "Reason: ${reason}";
@@ -2263,6 +2266,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_send_memo_label": MessageLookupByLibrary.simpleMessage(
       "Memo / Note (optional)",
     ),
+    "g_key_send_memo_too_long": m130,
     "g_key_share_code": MessageLookupByLibrary.simpleMessage("Share QR code"),
     "g_key_share_link": MessageLookupByLibrary.simpleMessage("Share link"),
     "g_key_share_method": MessageLookupByLibrary.simpleMessage("Share method"),
@@ -2409,9 +2413,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Account verification succeeded",
     ),
     "g_key_t_52": m38,
-    "g_key_t_54": MessageLookupByLibrary.simpleMessage(
-      "The receiving address does not have an account, and the first transfer is at least 10XRP",
-    ),
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("Gas Used"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("Gas"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage("Add"),

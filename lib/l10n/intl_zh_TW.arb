@@ -248,7 +248,6 @@
   "g_key_t_50": "地址無效",
   "g_key_t_51": "帳戶驗證成功",
   "g_key_t_52": "首次轉帳最低需要 {value} XRP",
-  "g_key_t_54": "收款地址沒有帳戶，首次轉帳至少10XRP",
   "g_home_key1": "個人資料",
   "g_home_key2": "訊息",
   "g_home_key3": "確認",
@@ -2139,5 +2138,13 @@
   "g_ui3_approvals_revoke_confirm": "撤銷 {spender} 動用你的 {token} 的權限？這會發送一筆交易並消耗手續費。",
   "g_ui3_approvals_failed": "無法在此網路上檢查授權。",
   "g_key_sim_balance_changes": "預估餘額變化",
-  "g_ui3_btc_other_addresses": "此錢包另有 {amount} BTC 位於 {count} 個其他地址（例如其他應用產生的找零地址）。本應用只管理第一個地址。"
+  "g_ui3_btc_other_addresses": "此錢包另有 {amount} BTC 位於 {count} 個其他地址（例如其他應用產生的找零地址）。本應用只管理第一個地址。",
+  "g_key_send_memo_too_long": "備註太長：最多 {max} 位元組（一個中文字佔 3 位元組）。",
+  "@g_key_send_memo_too_long": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  }
 }

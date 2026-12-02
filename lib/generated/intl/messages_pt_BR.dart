@@ -2517,9 +2517,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Verificação da conta bem-sucedida",
     ),
     "g_key_t_52": m38,
-    "g_key_t_54": MessageLookupByLibrary.simpleMessage(
-      "O endereço de recebimento não possui conta, e a primeira transferência deve ser de pelo menos 10XRP",
-    ),
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("Gás Utilizado"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("Gás"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage(

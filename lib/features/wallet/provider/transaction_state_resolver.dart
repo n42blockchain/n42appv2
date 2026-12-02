@@ -13,6 +13,7 @@ import 'package:n42_wallet/features/wallet/api/chain_api/fil_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/xrp_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/xlm_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/xtz_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_api/ton_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/zil_api.dart';
 import 'package:n42_wallet/features/wallet/api/sender/evm_sender.dart';
 import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
@@ -108,6 +109,8 @@ class TransactionStateResolver {
         return _resolveEvmCompatible(trm);
       case BlockchainType.Zilliqa:
         return _resolveZilliqa(trm);
+      case BlockchainType.TheOpenNetwork:
+        return _resolveTon(trm);
       default:
         // Unsupported chain type — return 0 (unknown confirmation count)
         return 0;
@@ -793,6 +796,14 @@ class TransactionStateResolver {
 
   Future<int> _resolveEvmCompatible(TransationRecordModel trm) =>
       _resolveEth(trm);
+
+  /// TON records store the external message hash (64 hex chars). Older
+  /// records hold sendBoc's request ID instead and cannot be resolved.
+  Future<int> _resolveTon(TransationRecordModel trm) async {
+    final hash = trm.txHash.trim();
+    if (!RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(hash)) return 0;
+    return TonApi(isTest: trm.isTest == 1).getTxStateByMessageHash(hash);
+  }
 
   Future<int> _resolveZilliqa(TransationRecordModel trm) async {
     final ZilApi zilApi = ZilApi(isTest: trm.isTest != 0);

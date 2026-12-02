@@ -274,9 +274,13 @@ mixin _XrpSendLogicMixin on ConsumerState<WalletChainSendXrp> {
 
     if (accountXrp['isCreate'] == false) {
       if (transferValue < BigInt.from(widget.coinModel.other.reserveBase)) {
+        // reserveBase is in drops; the message is in XRP.
         errorMessage = S
             .of(context)
-            .g_key_t_52(widget.coinModel.other.reserveBase);
+            .g_key_t_52(
+              toEther(widget.coinModel.other.reserveBase.toString(), 6)
+                  .toString(),
+            );
         _finishLoading();
         return;
       }

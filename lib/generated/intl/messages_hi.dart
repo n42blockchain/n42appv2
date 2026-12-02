@@ -2456,9 +2456,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_t_50": MessageLookupByLibrary.simpleMessage("अमान्य पता"),
     "g_key_t_51": MessageLookupByLibrary.simpleMessage("खाता सत्यापन सफल हुआ"),
     "g_key_t_52": m38,
-    "g_key_t_54": MessageLookupByLibrary.simpleMessage(
-      "प्राप्तकर्ता पते पर कोई खाता नहीं है, और पहला स्थानांतरण कम से कम 10XRP है",
-    ),
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("प्रयुक्त गैस"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("गैस"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage("जोड़ें"),

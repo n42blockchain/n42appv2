@@ -2405,9 +2405,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_t_50": MessageLookupByLibrary.simpleMessage("عنوان غير صالح"),
     "g_key_t_51": MessageLookupByLibrary.simpleMessage("نجح التحقق من الحساب"),
     "g_key_t_52": m38,
-    "g_key_t_54": MessageLookupByLibrary.simpleMessage(
-      "عنوان الاستلام ليس لديه حساب، والتحويل الأول هو 10XRP على الأقل",
-    ),
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("الغاز مستعمل"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("الغاز"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage("أضف"),

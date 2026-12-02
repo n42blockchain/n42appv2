@@ -217,7 +217,7 @@ Map<String, dynamic> walletChainConfigsPart2 = {
       "isContract": false,
       "mKey": "ETC",
       "path": {"legacy": "m/44'/61'/0'/0/0"},
-      "service": "https://etc.rivet.link",
+      "service": "https://etc.etcdesktop.com",
       "service_test": "",
       "chainId_test": 0,
       "contract": "",
@@ -265,7 +265,7 @@ Map<String, dynamic> walletChainConfigsPart2 = {
       "isContract": false,
       "mKey": "FTM",
       "path": {"legacy": "m/44'/60'/0'/0/0"},
-      "service": "https://rpc.ftm.tools",
+      "service": "https://rpcapi.fantom.network",
       "service_test": "",
       "chainId_test": 0,
       "contract": "",
@@ -361,7 +361,7 @@ Map<String, dynamic> walletChainConfigsPart2 = {
       "isContract": false,
       "mKey": "KLAY",
       "path": {"legacy": "m/44'/60'/0'/0/0"},
-      "service": "https://public-en-cypress.klaytn.net",
+      "service": "https://public-en.node.kaia.io",
       "service_test": "",
       "chainId_test": 0,
       "contract": "",
@@ -578,8 +578,10 @@ Map<String, dynamic> walletChainConfigsPart2 = {
   },
 
   // 31. BLAST - Blast
+  // Hidden (see kUnsupportedChains): rpc.blast.io no longer resolves and no
+  // free public RPC was found on 2026-12-01.
   CoinType.BLAST.name: {
-    "showList": true,
+    "showList": false,
     "isTest": false,
     "supportTest": false,
     "addrType": "legacy",

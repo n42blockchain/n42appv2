@@ -310,6 +310,25 @@ extension WalletActionProviderWallet on WalletActionProvider {
             storedBase['service_test'] = canonicalServiceTest;
             changed = true;
           }
+          // Chain IDs of built-in chains follow the registry: a corrected ID
+          // (e.g. Monad mainnet 41454 → 143) must reach existing wallets, or
+          // EvmSender keeps signing for a chain ID the RPC rejects.
+          if (storedBase['custom'] != true) {
+            for (final key in const ['chainId', 'chainId_test']) {
+              final canonical = canonicalBase[key];
+              if (canonical != null && storedBase[key] != canonical) {
+                storedBase[key] = canonical;
+                changed = true;
+              }
+            }
+            for (final key in const ['mainnetChainID', 'testnetChainID']) {
+              final canonical = chainConfig[key];
+              if (canonical != null && storedChain[key] != canonical) {
+                storedChain[key] = canonical;
+                changed = true;
+              }
+            }
+          }
 
           // 链注册表新增的官方代币也要同步到已有钱包。过去只新增整条链，
           // 导致已创建钱包永远看不到后来接入的官方 ERC-20（如 N42 上的

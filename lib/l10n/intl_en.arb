@@ -248,7 +248,6 @@
   "g_key_t_50": "Invalid address",
   "g_key_t_51": "Account verification succeeded",
   "g_key_t_52": "Minimum {value} XRP for first transfer",
-  "g_key_t_54": "The receiving address does not have an account, and the first transfer is at least 10XRP",
   "g_home_key1": "Profile",
   "g_home_key2": "News",
   "g_home_key3": "Verification",
@@ -2223,5 +2222,13 @@
   "g_ui3_approvals_failed": "Could not check approvals on this network.",
   "g_key_sim_balance_changes": "Estimated balance changes",
   "g_ui3_btc_other_addresses": "{amount} BTC is on {count} other addresses of this wallet (for example change addresses created by another app). This app only manages its first address.",
-  "@g_ui3_btc_other_addresses": {"placeholders": {"amount": {}, "count": {}}}
+  "@g_ui3_btc_other_addresses": {"placeholders": {"amount": {}, "count": {}}},
+  "g_key_send_memo_too_long": "Memo is too long: at most {max} bytes (a Chinese character counts as 3).",
+  "@g_key_send_memo_too_long": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  }
 }

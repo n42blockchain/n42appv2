@@ -81,8 +81,19 @@ class XrpApi {
       'fee',
       [{}],
       isTest,
-      (r) => BigInt.parse(r['drops']['minimum_level']),
+      xrpFeeDrops,
     );
+  }
+
+  /// Fee in drops from a `fee` result: the open-ledger fee (what gets a
+  /// transaction into the current ledger), never below the base fee.
+  /// `minimum_level` lives under `levels` and is in fee levels, not drops;
+  /// reading it from `drops` threw and broke every XRP send.
+  static BigInt xrpFeeDrops(Map<String, dynamic> result) {
+    final drops = result['drops'] as Map<String, dynamic>;
+    final base = BigInt.parse(drops['base_fee'].toString());
+    final open = BigInt.tryParse('${drops['open_ledger_fee']}') ?? base;
+    return open > base ? open : base;
   }
 
   Future<MessageModel> getTxInfoXrp(String txHash, bool isTest) async {

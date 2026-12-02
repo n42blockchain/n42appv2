@@ -654,7 +654,7 @@ final Map<String, dynamic> chainUrlConfigsPart2 = <String, dynamic>{
       "isContract": false,
       "mKey": "RON",
       "path": {"legacy": "m/44'/60'/0'/0/0"},
-      "service": "https://rpc.roninchain.com",
+      "service": "https://api.roninchain.com/rpc",
       "service_test": "",
       "chainId": 2020,
       "chainId_test": 0,

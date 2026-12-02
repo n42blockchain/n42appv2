@@ -55,7 +55,7 @@ class RpcConfig {
   static const String bscMainnetRpc = 'https://bsc-dataseed1.binance.org/';
 
   /// Polygon Mainnet RPC
-  static const String polygonMainnetRpc = 'https://polygon-rpc.com';
+  static const String polygonMainnetRpc = 'https://polygon-bor-rpc.publicnode.com';
 
   /// Arbitrum Mainnet RPC
   static const String arbitrumMainnetRpc = 'https://arb1.arbitrum.io/rpc';

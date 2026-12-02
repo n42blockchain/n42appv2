@@ -2494,9 +2494,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Verifikasi akun berhasil",
     ),
     "g_key_t_52": m38,
-    "g_key_t_54": MessageLookupByLibrary.simpleMessage(
-      "Alamat penerima tidak memiliki akun, dan transfer pertama minimal 10XRP",
-    ),
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("Gas Terpakai"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("Biaya Gas"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage(

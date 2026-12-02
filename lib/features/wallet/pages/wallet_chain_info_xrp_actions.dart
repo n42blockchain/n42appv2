@@ -167,6 +167,9 @@ mixin WalletChainInfoXrpActionsMixin<T extends ConsumerStatefulWidget>
     final NumberFormat oCcy = NumberFormat('#,##0.####', 'en_US');
     final decimals = coinModel.coin['decimals'];
     final other = coinModel.other;
+    // Reserve data arrives with account/server state; before that there is
+    // nothing to show (tapping early used to throw on null).
+    if (other == null) return;
 
     final List<Widget> childs = [
       _xmlInfoWidget(

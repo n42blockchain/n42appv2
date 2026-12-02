@@ -37,7 +37,9 @@ void main() {
     ..address = 'rSenderAddress'
     ..addrType = 'legacy'
     ..balance = balance ?? BigInt.from(25 * 1000000)
-    ..other = XrpModel(1, true, 0);
+    // Pin the reserve these cases were written for (10 XRP, the pre-2024
+    // network value) instead of relying on XrpModel's defaults.
+    ..other = (XrpModel(1, true, 0)..reserveBase = 10000000);
 
   Future<dynamic> mount(WidgetTester tester, {BigInt? balance}) async {
     final coin = makeXrpCoin(balance: balance);

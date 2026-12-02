@@ -85,6 +85,8 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m30(value) => "移除自訂網路 ${value}？該網路的餘額將不再顯示，鏈上資產不受影響。";
 
+  static String m130(max) => "備註太長：最多 ${max} 位元組（一個中文字佔 3 位元組）。";
+
   static String m31(value) => "預計。氣體：~${value} 單位";
 
   static String m32(reason) => "原因：${reason}";
@@ -1678,6 +1680,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_send_memo_hint": MessageLookupByLibrary.simpleMessage("備忘錄/註釋"),
     "g_key_send_memo_label": MessageLookupByLibrary.simpleMessage("備忘錄/註釋（可選）"),
+    "g_key_send_memo_too_long": m130,
     "g_key_share_code": MessageLookupByLibrary.simpleMessage("分享QR Code"),
     "g_key_share_link": MessageLookupByLibrary.simpleMessage("分享連結"),
     "g_key_share_method": MessageLookupByLibrary.simpleMessage("分享方法"),
@@ -1782,7 +1785,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_t_50": MessageLookupByLibrary.simpleMessage("地址無效"),
     "g_key_t_51": MessageLookupByLibrary.simpleMessage("帳戶驗證成功"),
     "g_key_t_52": m38,
-    "g_key_t_54": MessageLookupByLibrary.simpleMessage("收款地址沒有帳戶，首次轉帳至少10XRP"),
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("使用氣體"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("氣體"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage("新增"),

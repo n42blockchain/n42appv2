@@ -61,7 +61,7 @@ extension WalletCorePlugin {
             txHash = signXrpTransaction(wallet: wallet, path: path, txData: txData,pk: pk)
             break
         case "Cosmos":
-            txHash = signCosmosTransaction(wallet: wallet, path: path, txData: txData,pk: pk)
+            txHash = signCosmosTransaction(wallet: wallet, coin: coin, path: path, txData: txData,pk: pk)
             break
         case "Filecoin":
             txHash = signFilecoinTransaction(wallet: wallet, path: path, txData: txData, coinType: coinType!, privateKey: pk)
@@ -141,51 +141,69 @@ extension WalletCorePlugin {
         return nil
     }
 
-    func signCosmosTransaction(wallet: HDWallet?,path:String,txData: [String: Any],pk: PrivateKey?)-> String?{
-        guard let privateKey = resolveSigningPrivateKey(wallet: wallet, coin: CoinType.cosmos, path: path, privateKey: pk) else {
+    /// Cosmos-SDK bank send (ATOM, INJ, OSMO, TIA, DYDX, NTRN…). Signs in
+    /// protobuf mode for /cosmos/tx/v1beta1/txs and returns the base64
+    /// `tx_bytes`. The coin selects the bech32 prefix, key type (Injective's
+    /// ethsecp256k1) and address of the chain being signed for.
+    func signCosmosTransaction(wallet: HDWallet?, coin: String, path:String, txData: [String: Any], pk: PrivateKey?)-> String?{
+        guard let coinType = getCoinTypeWithCoinString(coin: coin),
+              let privateKey = resolveSigningPrivateKey(wallet: wallet, coin: coinType, path: path, privateKey: pk) else {
             return nil
         }
-        let fromAddress : String = CoinType.cosmos.deriveAddress(privateKey: privateKey)
-        let toAddress:String = txData["toAddress"] as! String
-        let gas : UInt64 = 200000//Int64.init(txData["gas"] as! String)!
-        let amount : String = txData["amount"] as! String
-        let accountNumber : UInt64 = 1383322//Int64.init(txData["accountNumber"] as! String)!
-        let sequence : UInt64 = 0//Int64.init(txData["sequence"] as! String)!
-
-        var input = CosmosSigningInput.with{
-            $0.privateKey = privateKey.data
-            $0.sequence = sequence
-            //$0.chainID = "gaia-13003"
-            $0.chainID = "cosmoshub-4"
-            $0.accountNumber = accountNumber
-            $0.memo = ""
-            $0.mode = TW_Cosmos_Proto_BroadcastMode.block
-            $0.fee=CosmosFee.with{
-                $0.gas=gas
-                $0.amounts=[
-                    CosmosAmount.with{
-                        $0.amount="200"
-                        $0.denom="uatom"
-                    }
-                ]
-            }
-            $0.messages=[
-                CosmosMessage.with{
-                    $0.sendCoinsMessage=CosmosMessage.Send.with{
-                        $0.fromAddress=fromAddress.description
-                        $0.toAddress=toAddress
-                        $0.amounts=[
-                            CosmosAmount.with{
-                                $0.amount=amount
-                                $0.denom="uatom"
-                            }
-                        ]
-                    }
-                }
-            ]
+        func u64(_ v: Any?) -> UInt64? {
+            if let n = v as? NSNumber { return n.uint64Value }
+            if let s = v as? String { return UInt64(s) }
+            return nil
         }
-        let output: CosmosSigningOutput = AnySigner.sign(input: input, coin: CoinType.cosmos)
-        return output.json
+        guard let toAddress = txData["toAddress"] as? String,
+              let chainId = txData["chainId"] as? String, !chainId.isEmpty,
+              let accountNumber = u64(txData["accountNumber"]),
+              let sequence = u64(txData["sequence"]),
+              let feeMap = txData["fee"] as? [String: Any],
+              let gas = u64(feeMap["gas"]),
+              let feeAmount = feeMap["amount"] as? String,
+              let feeDenom = feeMap["denom"] as? String,
+              let amountMap = txData["amount"] as? [String: Any],
+              let amount = amountMap["amount"] as? String,
+              let denom = amountMap["denom"] as? String else {
+            return nil
+        }
+        let fromAddress = coinType.deriveAddress(privateKey: privateKey)
+
+        let input = CosmosSigningInput.with{
+            $0.signingMode = .protobuf
+            $0.privateKey = privateKey.data
+            $0.chainID = chainId
+            $0.accountNumber = accountNumber
+            $0.sequence = sequence
+            $0.memo = txData["memo"] as? String ?? ""
+            $0.mode = .sync
+            $0.fee = CosmosFee.with{
+                $0.gas = gas
+                $0.amounts = [CosmosAmount.with{
+                    $0.amount = feeAmount
+                    $0.denom = feeDenom
+                }]
+            }
+            $0.messages = [CosmosMessage.with{
+                $0.sendCoinsMessage = CosmosMessage.Send.with{
+                    $0.fromAddress = fromAddress
+                    $0.toAddress = toAddress
+                    $0.amounts = [CosmosAmount.with{
+                        $0.amount = amount
+                        $0.denom = denom
+                    }]
+                }
+            }]
+        }
+        let output: CosmosSigningOutput = AnySigner.sign(input: input, coin: coinType)
+        guard output.errorMessage.isEmpty,
+              let data = output.serialized.data(using: .utf8),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let txBytes = json["tx_bytes"] as? String, !txBytes.isEmpty else {
+            return nil
+        }
+        return txBytes
     }
 
     func signTezosTransaction(wallet: HDWallet?, path: String, txData:  [String: Any],pk: PrivateKey?) -> String? {
@@ -269,6 +287,13 @@ extension WalletCorePlugin {
         let txType : String = txData["txType"] as! String//Trustline,XRP,XRPL,
         let issuer : String = txData["issuer"] as! String
         let currency : String = txData["currency"] as! String
+        // Exchange deposits are credited by destination tag; dropping it loses funds.
+        var destinationTag: UInt64? = nil
+        if let raw = txData["destinationTag"], !(raw is NSNull) {
+            let parsed: UInt64? = (raw as? NSNumber)?.uint64Value ?? UInt64("\(raw)")
+            guard let tag = parsed, tag <= UInt64(UInt32.max) else { return nil }
+            destinationTag = tag
+        }
 
         var input = RippleSigningInput.with{
             $0.privateKey=privateKey.data
@@ -293,11 +318,14 @@ extension WalletCorePlugin {
                     $0.issuer=issuer
                     $0.value=String(amount)
                 }
+                $0.destination=destination
+                if let tag = destinationTag { $0.destinationTag = tag }
             }
         }else {
             input.opPayment=RippleOperationPayment.with{
                 $0.destination=destination
                 $0.amount=amount
+                if let tag = destinationTag { $0.destinationTag = tag }
             }
         }
 
@@ -1092,22 +1120,24 @@ extension WalletCorePlugin {
             return nil
         }
 
-        let gasLimit : String = txData["gasLimit"] as! String
-        let gasFeeCap : String = txData["gasFeeCap"] as! String
-        let gasPremium : String = txData["gasPremium"] as! String
-        let nonce : String = txData["nonce"] as! String
-        let amount : String = txData["amount"] as! String
-        let toAddress : String = txData["toAddress"] as! String
+        // Amounts are big-endian hex (as on Android); counters decimal strings.
+        guard let gasLimitStr = txData["gasLimit"] as? String, let gasLimit = Int64(gasLimitStr),
+              let nonceStr = txData["nonce"] as? String, let nonce = UInt64(nonceStr),
+              let gasFeeCap = txData["gasFeeCap"] as? String,
+              let gasPremium = txData["gasPremium"] as? String,
+              let amount = txData["amount"] as? String,
+              let toAddress = txData["toAddress"] as? String else {
+            return nil
+        }
 
-
-        var input : FilecoinSigningInput = FilecoinSigningInput.with{
+        let input : FilecoinSigningInput = FilecoinSigningInput.with{
             $0.privateKey = pk.data
             $0.to = toAddress
-            $0.nonce = UInt64.init(nonce)!
-            $0.value = amount.data(using: String.Encoding.utf8)!
-            $0.gasLimit = Int64.init(gasLimit)!
-            $0.gasFeeCap = gasFeeCap.data(using: String.Encoding.utf8)!
-            $0.gasPremium = gasPremium.data(using: String.Encoding.utf8)!
+            $0.nonce = nonce
+            $0.value = hexStrToData(amount)
+            $0.gasLimit = gasLimit
+            $0.gasFeeCap = hexStrToData(gasFeeCap)
+            $0.gasPremium = hexStrToData(gasPremium)
         }
 
         let output: FilecoinSigningOutput = AnySigner.sign(input: input, coin: coinType)
@@ -1121,32 +1151,52 @@ extension WalletCorePlugin {
         }
 
 
-        let amount : String = txData["amount"] as! String//转账金额
-        let genesisHash : Data = Data.init(base64Encoded: txData["genesisHash"] as! String)!
-        let blockHash : String = txData["blockHash"] as! String
-        let fee : UInt64 = txData["fee"] as! UInt64
-        let nonce : UInt64 = txData["nonce"] as! UInt64
-        let specVersion : UInt32 = txData["specVersion"] as! UInt32
-        let transactionVersion : UInt32 = txData["transactionVersion"] as! UInt32
-        let toAddress : String = txData["toAddress"] as! String
+        // Same wire format as Android: hex hashes/amount, integer counters.
+        func u64(_ v: Any?) -> UInt64? {
+            if let n = v as? NSNumber { return n.uint64Value }
+            if let s = v as? String { return UInt64(s) }
+            return nil
+        }
+        guard let amountHex = txData["amount"] as? String,
+              let genesisHex = txData["genesisHash"] as? String,
+              let blockHex = txData["blockHash"] as? String,
+              let toAddress = txData["toAddress"] as? String,
+              let nonce = u64(txData["nonce"]),
+              let specVersion = u64(txData["specVersion"]), specVersion <= UInt64(UInt32.max),
+              let transactionVersion = u64(txData["transactionVersion"]), transactionVersion <= UInt64(UInt32.max),
+              let blockNumber = u64(txData["blockNumber"]) else {
+            return nil
+        }
+        let genesisHash = hexStrToData(genesisHex)
+        let blockHash = hexStrToData(blockHex)
+        let amount = hexStrToData(amountHex)
+        guard genesisHash.count == 32, blockHash.count == 32, !amount.isEmpty else { return nil }
 
         let input : PolkadotSigningInput = PolkadotSigningInput.with{
             $0.privateKey = pk.data
             $0.genesisHash = genesisHash
-            $0.blockHash = Data(hexString: blockHash)!
+            $0.blockHash = blockHash
             $0.nonce = nonce
-            $0.specVersion = specVersion
-            $0.transactionVersion = transactionVersion
+            $0.specVersion = UInt32(specVersion)
+            $0.transactionVersion = UInt32(transactionVersion)
             $0.network = coinType.ss58Prefix
             $0.multiAddress = true
+            // Mortal for 64 blocks from blockNumber (matches Android): an
+            // immortal extrinsic could be replayed if the account is reaped.
+            $0.era = PolkadotEra.with {
+                $0.blockNumber = blockNumber
+                $0.period = 64
+            }
             $0.balanceCall.transfer = PolkadotBalance.Transfer.with{
                 $0.toAddress = toAddress
-                $0.value = Data(hexString : amount)!
+                $0.value = amount
             }
         }
 
         let output: PolkadotSigningOutput = AnySigner.sign(input: input, coin: coinType)
-        return output.encoded.hexString
+        guard output.errorMessage.isEmpty, !output.encoded.isEmpty else { return nil }
+        // author_submitExtrinsic needs the 0x prefix (Android already adds it).
+        return "0x" + output.encoded.hexString
       }
 
     // The host validates complete BCS structure before dispatch. Bind the native
@@ -1381,99 +1431,112 @@ extension WalletCorePlugin {
         guard let pk = resolveSigningPrivateKey(wallet: wallet, coin: CoinType.ton, path: path, privateKey: privateKey) else {
             return nil
         }
-
-        let expireAt : UInt32 = txData["expireAt"] as! UInt32
-        let sequenceNumber : UInt32 = txData["sequenceNumber"] as! UInt32
-        let toAddress : String = txData["toAddress"] as! String
-        let fromAddress : String = txData["fromAddress"] as! String
-        let amount : String = txData["amount"] as! String
-        let contractAddress : String = txData["contractAddress"] as! String
-        let maxGasAmount : String = txData["maxGasAmount"] as! String
-
-        // Helper function to convert UInt64 to Data (big-endian)
-        func uint64ToData(_ value: UInt64) -> Data {
-            return withUnsafeBytes(of: value.bigEndian) { Data($0) }
+        guard let expireAt = (txData["expireAt"] as? NSNumber)?.uint32Value,
+              let sequenceNumber = (txData["sequenceNumber"] as? NSNumber)?.uint32Value,
+              let toAddress = txData["toAddress"] as? String,
+              let fromAddress = txData["fromAddress"] as? String,
+              // Amounts arrive as big-endian hex (no 0x), as on Android.
+              let amount = Self.tonHexAmount(txData["amount"]) else {
+            return nil
         }
+        let contractAddress = txData["contractAddress"] as? String ?? ""
+        let memo = txData["memo"] as? String ?? ""
+        let bounceable = (txData["bounceable"] as? Bool) ?? true
+        let mode = UInt32(TheOpenNetworkSendMode.payFeesSeparately.rawValue | TheOpenNetworkSendMode.ignoreActionPhaseErrors.rawValue)
 
-        if contractAddress==""{
-            let transfer = TheOpenNetworkTransfer.with {
+        let transfer: TheOpenNetworkTransfer
+        if contractAddress.isEmpty {
+            transfer = TheOpenNetworkTransfer.with {
                 $0.dest = toAddress
-                $0.amount = uint64ToData(UInt64(amount)!)
-                $0.mode = UInt32(TheOpenNetworkSendMode.payFeesSeparately.rawValue | TheOpenNetworkSendMode.ignoreActionPhaseErrors.rawValue)
-                $0.bounceable = true
+                $0.amount = amount
+                $0.mode = mode
+                $0.bounceable = bounceable
+                $0.comment = memo
             }
-
-            let input = TheOpenNetworkSigningInput.with {
-                $0.messages = [transfer]
-                $0.privateKey = pk.data
-                $0.sequenceNumber = sequenceNumber
-                $0.expireAt = expireAt
-                $0.walletVersion = TheOpenNetworkWalletVersion.walletV4R2
+        } else {
+            // contractAddress is the sender's jetton wallet. The message carries
+            // a little TON for gas (attachedAmount); the jetton amount goes in
+            // the jetton payload.
+            guard let attached = Self.tonHexAmount(txData["attachedAmount"]),
+                  let forward = Self.tonHexAmount(txData["forwardAmount"] ?? "01") else {
+                return nil
             }
-
-            let output: TheOpenNetworkSigningOutput = AnySigner.sign(input: input, coin: CoinType.ton)
-
-            return output.encoded
-        }else{
             let jettonTransfer = TheOpenNetworkJettonTransfer.with {
-                $0.jettonAmount = uint64ToData(UInt64(amount)!)
+                $0.jettonAmount = amount
                 $0.toOwner = toAddress
                 $0.responseAddress = fromAddress
-                $0.forwardAmount = uint64ToData(UInt64(maxGasAmount)!)
+                $0.forwardAmount = forward
             }
-
-            let transfer = TheOpenNetworkTransfer.with {
+            transfer = TheOpenNetworkTransfer.with {
                 $0.dest = contractAddress
-                $0.amount = uint64ToData(UInt64(amount)!)
-                $0.mode = UInt32(TheOpenNetworkSendMode.payFeesSeparately.rawValue | TheOpenNetworkSendMode.ignoreActionPhaseErrors.rawValue)
-                $0.comment = "test comment"
+                $0.amount = attached
+                $0.mode = mode
+                $0.comment = memo
                 $0.bounceable = true
                 $0.jettonTransfer = jettonTransfer
             }
-
-            let input = TheOpenNetworkSigningInput.with {
-                $0.messages = [transfer]
-                $0.privateKey = pk.data
-                $0.sequenceNumber = sequenceNumber
-                $0.expireAt = expireAt
-                $0.walletVersion = TheOpenNetworkWalletVersion.walletV4R2
-            }
-
-            let output: TheOpenNetworkSigningOutput = AnySigner.sign(input: input, coin: CoinType.ton)
-            return output.encoded
         }
 
+        let input = TheOpenNetworkSigningInput.with {
+            $0.messages = [transfer]
+            $0.privateKey = pk.data
+            $0.sequenceNumber = sequenceNumber
+            $0.expireAt = expireAt
+            $0.walletVersion = TheOpenNetworkWalletVersion.walletV4R2
+        }
+        let output: TheOpenNetworkSigningOutput = AnySigner.sign(input: input, coin: CoinType.ton)
+        if output.encoded.isEmpty { return nil }
+        // withHash: also return the external message hash, the ID explorers
+        // and toncenter's transactionsByMessage look the transfer up by.
+        if (txData["withHash"] as? Bool) == true {
+            let json: [String: String] = ["boc": output.encoded, "hash": output.hash.hexString]
+            guard let data = try? JSONSerialization.data(withJSONObject: json, options: [.sortedKeys]) else { return nil }
+            return String(data: data, encoding: .utf8)
+        }
+        return output.encoded
       }
+
+    /// Big-endian bytes of a hex amount ("1a2b", "0x1a2b", odd length ok).
+    static func tonHexAmount(_ raw: Any?) -> Data? {
+        guard var hex = raw as? String else { return nil }
+        if hex.hasPrefix("0x") || hex.hasPrefix("0X") { hex = String(hex.dropFirst(2)) }
+        if hex.isEmpty { return nil }
+        if hex.count % 2 == 1 { hex = "0" + hex }
+        var out = Data(capacity: hex.count / 2)
+        var i = hex.startIndex
+        while i < hex.endIndex {
+            let j = hex.index(i, offsetBy: 2)
+            guard let byte = UInt8(hex[i..<j], radix: 16) else { return nil }
+            out.append(byte)
+            i = j
+        }
+        return out
+    }
 
     func signZilTransaction(wallet: HDWallet?, path: String, txData:  [String: Any],privateKey: PrivateKey?) -> String? {
 
         guard let pk = resolveSigningPrivateKey(wallet: wallet, coin: CoinType.zilliqa, path: path, privateKey: privateKey) else {
             return nil
         }
-        let toAddress : String = txData["toAddress"] as! String
-        let amount : String = txData["amount"] as! String
-        let gasPrice : String = txData["gasPrice"] as! String
-
-        let gasLimit : String = txData["gasLimit"] as! String
-        let nonce : UInt64 = txData["nonce"] as! UInt64
-        let version : UInt32 = txData["version"] as! UInt32
-
-
-                //val amount: ByteArray = Numeric.hexStringToByteArray(txData["amount"] as String)
-                //val gasPrice: ByteArray = Numeric.hexStringToByteArray(txData["gasPrice"] as String)
-                //val gasLimit: Long = (txData["gasLimit"] as String).toLong()
-                //val code: String = txData["code"] as String? ?: ""
-                //val data: String = txData["data"] as String? ?: ""
+        // Amounts are big-endian hex (as on Android), not base64.
+        guard let toAddress = txData["toAddress"] as? String,
+              let amount = txData["amount"] as? String,
+              let gasPrice = txData["gasPrice"] as? String,
+              let gasLimitStr = txData["gasLimit"] as? String, let gasLimit = UInt64(gasLimitStr),
+              let nonce = (txData["nonce"] as? NSNumber)?.uint64Value,
+              let version = (txData["version"] as? NSNumber)?.uint32Value else {
+            return nil
+        }
         let input = ZilliqaSigningInput.with{
-            $0.gasLimit=UInt64(gasLimit)!
-            $0.gasPrice=Data.init(base64Encoded: gasPrice)!
-            $0.nonce=nonce
-            $0.privateKey=pk.data
-            $0.to=toAddress
-            $0.version=version
-            $0.transaction=ZilliqaTransaction.with{
-                $0.transfer=ZilliqaTransaction.Transfer.with{
-                    $0.amount=Data.init(base64Encoded: amount)!
+            $0.gasLimit = gasLimit
+            $0.gasPrice = hexStrToData(gasPrice)
+            $0.nonce = nonce
+            $0.privateKey = pk.data
+            $0.to = toAddress
+            $0.version = version
+            $0.transaction = ZilliqaTransaction.with{
+                $0.transfer = ZilliqaTransaction.Transfer.with{
+                    $0.amount = hexStrToData(amount)
                 }
             }
         }
@@ -1559,13 +1622,24 @@ extension WalletCorePlugin {
         guard let privateKey = resolveSigningPrivateKey(wallet: wallet, coin: CoinType.veChain, path: path, privateKey: pk) else {
             return nil
         }
-        let toAddress: String = txData["toAddress"] as! String
-        let amount: Data = hexStrToData(txData["amount"] as! String)
-        let chainTag: UInt32 = UInt32(txData["chainTag"] as! String)!
-        let blockRef: UInt64 = UInt64(txData["blockRef"] as! String)!
-        let expiration: UInt32 = UInt32(txData["expiration"] as! String)!
-        let gas: UInt64 = UInt64(txData["gas"] as! String)!
-        let nonce: UInt64 = UInt64(txData["nonce"] as! String)!
+        // Integers arrive as decimal strings; numbers and 0x-hex are accepted too.
+        func u64(_ v: Any?) -> UInt64? {
+            if let n = v as? NSNumber { return n.uint64Value }
+            guard let s = v as? String else { return nil }
+            if s.hasPrefix("0x") || s.hasPrefix("0X") { return UInt64(s.dropFirst(2), radix: 16) }
+            return UInt64(s)
+        }
+        guard let toAddress = txData["toAddress"] as? String,
+              let amountHex = txData["amount"] as? String,
+              let chainTag = u64(txData["chainTag"]), chainTag <= 0xFF,
+              let blockRef = u64(txData["blockRef"]),
+              let expiration = u64(txData["expiration"]), expiration <= UInt64(UInt32.max),
+              let gas = u64(txData["gas"]),
+              let nonce = u64(txData["nonce"]) else {
+            return nil
+        }
+        let amount: Data = hexStrToData(amountHex)
+        let gasPriceCoef = u64(txData["gasPriceCoef"]) ?? 0
         let data: String = (txData["data"] as? String) ?? ""
 
         let clause = VeChainClause.with {
@@ -1574,11 +1648,12 @@ extension WalletCorePlugin {
             $0.data = hexStrToData(data)
         }
         let input = VeChainSigningInput.with {
-            $0.chainTag = chainTag
+            $0.chainTag = UInt32(chainTag)
             $0.blockRef = blockRef
-            $0.expiration = expiration
+            $0.expiration = UInt32(expiration)
             $0.clauses = [clause]
             $0.gas = gas
+            $0.gasPriceCoef = UInt32(min(gasPriceCoef, 255))
             $0.nonce = nonce
             $0.privateKey = privateKey.data
         }

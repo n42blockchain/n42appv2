@@ -2545,9 +2545,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Uthibitishaji wa akaunti umefaulu",
     ),
     "g_key_t_52": m38,
-    "g_key_t_54": MessageLookupByLibrary.simpleMessage(
-      "Anwani ya kupokea haina akaunti, na uhamisho wa kwanza ni angalau 10XRP",
-    ),
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("Gesi Inayotumika"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("Gesi"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage("Ongeza"),

@@ -107,9 +107,10 @@ class VetSender implements ChainSender {
     final mmBlock = await vetApi.getBestBlock(isTest: params.isTest);
     if (mmBlock.error) return SendResult.fail(mmBlock.data?.toString());
     final blockData = mmBlock.data as Map<String, dynamic>;
-    final blockId = blockData['id']?.toString() ?? '0x0000000000000000';
-    // blockRef = first 8 bytes of block id
-    final blockRef = blockId.length >= 18 ? blockId.substring(0, 18) : blockId;
+    final blockId = blockData['id']?.toString() ?? '';
+    if (!RegExp(r'^0x[0-9a-fA-F]{16}').hasMatch(blockId)) {
+      return const SendResult.fail('Invalid VeChain best block');
+    }
 
     const int gasLimit = 21000;
     // VTHO cost = gasLimit * gasPriceCoef. At coef=0, minimal cost from energy.
@@ -134,15 +135,17 @@ class VetSender implements ChainSender {
     final signMap = <String, dynamic>{
       'toAddress': params.toAddress,
       'amount': valueHex,
-      'gas': gasLimit,
-      'chainTag': params.isTest ? 0x27 : 0x4a, // 0x4a = mainnet, 0x27 = testnet
-      'blockRef': blockRef,
-      'expiration': 32,
+      // Native signers take decimal strings for every integer field.
+      'gas': '$gasLimit',
+      // 0x4a = mainnet, 0x27 = testnet
+      'chainTag': '${params.isTest ? 0x27 : 0x4a}',
+      'blockRef': vetBlockRef(blockId).toString(),
+      'expiration': '32',
       'clauses': [
         {'to': params.toAddress, 'value': valueHex, 'data': '0x'},
       ],
-      'gasPriceCoef': 0,
-      'nonce': Random().nextInt(0xFFFFFFFF),
+      'gasPriceCoef': '0',
+      'nonce': '${Random().nextInt(0xFFFFFFFF)}',
     };
 
     if (!signerIsCurrent()) {
@@ -184,7 +187,9 @@ class VetSender implements ChainSender {
 
     if (signStr.isEmpty) return SendResult.fail(S.current.g_key_wallet_m6);
 
-    final sendMm = await vetApi.sendTransaction(signStr, isTest: params.isTest);
+    // Thor rejects raw transactions without the 0x prefix.
+    final raw = signStr.startsWith('0x') ? signStr : '0x$signStr';
+    final sendMm = await vetApi.sendTransaction(raw, isTest: params.isTest);
     if (sendMm.error) return SendResult.fail(sendMm.data?.toString());
 
     final txId =
@@ -193,3 +198,7 @@ class VetSender implements ChainSender {
     return SendResult.ok(txId, actualAmount: adjustedAmount);
   }
 }
+
+/// VeChain blockRef: the first 8 bytes of a block ID, as an unsigned integer.
+BigInt vetBlockRef(String blockId) =>
+    BigInt.parse(blockId.substring(2, 18), radix: 16);
