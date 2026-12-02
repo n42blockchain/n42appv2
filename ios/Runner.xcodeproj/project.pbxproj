@@ -806,12 +806,12 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
-				CURRENT_PROJECT_VERSION = 73566;
+				CURRENT_PROJECT_VERSION = 73545;
 				DEVELOPMENT_TEAM = CFRXH38L48;
 				ENABLE_BITCODE = NO;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = i386;
-				FLUTTER_BUILD_NAME = 2.5.5;
-				FLUTTER_BUILD_NUMBER = 73566;
+				FLUTTER_BUILD_NAME = 2.5.4;
+				FLUTTER_BUILD_NUMBER = 73545;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/FirebaseCore\"",
@@ -912,7 +912,7 @@
 					"$(PROJECT_DIR)/MobileSdk.xcframework/ios-arm64",
 					"$(PROJECT_DIR)/MobileSdk.xcframework/ios-x86_64-simulator",
 				);
-				MARKETING_VERSION = 2.5.5;
+				MARKETING_VERSION = 2.5.4;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-Wl,-u,_sqlite3_key",
@@ -1107,11 +1107,9 @@
 				CODE_SIGN_ENTITLEMENTS = N42Extension.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 73566;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = CFRXH38L48;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
-				FLUTTER_BUILD_NAME = 2.5.5;
-				FLUTTER_BUILD_NUMBER = 73566;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = N42/Info.plist;
@@ -1124,7 +1122,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 2.5.5;
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = ai.n42.www.NotificationExtension;
@@ -1153,11 +1151,9 @@
 				CODE_SIGN_ENTITLEMENTS = N42Extension.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 73566;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = CFRXH38L48;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
-				FLUTTER_BUILD_NAME = 2.5.5;
-				FLUTTER_BUILD_NUMBER = 73566;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = N42/Info.plist;
@@ -1170,7 +1166,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 2.5.5;
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = ai.n42.www.NotificationExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1196,11 +1192,9 @@
 				CODE_SIGN_ENTITLEMENTS = N42Extension.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 73566;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = CFRXH38L48;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
-				FLUTTER_BUILD_NAME = 2.5.5;
-				FLUTTER_BUILD_NUMBER = 73566;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = N42/Info.plist;
@@ -1213,7 +1207,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 2.5.5;
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = ai.n42.www.NotificationExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1346,12 +1340,12 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
-				CURRENT_PROJECT_VERSION = 73566;
+				CURRENT_PROJECT_VERSION = 73545;
 				DEVELOPMENT_TEAM = CFRXH38L48;
 				ENABLE_BITCODE = NO;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = i386;
-				FLUTTER_BUILD_NAME = 2.5.5;
-				FLUTTER_BUILD_NUMBER = 73566;
+				FLUTTER_BUILD_NAME = 2.5.4;
+				FLUTTER_BUILD_NUMBER = 73545;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/FirebaseCore\"",
@@ -1452,7 +1446,7 @@
 					"$(PROJECT_DIR)/MobileSdk.xcframework/ios-arm64",
 					"$(PROJECT_DIR)/MobileSdk.xcframework/ios-x86_64-simulator",
 				);
-				MARKETING_VERSION = 2.5.5;
+				MARKETING_VERSION = 2.5.4;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-Wl,-u,_sqlite3_key",
@@ -1589,12 +1583,12 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
-				CURRENT_PROJECT_VERSION = 73566;
+				CURRENT_PROJECT_VERSION = 73545;
 				DEVELOPMENT_TEAM = CFRXH38L48;
 				ENABLE_BITCODE = NO;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = i386;
-				FLUTTER_BUILD_NAME = 2.5.5;
-				FLUTTER_BUILD_NUMBER = 73566;
+				FLUTTER_BUILD_NAME = 2.5.4;
+				FLUTTER_BUILD_NUMBER = 73545;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"\"${PODS_CONFIGURATION_BUILD_DIR}/FirebaseCore\"",
@@ -1695,7 +1689,7 @@
 					"$(PROJECT_DIR)/MobileSdk.xcframework/ios-arm64",
 					"$(PROJECT_DIR)/MobileSdk.xcframework/ios-x86_64-simulator",
 				);
-				MARKETING_VERSION = 2.5.5;
+				MARKETING_VERSION = 2.5.4;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-Wl,-u,_sqlite3_key",
