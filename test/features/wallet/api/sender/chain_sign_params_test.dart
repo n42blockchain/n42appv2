@@ -2,11 +2,30 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/ton_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/xrp_api.dart';
 import 'package:n42_wallet/features/wallet/api/sender/cosmos_sender.dart';
+import 'package:n42_wallet/features/wallet/api/sender/chain_sender.dart';
 import 'package:n42_wallet/features/wallet/api/sender/ton_sender.dart';
 import 'package:n42_wallet/features/wallet/api/sender/vet_sender.dart';
 import 'package:n42_wallet/features/wallet/api/sender/xrp_sender.dart';
 
 void main() {
+  test('Cosmos rejects unsupported token and testnet signing before RPC', () async {
+    for (final testnet in [true, false]) {
+      final result = await CosmosSender().send(SendParams(
+        coinType: 'ATOM', fromAddress: '', toAddress: '', amount: 1,
+        decimals: 6, path: '', isTest: testnet,
+        contractAddress: testnet ? '' : 'token',
+      ));
+      expect(result.success, isFalse);
+      expect(result.error, contains(testnet ? 'testnet' : 'token'));
+    }
+  });
+
+  test('Cosmos review quotes use the native denom of the selected chain', () async {
+    expect(await CosmosSender.quoteFee('ATOM', ''), BigInt.from(2000));
+    expect(await CosmosSender.quoteFee('INJ', ''), BigInt.parse('100000000000000'));
+    expect(await CosmosSender.quoteFee('unknown', ''), isNull);
+  });
+
   group('cosmosFee', () {
     test('gas limit × floor price, rounded up', () {
       expect(
@@ -142,7 +161,7 @@ void main() {
           tx({
             'aborted': false,
             'compute_ph': {'success': true},
-            'action': {'success': true},
+            'action': {'success': true, 'msgs_created': 1},
           }),
         ),
         1,
@@ -169,6 +188,14 @@ void main() {
         ),
         2,
       );
+    });
+    test('incomplete state and skipped transfers cannot confirm a send', () {
+      expect(tonTxState(tx({})), -1);
+      expect(tonTxState({'transactions': [null]}), -1);
+      expect(tonTxState(tx({
+        'aborted': false, 'compute_ph': {'success': true},
+        'action': {'success': true, 'msgs_created': 0, 'skipped_actions': 1},
+      })), 2);
     });
     test('malformed', () {
       expect(tonTxState({'error': 'x'}), -1);

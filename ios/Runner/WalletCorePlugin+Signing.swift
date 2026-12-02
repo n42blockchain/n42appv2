@@ -290,8 +290,7 @@ extension WalletCorePlugin {
         // Exchange deposits are credited by destination tag; dropping it loses funds.
         var destinationTag: UInt64? = nil
         if let raw = txData["destinationTag"], !(raw is NSNull) {
-            let parsed: UInt64? = (raw as? NSNumber)?.uint64Value ?? UInt64("\(raw)")
-            guard let tag = parsed, tag <= UInt64(UInt32.max) else { return nil }
+            guard let tag = UInt64("\(raw)"), tag > 0, tag <= UInt64(UInt32.max) else { return nil }
             destinationTag = tag
         }
 

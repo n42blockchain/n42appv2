@@ -26,13 +26,13 @@ class DotSender implements ChainSender {
       coinType,
       contract: params.contractAddress.isNotEmpty,
     );
-    final dotApi = DotApi();
+    final dotApi = DotApi(coinType: coinType);
 
     // Get balance
     final mm = await dotApi.getTokens(
       params.fromAddress,
       coinType,
-      isTest: false,
+      isTest: params.isTest,
     );
     if (mm.error) return SendResult.fail(mm.data?.toString());
     final chainBalance = mm.data as BigInt;

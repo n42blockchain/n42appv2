@@ -131,9 +131,28 @@ class CosmosSender implements ChainSender {
     'COREUM': _CosmosChainMeta('coreum-mainnet-1', 'ucore', 6),
   };
 
+  static Future<BigInt?> quoteFee(String coinType, String restUrl) async {
+    final meta = _knownChains[coinType.toUpperCase()];
+    if (meta == null) return null;
+    final price = restUrl.trim().isEmpty
+        ? null
+        : await CosmosChainApi(restUrl, meta.denom).getGasPrice(meta.denom);
+    return cosmosFee(
+      gasLimit: cosmosSendGasLimit,
+      floorPrice: meta.gasPrice,
+      marketPrice: price,
+    );
+  }
+
   @override
   Future<SendResult> send(SendParams params) async {
     final coinType = params.coinType.toUpperCase();
+    if (params.contractAddress.isNotEmpty) {
+      return const SendResult.fail('Unsupported Cosmos token transfer');
+    }
+    if (params.isTest) {
+      return const SendResult.fail('Unsupported Cosmos testnet signing');
+    }
     final meta = _knownChains[coinType];
     final denomDecimals = meta?.decimals ?? params.decimals;
     // 运行期 chainConfig（钱包持久化的 coin map）可能没带 service；工厂注入的
@@ -169,16 +188,11 @@ class CosmosSender implements ChainSender {
 
     // Fee = gas limit × gas price, at least the chain's minimum. Fee-market
     // chains (Cosmos Hub, Neutron, Osmosis) are queried and given headroom.
-    final dynamicPrice = cosmosApi == null
-        ? await CosmosChainApi(serviceUrl, 'uatom').getGasPrice(
-            meta?.denom ?? 'uatom',
-          )
-        : await cosmosApi.getGasPrice(meta?.denom ?? '');
-    final totalGasPrice = cosmosFee(
-      gasLimit: cosmosSendGasLimit,
-      floorPrice: meta?.gasPrice ?? '0.025',
-      marketPrice: dynamicPrice,
-    );
+    final totalGasPrice = params.expectedFeeBaseUnits ??
+        await quoteFee(coinType, serviceUrl);
+    if (totalGasPrice == null || totalGasPrice <= BigInt.zero) {
+      return SendResult.fail(S.current.g_audit_quote_changed);
+    }
 
     BigInt valuePrice = ethToWeiString(
       params.amountDecimalString,
@@ -186,25 +200,19 @@ class CosmosSender implements ChainSender {
     );
     double adjustedAmount = params.amount;
 
-    if (params.contractAddress.isEmpty) {
-      if (valuePrice == chainBalance && params.sendMax) {
-        if (totalGasPrice >= valuePrice) {
-          return SendResult.fail(S.current.g_key_wallet_m5(coinType));
-        }
-        valuePrice = valuePrice - totalGasPrice;
-        adjustedAmount = toEther(
-          valuePrice.toString(),
-          denomDecimals,
-        ).toDouble();
-      }
-      if (valuePrice <= BigInt.zero ||
-          totalGasPrice + valuePrice > chainBalance) {
+    if (valuePrice == chainBalance && params.sendMax) {
+      if (totalGasPrice >= valuePrice) {
         return SendResult.fail(S.current.g_key_wallet_m5(coinType));
       }
-    } else {
-      if (totalGasPrice > chainBalance) {
-        return SendResult.fail(S.current.g_key_wallet_m5(coinType));
-      }
+      valuePrice = valuePrice - totalGasPrice;
+      adjustedAmount = toEther(
+        valuePrice.toString(),
+        denomDecimals,
+      ).toDouble();
+    }
+    if (valuePrice <= BigInt.zero ||
+        totalGasPrice + valuePrice > chainBalance) {
+      return SendResult.fail(S.current.g_key_wallet_m5(coinType));
     }
 
     MessageModel amm;

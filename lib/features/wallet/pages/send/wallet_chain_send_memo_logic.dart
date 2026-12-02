@@ -58,8 +58,19 @@ mixin _MemoSendLogicMixin on ConsumerState<WalletChainSendMemo> {
     // 非 EVM 链 gas 固定为 gas 单位（无需 gasPrice rpc 查询）
     totalGasPrice = gas;
 
+    if (_isCosmos) {
+      final config = widget.coinModel.config;
+      final quote = await CosmosSender.quoteFee(
+        config.coinType,
+        widget.coinModel.isTest ? config.serviceTest : config.service,
+      );
+      if (!mounted) return;
+      totalGasPrice = quote ?? BigInt.zero;
+    }
     await loadBalance();
   }
+
+  bool get _isCosmos => widget.coinModel.config.blockchainType == 'Cosmos';
 
   bool get _isNearNative =>
       widget.coinModel.config.coinType == 'NEAR' &&
@@ -623,7 +634,8 @@ mixin _MemoSendLogicMixin on ConsumerState<WalletChainSendMemo> {
           path: path,
           sendMax: cardanoMax,
           expectedFeeBaseUnits:
-              (_isStellarNative ||
+              (_isCosmos ||
+                  _isStellarNative ||
                   _isCardanoNative ||
                   _isEgldNative ||
                   _isNearNative)

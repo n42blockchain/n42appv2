@@ -46,7 +46,7 @@ class TonSender implements ChainSender {
           BlockchainType.TheOpenNetwork.name,
           CoinType.TON.name,
           params.fromAddress,
-          isTest: false,
+          isTest: params.isTest,
         ) ??
         MessageModel.error();
     if (mmb.error) return SendResult.fail(mmb.data?.toString());
@@ -60,7 +60,7 @@ class TonSender implements ChainSender {
         await _tokenViewApi.getGasPrice(
           BlockchainType.TheOpenNetwork.name,
           CoinType.TON.name,
-          isTest: false,
+          isTest: params.isTest,
         ) ??
         MessageModel.error();
     if (mmg.error) return SendResult.fail(mmg.data?.toString());

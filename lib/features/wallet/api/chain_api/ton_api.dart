@@ -156,11 +156,19 @@ int tonTxState(Object? data) {
   if (data is! Map || data['transactions'] is! List) return -1;
   final txs = data['transactions'] as List;
   if (txs.isEmpty) return 0;
-  final d = (txs.first as Map)['description'];
+  final tx = txs.first;
+  final d = tx is Map ? tx['description'] : null;
   if (d is! Map) return -1;
-  bool ok(Object? phase) => phase is! Map || phase['success'] != false;
-  if (d['aborted'] == true || !ok(d['compute_ph']) || !ok(d['action'])) {
+  final compute = d['compute_ph'];
+  final action = d['action'];
+  if (d['aborted'] == true ||
+      (compute is Map && (compute['success'] == false || compute['skipped'] == true)) ||
+      (action is Map && action['success'] == false)) {
     return 2;
   }
-  return 1;
+  if (d['aborted'] != false || compute is! Map || compute['success'] != true ||
+      action is! Map || action['success'] != true || action['msgs_created'] is! int) {
+    return -1;
+  }
+  return action['msgs_created'] == 1 ? 1 : 2;
 }

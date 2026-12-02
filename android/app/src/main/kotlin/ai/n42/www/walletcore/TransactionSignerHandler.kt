@@ -664,10 +664,9 @@ class TransactionSignerHandler(private val keyHandler: KeyManagementHandler) {
         // Exchange deposits are credited by destination tag; dropping it loses funds.
         val destinationTag: Long? = when (val raw = txData["destinationTag"]) {
             null -> null
-            is Number -> raw.toLong()
             else -> raw.toString().toLongOrNull() ?: return null
         }
-        if (destinationTag != null && (destinationTag < 0 || destinationTag > 0xFFFFFFFFL)) return null
+        if (destinationTag != null && (destinationTag <= 0 || destinationTag > 0xFFFFFFFFL)) return null
         val input: Ripple.SigningInput.Builder = Ripple.SigningInput.newBuilder()
             .setPrivateKey(ByteString.copyFrom(privateKey.data()))
             .setFee(fee)

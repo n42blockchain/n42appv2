@@ -109,7 +109,9 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
     final bt = BlockchainType.values.firstWhere(
       (e) => e.name == coinInfo['blockchainType'],
     );
-    final int? decimals = _gasDecimals[bt];
+    final int? decimals = bt == BlockchainType.Cosmos
+        ? (coinInfo['decimals'] as num?)?.toInt() ?? 6
+        : _gasDecimals[bt];
     if (decimals == null) {
       gasPrice = '0';
       return;
