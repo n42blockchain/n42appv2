@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:async';
 
+import 'package:web3dart/web3dart.dart';
+import 'package:wallet/wallet.dart' show EthereumAddress, EtherAmount;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/mpc/mpc_provider.dart';
@@ -108,6 +110,84 @@ void main() {
     );
     expect(provider.isLoggedIn, isFalse);
   });
+
+  test(
+    'transaction signs the raw EVM preimage without a message prefix',
+    () async {
+      await provider.login(MpcLoginType.google);
+      // EIP-155 unsigned transfer preimage; public deterministic fixture.
+      final preimage = hexToBytes(
+        'ec098504a817c800825208943535353535353535353535353535353535353535'
+        '880de0b6b3a764000080018080',
+      );
+      final result = await provider.signTransaction(preimage);
+      expect(result.signature.length, 65);
+      final signature = MsgSignature(
+        bytesToUnsignedInt(result.signature.sublist(0, 32)),
+        bytesToUnsignedInt(result.signature.sublist(32, 64)),
+        result.signature[64],
+      );
+      final publicKey = ecRecover(keccak256(preimage), signature);
+      final recovered = bytesToHex(keccak256(publicKey).sublist(12));
+      expect(recovered.toLowerCase(), address.toLowerCase());
+      final personal = await provider.signMessage(preimage);
+      expect(result.signature, isNot(orderedEquals(personal.signature)));
+      expect(result.signatureHex, '0x${bytesToHex(result.signature)}');
+      await provider.logout();
+      await expectLater(
+        provider.signTransaction(preimage),
+        throwsA(isA<MpcNotLoggedInException>()),
+      );
+    },
+  );
+
+  for (final chainId in [1, 8453]) {
+    test(
+      'typed ERC20 transaction binds chain $chainId and current signer',
+      () async {
+        await provider.login(MpcLoginType.google);
+        final transaction = Transaction(
+          to: EthereumAddress.fromHex('0x${'35' * 20}'),
+          nonce: 7,
+          maxGas: 65000,
+          maxFeePerGas: EtherAmount.inWei(BigInt.from(3000000000)),
+          maxPriorityFeePerGas: EtherAmount.inWei(BigInt.from(1000000000)),
+          value: EtherAmount.zero(),
+          data: hexToBytes('a9059cbb${'00' * 12}${'12' * 20}${'00' * 31}01'),
+        );
+        final preimage = transaction.getUnsignedSerialized(chainId: chainId);
+        expect(preimage.first, 2);
+        String recover(Uint8List payload, MpcSignResult signed) {
+          final signature = MsgSignature(
+            bytesToUnsignedInt(signed.signature.sublist(0, 32)),
+            bytesToUnsignedInt(signed.signature.sublist(32, 64)),
+            signed.signature[64],
+          );
+          return bytesToHex(
+            keccak256(ecRecover(keccak256(payload), signature)).sublist(12),
+          );
+        }
+
+        final initial = await provider.signTransaction(preimage);
+        expect(recover(preimage, initial).toLowerCase(), address.toLowerCase());
+        final otherChain = transaction.getUnsignedSerialized(
+          chainId: chainId + 1,
+        );
+        expect(
+          recover(otherChain, initial).toLowerCase(),
+          isNot(address.toLowerCase()),
+        );
+        loginKey = '2'.padLeft(64, '0');
+        final replacement = await provider.login(MpcLoginType.facebook);
+        final next = await provider.signTransaction(preimage);
+        expect(
+          recover(preimage, next).toLowerCase(),
+          replacement.address.toLowerCase(),
+        );
+        expect(next.signature, isNot(orderedEquals(initial.signature)));
+      },
+    );
+  }
 
   test('logout clears signing access', () async {
     await provider.login(MpcLoginType.google);
