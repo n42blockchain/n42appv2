@@ -108,6 +108,9 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m40(count) =>
       "${Intl.plural(count, one: '偵測到 1 個新代幣', other: '偵測到 ${count} 個新代幣')}，點按查看";
 
+  static String m131(symbol, amount) =>
+      "發送 ${symbol} 需要錢包中至少有 ${amount} TON 支付網路費，未用完的 TON 會退回。";
+
   static String m41(value) => "未加入${value}鏈。";
 
   static String m42(value) => "${value} 有未完成的交易，請稍後重試。";
@@ -1806,6 +1809,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_token_discovery_title": MessageLookupByLibrary.simpleMessage(
       "發現的代幣",
     ),
+    "g_key_ton_jetton_fee_needed": m131,
+    "g_key_ton_recipient_is_jetton_wallet":
+        MessageLookupByLibrary.simpleMessage(
+          "此地址是代幣（jetton）錢包合約，不是 TON 錢包，轉入的代幣將無法取回。請輸入收款人的 TON 錢包地址。",
+        ),
     "g_key_tran_1": MessageLookupByLibrary.simpleMessage("交易記錄"),
     "g_key_tran_4": MessageLookupByLibrary.simpleMessage("交易詳情"),
     "g_key_tran_6": MessageLookupByLibrary.simpleMessage("請查看歷史交易收據"),

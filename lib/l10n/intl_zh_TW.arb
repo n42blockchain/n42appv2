@@ -2146,5 +2146,17 @@
         "type": "int"
       }
     }
-  }
+  },
+  "g_key_ton_jetton_fee_needed": "發送 {symbol} 需要錢包中至少有 {amount} TON 支付網路費，未用完的 TON 會退回。",
+  "@g_key_ton_jetton_fee_needed": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "g_key_ton_recipient_is_jetton_wallet": "此地址是代幣（jetton）錢包合約，不是 TON 錢包，轉入的代幣將無法取回。請輸入收款人的 TON 錢包地址。"
 }

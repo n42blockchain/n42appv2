@@ -78,7 +78,8 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
     final dynamic state = tester.state(find.byType(WalletChainSendTon));
-    expect(state.totalGasPrice, BigInt.from(1000000));
+    // 0.01 TON fee reserve (tonFeeReserve); 0.001 could not cover send-max.
+    expect(state.totalGasPrice, BigInt.from(10000000));
     expect(tester.takeException(), isNull);
     return state;
   }
@@ -86,7 +87,7 @@ void main() {
   testWidgets('TON amount rejects invalid values and exact fee-over-balance', (
     tester,
   ) async {
-    final state = await mount(tester, balance: BigInt.from(2000000));
+    final state = await mount(tester, balance: BigInt.from(20000000));
     for (final value in ['', '0', '-1', '1e2', 'not-a-number']) {
       state.amountCheck(value: value);
       expect(state.amountErrorMessage, isNotEmpty, reason: value);
@@ -112,10 +113,11 @@ void main() {
     );
     expect(state.transferValue, BigInt.from(1000000));
 
-    state.amountCheck(value: '0.001');
+    // Exactly balance - fee is allowed; one nano more is not.
+    state.amountCheck(value: '0.01');
     expect(state.amountErrorMessage, isEmpty);
-    expect(state.transferValue, BigInt.from(1000000));
-    state.amountCheck(value: '0.001001');
+    expect(state.transferValue, BigInt.from(10000000));
+    state.amountCheck(value: '0.010000001');
     expect(state.amountErrorMessage, isNotEmpty);
     expect(tester.takeException(), isNull);
   });
@@ -125,8 +127,8 @@ void main() {
   ) async {
     final state = await mount(tester, balance: BigInt.from(5000000000));
     await state.maxTag();
-    expect(state.transferValue, BigInt.from(4999000000));
-    expect(state.valueTextEditingController.text, '4.999');
+    expect(state.transferValue, BigInt.from(4990000000));
+    expect(state.valueTextEditingController.text, '4.99');
     expect(state.amountErrorMessage, isEmpty);
 
     await tester.pumpWidget(const SizedBox.shrink());

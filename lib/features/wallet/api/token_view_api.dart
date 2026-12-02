@@ -183,7 +183,10 @@ class TokenViewApi {
       case 'Sui':
         return await SuiApi(isTest: isTest).getBalanceSui(address);
       case 'TheOpenNetwork':
-        return await TonApi(isTest: isTest).getBalanceTon(address);
+        final ton = TonApi(isTest: isTest);
+        return contract.isEmpty
+            ? await ton.getBalanceTon(address)
+            : await ton.getJettonBalance(address, contract);
       case 'Zilliqa':
         return await ZilApi(isTest: isTest).getBalance(address);
       case 'Near':

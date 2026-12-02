@@ -103,7 +103,9 @@ mixin _TonSendLogicMixin on ConsumerState<WalletChainSendTon> {
   }
 
   Future<void> getGasPrice() async {
-    totalGasPrice = BigInt.from(1000000);
+    // Same reserves TonSender checks: a jetton transfer attaches TON for the
+    // jetton wallets' gas (unused part is refunded).
+    totalGasPrice = _isContract ? tonJettonFeeNeeded : tonFeeReserve;
     setState(() => load = Load.finish);
   }
 
@@ -238,6 +240,12 @@ mixin _TonSendLogicMixin on ConsumerState<WalletChainSendTon> {
       setState(() {});
       return;
     }
+    // Token amounts are checked against the token balance (fees are in TON).
+    if (_isContract && valueBi > widget.coinModel.balance) {
+      amountErrorMessage = S.of(context).g_key_47;
+      setState(() {});
+      return;
+    }
     transferValue = valueBi;
     amountErrorMessage = "";
     setState(() {});
@@ -249,8 +257,7 @@ mixin _TonSendLogicMixin on ConsumerState<WalletChainSendTon> {
       setState(() {});
       return null;
     }
-    final parts = addr.split(":");
-    if (parts.length == 2) addr = parts[1];
+    addr = normalizeTonRecipient(addr);
 
     final valid = await Trustdart().validateAddress(_coinType, addr);
     if (!mounted) return null;
@@ -291,6 +298,14 @@ mixin _TonSendLogicMixin on ConsumerState<WalletChainSendTon> {
         ? (chainModel?.balance ?? BigInt.zero)
         : widget.coinModel.balance;
     if (totalGasPrice > uBalance || widget.coinModel.balance == BigInt.zero) {
+      // Say why instead of silently doing nothing.
+      final msg = _isContract && totalGasPrice > uBalance
+          ? S.current.g_key_ton_jetton_fee_needed(
+              (_coin['unit'] ?? '').toString(),
+              toEther(totalGasPrice.toString(), 9).toString(),
+            )
+          : S.current.g_key_47;
+      ToastUtils.show(msg);
       setState(() => load = Load.finish);
       return;
     }

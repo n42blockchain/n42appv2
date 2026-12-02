@@ -115,6 +115,9 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m40(count) =>
       "${Intl.plural(count, one: '1 new token detected', other: '${count} new tokens detected')} — tap to review";
 
+  static String m131(symbol, amount) =>
+      "Sending ${symbol} needs at least ${amount} TON in this wallet for network fees. Unused TON is refunded.";
+
   static String m41(value) => "No ${value} chain added.";
 
   static String m42(value) =>
@@ -2436,6 +2439,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_token_discovery_title": MessageLookupByLibrary.simpleMessage(
       "Discovered Tokens",
     ),
+    "g_key_ton_jetton_fee_needed": m131,
+    "g_key_ton_recipient_is_jetton_wallet":
+        MessageLookupByLibrary.simpleMessage(
+          "This address is a token (jetton) wallet contract, not a TON wallet. Tokens sent to it cannot be recovered. Enter the recipient\'s TON wallet address.",
+        ),
     "g_key_tran_1": MessageLookupByLibrary.simpleMessage("Transaction history"),
     "g_key_tran_4": MessageLookupByLibrary.simpleMessage("Transaction Detail"),
     "g_key_tran_6": MessageLookupByLibrary.simpleMessage(

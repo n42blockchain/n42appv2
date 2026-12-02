@@ -802,7 +802,12 @@ class TransactionStateResolver {
   Future<int> _resolveTon(TransationRecordModel trm) async {
     final hash = trm.txHash.trim();
     if (!RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(hash)) return 0;
-    return TonApi(isTest: trm.isTest == 1).getTxStateByMessageHash(hash);
+    final api = TonApi(isTest: trm.isTest == 1);
+    // A jetton transfer only succeeded if the jetton wallets executed it,
+    // which happens in later transactions of the same trace.
+    return trm.contract.trim().isEmpty
+        ? api.getTxStateByMessageHash(hash)
+        : api.getJettonTransferState(hash);
   }
 
   Future<int> _resolveZilliqa(TransationRecordModel trm) async {
