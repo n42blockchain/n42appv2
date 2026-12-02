@@ -2491,9 +2491,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Ověření účtu proběhlo úspěšně",
     ),
     "g_key_t_52": m38,
-    "g_key_t_54": MessageLookupByLibrary.simpleMessage(
-      "Přijímací adresa nemá účet a první převod je minimálně 10XRP",
-    ),
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("Použitý plyn"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("plyn"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage("Přidat"),

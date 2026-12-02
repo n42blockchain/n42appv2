@@ -31,7 +31,8 @@ class _Api extends VetApi {
     String txXdr, {
     bool isTest = false,
   }) async {
-    expect(txXdr, 'signed-rlp');
+    // Thor needs the 0x prefix; the sender adds it when the signer omits it.
+    expect(txXdr, '0xsigned-rlp');
     broadcasts++;
     testnet = isTest;
     return MessageModel()..data = {'id': 'accepted-hash'};
@@ -209,18 +210,22 @@ void main() {
             ? '0x8ac7230489e80000'
             : '0x1158e460913d0000';
         expect(signer.payload!['amount'], value);
-        expect(signer.payload!['gas'], 21000);
-        expect(signer.payload!['gasPriceCoef'], 0);
+        // Native signers parse every integer field as a decimal string.
+        expect(signer.payload!['gas'], '21000');
+        expect(signer.payload!['gasPriceCoef'], '0');
         expect(
           signer.payload!['chainTag'],
-          scenario == 'testnet' ? 0x27 : 0x4a,
+          '${scenario == 'testnet' ? 0x27 : 0x4a}',
         );
-        expect(signer.payload!['blockRef'], '0x1122334455667788');
-        expect(signer.payload!['expiration'], 32);
+        expect(
+          signer.payload!['blockRef'],
+          BigInt.parse('1122334455667788', radix: 16).toString(),
+        );
+        expect(signer.payload!['expiration'], '32');
         expect(signer.payload!['clauses'], [
           {'to': "0x${'cd' * 20}", 'value': value, 'data': '0x'},
         ]);
-        expect(signer.payload!['nonce'], isNonNegative);
+        expect(int.parse(signer.payload!['nonce'] as String), isNonNegative);
         expect(result.actualAmount, scenario == 'send max' ? 10 : 1.25);
         expect(api.testnet, scenario == 'testnet');
       }

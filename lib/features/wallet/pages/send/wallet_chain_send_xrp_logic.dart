@@ -252,6 +252,12 @@ mixin _XrpSendLogicMixin on ConsumerState<WalletChainSendXrp> {
       return;
     }
     closeKeyboard();
+    final tagText = destTagCtrl.text.trim();
+    final tag = int.tryParse(tagText);
+    if (tagText.isNotEmpty && (tag == null || tag < 1 || tag > 0xffffffff)) {
+      setState(() => errorMessage = '${S.of(context).g_ui_destination_tag} (1–4294967295)');
+      return;
+    }
     amountCheck();
     if (amountErrorMessage != "") return;
 
@@ -274,16 +280,20 @@ mixin _XrpSendLogicMixin on ConsumerState<WalletChainSendXrp> {
 
     if (accountXrp['isCreate'] == false) {
       if (transferValue < BigInt.from(widget.coinModel.other.reserveBase)) {
+        // reserveBase is in drops; the message is in XRP.
         errorMessage = S
             .of(context)
-            .g_key_t_52(widget.coinModel.other.reserveBase);
+            .g_key_t_52(
+              toEther(widget.coinModel.other.reserveBase.toString(), 6)
+                  .toString(),
+            );
         _finishLoading();
         return;
       }
     }
     errorMessage = "";
 
-    final TransationRecordModel trModel = _buildTransactionRecord(toAddr);
+    final TransationRecordModel trModel = _buildTransactionRecord(toAddr, tag);
     final bool? check = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
@@ -301,7 +311,7 @@ mixin _XrpSendLogicMixin on ConsumerState<WalletChainSendXrp> {
 
   /// Constructs a [TransationRecordModel] pre-filled with the current coin and
   /// wallet context. [toAddr] is the recipient address.
-  TransationRecordModel _buildTransactionRecord(String toAddr) {
+  TransationRecordModel _buildTransactionRecord(String toAddr, int? tag) {
     final trModel = TransationRecordModel();
     trModel.address = widget.coinModel.address.toString();
     trModel.from1 = widget.coinModel.address.toString();
@@ -321,9 +331,7 @@ mixin _XrpSendLogicMixin on ConsumerState<WalletChainSendXrp> {
     trModel.other = RippleTrModel(
       "XRP",
       widget.coinModel.other.sequence,
-      destinationTag: destTagCtrl.text.trim().isEmpty
-          ? null
-          : int.tryParse(destTagCtrl.text.trim()),
+      destinationTag: tag,
     );
     return trModel;
   }

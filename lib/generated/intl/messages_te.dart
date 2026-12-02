@@ -2583,9 +2583,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "ఖాతా ధృవీకరణ విజయవంతమైంది",
     ),
     "g_key_t_52": m38,
-    "g_key_t_54": MessageLookupByLibrary.simpleMessage(
-      "స్వీకరించే చిరునామాకు ఖాతా లేదు మరియు మొదటి బదిలీ కనీసం 10XRP",
-    ),
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("వాడిన గ్యాస్"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("గ్యాస్"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage(

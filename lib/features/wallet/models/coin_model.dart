@@ -114,10 +114,12 @@ class XrpModel {
   bool account = false;
   int ownerCount = 0;
   XrpModel(this.sequence, this.account, this.ownerCount);
-  //激活账户必须持有的最小值
-  int reserveBase = 10000000;
+  // Minimum balance an account must hold (drops). Defaults match the network
+  // since Dec 2024 (1 XRP base, 0.2 XRP per object) and are replaced by
+  // server_state as soon as it loads.
+  int reserveBase = 1000000;
   //每添加一个对象（如 trust line、挂单、payment channel）需加锁
-  int reserveInc = 2000000;
+  int reserveInc = 200000;
   //理论最低手续费单位（网络空闲时）
   int baseFee = 10;
   //固定值，表示最小负载因子基准，一般为 256（不能变）

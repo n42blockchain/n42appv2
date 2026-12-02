@@ -1959,9 +1959,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_t_50": MessageLookupByLibrary.simpleMessage("유효하지 않은 주소"),
     "g_key_t_51": MessageLookupByLibrary.simpleMessage("계정 인증 성공"),
     "g_key_t_52": m38,
-    "g_key_t_54": MessageLookupByLibrary.simpleMessage(
-      "받는 주소에 계정이 없으며, 첫 송금 시 최소 10XRP가 필요합니다",
-    ),
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("사용된 가스"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("가스"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage("추가"),

@@ -109,7 +109,9 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
     final bt = BlockchainType.values.firstWhere(
       (e) => e.name == coinInfo['blockchainType'],
     );
-    final int? decimals = _gasDecimals[bt];
+    final int? decimals = bt == BlockchainType.Cosmos
+        ? (coinInfo['decimals'] as num?)?.toInt() ?? 6
+        : _gasDecimals[bt];
     if (decimals == null) {
       gasPrice = '0';
       return;
@@ -293,6 +295,15 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
                                 to,
                               ),
                               tapLabelWidget(S.of(context).g_key_44, price),
+                              // Exchanges credit deposits by tag/memo; the
+                              // user must be able to check it before signing.
+                              if (_destinationTag != null)
+                                tapLabelWidget(
+                                  S.of(context).g_ui_destination_tag,
+                                  '$_destinationTag',
+                                ),
+                              if (_memo.isNotEmpty)
+                                tapLabelWidget(S.of(context).g_ui_memo, _memo),
                               tapLabelWidget(
                                 S.of(context).g_key_t_16,
                                 gasPrice,
@@ -402,6 +413,13 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
       ),
     );
   }
+
+  int? get _destinationTag {
+    final other = widget.transationRecordModel?.other;
+    return other is RippleTrModel ? other.destinationTag : null;
+  }
+
+  String get _memo => widget.transationRecordModel?.message?.trim() ?? '';
 
   Widget tapLabelWidget(String title, String value, {bool copy = false}) {
     final su = ScreenUtil();

@@ -2457,9 +2457,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Xác minh tài khoản thành công",
     ),
     "g_key_t_52": m38,
-    "g_key_t_54": MessageLookupByLibrary.simpleMessage(
-      "Địa chỉ nhận chưa có tài khoản, và lần chuyển đầu tiên tối thiểu 10XRP",
-    ),
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("Gas đã dùng"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("Khí đốt"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage("Thêm"),

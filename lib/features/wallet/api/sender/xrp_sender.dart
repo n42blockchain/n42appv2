@@ -35,31 +35,44 @@ class XrpSender implements ChainSender {
       return SendResult.fail(S.current.g_key_t_45(params.toAddress));
     }
     final isCreate = (mmDest.data as Map<String, dynamic>)['account'] == true;
-    if (!isCreate && params.amount < 10) {
-      return SendResult.fail(S.current.g_key_t_54);
+
+    // Reserves come from the network (base reserve is 1 XRP since 2024, it
+    // was 10 earlier); they are locked and cannot be sent.
+    final mmState = await xrpApi.getServerStateXrp(isTest: params.isTest);
+    if (mmState.error) return SendResult.fail(mmState.data?.toString());
+    final reserves = xrpReserves(mmState.data);
+    if (reserves == null) return SendResult.fail(S.current.g_key_wallet_m6);
+    final requestedDrops = ethToWeiString(
+      params.amountDecimalString,
+      params.decimals,
+    );
+    if (!isCreate && requestedDrops < reserves.base) {
+      return SendResult.fail(
+        S.current.g_key_t_52(toEther(reserves.base.toString(), 6).toString()),
+      );
     }
 
-    // Get balance
-    final mmb =
-        await _tokenViewApi.getBalance(
-          BlockchainType.Ripple.name,
-          CoinType.XRP.name,
-          params.fromAddress,
-          isTest: false,
-        ) ??
-        MessageModel.error();
+    // Balance and sequence of the sender (account_info returns both).
+    final mmb = await xrpApi.getAccountInfoXrp(
+      params.fromAddress,
+      params.isTest,
+    );
     if (mmb.error) return SendResult.fail(mmb.data?.toString());
-    final chainBalance = mmb.data as BigInt;
+    final account = mmb.data as Map<String, dynamic>;
+    final chainBalance = account['balance'] as BigInt;
     if (chainBalance == BigInt.zero) {
       return SendResult.fail(S.current.g_key_wallet_m5('XRP'));
     }
+    final ownerCount = (account['ownerCount'] as num?)?.toInt() ?? 0;
+    final spendable =
+        chainBalance - reserves.base - reserves.inc * BigInt.from(ownerCount);
 
     // Get gas price
     final mmg =
         await _tokenViewApi.getGasPrice(
           BlockchainType.Ripple.name,
           CoinType.XRP.name,
-          isTest: false,
+          isTest: params.isTest,
         ) ??
         MessageModel.error();
     if (mmg.error) return SendResult.fail(mmg.data?.toString());
@@ -73,7 +86,8 @@ class XrpSender implements ChainSender {
     );
     double adjustedAmount = params.amount;
 
-    if (valuePrice == chainBalance && params.sendMax) {
+    if (params.sendMax && valuePrice >= spendable) {
+      valuePrice = spendable;
       if (totalGasPrice >= valuePrice) {
         return SendResult.fail(S.current.g_key_wallet_m5('XRP'));
       }
@@ -83,18 +97,11 @@ class XrpSender implements ChainSender {
         params.decimals,
       ).toDouble();
     }
-    if (valuePrice <= BigInt.zero ||
-        totalGasPrice + valuePrice > chainBalance) {
+    if (valuePrice <= BigInt.zero || totalGasPrice + valuePrice > spendable) {
       return SendResult.fail(S.current.g_key_wallet_m5('XRP'));
     }
 
-    // Get sequence
-    final mmSeq = await xrpApi.getAccountInfoXrp(
-      params.fromAddress,
-      params.isTest,
-    );
-    if (mmSeq.error) return SendResult.fail(mmSeq.data?.toString());
-    final sequence = (mmSeq.data as Map<String, dynamic>)['sequence'] ?? 0;
+    final sequence = account['sequence'] ?? 0;
 
     // Get ledger index
     final mmLedger = await xrpApi.getLedgerXrp(isTest: params.isTest);
@@ -153,4 +160,13 @@ class XrpSender implements ChainSender {
     if (sendMm.error) return SendResult.fail(sendMm.data?.toString());
     return SendResult.ok(sendMm.data?.toString(), actualAmount: adjustedAmount);
   }
+}
+
+/// Base and per-object owner reserve in drops from [XrpApi.getServerStateXrp].
+({BigInt base, BigInt inc})? xrpReserves(Object? state) {
+  if (state is! Map) return null;
+  final base = BigInt.tryParse('${state['reserve_base']}');
+  final inc = BigInt.tryParse('${state['reserve_inc']}');
+  if (base == null || inc == null) return null;
+  return (base: base, inc: inc);
 }

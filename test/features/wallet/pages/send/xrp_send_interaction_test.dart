@@ -37,7 +37,9 @@ void main() {
     ..address = 'rSenderAddress'
     ..addrType = 'legacy'
     ..balance = balance ?? BigInt.from(25 * 1000000)
-    ..other = XrpModel(1, true, 0);
+    // Pin the reserve these cases were written for (10 XRP, the pre-2024
+    // network value) instead of relying on XrpModel's defaults.
+    ..other = (XrpModel(1, true, 0)..reserveBase = 10000000);
 
   Future<dynamic> mount(WidgetTester tester, {BigInt? balance}) async {
     final coin = makeXrpCoin(balance: balance);
@@ -87,6 +89,15 @@ void main() {
     state.amountCheck(value: '0.000001');
     expect(state.amountErrorMessage, isEmpty);
     expect(state.transferValue, BigInt.one);
+  });
+
+  testWidgets('XRP refuses zero and overflowing tags before confirmation', (tester) async {
+    final state = await mount(tester);
+    for (final text in ['0', '4294967296', '9999999999999999999999']) {
+      state.destTagCtrl.text = text;
+      await state.sendTransaction();
+      expect(state.errorMessage, contains('4294967295'));
+    }
   });
 
   testWidgets('XRP Max leaves reserve and fee available', (tester) async {

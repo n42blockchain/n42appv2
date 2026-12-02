@@ -2467,9 +2467,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Hesap doğrulaması başarılı",
     ),
     "g_key_t_52": m38,
-    "g_key_t_54": MessageLookupByLibrary.simpleMessage(
-      "Alıcı adresin hesabı yok ve ilk transfer en az 10XRP olmalıdır",
-    ),
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("Kullanılan Gas"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("Gaz"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage("Ekle"),

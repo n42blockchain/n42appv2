@@ -569,7 +569,7 @@ Map<String, dynamic> walletChainConfigsPart1 = {
       "isContract": false,
       "mKey": "MATIC",
       "path": {"legacy": "m/44'/60'/0'/0/0"},
-      "service": "https://polygon-rpc.com/",
+      "service": "https://polygon-bor-rpc.publicnode.com/",
       // Mumbai(80001) 已于 2024-04 关停,RPC 与浏览器均已下线;Polygon 官方
       // 继任测试网为 Amoy(80002)。留着旧值会让测试网签名带错误 chainId、
       // 被节点以 invalid chain id 拒绝。

@@ -2022,9 +2022,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_t_50": MessageLookupByLibrary.simpleMessage("無効なアドレス"),
     "g_key_t_51": MessageLookupByLibrary.simpleMessage("アカウント確認成功"),
     "g_key_t_52": m38,
-    "g_key_t_54": MessageLookupByLibrary.simpleMessage(
-      "受取アドレスにはアカウントがなく、初回送金には最低10XRPが必要です",
-    ),
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("使用ガス"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("ガス"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage("追加"),

@@ -2565,9 +2565,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Verifica account riuscita",
     ),
     "g_key_t_52": m38,
-    "g_key_t_54": MessageLookupByLibrary.simpleMessage(
-      "L\'indirizzo di ricezione non ha un account, il primo trasferimento è di almeno 10XRP",
-    ),
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("Gas utilizzato"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("Gas"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage(

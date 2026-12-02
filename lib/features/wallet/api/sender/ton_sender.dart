@@ -3,6 +3,8 @@
 // Apache License 2.0 and MIT License.
 // See LICENSE file in the project root for full license information.
 
+import 'dart:convert';
+
 import 'package:n42_wallet/core/app/app_globals.dart';
 import 'package:n42_wallet/features/utils/data_utils.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -27,6 +29,14 @@ class TonSender implements ChainSender {
   Future<SendResult> send(SendParams params) async {
     final coinType = params.coinType.toUpperCase();
     final isContract = params.contractAddress.isNotEmpty;
+    // Jetton transfers must target the sender's jetton wallet (resolved via
+    // get_wallet_address) and attach TON for gas; neither is implemented, so
+    // refuse instead of signing a message the jetton master would reject.
+    if (isContract) return SendResult.fail(S.current.g_key_wallet_m6);
+    final memo = params.memo?.trim() ?? '';
+    if (utf8.encode(memo).length > tonMaxCommentBytes) {
+      return SendResult.fail(S.current.g_key_send_memo_too_long(tonMaxCommentBytes));
+    }
     final gas = getCoinGas(coinType, contract: isContract);
     final tonApi = TonApi(isTest: params.isTest);
 
@@ -36,7 +46,7 @@ class TonSender implements ChainSender {
           BlockchainType.TheOpenNetwork.name,
           CoinType.TON.name,
           params.fromAddress,
-          isTest: false,
+          isTest: params.isTest,
         ) ??
         MessageModel.error();
     if (mmb.error) return SendResult.fail(mmb.data?.toString());
@@ -50,7 +60,7 @@ class TonSender implements ChainSender {
         await _tokenViewApi.getGasPrice(
           BlockchainType.TheOpenNetwork.name,
           CoinType.TON.name,
-          isTest: false,
+          isTest: params.isTest,
         ) ??
         MessageModel.error();
     if (mmg.error) return SendResult.fail(mmg.data?.toString());
@@ -97,6 +107,9 @@ class TonSender implements ChainSender {
       'contractAddress': params.contractAddress,
       'maxGasAmount': _dataUtils.bigIntToHex(totalGasPrice, need0x: false),
       'expireAt': expireAt,
+      'withHash': true,
+      'memo': memo,
+      'bounceable': tonBounceable(params.toAddress),
     };
 
     String signStr;
@@ -119,10 +132,43 @@ class TonSender implements ChainSender {
       );
     }
 
-    if (signStr.isEmpty) return SendResult.fail(S.current.g_key_wallet_m6);
+    final signed = parseTonSigned(signStr);
+    if (signed == null) return SendResult.fail(S.current.g_key_wallet_m6);
 
-    final sendMm = await tonApi.submitTon(signStr);
+    final sendMm = await tonApi.submitTon(signed.boc);
     if (sendMm.error) return SendResult.fail(sendMm.data?.toString());
-    return SendResult.ok(sendMm.data?.toString(), actualAmount: adjustedAmount);
+    // Record the external message hash: sendBoc only echoes a request ID,
+    // which no explorer or status lookup understands.
+    return SendResult.ok(signed.hash, actualAmount: adjustedAmount);
+  }
+}
+
+/// A text comment must fit the message body's single cell (127 bytes minus
+/// the 4-byte opcode); exchanges credit deposits by this comment.
+const tonMaxCommentBytes = 123;
+
+/// Bounce flag for [address]: user-friendly addresses carry it (EQ…/kQ…
+/// bounceable, UQ…/0Q… not). A non-bounceable transfer is what lets TON reach
+/// a fresh wallet that is not deployed yet; raw `0:…` addresses keep bounce.
+bool tonBounceable(String address) {
+  final a = address.trim();
+  if (a.startsWith('UQ') || a.startsWith('0Q')) return false;
+  return true;
+}
+
+/// Native TON signing output with `withHash`: `{"boc": base64, "hash": hex}`.
+({String boc, String hash})? parseTonSigned(String raw) {
+  if (raw.isEmpty) return null;
+  try {
+    final m = jsonDecode(raw);
+    if (m is! Map) return null;
+    final boc = m['boc'], hash = m['hash'];
+    if (boc is! String || boc.isEmpty) return null;
+    if (hash is! String || !RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(hash)) {
+      return null;
+    }
+    return (boc: boc, hash: hash.toLowerCase());
+  } on FormatException {
+    return null;
   }
 }

@@ -15,7 +15,7 @@ final Map<String, Map<String, dynamic>> _requestUrlMain1 = {
   'MATIC': {
     'api': 'https://api.polygonscan.com/api?',
     'browser': 'https://polygonscan.com/',
-    'rpc': 'https://polygon-rpc.com/',
+    'rpc': 'https://polygon-bor-rpc.publicnode.com/',
   },
   'SOL': {
     'api': '',
@@ -50,7 +50,7 @@ final Map<String, Map<String, dynamic>> _requestUrlMain1 = {
   'FTM': {
     'api': 'https://api.ftmscan.com/api?',
     'browser': 'https://ftmscan.com/',
-    'rpc': 'https://rpc.ankr.com/fantom/',
+    'rpc': 'https://rpcapi.fantom.network',
   },
   'CELO': {
     'api': 'https://explorer.celo.org/api?',
@@ -105,7 +105,7 @@ final Map<String, Map<String, dynamic>> _requestUrlMain1 = {
   'KLAY': {
     'api': '',
     'browser': 'https://scope.klaytn.com/',
-    'rpc': 'https://rpc.ankr.com/klaytn',
+    'rpc': 'https://public-en.node.kaia.io',
   },
   'MTR': {
     'api': '',

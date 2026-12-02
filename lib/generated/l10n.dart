@@ -1985,16 +1985,6 @@ class S {
     );
   }
 
-  /// `The receiving address does not have an account, and the first transfer is at least 10XRP`
-  String get g_key_t_54 {
-    return Intl.message(
-      'The receiving address does not have an account, and the first transfer is at least 10XRP',
-      name: 'g_key_t_54',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Profile`
   String get g_home_key1 {
     return Intl.message('Profile', name: 'g_home_key1', desc: '', args: []);
@@ -17524,6 +17514,16 @@ class S {
       name: 'g_ui3_btc_other_addresses',
       desc: '',
       args: [amount, count],
+    );
+  }
+
+  /// `Memo is too long: at most {max} bytes (a Chinese character counts as 3).`
+  String g_key_send_memo_too_long(int max) {
+    return Intl.message(
+      'Memo is too long: at most $max bytes (a Chinese character counts as 3).',
+      name: 'g_key_send_memo_too_long',
+      desc: '',
+      args: [max],
     );
   }
 }

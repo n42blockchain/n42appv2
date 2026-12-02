@@ -2499,9 +2499,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "অ্যাকাউন্ট যাচাইকরণ সফল হয়েছে৷",
     ),
     "g_key_t_52": m38,
-    "g_key_t_54": MessageLookupByLibrary.simpleMessage(
-      "প্রাপ্তির ঠিকানার একটি অ্যাকাউন্ট নেই এবং প্রথম স্থানান্তরটি কমপক্ষে 10XRP",
-    ),
     "g_key_t_6": MessageLookupByLibrary.simpleMessage(
       "গ্যাস ব্যবহার করা হয়েছে",
     ),

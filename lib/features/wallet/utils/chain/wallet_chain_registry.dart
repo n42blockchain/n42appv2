@@ -19,10 +19,11 @@ Map<String, dynamic> chainUrlMap = {
 };
 
 //根据 index和默认path 返回新path
-/// Chains present in the registry that the app cannot operate yet: no
-/// address derivation or signing. Existing wallets have them hidden on sync
-/// (data is kept) so they do not show a dead, zero-balance account.
-const Set<String> kUnsupportedChains = {'STRK'};
+/// Chains present in the registry that the app cannot operate: STRK has no
+/// address derivation or signing; BLAST, KROMA and HT (HECO) lost their RPC
+/// (the domains no longer resolve, checked 2026-12-01). Existing wallets have
+/// them hidden on sync (data is kept) so they do not show a dead account.
+const Set<String> kUnsupportedChains = {'STRK', 'BLAST', 'KROMA', 'HT'};
 
 String getPathWithIndex(String path, int index) {
   List<String> paths = path.split('/');

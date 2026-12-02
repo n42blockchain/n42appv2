@@ -2434,9 +2434,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "खाते पडताळणी यशस्वी झाली",
     ),
     "g_key_t_52": m38,
-    "g_key_t_54": MessageLookupByLibrary.simpleMessage(
-      "प्राप्त पत्त्यावर खाते नाही आणि प्रथम हस्तांतरण किमान 10XRP आहे",
-    ),
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("गॅस वापरला"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("गॅस"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage("ॲड"),

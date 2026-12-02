@@ -2543,9 +2543,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Перевірка облікового запису успішна",
     ),
     "g_key_t_52": m38,
-    "g_key_t_54": MessageLookupByLibrary.simpleMessage(
-      "Адреса отримання не має облікового запису, і перший переказ становить принаймні 10 XRP",
-    ),
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("Використаний газ"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("газ"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage("додати"),

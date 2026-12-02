@@ -97,6 +97,36 @@ class CosmosChainApi {
   }
 
   /// 模拟交易，用于估算 gas
+  /// Current fee-market gas price for [denom] (decimal string), or null on
+  /// chains without one. Tries Skip's x/feemarket (Cosmos Hub, Neutron) and
+  /// Osmosis' EIP-1559 base fee.
+  Future<String?> getGasPrice(String denom) async {
+    if (denom.isEmpty) return null;
+    for (final path in [
+      'feemarket/v1/gas_price/$denom',
+      'osmosis/txfees/v1beta1/cur_eip_base_fee',
+    ]) {
+      try {
+        final data = await BaseApi.requestEmptyH.get(
+          '$_base$path',
+          params: {},
+          defaultReturn: false,
+          header: _header,
+          timeout: const Duration(seconds: 8),
+        );
+        if (data is! Map) continue;
+        final price = data['price'];
+        final v = price is Map && price['denom'] == denom
+            ? price['amount']
+            : (path.startsWith('osmosis') && denom == 'uosmo'
+                  ? data['base_fee']
+                  : null);
+        if (v is String && RegExp(r'^\d+(\.\d+)?$').hasMatch(v)) return v;
+      } catch (_) {}
+    }
+    return null;
+  }
+
   Future<MessageModel> simulateTx(String txBytes) async {
     try {
       final data = await BaseApi.requestEmptyH.post(

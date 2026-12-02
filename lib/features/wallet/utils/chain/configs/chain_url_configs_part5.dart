@@ -232,7 +232,7 @@ final Map<String, dynamic> chainUrlConfigsPart5 = <String, dynamic>{
       "isContract": false,
       "mKey": "NTRN",
       "path": {"legacy": "m/44'/118'/0'/0/0"},
-      "service": "https://neutron-rest.publicnode.com",
+      "service": "https://rest.cosmos.directory/neutron",
       "chainId": 0,
       "contract": "",
       "canEdit": true,

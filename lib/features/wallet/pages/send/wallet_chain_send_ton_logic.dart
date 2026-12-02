@@ -312,6 +312,8 @@ mixin _TonSendLogicMixin on ConsumerState<WalletChainSendTon> {
     trModel.gas = gas.toInt();
     trModel.gasPriceValue = gasPrice;
     trModel.price = transferValue;
+    final note = noteTextEditingController.text.trim();
+    if (note.isNotEmpty) trModel.message = note;
 
     final String feeUnit = chainModel == null
         ? _coin['unit'].toString().toUpperCase()

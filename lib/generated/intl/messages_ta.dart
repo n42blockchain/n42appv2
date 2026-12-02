@@ -2631,9 +2631,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "கணக்கு சரிபார்ப்பு வெற்றியடைந்தது",
     ),
     "g_key_t_52": m38,
-    "g_key_t_54": MessageLookupByLibrary.simpleMessage(
-      "பெறும் முகவரிக்கு கணக்கு இல்லை, முதல் பரிமாற்றம் குறைந்தது 10XRP ஆகும்",
-    ),
     "g_key_t_6": MessageLookupByLibrary.simpleMessage(
       "பயன்படுத்தப்படும் எரிவாயு",
     ),

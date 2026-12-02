@@ -300,7 +300,7 @@ class TransactionSignerHandler(private val keyHandler: KeyManagementHandler) {
                 signXRPTransaction(wallet, path, txData, pk)
             }
             "Cosmos" -> {
-                signCosmosTransaction(wallet, path, txData, pk)
+                signCosmosTransaction(wallet, coinType, path, txData, pk)
             }
             "Filecoin" -> {
                 signFilecoinTransaction(wallet, path, txData, pk)
@@ -373,76 +373,64 @@ class TransactionSignerHandler(private val keyHandler: KeyManagementHandler) {
         return Numeric.toHexString(ba)
     }
 
-    private fun signCosmosTransaction(wallet: HDWallet?, path: String, txData: Map<String, Any>, pk: PrivateKey?): String? {
-        val privateKey = pk ?: wallet!!.getKey(CoinType.COSMOS, path)
-        val token: Map<String, Any>? = txData["token"] as Map<String, Any>?
-        val feeMap: Map<String, Any> = txData["fee"] as Map<String, Any>
-        val amount: Map<String, Any> = txData["amount"] as Map<String, Any>
-
-        val chainId: String = txData["chainId"] as String
-        val fromAddress: String = CoinType.COSMOS.deriveAddress(privateKey)
-        val toAddress: String = txData["toAddress"] as String
-        val accountNumber: Long = when (val v = txData["accountNumber"]) {
+    /**
+     * Cosmos-SDK bank send (ATOM, INJ, OSMO, TIA, DYDX, NTRN…). Signs in
+     * protobuf mode for /cosmos/tx/v1beta1/txs and returns the base64
+     * `tx_bytes`. [coinType] selects the bech32 prefix, key type (Injective's
+     * ethsecp256k1) and address of the chain being signed for.
+     */
+    private fun signCosmosTransaction(wallet: HDWallet?, coinType: CoinType, path: String, txData: Map<String, Any>, pk: PrivateKey?): String? {
+        val privateKey = pk ?: wallet!!.getKey(coinType, path)
+        fun u64(v: Any?): Long? = when (v) {
             is Number -> v.toLong()
-            else -> v.toString().toLong()
+            is String -> v.toLongOrNull()
+            else -> null
         }
-        val sequence: Long = when (val v = txData["sequence"]) {
-            is Number -> v.toLong()
-            else -> v.toString().toLong()
-        }
-        val memo: String = txData["memo"] as String
+        val feeMap = txData["fee"] as? Map<*, *> ?: return null
+        val amount = txData["amount"] as? Map<*, *> ?: return null
+        val chainId = (txData["chainId"] as? String)?.takeIf { it.isNotEmpty() } ?: return null
+        val toAddress = txData["toAddress"] as? String ?: return null
+        val accountNumber = u64(txData["accountNumber"]) ?: return null
+        val sequence = u64(txData["sequence"]) ?: return null
+        val gas = u64(feeMap["gas"]) ?: return null
+        val fromAddress: String = coinType.deriveAddress(privateKey)
 
         val fee = Cosmos.Fee.newBuilder()
-            .setGas((feeMap["gas"] as String).toLong())
+            .setGas(gas)
             .addAmounts(
                 Cosmos.Amount.newBuilder()
-                    .setAmount(feeMap["amount"] as String)
-                    .setDenom(feeMap["denom"] as String)
+                    .setAmount(feeMap["amount"] as? String ?: return null)
+                    .setDenom(feeMap["denom"] as? String ?: return null)
             )
 
         val input = Cosmos.SigningInput.newBuilder()
-            .setMode(Cosmos.BroadcastMode.BLOCK)
+            .setSigningMode(Cosmos.SigningMode.Protobuf)
+            .setMode(Cosmos.BroadcastMode.SYNC)
             .setPrivateKey(ByteString.copyFrom(privateKey.data()))
             .setChainId(chainId)
             .setFee(fee)
             .setAccountNumber(accountNumber)
             .setSequence(sequence)
-            .setMemo(memo)
-
-        if (token == null) {
-            input.addMessages(
+            .setMemo(txData["memo"] as? String ?: "")
+            .addMessages(
                 Cosmos.Message.newBuilder()
                     .setSendCoinsMessage(Cosmos.Message.Send.newBuilder()
                         .setFromAddress(fromAddress)
                         .setToAddress(toAddress)
                         .addAmounts(
                             Cosmos.Amount.newBuilder()
-                                .setAmount(amount["amount"] as String)
-                                .setDenom(amount["denom"] as String)
+                                .setAmount(amount["amount"] as? String ?: return null)
+                                .setDenom(amount["denom"] as? String ?: return null)
                         )
                     )
             )
-        } else {
-            Cosmos.Message.newBuilder()
-                .setTransferTokensMessage(Cosmos.Message.Transfer.newBuilder()
-                    .setReceiver(token["receiver"] as String)
-                    .setSourceChannel(token["sourceChannel"] as String)
-                    .setSourcePort(token["sourcePort"] as String)
-                    .setSender(fromAddress)
-                    .setToken(
-                        Cosmos.Amount.newBuilder()
-                            .setAmount(amount["amount"] as String)
-                            .setDenom(amount["denom"] as String)
-                    )
-                    .setTimeoutHeight(
-                        Cosmos.Height.newBuilder()
-                            .setRevisionHeight((token["revisionHeight"] as String).toLong())
-                            .setRevisionNumber((token["revisionNumber"] as String).toLong())
-                    )
-                )
+        val result = AnySigner.sign(input.build(), coinType, Cosmos.SigningOutput.parser())
+        if (result.errorMessage.isNotEmpty()) return null
+        return try {
+            org.json.JSONObject(result.serialized).optString("tx_bytes").ifEmpty { null }
+        } catch (e: org.json.JSONException) {
+            null
         }
-        val result = AnySigner.sign(input.build(), CoinType.COSMOS, Cosmos.SigningOutput.parser())
-        return result.json
     }
 
     private fun signTronTransaction(wallet: HDWallet?, path: String, txData: Map<String, Any>, pk: PrivateKey?): String? {
@@ -673,6 +661,12 @@ class TransactionSignerHandler(private val keyHandler: KeyManagementHandler) {
         val txType: String = txData["txType"] as String
         val issuer: String = txData["issuer"] as String
         val currency: String = txData["currency"] as String
+        // Exchange deposits are credited by destination tag; dropping it loses funds.
+        val destinationTag: Long? = when (val raw = txData["destinationTag"]) {
+            null -> null
+            else -> raw.toString().toLongOrNull() ?: return null
+        }
+        if (destinationTag != null && (destinationTag <= 0 || destinationTag > 0xFFFFFFFFL)) return null
         val input: Ripple.SigningInput.Builder = Ripple.SigningInput.newBuilder()
             .setPrivateKey(ByteString.copyFrom(privateKey.data()))
             .setFee(fee)
@@ -702,13 +696,16 @@ class TransactionSignerHandler(private val keyHandler: KeyManagementHandler) {
                                 .setIssuer(issuer)
                         )
                         .setDestination(destination)
+                        .apply { destinationTag?.let { setDestinationTag(it) } }
                 )
             }
             else -> {
                 input.setOpPayment(
                     Ripple.OperationPayment.newBuilder()
                         .setAmount(amount)
-                        .setDestination(destination).build()
+                        .setDestination(destination)
+                        .apply { destinationTag?.let { setDestinationTag(it) } }
+                        .build()
                 )
             }
         }
@@ -1351,7 +1348,8 @@ class TransactionSignerHandler(private val keyHandler: KeyManagementHandler) {
                     ).build()
             ).build()
         val output = AnySigner.sign(input, coinType, Polkadot.SigningOutput.parser())
-        return Numeric.toHexString(output.encoded.toByteArray())
+        // author_submitExtrinsic needs 0x; this Numeric omits it (iOS adds it).
+        return "0x" + Numeric.toHexString(output.encoded.toByteArray())
     }
 
     private fun signAptosTransaction(wallet: HDWallet?, path: String, txData: Map<String, Any>, pk: PrivateKey?): String {
@@ -1396,60 +1394,74 @@ class TransactionSignerHandler(private val keyHandler: KeyManagementHandler) {
     private fun signTonTransaction(wallet: HDWallet?, path: String, txData: Map<String, Any>, pk: PrivateKey?): String? {
         val privateKey = pk ?: wallet!!.getKey(CoinType.TON, path)
 
-        val expireAt: Int = txData["expireAt"] as Int
-        val sequenceNumber: Int = txData["sequenceNumber"] as Int
-        val toAddress: String = txData["toAddress"] as String
-        val fromAddress: String = txData["fromAddress"] as String
-        val amount: ByteArray = Numeric.hexStringToByteArray(txData["amount"] as String)
-        val contractAddress: String = txData["contractAddress"] as String
-        val maxGasAmount: ByteArray = Numeric.hexStringToByteArray(txData["maxGasAmount"] as String)
-        if (contractAddress == "") {
-            val transfer = TheOpenNetwork.Transfer.newBuilder()
+        val expireAt = (txData["expireAt"] as? Number)?.toInt() ?: return null
+        val sequenceNumber = (txData["sequenceNumber"] as? Number)?.toInt() ?: return null
+        val toAddress = txData["toAddress"] as? String ?: return null
+        val fromAddress = txData["fromAddress"] as? String ?: return null
+        val amount = tonHexAmount(txData["amount"]) ?: return null
+        val contractAddress = txData["contractAddress"] as? String ?: ""
+        val memo = txData["memo"] as? String ?: ""
+        val bounceable = txData["bounceable"] as? Boolean ?: true
+        val mode = TheOpenNetwork.SendMode.PAY_FEES_SEPARATELY_VALUE or TheOpenNetwork.SendMode.IGNORE_ACTION_PHASE_ERRORS_VALUE
+
+        val transfer = if (contractAddress.isEmpty()) {
+            TheOpenNetwork.Transfer.newBuilder()
                 .setDest(toAddress)
-                .setAmount(ByteString.copyFrom(amount))
-                .setMode(TheOpenNetwork.SendMode.PAY_FEES_SEPARATELY_VALUE or TheOpenNetwork.SendMode.IGNORE_ACTION_PHASE_ERRORS_VALUE)
-                .setBounceable(true)
-                .setComment("")
+                .setAmount(amount)
+                .setMode(mode)
+                .setBounceable(bounceable)
+                .setComment(memo)
                 .build()
-
-            val input = TheOpenNetwork.SigningInput.newBuilder()
-                .setPrivateKey(ByteString.copyFrom(privateKey.data()))
-                .addMessages(transfer)
-                .setSequenceNumber(sequenceNumber)
-                .setExpireAt(expireAt)
-                .setWalletVersion(TheOpenNetwork.WalletVersion.WALLET_V4_R2)
-                .build()
-
-            val output = AnySigner.sign(input, CoinType.TON, TheOpenNetwork.SigningOutput.parser())
-            return aBase64.encodeToString(output.encoded.toByteArray(), aBase64.NO_WRAP)
         } else {
+            // contractAddress is the sender's jetton wallet. The message carries
+            // a little TON for gas (attachedAmount); the jetton amount goes in
+            // the jetton payload.
+            val attached = tonHexAmount(txData["attachedAmount"]) ?: return null
+            val forward = tonHexAmount(txData["forwardAmount"] ?: "01") ?: return null
             val jettonTransfer = TheOpenNetwork.JettonTransfer.newBuilder()
-                .setJettonAmount(ByteString.copyFrom(amount))
+                .setJettonAmount(amount)
                 .setToOwner(toAddress)
                 .setResponseAddress(fromAddress)
-                .setForwardAmount(ByteString.copyFrom(maxGasAmount))
+                .setForwardAmount(forward)
                 .build()
-
-            val transfer = TheOpenNetwork.Transfer.newBuilder()
+            TheOpenNetwork.Transfer.newBuilder()
                 .setDest(contractAddress)
-                .setAmount(ByteString.copyFrom(amount))
-                .setMode(TheOpenNetwork.SendMode.PAY_FEES_SEPARATELY_VALUE or TheOpenNetwork.SendMode.IGNORE_ACTION_PHASE_ERRORS_VALUE)
-                .setComment("")
+                .setAmount(attached)
+                .setMode(mode)
+                .setComment(memo)
                 .setBounceable(true)
                 .setJettonTransfer(jettonTransfer)
                 .build()
-
-            val input = TheOpenNetwork.SigningInput.newBuilder()
-                .setPrivateKey(ByteString.copyFrom(privateKey.data()))
-                .addMessages(transfer)
-                .setSequenceNumber(sequenceNumber)
-                .setExpireAt(expireAt)
-                .setWalletVersion(TheOpenNetwork.WalletVersion.WALLET_V4_R2)
-                .build()
-
-            val output = AnySigner.sign(input, CoinType.TON, TheOpenNetwork.SigningOutput.parser())
-            return aBase64.encodeToString(output.encoded.toByteArray(), aBase64.NO_WRAP)
         }
+
+        val input = TheOpenNetwork.SigningInput.newBuilder()
+            .setPrivateKey(ByteString.copyFrom(privateKey.data()))
+            .addMessages(transfer)
+            .setSequenceNumber(sequenceNumber)
+            .setExpireAt(expireAt)
+            .setWalletVersion(TheOpenNetwork.WalletVersion.WALLET_V4_R2)
+            .build()
+
+        val output = AnySigner.sign(input, CoinType.TON, TheOpenNetwork.SigningOutput.parser())
+        // `encoded` is already the base64 BOC; re-encoding it corrupted every transfer.
+        if (output.encoded.isEmpty()) return null
+        // withHash: also return the external message hash, the ID explorers
+        // and toncenter's transactionsByMessage look the transfer up by.
+        if (txData["withHash"] == true) {
+            return org.json.JSONObject()
+                .put("boc", output.encoded)
+                .put("hash", Numeric.toHexString(output.hash.toByteArray()))
+                .toString()
+        }
+        return output.encoded
+    }
+
+    /** Big-endian bytes of a hex amount ("1a2b", "0x1a2b", odd length ok). */
+    private fun tonHexAmount(raw: Any?): ByteString? {
+        var hex = (raw as? String)?.removePrefix("0x")?.removePrefix("0X") ?: return null
+        if (hex.isEmpty() || !hex.all { it.isDigit() || it.lowercaseChar() in 'a'..'f' }) return null
+        if (hex.length % 2 == 1) hex = "0$hex"
+        return ByteString.copyFrom(Numeric.hexStringToByteArray(hex))
     }
 
     private fun validStellarSigningInput(txData: Map<String, Any>): Boolean {
@@ -1517,13 +1529,25 @@ class TransactionSignerHandler(private val keyHandler: KeyManagementHandler) {
     private fun signVeChainTransaction(wallet: HDWallet?, path: String, txData: Map<String, Any>, pk: PrivateKey?): String? {
         val privateKey = pk ?: wallet!!.getKey(CoinType.VECHAIN, path)
 
-        val toAddress: String = txData["toAddress"] as String
-        val amount: ByteArray = Numeric.hexStringToByteArray(txData["amount"] as String)
-        val chainTag: Int = (txData["chainTag"] as String).toInt()
-        val blockRef: Long = (txData["blockRef"] as String).toLong()
-        val expiration: Int = (txData["expiration"] as String).toInt()
-        val gas: Long = (txData["gas"] as String).toLong()
-        val nonce: Long = (txData["nonce"] as String).toLong()
+        // Integers arrive as decimal strings; numbers and 0x-hex are accepted
+        // too. blockRef uses the full unsigned 64-bit range.
+        fun u64(v: Any?): Long? = when (v) {
+            is Number -> v.toLong()
+            is String -> if (v.startsWith("0x") || v.startsWith("0X")) {
+                v.substring(2).toULongOrNull(16)?.toLong()
+            } else {
+                v.toULongOrNull()?.toLong()
+            }
+            else -> null
+        }
+        val toAddress = txData["toAddress"] as? String ?: return null
+        val amount: ByteArray = Numeric.hexStringToByteArray(txData["amount"] as? String ?: return null)
+        val chainTag = u64(txData["chainTag"])?.takeIf { it in 0..0xFF }?.toInt() ?: return null
+        val blockRef = u64(txData["blockRef"]) ?: return null
+        val expiration = u64(txData["expiration"])?.takeIf { it in 0..0xFFFFFFFFL }?.toInt() ?: return null
+        val gas = u64(txData["gas"]) ?: return null
+        val nonce = u64(txData["nonce"]) ?: return null
+        val gasPriceCoef = (u64(txData["gasPriceCoef"]) ?: 0L).coerceIn(0, 255).toInt()
         val data: String = txData["data"] as String? ?: ""
 
         val clause = VeChain.Clause.newBuilder()
@@ -1538,12 +1562,14 @@ class TransactionSignerHandler(private val keyHandler: KeyManagementHandler) {
             .setExpiration(expiration)
             .addClauses(clause)
             .setGas(gas)
+            .setGasPriceCoef(gasPriceCoef)
             .setNonce(nonce)
             .setPrivateKey(ByteString.copyFrom(privateKey.data()))
             .build()
 
         val output = AnySigner.sign(input, CoinType.VECHAIN, VeChain.SigningOutput.parser())
-        return Numeric.toHexString(output.encoded.toByteArray())
+        // Thor's POST /transactions needs 0x; this Numeric omits it (iOS adds it).
+        return "0x" + Numeric.toHexString(output.encoded.toByteArray())
     }
 
     private fun validNearSigningInput(txData: Map<String, Any>): Boolean {
