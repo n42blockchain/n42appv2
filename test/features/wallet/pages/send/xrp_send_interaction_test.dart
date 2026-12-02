@@ -91,6 +91,15 @@ void main() {
     expect(state.transferValue, BigInt.one);
   });
 
+  testWidgets('XRP refuses zero and overflowing tags before confirmation', (tester) async {
+    final state = await mount(tester);
+    for (final text in ['0', '4294967296', '9999999999999999999999']) {
+      state.destTagCtrl.text = text;
+      await state.sendTransaction();
+      expect(state.errorMessage, contains('4294967295'));
+    }
+  });
+
   testWidgets('XRP Max leaves reserve and fee available', (tester) async {
     final state = await mount(tester);
     state.totalGasPrice = BigInt.from(1000000);

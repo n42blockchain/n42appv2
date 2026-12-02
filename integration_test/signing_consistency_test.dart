@@ -74,6 +74,8 @@ void main() {
     final tagged = await sign('xrp_tag', 'XRP', path, data(123456789));
     // DestinationTag = UInt32 field 14 → header 0x2E, then the tag.
     expect(tagged.toLowerCase(), contains('2e075bcd15'));
+    // WalletCore 4.10 omits a zero tag. Refuse that payment before signing.
+    expect(await t.signTransaction('XRP', path, data(0), mnemonic: _mnemonic), isEmpty);
     final plain = await sign('xrp_notag', 'XRP', path, data(null));
     expect(plain.toLowerCase(), isNot(contains('2e075bcd15')));
   });

@@ -389,6 +389,9 @@ extension WalletActionProviderWallet on WalletActionProvider {
     );
     wInfo.mnemonic = await Trustdart().generateMnemonic();
     if (ownerUuid != userUUID) return;
+    if (wInfo.mnemonic?.trim().isEmpty != false) {
+      throw StateError('Wallet mnemonic generation failed');
+    }
     wInfo.walletName = "Account${walletInfoLsit.length + 1}";
     wInfo.coinInfo = chainUrlMap;
     wInfo.mainWallet = true;
@@ -433,37 +436,59 @@ extension WalletActionProviderWallet on WalletActionProvider {
   }
 
   ///添加钱包
-  Future<void> addWalletInfo(WalletInfo info) async {
-    try {
-      final ownerUuid = walletDataOwnerUuid;
-      if (ownerUuid != userUUID) return;
-      info.walletUuid = ownerUuid;
-      if (info.hasMnemonic) await _keepLegacyBtcPathIfUsed(info);
-      // 克隆一份数据，不污染数据源（存储时不保存助记词）
-      final newWalletInfo = WalletInfo.fromJson(info.toJson());
-      _walletInfoLsit.add(info);
-      walletIndex = _walletInfoLsit.length - 1;
-      if (walletMiningIndex == -1) {
-        walletMiningIndex = walletIndex;
-      }
-      await saveWalletInfo(newWalletInfo, walletIndex, isNewWallet: true);
-      // 同步将 mnemonic/privateKey 写入 SecureStorage，防止迁移清除 JSON 后丢失
-      if (info.hasMnemonic) {
-        final walletId = _secureWalletId(
-          info,
-          walletIndex,
-          walletDataOwnerUuid,
-        );
-        await SecureStorage().saveMnemonic(
-          walletId: walletId,
-          mnemonic: info.mnemonic!,
-        );
-      }
-      initWallet(shouldInitCoinInfo: true);
-      refresh();
-    } catch (e) {
-      ToastUtils.show(e.toString());
+  Future<void> addWalletInfo(WalletInfo info) {
+    final ownerUuid = walletDataOwnerUuid;
+    final operation = _walletCreationTail.then(
+      (_) => _addWalletInfoForOwner(info, ownerUuid),
+    );
+    // Keep the queue usable after a failure, while returning the original
+    // operation so its caller must still handle that failure.
+    _walletCreationTail = operation.then<void>(
+      (_) {},
+      onError: (Object error, StackTrace stack) {},
+    );
+    return operation;
+  }
+
+  Future<void> _addWalletInfoForOwner(WalletInfo info, String ownerUuid) async {
+    if (ownerUuid != userUUID ||
+        ownerUuid != walletDataOwnerUuid ||
+        (info.walletUuid?.isNotEmpty == true && info.walletUuid != ownerUuid)) {
+      throw StateError('Wallet owner changed before creation');
     }
+    info.walletUuid = ownerUuid;
+    if (info.hasMnemonic) {
+      await _keepLegacyBtcPathIfUsed(info);
+      if (ownerUuid != userUUID || ownerUuid != walletDataOwnerUuid) {
+        throw StateError('Wallet owner changed during BTC path selection');
+      }
+    }
+    // Keep the draft out of the visible list until both writes complete.
+    // The secure wallet record retains recovery data if the secondary key
+    // write fails; do not delete that durable record on an uncertain failure.
+    final newWalletInfo = WalletInfo.fromJson(info.toJson());
+    final newIndex = _walletInfoLsit.length;
+    await saveWalletInfoOrThrow(newWalletInfo, newIndex, isNewWallet: true);
+    if (ownerUuid != userUUID || ownerUuid != walletDataOwnerUuid) {
+      throw StateError('Wallet owner changed during creation');
+    }
+    if (info.hasMnemonic) {
+      final walletId = _secureWalletId(info, newIndex, ownerUuid);
+      await SecureStorage().saveMnemonic(
+        walletId: walletId,
+        mnemonic: info.mnemonic!,
+      );
+    }
+    if (ownerUuid != userUUID || ownerUuid != walletDataOwnerUuid) {
+      throw StateError('Wallet owner changed during creation');
+    }
+    _walletInfoLsit.add(info);
+    walletIndex = newIndex;
+    if (walletMiningIndex == -1) {
+      walletMiningIndex = walletIndex;
+    }
+    initWallet(shouldInitCoinInfo: true);
+    refresh();
   }
 
   /// 添加观察钱包（Watch-only）
@@ -697,35 +722,90 @@ extension WalletActionProviderWallet on WalletActionProvider {
   }) async {
     final sPUtils = SPUtil();
     final storageUuid = walletDataOwnerUuid;
-    Map<String, dynamic>? walletAll = await sPUtils.getWalletInfo();
-    if (walletAll == null) {
-      await sPUtils.setWalletInfo({
-        storageUuid: {
-          "index": 0,
-          "miningIndex": 0,
-          "wallet": [newWalletInfo.toJson()],
-        },
-      });
-    } else {
+    final record =
+        jsonDecode(jsonEncode(newWalletInfo.toJson())) as Map<String, dynamic>;
+    final miningIndex = walletMiningIndex;
+    // A full snapshot captured during an approved token write must not erase
+    // that token when its turn in the storage queue arrives. Capture only
+    // in-flight additions; later intentional removals remain authoritative.
+    final pendingTokens = _pendingConfirmedTokenWrites
+        .where(
+          (pending) =>
+              identical(pending.wallet, newWalletInfo) &&
+              pending.owner == storageUuid &&
+              pending.index == wIndex,
+        )
+        .toList(growable: false);
+    await sPUtils.updateWalletInfo<void>((walletAll) {
       final userWallets = walletAll[storageUuid];
       if (userWallets == null) {
         walletAll[storageUuid] = {
-          "index": 0,
-          "miningIndex": 0,
-          "wallet": [newWalletInfo.toJson()],
+          'index': 0,
+          'miningIndex': 0,
+          'wallet': [record],
         };
       } else {
         if (isNewWallet) {
-          (userWallets['wallet'] as List).add(newWalletInfo.toJson());
+          (userWallets['wallet'] as List).add(record);
         } else {
-          userWallets['wallet'][wIndex] = newWalletInfo.toJson();
+          final latest = userWallets['wallet'][wIndex] as Map;
+          if (latest['timestamp'] == record['timestamp'] &&
+              latest['UUID'] == record['UUID']) {
+            for (final pending in pendingTokens) {
+              final latestChain =
+                  (latest['coinInfo'] as Map?)?[pending.chainKey];
+              final snapshotChain =
+                  (record['coinInfo'] as Map?)?[pending.chainKey];
+              if (latestChain is! Map ||
+                  snapshotChain is! Map ||
+                  resolveChainConfigIdOrNull(
+                        Map<String, dynamic>.from(latestChain),
+                        isTest: pending.testnet,
+                      ) !=
+                      pending.chainId ||
+                  resolveChainConfigIdOrNull(
+                        Map<String, dynamic>.from(snapshotChain),
+                        isTest: pending.testnet,
+                      ) !=
+                      pending.chainId) {
+                continue;
+              }
+              Map? bucket(Map chain) {
+                if (!pending.testnet) return chain['mainnets'] as Map?;
+                final networks = chain['testnets'];
+                if (networks is! List ||
+                    networks.isEmpty ||
+                    networks.first is! Map) {
+                  return null;
+                }
+                return networks.first['testnetContract'] as Map?;
+              }
+
+              final storedTokens = bucket(latestChain);
+              final snapshotTokens = bucket(snapshotChain);
+              if (storedTokens == null || snapshotTokens == null) continue;
+              for (final entry in storedTokens.entries) {
+                final token = entry.value;
+                if (token is Map &&
+                    token['contract']?.toString().toLowerCase() ==
+                        pending.contract.toLowerCase() &&
+                    !snapshotTokens.values.any(
+                      (value) =>
+                          value is Map &&
+                          value['contract']?.toString().toLowerCase() ==
+                              pending.contract.toLowerCase(),
+                    )) {
+                  snapshotTokens[entry.key] = Map<String, dynamic>.from(token);
+                }
+              }
+            }
+          }
+          userWallets['wallet'][wIndex] = record;
         }
         userWallets['index'] = wIndex;
-        userWallets['miningIndex'] = walletMiningIndex;
-        walletAll[storageUuid] = userWallets;
+        userWallets['miningIndex'] = miningIndex;
       }
-      await sPUtils.setWalletInfo(walletAll);
-    }
+    });
     await refreshWalletListNotifier();
   }
 

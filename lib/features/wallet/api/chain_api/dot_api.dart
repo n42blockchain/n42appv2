@@ -1,12 +1,14 @@
 import 'package:n42_wallet/core/app/app_globals.dart';
 import 'package:n42_wallet/core/utils/message_model_bridge.dart';
 import 'package:n42_wallet/core/utils/result.dart';
-import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/network/base_api.dart';
 import 'package:n42_wallet/core/network/request_url.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 
 class DotApi {
+  final String coinType;
+  DotApi({this.coinType = 'DOT'});
+
   /// 获取余额
   Future<MessageModel> getTokens(
     String address,
@@ -105,7 +107,7 @@ class DotApi {
         'id': AppGlobals.nextId,
       };
       final data = await BaseApi.requestEmptyH.post(
-        RequestUrl().getUrl2(CoinType.DOT.name, 'rpc', isTest: isTest),
+        RequestUrl().getUrl2(coinType, 'rpc', isTest: isTest),
         params: {},
         data: postData,
         enableRetry: enableRetry,

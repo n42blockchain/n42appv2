@@ -9,7 +9,7 @@ mixin _DotSendLogicMixin on ConsumerState<WalletChainSendDot> {
 
   final Regular _regular = Regular();
   final DataUtils dataUtils = DataUtils();
-  final DotApi dotApi = DotApi();
+  late final DotApi dotApi = DotApi(coinType: widget.coinModel.config.coinType);
   final TokenViewApi tokenViewApi = TokenViewApi();
 
   final NumberFormat oCcy = NumberFormat("#,##0.00########", "en_US");

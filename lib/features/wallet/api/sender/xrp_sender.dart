@@ -72,7 +72,7 @@ class XrpSender implements ChainSender {
         await _tokenViewApi.getGasPrice(
           BlockchainType.Ripple.name,
           CoinType.XRP.name,
-          isTest: false,
+          isTest: params.isTest,
         ) ??
         MessageModel.error();
     if (mmg.error) return SendResult.fail(mmg.data?.toString());
