@@ -335,6 +335,29 @@ void main() {
     },
   );
 
+  test('missing stablecoin quote does not create a dollar valuation', () async {
+    provider.coinList = [coin('usdt')];
+    await provider.getCoinInfo();
+    expect(provider.getCoinPriceWithUnit('usdt'), isNull);
+    expect(provider.coinList.single.value, 0);
+  });
+
+  test('depegged quote survives a malformed refresh', () async {
+    Object? usd = 0.72;
+    final wallet = WalletActionProvider(
+      marketApi: api,
+      stablecoinPriceRequest: (_) async => {
+        'tether': {'usd': usd},
+      },
+    )..coinList = [coin('usdt')];
+    addTearDown(wallet.dispose);
+    await wallet.getCoinInfo();
+    expect(wallet.coinList.single.coinPrice, 0.72);
+    usd = null;
+    await wallet.getCoinInfo(force: true);
+    expect(wallet.getCoinPriceWithUnit('usdt')?['coinPrice'], 0.72);
+  });
+
   test('manual refresh also bypasses the stablecoin cache', () async {
     var stableRequests = 0;
     final stable = WalletActionProvider(

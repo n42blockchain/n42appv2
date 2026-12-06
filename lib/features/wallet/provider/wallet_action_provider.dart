@@ -523,10 +523,6 @@ class WalletActionProvider extends ChangeNotifier
   DateTime? _coinMarketInfoFetchTime;
   static const Duration _marketInfoMinInterval = Duration(minutes: 5);
 
-  /// 稳定币价格有效范围（防止异常数据）
-  static const double _stablecoinMinPrice = 0.9;
-  static const double _stablecoinMaxPrice = 1.1;
-
   /// 稳定币 symbol 到 CoinGecko ID 的映射
   static const Map<String, String> _stablecoinGeckoIds = {
     'usdt': 'tether',

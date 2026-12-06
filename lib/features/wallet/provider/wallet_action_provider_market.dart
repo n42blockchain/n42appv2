@@ -42,28 +42,18 @@ extension WalletActionProviderMarket on WalletActionProvider {
             final rawPrice = coinData['usd'];
             final rawChange = coinData['usd_24h_change'];
 
-            final price = parseMarketDouble(rawPrice, 1.0);
+            final price = parseMarketDouble(rawPrice, double.nan);
+            if (!price.isFinite || price < 0) continue;
             final change = parseMarketDouble(rawChange, 0.0);
-
-            // 验证价格在合理范围内
-            if (price >= WalletActionProvider._stablecoinMinPrice &&
-                price <= WalletActionProvider._stablecoinMaxPrice) {
-              newPrices[symbol] = {'price': price, 'change': change};
-            } else {
-              newPrices[symbol] = {'price': 1.0, 'change': 0.0};
-              if (kDebugMode) {
-                debugPrint(
-                  'WalletActionProvider: Stablecoin $symbol price out of range ($price), using default 1.0',
-                );
-              }
-            }
+            newPrices[symbol] = {'price': price, 'change': change};
 
             // 利用 USDT 的 CNY 报价推导 USD→CNY 汇率
             // USDT_cny / USDT_usd ≈ 汇率（USDT 近似锚定 $1）
             if (symbol == 'usdt') {
               final cnyPrice = parseMarketDouble(coinData['cny'], 0.0);
-              if (cnyPrice > 5.0 && cnyPrice < 12.0 && price > 0) {
-                _usdToCnyRate = cnyPrice / price;
+              final rate = cnyPrice / price;
+              if (rate > 5.0 && rate < 12.0) {
+                _usdToCnyRate = rate;
                 if (kDebugMode) {
                   debugPrint(
                     'WalletActionProvider: USD→CNY rate updated: $_usdToCnyRate',
@@ -200,10 +190,10 @@ extension WalletActionProviderMarket on WalletActionProvider {
         : WalletActionProvider._stablecoins.contains(miniName)
         ? miniName
         : null;
-    if (stablecoinKey != null) {
-      final priceData = _stablecoinPrices[stablecoinKey];
-      cm.coinPrice = priceData?['price'] ?? 1.0;
-      cm.percentage = priceData?['change'] ?? 0.0;
+    final priceData = _stablecoinPrices[stablecoinKey];
+    if (priceData != null) {
+      cm.coinPrice = priceData['price']!;
+      cm.percentage = priceData['change']!;
       _syncCoinPriceFields(cm);
       return;
     }
@@ -236,12 +226,12 @@ extension WalletActionProviderMarket on WalletActionProvider {
     final keyStr = unit.toLowerCase();
 
     // 稳定币使用 CoinGecko 获取的价格
-    if (WalletActionProvider._stablecoins.contains(keyStr)) {
-      final priceData = _stablecoinPrices[keyStr];
+    final priceData = _stablecoinPrices[keyStr];
+    if (priceData != null) {
       return {
         'icon': null,
-        'coinPrice': priceData?['price'] ?? 1.0,
-        'percentage': priceData?['change'] ?? 0.0,
+        'coinPrice': priceData['price'],
+        'percentage': priceData['change'],
       };
     }
 
