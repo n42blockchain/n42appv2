@@ -28,6 +28,8 @@ import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:web3dart/web3dart.dart';
 
+import 'sol_balance_response.dart';
+
 part 'token_view_api_btc.dart';
 part 'token_view_api_eth.dart';
 part 'token_view_api_ns.dart';

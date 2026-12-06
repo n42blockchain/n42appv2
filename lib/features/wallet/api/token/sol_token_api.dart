@@ -6,6 +6,7 @@
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 
+import '../sol_balance_response.dart';
 import 'token_api_base.dart';
 
 /// Solana chain API methods
@@ -54,33 +55,11 @@ mixin SolTokenApiMixin on TokenApiBase {
         );
       }
 
-      final mm = MessageModel.error();
-      if (a['code'] == 200) {
-        if (contract.isEmpty) {
-          mm.error = false;
-          final BigInt value = BigInt.from(a['data']);
-          mm.data = value;
-        } else {
-          if (a['data']['error']['code'] != 0) {
-            mm.data = a['data']['error']['message'];
-          } else {
-            mm.error = false;
-            mm.data = BigInt.parse(
-              a['data']['result']['value']['amount']?.toString() ?? '0',
-            );
-          }
-        }
-      } else {
-        if (contract.isNotEmpty) {
-          if (a['code'] == 500) {
-            mm.error = false;
-            mm.data = BigInt.zero;
-          }
-        } else {
-          mm.data = errorMessage(a['code']);
-        }
-      }
-      return mm;
+      return parseIndexedSolanaBalance(
+        a,
+        token: contract.isNotEmpty,
+        errorMessage: errorMessage,
+      );
     } catch (e) {
       return createError(e.toString());
     }

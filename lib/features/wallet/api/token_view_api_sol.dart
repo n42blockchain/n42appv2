@@ -32,30 +32,11 @@ extension TokenViewApiSolana on TokenViewApi {
           header: header,
         );
       }
-      final mm = MessageModel.error();
-      if (a['code'] == 200) {
-        if (contract.isEmpty) {
-          mm.error = false;
-          mm.data = BigInt.from(a['data']);
-        } else {
-          if (a['data']['error']['code'] != 0) {
-            mm.data = a['data']['error']['message'];
-          } else {
-            mm.error = false;
-            mm.data = BigInt.parse(
-              a['data']['result']['value']['amount']?.toString() ?? '0',
-            );
-          }
-        }
-      } else {
-        if (contract.isNotEmpty && a['code'] == 500) {
-          mm.error = false;
-          mm.data = BigInt.zero;
-        } else {
-          mm.data = errorMessage(a['code']);
-        }
-      }
-      return mm;
+      return parseIndexedSolanaBalance(
+        a,
+        token: contract.isNotEmpty,
+        errorMessage: errorMessage,
+      );
     } catch (e) {
       return MessageModel.error()..data = e.toString();
     }
