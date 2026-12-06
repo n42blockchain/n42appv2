@@ -6,6 +6,8 @@ import 'package:n42_wallet/core/network/base_api.dart';
 import 'package:n42_wallet/core/network/request_url.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 
+import '../sol_balance_response.dart';
+
 typedef SolRpcRequest = Future<dynamic> Function(
   String url,
   Map<String, dynamic> body, {
@@ -81,14 +83,28 @@ class SolApi {
       ], isTest: isTest);
       final mm = resultToMessageModel(result);
       if (mm.error == false) {
-        final List<dynamic> valueMap = mm.data['value'] as List<dynamic>? ?? [];
-        if (valueMap.isNotEmpty) {
-          mm.data = BigInt.parse(
-            valueMap[0]['account']['data']['parsed']['info']['tokenAmount']['amount']
-                .toString(),
-          );
+        if (mm.data case {'value': List accounts}) {
+          var total = BigInt.zero;
+          for (final account in accounts) {
+            final amount = switch (account) {
+              {
+                'account': {
+                  'data': {
+                    'parsed': {'info': {'tokenAmount': {'amount': final raw}}},
+                  },
+                },
+              } =>
+                parseSolanaBaseUnits(raw),
+              _ => null,
+            };
+            if (amount == null) {
+              return MessageModel.error()..data = 'Invalid Solana token amount';
+            }
+            total += amount;
+          }
+          mm.data = total;
         } else {
-          mm.data = BigInt.zero;
+          return MessageModel.error()..data = 'Missing Solana token accounts';
         }
       }
       return mm;

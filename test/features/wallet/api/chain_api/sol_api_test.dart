@@ -223,6 +223,41 @@ void main() {
       {'encoding': 'jsonParsed'},
     ]);
   });
+  test('owner balance includes all matching token accounts', () async {
+    result = {
+      'value': [
+        for (final amount in ['0', '9007199254740993', '2'])
+          {
+            'account': {
+              'data': {
+                'parsed': {
+                  'info': {
+                    'tokenAmount': {'amount': amount},
+                  },
+                },
+              },
+            },
+          },
+      ],
+    };
+    expect(
+      (await api.getBalance('owner', 'mint')).data,
+      BigInt.parse('9007199254740995'),
+    );
+  });
+  for (final invalid in [
+    null,
+    {},
+    {'value': null},
+    {
+      'value': [null],
+    },
+  ]) {
+    test('malformed owner balance returns error: $invalid', () async {
+      result = invalid;
+      expect((await api.getBalance('owner', 'mint')).error, isTrue);
+    });
+  }
   test('no token account returns zero', () async {
     result = {'value': []};
     expect((await api.getBalance('owner', 'mint')).data, BigInt.zero);
