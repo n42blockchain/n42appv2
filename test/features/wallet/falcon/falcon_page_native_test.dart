@@ -11,6 +11,7 @@ import 'package:n42_wallet/features/wallet/falcon/falcon_crypto.dart';
 import 'package:n42_wallet/features/wallet/falcon/falcon_page.dart';
 import 'package:n42_wallet/features/wallet/falcon/falcon_vault.dart';
 import 'package:n42_wallet/features/wallet/falcon/falcon_transaction.dart';
+import 'package:n42_wallet/generated/l10n.dart';
 import 'package:web3dart/web3dart.dart' show hexToBytes;
 
 class _Auth extends LocalAuthPlatform {
@@ -47,6 +48,8 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: const [S.delegate],
         home: FalconPage(
           walletScope: 'offline-owner',
           isOwnerCurrent: () => true,
@@ -144,6 +147,8 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: const [S.delegate],
         home: FalconPage(
           walletScope: 'copy-owner',
           isOwnerCurrent: () => ownerCurrent,
