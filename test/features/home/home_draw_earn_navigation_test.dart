@@ -3,7 +3,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:n42_wallet/features/earn/pages/earn_page.dart';
 import 'package:n42_wallet/features/home/home_draw_page.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -48,20 +47,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('iOS drawer opens Earn from the Other section', (tester) async {
+  testWidgets('iOS drawer hides the disabled Earn entry', (tester) async {
     await pumpDrawer(tester);
 
     final earnEntry = find.byKey(const ValueKey<String>('drawer_earn'));
-    await tester.scrollUntilVisible(
-      earnEntry,
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    expect(earnEntry, findsOneWidget);
-    await tester.tap(earnEntry);
-    await tester.pumpAndSettle();
-    expect(find.byType(EarnPage), findsOneWidget);
+    expect(earnEntry, findsNothing);
     expect(tester.takeException(), isNull);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 

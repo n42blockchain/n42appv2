@@ -103,20 +103,6 @@ void main() {
       });
     });
 
-    group('Harmony Address Validation', () {
-      test('valid Harmony one1 address should match pattern', () {
-        const validAddress = 'one1pdv9lrdwl0rg5vglh4xtyrv3wjk3wsqket7zxy';
-        final isValid = RegExp(r'^one1[a-z0-9]{38}$').hasMatch(validAddress);
-        expect(isValid, true);
-      });
-
-      test('valid Harmony 0x address should also be accepted', () {
-        const validAddress = '0x1234567890abcdef1234567890abcdef12345678';
-        final isValid = RegExp(r'^0x[a-fA-F0-9]{40}$').hasMatch(validAddress);
-        expect(isValid, true);
-      });
-    });
-
     group('IoTeX Address Validation', () {
       test('valid IoTeX io address should match pattern', () {
         const validAddress = 'io1qyqsqqqq3r5qrzl0pxzpz2q3k0c3d4f7s8n2m1';

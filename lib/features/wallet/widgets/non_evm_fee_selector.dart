@@ -76,64 +76,88 @@ class NonEvmFeeCompact extends StatelessWidget {
               vertical: AppSpacing.space4,
             ),
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // 图标
-                Icon(
-                  Icons.local_gas_station,
-                  size: ScreenUtil().setWidth(40),
-                  color: blueColor,
-                ),
-                SizedBox(width: AppSpacing.space4),
-
-                // 左侧：标签 + 时间/速度
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                // 左侧可收缩，避免长金额把速度标签挤出卡片。
+                Flexible(
+                  flex: 1,
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        speedLabel ?? label ?? S.of(context).g_key_t_16,
-                        style: AppTypography.body.copyWith(
-                          fontWeight: FontWeight.w500,
-                          color: mainText,
+                      Icon(
+                        Icons.local_gas_station,
+                        size: ScreenUtil().setWidth(40),
+                        color: blueColor,
+                      ),
+                      SizedBox(width: AppSpacing.space4),
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              speedLabel ?? label ?? S.of(context).g_key_t_16,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.body.copyWith(
+                                fontWeight: FontWeight.w500,
+                                color: mainText,
+                              ),
+                            ),
+                            if (estimatedTime != null || rateText != null)
+                              Text(
+                                [
+                                  estimatedTime,
+                                  rateText,
+                                ].whereType<String>().join('  '),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.caption.copyWith(
+                                  color: subtitleText,
+                                ),
+                              ),
+                          ],
                         ),
                       ),
-                      if (estimatedTime != null || rateText != null)
-                        Text(
-                          [
-                            estimatedTime,
-                            rateText,
-                          ].whereType<String>().join('  '),
-                          style: AppTypography.caption.copyWith(
-                            color: subtitleText,
-                          ),
-                        ),
                     ],
                   ),
                 ),
+                SizedBox(width: AppSpacing.space4),
 
-                // 右侧：费用 + 可选 edit 图标
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      feeText,
-                      style: AppTypography.body.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: feeColor,
+                // 金额最多两行，超长省略号兜底；长按可查看完整数字。
+                Flexible(
+                  flex: 2,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Flexible(
+                        child: Tooltip(
+                          message: feeText,
+                          child: Text(
+                            feeText,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.end,
+                            style: AppTypography.body.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: feeColor,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                if (onTap != null) ...[
-                  SizedBox(width: AppSpacing.space2),
-                  Icon(
-                    Icons.edit_outlined,
-                    size: ScreenUtil().setWidth(32),
-                    color: blueColor,
+                      if (onTap != null) ...[
+                        SizedBox(width: AppSpacing.space2),
+                        Icon(
+                          Icons.edit_outlined,
+                          size: ScreenUtil().setWidth(32),
+                          color: blueColor,
+                        ),
+                      ],
+                    ],
                   ),
-                ],
+                ),
               ],
             ),
           ),

@@ -8,11 +8,13 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_wallet/core/market/crypto_news_service.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart';
 import 'package:n42_wallet/core/storage/sp_util.dart';
 import 'package:n42_wallet/features/wallet/pages/market/market_page.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
+import 'package:n42_wallet/shared/utils/in_app_browser.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _EmptyWatchlistStore extends SPUtil {
@@ -81,7 +83,11 @@ class _FixtureHttpClient implements HttpClient {
         url.path.endsWith('/market/search');
     final body = isJsonResponse
         ? jsonEncode(payload)
-        : '<rss version="2.0"><channel><title>Fixture</title></channel></rss>';
+        : '<rss version="2.0"><channel><title>Fixture News</title>'
+              '<item><title>Internal browser news item</title>'
+              '<link>https://news.example/article</link>'
+              '<pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>'
+              '</item></channel></rss>';
     return _FixtureHttpRequest(body);
   }
 
@@ -160,7 +166,7 @@ class _FixtureHttpResponse extends Stream<List<int>>
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Widget _marketApp() => ProviderScope(
+Widget _marketApp({bool loadInitialData = false}) => ProviderScope(
   overrides: [spUtilProvider.overrideWithValue(_EmptyWatchlistStore())],
   child: ScreenUtilInit(
     designSize: const Size(750, 1334),
@@ -174,7 +180,9 @@ Widget _marketApp() => ProviderScope(
         GlobalCupertinoLocalizations.delegate,
       ],
       supportedLocales: S.delegate.supportedLocales,
-      home: const MarketPage.withoutInitialData(),
+      home: loadInitialData
+          ? const MarketPage()
+          : const MarketPage.withoutInitialData(),
     ),
   ),
 );
@@ -185,6 +193,7 @@ void main() {
   const pathProvider = MethodChannel('plugins.flutter.io/path_provider');
 
   setUp(() {
+    CryptoNewsService.resetForTest();
     SharedPreferences.setMockInitialValues({});
     HttpOverrides.global = _FixtureHttpOverrides();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -197,6 +206,7 @@ void main() {
     HttpOverrides.global = previousHttpOverrides;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(pathProvider, null);
+    InAppBrowser.reset();
   });
 
   testWidgets(
@@ -246,6 +256,37 @@ void main() {
     expect(find.text(S.current.g_news_empty), findsOneWidget);
     expect(find.byIcon(Icons.newspaper_outlined), findsOneWidget);
     expect(find.byType(RefreshIndicator), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('news tab opens the article in the in-app browser', (
+    tester,
+  ) async {
+    String? openedUrl;
+    InAppBrowser.registerPageBuilder((url) {
+      openedUrl = url;
+      return Scaffold(body: Text('internal-browser:$url'));
+    });
+
+    await tester.pumpWidget(_marketApp(loadInitialData: true));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump();
+
+    await tester.tap(find.text(S.current.g_market_news));
+    await tester.pumpAndSettle();
+    expect(find.text('Internal browser news item'), findsOneWidget);
+
+    await tester.tap(find.text('Internal browser news item'));
+    await tester.pumpAndSettle();
+
+    expect(openedUrl, 'https://news.example/article');
+    expect(
+      find.text('internal-browser:https://news.example/article'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 

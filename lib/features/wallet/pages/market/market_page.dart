@@ -23,7 +23,7 @@ import 'package:n42_wallet/features/wallet/services/coin_price_alert_service.dar
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart'
     show ImageNetWork;
-import 'package:url_launcher/url_launcher.dart';
+import 'package:n42_wallet/shared/utils/in_app_browser.dart';
 
 import 'market_search_utils.dart';
 

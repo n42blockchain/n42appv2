@@ -102,7 +102,6 @@ class TransactionStateResolver {
         return (await _resolveSuiDetailed(trm)).$1;
       case BlockchainType.Filecoin:
         return _resolveFilecoin(trm);
-      case BlockchainType.Harmony:
       case BlockchainType.IoTeX:
       case BlockchainType.Theta:
         // EVM compatible - uses Ethereum RPC

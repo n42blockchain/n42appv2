@@ -125,3 +125,5 @@ chrome-extension/dist/
 
 # Pinned MLKit model bundles fetched by scripts/prepare_mlkit_resources.py.
 /ios/MLKitResources/
+# Widget Preview related
+.widget_preview/

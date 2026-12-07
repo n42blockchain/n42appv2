@@ -26,7 +26,6 @@ void main() {
         'N',
         'XLM',
         'VET',
-        'ONE',
         'IOTX',
         'NEAR',
         'ZIL',
@@ -100,7 +99,6 @@ void main() {
         'XRP': 6,
         'XLM': 7,
         'VET': 18,
-        'ONE': 18,
         'IOTX': 18,
         'NEAR': 24,
         'ZIL': 12,
@@ -190,19 +188,6 @@ void main() {
       expect(baseInfo['miniName'], 'VET');
     });
 
-    test('ONE (Harmony) configuration should be correct', () {
-      expect(all_chain.containsKey('ONE'), true);
-      final config = all_chain['ONE'] as Map<String, dynamic>;
-      final baseInfo = config['baseInfo'] as Map<String, dynamic>;
-
-      // ONE is EVM compatible, uses Ethereum blockchain type for signing
-      expect(baseInfo['blockchainType'], 'Ethereum');
-      expect(baseInfo['coinType'], 'ONE');
-      expect(baseInfo['decimals'], 18);
-      expect(baseInfo['name'], 'Harmony');
-      expect(baseInfo['miniName'], 'ONE');
-    });
-
     test('IOTX (IoTeX) configuration should be correct', () {
       expect(all_chain.containsKey('IOTX'), true);
       final config = all_chain['IOTX'] as Map<String, dynamic>;
@@ -287,7 +272,6 @@ void main() {
       final newChains = [
         'XLM',
         'VET',
-        'ONE',
         'IOTX',
         'NEAR',
         'ZIL',
@@ -312,7 +296,6 @@ void main() {
       final newChains = [
         'XLM',
         'VET',
-        'ONE',
         'IOTX',
         'NEAR',
         'ZIL',
@@ -355,7 +338,6 @@ void main() {
         'BNB': 'BEP20',
         'MATIC': 'ERC20',
         'AVAX': 'ERC20',
-        'ONE': 'HRC20',
         'IOTX': 'XRC20',
         'THETA': 'TNT20',
       };

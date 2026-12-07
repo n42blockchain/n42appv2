@@ -52,7 +52,6 @@ void main() {
       final batch1Chains = {
         'XLM': {'name': 'Stellar', 'miniName': 'XLM'},
         'VET': {'name': 'VeChain', 'miniName': 'VET'},
-        'ONE': {'name': 'Harmony', 'miniName': 'ONE'},
         'IOTX': {'name': 'IoTeX', 'miniName': 'IOTX'},
       };
 
@@ -203,7 +202,6 @@ void main() {
       final newChains = [
         'XLM',
         'VET',
-        'ONE',
         'IOTX',
         'NEAR',
         'ZIL',
@@ -272,7 +270,7 @@ void main() {
     });
 
     testWidgets('should display all new batch 1 chains', (tester) async {
-      final batch1 = ['Stellar', 'VeChain', 'Harmony', 'IoTeX'];
+      final batch1 = ['Stellar', 'VeChain', 'IoTeX'];
 
       await tester.pumpWidget(
         MaterialApp(

@@ -163,12 +163,17 @@ class AdvancedMinerFeeWidget extends StatelessWidget {
                     ),
                   ),
                 ),
-                Text(
-                  '${chainModel?.balanceDoubleAll() ?? 0} ${(chainModel?.coin['unit'] ?? '').toString().toUpperCase()}',
-                  style: AppTypography.body.copyWith(
-                    color: AppThemeUtils.getColorByKey(
-                      context,
-                      AppThemeKeys.mainButtonBgColor.name,
+                Flexible(
+                  child: Text(
+                    '${chainModel?.balanceDoubleAll() ?? 0} ${(chainModel?.coin['unit'] ?? '').toString().toUpperCase()}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: AppTypography.body.copyWith(
+                      color: AppThemeUtils.getColorByKey(
+                        context,
+                        AppThemeKeys.mainButtonBgColor.name,
+                      ),
                     ),
                   ),
                 ),

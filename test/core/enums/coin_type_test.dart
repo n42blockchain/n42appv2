@@ -95,15 +95,11 @@ void main() {
       expect(CoinType.TON.name, 'TON'); // The Open Network
     });
 
-    test(
-      'should have new batch 1 chains (Stellar, VeChain, Harmony, IoTeX)',
-      () {
-        expect(CoinType.XLM.name, 'XLM'); // Stellar
-        expect(CoinType.VET.name, 'VET'); // VeChain
-        expect(CoinType.ONE.name, 'ONE'); // Harmony
-        expect(CoinType.IOTX.name, 'IOTX'); // IoTeX
-      },
-    );
+    test('should have new batch 1 chains (Stellar, VeChain, IoTeX)', () {
+      expect(CoinType.XLM.name, 'XLM'); // Stellar
+      expect(CoinType.VET.name, 'VET'); // VeChain
+      expect(CoinType.IOTX.name, 'IOTX'); // IoTeX
+    });
 
     test('should have new batch 2 chains (NEAR, Zilliqa, Theta)', () {
       expect(CoinType.NEAR.name, 'NEAR'); // NEAR Protocol
@@ -128,7 +124,6 @@ void main() {
         'OP',
         'ARB',
         'BASE',
-        'ONE',
         'IOTX',
         'THETA',
       ];
@@ -209,7 +204,6 @@ void main() {
     test('should have new batch 1 blockchain types', () {
       expect(BlockchainType.Stellar.name, 'Stellar');
       expect(BlockchainType.VeChain.name, 'VeChain');
-      expect(BlockchainType.Harmony.name, 'Harmony');
       expect(BlockchainType.IoTeX.name, 'IoTeX');
     });
 

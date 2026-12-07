@@ -1,4 +1,4 @@
-//walletList中使用 - Part 4: MON, WLD, IMX, TAIKO, ZKPOLYGON, DYDX, NTRN, KAVA, ONE, UNICHAIN, OPBNB, IOTX, FLR, DASH, KSM
+//walletList中使用 - Part 4: MON, WLD, IMX, TAIKO, DYDX, NTRN, KAVA, UNICHAIN, OPBNB, IOTX, FLR, DASH, KSM
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 
 Map<String, dynamic> walletChainConfigsPart4 = {
@@ -194,54 +194,6 @@ Map<String, dynamic> walletChainConfigsPart4 = {
     "testnetContract": {},
   },
 
-  // 55. ZKPOLYGON - Polygon zkEVM
-  CoinType.ZKPOLYGON.name: <String, dynamic>{
-    "showList": true,
-    "isTest": false,
-    "supportTest": false,
-    "addrType": "legacy",
-    "pathIndex": 0,
-    "pathList": [0],
-    "baseInfo": <String, dynamic>{
-      "blockchainType": "Ethereum",
-      "coinType": "ZKPOLYGON",
-      "icon": "https://cryptologos.cc/logos/polygon-matic-logo.png",
-      "name": "Polygon zkEVM",
-      "miniName": "zkPOL",
-      "unit": "ETH",
-      "decimals": 18,
-      "balance": "0",
-      "balance_test": "0",
-      "coinPrice": 0.0,
-      "percentage": 0.0,
-      "isContract": false,
-      "mKey": "ZKPOLYGON",
-      "path": {"legacy": "m/44'/60'/0'/0/0"},
-      "service": "https://zkevm-rpc.com",
-      "service_test": "",
-      "chainId": 1101,
-      "chainId_test": 0,
-      "contract": "",
-      "contract_test": "",
-      "canEdit": true,
-      "rules": "ERC20",
-    },
-    "mainnetChainID": 1101,
-    "testnetChainID": 0,
-    "testnetIndex": 0,
-    "testnets": [
-      {
-        "testnetWS": "",
-        "testnetRPC": "",
-        "testnetChainID": 0,
-        "testnetContract": <String, dynamic>{},
-      },
-    ],
-    "mainnets": <String, dynamic>{},
-    "mainnetContract": {},
-    "testnetContract": {},
-  },
-
   // 56. DYDX - dYdX
   CoinType.DYDX.name: <String, dynamic>{
     "showList": true,
@@ -380,54 +332,6 @@ Map<String, dynamic> walletChainConfigsPart4 = {
         "testnetWS": "",
         "testnetRPC": "",
         "testnetChainID": 0,
-        "testnetContract": <String, dynamic>{},
-      },
-    ],
-    "mainnets": <String, dynamic>{},
-    "mainnetContract": {},
-    "testnetContract": {},
-  },
-
-  // 59. ONE - Harmony
-  CoinType.ONE.name: <String, dynamic>{
-    "showList": true,
-    "isTest": false,
-    "supportTest": true,
-    "addrType": "legacy",
-    "pathIndex": 0,
-    "pathList": [0],
-    "baseInfo": <String, dynamic>{
-      "blockchainType": "Ethereum",
-      "coinType": "ONE",
-      "icon": "https://www.n42.world/static/one.png",
-      "name": "Harmony",
-      "miniName": "ONE",
-      "unit": "one",
-      "decimals": 18,
-      "balance": "0",
-      "balance_test": "0",
-      "coinPrice": 0.0,
-      "percentage": 0.0,
-      "isContract": false,
-      "mKey": "ONE",
-      "path": {"legacy": "m/44'/60'/0'/0/0"},
-      "service": "https://api.harmony.one",
-      "service_test": "https://api.s0.b.hmny.io",
-      "chainId": 1666600000,
-      "chainId_test": 1666700000,
-      "contract": "",
-      "contract_test": "",
-      "canEdit": true,
-      "rules": "HRC20",
-    },
-    "mainnetChainID": 1666600000,
-    "testnetChainID": 1666700000,
-    "testnetIndex": 0,
-    "testnets": [
-      {
-        "testnetWS": "",
-        "testnetRPC": "https://api.s0.b.hmny.io",
-        "testnetChainID": 1666700000,
         "testnetContract": <String, dynamic>{},
       },
     ],

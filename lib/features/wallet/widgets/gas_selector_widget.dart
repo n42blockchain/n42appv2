@@ -396,6 +396,7 @@ class GasSelectorCompact extends StatelessWidget {
     final estimatedTime = GasTrackerApi.formatEstimatedTime(
       currentOption.estimatedSeconds,
     );
+    final feeText = '$formatted $unit';
 
     final blueColor = AppColorTokens.of(context).brand;
     final mainText = AppColorTokens.of(context).textPrimary;
@@ -417,50 +418,82 @@ class GasSelectorCompact extends StatelessWidget {
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.local_gas_station,
-                      size: ScreenUtil().setWidth(36),
-                      color: blueColor,
-                    ),
-                    SizedBox(width: AppSpacing.space4),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _getSpeedLabel(context, gasEstimate.selectedSpeed),
-                          style: AppTypography.body.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: mainText,
-                          ),
-                        ),
-                        Text(
-                          estimatedTime,
-                          style: AppTypography.caption.copyWith(
-                            color: subtitleText,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                Row(
-                  children: [
-                    Text(
-                      '$formatted $unit',
-                      style: AppTypography.body.copyWith(color: mainText),
-                    ),
-                    if (onTap != null) ...[
-                      SizedBox(width: AppSpacing.space2),
+                // 左侧可以收缩：长金额不再把速度标签/编辑图标挤出卡片。
+                Flexible(
+                  flex: 1,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                       Icon(
-                        Icons.edit,
-                        size: ScreenUtil().setWidth(32),
+                        Icons.local_gas_station,
+                        size: ScreenUtil().setWidth(36),
                         color: blueColor,
                       ),
+                      SizedBox(width: AppSpacing.space4),
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              _getSpeedLabel(
+                                context,
+                                gasEstimate.selectedSpeed,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.body.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: mainText,
+                              ),
+                            ),
+                            Text(
+                              estimatedTime,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.caption.copyWith(
+                                color: subtitleText,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
-                  ],
+                  ),
+                ),
+                SizedBox(width: AppSpacing.space4),
+                // 金额优先占用剩余空间，最多两行；超长时省略号兜底，
+                // 完整数字仍可通过长按提示查看，点击编辑进入费用设置。
+                Flexible(
+                  flex: 2,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Flexible(
+                        child: Tooltip(
+                          message: feeText,
+                          child: Text(
+                            feeText,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.end,
+                            style: AppTypography.body.copyWith(color: mainText),
+                          ),
+                        ),
+                      ),
+                      if (onTap != null) ...[
+                        SizedBox(width: AppSpacing.space2),
+                        Icon(
+                          Icons.edit,
+                          size: ScreenUtil().setWidth(32),
+                          color: blueColor,
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ],
             ),

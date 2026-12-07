@@ -43,7 +43,6 @@ String getBrowserAddress(String coinType, String address, {bool? isTest}) {
     case "ARB":
     case "AURORA":
     case "TRX":
-    case "ALGO":
     case "BTC":
     case "LTC":
     case "DOGE":
@@ -61,7 +60,31 @@ String getBrowserAddress(String coinType, String address, {bool? isTest}) {
     case "FIL":
     case "N":
     case "S":
+    case "IOTX":
+    case "FLR":
+    case "OPBNB":
+    case "UNICHAIN":
+    case "TAIKO":
+    case "IMX":
+    case "WLD":
+    case "MON":
+    case "SEI":
+    case "RON":
+    case "BERA":
+    case "HYPE":
+    case "NOVA":
+    case "GNOSIS":
+    case "MNT":
+    case "SCROLL":
+    case "LINEA":
+    case "ZKSYNC":
+    case "HBAR":
+    case "ADA":
+    case "NEAR":
       path += 'address/$address';
+      break;
+    case "VET":
+      path += 'address/$address?network=${isTest! ? "testnet" : "mainnet"}';
       break;
     case "CELO":
     case "CLO":
@@ -78,6 +101,13 @@ String getBrowserAddress(String coinType, String address, {bool? isTest}) {
     case "MOVR":
     case "GLMR":
     case "KLAY":
+    case "NTRN":
+    case "DYDX":
+    case "TIA":
+    case "OSMO":
+    case "XLM":
+    case "SUI":
+    case "ALGO":
       path += 'account/$address';
       break;
     case "SOL":
@@ -89,8 +119,14 @@ String getBrowserAddress(String coinType, String address, {bool? isTest}) {
     case "XTZ":
       path += address;
       break;
+    case "INJ":
+      path += 'account/$address';
+      break;
     case "ATOM":
     case "XRP":
+      path += 'accounts/$address';
+      break;
+    case "EGLD":
       path += 'accounts/$address';
       break;
     case "DASH":

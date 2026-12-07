@@ -83,7 +83,6 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
     BlockchainType.TheOpenNetwork: null,
     BlockchainType.Stellar: 7,
     BlockchainType.VeChain: 18,
-    BlockchainType.Harmony: 18,
     BlockchainType.IoTeX: 18,
     BlockchainType.Near: 24,
     BlockchainType.Zilliqa: 12,
