@@ -2,7 +2,7 @@ name: n42_wallet
 description: "N42 Wallet - Enterprise cryptocurrency wallet application"
 publish_to: 'none'
 
-version: 2.5.5+2026112042
+version: 2.5.5+2026112043
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -232,6 +232,17 @@ flutter:
     # Keep the compatibility copies in sync with the resolved Git dependency.
     - assets/stickers/openmoji/
     - assets/stickers/lottie/
+
+# The app selects the native library used by the Chat database in each isolate.
+# Android already packages SQLCipher through sqflite_sqlcipher.
+hooks:
+  user_defines:
+    sqlite3:
+      source:
+        android: system
+        default: sqlcipher
+      name:
+        android: sqlcipher
 
 flutter_intl:
   enabled: true
