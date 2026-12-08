@@ -17526,6 +17526,26 @@ class S {
       args: [max],
     );
   }
+
+  /// `Sending {symbol} needs at least {amount} TON in this wallet for network fees. Unused TON is refunded.`
+  String g_key_ton_jetton_fee_needed(String symbol, String amount) {
+    return Intl.message(
+      'Sending $symbol needs at least $amount TON in this wallet for network fees. Unused TON is refunded.',
+      name: 'g_key_ton_jetton_fee_needed',
+      desc: '',
+      args: [symbol, amount],
+    );
+  }
+
+  /// `This address is a token (jetton) wallet contract, not a TON wallet. Tokens sent to it cannot be recovered. Enter the recipient's TON wallet address.`
+  String get g_key_ton_recipient_is_jetton_wallet {
+    return Intl.message(
+      'This address is a token (jetton) wallet contract, not a TON wallet. Tokens sent to it cannot be recovered. Enter the recipient\'s TON wallet address.',
+      name: 'g_key_ton_recipient_is_jetton_wallet',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

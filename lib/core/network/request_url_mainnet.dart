@@ -139,7 +139,7 @@ final Map<String, Map<String, dynamic>> _requestUrlMain1 = {
   },
   'NOVA': {
     'api': '',
-    'browser': 'https://nova.arbiscan.io/',
+    'browser': 'https://arbitrum-nova.blockscout.com/',
     'rpc': 'https://nova.arbitrum.io/rpc',
   },
   'SCROLL': {
@@ -198,7 +198,7 @@ final Map<String, Map<String, dynamic>> _requestUrlMain1 = {
   'XEC': {'api': '', 'browser': 'https://explorer.bitcoinabc.org/', 'rpc': ''},
   'ALGO': {
     'api': 'https://node.algoexplorerapi.io/',
-    'browser': 'https://algoexplorer.io/',
+    'browser': 'https://lora.algokit.io/mainnet/',
     'rpc': '',
   },
   'XTZ': {
@@ -216,6 +216,19 @@ final Map<String, Map<String, dynamic>> _requestUrlMain1 = {
     'browser': 'https://atomscan.com/',
     'rpc': '',
   },
+  'INJ': {'api': '', 'browser': 'https://injscan.com/', 'rpc': ''},
+  'NTRN': {'api': '', 'browser': 'https://www.mintscan.io/neutron/', 'rpc': ''},
+  'DYDX': {'api': '', 'browser': 'https://www.mintscan.io/dydx/', 'rpc': ''},
+  'TAIKO': {'api': '', 'browser': 'https://taikoscan.io/', 'rpc': ''},
+  'IMX': {'api': '', 'browser': 'https://explorer.immutable.com/', 'rpc': ''},
+  'WLD': {'api': '', 'browser': 'https://worldscan.org/', 'rpc': ''},
+  'MON': {'api': '', 'browser': 'https://monadscan.com/', 'rpc': ''},
+  'SEI': {'api': '', 'browser': 'https://seiscan.io/', 'rpc': ''},
+  'RON': {'api': '', 'browser': 'https://app.roninchain.com/', 'rpc': ''},
+  'BERA': {'api': '', 'browser': 'https://berascan.com/', 'rpc': ''},
+  'HYPE': {'api': '', 'browser': 'https://hyperevmscan.io/', 'rpc': ''},
+  'TIA': {'api': '', 'browser': 'https://www.mintscan.io/celestia/', 'rpc': ''},
+  'OSMO': {'api': '', 'browser': 'https://www.mintscan.io/osmosis/', 'rpc': ''},
   'ZETA': {'api': '', 'browser': '', 'rpc': ''},
   'BASE': {
     'api': 'https://api.basescan.org/api?', // 由 initializeApiKeys() 更新
@@ -274,23 +287,25 @@ final Map<String, Map<String, dynamic>> _requestUrlMain1 = {
     'rpc': 'https://horizon.stellar.org',
   },
   'VET': {
-    'api': 'https://mainnet.veblocks.net/',
+    'api': 'https://mainnet.vechain.org/',
     'browser': 'https://explore.vechain.org/',
-    'rpc': 'https://mainnet.veblocks.net',
-  },
-  'ONE': {
-    'api': 'https://api.s0.t.hmny.io/',
-    'browser': 'https://explorer.harmony.one/',
-    'rpc': 'https://api.harmony.one',
+    'rpc': 'https://mainnet.vechain.org',
   },
   'IOTX': {
     'api': 'https://api.iotex.one/',
     'browser': 'https://iotexscan.io/',
     'rpc': 'https://babel-api.mainnet.iotex.io',
   },
+  'FLR': {
+    'api': '',
+    'browser': 'https://flare-explorer.flare.network/',
+    'rpc': '',
+  },
+  'OPBNB': {'api': '', 'browser': 'https://opbnbscan.com/', 'rpc': ''},
+  'UNICHAIN': {'api': '', 'browser': 'https://uniscan.xyz/', 'rpc': ''},
   'NEAR': {
     'api': 'https://rpc.mainnet.near.org/',
-    'browser': 'https://explorer.near.org/',
+    'browser': 'https://nearblocks.io/',
     'rpc': 'https://rpc.mainnet.near.org',
   },
   'ZIL': {
@@ -313,6 +328,8 @@ final Map<String, Map<String, dynamic>> _requestUrlMain1 = {
     'browser': 'https://explorer.multiversx.com/',
     'rpc': 'https://gateway.multiversx.com',
   },
+  'HBAR': {'api': '', 'browser': 'https://hashscan.io/mainnet/', 'rpc': ''},
+  'GNOSIS': {'api': '', 'browser': 'https://gnosisscan.io/', 'rpc': ''},
   'CFX': {
     'api': '',
     'browser': 'https://evm.confluxscan.io/',

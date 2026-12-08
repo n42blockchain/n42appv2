@@ -48,10 +48,10 @@ class _NewsCard extends StatelessWidget {
     final dividerColor = AppColorTokens.of(context).border;
 
     return InkWell(
-      onTap: () async {
+      onTap: () {
         final uri = Uri.tryParse(article.url);
         if (uri != null && (uri.isScheme('https') || uri.isScheme('http'))) {
-          await launchUrl(uri, mode: LaunchMode.externalApplication);
+          InAppBrowser.open(context, article.url);
         }
       },
       child: Column(

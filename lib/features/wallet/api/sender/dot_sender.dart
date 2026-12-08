@@ -9,6 +9,7 @@ import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/dot_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_api/dot_fee_check.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
 
@@ -137,6 +138,21 @@ class DotSender implements ChainSender {
 
     // Substrate RPC rejects extrinsics without the 0x prefix.
     final extrinsic = signStr.startsWith('0x') ? signStr : '0x$signStr';
+
+    // Real fee can only be known after signing: payment_queryInfo needs the
+    // final encoded extrinsic. Check it before broadcasting so a conservative
+    // pre-sign estimate can never under-fund the actual charge. A failed
+    // lookup is non-fatal and falls back to the estimate.
+    final realFee = await dotApi.queryRealFee(extrinsic, isTest: params.isTest);
+    if (!canBroadcastWithFee(
+      balance: chainBalance,
+      amount: valuePrice,
+      estimateFee: totalGasPrice,
+      realFee: realFee,
+    )) {
+      return SendResult.fail(S.current.g_key_wallet_m5(coinType));
+    }
+
     final sendMm = await dotApi.submitTxHash(extrinsic, isTest: params.isTest);
     if (sendMm.error) return SendResult.fail(sendMm.data?.toString());
     return SendResult.ok(sendMm.data?.toString(), actualAmount: adjustedAmount);

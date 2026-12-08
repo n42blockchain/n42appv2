@@ -8,6 +8,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:n42_wallet/features/wallet/models/aggregated_token.dart';
+import 'package:n42_wallet/features/wallet/utils/chain/ton_address.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/services/aggregated_balance_reader.dart';
@@ -253,9 +254,13 @@ AggregatedToken? aggregatedTokenForCoin(CoinModel coin) {
   for (final token in AggregatedTokens.all) {
     for (final chain in token.chains) {
       if (chain.chainSymbol != coin.config.coinType) continue;
-      final matches = chain.rules == 'ERC20' || chain.rules == 'BEP20'
-          ? chain.contract.toLowerCase() == coin.config.contract.toLowerCase()
-          : chain.contract == coin.config.contract;
+      final matches = switch (chain.rules) {
+        'ERC20' || 'BEP20' =>
+          chain.contract.toLowerCase() == coin.config.contract.toLowerCase(),
+        // EQ…/UQ…/raw all name the same jetton master.
+        'Jetton' => TonAddress.same(chain.contract, coin.config.contract),
+        _ => chain.contract == coin.config.contract,
+      };
       if (matches && coin.config.decimals == chain.decimals) return token;
     }
   }

@@ -354,6 +354,8 @@ void main() {
         'private key',
         'testnet',
         'send max',
+        // No Blockfrost key needed: Koios is a keyless data source.
+        'missing project',
       ].contains(scenario);
       expect(result.success, success);
       expect(api.broadcasts, success ? 1 : 0);
@@ -394,7 +396,6 @@ void main() {
       }
       if ([
         'no owner',
-        'missing project',
         'empty key',
         'owner reader failure',
       ].contains(scenario)) {

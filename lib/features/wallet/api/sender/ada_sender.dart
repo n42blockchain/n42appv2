@@ -68,9 +68,6 @@ class AdaSender implements ChainSender {
 
   @override
   Future<SendResult> send(SendParams params) async {
-    if (_api.projectId.isEmpty) {
-      return const SendResult.fail('ADA: Blockfrost project_id not configured');
-    }
     final Object? owner;
     final String? mnemonic;
     try {

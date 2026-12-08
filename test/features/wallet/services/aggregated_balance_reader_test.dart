@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:n42_wallet/features/wallet/models/aggregated_token.dart';
+import 'package:n42_wallet/features/wallet/api/chain_api/toncenter_queue.dart';
 import 'package:n42_wallet/features/wallet/services/aggregated_balance_reader.dart';
+import 'package:n42_wallet/features/wallet/utils/chain/ton_address.dart';
 
 void main() {
   final eth = AggregatedTokens.usdt.chains.first;
@@ -169,4 +171,102 @@ void main() {
       throwsFormatException,
     );
   });
+
+  group('USDT on TON (jetton)', () {
+    final ton = AggregatedTokens.usdt.chains.firstWhere(
+      (c) => c.rules == 'Jetton',
+    );
+    // Valid owner address (CRC) for the 0xAA..AA account.
+    final ownerRaw = '0:${'aa' * 32}';
+    late String ownerFriendly;
+    TonCenterQueue noWait() => TonCenterQueue(delay: (_) async {});
+    setUpAll(() {
+      // Built from the raw form so the checksum is correct.
+      ownerFriendly = _friendly(ownerRaw);
+    });
+
+    test('reads balance from the owner jetton wallet for the USDT master', () async {
+      final reader = AggregatedBalanceReader(
+        tonQueue: noWait(),
+        clientFactory: () => MockClient((request) async {
+          expect(request.url.path, endsWith('/jetton/wallets'));
+          expect(request.url.queryParameters['owner_address'], ownerFriendly);
+          expect(request.url.queryParameters['jetton_address'], ton.contract);
+          return http.Response(
+            jsonEncode({
+              'jetton_wallets': [
+                {
+                  'address': '0:${'bb' * 32}',
+                  'balance': '2500000',
+                  'owner': ownerRaw.toUpperCase(),
+                  'jetton':
+                      '0:B113A994B5024A16719F69139328EB759596C38A25F59028B146FECDC3621DFE',
+                },
+              ],
+            }),
+            200,
+          );
+        }),
+      );
+      expect(await reader.read(ton, ownerFriendly), BigInt.from(2500000));
+    });
+
+    test('no jetton wallet yet is a real zero', () async {
+      final reader = AggregatedBalanceReader(
+        tonQueue: noWait(),
+        clientFactory: () => MockClient(
+          (_) async => http.Response('{"jetton_wallets":[]}', 200),
+        ),
+      );
+      expect(await reader.read(ton, ownerFriendly), BigInt.zero);
+    });
+
+    test('a foreign jetton or HTTP error is never read as zero', () async {
+      final foreign = AggregatedBalanceReader(
+        tonQueue: noWait(),
+        clientFactory: () => MockClient(
+          (_) async => http.Response(
+            jsonEncode({
+              'jetton_wallets': [
+                {
+                  'address': '0:${'bb' * 32}',
+                  'balance': '9',
+                  'owner': ownerRaw,
+                  'jetton': '0:${'cc' * 32}',
+                },
+              ],
+            }),
+            200,
+          ),
+        ),
+      );
+      await expectLater(foreign.read(ton, ownerFriendly), throwsFormatException);
+      final down = AggregatedBalanceReader(
+        tonQueue: noWait(),
+        clientFactory: () =>
+            MockClient((_) async => http.Response('{"jetton_wallets":[]}', 503)),
+      );
+      await expectLater(down.read(ton, ownerFriendly), throwsFormatException);
+    });
+
+    test('a 429 is retried through the queue', () async {
+      var calls = 0;
+      final reader = AggregatedBalanceReader(
+        tonQueue: noWait(),
+        clientFactory: () => MockClient((_) async {
+          calls++;
+          if (calls == 1) {
+            return http.Response('{"ok":false,"code":429}', 429);
+          }
+          return http.Response('{"jetton_wallets":[]}', 200);
+        }),
+      );
+      expect(await reader.read(ton, ownerFriendly), BigInt.zero);
+      expect(calls, 2);
+    });
+  });
 }
+
+String _friendly(String raw) => TonAddress.tryParse(raw)!.friendly(
+  bounceable: false,
+);

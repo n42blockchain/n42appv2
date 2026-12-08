@@ -305,6 +305,36 @@ extension _WalletCoinAddAllLogic on _WalletCoinAddAllState {
       }
     }
 
+    // 3b. TON jettons: USDT is known; others come from toncenter v3.
+    if (baseInfo['blockchainType']?.toString() ==
+        BlockchainType.TheOpenNetwork.name) {
+      TonJettonInfo? info;
+      if (TonAddress.same(address, tonUsdtMaster)) {
+        info = const TonJettonInfo('USDT', 'Tether USD', 6);
+      } else {
+        try {
+          info = await TonApi().getJettonInfo(address);
+        } catch (_) {
+          info = null;
+        }
+      }
+      if (!mounted) return;
+      if (info != null && info.symbol.isNotEmpty) {
+        final found = info;
+        symbolEditingController.text = found.symbol;
+        decimalEditingController.text = found.decimals.toString();
+        updateView(() {
+          _contractState = 'found';
+          _contractHint = S
+              .of(context)
+              .g_ui3_token_name_decimals(found.name, found.decimals);
+          symbolErrorMessage = '';
+          decimalErrorMessage = '';
+        });
+        return;
+      }
+    }
+
     // 4. 未找到
     if (mounted) {
       updateView(() {

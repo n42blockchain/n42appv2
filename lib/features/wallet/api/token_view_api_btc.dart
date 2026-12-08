@@ -1,5 +1,9 @@
 part of 'token_view_api.dart';
 
+/// App-side UTXO index fallback. Backend vipapi remains the last resort so a
+/// provider outage degrades to the previous behaviour instead of a hard fail.
+final UtxoProviderRegistry _utxoRegistry = UtxoProviderRegistry();
+
 // ── Bitcoin (BTC) ──────────────────────────────────────────────────────────
 
 extension TokenViewApiBtc on TokenViewApi {
@@ -64,6 +68,15 @@ extension TokenViewApiBtc on TokenViewApi {
     String address, {
     bool returnDouble = false,
   }) async {
+    // App-side index first for chains whose backend vipapi is unavailable.
+    if (_utxoRegistry.supports(coinType)) {
+      try {
+        final sat = await _utxoRegistry.getBalance(coinType, address);
+        return MessageModel()..data = returnDouble ? sat.toDouble() / 1e8 : sat;
+      } on UtxoProviderException {
+        // Fall through to the original backend path.
+      }
+    }
     try {
       final a = await BaseApi.requestEmptyH.get(
         '${url}v1/vipapi/account/balance?coin=${coinType.toLowerCase()}&addr=$address',
@@ -93,6 +106,19 @@ extension TokenViewApiBtc on TokenViewApi {
     int pageNum = 1,
     bool isTest = false,
   }) async {
+    if (!isTest && _utxoRegistry.supports(coinType)) {
+      try {
+        final utxos = await _utxoRegistry.getUtxos(
+          coinType,
+          address,
+          page: pageNum,
+          pageSize: pageSize,
+        );
+        return MessageModel()..data = utxos;
+      } on UtxoProviderException {
+        // Fall through to the original backend path.
+      }
+    }
     try {
       if (isTest) {
         return await BtcApi(test: isTest).getUtxos(address);
@@ -125,6 +151,19 @@ extension TokenViewApiBtc on TokenViewApi {
     int pageSize = 20,
     int pageNum = 1,
   }) async {
+    if (_utxoRegistry.supports(coinType)) {
+      try {
+        final txs = await _utxoRegistry.getTxList(
+          coinType,
+          address,
+          page: pageNum,
+          pageSize: pageSize,
+        );
+        return MessageModel()..data = txs;
+      } on UtxoProviderException {
+        // Fall through to the original backend path.
+      }
+    }
     try {
       final a = await BaseApi.requestEmptyH.get(
         '${url}v1/vipapi/address/tx/list?coin=${coinType.toLowerCase()}&addr=$address&page=$pageNum&page_size=$pageSize',
@@ -153,6 +192,17 @@ extension TokenViewApiBtc on TokenViewApi {
     String signHash, {
     bool isTest = false,
   }) async {
+    if (!isTest && _utxoRegistry.supports(coinType)) {
+      try {
+        final txid = await _utxoRegistry.broadcast(coinType, signHash);
+        return MessageModel()..data = txid;
+      } on UtxoProviderException catch (e) {
+        // A broadcast with an unknown outcome must never be retried against
+        // another endpoint: the tx may already be on chain.
+        if (e.unknownOutcome) return MessageModel.error()..data = e.message;
+        // Definite rejection is safe to retry on the backend.
+      }
+    }
     try {
       if (isTest) {
         return await BtcApi(test: isTest).sendTxHttp(signHash);

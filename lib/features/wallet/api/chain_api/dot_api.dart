@@ -1,16 +1,50 @@
+import 'package:flutter/foundation.dart';
+
 import 'package:n42_wallet/core/app/app_globals.dart';
 import 'package:n42_wallet/core/utils/message_model_bridge.dart';
 import 'package:n42_wallet/core/utils/result.dart';
 import 'package:n42_wallet/core/network/base_api.dart';
 import 'package:n42_wallet/core/network/request_url.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
+import 'package:n42_wallet/features/wallet/api/substrate/substrate_index.dart';
+import 'package:n42_wallet/features/wallet/api/chain_api/dot_fee_check.dart';
 
 class DotApi {
   final String coinType;
-  DotApi({this.coinType = 'DOT'});
+  final SubstrateBalanceRegistry? balanceRegistry;
+
+  DotApi({this.coinType = 'DOT', this.balanceRegistry});
 
   /// 获取余额
+  ///
+  /// Subscan now requires an API key for unauthenticated access, so the
+  /// default path reads from free key-less sources (Parity REST, then the
+  /// official relay-chain RPC) and only falls back to Subscan when a
+  /// deterministic failure occurs there.
   Future<MessageModel> getTokens(
+    String address,
+    String coinType, {
+    bool isTest = false,
+  }) async {
+    if (!isTest) {
+      final registry = balanceRegistry ?? _defaultBalanceRegistry;
+      final coin = coinType.toUpperCase();
+      if (registry.supports(coin)) {
+        try {
+          final balance = await registry.getBalance(coin, address);
+          return MessageModel()..data = balance;
+        } on SubstrateProviderException catch (e) {
+          debugPrint('DotApi: Substrate provider failed for $coin: $e');
+        }
+      }
+    }
+    return _getTokensSubscan(address, coinType, isTest: isTest);
+  }
+
+  static final SubstrateBalanceRegistry _defaultBalanceRegistry =
+      SubstrateBalanceRegistry();
+
+  Future<MessageModel> _getTokensSubscan(
     String address,
     String coinType, {
     bool isTest = false,
@@ -87,10 +121,30 @@ class DotApi {
   }
 
   /// 估算 gas 费
-  Future<MessageModel> getGasPrice(String txHash, {bool isTest = false}) async {
+  ///
+  /// 注意：`payment_queryInfo` 实际需要一段完整签名的 extrinsic（而非交易哈希），
+  /// 返回其中的 `partialFee`。保留 MessageModel 形式供现有调用方使用。
+  Future<MessageModel> getGasPrice(
+    String signedExtrinsic, {
+    bool isTest = false,
+  }) async {
     return resultToMessageModel(
-      await baseRPC('payment_queryInfo', [txHash], isTest: isTest),
+      await baseRPC('payment_queryInfo', [signedExtrinsic], isTest: isTest),
     );
+  }
+
+  /// 查询已签名交易的真实手续费（planck）。
+  ///
+  /// 只能用于签名后、广播前：Substrate 的 fee 依赖最终 extrinsic 的编码长度。
+  /// 查询或解析失败返回 null，调用方应回退到固定估值，不能因此中断发送。
+  Future<BigInt?> queryRealFee(
+    String signedExtrinsic, {
+    bool isTest = false,
+  }) async {
+    final result = await baseRPC('payment_queryInfo', [
+      signedExtrinsic,
+    ], isTest: isTest);
+    return result.when(success: parsePartialFee, failure: (_) => null);
   }
 
   Future<Result<dynamic, AppError>> baseRPC(

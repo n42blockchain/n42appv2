@@ -5,12 +5,16 @@ import 'package:n42_wallet/core/config/app_config.dart';
 import 'package:n42_wallet/core/network/base_api.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
+import 'package:n42_wallet/features/wallet/api/chain_api/ada_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/algo_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/apt_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/atom_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/btc_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/cosmos_balance_api_registry.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/dot_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_api/egld_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_api/xlm_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_api/vet_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/eth_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/fil_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/near_api.dart';
@@ -21,6 +25,7 @@ import 'package:n42_wallet/features/wallet/api/chain_api/trx_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/xrp_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/xtz_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/zil_api.dart';
+import 'package:n42_wallet/features/wallet/api/utxo/utxo_index.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/chain_eip1559.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
@@ -185,11 +190,27 @@ class TokenViewApi {
       case 'Sui':
         return await SuiApi(isTest: isTest).getBalanceSui(address);
       case 'TheOpenNetwork':
-        return await TonApi(isTest: isTest).getBalanceTon(address);
+        final ton = TonApi(isTest: isTest);
+        return contract.isEmpty
+            ? await ton.getBalanceTon(address)
+            : await ton.getJettonBalance(address, contract);
       case 'Zilliqa':
         return await ZilApi(isTest: isTest).getBalance(address);
       case 'Near':
         return await NearApi(isTest: isTest).getBalance(address);
+      case 'MultiversX':
+        return await EgldApi().getBalance(address, isTest: isTest);
+      case 'Stellar':
+        return await XlmApi().getBalance(address, isTest: isTest);
+      case 'VeChain':
+        return await VetApi().getBalance(address, isTest: isTest);
+      case 'Cardano':
+        return await AdaApi(
+          projectId: const String.fromEnvironment(
+            'BLOCKFROST_PROJECT_ID',
+            defaultValue: '',
+          ),
+        ).getBalance(address, isTest: isTest);
     }
     return null;
   }

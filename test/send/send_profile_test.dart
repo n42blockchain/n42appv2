@@ -32,10 +32,6 @@ void main() {
       expect(resolveSendProfile('Ethereum'), SendProfile.evm);
     });
 
-    test('Harmony (EVM-compatible) → evm', () {
-      expect(resolveSendProfile('Harmony'), SendProfile.evm);
-    });
-
     test('IoTeX (EVM-compatible) → evm', () {
       expect(resolveSendProfile('IoTeX'), SendProfile.evm);
     });
@@ -183,7 +179,6 @@ void main() {
       'Ripple': SendProfile.xrp,
       // EVM
       'Ethereum': SendProfile.evm,
-      'Harmony': SendProfile.evm,
       'IoTeX': SendProfile.evm,
       'Theta': SendProfile.evm,
       // Memo — dedicated pages
@@ -227,8 +222,8 @@ void main() {
       }
     });
 
-    test('total known chains count is at least 35', () {
-      expect(expectedProfiles.length, greaterThanOrEqualTo(35));
+    test('total known chains count is at least 34', () {
+      expect(expectedProfiles.length, greaterThanOrEqualTo(34));
     });
   });
 

@@ -105,6 +105,30 @@ void main() {
     expect(_contains(boc, utf8.encode('deposit-42')), isTrue);
   });
 
+  testWidgets('TON jetton (USDT) transfer', (tester) async {
+    const path = "m/44'/607'/0'";
+    final me = await addr('TON', path);
+    // A sample jetton wallet address stands in for the sender's own USDT
+    // jetton wallet (the outgoing message goes there, not to the master).
+    const jettonWallet = 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs';
+    final out = await sign('ton_jetton', 'TON', path, {
+      'amount': 'f4240', // 1 USDT (6 decimals)
+      'toAddress': me,
+      'fromAddress': me,
+      'sequenceNumber': 3,
+      'contractAddress': jettonWallet,
+      'attachedAmount': '2faf080', // 0.05 TON
+      'forwardAmount': '01', // 1 nanoton: recipient gets a notification
+      'expireAt': 1900000000,
+      'memo': 'usdt-deposit-7',
+    });
+    final boc = base64.decode(out);
+    expect(_hex(boc.sublist(0, 4)), 'b5ee9c72');
+    // op::transfer of TEP-74 starts a cell, so it is byte aligned.
+    expect(_contains(boc, [0x0f, 0x8a, 0x7e, 0xa5]), isTrue);
+    expect(_contains(boc, utf8.encode('usdt-deposit-7')), isTrue);
+  });
+
   for (final (coin, path, chainId, denom, prefix) in const [
     ('ATOM', "m/44'/118'/0'/0/0", 'cosmoshub-4', 'uatom', 'cosmos1'),
     ('OSMO', "m/44'/118'/0'/0/0", 'osmosis-1', 'uosmo', 'osmo1'),

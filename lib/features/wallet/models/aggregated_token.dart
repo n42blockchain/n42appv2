@@ -42,11 +42,16 @@ class ChainTokenConfig {
         return RpcConfig.solanaMainnetRpc;
       case 'TRX':
         return RpcConfig.tronMainnetRpc;
+      case 'TON':
+        return RpcConfig.tonCenterV3Mainnet;
       default:
         return '';
     }
   }
 }
+
+/// USDT on TON: jetton master contract (user-friendly form).
+const tonUsdtMaster = 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs';
 
 /// 聚合代币定义
 class AggregatedToken {
@@ -124,6 +129,14 @@ class AggregatedTokens {
         decimals: 6,
         chainId: 0,
         rules: 'TRC20',
+      ),
+      // TON (TEP-74 jetton master; verified on toncenter: 6 decimals)
+      ChainTokenConfig(
+        chainSymbol: 'TON',
+        contract: tonUsdtMaster,
+        decimals: 6,
+        chainId: 0,
+        rules: 'Jetton',
       ),
     ],
   );

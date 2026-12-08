@@ -3,13 +3,22 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:fast_base58/fast_base58.dart';
 import 'package:crypto/crypto.dart' as crypto;
+import 'package:n42_wallet/core/config/proxy_config.dart';
+import 'package:n42_wallet/core/network/base_http.dart';
+import 'package:n42_wallet/features/wallet/api/chain_api/toncenter_queue.dart';
+import 'package:n42_wallet/features/wallet/api/chain_api/ton_api.dart';
 import 'package:n42_wallet/features/wallet/models/aggregated_token.dart';
+import 'package:n42_wallet/features/wallet/utils/chain/ton_address.dart';
 
 /// Read-only balances. Transport/shape failures must never become zero balances.
 class AggregatedBalanceReader {
-  AggregatedBalanceReader({http.Client Function()? clientFactory})
-    : _clientFactory = clientFactory ?? http.Client.new;
+  AggregatedBalanceReader({
+    http.Client Function()? clientFactory,
+    TonCenterQueue? tonQueue,
+  }) : _clientFactory = clientFactory ?? http.Client.new,
+       _tonQueue = tonQueue ?? TonCenterQueue.shared;
   final http.Client Function() _clientFactory;
+  final TonCenterQueue _tonQueue;
 
   static String _tronParameter(String address) {
     final bytes = Base58Decode(address);
@@ -35,6 +44,38 @@ class AggregatedBalanceReader {
   Future<BigInt> read(ChainTokenConfig config, String address) async {
     final client = _clientFactory();
     try {
+      if (config.rules == 'Jetton') {
+        if (TonAddress.tryParse(address) == null ||
+            TonAddress.tryParse(config.contract) == null) {
+          throw const FormatException('Invalid TON address');
+        }
+        final uri = Uri.parse('${config.rpcUrl}jetton/wallets').replace(
+          queryParameters: {
+            'owner_address': address,
+            'jetton_address': config.contract,
+            'limit': '1',
+          },
+        );
+        // Adds the proxy's bearer token when TON_V3_MAINNET points at the
+        // app proxy (which injects the toncenter API key server-side).
+        // Shares the toncenter queue (spacing + 429 retries) with TonApi.
+        final response = await _tonQueue.run(() async {
+          final r = await client
+              .get(uri, headers: ProxyConfig.mergeAuthHeaders(uri.toString()))
+              .timeout(const Duration(seconds: 10));
+          return HttpStatusResult(r.statusCode, r.body);
+        });
+        if (response.statusCode != 200 || response.data is! String) {
+          throw const FormatException('Jetton HTTP request failed');
+        }
+        // No jetton wallet yet means it never received the token: zero.
+        final wallet = parseJettonWallet(
+          jsonDecode(response.data as String),
+          owner: address,
+          master: config.contract,
+        );
+        return wallet?.balance ?? BigInt.zero;
+      }
       if (config.rules == 'TRC20') {
         final parameter = _tronParameter(address);
         _tronParameter(config.contract);

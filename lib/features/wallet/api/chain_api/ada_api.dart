@@ -7,12 +7,25 @@ import 'package:n42_wallet/core/network/request_url.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 
-/// Cardano (ADA) — Blockfrost REST API
-/// 需要在构造时传入 project_id（Blockfrost API Key）。
+import 'koios_api.dart';
+
+/// Cardano (ADA) — Koios first (free, no key), Blockfrost as fallback.
+///
+/// Koios is the default read/write source so the send page works without a
+/// Blockfrost project_id. A configured project_id enables the Blockfrost
+/// fallback for the reads; a broadcast is never retried once bytes may have
+/// reached a node. Injecting any Blockfrost transport stub (lookup /
+/// readChainTip / readUtxoPage / submit) switches this back to pure Blockfrost
+/// so the existing transport unit tests stay hermetic.
 class AdaApi {
   static const _coinType = CoinType.ADA;
 
   final String projectId;
+  final KoiosProvider _koios;
+
+  /// Whether Koios is tried before Blockfrost. Disabled automatically when a
+  /// Blockfrost transport stub is injected (test isolation), or explicitly.
+  final bool koiosEnabled;
   final Future<dynamic> Function(
     String url,
     Uint8List bytes, {
@@ -56,10 +69,20 @@ class AdaApi {
       required bool enableRetry,
     })?
     submit,
+    KoiosProvider? koios,
+    bool? enableKoios,
   }) : _submit = submit,
        _readUtxoPage = readUtxoPage,
        _readChainTip = readChainTip,
-       _lookup = lookup;
+       _lookup = lookup,
+       _koios = koios ?? KoiosProvider(),
+       koiosEnabled =
+           enableKoios ??
+           (koios != null ||
+               (lookup == null &&
+                   readChainTip == null &&
+                   readUtxoPage == null &&
+                   submit == null));
 
   String _base(bool isTest) =>
       RequestUrl().getUrl2(_coinType.name, 'rpc', isTest: isTest);
@@ -71,11 +94,70 @@ class AdaApi {
 
   static MessageModel _err(dynamic e) => MessageModel.error()..data = e;
 
+  /// Cardano native (ADA) balance for the send page, in lovelace.
+  ///
+  /// Blockfrost returns `amount` as an array of `{unit, quantity}`; the ADA
+  /// entry uses `unit == 'lovelace'` and `quantity` is a lovelace string.
+  /// A missing project_id, non-2xx status or malformed body is an error, so a
+  /// failed read is never shown as a zero balance.
+  Future<MessageModel> getBalance(String address, {bool isTest = false}) async {
+    if (koiosEnabled) {
+      try {
+        final lovelace = await _koios.getBalance(address, isTest: isTest);
+        return MessageModel()..data = lovelace;
+      } on KoiosException {
+        // Fall through to Blockfrost only when a key is configured.
+      }
+    }
+    if (projectId.trim().isEmpty) {
+      return _err('Cardano: no balance source available');
+    }
+    try {
+      final response = await _blockfrostLookup(
+        '/addresses/${Uri.encodeComponent(address)}',
+        isTest: isTest,
+      );
+      final status = response.statusCode;
+      if (status == null || status < 200 || status >= 300) {
+        return _err('Cardano address lookup failed (status $status)');
+      }
+      final body = response.jsonObject;
+      final amounts = body?['amount'];
+      if (amounts is! List) {
+        return _err('Invalid Cardano address response');
+      }
+      BigInt? lovelace;
+      for (final entry in amounts) {
+        if (entry is Map && entry['unit'] == 'lovelace') {
+          lovelace = BigInt.tryParse(entry['quantity']?.toString() ?? '');
+          break;
+        }
+      }
+      if (lovelace == null) {
+        return _err('Missing Cardano lovelace balance');
+      }
+      return MessageModel()..data = lovelace;
+    } catch (e) {
+      return _err(e);
+    }
+  }
+
   /// 获取地址信息（余额，单位 lovelace，1 ADA = 1,000,000 lovelace）
   Future<MessageModel> getAddressInfo(
     String address, {
     bool isTest = false,
   }) async {
+    if (koiosEnabled) {
+      try {
+        final data = await _koios.getAddressInfo(address, isTest: isTest);
+        return MessageModel()..data = data;
+      } on KoiosException {
+        // Fall through to Blockfrost only when a key is configured.
+      }
+    }
+    if (projectId.trim().isEmpty) {
+      return _err('Cardano: no address source available');
+    }
     try {
       final data = await BaseApi.requestEmptyH.get(
         '${_base(isTest)}/addresses/$address',
@@ -94,6 +176,17 @@ class AdaApi {
     String address, {
     bool isTest = false,
   }) async {
+    if (koiosEnabled) {
+      try {
+        final data = await _koios.getAddressUtxos(address, isTest: isTest);
+        return MessageModel()..data = data;
+      } on KoiosException {
+        // Fall through to Blockfrost only when a key is configured.
+      }
+    }
+    if (projectId.trim().isEmpty) {
+      return _err('Cardano: no UTxO source available');
+    }
     try {
       const pageSize = 100;
       const maxPages = 100;
@@ -206,6 +299,30 @@ class AdaApi {
       for (var i = 0; i < bytes.length; i++) {
         bytes[i] = int.parse(hex.substring(i * 2, i * 2 + 2), radix: 16);
       }
+
+      if (koiosEnabled) {
+        try {
+          final txid = await _koios.submit(bytes, isTest: isTest);
+          return MessageModel()..data = txid;
+        } on KoiosException catch (e) {
+          // A definitive ledger rejection means the tx is not on chain.
+          final status = e.statusCode;
+          if (e.pushed && status != null && status >= 400 && status < 500) {
+            return _err(
+              BroadcastRejected(
+                'Cardano rejected the transaction (status=$status)',
+              ),
+            );
+          }
+          if (e.pushed) {
+            // Bytes may already be on chain: never push to another node.
+            // AdaSender turns this into SendResult.uncertain.
+            return _err('Cardano submission status is unknown');
+          }
+          // Nothing was sent (Koios cooling down): safe to try Blockfrost.
+        }
+      }
+
       // The native bridge returns hex, but Blockfrost accepts raw CBOR bytes.
       // Keep replay disabled: a lost response does not mean rejection.
       final header = <String, dynamic>{
@@ -255,9 +372,12 @@ class AdaApi {
     }
   }
 
-  /// Single GET that exposes the HTTP status (no retry, no error mapping) so
-  /// a definite 404 can be told apart from a transport failure.
-  Future<HttpStatusResult> lookup(String path, {required bool isTest}) {
+  /// Blockfrost-only GET, bypassing the Koios layer. Used by getBalance's
+  /// fallback and as the underlying source for the public [lookup].
+  Future<HttpStatusResult> _blockfrostLookup(
+    String path, {
+    required bool isTest,
+  }) {
     final url = '${_base(isTest)}$path';
     if (_lookup != null) return _lookup(url, _header);
     return BaseApi.requestEmptyH.requestWithStatus(
@@ -268,11 +388,34 @@ class AdaApi {
     );
   }
 
+  /// Single GET that exposes the HTTP status (no retry, no error mapping) so
+  /// a definite 404 can be told apart from a transport failure.
+  Future<HttpStatusResult> lookup(String path, {required bool isTest}) async {
+    if (koiosEnabled) {
+      final result = await _koios.lookup(path, isTest: isTest);
+      if (result.statusCode != null) return result;
+      if (projectId.trim().isEmpty) return result;
+      // Koios transport failed; fall back to Blockfrost if a key exists.
+    }
+    return _blockfrostLookup(path, isTest: isTest);
+  }
+
   /// 查询交易详情
   Future<MessageModel> getTransaction(
     String txHash, {
     bool isTest = false,
   }) async {
+    if (koiosEnabled) {
+      try {
+        final data = await _koios.getTransaction(txHash, isTest: isTest);
+        return MessageModel()..data = data;
+      } on KoiosException {
+        // Fall through to Blockfrost only when a key is configured.
+      }
+    }
+    if (projectId.trim().isEmpty) {
+      return _err('Cardano: no transaction source available');
+    }
     try {
       final data = await BaseApi.requestEmptyH.get(
         '${_base(isTest)}/txs/$txHash',
@@ -288,6 +431,17 @@ class AdaApi {
 
   /// 获取最新区块信息（协议参数、slot、epoch）
   Future<MessageModel> getLatestBlock({bool isTest = false}) async {
+    if (koiosEnabled) {
+      try {
+        final data = await _koios.getLatestBlock(isTest: isTest);
+        return MessageModel()..data = data;
+      } on KoiosException {
+        // Fall through to Blockfrost only when a key is configured.
+      }
+    }
+    if (projectId.trim().isEmpty) {
+      return _err('Cardano: no chain-tip source available');
+    }
     try {
       final data = await BaseApi.requestEmptyH.get(
         '${_base(isTest)}/blocks/latest',

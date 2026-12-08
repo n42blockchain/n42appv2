@@ -191,7 +191,7 @@ final Map<String, Map<String, dynamic>> _requestUrlTest1 = {
   },
   'ALGO': {
     'api': 'https://node.testnet.algoexplorerapi.io/',
-    'browser': 'https://testnet.algoexplorer.io/',
+    'browser': 'https://lora.algokit.io/testnet/',
     'rpc': '',
   },
   'XTZ': {
@@ -267,14 +267,9 @@ final Map<String, Map<String, dynamic>> _requestUrlTest1 = {
     'rpc': 'https://horizon-testnet.stellar.org',
   },
   'VET': {
-    'api': 'https://testnet.veblocks.net/',
+    'api': 'https://testnet.vechain.org/',
     'browser': 'https://explore-testnet.vechain.org/',
-    'rpc': 'https://testnet.veblocks.net',
-  },
-  'ONE': {
-    'api': 'https://api.s0.b.hmny.io/',
-    'browser': 'https://explorer.pops.one/',
-    'rpc': 'https://api.s0.b.hmny.io',
+    'rpc': 'https://testnet.vechain.org',
   },
   'IOTX': {
     'api': 'https://api.testnet.iotex.one/',
@@ -283,7 +278,7 @@ final Map<String, Map<String, dynamic>> _requestUrlTest1 = {
   },
   'NEAR': {
     'api': 'https://rpc.testnet.near.org/',
-    'browser': 'https://explorer.testnet.near.org/',
+    'browser': 'https://testnet.nearblocks.io/',
     'rpc': 'https://rpc.testnet.near.org',
   },
   'ZIL': {

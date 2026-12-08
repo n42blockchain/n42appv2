@@ -54,6 +54,17 @@ class RpcConfig {
   /// BSC Mainnet RPC
   static const String bscMainnetRpc = 'https://bsc-dataseed1.binance.org/';
 
+  /// toncenter API v3 (jetton wallets, transfers, traces). The app's proxy
+  /// only forwards v2; v3 is public and rate limited without a key.
+  static const String tonCenterV3Mainnet = String.fromEnvironment(
+    'TON_V3_MAINNET',
+    defaultValue: 'https://toncenter.com/api/v3/',
+  );
+  static const String tonCenterV3Testnet = String.fromEnvironment(
+    'TON_V3_TESTNET',
+    defaultValue: 'https://testnet.toncenter.com/api/v3/',
+  );
+
   /// Polygon Mainnet RPC
   static const String polygonMainnetRpc = 'https://polygon-bor-rpc.publicnode.com';
 

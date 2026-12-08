@@ -102,7 +102,6 @@ class TransactionStateResolver {
         return (await _resolveSuiDetailed(trm)).$1;
       case BlockchainType.Filecoin:
         return _resolveFilecoin(trm);
-      case BlockchainType.Harmony:
       case BlockchainType.IoTeX:
       case BlockchainType.Theta:
         // EVM compatible - uses Ethereum RPC
@@ -359,9 +358,7 @@ class TransactionStateResolver {
     final ttl = MemoExpiryProof.unsigned(proof, 'ttl');
     final hash = record.txHash.toLowerCase();
     final isTest = record.isTest == 1;
-    if (ttl == null ||
-        _adaApi.projectId.trim().isEmpty ||
-        !RegExp(r'^[0-9a-f]{64}$').hasMatch(hash)) {
+    if (ttl == null || !RegExp(r'^[0-9a-f]{64}$').hasMatch(hash)) {
       return null;
     }
     final tip = await _adaApi.lookup('/blocks/latest', isTest: isTest);
@@ -629,8 +626,7 @@ class TransactionStateResolver {
       record.coinId,
     );
     final hashPattern = RegExp(r'^[0-9a-fA-F]{64}$');
-    if (_adaApi.projectId.trim().isEmpty ||
-        !hashPattern.hasMatch(hash) ||
+    if (!hashPattern.hasMatch(hash) ||
         hash.length != 64 ||
         ![0, 1].contains(network) ||
         record.from1.isEmpty) {
@@ -802,7 +798,12 @@ class TransactionStateResolver {
   Future<int> _resolveTon(TransationRecordModel trm) async {
     final hash = trm.txHash.trim();
     if (!RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(hash)) return 0;
-    return TonApi(isTest: trm.isTest == 1).getTxStateByMessageHash(hash);
+    final api = TonApi(isTest: trm.isTest == 1);
+    // A jetton transfer only succeeded if the jetton wallets executed it,
+    // which happens in later transactions of the same trace.
+    return trm.contract.trim().isEmpty
+        ? api.getTxStateByMessageHash(hash)
+        : api.getJettonTransferState(hash);
   }
 
   Future<int> _resolveZilliqa(TransationRecordModel trm) async {

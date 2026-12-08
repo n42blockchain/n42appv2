@@ -187,7 +187,7 @@ class _HomeDrawPageState extends ConsumerState<HomeDrawPage>
                     SizedBox(height: AppSpacing.space4),
                     // 其他分组
                     _sectionTitle(S.of(context).s_key_10),
-                    if (defaultTargetPlatform == TargetPlatform.iOS)
+                    if (defaultTargetPlatform == TargetPlatform.android)
                       _menuItem(
                         "assets/home/tabbar/earn.png",
                         S.of(context).g_key_earn_title,

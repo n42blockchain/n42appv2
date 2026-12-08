@@ -2230,5 +2230,17 @@
         "type": "int"
       }
     }
-  }
+  },
+  "g_key_ton_jetton_fee_needed": "Sending {symbol} needs at least {amount} TON in this wallet for network fees. Unused TON is refunded.",
+  "@g_key_ton_jetton_fee_needed": {
+    "placeholders": {
+      "symbol": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "g_key_ton_recipient_is_jetton_wallet": "This address is a token (jetton) wallet contract, not a TON wallet. Tokens sent to it cannot be recovered. Enter the recipient's TON wallet address."
 }
