@@ -34,21 +34,16 @@ extension TokenViewApiBtc on TokenViewApi {
     if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(hash)) return response;
     const timeout = Duration(seconds: 10);
 
-    final blockCypherBase = switch (coin) {
-      'DOGE' => DogeProvider.blockCypherBaseUrl,
-      'DASH' => 'https://api.blockcypher.com/v1/dash/main',
-      _ => null,
-    };
-    if (blockCypherBase != null) {
-      final result = await _utxoFetch(
-        '$blockCypherBase/txs/$hash?limit=1',
-        method: 'GET',
-        timeout: timeout,
-      );
+    if (coin == 'DOGE' || coin == 'DASH') {
+      final isDash = coin == 'DASH';
+      final url = isDash
+          ? '${DashInsightProvider.baseUrl}/tx/$hash'
+          : '${DogeProvider.blockCypherBaseUrl}/txs/$hash?limit=1';
+      final result = await _utxoFetch(url, method: 'GET', timeout: timeout);
       final tx = result.jsonObject;
       final confirmations = tx?['confirmations'];
       if (result.statusCode == 200 &&
-          tx?['hash'] == hash &&
+          tx?[isDash ? 'txid' : 'hash'] == hash &&
           confirmations is int &&
           confirmations >= 0) {
         return MessageModel()..data = confirmations;

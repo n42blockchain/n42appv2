@@ -166,6 +166,71 @@ extension _TransactionApiUtxoHistory on TransactionApi {
     return rows.skip(start).take(size).toList();
   }
 
+  Future<List<BtcTranDetail>> _dashInsightHistory(
+    String address,
+    int start,
+    int size,
+  ) async {
+    final body = await _utxoHistoryGet(
+      '${DashInsightProvider.baseUrl}/addrs/${Uri.encodeComponent(address)}'
+      '/txs?from=$start&to=${start + size}',
+    );
+    final items = _txMapValue(body)?['items'];
+    if (items is! List) throw const FormatException('Invalid DASH history');
+    return items.map((item) {
+      final row = _txMapValue(item)!;
+      final hash = row['txid'] as String;
+      final confirmations = row['confirmations'] as int;
+      if (!_utxoHistoryHash.hasMatch(hash) || confirmations < 0) {
+        throw const FormatException('Invalid DASH history transaction');
+      }
+      final outputs = [
+        for (final output in row['vout'] as List)
+          Output(
+            _dashAtomic(output['value']),
+            output['scriptPubKey']['hex'] as String?,
+            (output['scriptPubKey']['addresses'] as List?)?.cast<String>(),
+          ),
+      ];
+      final at = (row['blocktime'] ?? row['time']) as int?;
+      return BtcTranDetail(
+        row['blockhash'] as String?,
+        row['blockheight'] as int? ?? -1,
+        hash,
+        null,
+        outputs.fold(0, (total, output) => total + output.value),
+        _dashAtomic(row['fees'] ?? 0),
+        at == null
+            ? null
+            : DateTime.fromMillisecondsSinceEpoch(
+                at * 1000,
+                isUtc: true,
+              ).toIso8601String(),
+        confirmations,
+        [
+          for (final input in row['vin'] as List)
+            Input(
+              input['txid'] as String? ?? '',
+              input['vout'] as int? ?? -1,
+              input['scriptSig']?['hex'] as String?,
+              (input['valueSat'] as int?) ?? _dashAtomic(input['value'] ?? 0),
+              [if (input['addr'] case final String address) address],
+            ),
+        ],
+        outputs,
+      );
+    }).toList();
+  }
+
+  int _dashAtomic(Object? value) {
+    final sats = Decimal.parse(value.toString()) * Decimal.fromInt(100000000);
+    final integer = sats.toBigInt();
+    if (sats < Decimal.zero || Decimal.fromBigInt(integer) != sats) {
+      throw const FormatException('Invalid DASH amount');
+    }
+    return integer.toInt();
+  }
+
   Future<dynamic> _utxoHistoryGet(String url) async {
     final response = await _utxoFetch(
       url,

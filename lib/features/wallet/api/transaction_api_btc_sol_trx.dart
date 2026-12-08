@@ -65,6 +65,9 @@ extension TransactionApiBtcSolTrx on TransactionApi {
         if (isTest) {
           throw FormatException('$coinType testnet history is unavailable');
         }
+        if (coinType == 'DASH') {
+          return mm..data = await _dashInsightHistory(address, start, size);
+        }
         final base = RequestUrl().getUrl2(coinType, 'api');
         return mm..data = await _blockCypherHistory(base, address, start, size);
       }

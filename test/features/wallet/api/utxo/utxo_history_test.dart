@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/network/base_http.dart';
 import 'package:n42_wallet/features/wallet/api/transaction_api.dart';
+import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
 import 'package:n42_wallet/features/wallet/models/transaction/btc_tran_detail.dart';
 
 void main() {
@@ -109,4 +110,66 @@ void main() {
     expect(detail.total, 123456789);
     expect(detail.inputs!.single.outputValue, 123456795);
   });
+
+  test(
+    'DASH history and confirmations use the same Insight transaction ID',
+    () async {
+      const owner = 'X-owner';
+      final tx = 'a' * 64;
+      final wrongTx = 'b' * 64;
+      final expected = <String>[
+        '/insight-api/addrs/$owner/txs?from=1&to=2',
+        '/insight-api/tx/$tx',
+        '/insight-api/tx/$wrongTx',
+      ];
+      final calls = <String>[];
+      Future<HttpStatusResult> fetch(
+        String url, {
+        required String method,
+        Object? data,
+        Map<String, String>? header,
+        Duration? timeout,
+      }) async {
+        final uri = Uri.parse(url);
+        expect(uri.host, 'insight.dash.org');
+        calls.add(uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path);
+        if (uri.hasQuery) {
+          return HttpStatusResult(200, {
+            'items': [
+              {
+                'txid': tx,
+                'confirmations': 11,
+                'blockheight': 25,
+                'blocktime': 1796719353,
+                'vin': [
+                  {'coinbase': '00'},
+                ],
+                'vout': [
+                  {
+                    'value': '0.41094511',
+                    'scriptPubKey': {
+                      'hex': '00',
+                      'addresses': [owner],
+                    },
+                  },
+                ],
+              },
+            ],
+          });
+        }
+        return HttpStatusResult(200, {'txid': tx, 'confirmations': 11});
+      }
+
+      final response = await TransactionApi(utxoFetch: fetch)
+          .getTransactionList('DASH', owner, page: 2, pageSize: 1);
+      expect(response.error, isFalse);
+      final detail = (response.data as List<BtcTranDetail>).single;
+      expect(detail.hash, tx);
+      expect(detail.total, 41094511);
+      final api = TokenViewApi(utxoFetch: fetch);
+      expect((await api.getTxConfirmation('DASH', tx)).data, 11);
+      expect((await api.getTxConfirmation('DASH', wrongTx)).error, isTrue);
+      expect(calls, expected);
+    },
+  );
 }
