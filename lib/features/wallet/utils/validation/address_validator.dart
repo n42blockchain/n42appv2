@@ -104,8 +104,8 @@ class AddressValidator {
         EnsService.chainSupportsEns(coinType) &&
         EnsService.isEnsName(address)) {
       final ensResult = await _resolveEns(address, coinType);
-      if (ensResult != null) {
-        // Validate resolved address
+      if (ensResult != null &&
+          await Trustdart().validateAddress(coinType, ensResult)) {
         if (_isSelfTransfer(ensResult, senderAddress)) {
           return AddressValidationResult.invalid('Cannot transfer to yourself');
         }
@@ -156,12 +156,14 @@ class AddressValidator {
           );
 
         case DomainProtocol.sns:
+          if (coinType != CoinType.SOL.name) return null;
           return _extractResolved(
             await _tokenViewApi.getSnsResolve(domainName),
           );
 
         case DomainProtocol.unstoppableDomains:
-          final ticker = _coinTypeToUdTicker(coinType);
+          final ticker = EnsProtocolUtils.coinTypeToUdTicker(coinType);
+          if (ticker == null) return null;
           return _extractResolved(
             await _tokenViewApi.getUdResolve(domainName, ticker: ticker),
           );
@@ -188,25 +190,6 @@ class AddressValidator {
   static String? _extractResolved(dynamic r) {
     if (!r.error && r.data != null) return r.data as String;
     return null;
-  }
-
-  /// 将 coinType 映射到 UD ticker（UD 多链记录中使用）
-  static String? _coinTypeToUdTicker(String coinType) {
-    const map = {
-      'ETH': 'ETH',
-      'N': 'ETH',
-      'BNB': 'BNB',
-      'MATIC': 'MATIC',
-      'AVAX': 'AVAX',
-      'FTM': 'FTM',
-      'OP': 'ETH',
-      'ARB': 'ETH',
-      'SOL': 'SOL',
-      'BTC': 'BTC',
-      'TRX': 'TRX',
-      'XRP': 'XRP',
-    };
-    return map[coinType.toUpperCase()];
   }
 
   /// Generate address preview for UI display

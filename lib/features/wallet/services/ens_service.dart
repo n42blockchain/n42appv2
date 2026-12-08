@@ -103,6 +103,9 @@ class EnsService {
           result = await _resolveWithN42(normalized);
 
         case DomainProtocol.sns:
+          if (preferredChain != null && preferredChain != CoinType.SOL.name) {
+            return EnsResolutionResult.failure('SNS requires Solana');
+          }
           result = await _resolveWithSns(normalized);
 
         case DomainProtocol.unstoppableDomains:
@@ -142,16 +145,18 @@ class EnsService {
     String coinType = 'ETH',
     bool useCache = true,
   }) async {
-    final normalizedAddr = address.toLowerCase();
+    final isSolana = coinType == CoinType.SOL.name;
+    final normalizedAddr = isSolana ? address : address.toLowerCase();
+    final cacheKey = '$coinType:$normalizedAddr';
 
-    if (useCache && _isInReverseCache(normalizedAddr)) {
-      return _reverseCache[normalizedAddr]!.value;
+    if (useCache && _isInReverseCache(cacheKey)) {
+      return _reverseCache[cacheKey]!.value;
     }
 
     try {
       String? domainName;
 
-      if (coinType == CoinType.SOL.name) {
+      if (isSolana) {
         // Solana 链：优先 SNS 反向解析
         domainName = await _reverseResolveSns(address);
       } else if (coinType == CoinType.N.name) {
@@ -165,7 +170,7 @@ class EnsService {
         domainName ??= await _reverseResolveUd(normalizedAddr, coinType);
       }
 
-      _addToCache(_reverseCache, normalizedAddr, domainName);
+      _addToCache(_reverseCache, cacheKey, domainName);
       return domainName;
     } catch (e) {
       AppLogger.w('DomainService', 'resolveAddress error: $e');
@@ -337,6 +342,7 @@ class EnsService {
     String? preferredChain,
   ) {
     final ticker = EnsProtocolUtils.coinTypeToUdTicker(preferredChain);
+    if (preferredChain != null && ticker == null) return Future.value();
     return _resolveForward(
       apiCall: () => _tokenViewApi.getUdResolve(domain, ticker: ticker),
       domain: domain,
@@ -372,6 +378,7 @@ class EnsService {
 
   Future<String?> _reverseResolveUd(String address, String coinType) {
     final ticker = EnsProtocolUtils.coinTypeToUdTicker(coinType);
+    if (ticker == null) return Future.value();
     return _fetchStringResult(
       () => _tokenViewApi.getUdReverseResolve(address, ticker: ticker),
       'UD reverse',

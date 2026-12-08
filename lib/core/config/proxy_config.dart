@@ -45,6 +45,8 @@ class ProxyConfig {
       '$_normalizedBaseUrl/v1/ens/$operation';
   static String solanaNameService(String operation) =>
       '$_normalizedBaseUrl/v1/sns/$operation';
+  static String unstoppableDomains(String operation) =>
+      '$_normalizedBaseUrl/v1/ud/$operation';
 
   // ==================== Market (shared, cacheable) ====================
   static String get marketBase => '$_normalizedBaseUrl/v1/market';

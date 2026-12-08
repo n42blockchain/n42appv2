@@ -207,8 +207,9 @@ class EnsProtocolUtils {
       'MATIC': 'MATIC',
       'AVAX': 'AVAX',
       'FTM': 'FTM',
-      'OP': 'ETH', // Optimism 使用 ETH 地址
-      'ARB': 'ETH', // Arbitrum 使用 ETH 地址
+      'OP': 'OP',
+      'ARB': 'ARB',
+      'BASE': 'BASE',
       'SOL': 'SOL',
       'BTC': 'BTC',
       'TRX': 'TRX',

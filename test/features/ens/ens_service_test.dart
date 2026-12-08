@@ -57,6 +57,12 @@ void main() {
       expect(EnsService.detectProtocol('alice.sol'), DomainProtocol.sns);
     });
 
+    test('keeps Arbitrum and Optimism payment records distinct', () {
+      expect(EnsProtocolUtils.coinTypeToUdTicker('ARB'), 'ARB');
+      expect(EnsProtocolUtils.coinTypeToUdTicker('OP'), 'OP');
+      expect(EnsProtocolUtils.coinTypeToUdTicker('BASE'), 'BASE');
+    });
+
     test('app.xyz is recognised as ENS', () {
       expect(EnsService.isEnsName('app.xyz'), isTrue);
     });

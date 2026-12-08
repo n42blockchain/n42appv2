@@ -64,19 +64,18 @@ extension TokenViewApiNameService on TokenViewApi {
   ///
   /// [domain] -- 域名（如 alice.crypto）
   /// [ticker] -- 目标链代币符号（ETH / BNB / MATIC / BTC / SOL 等）
-  Future<MessageModel> getUdResolve(String domain, {String? ticker}) {
-    final tickerParam = ticker != null ? '&ticker=$ticker' : '';
-    return _nsGet('${url}v1/ud/resolve?domain=$domain$tickerParam');
-  }
+  Future<MessageModel> getUdResolve(String domain, {String? ticker}) =>
+      _proxyNameLookup(ProxyConfig.unstoppableDomains('resolve'), {
+        'domain': domain,
+        if (ticker != null) 'ticker': ticker,
+      });
 
   /// Unstoppable Domains 反向解析
-  ///
-  /// [address] -- 链地址
-  /// [ticker]  -- 地址所属链的代币符号
-  Future<MessageModel> getUdReverseResolve(String address, {String? ticker}) {
-    final tickerParam = ticker != null ? '&ticker=$ticker' : '';
-    return _nsGet('${url}v1/ud/reverse?address=$address$tickerParam');
-  }
+  Future<MessageModel> getUdReverseResolve(String address, {String? ticker}) =>
+      _proxyNameLookup(ProxyConfig.unstoppableDomains('reverse'), {
+        'address': address,
+        if (ticker != null) 'ticker': ticker,
+      });
 
   // -- Solana Name Service (SNS / Bonfida) ------------------------------------
 

@@ -18,6 +18,16 @@ void main() {
           build: () => ProxyConfig.ethereumEns(operation),
           path: '/v1/ens/$operation',
         ),
+      for (final operation in ['resolve', 'reverse']) ...{
+        'solanaNameService:$operation': (
+          build: () => ProxyConfig.solanaNameService(operation),
+          path: '/v1/sns/$operation',
+        ),
+        'unstoppableDomains:$operation': (
+          build: () => ProxyConfig.unstoppableDomains(operation),
+          path: '/v1/ud/$operation',
+        ),
+      },
       'marketBase': (build: () => ProxyConfig.marketBase, path: '/v1/market'),
       'marketOhlcv': (
         build: () => ProxyConfig.marketOhlcv,
