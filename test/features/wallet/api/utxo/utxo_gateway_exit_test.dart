@@ -41,6 +41,23 @@ void main() {
     ]);
   });
 
+  test('LTC and DASH index failures never call the legacy gateway', () async {
+    final urls = <String>[];
+    final api = TokenViewApi(
+      utxoFetch: (url, {required method, data, header, timeout}) async {
+        urls.add(url);
+        return const HttpStatusResult(503, null);
+      },
+    )..url = 'invalid://legacy/';
+    final ltc = await api.getBalanceBtc('LTC', 'ltc-address');
+    final dash = await api.getUTXOBtc('DASH', 'dash-address');
+    expect(ltc.data, 'LTC balance failed (status=503)');
+    expect(dash.data, 'DASH UTXO failed (status=503)');
+    expect(urls, [
+      'https://litecoinspace.org/api/address/ltc-address',
+      'https://insight.dash.org/insight-api/addr/dash-address/utxo',
+    ]);
+  });
   test('DOGE broadcast rejection is surfaced without legacy retry', () async {
     final api = TokenViewApi(
       utxoFetch: (url, {required method, data, header, timeout}) async {

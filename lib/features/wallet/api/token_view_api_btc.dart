@@ -3,7 +3,7 @@ part of 'token_view_api.dart';
 final UtxoProviderRegistry _sharedUtxoRegistry = UtxoProviderRegistry();
 
 bool _usesIndependentUtxo(String coinType) =>
-    const {'BTC', 'DOGE'}.contains(coinType.toUpperCase());
+    const {'BTC', 'DOGE', 'LTC', 'DASH'}.contains(coinType.toUpperCase());
 
 // ── Bitcoin (BTC) ──────────────────────────────────────────────────────────
 
@@ -28,14 +28,20 @@ extension TokenViewApiBtc on TokenViewApi {
     String txHash,
   ) async {
     final hash = txHash.toLowerCase();
+    final coin = coinType.toUpperCase();
     final response = MessageModel.error()
-      ..data = '${coinType.toUpperCase()} confirmations unavailable';
+      ..data = '$coin confirmations unavailable';
     if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(hash)) return response;
     const timeout = Duration(seconds: 10);
 
-    if (coinType.toUpperCase() == 'DOGE') {
+    final blockCypherBase = switch (coin) {
+      'DOGE' => DogeProvider.blockCypherBaseUrl,
+      'DASH' => 'https://api.blockcypher.com/v1/dash/main',
+      _ => null,
+    };
+    if (blockCypherBase != null) {
       final result = await _utxoFetch(
-        '${DogeProvider.blockCypherBaseUrl}/txs/$hash?limit=1',
+        '$blockCypherBase/txs/$hash?limit=1',
         method: 'GET',
         timeout: timeout,
       );
@@ -50,7 +56,9 @@ extension TokenViewApiBtc on TokenViewApi {
       return response;
     }
 
-    const base = EsploraProvider.bitcoinMainnetBaseUrl;
+    final base = coin == 'LTC'
+        ? 'https://litecoinspace.org/api'
+        : EsploraProvider.bitcoinMainnetBaseUrl;
     final result = await _utxoFetch(
       '$base/tx/$hash/status',
       method: 'GET',
