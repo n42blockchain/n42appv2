@@ -13,10 +13,11 @@ import 'dart:typed_data';
 /// `UQ…` non-bounceable, `kQ…`/`0Q…` on testnet), which carries a CRC16.
 /// Comparing addresses therefore has to go through [TonAddress].
 class TonAddress {
-  const TonAddress(this.workchain, this.hash);
+  const TonAddress(this.workchain, this.hash, {this.testnetOnly = false});
 
   final int workchain;
   final Uint8List hash;
+  final bool testnetOnly;
 
   /// Parses raw or user-friendly form; null when malformed or the
   /// checksum does not match.
@@ -24,13 +25,14 @@ class TonAddress {
     final s = input.trim();
     final raw = RegExp(r'^(-?\d+):([0-9a-fA-F]{64})$').firstMatch(s);
     if (raw != null) {
-      final wc = int.parse(raw.group(1)!);
-      if (wc < -128 || wc > 127) return null;
+      final wc = int.tryParse(raw.group(1)!);
+      if (wc == null || wc < -128 || wc > 127) return null;
       final h = raw.group(2)!;
       return TonAddress(
         wc,
         Uint8List.fromList([
-          for (var i = 0; i < 64; i += 2) int.parse(h.substring(i, i + 2), radix: 16),
+          for (var i = 0; i < 64; i += 2)
+            int.parse(h.substring(i, i + 2), radix: 16),
         ]),
       );
     }
@@ -47,7 +49,11 @@ class TonAddress {
     final crc = _crc16(bytes.sublist(0, 34));
     if (bytes[34] != crc >> 8 || bytes[35] != crc & 0xff) return null;
     final wc = bytes[1] >= 128 ? bytes[1] - 256 : bytes[1];
-    return TonAddress(wc, Uint8List.fromList(bytes.sublist(2, 34)));
+    return TonAddress(
+      wc,
+      Uint8List.fromList(bytes.sublist(2, 34)),
+      testnetOnly: bytes[0] & 0x80 != 0,
+    );
   }
 
   /// `0:<64 lowercase hex>`.
@@ -72,6 +78,13 @@ class TonAddress {
   static bool same(String a, String b) {
     final x = tryParse(a), y = tryParse(b);
     return x != null && y != null && x.sameAccount(y);
+  }
+
+  static bool canSendTo(String from, String to, {required bool isTest}) {
+    final recipient = tryParse(to);
+    return recipient != null &&
+        (isTest || !recipient.testnetOnly) &&
+        tryParse(from)?.sameAccount(recipient) != true;
   }
 
   // CRC-16/XMODEM, as used by TON user-friendly addresses.

@@ -118,10 +118,14 @@ void main() {
     });
   });
 
-  test('normalizeTonRecipient keeps raw addresses and unwraps ton:// links', () {
-    expect(normalizeTonRecipient(' $_usdtRaw '), _usdtRaw);
-    expect(normalizeTonRecipient('ton://transfer/$_to?amount=1'), _to);
-  });
+  test(
+    'normalizeTonRecipient keeps raw addresses and unwraps ton:// links',
+    () {
+      expect(normalizeTonRecipient(' $_usdtRaw '), _usdtRaw);
+      expect(normalizeTonRecipient('ton://transfer/$_to?amount=1'), _to);
+      expect(normalizeTonRecipient('ton://transfer/%E0%A4%A'), isEmpty);
+    },
+  );
 
   group('parseJettonWallet', () {
     Map<String, dynamic> resp(String owner, String jetton) => {
@@ -237,12 +241,7 @@ void main() {
     });
 
     test('failed when a jetton wallet hop aborts', () {
-      expect(
-        tonJettonTraceState(
-          trace([tx('0x0f8a7ea5', aborted: true)]),
-        ),
-        2,
-      );
+      expect(tonJettonTraceState(trace([tx('0x0f8a7ea5', aborted: true)])), 2);
       expect(
         tonJettonTraceState(
           trace([tx('0x0f8a7ea5'), tx('0x178d4519', aborted: true)]),
@@ -272,32 +271,57 @@ void main() {
       sender = TonSender(apiFactory: (_) => api, trustdart: signer);
     });
 
-    test('signs transfer to the sender jetton wallet and records the hash', () async {
-      final r = await sender.send(_params());
-      expect(r.success, isTrue, reason: r.error);
-      expect(r.txHash, 'ab' * 32);
-      expect(api.submitted, 'te6ccBOC');
-      final p = signer.payload!;
-      expect(
-        TonAddress.same(p['contractAddress'] as String, _myJettonWalletRaw),
-        isTrue,
-      );
-      expect(p['contractAddress'], startsWith('EQ')); // bounceable
-      expect(p['toAddress'], _to); // the recipient's wallet, not jetton wallet
-      expect(p['fromAddress'], _me); // excess TON comes back here
-      expect(p['amount'], BigInt.from(1500000).toRadixString(16));
-      expect(p['attachedAmount'], tonJettonAttach.toRadixString(16));
-      expect(p['forwardAmount'], '01');
-      expect(p['memo'], 'deposit-9');
-      expect(p['sequenceNumber'], 7);
-      expect(p['withHash'], isTrue);
-    });
+    test(
+      'signs transfer to the sender jetton wallet and records the hash',
+      () async {
+        final r = await sender.send(_params());
+        expect(r.success, isTrue, reason: r.error);
+        expect(r.txHash, 'ab' * 32);
+        expect(api.submitted, 'te6ccBOC');
+        final p = signer.payload!;
+        expect(
+          TonAddress.same(p['contractAddress'] as String, _myJettonWalletRaw),
+          isTrue,
+        );
+        expect(p['contractAddress'], startsWith('EQ')); // bounceable
+        expect(
+          p['toAddress'],
+          _to,
+        ); // the recipient's wallet, not jetton wallet
+        expect(p['fromAddress'], _me); // excess TON comes back here
+        expect(p['amount'], BigInt.from(1500000).toRadixString(16));
+        expect(p['attachedAmount'], tonJettonAttach.toRadixString(16));
+        expect(p['forwardAmount'], '01');
+        expect(p['memo'], 'deposit-9');
+        expect(p['sequenceNumber'], 7);
+        expect(p['withHash'], isTrue);
+      },
+    );
 
     test('send-max uses the whole jetton balance (fees are in TON)', () async {
       final r = await sender.send(_params(amount: 5, sendMax: true));
       expect(r.success, isTrue, reason: r.error);
       expect(signer.payload!['amount'], BigInt.from(5000000).toRadixString(16));
     });
+
+    test('rejects a testnet-only recipient on mainnet', () async {
+      final result = await sender.send(
+        _params(to: _addr(0x22).friendly(testnet: true)),
+      );
+      expect(result.success, isFalse);
+      expect(signer.payload, isNull);
+      expect(api.submitted, isNull);
+    });
+
+    test(
+      'rejects self transfers across equivalent address encodings',
+      () async {
+        final result = await sender.send(_params(to: _addr(0x11).raw));
+        expect(result.success, isFalse);
+        expect(signer.payload, isNull);
+        expect(api.submitted, isNull);
+      },
+    );
 
     test('refuses a jetton wallet as recipient', () async {
       api.recipientIsJettonWallet = true;

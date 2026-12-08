@@ -62,7 +62,11 @@ mixin _TonSendLogicMixin on ConsumerState<WalletChainSendTon> {
     if (_isContract) {
       final WalletActionProvider wap = ref.read(wapBridgeProvider);
       final int cIndex = wap.coinModels.indexWhere((element) {
-        if (element.config.coinType != _coinType) return false;
+        if (element.config.coinType != _coinType ||
+            element.isTest != widget.coinModel.isTest ||
+            !TonAddress.same(element.address, widget.coinModel.address)) {
+          return false;
+        }
         if (widget.coinModel.privateKey != null) {
           return element.privateKey == widget.coinModel.privateKey;
         }
@@ -84,6 +88,7 @@ mixin _TonSendLogicMixin on ConsumerState<WalletChainSendTon> {
     }
     gas = BigInt.from(getCoinGas(_coinType, contract: _isContract));
     await getBalance();
+    if (!mounted) return;
     await getGasPrice();
   }
 
@@ -259,11 +264,15 @@ mixin _TonSendLogicMixin on ConsumerState<WalletChainSendTon> {
     }
     addr = normalizeTonRecipient(addr);
 
-    final valid = await Trustdart().validateAddress(_coinType, addr);
+    final valid =
+        TonAddress.canSendTo(
+          widget.coinModel.address,
+          addr,
+          isTest: widget.coinModel.isTest,
+        ) &&
+        await Trustdart().validateAddress(_coinType, addr);
     if (!mounted) return null;
-    if (!valid ||
-        addr.toUpperCase() ==
-            widget.coinModel.address.toString().toUpperCase()) {
+    if (!valid) {
       toErrorMessage = S.current.g_key_t_50;
       setState(() {});
       return null;
@@ -376,6 +385,10 @@ mixin _TonSendLogicMixin on ConsumerState<WalletChainSendTon> {
               fromAddress: trModel.from1,
               toAddress: trModel.to1,
               amount: toEther(trModel.price.toString(), decimals).toDouble(),
+              decimalAmountOverride: toEther(
+                trModel.price.toString(),
+                decimals,
+              ).toString(),
               decimals: decimals,
               path: path,
               sendMax: false,

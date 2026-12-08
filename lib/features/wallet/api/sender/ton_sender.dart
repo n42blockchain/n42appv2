@@ -41,6 +41,13 @@ class TonSender implements ChainSender {
   @override
   Future<SendResult> send(SendParams params) async {
     final coinType = params.coinType.toUpperCase();
+    if (!TonAddress.canSendTo(
+      params.fromAddress,
+      params.toAddress,
+      isTest: params.isTest,
+    )) {
+      return SendResult.fail(S.current.g_key_t_50);
+    }
     final memo = params.memo?.trim() ?? '';
     if (utf8.encode(memo).length > tonMaxCommentBytes) {
       return SendResult.fail(
@@ -103,8 +110,7 @@ class TonSender implements ChainSender {
     final symbol = (params.chainConfig?['unit'] ?? 'USDT').toString();
     final master = params.contractAddress;
     final to = params.toAddress;
-    if (TonAddress.tryParse(master) == null ||
-        TonAddress.tryParse(to) == null) {
+    if (TonAddress.tryParse(master) == null) {
       return SendResult.fail(S.current.g_key_t_50);
     }
     // Tokens sent to a jetton wallet "as owner" can never be moved again.
@@ -124,7 +130,8 @@ class TonSender implements ChainSender {
     }
 
     final wallet = await api.getJettonWallet(params.fromAddress, master);
-    if (wallet == null) return SendResult.fail(S.current.g_key_wallet_m5(symbol));
+    if (wallet == null)
+      return SendResult.fail(S.current.g_key_wallet_m5(symbol));
     BigInt amount = ethToWeiString(params.amountDecimalString, params.decimals);
     double adjustedAmount = params.amount;
     // Fees are paid in TON, so "max" is the whole jetton balance.
@@ -141,9 +148,8 @@ class TonSender implements ChainSender {
       'toAddress': to,
       'fromAddress': params.fromAddress,
       // Destination of the outgoing message: the sender's jetton wallet.
-      'contractAddress': TonAddress.tryParse(wallet.address)!.friendly(
-        testnet: params.isTest,
-      ),
+      'contractAddress': TonAddress.tryParse(wallet.address)!
+          .friendly(testnet: params.isTest),
       'attachedAmount': _dataUtils.bigIntToHex(tonJettonAttach, need0x: false),
       // 1 nanoton makes the recipient wallet get transfer_notification with
       // the comment, which is how exchanges detect and credit deposits.
@@ -238,8 +244,18 @@ bool tonBounceable(String address) {
 /// and keeps raw `0:<hex>` addresses whole (splitting on ':' broke them).
 String normalizeTonRecipient(String input) {
   var a = input.trim();
-  final link = RegExp(r'^ton://transfer/([^?/#]+)', caseSensitive: false)
-      .firstMatch(a);
-  if (link != null) a = Uri.decodeComponent(link.group(1)!);
+  final link = RegExp(
+    r'^ton://transfer/([^?/#]+)',
+    caseSensitive: false,
+  ).firstMatch(a);
+  if (link != null) {
+    try {
+      a = Uri.decodeComponent(link.group(1)!);
+    } on FormatException {
+      return '';
+    } on ArgumentError {
+      return '';
+    }
+  }
   return a;
 }

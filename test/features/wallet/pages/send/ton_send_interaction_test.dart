@@ -27,6 +27,8 @@ class _FailFastHttpOverrides extends HttpOverrides {
 }
 
 void main() {
+  final sender = '0:${'11' * 32}';
+  final recipient = '0:${'22' * 32}';
   const trustdart = MethodChannel('trustdart');
   const toast = MethodChannel('PonnamKarthik/fluttertoast');
 
@@ -36,9 +38,7 @@ void main() {
       ..setMockMethodCallHandler(trustdart, (call) async {
         if (call.method == 'validateAddress') {
           final address = (call.arguments as Map)['address'] as String;
-          return address.startsWith(
-            'EQRecipient000000000000000000000000000000000000',
-          );
+          return address == sender || address == recipient;
         }
         throw StateError('Unexpected Trustdart call: ${call.method}');
       })
@@ -62,7 +62,7 @@ void main() {
       'isContract': false,
       'contract': '',
     }
-    ..address = 'EQSender000000000000000000000000000000000000'
+    ..address = sender
     ..addrType = 'legacy'
     ..balance = balance ?? BigInt.from(5000000000);
 
@@ -143,18 +143,8 @@ void main() {
     tester,
   ) async {
     final state = await mount(tester);
-    expect(
-      await state.toAddressCheck(
-        'EQRecipient000000000000000000000000000000000000',
-      ),
-      'EQRecipient000000000000000000000000000000000000',
-    );
-    expect(
-      await state.toAddressCheck(
-        'EQSender000000000000000000000000000000000000',
-      ),
-      isNull,
-    );
+    expect(await state.toAddressCheck(recipient), recipient);
+    expect(await state.toAddressCheck(sender), isNull);
     expect(await state.toAddressCheck('invalid'), isNull);
     expect(await state.toAddressCheck(''), isNull);
     expect(tester.takeException(), isNull);
