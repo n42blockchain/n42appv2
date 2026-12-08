@@ -148,6 +148,8 @@ class _GasTrackerPageState extends State<GasTrackerPage> {
       }
       if (results[1] != null) {
         _mempoolData[symbol] = results[1] as MempoolCongestion;
+      } else {
+        _mempoolData.remove(symbol);
       }
     } catch (e) {
       AppLogger.w(

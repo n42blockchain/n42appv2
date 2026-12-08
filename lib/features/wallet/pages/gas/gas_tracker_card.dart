@@ -406,7 +406,9 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
           ),
           SizedBox(width: su.setWidth(6)),
           Text(
-            S.of(context).g_ui_mempool,
+            data.nodeOnly
+                ? '${S.of(context).g_ui_mempool} · ${S.of(context).g_mining_key83}'
+                : S.of(context).g_ui_mempool,
             style: AppTypography.caption.copyWith(color: subtitleColor),
           ),
           SizedBox(width: su.setWidth(8)),
@@ -418,24 +420,25 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
               ),
             ),
           const Spacer(),
-          Container(
-            width: su.setWidth(60),
-            height: su.setWidth(8),
-            decoration: BoxDecoration(
-              color: data.congestionColor.withAlpha(40),
-              borderRadius: BorderRadius.circular(su.setWidth(4)),
-            ),
-            child: FractionallySizedBox(
-              alignment: Alignment.centerLeft,
-              widthFactor: _congestionFraction(data.congestionLevel),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: data.congestionColor,
-                  borderRadius: BorderRadius.circular(su.setWidth(4)),
+          if (!data.nodeOnly)
+            Container(
+              width: su.setWidth(60),
+              height: su.setWidth(8),
+              decoration: BoxDecoration(
+                color: data.congestionColor.withAlpha(40),
+                borderRadius: BorderRadius.circular(su.setWidth(4)),
+              ),
+              child: FractionallySizedBox(
+                alignment: Alignment.centerLeft,
+                widthFactor: _congestionFraction(data.congestionLevel),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: data.congestionColor,
+                    borderRadius: BorderRadius.circular(su.setWidth(4)),
+                  ),
                 ),
               ),
             ),
-          ),
         ],
       ),
     );

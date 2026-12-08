@@ -242,20 +242,24 @@ class MempoolCongestion {
   final int? pendingCount;
   final int? queuedCount;
   final String? congestionLevel;
+  final bool nodeOnly;
 
   const MempoolCongestion({
     this.pendingCount,
     this.queuedCount,
     this.congestionLevel,
+    this.nodeOnly = false,
   });
 
   factory MempoolCongestion.fromJson(Map<String, dynamic> json) {
     final pending = toIntSafe(json['pendingCount'] ?? json['pending']);
+    final nodeOnly = json['scope'] == 'node';
     final queued = toIntSafe(json['queuedCount'] ?? json['queued']);
     return MempoolCongestion(
       pendingCount: pending,
       queuedCount: queued,
-      congestionLevel: _inferCongestionLevel(pending),
+      congestionLevel: nodeOnly ? null : _inferCongestionLevel(pending),
+      nodeOnly: nodeOnly,
     );
   }
 

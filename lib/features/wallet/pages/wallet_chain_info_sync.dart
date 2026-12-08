@@ -127,47 +127,62 @@ mixin WalletChainInfoSyncMixin<T extends ConsumerStatefulWidget>
     await _fetchMempoolTxs(coinModel);
   }
 
-  /// Mempool 支持的链 → TokenView chain 参数映射
-  static const _mempoolChainMap = {
-    'ETH': 'eth',
-    'BNB': 'bnb',
-    'BASE': 'base',
-    'TRX': 'trx',
-    'SOL': 'sol',
-  };
+  /// Nodes that expose pending transactions by sender.
+  static const _mempoolChainMap = {'ETH': 'eth', 'BNB': 'bnb', 'BASE': 'base'};
 
   Future<void> _fetchMempoolTxs(CoinModel coinModel) async {
-    if (coinModel.isTest) return;
+    if (coinModel.isTest || coinModel.config.isContract) return;
     final coinType = coinModel.config.coinType;
-    final tvChain = _mempoolChainMap[coinType.toUpperCase()];
-    if (tvChain == null) return;
+    final chain = _mempoolChainMap[coinType.toUpperCase()];
+    if (chain == null) return;
 
     final addr = coinModel.address?.toString() ?? '';
     if (addr.isEmpty) return;
+    final wallet = ref.read(wapBridgeProvider);
+    if (!wallet.isWalletReady) return;
+    final owner = wallet.walletDataOwnerUuid;
+    final document = wallet.walletInfo;
 
     try {
       final mempoolTxs = await const TokenViewEnhancedApi().getPendingTxs(
-        tvChain,
+        chain,
         addr,
       );
-      if (mempoolTxs.isEmpty || !mounted) return;
+      if (!mounted ||
+          !wallet.isWalletReady ||
+          wallet.walletDataOwnerUuid != owner ||
+          !identical(document, wallet.walletInfo)) {
+        return;
+      }
+      final current = getCoinModel();
+      if (current.isTest ||
+          current.config.isContract ||
+          current.config.coinType != coinType ||
+          current.address?.toString() != addr) {
+        return;
+      }
 
       final existingHashes = <String>{
         for (final tx in transactionList)
           if (tx is TransationRecordModel)
-            tx.txHash
+            tx.txHash.toLowerCase()
           else if (tx is BtcTransactionRecodeModel)
-            tx.txHash,
+            tx.txHash.toLowerCase(),
       };
 
       final newMempoolTxs = mempoolTxs
           .where(
-            (tx) => tx.txHash.isNotEmpty && !existingHashes.contains(tx.txHash),
+            (tx) =>
+                tx.txHash.isNotEmpty &&
+                tx.from.toLowerCase() == addr.toLowerCase() &&
+                existingHashes.add(tx.txHash.toLowerCase()),
           )
           .toList();
 
-      if (newMempoolTxs.isNotEmpty) {
+      if (newMempoolTxs.isNotEmpty ||
+          transactionList.any((tx) => tx is MempoolTxItem)) {
         setState(() {
+          transactionList.removeWhere((tx) => tx is MempoolTxItem);
           transactionList.insertAll(0, newMempoolTxs);
         });
       }
