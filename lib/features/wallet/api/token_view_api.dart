@@ -1,6 +1,7 @@
 import 'package:n42_wallet/core/config/app_config.dart';
 import 'package:n42_wallet/core/config/proxy_config.dart';
 import 'package:n42_wallet/core/network/base_api.dart';
+import 'package:n42_wallet/core/network/base_http.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/ada_api.dart';
@@ -41,13 +42,18 @@ class TokenViewApi {
   final UtxoProviderRegistry _utxoRegistry;
   final UtxoHttpFetch _utxoFetch;
   final SolApi _solApi;
+  final Future<HttpStatusResult> Function(Uri)? _walletRead;
 
-  TokenViewApi({UtxoHttpFetch? utxoFetch, SolApi? solApi})
-    : _utxoRegistry = utxoFetch == null
-          ? _sharedUtxoRegistry
-          : UtxoProviderRegistry(fetch: utxoFetch),
-      _utxoFetch = utxoFetch ?? defaultUtxoFetch,
-      _solApi = solApi ?? SolApi() {
+  TokenViewApi({
+    UtxoHttpFetch? utxoFetch,
+    SolApi? solApi,
+    Future<HttpStatusResult> Function(Uri)? walletRead,
+  }) : _utxoRegistry = utxoFetch == null
+           ? _sharedUtxoRegistry
+           : UtxoProviderRegistry(fetch: utxoFetch),
+       _utxoFetch = utxoFetch ?? defaultUtxoFetch,
+       _solApi = solApi ?? SolApi(),
+       _walletRead = walletRead {
     url = AppConfig.getApiUrlOnline('tokenViewUri');
     header = {'content-type': 'application/json'};
   }
@@ -58,58 +64,68 @@ class TokenViewApi {
 
   // ── 公共列表查询 ───────────────────────────────────────────────────────────
 
-  /// 统一的 GET 请求模板：发起请求、校验状态码、提取数据
-  Future<MessageModel> _request(
-    String requestUrl, {
-    dynamic Function(Map<String, dynamic> response)? extractData,
+  Future<HttpStatusResult> _read(Uri endpoint) {
+    final read = _walletRead;
+    if (read != null) return read(endpoint);
+    return BaseApi.requestEmptyH.requestWithStatus(
+      endpoint.toString(),
+      method: 'GET',
+      header: header,
+    );
+  }
+
+  /// Keep deployed wallet reads available while the new proxy routes roll out.
+  /// Only an HTTP 404 means the new route was not installed. An application
+  /// error returned by an installed route must remain authoritative.
+  Future<MessageModel> _readWalletResource(
+    String endpoint,
+    Map<String, String> query, {
+    String? legacyPath,
   }) async {
     try {
-      final a = await BaseApi.requestEmptyH.get(
-        requestUrl,
-        params: {},
-        header: ProxyConfig.mergeAuthHeaders(requestUrl, header),
-      );
-      final mm = MessageModel.error();
-      if (a['code'] == 200) {
-        mm.error = false;
-        mm.data = extractData != null ? extractData(a) : a['data'];
-      } else {
-        mm.data = errorMessage(a['code']);
+      final proxy = Uri.parse(endpoint).replace(queryParameters: query);
+      var response = await _read(proxy);
+      if (response.statusCode == 404 && legacyPath != null) {
+        final legacy = Uri.parse(url).resolve(legacyPath);
+        response = await _read(legacy.replace(queryParameters: query));
       }
-      return mm;
+      final payload = response.jsonObject;
+      if (response.statusCode == 200 && payload?['code'] == 200) {
+        return MessageModel()..data = payload!['data'];
+      }
+      return MessageModel.error()
+        ..data =
+            payload?['msg'] ?? payload?['error'] ?? 'Wallet lookup unavailable';
     } catch (e) {
       return MessageModel.error()..data = e.toString();
     }
   }
 
   /// 获取币列表（主链 + 代币）
-  ///
-  /// [chains] — 按主链全名过滤，如 "Solana,Bitcoin"
-  /// [coins]  — 按代币 symbol 过滤，如 "eth,bnb"
   Future<MessageModel> getChainListAll({
     String chains = '',
     String coins = '',
-  }) {
-    final endpoint = Uri.parse(ProxyConfig.walletCatalog).replace(
-      queryParameters: {
-        if (chains.isNotEmpty) 'chains': chains,
-        if (coins.isNotEmpty) 'coins': coins,
-      },
-    );
-    return _request(endpoint.toString());
-  }
+  }) => _readWalletResource(ProxyConfig.walletCatalog, {
+    if (chains.isNotEmpty) 'chains': chains,
+    if (coins.isNotEmpty) 'coins': coins,
+  }, legacyPath: 'v2/chains/coins/v2');
 
   /// 获取某主链的所有代币列表
-  Future<MessageModel> getTokenListFullname(String fullname) {
-    final endpoint = Uri.parse(ProxyConfig.walletChainTokens)
-        .replace(queryParameters: {'chains': fullname});
-    return _request(
-      endpoint.toString(),
-      extractData: (a) {
-        final List<dynamic> rData = a['data'];
-        return rData.isEmpty ? [] : rData[0]['coins'];
-      },
-    );
+  Future<MessageModel> getTokenListFullname(String fullname) async {
+    final reply = await _readWalletResource(ProxyConfig.walletChainTokens, {
+      'chains': fullname,
+    }, legacyPath: 'v1/chains/coins');
+    if (reply.error) return reply;
+    final chains = reply.data;
+    if (chains is! List) {
+      return MessageModel.error()..data = 'Invalid wallet catalog';
+    }
+    if (chains.isEmpty) return reply..data = [];
+    final chain = chains.first;
+    if (chain is! Map || chain['coins'] is! List) {
+      return MessageModel.error()..data = 'Invalid wallet catalog';
+    }
+    return reply..data = chain['coins'];
   }
 
   /// 获取某笔交易的确认数
