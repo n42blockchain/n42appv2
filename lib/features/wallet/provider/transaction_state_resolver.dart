@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:fast_base58/fast_base58.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/near_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/sui_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_api/sol_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/egld_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/ada_api.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
@@ -48,6 +49,7 @@ class TransactionStateResolver {
 
   final TokenViewApi _tokenViewApi;
 
+  final SolApi _solApi;
   final XlmApi _xlmApi;
   final AdaApi _adaApi;
   final EgldApi _egldApi;
@@ -57,11 +59,13 @@ class TransactionStateResolver {
   TransactionStateResolver({
     SuiApi Function(bool)? suiApiFactory,
     TokenViewApi? tokenViewApi,
+    SolApi? solApi,
     XlmApi? xlmApi,
     AdaApi? adaApi,
     EgldApi? egldApi,
     NearApi Function(bool)? nearApiFactory,
   }) : _tokenViewApi = tokenViewApi ?? TokenViewApi(),
+       _solApi = solApi ?? SolApi(),
        _xlmApi = xlmApi ?? XlmApi(),
        _egldApi = egldApi ?? EgldApi(),
        _nearApiFactory = nearApiFactory ?? ((test) => NearApi(isTest: test)),
@@ -732,17 +736,14 @@ class TransactionStateResolver {
   }
 
   Future<int> _resolveSolana(TransationRecordModel trm) async {
-    final MessageModel mm = await _tokenViewApi.getTransactionSolana(
-      trm.txHash,
-      trm.isTest == 0 ? 'main' : 'test',
+    final signature = trm.txHash;
+    final network = trm.isTest;
+    if (network != 0 && network != 1) return -1;
+    final state = await _solApi.getTransactionState(
+      signature,
+      isTest: network == 1,
     );
-    if (mm.error) return 0;
-    if (mm.data.length == 0) return 0;
-
-    final errObj = mm.data['Err'];
-    if (errObj != null && errObj['InstructionError'] != null) return 2;
-    final ok = mm.data['Ok'];
-    return ok == null ? 1 : 0;
+    return trm.txHash == signature && trm.isTest == network ? state : -1;
   }
 
   Future<int> _resolveTron(TransationRecordModel trm) async {

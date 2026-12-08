@@ -1,3 +1,4 @@
+import 'package:fast_base58/fast_base58.dart';
 import 'package:n42_wallet/core/app/app_globals.dart';
 import 'package:n42_wallet/core/utils/message_model_bridge.dart';
 import 'package:n42_wallet/core/utils/result.dart';
@@ -67,8 +68,11 @@ class SolApi {
       final result = await baseRPCSol('getBalance', [address], isTest: isTest);
       final mm = resultToMessageModel(result);
       if (mm.error == false) {
-        final value = BigInt.tryParse(mm.data['value']?.toString() ?? '');
-        if (value == null || value < BigInt.zero) {
+        final value = switch (mm.data) {
+          {'value': final raw} => parseSolanaBaseUnits(raw),
+          _ => null,
+        };
+        if (value == null) {
           return MessageModel.error()
             ..data = 'Invalid or unavailable Solana RPC value';
         }
@@ -205,6 +209,43 @@ class SolApi {
         enableRetry: false,
         walletConnectChainId: walletConnectChainId,
       ),
+    );
+  }
+
+  /// Returns 1 for a confirmed success, 2 for a confirmed failure, 0 for
+  /// pending, and -1 when the RPC response cannot establish a state.
+  Future<int> getTransactionState(
+    String signature, {
+    required bool isTest,
+  }) async {
+    try {
+      final decoded = Base58Decode(signature);
+      if (decoded.length != 64 || Base58Encode(decoded) != signature) {
+        return -1;
+      }
+    } catch (_) {
+      return -1;
+    }
+    final result = await baseRPCSol('getSignatureStatuses', [
+      [signature],
+      {'searchTransactionHistory': true},
+    ], isTest: isTest);
+    return result.when(
+      success: (reply) => switch (reply) {
+        {'value': [null]} => 0,
+        {'value': [{'confirmationStatus': 'processed', 'err': _}]} => 0,
+        {
+          'value': [
+            {
+              'confirmationStatus': 'confirmed' || 'finalized',
+              'err': final error,
+            },
+          ],
+        } =>
+          error == null ? 1 : 2,
+        _ => -1,
+      },
+      failure: (_) => -1,
     );
   }
 

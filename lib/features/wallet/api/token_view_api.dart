@@ -35,12 +35,9 @@ import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:web3dart/web3dart.dart';
 
-import 'sol_balance_response.dart';
-
 part 'token_view_api_btc.dart';
 part 'token_view_api_eth.dart';
 part 'token_view_api_ns.dart';
-part 'token_view_api_sol.dart';
 part 'token_view_api_trx.dart';
 
 class TokenViewApi {
@@ -48,12 +45,14 @@ class TokenViewApi {
   late Map<String, String> header;
   final UtxoProviderRegistry _utxoRegistry;
   final UtxoHttpFetch _utxoFetch;
+  final SolApi _solApi;
 
-  TokenViewApi({UtxoHttpFetch? utxoFetch})
+  TokenViewApi({UtxoHttpFetch? utxoFetch, SolApi? solApi})
     : _utxoRegistry = utxoFetch == null
           ? _sharedUtxoRegistry
           : UtxoProviderRegistry(fetch: utxoFetch),
-      _utxoFetch = utxoFetch ?? defaultUtxoFetch {
+      _utxoFetch = utxoFetch ?? defaultUtxoFetch,
+      _solApi = solApi ?? SolApi() {
     url = AppConfig.getApiUrlOnline('tokenViewUri');
     header = {'content-type': 'application/json'};
   }
@@ -157,13 +156,7 @@ class TokenViewApi {
           rpc: rpc,
         );
       case 'Solana':
-        return await getBalanceSolana(
-          coinType,
-          address,
-          contract,
-          returnDouble: returnDouble,
-          isTest: isTest,
-        );
+        return _solApi.getBalance(address, contract, isTest: isTest);
       case 'Tron':
         return await TrxApi().getBalanceTrx(address, contract, isTest: isTest);
       case 'Algorand':
@@ -240,7 +233,7 @@ class TokenViewApi {
       case 'Ethereum':
         return await sendTxEth(coinType, signHash, netMode, rpc: rpc);
       case 'Solana':
-        return await sendTxSolana(signHash, netMode);
+        return _solApi.sendTransaction(signHash, isTest: netMode != 'main');
       case 'Tron':
         return await sendTxTrx(signHash, netMode);
       case 'Cosmos':
@@ -266,7 +259,7 @@ class TokenViewApi {
       case 'Ethereum':
         return await getGasPriceEth(coinType, isTest: isTest, rpc: rpc);
       case 'Solana':
-        return await SolApi().getFeeForMessage(signMessage, isTest: isTest);
+        return await _solApi.getFeeForMessage(signMessage, isTest: isTest);
       case 'Tron':
         return await getGasPriceTrx(isTest: isTest);
       case 'Algorand':
