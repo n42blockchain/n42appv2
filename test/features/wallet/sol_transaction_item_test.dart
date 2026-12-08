@@ -19,6 +19,17 @@ const _kFullJson = <String, dynamic>{
 };
 
 void main() {
+  test('preserves the full unsigned amount and case from a transfer index', () {
+    final transfer = SOLTransactionItem.fromExplorerJson({
+      'txHash': 'caseSensitiveSignature',
+      'src': 'SolanaAddress',
+      'rawAmount': '18446744073709551615',
+    });
+    expect(transfer.rawAmount, BigInt.parse('18446744073709551615'));
+    expect(transfer.src, 'SolanaAddress');
+    expect(transfer.txHash, 'caseSensitiveSignature');
+  });
+
   // ─────────────────────────────────────────────────
   // Positional constructor
   // ─────────────────────────────────────────────────

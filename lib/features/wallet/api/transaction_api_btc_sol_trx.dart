@@ -116,15 +116,22 @@ extension TransactionApiBtcSolTrx on TransactionApi {
 
   Future<MessageModel> solTransactionList(
     String address, {
+    String contractAddress = '',
+    bool isTest = false,
     int? page = 1,
     int? offset = 10,
   }) async {
+    if (isTest) {
+      return MessageModel.error()
+        ..data = 'Solana testnet history is unavailable';
+    }
     final proxyResult = await _solTransactionListViaProxy(
       address,
+      contractAddress: contractAddress,
       page: page,
       offset: offset,
     );
-    if (!proxyResult.error) {
+    if (!proxyResult.error || contractAddress.isNotEmpty) {
       return proxyResult;
     }
     AppLogger.w(
@@ -141,15 +148,17 @@ extension TransactionApiBtcSolTrx on TransactionApi {
 
   Future<MessageModel> trxTransactionList(
     String address, {
+    bool isTest = false,
     int? page = 1,
     int? offset = 20,
   }) async {
     final proxyResult = await _trxTransactionListViaProxy(
       address,
+      isTest: isTest,
       page: page,
       offset: offset,
     );
-    if (!proxyResult.error) {
+    if (!proxyResult.error || isTest) {
       return proxyResult;
     }
     AppLogger.w(
@@ -167,16 +176,18 @@ extension TransactionApiBtcSolTrx on TransactionApi {
   Future<MessageModel> trxContractTransactionList(
     String address,
     String contractAddress, {
+    bool isTest = false,
     int? page = 1,
     int? offset = 999999,
   }) async {
     final proxyResult = await _trxContractTransactionListViaProxy(
       address,
       contractAddress,
+      isTest: isTest,
       page: page,
       offset: offset,
     );
-    if (!proxyResult.error) {
+    if (!proxyResult.error || isTest) {
       return proxyResult;
     }
     AppLogger.w(
@@ -242,14 +253,22 @@ extension TransactionApiBtcSolTrx on TransactionApi {
 
   Future<MessageModel> _solTransactionListViaProxy(
     String address, {
+    required String contractAddress,
     int? page,
     int? offset,
   }) async {
     final mm = MessageModel();
     try {
       final data = await BaseApi.requestEmptyH.get(
-        ProxyConfig.explorerTxlist('sol'),
-        params: {'address': address, 'page': '$page', 'size': '$offset'},
+        contractAddress.isEmpty
+            ? ProxyConfig.explorerTxlist('sol')
+            : ProxyConfig.explorerTokentx('sol'),
+        params: {
+          'address': address,
+          'page': '$page',
+          'size': '$offset',
+          if (contractAddress.isNotEmpty) 'contractAddress': contractAddress,
+        },
         header: header,
         timeout: _kProxyExplorerTimeout,
       );
@@ -319,6 +338,7 @@ extension TransactionApiBtcSolTrx on TransactionApi {
 
   Future<MessageModel> _trxTransactionListViaProxy(
     String address, {
+    required bool isTest,
     int? page,
     int? offset,
   }) async {
@@ -326,7 +346,12 @@ extension TransactionApiBtcSolTrx on TransactionApi {
     try {
       final data = await BaseApi.requestEmptyH.get(
         ProxyConfig.explorerTxlist('trx'),
-        params: {'address': address, 'page': '$page', 'size': '$offset'},
+        params: {
+          'address': address,
+          'page': '$page',
+          'size': '$offset',
+          if (isTest) 'network': 'test',
+        },
         header: header,
         timeout: _kProxyExplorerTimeout,
       );
@@ -349,6 +374,7 @@ extension TransactionApiBtcSolTrx on TransactionApi {
   Future<MessageModel> _trxContractTransactionListViaProxy(
     String address,
     String contractAddress, {
+    required bool isTest,
     int? page,
     int? offset,
   }) async {
@@ -361,6 +387,7 @@ extension TransactionApiBtcSolTrx on TransactionApi {
           'contractAddress': contractAddress,
           'page': '$page',
           'size': '$offset',
+          if (isTest) 'network': 'test',
         },
         header: header,
         timeout: _kProxyExplorerTimeout,

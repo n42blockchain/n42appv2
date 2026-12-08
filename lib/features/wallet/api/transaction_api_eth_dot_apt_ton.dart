@@ -8,6 +8,14 @@ String? _proxyExplorerChain(String key) {
       return 'bnb';
     case 'BASE':
       return 'base';
+    case 'MATIC':
+      return 'polygon';
+    case 'ARB':
+      return 'arbitrum';
+    case 'OP':
+      return 'optimism';
+    case 'AVAX':
+      return 'avax';
     default:
       return null;
   }
@@ -30,13 +38,13 @@ extension TransactionApiEthDotAptTon on TransactionApi {
   }) async {
     final mm = MessageModel();
     try {
+      final proxyChain = !isTest ? _proxyExplorerChain(miniName) : null;
       final hostUrl = getHostByCoinMiniName(miniName, isTest: isTest);
-      if (hostUrl == '') {
+      if (proxyChain == null && (hostUrl == null || hostUrl.isEmpty)) {
         mm.error = true;
         mm.data = null;
         return mm;
       }
-      final proxyChain = !isTest ? _proxyExplorerChain(miniName) : null;
       final requestUrl = proxyChain == null
           ? '${hostUrl}module=account&action=txlist&address=$address'
                 '&startblock=$fromBlock&page=$page&offset=$offset&sort=desc'
@@ -78,12 +86,12 @@ extension TransactionApiEthDotAptTon on TransactionApi {
   }) async {
     final mm = MessageModel();
     try {
+      final proxyChain = !isTest ? _proxyExplorerChain(name) : null;
       final hostUrl = getHostByCoinMiniName(name, isTest: isTest);
-      if (hostUrl == '') {
-        mm.data = null;
+      if (proxyChain == null && (hostUrl == null || hostUrl.isEmpty)) {
+        mm.error = true;
         return mm;
       }
-      final proxyChain = !isTest ? _proxyExplorerChain(name) : null;
       final requestUrl = proxyChain == null
           ? '${hostUrl}module=account&action=tokentx&address=$address'
                 '&contractaddress=$contractAddress&startblock=$fromBlock'

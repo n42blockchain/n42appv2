@@ -5,6 +5,7 @@ class SOLTransactionItem {
   String? src;
   String? dst;
   int? lamport;
+  BigInt? rawAmount;
   int? blockTime;
   int? slot;
   String? txHash;
@@ -44,22 +45,25 @@ class SOLTransactionItem {
 
   factory SOLTransactionItem.fromExplorerJson(Map<String, dynamic> map) =>
       SOLTransactionItem(
-        explorerString(map, const ['_id', 'id']),
-        explorerString(map, const ['src', 'from']),
-        explorerString(map, const ['dst', 'to']),
-        _parseExplorerInt(map, const ['lamport', 'value'], decimals: 9),
-        _parseExplorerInt(map, const ['blockTime', 'time', 'timeStamp']),
-        _parseExplorerInt(map, const ['slot']),
-        explorerString(map, const ['txHash', 'txid', 'hash']),
-        _normalizeStatus(explorerString(map, const ['status'])),
-        _parseExplorerInt(map, const [
-          'fee',
-          'gasPrice',
-          'gas_price',
-        ], decimals: 9),
-        _parseExplorerInt(map, const ['decimals']),
-        _parseExplorerInt(map, const ['txNumberSolTransfer']),
-      );
+          explorerString(map, const ['_id', 'id']),
+          explorerString(map, const ['src', 'from']),
+          explorerString(map, const ['dst', 'to']),
+          _parseExplorerInt(map, const ['lamport', 'value'], decimals: 9),
+          _parseExplorerInt(map, const ['blockTime', 'time', 'timeStamp']),
+          _parseExplorerInt(map, const ['slot']),
+          explorerString(map, const ['txHash', 'txid', 'hash']),
+          _normalizeStatus(explorerString(map, const ['status'])),
+          _parseExplorerInt(map, const [
+            'fee',
+            'gasPrice',
+            'gas_price',
+          ], decimals: 9),
+          _parseExplorerInt(map, const ['decimals']),
+          _parseExplorerInt(map, const ['txNumberSolTransfer']),
+        )
+        ..rawAmount = BigInt.tryParse(
+          explorerString(map, const ['rawAmount']) ?? '',
+        );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
     '_id': id,

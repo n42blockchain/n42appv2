@@ -546,7 +546,7 @@ class EvmSender implements ChainSender {
         // 非 ETH 链即便配置的 RPC 返回 chainId 1 也不能被劫持到主网
         // Flashbots；ETH 仍保留原有私有广播路径。
         params.nonceOverride == null &&
-        (rpcOverride == null || coinType == CoinType.ETH.name) &&
+        coinType == CoinType.ETH.name &&
         MevProtectionService.instance.isEnabled &&
         MevProtectionService.isAvailable(chainId) &&
         MevProtectionService.assessRisk(

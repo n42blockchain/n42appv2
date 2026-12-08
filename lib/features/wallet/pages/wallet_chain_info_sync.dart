@@ -133,11 +133,11 @@ mixin WalletChainInfoSyncMixin<T extends ConsumerStatefulWidget>
     'BNB': 'bnb',
     'BASE': 'base',
     'TRX': 'trx',
-    'BTC': 'btc',
     'SOL': 'sol',
   };
 
   Future<void> _fetchMempoolTxs(CoinModel coinModel) async {
+    if (coinModel.isTest) return;
     final coinType = coinModel.config.coinType;
     final tvChain = _mempoolChainMap[coinType.toUpperCase()];
     if (tvChain == null) return;
@@ -286,7 +286,17 @@ mixin WalletChainInfoSyncMixin<T extends ConsumerStatefulWidget>
       );
       if (!mounted) return;
 
-      if (rtrm.isEmpty) {
+      final contract = coinModel.config.contract.toLowerCase();
+      final network = coinModel.isTest ? 1 : 0;
+      final existing = rtrm
+          .where(
+            (record) =>
+                record.coinMiniName == coinModel.config.coinType &&
+                record.contract == contract &&
+                record.isTest == network,
+          )
+          .firstOrNull;
+      if (existing == null) {
         final trm = TransationRecordModel();
         trm.coinId =
             (coinModel.isTest
@@ -295,10 +305,10 @@ mixin WalletChainInfoSyncMixin<T extends ConsumerStatefulWidget>
             0;
         trm.coin = coinModel.coin;
         trm.address = coinModel.address ?? '';
-        trm.from1 = (cri.src ?? '').toLowerCase();
-        trm.to1 = (cri.dst ?? '').toLowerCase();
-        trm.price = BigInt.from(cri.lamport ?? 0);
-        trm.contract = coinModel.config.contract.toLowerCase();
+        trm.from1 = cri.src ?? '';
+        trm.to1 = cri.dst ?? '';
+        trm.price = cri.rawAmount ?? BigInt.from(cri.lamport ?? 0);
+        trm.contract = contract;
         trm.walletIndex = ref.read(wapBridgeProvider).walletIndex;
         trm.txHash = hash;
         trm.gasPrice = BigInt.from(cri.fee ?? 0);
@@ -306,12 +316,12 @@ mixin WalletChainInfoSyncMixin<T extends ConsumerStatefulWidget>
         trm.txTime = (cri.blockTime ?? 0).toString();
         trm.state = (cri.status == 'Success') ? 1 : 0;
         trm.coinMiniName = coinModel.config.coinType;
-        trm.isTest = coinModel.isTest ? 1 : 0;
+        trm.isTest = network;
         await db.insertTransationRecord(trm);
         isEdit = true;
       } else {
         final newTime = (cri.blockTime ?? 0).toString();
-        if (await _updateTxTimeIfChanged(rtrm[0], newTime)) {
+        if (await _updateTxTimeIfChanged(existing, newTime)) {
           isEdit = true;
         }
       }

@@ -64,6 +64,7 @@ class TransactionApi {
             offset: pageSize,
             isTest: isTest,
           );
+        case 'BASE':
         case 'ETH':
         case 'S':
         case 'ETC':
@@ -108,12 +109,14 @@ class TransactionApi {
         case 'SOL':
           return await solTransactionList(
             address,
+            isTest: isTest,
             page: page,
             offset: pageSize,
           );
         case 'TRX':
           return await trxTransactionList(
             address,
+            isTest: isTest,
             page: page,
             offset: pageSize,
           );
@@ -147,6 +150,7 @@ class TransactionApi {
   }) async {
     try {
       switch (coinMiniName) {
+        case 'BASE':
         case 'ETH':
         case 'S':
         case 'ETC':
@@ -190,13 +194,15 @@ class TransactionApi {
           return await trxContractTransactionList(
             address,
             contractAddress,
+            isTest: isTest,
             page: page,
             offset: pageSize,
           );
         case 'SOL':
-          // SOL 合约查询与主链一致
           return await solTransactionList(
             address,
+            contractAddress: contractAddress,
+            isTest: isTest,
             page: page,
             offset: pageSize,
           );
