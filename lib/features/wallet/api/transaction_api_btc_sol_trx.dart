@@ -49,6 +49,26 @@ extension TransactionApiBtcSolTrx on TransactionApi {
   }) async {
     final mm = MessageModel();
     try {
+      final normalizedPage = page ?? 1;
+      final size = offset ?? 10;
+      if (const {'BTC', 'LTC', 'DOGE', 'DASH'}.contains(coinType)) {
+        if (normalizedPage < 1 || size < 1 || size > 100) {
+          throw const FormatException('Invalid UTXO history page');
+        }
+        final start = (normalizedPage - 1) * size;
+        if (coinType == 'BTC') {
+          final base = isTest
+              ? RequestUrl().getUrl2('BTC', 'api', isTest: true)
+              : EsploraProvider.bitcoinMainnetBaseUrl;
+          return mm..data = await _esploraHistory(base, address, start, size);
+        }
+        if (isTest) {
+          throw FormatException('$coinType testnet history is unavailable');
+        }
+        final base = RequestUrl().getUrl2(coinType, 'api');
+        return mm..data = await _blockCypherHistory(base, address, start, size);
+      }
+
       final hostUrl = getHostByCoinMiniName(coinType, isTest: isTest);
       if (hostUrl == '') {
         mm.data = null;
