@@ -92,4 +92,15 @@ void main() {
       expect(doge.data, 4);
     },
   );
+
+  test('an unknown Bitcoin-family coin cannot use another network', () async {
+    final api = TokenViewApi()..url = 'invalid://legacy/';
+    final balance = await api.getBalanceBtc('BTG', 'address');
+    expect(balance.error, isTrue);
+    expect(balance.data, 'No UTXO provider for BTG');
+
+    final testnet = await api.getUTXOBtc('BCH', 'address', isTest: true);
+    expect(testnet.error, isTrue);
+    expect(testnet.data, 'BCH testnet is unsupported');
+  });
 }

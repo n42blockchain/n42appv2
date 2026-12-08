@@ -212,6 +212,7 @@ class TransactionStateResolver {
   /// 查询 BTC 类交易的确认数，更新 [trm] 并返回最新确认数（-1 表示查询失败）。
   Future<int> resolveBtcConfirmations(BtcTransactionRecodeModel trm) async {
     if (trm.isTest == 1) {
+      if (trm.coin['coinType'].toString().toUpperCase() != 'BTC') return -1;
       final MessageModel mm = await BtcApi(test: true).getTxState(trm.txHash);
       if (mm.error) return -1;
       return mm.data['confirmed'] == true ? 6 : 0;

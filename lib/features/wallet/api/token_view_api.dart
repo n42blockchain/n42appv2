@@ -28,7 +28,6 @@ import 'package:n42_wallet/features/wallet/api/utxo/providers/bch_provider.dart'
 import 'package:n42_wallet/features/wallet/api/utxo/providers/dash_insight_provider.dart';
 import 'package:n42_wallet/features/wallet/api/utxo/providers/esplora_provider.dart';
 import 'package:n42_wallet/features/wallet/api/utxo/utxo_index.dart';
-import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -62,7 +61,6 @@ class TokenViewApi {
   /// 统一的 GET 请求模板：发起请求、校验状态码、提取数据
   Future<MessageModel> _request(
     String requestUrl, {
-    int successCode = 200,
     dynamic Function(Map<String, dynamic> response)? extractData,
   }) async {
     try {
@@ -72,7 +70,7 @@ class TokenViewApi {
         header: ProxyConfig.mergeAuthHeaders(requestUrl, header),
       );
       final mm = MessageModel.error();
-      if (a['code'] == successCode) {
+      if (a['code'] == 200) {
         mm.error = false;
         mm.data = extractData != null ? extractData(a) : a['data'];
       } else {
@@ -115,15 +113,12 @@ class TokenViewApi {
   }
 
   /// 获取某笔交易的确认数
-  Future<MessageModel> getTxConfirmation(String coinType, String txHash) {
-    if (_usesIndependentUtxo(coinType)) {
-      return _getIndependentUtxoConfirmations(coinType, txHash);
+  Future<MessageModel> getTxConfirmation(String coinType, String txHash) async {
+    final coin = coinType.toUpperCase();
+    if (!_utxoRegistry.supports(coin)) {
+      return MessageModel.error()..data = 'No UTXO provider for $coin';
     }
-    return _request(
-      '${url}v1/vipapi/tx/confirmation?coin=${coinType.toLowerCase()}&tx_hash=$txHash',
-      successCode: 1,
-      extractData: (a) => a['data']['confirmation'],
-    );
+    return _getIndependentUtxoConfirmations(coin, txHash);
   }
 
   // ── 多链 dispatch ──────────────────────────────────────────────────────────
@@ -140,7 +135,11 @@ class TokenViewApi {
   }) async {
     switch (blockchain) {
       case 'Bitcoin':
-        if (isTest) return await BtcApi(test: isTest).getBalance(address);
+        if (isTest) {
+          final coin = coinType.toUpperCase();
+          if (coin == 'BTC') return BtcApi(test: true).getBalance(address);
+          return MessageModel.error()..data = '$coin testnet is unsupported';
+        }
         return await getBalanceBtc(
           coinType,
           address,

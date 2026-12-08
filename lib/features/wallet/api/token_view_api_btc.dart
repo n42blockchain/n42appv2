@@ -2,14 +2,6 @@ part of 'token_view_api.dart';
 
 final UtxoProviderRegistry _sharedUtxoRegistry = UtxoProviderRegistry();
 
-bool _usesIndependentUtxo(String coinType) => const {
-  'BTC',
-  'DOGE',
-  'LTC',
-  'DASH',
-  'BCH',
-}.contains(coinType.toUpperCase());
-
 // ── Bitcoin (BTC) ──────────────────────────────────────────────────────────
 
 extension TokenViewApiBtc on TokenViewApi {
@@ -130,38 +122,14 @@ extension TokenViewApiBtc on TokenViewApi {
     String address, {
     bool returnDouble = false,
   }) async {
-    // App-side index first for chains whose backend vipapi is unavailable.
-    if (_usesIndependentUtxo(coinType) || _utxoRegistry.supports(coinType)) {
-      try {
-        final sat = await _utxoRegistry.getBalance(
-          coinType.toUpperCase(),
-          address,
-        );
-        return MessageModel()..data = returnDouble ? sat.toDouble() / 1e8 : sat;
-      } on UtxoProviderException catch (error) {
-        if (_usesIndependentUtxo(coinType)) {
-          return MessageModel.error()..data = error.message;
-        }
-      }
-    }
     try {
-      final a = await BaseApi.requestEmptyH.get(
-        '${url}v1/vipapi/account/balance?coin=${coinType.toLowerCase()}&addr=$address',
-        params: {},
-        header: header,
+      final sat = await _utxoRegistry.getBalance(
+        coinType.toUpperCase(),
+        address,
       );
-      final mm = MessageModel();
-      if (a['code'] == 200) {
-        mm.data = returnDouble
-            ? double.parse(a['data'].toString())
-            : ethToWeiString(a['data'].toString(), 8);
-      } else {
-        mm.error = true;
-        mm.data = errorMessage(a['code']);
-      }
-      return mm;
-    } catch (e) {
-      return MessageModel.error()..data = e.toString();
+      return MessageModel()..data = returnDouble ? sat.toDouble() / 1e8 : sat;
+    } on UtxoProviderException catch (error) {
+      return MessageModel.error()..data = error.message;
     }
   }
 
@@ -173,44 +141,21 @@ extension TokenViewApiBtc on TokenViewApi {
     int pageNum = 1,
     bool isTest = false,
   }) async {
-    if (!isTest &&
-        (_usesIndependentUtxo(coinType) || _utxoRegistry.supports(coinType))) {
-      try {
-        final utxos = await _utxoRegistry.getUtxos(
-          coinType.toUpperCase(),
-          address,
-          page: pageNum,
-          pageSize: pageSize,
-        );
-        return MessageModel()..data = utxos;
-      } on UtxoProviderException catch (error) {
-        if (_usesIndependentUtxo(coinType)) {
-          return MessageModel.error()..data = error.message;
-        }
-      }
+    final coin = coinType.toUpperCase();
+    if (isTest) {
+      if (coin == 'BTC') return BtcApi(test: true).getUtxos(address);
+      return MessageModel.error()..data = '$coin testnet is unsupported';
     }
     try {
-      if (isTest) {
-        return await BtcApi(test: isTest).getUtxos(address);
-      }
-      final a = await BaseApi.requestEmptyH.get(
-        '${url}v1/vipapi/utxo/tx/list?coin=${coinType.toLowerCase()}&addr=$address&page=$pageNum&page_size=$pageSize',
-        params: {},
-        header: header,
+      final utxos = await _utxoRegistry.getUtxos(
+        coin,
+        address,
+        page: pageNum,
+        pageSize: pageSize,
       );
-      final mm = MessageModel.error();
-      if (a['code'] == 200) {
-        mm.error = false;
-        mm.data = a['data'];
-      } else if (a['code'] == 404) {
-        mm.error = false;
-        mm.data = [];
-      } else {
-        mm.data = errorMessage(a['code']);
-      }
-      return mm;
-    } catch (e) {
-      return MessageModel.error()..data = e.toString();
+      return MessageModel()..data = utxos;
+    } on UtxoProviderException catch (error) {
+      return MessageModel.error()..data = error.message;
     }
   }
 
@@ -221,40 +166,16 @@ extension TokenViewApiBtc on TokenViewApi {
     int pageSize = 20,
     int pageNum = 1,
   }) async {
-    if (_usesIndependentUtxo(coinType) || _utxoRegistry.supports(coinType)) {
-      try {
-        final txs = await _utxoRegistry.getTxList(
-          coinType.toUpperCase(),
-          address,
-          page: pageNum,
-          pageSize: pageSize,
-        );
-        return MessageModel()..data = txs;
-      } on UtxoProviderException catch (error) {
-        if (_usesIndependentUtxo(coinType)) {
-          return MessageModel.error()..data = error.message;
-        }
-      }
-    }
     try {
-      final a = await BaseApi.requestEmptyH.get(
-        '${url}v1/vipapi/address/tx/list?coin=${coinType.toLowerCase()}&addr=$address&page=$pageNum&page_size=$pageSize',
-        params: {},
-        header: header,
+      final txs = await _utxoRegistry.getTxList(
+        coinType.toUpperCase(),
+        address,
+        page: pageNum,
+        pageSize: pageSize,
       );
-      final mm = MessageModel.error();
-      if (a['code'] == 200) {
-        mm.error = false;
-        mm.data = a['data'];
-      } else if (a['code'] == 404) {
-        mm.error = false;
-        mm.data = [];
-      } else {
-        mm.data = errorMessage(a['code']);
-      }
-      return mm;
-    } catch (e) {
-      return MessageModel.error()..data = e.toString();
+      return MessageModel()..data = txs;
+    } on UtxoProviderException catch (error) {
+      return MessageModel.error()..data = error.message;
     }
   }
 
@@ -264,43 +185,16 @@ extension TokenViewApiBtc on TokenViewApi {
     String signHash, {
     bool isTest = false,
   }) async {
-    if (!isTest &&
-        (_usesIndependentUtxo(coinType) || _utxoRegistry.supports(coinType))) {
-      try {
-        final txid = await _utxoRegistry.broadcast(
-          coinType.toUpperCase(),
-          signHash,
-        );
-        return MessageModel()..data = txid;
-      } on UtxoProviderException catch (e) {
-        // A broadcast with an unknown outcome must never be retried against
-        // another endpoint: the tx may already be on chain.
-        if (e.unknownOutcome || _usesIndependentUtxo(coinType)) {
-          return MessageModel.error()..data = e.message;
-        }
-      }
+    final coin = coinType.toUpperCase();
+    if (isTest) {
+      if (coin == 'BTC') return BtcApi(test: true).sendTxHttp(signHash);
+      return MessageModel.error()..data = '$coin testnet is unsupported';
     }
     try {
-      if (isTest) {
-        return await BtcApi(test: isTest).sendTxHttp(signHash);
-      }
-      final params = {'coin': coinType.toLowerCase(), 'tx_hash': signHash};
-      final a = await BaseApi.requestEmptyH.post(
-        '${url}v1/vipapi/onchainwallet/rawtransaction',
-        params: params,
-        data: params,
-        header: header,
-      );
-      final mm = MessageModel.error();
-      if (a['code'] == 200) {
-        mm.error = false;
-        mm.data = a['data'];
-      } else {
-        mm.data = errorMessage(a['code']);
-      }
-      return mm;
-    } catch (e) {
-      return MessageModel.error()..data = e.toString();
+      final txid = await _utxoRegistry.broadcast(coin, signHash);
+      return MessageModel()..data = txid;
+    } on UtxoProviderException catch (error) {
+      return MessageModel.error()..data = error.message;
     }
   }
 }
