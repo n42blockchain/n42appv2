@@ -21,7 +21,7 @@ class DogeProvider implements UtxoIndexProvider {
   final UtxoHttpFetch _fetch;
 
   static const _dogeBase = 'https://dogechain.com/api/v1';
-  static const _blockcypherBase = 'https://api.blockcypher.com/v1/doge/main';
+  static const blockCypherBaseUrl = 'https://api.blockcypher.com/v1/doge/main';
   static const _timeout = Duration(seconds: 20);
 
   @override
@@ -101,7 +101,7 @@ class DogeProvider implements UtxoIndexProvider {
     required int pageSize,
   }) async {
     final result = await _get(
-      '$_blockcypherBase/addrs/${Uri.encodeComponent(address)}',
+      '$blockCypherBaseUrl/addrs/${Uri.encodeComponent(address)}',
     );
     if (result.statusCode == 404) return const [];
     if (result.statusCode != 200)
@@ -120,7 +120,7 @@ class DogeProvider implements UtxoIndexProvider {
   @override
   Future<String> broadcast(String coinType, String rawHex) async {
     final result = await _fetch(
-      '$_blockcypherBase/txs/push',
+      '$blockCypherBaseUrl/txs/push',
       method: 'POST',
       data: jsonEncode({'tx': rawHex}),
       header: {'content-type': 'application/json'},

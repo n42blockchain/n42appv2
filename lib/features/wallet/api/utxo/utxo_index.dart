@@ -158,7 +158,7 @@ class UtxoProviderRegistry {
            [
              DashInsightProvider(fetch: fetch ?? defaultUtxoFetch),
              EsploraProvider(
-               baseUrl: 'https://mempool.space/api',
+               baseUrl: EsploraProvider.bitcoinMainnetBaseUrl,
                supportedCoins: const {'BTC'},
                fetch: fetch ?? defaultUtxoFetch,
              ),

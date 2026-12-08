@@ -1,39 +1,83 @@
 part of 'token_view_api.dart';
 
-/// App-side UTXO index fallback. Backend vipapi remains the last resort so a
-/// provider outage degrades to the previous behaviour instead of a hard fail.
-final UtxoProviderRegistry _utxoRegistry = UtxoProviderRegistry();
+final UtxoProviderRegistry _sharedUtxoRegistry = UtxoProviderRegistry();
+
+bool _usesIndependentUtxo(String coinType) =>
+    const {'BTC', 'DOGE'}.contains(coinType.toUpperCase());
 
 // ── Bitcoin (BTC) ──────────────────────────────────────────────────────────
 
 extension TokenViewApiBtc on TokenViewApi {
-  /// 获取 BTC 类 gasifee 等级数据
+  /// Current BTC fee estimate in satoshis per virtual byte.
   Future<MessageModel> getGasFeeBtc({bool isTest = false}) async {
-    try {
-      if (isTest) {
-        return await BtcApi(test: isTest).getGasfee();
-      }
-      final a = await BaseApi.requestEmptyH.get(
-        '${url}v1/blockchain/fee/byte',
-        params: {},
-        header: header,
-      );
-      final mm = MessageModel();
-      if (a['code'] == 200) {
-        mm.data = a['data'];
-      } else {
-        mm.error = true;
-        mm.data = errorMessage(a['code']);
-      }
-      return mm;
-    } catch (e) {
-      return MessageModel.error()..data = e.toString();
+    if (isTest) return BtcApi(test: true).getGasfee();
+    final result = await _utxoFetch(
+      '${EsploraProvider.bitcoinMainnetBaseUrl}/v1/fees/recommended',
+      method: 'GET',
+      timeout: const Duration(seconds: 10),
+    );
+    final rate = result.jsonObject?['halfHourFee'];
+    if (result.statusCode == 200 && rate is int && rate > 0) {
+      return MessageModel()..data = rate;
     }
+    return MessageModel.error()..data = 'BTC fee estimate unavailable';
+  }
+
+  Future<MessageModel> _getIndependentUtxoConfirmations(
+    String coinType,
+    String txHash,
+  ) async {
+    final hash = txHash.toLowerCase();
+    final response = MessageModel.error()
+      ..data = '${coinType.toUpperCase()} confirmations unavailable';
+    if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(hash)) return response;
+    const timeout = Duration(seconds: 10);
+
+    if (coinType.toUpperCase() == 'DOGE') {
+      final result = await _utxoFetch(
+        '${DogeProvider.blockCypherBaseUrl}/txs/$hash?limit=1',
+        method: 'GET',
+        timeout: timeout,
+      );
+      final tx = result.jsonObject;
+      final confirmations = tx?['confirmations'];
+      if (result.statusCode == 200 &&
+          tx?['hash'] == hash &&
+          confirmations is int &&
+          confirmations >= 0) {
+        return MessageModel()..data = confirmations;
+      }
+      return response;
+    }
+
+    const base = EsploraProvider.bitcoinMainnetBaseUrl;
+    final result = await _utxoFetch(
+      '$base/tx/$hash/status',
+      method: 'GET',
+      timeout: timeout,
+    );
+    if (result.statusCode != 200) return response;
+    final status = result.jsonObject;
+    if (status?['confirmed'] == false) return MessageModel()..data = 0;
+    final height = status?['block_height'];
+    if (status?['confirmed'] != true || height is! int || height <= 0) {
+      return response;
+    }
+    final tipResult = await _utxoFetch(
+      '$base/blocks/tip/height',
+      method: 'GET',
+      timeout: timeout,
+    );
+    final tip = int.tryParse(tipResult.data.toString().trim());
+    if (tipResult.statusCode != 200 || tip == null || tip < height) {
+      return response;
+    }
+    return MessageModel()..data = tip - height + 1;
   }
 
   /// Fee rate (sat/vB) for a Bitcoin-family coin.
   ///
-  /// - BTC: the existing fee endpoint.
+  /// - BTC: the mempool fee estimate.
   /// - LTC: litecoinspace.org (mempool-based) `halfHourFee`; the static rate
   ///   is the fallback.
   /// - BCH / DOGE / DASH: static rates. Public estimators for these chains
@@ -69,12 +113,17 @@ extension TokenViewApiBtc on TokenViewApi {
     bool returnDouble = false,
   }) async {
     // App-side index first for chains whose backend vipapi is unavailable.
-    if (_utxoRegistry.supports(coinType)) {
+    if (_usesIndependentUtxo(coinType) || _utxoRegistry.supports(coinType)) {
       try {
-        final sat = await _utxoRegistry.getBalance(coinType, address);
+        final sat = await _utxoRegistry.getBalance(
+          coinType.toUpperCase(),
+          address,
+        );
         return MessageModel()..data = returnDouble ? sat.toDouble() / 1e8 : sat;
-      } on UtxoProviderException {
-        // Fall through to the original backend path.
+      } on UtxoProviderException catch (error) {
+        if (_usesIndependentUtxo(coinType)) {
+          return MessageModel.error()..data = error.message;
+        }
       }
     }
     try {
@@ -106,17 +155,20 @@ extension TokenViewApiBtc on TokenViewApi {
     int pageNum = 1,
     bool isTest = false,
   }) async {
-    if (!isTest && _utxoRegistry.supports(coinType)) {
+    if (!isTest &&
+        (_usesIndependentUtxo(coinType) || _utxoRegistry.supports(coinType))) {
       try {
         final utxos = await _utxoRegistry.getUtxos(
-          coinType,
+          coinType.toUpperCase(),
           address,
           page: pageNum,
           pageSize: pageSize,
         );
         return MessageModel()..data = utxos;
-      } on UtxoProviderException {
-        // Fall through to the original backend path.
+      } on UtxoProviderException catch (error) {
+        if (_usesIndependentUtxo(coinType)) {
+          return MessageModel.error()..data = error.message;
+        }
       }
     }
     try {
@@ -151,17 +203,19 @@ extension TokenViewApiBtc on TokenViewApi {
     int pageSize = 20,
     int pageNum = 1,
   }) async {
-    if (_utxoRegistry.supports(coinType)) {
+    if (_usesIndependentUtxo(coinType) || _utxoRegistry.supports(coinType)) {
       try {
         final txs = await _utxoRegistry.getTxList(
-          coinType,
+          coinType.toUpperCase(),
           address,
           page: pageNum,
           pageSize: pageSize,
         );
         return MessageModel()..data = txs;
-      } on UtxoProviderException {
-        // Fall through to the original backend path.
+      } on UtxoProviderException catch (error) {
+        if (_usesIndependentUtxo(coinType)) {
+          return MessageModel.error()..data = error.message;
+        }
       }
     }
     try {
@@ -192,15 +246,20 @@ extension TokenViewApiBtc on TokenViewApi {
     String signHash, {
     bool isTest = false,
   }) async {
-    if (!isTest && _utxoRegistry.supports(coinType)) {
+    if (!isTest &&
+        (_usesIndependentUtxo(coinType) || _utxoRegistry.supports(coinType))) {
       try {
-        final txid = await _utxoRegistry.broadcast(coinType, signHash);
+        final txid = await _utxoRegistry.broadcast(
+          coinType.toUpperCase(),
+          signHash,
+        );
         return MessageModel()..data = txid;
       } on UtxoProviderException catch (e) {
         // A broadcast with an unknown outcome must never be retried against
         // another endpoint: the tx may already be on chain.
-        if (e.unknownOutcome) return MessageModel.error()..data = e.message;
-        // Definite rejection is safe to retry on the backend.
+        if (e.unknownOutcome || _usesIndependentUtxo(coinType)) {
+          return MessageModel.error()..data = e.message;
+        }
       }
     }
     try {

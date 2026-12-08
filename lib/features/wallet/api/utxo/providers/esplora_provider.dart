@@ -30,6 +30,8 @@ class EsploraProvider implements UtxoIndexProvider {
   final Set<String> supportedCoins;
   final UtxoHttpFetch _fetch;
 
+  static const bitcoinMainnetBaseUrl = 'https://mempool.space/api';
+
   static const _timeout = Duration(seconds: 20);
 
   @override

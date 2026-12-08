@@ -25,6 +25,8 @@ import 'package:n42_wallet/features/wallet/api/chain_api/trx_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/xrp_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/xtz_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/zil_api.dart';
+import 'package:n42_wallet/features/wallet/api/utxo/providers/doge_provider.dart';
+import 'package:n42_wallet/features/wallet/api/utxo/providers/esplora_provider.dart';
 import 'package:n42_wallet/features/wallet/api/utxo/utxo_index.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/chain_eip1559.dart';
@@ -44,8 +46,14 @@ part 'token_view_api_trx.dart';
 class TokenViewApi {
   late String url;
   late Map<String, String> header;
+  final UtxoProviderRegistry _utxoRegistry;
+  final UtxoHttpFetch _utxoFetch;
 
-  TokenViewApi() {
+  TokenViewApi({UtxoHttpFetch? utxoFetch})
+    : _utxoRegistry = utxoFetch == null
+          ? _sharedUtxoRegistry
+          : UtxoProviderRegistry(fetch: utxoFetch),
+      _utxoFetch = utxoFetch ?? defaultUtxoFetch {
     url = AppConfig.getApiUrlOnline('tokenViewUri');
     header = {'content-type': 'application/json'};
   }
@@ -109,6 +117,9 @@ class TokenViewApi {
 
   /// 获取某笔交易的确认数
   Future<MessageModel> getTxConfirmation(String coinType, String txHash) {
+    if (_usesIndependentUtxo(coinType)) {
+      return _getIndependentUtxoConfirmations(coinType, txHash);
+    }
     return _request(
       'v1/vipapi/tx/confirmation?coin=${coinType.toLowerCase()}&tx_hash=$txHash',
       successCode: 1,
