@@ -9,19 +9,21 @@ import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/trx_api.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
 import 'package:n42_wallet/features/wallet/utils/validation/signature_validator.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
-import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 
 import 'chain_sender.dart';
 
 /// Tron chain sender.
 class TrxSender implements ChainSender {
-  final _tokenViewApi = TokenViewApi();
-  final _trustdart = Trustdart();
+  TrxSender({TrxApi? trxApi, Trustdart? trustdart})
+    : _trxApi = trxApi ?? TrxApi(),
+      _trustdart = trustdart ?? Trustdart();
+
+  final TrxApi _trxApi;
+  final Trustdart _trustdart;
   final _dataUtils = DataUtils();
 
   @override
@@ -30,44 +32,36 @@ class TrxSender implements ChainSender {
     final gas = getCoinGas(CoinType.TRX.name, contract: isContract);
     final isTestnet = params.isTest;
 
-    // Get native TRX balance
-    final mmChain =
-        await _tokenViewApi.getBalance(
-          BlockchainType.Tron.name,
-          CoinType.TRX.name,
-          params.fromAddress,
-          isTest: false,
-        ) ??
-        MessageModel.error();
-    if (mmChain.error) return SendResult.fail(mmChain.data?.toString());
-    final rawChainData = mmChain.data;
-    BigInt chainBalance = _extractTrxBalance(rawChainData, '');
-    if (chainBalance == BigInt.zero) {
+    final nativeBalance = await _trxApi.getBalanceTrx(
+      params.fromAddress,
+      '',
+      isTest: isTestnet,
+    );
+    if (nativeBalance.error) {
+      return SendResult.fail(nativeBalance.data?.toString());
+    }
+    final chainBalance = nativeBalance.data as BigInt;
+    if (chainBalance <= BigInt.zero) {
       return SendResult.fail(S.current.g_key_wallet_m5('TRX'));
     }
 
-    // Get token balance if contract
-    BigInt tokenBalance = BigInt.zero;
+    var tokenBalance = BigInt.zero;
     if (isContract) {
-      tokenBalance = _extractTrxBalance(rawChainData, params.contractAddress);
-      if (tokenBalance == BigInt.zero) {
+      final token = await _trxApi.getBalanceTrx(
+        params.fromAddress,
+        params.contractAddress,
+        isTest: isTestnet,
+      );
+      if (token.error) return SendResult.fail(token.data?.toString());
+      tokenBalance = token.data as BigInt;
+      if (tokenBalance <= BigInt.zero) {
         return SendResult.fail(S.current.g_key_wallet_m4);
       }
     }
 
-    // Get gas price
-    MessageModel mmg =
-        await _tokenViewApi.getGasPrice(
-          BlockchainType.Tron.name,
-          CoinType.TRX.name,
-          isTest: false,
-        ) ??
-        MessageModel.error();
-    if (mmg.error) {
-      mmg = await TrxApi().getGasPriceTrx(isTest: false);
-    }
-    if (mmg.error) return SendResult.fail(mmg.data?.toString());
-    final gasPrice = mmg.data as BigInt;
+    final gasQuote = await _trxApi.getGasPriceTrx(isTest: isTestnet);
+    if (gasQuote.error) return SendResult.fail(gasQuote.data?.toString());
+    final gasPrice = gasQuote.data as BigInt;
     final totalGasPrice = gasPrice * BigInt.from(gas);
 
     BigInt valuePrice;
@@ -94,7 +88,7 @@ class TrxSender implements ChainSender {
         params.amountDecimalString,
         params.tokenDecimals,
       );
-      if (valuePrice > tokenBalance) {
+      if (valuePrice <= BigInt.zero || valuePrice > tokenBalance) {
         return SendResult.fail(S.current.g_key_wallet_m4);
       }
       if (totalGasPrice > chainBalance) {
@@ -102,19 +96,14 @@ class TrxSender implements ChainSender {
       }
     }
 
-    // Get latest block
-    final trxApi = TrxApi();
-    MessageModel mmlbn = await _tokenViewApi.getLatestBlockNumberTrx(
-      isTest: isTestnet,
-    );
-    if (mmlbn.error || !_hasUsableTrxBlockData(mmlbn.data)) {
-      mmlbn = await trxApi.getBlockNowTrx(isTest: isTestnet);
+    final block = await _trxApi.getBlockNowTrx(isTest: isTestnet);
+    if (block.error) return SendResult.fail(block.data?.toString());
+    final blockInfo = block.data is Map ? block.data['raw_data'] : null;
+    if (blockInfo is! Map ||
+        blockInfo['timestamp'] is! int ||
+        blockInfo['number'] is! int) {
+      return const SendResult.fail('Invalid TRON block header');
     }
-    if (mmlbn.error) return SendResult.fail(mmlbn.data?.toString());
-
-    final blockInfo =
-        (mmlbn.data as Map<String, dynamic>)['raw_data']
-            as Map<String, dynamic>;
     final txData = <String, dynamic>{
       'ownerAddress': params.fromAddress,
       'toAddress': params.toAddress,
@@ -170,64 +159,12 @@ class TrxSender implements ChainSender {
       );
     }
 
-    // Broadcast
-    final isTestStr = isTestnet ? 'test' : 'main';
-    MessageModel mmtx = await _tokenViewApi.sendTxTrx(signStr, isTestStr);
-    final txHash = _extractTrxBroadcastHash(mmtx.data);
-    if (mmtx.error || txHash.isEmpty) {
-      mmtx = await trxApi.sendTxTrx(signStr, isTest: isTestnet);
-      if (!mmtx.error) {
-        final h = _extractTrxBroadcastHash(mmtx.data);
-        return SendResult.ok(h, actualAmount: adjustedAmount);
-      }
-      return SendResult.fail(mmtx.data?.toString());
+    final submitted = await _trxApi.sendTxTrx(signStr, isTest: isTestnet);
+    if (submitted.error) return SendResult.fail(submitted.data?.toString());
+    final txHash = submitted.data;
+    if (txHash is! String || !RegExp(r'^[a-fA-F0-9]{64}$').hasMatch(txHash)) {
+      return const SendResult.fail('TRON broadcast outcome is unknown');
     }
-
     return SendResult.ok(txHash, actualAmount: adjustedAmount);
-  }
-
-  BigInt _extractTrxBalance(dynamic data, String contractAddress) {
-    if (data == null) return BigInt.zero;
-    if (contractAddress.isEmpty) {
-      if (data is Map && data['balance'] != null) {
-        return BigInt.from(data['balance'] as int);
-      }
-      return BigInt.zero;
-    }
-    // Token balance
-    if (data is Map) {
-      final List<dynamic> trc20 = (data['trc20'] as List?) ?? [];
-      for (final Map owner in trc20) {
-        for (final key in owner.keys) {
-          if (contractAddress.toUpperCase() == key.toString().toUpperCase()) {
-            final cBalance = owner[key]?.toString();
-            if (cBalance != null) return BigInt.parse(cBalance);
-          }
-        }
-      }
-    }
-    return BigInt.zero;
-  }
-
-  bool _hasUsableTrxBlockData(dynamic data) =>
-      data is Map && data['raw_data'] is Map;
-
-  String _extractTrxBroadcastHash(dynamic data) {
-    if (data is String) return data;
-    if (data is Map) {
-      // A rejected broadcast often still echoes a txid alongside an error
-      // code (SIGERROR / TAPOS_ERROR / ...). Treat those as failure so the
-      // caller does not record a false success.
-      if (TrxApi.trxBroadcastError(data) != null) return '';
-      final direct = data['txid']?.toString();
-      if (direct != null && direct.isNotEmpty) return direct;
-      final nested = data['transaction'] is Map
-          ? data['transaction']['txid']?.toString()
-          : null;
-      if (nested != null && nested.isNotEmpty) return nested;
-      final hash = data['hash']?.toString();
-      if (hash != null && hash.isNotEmpty) return hash;
-    }
-    return '';
   }
 }

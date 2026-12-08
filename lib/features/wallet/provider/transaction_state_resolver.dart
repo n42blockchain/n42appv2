@@ -15,6 +15,7 @@ import 'package:n42_wallet/features/wallet/api/chain_api/xrp_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/xlm_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/xtz_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/ton_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_api/trx_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/zil_api.dart';
 import 'package:n42_wallet/features/wallet/api/sender/evm_sender.dart';
 import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
@@ -50,6 +51,7 @@ class TransactionStateResolver {
   final TokenViewApi _tokenViewApi;
 
   final SolApi _solApi;
+  final TrxApi _trxApi;
   final XlmApi _xlmApi;
   final AdaApi _adaApi;
   final EgldApi _egldApi;
@@ -60,12 +62,14 @@ class TransactionStateResolver {
     SuiApi Function(bool)? suiApiFactory,
     TokenViewApi? tokenViewApi,
     SolApi? solApi,
+    TrxApi? trxApi,
     XlmApi? xlmApi,
     AdaApi? adaApi,
     EgldApi? egldApi,
     NearApi Function(bool)? nearApiFactory,
   }) : _tokenViewApi = tokenViewApi ?? TokenViewApi(),
        _solApi = solApi ?? SolApi(),
+       _trxApi = trxApi ?? TrxApi(),
        _xlmApi = xlmApi ?? XlmApi(),
        _egldApi = egldApi ?? EgldApi(),
        _nearApiFactory = nearApiFactory ?? ((test) => NearApi(isTest: test)),
@@ -747,13 +751,16 @@ class TransactionStateResolver {
   }
 
   Future<int> _resolveTron(TransationRecordModel trm) async {
-    final MessageModel mm = await _tokenViewApi.getTransactionReceiptTrx(
-      trm.txHash,
-      isTest: trm.isTest != 0,
+    final hash = trm.txHash;
+    final network = trm.isTest;
+    if (network != 0 && network != 1) return -1;
+    final receipt = await _trxApi.getTransactionReceipt(
+      hash,
+      isTest: network == 1,
     );
-    if (mm.error) return 0;
-    if (mm.data['error']['code'] != 0) return -1;
-    return _statusFromHex(mm.data['result']['status']);
+    if (trm.txHash != hash || trm.isTest != network || receipt.error) return -1;
+    if (receipt.data == null) return 0;
+    return _statusFromHex(receipt.data['status']);
   }
 
   Future<int> _resolveAlgorand(TransationRecordModel trm) async {

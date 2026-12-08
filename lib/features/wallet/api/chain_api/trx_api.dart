@@ -8,6 +8,7 @@ import 'package:n42_wallet/core/utils/message_model_bridge.dart';
 import 'package:n42_wallet/core/utils/result.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/network/base_api.dart';
+import 'package:n42_wallet/core/network/base_http.dart';
 import 'package:n42_wallet/core/network/request_url.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 import 'package:web3dart/web3dart.dart';
@@ -20,11 +21,18 @@ const String _kTronProApiKey = String.fromEnvironment(
 const Duration _kProxyReadTimeout = Duration(seconds: 4);
 const Duration _kProxyWriteTimeout = Duration(seconds: 6);
 
+typedef TrxBroadcastRequest = Future<HttpStatusResult> Function(
+  String url,
+  Map<String, dynamic> body,
+  Map<String, String> headers,
+);
+
 class TrxApi {
+  final TrxBroadcastRequest? broadcastRequest;
   late String url;
   late Map<String, String> header;
 
-  TrxApi() {
+  TrxApi({this.broadcastRequest}) {
     url = '';
     header = {
       'content-type': 'application/json',
@@ -40,7 +48,13 @@ class TrxApi {
   }) async {
     final result = await baseRPCEth(method, params, isTest: isTest);
     final mm = resultToMessageModel(result);
-    if (mm.error == false) mm.data = hexToInt(mm.data);
+    if (!mm.error) {
+      final raw = mm.data;
+      if (raw is! String || !RegExp(r'^0x[0-9a-fA-F]+$').hasMatch(raw)) {
+        return MessageModel.error()..data = 'Invalid TRON hex quantity';
+      }
+      mm.data = BigInt.parse(raw.substring(2), radix: 16);
+    }
     return mm;
   }
 
@@ -71,6 +85,36 @@ class TrxApi {
 
   Future<MessageModel> getGasPriceTrx({bool isTest = false}) async {
     return _rpcHexResult('eth_gasPrice', [], isTest: isTest);
+  }
+
+  Future<MessageModel> getTransactionReceipt(
+    String txHash, {
+    required bool isTest,
+  }) async {
+    final hash = _normalizedTxHash(txHash);
+    if (hash == null) {
+      return MessageModel.error()..data = 'Invalid TRON transaction hash';
+    }
+    final reply = resultToMessageModel(
+      await baseRPCEth('eth_getTransactionReceipt', [
+        '0x$hash',
+      ], isTest: isTest),
+    );
+    final receipt = reply.data;
+    if (!reply.error &&
+        receipt != null &&
+        (receipt is! Map ||
+            _normalizedTxHash(receipt['transactionHash']) != hash)) {
+      return MessageModel.error()..data = 'Unexpected TRON transaction receipt';
+    }
+    return reply;
+  }
+
+  static String? _normalizedTxHash(Object? value) {
+    if (value is! String) return null;
+    final hash = value.toLowerCase();
+    final bare = hash.startsWith('0x') ? hash.substring(2) : hash;
+    return RegExp(r'^[a-f0-9]{64}$').hasMatch(bare) ? bare : null;
   }
 
   Future<MessageModel> getGasEstimateTrx(
@@ -205,79 +249,52 @@ class TrxApi {
     }
   }
 
-  //广播交易
+  /// Submit only once. An unreachable proxy or an unreadable response can
+  /// follow a successful submission, so a different endpoint is unsafe.
   Future<MessageModel> sendTxTrx(String signStr, {bool isTest = false}) async {
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(signStr);
+    } on FormatException {
+      return MessageModel.error()..data = 'Invalid TRON transaction data';
+    }
+    if (decoded is! Map<String, dynamic>) {
+      return MessageModel.error()..data = 'Invalid TRON transaction data';
+    }
+
     final proxyUrl = ProxyConfig.trxPath(
       'wallet/broadcasttransaction',
       isTest: isTest,
     );
-    final dynamic requestBody;
-    try {
-      requestBody = jsonDecode(signStr);
-    } catch (e) {
-      return MessageModel.error()..data = 'Invalid transaction data: $e';
+    final expectedHash = _normalizedTxHash(decoded['txID'] ?? decoded['txid']);
+    final headers = ProxyConfig.mergeAuthHeaders(proxyUrl, header);
+    final request = broadcastRequest;
+    final response = request == null
+        ? await BaseApi.requestEmptyH.requestWithStatus(
+            proxyUrl,
+            method: 'POST',
+            data: decoded,
+            header: headers,
+            timeout: _kProxyWriteTimeout,
+          )
+        : await request(proxyUrl, decoded, headers);
+    final body = response.jsonObject;
+    if (response.statusCode != 200 || body == null) {
+      return MessageModel.error()..data = 'TRON broadcast outcome is unknown';
     }
 
-    try {
-      final proxyData = await BaseApi.requestEmptyH.post(
-        proxyUrl,
-        params: {},
-        data: requestBody,
-        header: ProxyConfig.mergeAuthHeaders(proxyUrl, header),
-        timeout: _kProxyWriteTimeout,
-      );
-      // A shape we cannot interpret is not a rejection - fall through to the
-      // direct endpoint rather than turning the proxy's oddity into a hard
-      // failure and losing the TronGrid fallback entirely.
-      if (proxyData is Map) {
-        final err = _trxBroadcastError(proxyData);
-        if (err != null) {
-          return MessageModel()
-            ..error = true
-            ..data = err;
-        }
-        final txid = proxyData['txid']?.toString() ?? '';
-        if (txid.isNotEmpty) {
-          return MessageModel()..data = txid;
-        }
-      }
-      // Unusable proxy response: fall through to the direct endpoint.
-    } catch (e) {
-      // Fall back to direct TronGrid when proxy is unavailable.
-      AppLogger.w('TrxApi', 'sendTxTrx proxy error: $e');
+    final rejection = trxBroadcastError(body);
+    if (rejection != null) return MessageModel.error()..data = rejection;
+    final duplicate = _isDuplicateBroadcast(body['code']?.toString());
+    final returnedHash = _normalizedTxHash(body['txid'] ?? body['txID']);
+    final txid = returnedHash ?? (duplicate ? expectedHash : null);
+    if ((body['result'] != true && !duplicate) ||
+        txid == null ||
+        (expectedHash != null && txid != expectedHash)) {
+      return MessageModel.error()..data = 'TRON broadcast outcome is unknown';
     }
-
-    try {
-      final urlStr = RequestUrl().getUrl2(
-        CoinType.TRX.name,
-        'api',
-        isTest: isTest,
-      );
-      final rData = await BaseApi.requestEmptyH.post(
-        '$urlStr/wallet/broadcasttransaction',
-        params: {},
-        data: requestBody,
-        header: header,
-      );
-      final err = _trxBroadcastError(rData);
-      if (err != null) {
-        return MessageModel()
-          ..error = true
-          ..data = err;
-      }
-      final txid = rData['txid']?.toString() ?? '';
-      if (txid.isEmpty) {
-        return MessageModel()
-          ..error = true
-          ..data = 'TRX broadcast returned no txid';
-      }
-      return MessageModel()..data = txid;
-    } catch (e) {
-      return MessageModel.error()..data = e.toString();
-    }
+    return MessageModel()..data = txid;
   }
-
-  String? _trxBroadcastError(dynamic data) => trxBroadcastError(data);
 
   /// Returns a human-readable error string when a TRON broadcast response
   /// signals rejection, or null on success. TRON's broadcasttransaction
@@ -356,7 +373,9 @@ class TrxApi {
         enableRetry: enableRetry,
         timeout: _kProxyReadTimeout,
       );
-      if (!data.containsKey('error')) {
+      if (data is Map &&
+          data.containsKey('result') &&
+          !data.containsKey('error')) {
         return Result.success(data['result']);
       }
     } catch (e) {
@@ -374,6 +393,9 @@ class TrxApi {
         header: header,
         enableRetry: enableRetry,
       );
+      if (data is! Map) {
+        return Result.failure(AppError.blockchain('Invalid TRON RPC response'));
+      }
       if (data.containsKey('error')) {
         final errorMsg = data['error'] is Map
             ? (data['error']['message']?.toString() ?? 'RPC error')
@@ -385,6 +407,9 @@ class TrxApi {
             originalError: data['error'],
           ),
         );
+      }
+      if (!data.containsKey('result')) {
+        return Result.failure(AppError.blockchain('Missing TRON RPC result'));
       }
       return Result.success(data['result']);
     } catch (e, st) {

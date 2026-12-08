@@ -8,7 +8,6 @@ import 'package:n42_wallet/features/wallet/data/transaction_record_dao.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
 import 'package:n42_wallet/features/wallet/api/transaction_api.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
@@ -63,7 +62,6 @@ bool shouldContinueTrxDetailPolling({
 class _TransactionDetailTrxState extends State<TransactionDetailTrx> {
   late final TransactionApi transactionApi = TransactionApi();
   late final AppDatabase db = AppDatabase();
-  late final TokenViewApi tokenViewApi = TokenViewApi();
 
   final searchEditingController = TextEditingController();
   Load load = Load.finish;

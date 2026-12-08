@@ -38,7 +38,6 @@ import 'package:web3dart/web3dart.dart';
 part 'token_view_api_btc.dart';
 part 'token_view_api_eth.dart';
 part 'token_view_api_ns.dart';
-part 'token_view_api_trx.dart';
 
 class TokenViewApi {
   late String url;
@@ -235,7 +234,7 @@ class TokenViewApi {
       case 'Solana':
         return _solApi.sendTransaction(signHash, isTest: netMode != 'main');
       case 'Tron':
-        return await sendTxTrx(signHash, netMode);
+        return TrxApi().sendTxTrx(signHash, isTest: netMode != 'main');
       case 'Cosmos':
         return await AtomApi().sendTxs(signHash);
       case 'Algorand':
@@ -261,7 +260,7 @@ class TokenViewApi {
       case 'Solana':
         return await _solApi.getFeeForMessage(signMessage, isTest: isTest);
       case 'Tron':
-        return await getGasPriceTrx(isTest: isTest);
+        return TrxApi().getGasPriceTrx(isTest: isTest);
       case 'Algorand':
         return await AlgoApi().getTransactionsParams(isTest: isTest);
       case 'Tezos':
