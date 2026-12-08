@@ -91,232 +91,238 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m30(value) =>
       "Remover rede personalizada ${value}? Os saldos nesta rede já não serão exibidos. Seus ativos na cadeia não serão afetados.";
 
-  static String m31(value) => "Est. gás: ~${value} unidades";
+  static String m31(max) =>
+      "A nota é demasiado longa. O limite é de ${max} bytes (um carácter chinês ocupa 3 bytes).";
 
-  static String m32(reason) => "Motivo: ${reason}";
+  static String m32(value) => "Est. gás: ~${value} unidades";
 
-  static String m33(value) => "${value}d desvinculado";
+  static String m33(reason) => "Motivo: ${reason}";
 
-  static String m34(value) => "${value} dias restantes";
+  static String m34(value) => "${value}d desvinculado";
 
-  static String m35(value) =>
+  static String m35(value) => "${value} dias restantes";
+
+  static String m36(value) =>
       "O desempate leva ${value} dias. Seus tokens serão bloqueados durante este período.";
 
-  static String m36(value) => "Você não tem \"${value}\" suficiente";
+  static String m37(value) => "Você não tem \"${value}\" suficiente";
 
-  static String m37(value) => "Falha ao obter conta \"${value}\"";
+  static String m38(value) => "Falha ao obter conta \"${value}\"";
 
-  static String m38(value) =>
+  static String m39(value) =>
       "Mínimo de ${value} XRP para primeira transferência";
 
-  static String m39(count) => "Adicionar (${count})";
+  static String m40(count) => "Adicionar (${count})";
 
-  static String m40(count) =>
+  static String m41(count) =>
       "${Intl.plural(count, one: '1 novo token detectado', other: 'Novos tokens ${count} detectados')} — toque para revisar";
 
-  static String m41(value) => "Nenhuma rede ${value} adicionada.";
+  static String m42(symbol, amount) =>
+      "Para enviar ${symbol}, esta carteira precisa de pelo menos ${amount} TON para pagar as taxas de rede. Os TON não utilizados serão devolvidos.";
 
-  static String m42(value) =>
+  static String m43(value) => "Nenhuma rede ${value} adicionada.";
+
+  static String m44(value) =>
       "${value} tem transações não finalizadas, por favor tente novamente mais tarde.";
 
-  static String m43(value) => "Nenhum endereço encontrado para ${value}.";
+  static String m45(value) => "Nenhum endereço encontrado para ${value}.";
 
-  static String m44(value) => "Saldo insuficiente de ${value}.";
-
-  static String m45(value, value1) =>
-      "Cada conta XRP deve reservar ${value} XRP (${value1} drops) como base, que não pode ser gasto.";
-
-  static String m46(value, value1) =>
-      "Para cada objeto que a conta possui, ${value} XRP (${value1} drops) é adicionado à reserva.";
+  static String m46(value) => "Saldo insuficiente de ${value}.";
 
   static String m47(value, value1) =>
+      "Cada conta XRP deve reservar ${value} XRP (${value1} drops) como base, que não pode ser gasto.";
+
+  static String m48(value, value1) =>
+      "Para cada objeto que a conta possui, ${value} XRP (${value1} drops) é adicionado à reserva.";
+
+  static String m49(value, value1) =>
       "Esta conta possui ${value} objetos, o que significa que ${value1} XRP adicional é reservado.";
 
-  static String m48(message) => "Falha ao entrar na sala\n${message}";
+  static String m50(message) => "Falha ao entrar na sala\n${message}";
 
-  static String m49(value) => "Padrão incorreto, restam ${value} tentativas";
+  static String m51(value) => "Padrão incorreto, restam ${value} tentativas";
 
-  static String m50(value) => "Padrão incorreto, resta ${value} tentativa";
+  static String m52(value) => "Padrão incorreto, resta ${value} tentativa";
 
-  static String m51(value) =>
+  static String m53(value) =>
       "Você configurou com sucesso um ${value} e começará a verificação com a N42Wallet!";
 
-  static String m52(value) =>
+  static String m54(value) =>
       "Junte-se ao meu grupo ${value} na @N42Wallet para ser um minerador inicial de uma blockchain Layer 1 e ganhe criptomoedas no seu celular!";
 
-  static String m53(value, value1) =>
+  static String m55(value, value1) =>
       "Tem certeza de que deseja bloquear ${value} N até ${value1} para executar um nó?";
 
-  static String m54(value) => "Falha na importação:${value}";
+  static String m56(value) => "Falha na importação:${value}";
 
-  static String m55(value) =>
+  static String m57(value) =>
       "É necessário um saldo de staking de pelo menos ${value} para receber recompensas.";
 
-  static String m56(value, value1) =>
+  static String m58(value, value1) =>
       "${value} N a cada ${value1} blocos minerados";
 
-  static String m57(value) => "Deve ter ${value} caracteres";
+  static String m59(value) => "Deve ter ${value} caracteres";
 
-  static String m58(symbol) => "Valor (${symbol})";
+  static String m60(symbol) => "Valor (${symbol})";
 
-  static String m59(amount, symbol) => "Saldo: ${amount} ${symbol}";
+  static String m61(amount, symbol) => "Saldo: ${amount} ${symbol}";
 
-  static String m60(label) =>
+  static String m62(label) =>
       "Declarar “${label}” vencedor e liquidar? Não pode ser desfeito.";
 
-  static String m61(n) => "${n} min";
+  static String m63(n) => "${n} min";
 
-  static String m62(n) => "Resultado ${n}";
+  static String m64(n) => "Resultado ${n}";
 
-  static String m63(label, pct) => "${label} vence (${pct}%)";
+  static String m65(label, pct) => "${label} vence (${pct}%)";
 
-  static String m64(shares, avg, after) =>
+  static String m66(shares, avg, after) =>
       "Est. ${shares} cotas · méd ${avg}% · após ${after}%";
 
-  static String m65(reason) => "Falha no resgate: ${reason}";
+  static String m67(reason) => "Falha no resgate: ${reason}";
 
-  static String m66(label) => "Resultado: ${label}";
+  static String m68(label) => "Resultado: ${label}";
 
-  static String m67(n) => "Vender ${n}";
+  static String m69(n) => "Vender ${n}";
 
-  static String m68(value) => "Saldo insuficiente de ${value}.";
+  static String m70(value) => "Saldo insuficiente de ${value}.";
 
-  static String m69(value) => "${value} a caminho...";
+  static String m71(value) => "${value} a caminho...";
 
-  static String m70(value) =>
+  static String m72(value) =>
       "${value} trocados no app serão distribuídos em breve para sua carteira e não podem ser vendidos por este processo. Pode ser usado para executar um nó.";
 
-  static String m71(value) => "Máximo de ${value} caracteres";
+  static String m73(value) => "Máximo de ${value} caracteres";
 
-  static String m72(value) => "A rede ${value} já é suportada pelo APP!";
-
-  static String m73(value) =>
-      "A rede ${value} já é suportada pelo APP, deseja adicioná-la?";
-
-  static String m74(value) =>
-      "Falha no teste de conexão do endereço da rede ${value}!";
+  static String m74(value) => "A rede ${value} já é suportada pelo APP!";
 
   static String m75(value) =>
+      "A rede ${value} já é suportada pelo APP, deseja adicioná-la?";
+
+  static String m76(value) =>
+      "Falha no teste de conexão do endereço da rede ${value}!";
+
+  static String m77(value) =>
       "O RPC informa o ID de Rede ${value}, que não corresponde ao valor inserido.";
 
-  static String m76(address, asset) =>
+  static String m78(address, asset) =>
       "O endereço do destinatário ${address} não ativou o ativo ${asset} (opt-in) e não pode recebê-lo.";
 
-  static String m77(spender, token) =>
+  static String m79(spender, token) =>
       "Revogar a permissão de ${spender} para gastar os seus ${token}? Será enviada uma transação com uma taxa de gás.";
 
-  static String m78(action) => "Aprovar ${action}";
+  static String m80(action) => "Aprovar ${action}";
 
-  static String m79(name) => "${name} · Apresentação do ativo";
+  static String m81(name) => "${name} · Apresentação do ativo";
 
-  static String m80(index) =>
+  static String m82(index) =>
       "Operação #${index}: endereço ou montante inválido";
 
-  static String m81(amount, count) =>
+  static String m83(amount, count) =>
       "Existem ${amount} BTC noutros ${count} endereços desta carteira, por exemplo em endereços de troco criados por outra aplicação. Esta aplicação gere apenas o primeiro endereço.";
 
-  static String m82(action) => "Confirmar ${action}";
+  static String m84(action) => "Confirmar ${action}";
 
-  static String m83(key) => "Chave pública: ${key}";
+  static String m85(key) => "Chave pública: ${key}";
 
-  static String m84(count) => "${count} dispositivo(s) encontrado(s)";
+  static String m86(count) => "${count} dispositivo(s) encontrado(s)";
 
-  static String m85(name) => "Filtro ${name}";
+  static String m87(name) => "Filtro ${name}";
 
-  static String m86(name, gift) => "${name} enviou ${gift}";
+  static String m88(name, gift) => "${name} enviou ${gift}";
 
-  static String m87(reason) => "Falha ao carregar: ${reason}";
+  static String m89(reason) => "Falha ao carregar: ${reason}";
 
-  static String m88(name) => "${name} entrou";
+  static String m90(name) => "${name} entrou";
 
-  static String m89(count) => "${count} espectadores";
+  static String m91(count) => "${count} espectadores";
 
-  static String m90(value) => "Cadeia principal em falta para ${value}";
+  static String m92(value) => "Cadeia principal em falta para ${value}";
 
-  static String m91(time) => "Encerra em ${time}";
+  static String m93(time) => "Encerra em ${time}";
 
-  static String m92(shares) => "Detido: ${shares}";
+  static String m94(shares) => "Detido: ${shares}";
 
-  static String m93(amount, symbol) => "Volume: ${amount} ${symbol}";
+  static String m95(amount, symbol) => "Volume: ${amount} ${symbol}";
 
-  static String m94(name) => "Remover ${name}?";
+  static String m96(name) => "Remover ${name}?";
 
-  static String m95(host) =>
+  static String m97(host) =>
       "Nome de anfitrião RPC internacionalizado: ${host}\\nEste nome pode assemelhar-se a outro serviço. Verifique o nome de anfitrião ASCII de forma independente.";
 
-  static String m96(amount, symbol, protocol) =>
+  static String m98(amount, symbol, protocol) =>
       "Fazer staking de ${amount} ${symbol} com ${protocol}? Será enviada uma transação on-chain a partir da sua carteira.";
 
-  static String m97(name, decimals) => "${name} · ${decimals} casas decimais";
+  static String m99(name, decimals) => "${name} · ${decimals} casas decimais";
 
-  static String m98(asset, contract, address) =>
+  static String m100(asset, contract, address) =>
       "O ativo ${asset} (${contract}) não foi adicionado à conta ${address}.";
 
-  static String m99(imported, skipped) =>
+  static String m101(imported, skipped) =>
       "Carteiras importadas: ${imported}. Ignoradas: ${skipped}.";
 
-  static String m100(value) => "Saldo: ${value}";
+  static String m102(value) => "Saldo: ${value}";
 
-  static String m101(value) => "Taxa Base: ${value} Gwei";
+  static String m103(value) => "Taxa Base: ${value} Gwei";
 
-  static String m102(value) =>
+  static String m104(value) =>
       "Área de transferência é apagada automaticamente em ${value}s";
 
-  static String m103(value) => "Linha ${value}: campos em falta";
+  static String m105(value) => "Linha ${value}: campos em falta";
 
-  static String m104(value) => "${value}d";
+  static String m106(value) => "${value}d";
 
-  static String m105(value) => "Conectado a ${value}";
+  static String m107(value) => "Conectado a ${value}";
 
-  static String m106(value) => "Gas: ${value}";
+  static String m108(value) => "Gas: ${value}";
 
-  static String m107(value) => "${value}h";
+  static String m109(value) => "${value}h";
 
-  static String m108(value) => "Destinatários válidos importados (${value})";
+  static String m110(value) => "Destinatários válidos importados (${value})";
 
-  static String m109(quote, base) => "Preço Limite (${quote} por ${base})";
+  static String m111(quote, base) => "Preço Limite (${quote} por ${base})";
 
-  static String m110(value) => "Limite ${value}";
+  static String m112(value) => "Limite ${value}";
 
-  static String m111(value) => "Mercados (${value})";
+  static String m113(value) => "Mercados (${value})";
 
-  static String m112(value) => "Saldo mínimo: ${value}";
+  static String m114(value) => "Saldo mínimo: ${value}";
 
-  static String m113(value) => "Ordens (${value})";
+  static String m115(value) => "Ordens (${value})";
 
-  static String m114(value) => "Posições (${value})";
+  static String m116(value) => "Posições (${value})";
 
-  static String m115(value) => "Destinatários: ${value}";
+  static String m117(value) => "Destinatários: ${value}";
 
-  static String m116(value) => "Token encontrado: ${value}";
+  static String m118(value) => "Token encontrado: ${value}";
 
-  static String m117(value) => "Token: ${value}";
+  static String m119(value) => "Token: ${value}";
 
-  static String m118(value) => "Transação: ${value}";
+  static String m120(value) => "Transação: ${value}";
 
-  static String m119(valid, issues) =>
+  static String m121(valid, issues) =>
       "Válidos: ${valid}. Problemas: ${issues}.";
 
-  static String m120(value) => "… e mais ${value} problemas";
+  static String m122(value) => "… e mais ${value} problemas";
 
-  static String m121(volume, interest) =>
+  static String m123(volume, interest) =>
       "Vol.: ${volume} · Posições em aberto: ${interest}";
 
-  static String m122(value) => "Carteira ${value}";
+  static String m124(value) => "Carteira ${value}";
 
-  static String m123(value) => "Atualizado há ${value}h";
+  static String m125(value) => "Atualizado há ${value}h";
 
-  static String m124(value) => "Atualizado há ${value}m";
+  static String m126(value) => "Atualizado há ${value}m";
 
-  static String m125(number) => "Bloco nº ${number}";
+  static String m127(number) => "Bloco nº ${number}";
 
-  static String m126(index) => "Dispositivo ${index}";
+  static String m128(index) => "Dispositivo ${index}";
 
-  static String m127(value) => "${value} ms";
+  static String m129(value) => "${value} ms";
 
-  static String m128(count) => "${count} transações";
+  static String m130(count) => "${count} transações";
 
-  static String m129(value) => "0~${value} caracteres";
+  static String m131(value) => "0~${value} caracteres";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -2360,6 +2366,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_send_memo_label": MessageLookupByLibrary.simpleMessage(
       "Memo/nota (opcional)",
     ),
+    "g_key_send_memo_too_long": m31,
     "g_key_share_code": MessageLookupByLibrary.simpleMessage(
       "Compartilhar código QR",
     ),
@@ -2372,11 +2379,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_sim_balance_changes": MessageLookupByLibrary.simpleMessage(
       "Alterações estimadas do saldo",
     ),
-    "g_key_sim_gas_estimate": m31,
+    "g_key_sim_gas_estimate": m32,
     "g_key_sim_reverted": MessageLookupByLibrary.simpleMessage(
       "A transação provavelmente falhará",
     ),
-    "g_key_sim_reverted_reason": m32,
+    "g_key_sim_reverted_reason": m33,
     "g_key_sim_simulating": MessageLookupByLibrary.simpleMessage(
       "Simulando transação…",
     ),
@@ -2401,8 +2408,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Transação criada, mas a transmissão dentro da carteira para esta cadeia ainda não é suportada.",
     ),
     "g_key_stake_commission": MessageLookupByLibrary.simpleMessage("Comissão"),
-    "g_key_stake_d_unbond": m33,
-    "g_key_stake_days_remaining": m34,
+    "g_key_stake_d_unbond": m34,
+    "g_key_stake_days_remaining": m35,
     "g_key_stake_estimated_daily": MessageLookupByLibrary.simpleMessage(
       "Est. Recompensa Diária",
     ),
@@ -2473,7 +2480,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_stake_unbonding": MessageLookupByLibrary.simpleMessage(
       "Desbloqueando",
     ),
-    "g_key_stake_unbonding_warning": m35,
+    "g_key_stake_unbonding_warning": m36,
     "g_key_stake_unstake": MessageLookupByLibrary.simpleMessage(
       "Desfazer Stake",
     ),
@@ -2489,7 +2496,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_t_16": MessageLookupByLibrary.simpleMessage("Taxa máxima de gás"),
     "g_key_t_17": MessageLookupByLibrary.simpleMessage("Taxa máxima por gás"),
     "g_key_t_2": MessageLookupByLibrary.simpleMessage("Pendente"),
-    "g_key_t_29": m36,
+    "g_key_t_29": m37,
     "g_key_t_3": MessageLookupByLibrary.simpleMessage("Falhou"),
     "g_key_t_31": MessageLookupByLibrary.simpleMessage("Prosseguir"),
     "g_key_t_32": MessageLookupByLibrary.simpleMessage("Senha da carteira"),
@@ -2508,7 +2515,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Digite um número inteiro maior que 0.",
     ),
     "g_key_t_44": MessageLookupByLibrary.simpleMessage("Falha ao obter dados"),
-    "g_key_t_45": m37,
+    "g_key_t_45": m38,
     "g_key_t_46": MessageLookupByLibrary.simpleMessage(
       "Verificar conta do endereço de recebimento",
     ),
@@ -2519,17 +2526,17 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_t_51": MessageLookupByLibrary.simpleMessage(
       "Verificação da conta bem-sucedida",
     ),
-    "g_key_t_52": m38,
+    "g_key_t_52": m39,
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("Gás Utilizado"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("Gás"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage(
       "Adicionar",
     ),
-    "g_key_token_discovery_add_selected": m39,
+    "g_key_token_discovery_add_selected": m40,
     "g_key_token_discovery_added": MessageLookupByLibrary.simpleMessage(
       "Token adicionado",
     ),
-    "g_key_token_discovery_banner": m40,
+    "g_key_token_discovery_banner": m41,
     "g_key_token_discovery_deselect_all": MessageLookupByLibrary.simpleMessage(
       "Desmarcar tudo",
     ),
@@ -2545,6 +2552,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_token_discovery_title": MessageLookupByLibrary.simpleMessage(
       "Tokens descobertos",
     ),
+    "g_key_ton_jetton_fee_needed": m42,
+    "g_key_ton_recipient_is_jetton_wallet":
+        MessageLookupByLibrary.simpleMessage(
+          "Este endereço pertence a um contrato de carteira Jetton. Os tokens enviados para este endereço não podem ser recuperados. Introduza o endereço da carteira TON do destinatário.",
+        ),
     "g_key_tran_1": MessageLookupByLibrary.simpleMessage(
       "Histórico de transações",
     ),
@@ -2712,8 +2724,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_wallet_k56": MessageLookupByLibrary.simpleMessage("Nonce"),
     "g_key_wallet_k57": MessageLookupByLibrary.simpleMessage("Acelerar"),
     "g_key_wallet_k58": MessageLookupByLibrary.simpleMessage("Nota"),
-    "g_key_wallet_m1": m41,
-    "g_key_wallet_m19": m42,
+    "g_key_wallet_m1": m43,
+    "g_key_wallet_m19": m44,
     "g_key_wallet_m2": MessageLookupByLibrary.simpleMessage(
       "O token atual não foi adicionado.",
     ),
@@ -2723,11 +2735,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_wallet_m22": MessageLookupByLibrary.simpleMessage(
       "Importar Carteira",
     ),
-    "g_key_wallet_m3": m43,
+    "g_key_wallet_m3": m45,
     "g_key_wallet_m4": MessageLookupByLibrary.simpleMessage(
       "O saldo do token atual é insuficiente.",
     ),
-    "g_key_wallet_m5": m44,
+    "g_key_wallet_m5": m46,
     "g_key_wallet_m6": MessageLookupByLibrary.simpleMessage(
       "Erro de assinatura",
     ),
@@ -2755,13 +2767,13 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_xml_0": MessageLookupByLibrary.simpleMessage("Reservado"),
     "g_key_xml_1": MessageLookupByLibrary.simpleMessage("Reserva Base"),
-    "g_key_xml_11": m45,
+    "g_key_xml_11": m47,
     "g_key_xml_2": MessageLookupByLibrary.simpleMessage("Reserva Incremental"),
-    "g_key_xml_22": m46,
+    "g_key_xml_22": m48,
     "g_key_xml_3": MessageLookupByLibrary.simpleMessage(
       "Contagem de Objetos Possuídos",
     ),
-    "g_key_xml_33": m47,
+    "g_key_xml_33": m49,
     "g_key_xml_4": MessageLookupByLibrary.simpleMessage(
       "Como calcular o valor total reservado",
     ),
@@ -2771,7 +2783,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_live_ended": MessageLookupByLibrary.simpleMessage(
       "O stream ao vivo terminou",
     ),
-    "g_live_enter_room_failed": m48,
+    "g_live_enter_room_failed": m50,
     "g_live_follow": MessageLookupByLibrary.simpleMessage("Seguir"),
     "g_live_follow_wip": MessageLookupByLibrary.simpleMessage(
       "Seguir em breve",
@@ -2790,7 +2802,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_lock_key20": MessageLookupByLibrary.simpleMessage(
       "Desenhe o gesto atual",
     ),
-    "g_lock_key21": m49,
+    "g_lock_key21": m51,
     "g_lock_key22": MessageLookupByLibrary.simpleMessage(
       "Redefinir senha por gesto",
     ),
@@ -2800,7 +2812,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_lock_key24": MessageLookupByLibrary.simpleMessage(
       "Adicionar Senha da Carteira?",
     ),
-    "g_lock_key25": m50,
+    "g_lock_key25": m52,
     "g_lock_key26": MessageLookupByLibrary.simpleMessage(
       "Verificação de Transferência",
     ),
@@ -2897,12 +2909,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Compartilhar com amigos",
     ),
     "g_mining_key62": MessageLookupByLibrary.simpleMessage("Continuar"),
-    "g_mining_key63": m51,
-    "g_mining_key73": m52,
+    "g_mining_key63": m53,
+    "g_mining_key73": m54,
     "g_mining_key74": MessageLookupByLibrary.simpleMessage(
       "Acabei de configurar um nó na @N42Wallet e comecei a verificação em dispositivos móveis! Venha se juntar a mim. O futuro descentralizado é móvel!",
     ),
-    "g_mining_key76": m53,
+    "g_mining_key76": m55,
     "g_mining_key82": MessageLookupByLibrary.simpleMessage("mineral"),
     "g_mining_key83": MessageLookupByLibrary.simpleMessage("Nó"),
     "g_mining_key84": MessageLookupByLibrary.simpleMessage("Rede"),
@@ -2939,7 +2951,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_108": MessageLookupByLibrary.simpleMessage(
       "Formato de dados criptografados não suportado!",
     ),
-    "g_mining_key_109": m54,
+    "g_mining_key_109": m56,
     "g_mining_key_11": MessageLookupByLibrary.simpleMessage(
       "Recompensas de Ontem",
     ),
@@ -2957,7 +2969,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_115": MessageLookupByLibrary.simpleMessage(
       "O resgate leva algum tempo, por favor aguarde um momento!",
     ),
-    "g_mining_key_116": m55,
+    "g_mining_key_116": m57,
     "g_mining_key_12": MessageLookupByLibrary.simpleMessage(
       "A recompensa acumula diariamente e só é enviada para sua carteira N quando atinge ~0,5 N.",
     ),
@@ -3049,7 +3061,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_70": MessageLookupByLibrary.simpleMessage(
       "100 blocos/dia~15 mins",
     ),
-    "g_mining_key_71": m56,
+    "g_mining_key_71": m58,
     "g_mining_key_72": MessageLookupByLibrary.simpleMessage(
       "128 segundos por verificação",
     ),
@@ -3123,7 +3135,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_97": MessageLookupByLibrary.simpleMessage(
       "Por favor, digite a senha de criptografia",
     ),
-    "g_mining_key_98": m57,
+    "g_mining_key_98": m59,
     "g_mining_key_99": MessageLookupByLibrary.simpleMessage(
       "Por favor, digite novamente sua senha para confirmar",
     ),
@@ -3202,8 +3214,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_pred_add_outcome": MessageLookupByLibrary.simpleMessage(
       "Adicionar resultado",
     ),
-    "g_pred_amount_input": m58,
-    "g_pred_balance": m59,
+    "g_pred_amount_input": m60,
+    "g_pred_balance": m61,
     "g_pred_buy": MessageLookupByLibrary.simpleMessage("Comprar"),
     "g_pred_cancel_refund": MessageLookupByLibrary.simpleMessage(
       "Cancelar e reembolsar",
@@ -3215,7 +3227,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_pred_confirm_resolve": MessageLookupByLibrary.simpleMessage(
       "Confirmar resolução",
     ),
-    "g_pred_confirm_resolve_msg": m60,
+    "g_pred_confirm_resolve_msg": m62,
     "g_pred_create_title": MessageLookupByLibrary.simpleMessage(
       "Iniciar previsão",
     ),
@@ -3257,10 +3269,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_pred_err_slippage": MessageLookupByLibrary.simpleMessage(
       "Slippage excedido, tente novamente",
     ),
-    "g_pred_minutes": m61,
+    "g_pred_minutes": m63,
     "g_pred_no": MessageLookupByLibrary.simpleMessage("Não"),
-    "g_pred_outcome_n": m62,
-    "g_pred_outcome_win": m63,
+    "g_pred_outcome_n": m64,
+    "g_pred_outcome_win": m65,
     "g_pred_outcomes": MessageLookupByLibrary.simpleMessage("Resultados"),
     "g_pred_pick_winner": MessageLookupByLibrary.simpleMessage(
       "Escolha o resultado vencedor para liquidar (fundos pelo resultado)",
@@ -3270,11 +3282,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_pred_q_hint": MessageLookupByLibrary.simpleMessage(
       "Pergunta de previsão, ex.: Quem vence esta rodada?",
     ),
-    "g_pred_quote_info": m64,
-    "g_pred_redeem_failed": m65,
+    "g_pred_quote_info": m66,
+    "g_pred_redeem_failed": m67,
     "g_pred_resolved": MessageLookupByLibrary.simpleMessage("Resolvido"),
-    "g_pred_result_label": m66,
-    "g_pred_sell_n": m67,
+    "g_pred_result_label": m68,
+    "g_pred_sell_n": m69,
     "g_pred_unlimited": MessageLookupByLibrary.simpleMessage(
       "Sem limite (fecho manual)",
     ),
@@ -3312,7 +3324,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_share_v3_key_6": MessageLookupByLibrary.simpleMessage("Indicar via"),
     "g_share_v3_key_7": MessageLookupByLibrary.simpleMessage("Ligação"),
     "g_share_v3_key_8": MessageLookupByLibrary.simpleMessage("código"),
-    "g_swap_key_14": m68,
+    "g_swap_key_14": m70,
     "g_swap_key_15": MessageLookupByLibrary.simpleMessage(
       "Erro ao obter preço da moeda.",
     ),
@@ -3326,7 +3338,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_swap_key_19": MessageLookupByLibrary.simpleMessage(
       "Sua troca será distribuída em breve. Por favor, aguarde.",
     ),
-    "g_swap_key_20": m69,
+    "g_swap_key_20": m71,
     "g_swap_key_21": MessageLookupByLibrary.simpleMessage(
       "Custos para executar um nó: Verificação em Grupo 1-49 N Nó Básico: 50 N Nó Premium: 100 N Nó Pro: 500 N.",
     ),
@@ -3340,7 +3352,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_swap_key_29": MessageLookupByLibrary.simpleMessage("Novo Saldo"),
     "g_swap_key_3": MessageLookupByLibrary.simpleMessage("Você paga"),
     "g_swap_key_30": MessageLookupByLibrary.simpleMessage("Data"),
-    "g_swap_key_31": m70,
+    "g_swap_key_31": m72,
     "g_swap_key_32": MessageLookupByLibrary.simpleMessage(
       "Trocas podem ser visualizadas nos exploradores de blockchain relevantes (Etherscan, BscScan, TRONSCAN e o nosso próprio).",
     ),
@@ -3360,7 +3372,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_theme_style_custom": MessageLookupByLibrary.simpleMessage(
       "Personalizado",
     ),
-    "g_token_m_key_1": m71,
+    "g_token_m_key_1": m73,
     "g_token_m_key_10": MessageLookupByLibrary.simpleMessage(
       "Qualquer pessoa pode criar um token, incluindo versões falsas de tokens existentes. Sempre pesquise um token antes de importá-lo.",
     ),
@@ -3381,9 +3393,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_token_m_key_21": MessageLookupByLibrary.simpleMessage(
       "Erro de Formato!",
     ),
-    "g_token_m_key_22": m72,
-    "g_token_m_key_23": m73,
-    "g_token_m_key_24": m74,
+    "g_token_m_key_22": m74,
+    "g_token_m_key_23": m75,
+    "g_token_m_key_24": m76,
     "g_token_m_key_3": MessageLookupByLibrary.simpleMessage("Importar tokens"),
     "g_token_m_key_4": MessageLookupByLibrary.simpleMessage("Todas as redes"),
     "g_token_m_key_5": MessageLookupByLibrary.simpleMessage(
@@ -3400,7 +3412,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_token_m_key_chainid_conflict": MessageLookupByLibrary.simpleMessage(
       "Este ID de Rede já está em uso por outra rede.",
     ),
-    "g_token_m_key_chainid_mismatch": m75,
+    "g_token_m_key_chainid_mismatch": m77,
     "g_tx_risk_caution": MessageLookupByLibrary.simpleMessage("Cuidado"),
     "g_tx_risk_danger": MessageLookupByLibrary.simpleMessage("Alto Risco"),
     "g_tx_risk_safe": MessageLookupByLibrary.simpleMessage("Seguro"),
@@ -3425,7 +3437,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_address_or_ens": MessageLookupByLibrary.simpleMessage(
       "Endereço ou nome ENS",
     ),
-    "g_ui3_algo_recipient_no_asset": m76,
+    "g_ui3_algo_recipient_no_asset": m78,
     "g_ui3_approvals_empty": MessageLookupByLibrary.simpleMessage(
       "Estes contratos não têm permissões.",
     ),
@@ -3433,7 +3445,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Não foi possível verificar as permissões nesta rede.",
     ),
     "g_ui3_approvals_revoke": MessageLookupByLibrary.simpleMessage("Revogar"),
-    "g_ui3_approvals_revoke_confirm": m77,
+    "g_ui3_approvals_revoke_confirm": m79,
     "g_ui3_approvals_scope": MessageLookupByLibrary.simpleMessage(
       "Verifica as permissões dos seus tokens para contratos comuns de DEX, agregadores e mercados de NFT.",
     ),
@@ -3443,14 +3455,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_approvals_unlimited": MessageLookupByLibrary.simpleMessage(
       "Ilimitado",
     ),
-    "g_ui3_approve_action": m78,
+    "g_ui3_approve_action": m80,
     "g_ui3_approve_failed": MessageLookupByLibrary.simpleMessage(
       "Falha na aprovação",
     ),
     "g_ui3_asset_controls_body": MessageLookupByLibrary.simpleMessage(
       "Estas definições afetam apenas a apresentação nesta carteira. Ocultar não revoga aprovações nem altera saldos. A quarentena também impede abrir este ativo a partir da lista da carteira. As interações com DApps não são bloqueadas.",
     ),
-    "g_ui3_asset_controls_title": m79,
+    "g_ui3_asset_controls_title": m81,
     "g_ui3_asset_display_controls": MessageLookupByLibrary.simpleMessage(
       "Definições de apresentação de ativos",
     ),
@@ -3495,7 +3507,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_batch_nft_transfer": MessageLookupByLibrary.simpleMessage(
       "Transferência de NFT em lote",
     ),
-    "g_ui3_batch_operation_invalid": m80,
+    "g_ui3_batch_operation_invalid": m82,
     "g_ui3_borrow": MessageLookupByLibrary.simpleMessage("Pedir emprestado"),
     "g_ui3_borrow_apr": MessageLookupByLibrary.simpleMessage(
       "APR de empréstimo",
@@ -3503,7 +3515,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_borrow_submitted": MessageLookupByLibrary.simpleMessage(
       "Empréstimo submetido",
     ),
-    "g_ui3_btc_other_addresses": m81,
+    "g_ui3_btc_other_addresses": m83,
     "g_ui3_calldata_required": MessageLookupByLibrary.simpleMessage(
       "Calldata é obrigatório",
     ),
@@ -3522,7 +3534,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_close_all_tabs_confirm": MessageLookupByLibrary.simpleMessage(
       "Fechar todos os separadores?",
     ),
-    "g_ui3_confirm_action": m82,
+    "g_ui3_confirm_action": m84,
     "g_ui3_copy_template": MessageLookupByLibrary.simpleMessage(
       "Copiar modelo",
     ),
@@ -3604,7 +3616,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_falcon_owner_changed": MessageLookupByLibrary.simpleMessage(
       "O titular da carteira mudou",
     ),
-    "g_ui3_falcon_public_key": m83,
+    "g_ui3_falcon_public_key": m85,
     "g_ui3_falcon_query_previous": MessageLookupByLibrary.simpleMessage(
       "Consultar envio anterior",
     ),
@@ -3638,7 +3650,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_hw_bt_permission_title": MessageLookupByLibrary.simpleMessage(
       "Permissão de Bluetooth necessária",
     ),
-    "g_ui3_hw_devices_found": m84,
+    "g_ui3_hw_devices_found": m86,
     "g_ui3_hw_ledger_device": MessageLookupByLibrary.simpleMessage(
       "Dispositivo Ledger",
     ),
@@ -3749,7 +3761,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_filter_mono": MessageLookupByLibrary.simpleMessage(
       "Preto e branco",
     ),
-    "g_ui3_live_filter_named": m85,
+    "g_ui3_live_filter_named": m87,
     "g_ui3_live_filter_natural": MessageLookupByLibrary.simpleMessage(
       "Tom natural",
     ),
@@ -3764,13 +3776,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_gift_diamond": MessageLookupByLibrary.simpleMessage("Diamante"),
     "g_ui3_live_gift_rocket": MessageLookupByLibrary.simpleMessage("Foguetão"),
     "g_ui3_live_gift_rose": MessageLookupByLibrary.simpleMessage("Rosa"),
-    "g_ui3_live_gift_sent": m86,
+    "g_ui3_live_gift_sent": m88,
     "g_ui3_live_hold_compare": MessageLookupByLibrary.simpleMessage(
       "Mantenha premido para ver o original",
     ),
     "g_ui3_live_like": MessageLookupByLibrary.simpleMessage("Gosto"),
     "g_ui3_live_list": MessageLookupByLibrary.simpleMessage("Diretos"),
-    "g_ui3_live_load_failed": m87,
+    "g_ui3_live_load_failed": m89,
     "g_ui3_live_mute": MessageLookupByLibrary.simpleMessage("Silenciar"),
     "g_ui3_live_pause_video": MessageLookupByLibrary.simpleMessage(
       "Pausar vídeo",
@@ -3810,11 +3822,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "Mude para uma câmara traseira compatível com lanterna",
     ),
     "g_ui3_live_unmute": MessageLookupByLibrary.simpleMessage("Ativar som"),
-    "g_ui3_live_user_joined": m88,
+    "g_ui3_live_user_joined": m90,
     "g_ui3_live_video_unavailable": MessageLookupByLibrary.simpleMessage(
       "Vídeo indisponível. As outras funções do direto continuam a funcionar.",
     ),
-    "g_ui3_live_viewers": m89,
+    "g_ui3_live_viewers": m91,
     "g_ui3_live_waiting_video": MessageLookupByLibrary.simpleMessage(
       "A aguardar vídeo…",
     ),
@@ -3822,7 +3834,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_market": MessageLookupByLibrary.simpleMessage("Mercado"),
     "g_ui3_method": MessageLookupByLibrary.simpleMessage("Método"),
     "g_ui3_min_balance": MessageLookupByLibrary.simpleMessage("Saldo mínimo"),
-    "g_ui3_missing_parent_chain": m90,
+    "g_ui3_missing_parent_chain": m92,
     "g_ui3_nft_transfer_unsupported": MessageLookupByLibrary.simpleMessage(
       "A transferência de NFT não é suportada",
     ),
@@ -3846,27 +3858,27 @@ class MessageLookup extends MessageLookupByLibrary {
       "Reclamar reembolso",
     ),
     "g_ui3_pred_closed": MessageLookupByLibrary.simpleMessage("Encerrado"),
-    "g_ui3_pred_closes_in": m91,
-    "g_ui3_pred_held": m92,
+    "g_ui3_pred_closes_in": m93,
+    "g_ui3_pred_held": m94,
     "g_ui3_pred_redeem_winnings": MessageLookupByLibrary.simpleMessage(
       "Resgatar ganhos",
     ),
     "g_ui3_pred_resolve": MessageLookupByLibrary.simpleMessage("Resolver"),
-    "g_ui3_pred_volume": m93,
+    "g_ui3_pred_volume": m95,
     "g_ui3_receipt_lookup_failed": MessageLookupByLibrary.simpleMessage(
       "Falha ao consultar o recibo",
     ),
     "g_ui3_remove_asset_message": MessageLookupByLibrary.simpleMessage(
       "Deixará de ser apresentado nesta carteira. Os seus ativos na blockchain não são afetados.",
     ),
-    "g_ui3_remove_asset_title": m94,
+    "g_ui3_remove_asset_title": m96,
     "g_ui3_remove_search_history_title": MessageLookupByLibrary.simpleMessage(
       "Remover esta pesquisa recente?",
     ),
     "g_ui3_rpc_genesis_unverified": MessageLookupByLibrary.simpleMessage(
       "Não é possível verificar o bloco génese do RPC. A rede não foi adicionada.",
     ),
-    "g_ui3_rpc_idn_hostname_warning": m95,
+    "g_ui3_rpc_idn_hostname_warning": m97,
     "g_ui3_rpc_url_not_configured": MessageLookupByLibrary.simpleMessage(
       "URL de RPC não configurado",
     ),
@@ -3896,7 +3908,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_similar_address_title": MessageLookupByLibrary.simpleMessage(
       "Verifique o endereço completo do destinatário",
     ),
-    "g_ui3_stake_confirm_message": m96,
+    "g_ui3_stake_confirm_message": m98,
     "g_ui3_supply": MessageLookupByLibrary.simpleMessage("Depositar"),
     "g_ui3_supply_apy": MessageLookupByLibrary.simpleMessage("APY de depósito"),
     "g_ui3_supply_submitted": MessageLookupByLibrary.simpleMessage(
@@ -3915,7 +3927,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_token_contract_required": MessageLookupByLibrary.simpleMessage(
       "O endereço do contrato do token é obrigatório",
     ),
-    "g_ui3_token_name_decimals": m97,
+    "g_ui3_token_name_decimals": m99,
     "g_ui3_turn_off": MessageLookupByLibrary.simpleMessage("Desativar"),
     "g_ui3_turn_off_verification_message": MessageLookupByLibrary.simpleMessage(
       "A configuração guardada será removida. Terá de a configurar novamente para a reativar.",
@@ -3944,7 +3956,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_algo_asset_add_fee": MessageLookupByLibrary.simpleMessage(
       "Adicionar este ativo requer uma taxa da rede. Toque em Adicionar para continuar.",
     ),
-    "g_ui_algo_asset_missing": m98,
+    "g_ui_algo_asset_missing": m100,
     "g_ui_assistant_hint": MessageLookupByLibrary.simpleMessage(
       "Pergunte sobre o saldo, portfólio, gas",
     ),
@@ -3984,7 +3996,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_import_failed": MessageLookupByLibrary.simpleMessage(
       "Não foi possível restaurar a cópia de segurança. Verifique a palavra-passe e o ficheiro de cópia de segurança, e tente novamente.",
     ),
-    "g_ui_backup_import_result": m99,
+    "g_ui_backup_import_result": m101,
     "g_ui_backup_import_wallets": MessageLookupByLibrary.simpleMessage(
       "Importar Carteiras",
     ),
@@ -4033,8 +4045,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_warning": MessageLookupByLibrary.simpleMessage(
       "Este backup contém as suas chaves privadas / frases mnemônicas, senhas da carteira e definições da carteira. Guarde o ficheiro de backup e a senha com segurança. Nunca os partilhe com ninguém.",
     ),
-    "g_ui_balance_value": m100,
-    "g_ui_base_fee_value": m101,
+    "g_ui_balance_value": m102,
+    "g_ui_base_fee_value": m103,
     "g_ui_buy_n_description": MessageLookupByLibrary.simpleMessage(
       "Comprar N através do protocolo N42",
     ),
@@ -4049,7 +4061,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_checking_approval": MessageLookupByLibrary.simpleMessage(
       "A verificar aprovação…",
     ),
-    "g_ui_clipboard_clear": m102,
+    "g_ui_clipboard_clear": m104,
     "g_ui_clipboard_empty": MessageLookupByLibrary.simpleMessage(
       "A área de transferência está vazia",
     ),
@@ -4071,18 +4083,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_csv_header_only": MessageLookupByLibrary.simpleMessage(
       "Nenhuma linha de dados encontrada (apenas o cabeçalho foi detetado).",
     ),
-    "g_ui_csv_missing_fields": m103,
+    "g_ui_csv_missing_fields": m105,
     "g_ui_csv_no_data": MessageLookupByLibrary.simpleMessage(
       "Nenhum dado encontrado após remover comentários.",
     ),
     "g_ui_custom_tag": MessageLookupByLibrary.simpleMessage(
       "Etiqueta personalizada...",
     ),
-    "g_ui_days": m104,
+    "g_ui_days": m106,
     "g_ui_destination_tag": MessageLookupByLibrary.simpleMessage(
       "Etiqueta de Destino",
     ),
-    "g_ui_device_connected": m105,
+    "g_ui_device_connected": m107,
     "g_ui_dex_description": MessageLookupByLibrary.simpleMessage(
       "Trocar tokens via Uniswap / 1inch / Jupiter",
     ),
@@ -4113,9 +4125,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_gas_prediction": MessageLookupByLibrary.simpleMessage(
       "Previsão de Gas para o Próximo Bloco",
     ),
-    "g_ui_gas_value": m106,
-    "g_ui_hours": m107,
-    "g_ui_import_valid": m108,
+    "g_ui_gas_value": m108,
+    "g_ui_hours": m109,
+    "g_ui_import_valid": m110,
     "g_ui_invalid_email": MessageLookupByLibrary.simpleMessage(
       "Insira um endereço de e-mail válido",
     ),
@@ -4125,19 +4137,19 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_ui_limit_orders": MessageLookupByLibrary.simpleMessage("Ordens Limite"),
     "g_ui_limit_price": MessageLookupByLibrary.simpleMessage("Preço Limite"),
-    "g_ui_limit_price_pair": m109,
-    "g_ui_limit_value": m110,
+    "g_ui_limit_price_pair": m111,
+    "g_ui_limit_value": m112,
     "g_ui_liquidation_price": MessageLookupByLibrary.simpleMessage(
       "Preço de liquidação",
     ),
     "g_ui_margin_utilization": MessageLookupByLibrary.simpleMessage(
       "Utilização",
     ),
-    "g_ui_markets_count": m111,
+    "g_ui_markets_count": m113,
     "g_ui_memo": MessageLookupByLibrary.simpleMessage("Nota"),
     "g_ui_mempool": MessageLookupByLibrary.simpleMessage("Mempool"),
     "g_ui_message": MessageLookupByLibrary.simpleMessage("Mensagem"),
-    "g_ui_min_balance_value": m112,
+    "g_ui_min_balance_value": m114,
     "g_ui_mnemonic_wallet": MessageLookupByLibrary.simpleMessage(
       "Carteira de frases mnemônicas",
     ),
@@ -4190,7 +4202,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Colocar Ordem Limite",
     ),
     "g_ui_order_triggered": MessageLookupByLibrary.simpleMessage("Acionado"),
-    "g_ui_orders_count": m113,
+    "g_ui_orders_count": m115,
     "g_ui_orders_load_failed": MessageLookupByLibrary.simpleMessage(
       "Não foi possível carregar ordens limite",
     ),
@@ -4207,12 +4219,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Tokens populares",
     ),
     "g_ui_position_size": MessageLookupByLibrary.simpleMessage("Tamanho"),
-    "g_ui_positions_count": m114,
+    "g_ui_positions_count": m116,
     "g_ui_private_key_wallet": MessageLookupByLibrary.simpleMessage(
       "Carteira de chaves privadas",
     ),
     "g_ui_read_only": MessageLookupByLibrary.simpleMessage("Apenas leitura"),
-    "g_ui_recipients_count": m115,
+    "g_ui_recipients_count": m117,
     "g_ui_room_id": MessageLookupByLibrary.simpleMessage("ID da Sala"),
     "g_ui_save_failed": MessageLookupByLibrary.simpleMessage(
       "Falha ao guardar. Por favor, tente novamente.",
@@ -4231,21 +4243,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_token_contract_hint": MessageLookupByLibrary.simpleMessage(
       "Contrato do Token (0x...)",
     ),
-    "g_ui_token_found": m116,
+    "g_ui_token_found": m118,
     "g_ui_token_lookup": MessageLookupByLibrary.simpleMessage(
       "A procurar informações do token…",
     ),
     "g_ui_token_manual": MessageLookupByLibrary.simpleMessage(
       "Token não encontrado na lista — preencha o símbolo e casas decimais manualmente",
     ),
-    "g_ui_token_value": m117,
+    "g_ui_token_value": m119,
     "g_ui_trade_delete_failed": MessageLookupByLibrary.simpleMessage(
       "Não foi possível eliminar a negociação. Tente novamente.",
     ),
     "g_ui_trade_save_failed": MessageLookupByLibrary.simpleMessage(
       "Não foi possível guardar a negociação. Tente novamente.",
     ),
-    "g_ui_transaction_hash_value": m118,
+    "g_ui_transaction_hash_value": m120,
     "g_ui_unknown_status": MessageLookupByLibrary.simpleMessage(
       "Estado desconhecido",
     ),
@@ -4253,11 +4265,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_update_email": MessageLookupByLibrary.simpleMessage(
       "Atualizar e-mail",
     ),
-    "g_ui_validation_counts": m119,
+    "g_ui_validation_counts": m121,
     "g_ui_validation_issues": MessageLookupByLibrary.simpleMessage(
       "Problemas de Validação",
     ),
-    "g_ui_validation_more": m120,
+    "g_ui_validation_more": m122,
     "g_ui_verification_code": MessageLookupByLibrary.simpleMessage(
       "Código de verificação",
     ),
@@ -4268,7 +4280,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Ver Dados de Mercado",
     ),
     "g_ui_volume_24h": MessageLookupByLibrary.simpleMessage("Volume 24h"),
-    "g_ui_volume_interest": m121,
+    "g_ui_volume_interest": m123,
     "g_ui_wallet_ai": MessageLookupByLibrary.simpleMessage("IA da carteira"),
     "g_ui_wallet_get_started": MessageLookupByLibrary.simpleMessage(
       "Crie ou importe uma carteira para começar",
@@ -4279,7 +4291,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_wallet_loading": MessageLookupByLibrary.simpleMessage(
       "A carregar a carteira...",
     ),
-    "g_ui_wallet_number": m122,
+    "g_ui_wallet_number": m124,
     "g_version_later": MessageLookupByLibrary.simpleMessage("Mais tarde"),
     "g_wallet_balance_warning": MessageLookupByLibrary.simpleMessage(
       "O saldo não pôde ser atualizado",
@@ -4298,11 +4310,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_wallet_prices_cached": MessageLookupByLibrary.simpleMessage(
       "Preços guardados",
     ),
-    "g_wallet_prices_hours": m123,
+    "g_wallet_prices_hours": m125,
     "g_wallet_prices_just_updated": MessageLookupByLibrary.simpleMessage(
       "Atualizado agora",
     ),
-    "g_wallet_prices_minutes": m124,
+    "g_wallet_prices_minutes": m126,
     "g_wallet_prices_partial": MessageLookupByLibrary.simpleMessage(
       "Preços parciais",
     ),
@@ -4370,7 +4382,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3BackgroundPaused": MessageLookupByLibrary.simpleMessage(
       "Pausado em segundo plano",
     ),
-    "miningV3Block": m125,
+    "miningV3Block": m127,
     "miningV3BlockHash": MessageLookupByLibrary.simpleMessage("Hash do bloco"),
     "miningV3Certified": MessageLookupByLibrary.simpleMessage(
       "Blocos certificados",
@@ -4389,7 +4401,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3CopyHash": MessageLookupByLibrary.simpleMessage(
       "Copiar hash do bloco",
     ),
-    "miningV3Device": m126,
+    "miningV3Device": m128,
     "miningV3Duration": MessageLookupByLibrary.simpleMessage("Tempo da sessão"),
     "miningV3EmptyBody": MessageLookupByLibrary.simpleMessage(
       "Inicie a mineração para ver seus blocos verificados e certificados.",
@@ -4415,7 +4427,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3LoadMore": MessageLookupByLibrary.simpleMessage(
       "Mostrar mais blocos",
     ),
-    "miningV3Milliseconds": m127,
+    "miningV3Milliseconds": m129,
     "miningV3Node": MessageLookupByLibrary.simpleMessage("Nó de verificação"),
     "miningV3NodeHint": MessageLookupByLibrary.simpleMessage(
       "Conecte-se a um nó para começar a verificar blocos.",
@@ -4483,7 +4495,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "miningV3Time": MessageLookupByLibrary.simpleMessage("Horário registado"),
     "miningV3Title": MessageLookupByLibrary.simpleMessage("Mineração"),
-    "miningV3Transactions": m128,
+    "miningV3Transactions": m130,
     "miningV3TransactionsLabel": MessageLookupByLibrary.simpleMessage(
       "Transações",
     ),
@@ -4494,7 +4506,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Blocos verificados",
     ),
     "next": MessageLookupByLibrary.simpleMessage("Próximo"),
-    "nicknameMessage": m129,
+    "nicknameMessage": m131,
     "personalInformation": MessageLookupByLibrary.simpleMessage(
       "Editar Perfil",
     ),

@@ -90,227 +90,233 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m30(value) =>
       "Xóa mạng tùy chỉnh ${value}? Số dư trên mạng này sẽ không còn hiển thị. Tài sản của bạn trên chuỗi không bị ảnh hưởng.";
 
-  static String m31(value) => "Ước tính. khí: ~${value} đơn vị";
+  static String m31(max) =>
+      "Ghi chú quá dài. Tối đa ${max} byte (một chữ Hán chiếm 3 byte).";
 
-  static String m32(reason) => "Lý do: ${reason}";
+  static String m32(value) => "Ước tính. khí: ~${value} đơn vị";
 
-  static String m33(value) => "${value}d hủy liên kết";
+  static String m33(reason) => "Lý do: ${reason}";
 
-  static String m34(value) => "${value} số ngày còn lại";
+  static String m34(value) => "${value}d hủy liên kết";
 
-  static String m35(value) =>
+  static String m35(value) => "${value} số ngày còn lại";
+
+  static String m36(value) =>
       "Việc hủy đặt cược mất ${value} ngày. Token của bạn sẽ bị khóa trong thời gian này.";
 
-  static String m36(value) => "Bạn không có đủ \"${value}\"";
+  static String m37(value) => "Bạn không có đủ \"${value}\"";
 
-  static String m37(value) => "Không thể lấy tài khoản \"${value}\"";
+  static String m38(value) => "Không thể lấy tài khoản \"${value}\"";
 
-  static String m38(value) => "Tối thiểu ${value} XRP cho lần chuyển đầu tiên";
+  static String m39(value) => "Tối thiểu ${value} XRP cho lần chuyển đầu tiên";
 
-  static String m39(count) => "Thêm (${count})";
+  static String m40(count) => "Thêm (${count})";
 
-  static String m40(count) =>
+  static String m41(count) =>
       "${Intl.plural(count, one: 'Đã phát hiện 1 mã thông báo mới', other: 'Đã phát hiện mã thông báo mới ${count}')} — nhấn để xem lại";
 
-  static String m41(value) => "Chưa thêm chuỗi ${value}.";
+  static String m42(symbol, amount) =>
+      "Để gửi ${symbol}, ví này cần có ít nhất ${amount} TON để trả phí mạng. Số TON còn lại sẽ được hoàn trả.";
 
-  static String m42(value) =>
+  static String m43(value) => "Chưa thêm chuỗi ${value}.";
+
+  static String m44(value) =>
       "${value} có giao dịch chưa hoàn tất, vui lòng thử lại sau.";
 
-  static String m43(value) => "Không tìm thấy địa chỉ cho ${value}.";
+  static String m45(value) => "Không tìm thấy địa chỉ cho ${value}.";
 
-  static String m44(value) => "Số dư ${value} không đủ.";
-
-  static String m45(value, value1) =>
-      "Mỗi tài khoản XRP phải dự trữ ${value} XRP (${value1} drops) làm mức cơ bản, không thể chi tiêu.";
-
-  static String m46(value, value1) =>
-      "Với mỗi đối tượng tài khoản sở hữu, ${value} XRP (${value1} drops) được thêm vào dự trữ.";
+  static String m46(value) => "Số dư ${value} không đủ.";
 
   static String m47(value, value1) =>
+      "Mỗi tài khoản XRP phải dự trữ ${value} XRP (${value1} drops) làm mức cơ bản, không thể chi tiêu.";
+
+  static String m48(value, value1) =>
+      "Với mỗi đối tượng tài khoản sở hữu, ${value} XRP (${value1} drops) được thêm vào dự trữ.";
+
+  static String m49(value, value1) =>
       "Tài khoản này sở hữu ${value} đối tượng, có nghĩa là thêm ${value1} XRP được dự trữ.";
 
-  static String m48(message) => "Không vào được phòng\n${message}";
+  static String m50(message) => "Không vào được phòng\n${message}";
 
-  static String m49(value) => "Mẫu không đúng, còn ${value} lần thử";
+  static String m51(value) => "Mẫu không đúng, còn ${value} lần thử";
 
-  static String m50(value) => "Mẫu không đúng, còn ${value} lần thử";
+  static String m52(value) => "Mẫu không đúng, còn ${value} lần thử";
 
-  static String m51(value) =>
+  static String m53(value) =>
       "Bạn đã thiết lập thành công ${value} và sẽ bắt đầu xác minh với N42Wallet!";
 
-  static String m52(value) =>
+  static String m54(value) =>
       "Tham gia nhóm ${value} của tôi trên @N42Wallet để trở thành thợ đào sớm của chuỗi Layer 1 và nhận tiền mã hóa trên điện thoại!";
 
-  static String m53(value, value1) =>
+  static String m55(value, value1) =>
       "Bạn có chắc muốn khóa ${value} N cho đến ${value1} để chạy node không?";
 
-  static String m54(value) => "Nhập thất bại:${value}";
+  static String m56(value) => "Nhập thất bại:${value}";
 
-  static String m55(value) =>
+  static String m57(value) =>
       "Cần có số dư staking tối thiểu ${value} để nhận phần thưởng.";
 
-  static String m56(value, value1) => "${value} N mỗi ${value1} khối đã đào";
+  static String m58(value, value1) => "${value} N mỗi ${value1} khối đã đào";
 
-  static String m57(value) => "Phải có ${value} ký tự";
+  static String m59(value) => "Phải có ${value} ký tự";
 
-  static String m58(symbol) => "Số tiền (${symbol})";
+  static String m60(symbol) => "Số tiền (${symbol})";
 
-  static String m59(amount, symbol) => "Số dư: ${amount} ${symbol}";
+  static String m61(amount, symbol) => "Số dư: ${amount} ${symbol}";
 
-  static String m60(label) =>
+  static String m62(label) =>
       "Tuyên bố “${label}” thắng và thanh toán? Không thể hoàn tác.";
 
-  static String m61(n) => "${n} phút";
+  static String m63(n) => "${n} phút";
 
-  static String m62(n) => "Kết quả ${n}";
+  static String m64(n) => "Kết quả ${n}";
 
-  static String m63(label, pct) => "${label} thắng (${pct}%)";
+  static String m65(label, pct) => "${label} thắng (${pct}%)";
 
-  static String m64(shares, avg, after) =>
+  static String m66(shares, avg, after) =>
       "Ước tính ${shares} phần · TB ${avg}% · sau ${after}%";
 
-  static String m65(reason) => "Đổi thưởng thất bại: ${reason}";
+  static String m67(reason) => "Đổi thưởng thất bại: ${reason}";
 
-  static String m66(label) => "Kết quả: ${label}";
+  static String m68(label) => "Kết quả: ${label}";
 
-  static String m67(n) => "Bán ${n}";
+  static String m69(n) => "Bán ${n}";
 
-  static String m68(value) => "${value} Số dư không đủ.";
+  static String m70(value) => "${value} Số dư không đủ.";
 
-  static String m69(value) => "${value} đang đến...";
+  static String m71(value) => "${value} đang đến...";
 
-  static String m70(value) =>
+  static String m72(value) =>
       "${value} hoán đổi trong ứng dụng sẽ được phân phối đến ví của bạn trong thời gian ngắn và không thể bán qua quy trình này. Có thể sử dụng để vận hành node.";
 
-  static String m71(value) => "Tối đa ${value} ký tự";
+  static String m73(value) => "Tối đa ${value} ký tự";
 
-  static String m72(value) => "Ứng dụng đã hỗ trợ chuỗi ${value}!";
-
-  static String m73(value) =>
-      "Ứng dụng đã hỗ trợ chuỗi ${value}, bạn có muốn thêm không?";
-
-  static String m74(value) => "Kết nối thử nghiệm địa chỉ ${value} thất bại!";
+  static String m74(value) => "Ứng dụng đã hỗ trợ chuỗi ${value}!";
 
   static String m75(value) =>
+      "Ứng dụng đã hỗ trợ chuỗi ${value}, bạn có muốn thêm không?";
+
+  static String m76(value) => "Kết nối thử nghiệm địa chỉ ${value} thất bại!";
+
+  static String m77(value) =>
       "RPC báo cáo ID Chuỗi ${value}, không khớp với giá trị bạn nhập.";
 
-  static String m76(address, asset) =>
+  static String m78(address, asset) =>
       "Địa chỉ người nhận ${address} chưa đăng ký (opt-in) tài sản ${asset} nên không thể nhận.";
 
-  static String m77(spender, token) =>
+  static String m79(spender, token) =>
       "Thu hồi quyền sử dụng ${token} của ${spender}? Một giao dịch sẽ được gửi và bạn sẽ phải trả phí gas.";
 
-  static String m78(action) => "Phê duyệt ${action}";
+  static String m80(action) => "Phê duyệt ${action}";
 
-  static String m79(name) => "${name} · Cài đặt hiển thị tài sản";
+  static String m81(name) => "${name} · Cài đặt hiển thị tài sản";
 
-  static String m80(index) =>
+  static String m82(index) =>
       "Thao tác #${index}: địa chỉ hoặc số tiền không hợp lệ";
 
-  static String m81(amount, count) =>
+  static String m83(amount, count) =>
       "Có ${amount} BTC ở ${count} địa chỉ khác của ví này, chẳng hạn như địa chỉ nhận tiền thừa do ứng dụng khác tạo. Ứng dụng này chỉ quản lý địa chỉ đầu tiên.";
 
-  static String m82(action) => "Xác nhận ${action}";
+  static String m84(action) => "Xác nhận ${action}";
 
-  static String m83(key) => "Khóa công khai: ${key}";
+  static String m85(key) => "Khóa công khai: ${key}";
 
-  static String m84(count) => "Đã tìm thấy ${count} thiết bị";
+  static String m86(count) => "Đã tìm thấy ${count} thiết bị";
 
-  static String m85(name) => "Bộ lọc ${name}";
+  static String m87(name) => "Bộ lọc ${name}";
 
-  static String m86(name, gift) => "${name} đã tặng ${gift}";
+  static String m88(name, gift) => "${name} đã tặng ${gift}";
 
-  static String m87(reason) => "Tải thất bại: ${reason}";
+  static String m89(reason) => "Tải thất bại: ${reason}";
 
-  static String m88(name) => "${name} đã vào";
+  static String m90(name) => "${name} đã vào";
 
-  static String m89(count) => "${count} người xem";
+  static String m91(count) => "${count} người xem";
 
-  static String m90(value) => "Thiếu chuỗi gốc cho ${value}";
+  static String m92(value) => "Thiếu chuỗi gốc cho ${value}";
 
-  static String m91(time) => "Đóng sau ${time}";
+  static String m93(time) => "Đóng sau ${time}";
 
-  static String m92(shares) => "Đang giữ ${shares}";
+  static String m94(shares) => "Đang giữ ${shares}";
 
-  static String m93(amount, symbol) => "Khối lượng ${amount} ${symbol}";
+  static String m95(amount, symbol) => "Khối lượng ${amount} ${symbol}";
 
-  static String m94(name) => "Xóa ${name}?";
+  static String m96(name) => "Xóa ${name}?";
 
-  static String m95(host) =>
+  static String m97(host) =>
       "Tên máy chủ RPC quốc tế hóa: ${host}\\nTên này có thể giống một dịch vụ khác. Hãy tự xác minh tên máy chủ ASCII.";
 
-  static String m96(amount, symbol, protocol) =>
+  static String m98(amount, symbol, protocol) =>
       "Stake ${amount} ${symbol} qua ${protocol}? Thao tác này sẽ gửi một giao dịch on-chain từ ví của bạn.";
 
-  static String m97(name, decimals) => "${name} · ${decimals} chữ số thập phân";
+  static String m99(name, decimals) => "${name} · ${decimals} chữ số thập phân";
 
-  static String m98(asset, contract, address) =>
+  static String m100(asset, contract, address) =>
       "Tài sản ${asset} (${contract}) chưa được thêm vào tài khoản ${address}.";
 
-  static String m99(imported, skipped) =>
+  static String m101(imported, skipped) =>
       "Ví đã nhập: ${imported}. Bỏ qua: ${skipped}.";
 
-  static String m100(value) => "Số dư: ${value}";
+  static String m102(value) => "Số dư: ${value}";
 
-  static String m101(value) => "Phí cơ bản: ${value} Gwei";
+  static String m103(value) => "Phí cơ bản: ${value} Gwei";
 
-  static String m102(value) => "Bộ nhớ tạm tự xóa sau ${value}s";
+  static String m104(value) => "Bộ nhớ tạm tự xóa sau ${value}s";
 
-  static String m103(value) => "Dòng ${value}: thiếu trường";
+  static String m105(value) => "Dòng ${value}: thiếu trường";
 
-  static String m104(value) => "${value} ngày";
+  static String m106(value) => "${value} ngày";
 
-  static String m105(value) => "Đã kết nối với ${value}";
+  static String m107(value) => "Đã kết nối với ${value}";
 
-  static String m106(value) => "Phí mạng: ${value}";
+  static String m108(value) => "Phí mạng: ${value}";
 
-  static String m107(value) => "${value} giờ";
+  static String m109(value) => "${value} giờ";
 
-  static String m108(value) => "Nhập người nhận hợp lệ (${value})";
+  static String m110(value) => "Nhập người nhận hợp lệ (${value})";
 
-  static String m109(quote, base) => "Giá giới hạn (${quote} mỗi ${base})";
+  static String m111(quote, base) => "Giá giới hạn (${quote} mỗi ${base})";
 
-  static String m110(value) => "Giới hạn ${value}";
+  static String m112(value) => "Giới hạn ${value}";
 
-  static String m111(value) => "Thị trường (${value})";
+  static String m113(value) => "Thị trường (${value})";
 
-  static String m112(value) => "Số dư tối thiểu: ${value}";
+  static String m114(value) => "Số dư tối thiểu: ${value}";
 
-  static String m113(value) => "Lệnh (${value})";
+  static String m115(value) => "Lệnh (${value})";
 
-  static String m114(value) => "Vị thế (${value})";
+  static String m116(value) => "Vị thế (${value})";
 
-  static String m115(value) => "Người nhận: ${value}";
+  static String m117(value) => "Người nhận: ${value}";
 
-  static String m116(value) => "Đã tìm thấy token: ${value}";
+  static String m118(value) => "Đã tìm thấy token: ${value}";
 
-  static String m117(value) => "Token: ${value}";
+  static String m119(value) => "Token: ${value}";
 
-  static String m118(value) => "Giao dịch: ${value}";
+  static String m120(value) => "Giao dịch: ${value}";
 
-  static String m119(valid, issues) => "Hợp lệ: ${valid}. Vấn đề: ${issues}.";
+  static String m121(valid, issues) => "Hợp lệ: ${valid}. Vấn đề: ${issues}.";
 
-  static String m120(value) => "… và ${value} vấn đề khác";
+  static String m122(value) => "… và ${value} vấn đề khác";
 
-  static String m121(volume, interest) =>
+  static String m123(volume, interest) =>
       "Thể tích: ${volume} · OI: ${interest}";
 
-  static String m122(value) => "Ví ${value}";
+  static String m124(value) => "Ví ${value}";
 
-  static String m123(value) => "Cập nhật ${value} giờ trước";
+  static String m125(value) => "Cập nhật ${value} giờ trước";
 
-  static String m124(value) => "Cập nhật ${value} phút trước";
+  static String m126(value) => "Cập nhật ${value} phút trước";
 
-  static String m125(number) => "Khối #${number}";
+  static String m127(number) => "Khối #${number}";
 
-  static String m126(index) => "Thiết bị ${index}";
+  static String m128(index) => "Thiết bị ${index}";
 
-  static String m127(value) => "${value} mili giây";
+  static String m129(value) => "${value} mili giây";
 
-  static String m128(count) => "${count} giao dịch";
+  static String m130(count) => "${count} giao dịch";
 
-  static String m129(value) => "0~${value} ký tự";
+  static String m131(value) => "0~${value} ký tự";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -2297,6 +2303,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_send_memo_label": MessageLookupByLibrary.simpleMessage(
       "Bản ghi nhớ / Ghi chú (tùy chọn)",
     ),
+    "g_key_send_memo_too_long": m31,
     "g_key_share_code": MessageLookupByLibrary.simpleMessage("Chia sẻ mã QR"),
     "g_key_share_link": MessageLookupByLibrary.simpleMessage(
       "Chia sẻ liên kết",
@@ -2307,11 +2314,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_sim_balance_changes": MessageLookupByLibrary.simpleMessage(
       "Thay đổi số dư ước tính",
     ),
-    "g_key_sim_gas_estimate": m31,
+    "g_key_sim_gas_estimate": m32,
     "g_key_sim_reverted": MessageLookupByLibrary.simpleMessage(
       "Giao dịch có thể sẽ thất bại",
     ),
-    "g_key_sim_reverted_reason": m32,
+    "g_key_sim_reverted_reason": m33,
     "g_key_sim_simulating": MessageLookupByLibrary.simpleMessage(
       "Mô phỏng giao dịch…",
     ),
@@ -2340,8 +2347,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Giao dịch đã được tạo, nhưng chức năng phát trực tiếp trong ví cho chuỗi này chưa được hỗ trợ.",
     ),
     "g_key_stake_commission": MessageLookupByLibrary.simpleMessage("Hoa hồng"),
-    "g_key_stake_d_unbond": m33,
-    "g_key_stake_days_remaining": m34,
+    "g_key_stake_d_unbond": m34,
+    "g_key_stake_days_remaining": m35,
     "g_key_stake_estimated_daily": MessageLookupByLibrary.simpleMessage(
       "Ước tính. Phần thưởng hàng ngày",
     ),
@@ -2412,7 +2419,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_stake_unbonding": MessageLookupByLibrary.simpleMessage(
       "Đang mở khóa",
     ),
-    "g_key_stake_unbonding_warning": m35,
+    "g_key_stake_unbonding_warning": m36,
     "g_key_stake_unstake": MessageLookupByLibrary.simpleMessage("Rút stake"),
     "g_key_stake_updating": MessageLookupByLibrary.simpleMessage(
       "Đang cập nhật...",
@@ -2428,7 +2435,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_t_16": MessageLookupByLibrary.simpleMessage("Phí Gas tối đa"),
     "g_key_t_17": MessageLookupByLibrary.simpleMessage("Phí tối đa mỗi Gas"),
     "g_key_t_2": MessageLookupByLibrary.simpleMessage("Đang chờ"),
-    "g_key_t_29": m36,
+    "g_key_t_29": m37,
     "g_key_t_3": MessageLookupByLibrary.simpleMessage("Thất bại"),
     "g_key_t_31": MessageLookupByLibrary.simpleMessage("Tiếp tục"),
     "g_key_t_32": MessageLookupByLibrary.simpleMessage("Mật khẩu ví"),
@@ -2445,7 +2452,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Nhập số nguyên lớn hơn 0.",
     ),
     "g_key_t_44": MessageLookupByLibrary.simpleMessage("Không thể lấy dữ liệu"),
-    "g_key_t_45": m37,
+    "g_key_t_45": m38,
     "g_key_t_46": MessageLookupByLibrary.simpleMessage(
       "Kiểm tra tài khoản địa chỉ nhận",
     ),
@@ -2456,15 +2463,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_t_51": MessageLookupByLibrary.simpleMessage(
       "Xác minh tài khoản thành công",
     ),
-    "g_key_t_52": m38,
+    "g_key_t_52": m39,
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("Gas đã dùng"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("Khí đốt"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage("Thêm"),
-    "g_key_token_discovery_add_selected": m39,
+    "g_key_token_discovery_add_selected": m40,
     "g_key_token_discovery_added": MessageLookupByLibrary.simpleMessage(
       "Đã thêm mã thông báo",
     ),
-    "g_key_token_discovery_banner": m40,
+    "g_key_token_discovery_banner": m41,
     "g_key_token_discovery_deselect_all": MessageLookupByLibrary.simpleMessage(
       "Bỏ chọn tất cả",
     ),
@@ -2480,6 +2487,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_token_discovery_title": MessageLookupByLibrary.simpleMessage(
       "Mã thông báo được phát hiện",
     ),
+    "g_key_ton_jetton_fee_needed": m42,
+    "g_key_ton_recipient_is_jetton_wallet":
+        MessageLookupByLibrary.simpleMessage(
+          "Địa chỉ này thuộc hợp đồng ví Jetton. Không thể thu hồi token đã gửi vào địa chỉ này. Hãy nhập địa chỉ ví TON của người nhận.",
+        ),
     "g_key_tran_1": MessageLookupByLibrary.simpleMessage("Lịch sử giao dịch"),
     "g_key_tran_4": MessageLookupByLibrary.simpleMessage("Chi tiết giao dịch"),
     "g_key_tran_6": MessageLookupByLibrary.simpleMessage(
@@ -2621,8 +2633,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_wallet_k56": MessageLookupByLibrary.simpleMessage("Nonce"),
     "g_key_wallet_k57": MessageLookupByLibrary.simpleMessage("Tăng tốc"),
     "g_key_wallet_k58": MessageLookupByLibrary.simpleMessage("Ghi chú"),
-    "g_key_wallet_m1": m41,
-    "g_key_wallet_m19": m42,
+    "g_key_wallet_m1": m43,
+    "g_key_wallet_m19": m44,
     "g_key_wallet_m2": MessageLookupByLibrary.simpleMessage(
       "Token hiện tại chưa được thêm.",
     ),
@@ -2630,11 +2642,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "Nhập cụm từ khôi phục với các từ cách nhau bằng dấu cách",
     ),
     "g_key_wallet_m22": MessageLookupByLibrary.simpleMessage("Nhập ví"),
-    "g_key_wallet_m3": m43,
+    "g_key_wallet_m3": m45,
     "g_key_wallet_m4": MessageLookupByLibrary.simpleMessage(
       "Số dư token hiện tại không đủ.",
     ),
-    "g_key_wallet_m5": m44,
+    "g_key_wallet_m5": m46,
     "g_key_wallet_m6": MessageLookupByLibrary.simpleMessage("Lỗi ký"),
     "g_key_wallet_manage": MessageLookupByLibrary.simpleMessage("Quản lý ví"),
     "g_key_wallet_tx_replace_hint": MessageLookupByLibrary.simpleMessage(
@@ -2656,13 +2668,13 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_xml_0": MessageLookupByLibrary.simpleMessage("Dự trữ"),
     "g_key_xml_1": MessageLookupByLibrary.simpleMessage("Dự trữ cơ bản"),
-    "g_key_xml_11": m45,
+    "g_key_xml_11": m47,
     "g_key_xml_2": MessageLookupByLibrary.simpleMessage("Dự trữ gia tăng"),
-    "g_key_xml_22": m46,
+    "g_key_xml_22": m48,
     "g_key_xml_3": MessageLookupByLibrary.simpleMessage(
       "Số lượng đối tượng sở hữu",
     ),
-    "g_key_xml_33": m47,
+    "g_key_xml_33": m49,
     "g_key_xml_4": MessageLookupByLibrary.simpleMessage(
       "Cách tính tổng số tiền dự trữ",
     ),
@@ -2672,7 +2684,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_live_ended": MessageLookupByLibrary.simpleMessage(
       "Lưu trực tiếp đã kết thúc",
     ),
-    "g_live_enter_room_failed": m48,
+    "g_live_enter_room_failed": m50,
     "g_live_follow": MessageLookupByLibrary.simpleMessage("Theo dõi"),
     "g_live_follow_wip": MessageLookupByLibrary.simpleMessage(
       "Tính năng theo dõi sắp ra mắt",
@@ -2687,7 +2699,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Xác nhận mẫu cử chỉ của bạn",
     ),
     "g_lock_key20": MessageLookupByLibrary.simpleMessage("Vẽ cử chỉ hiện tại"),
-    "g_lock_key21": m49,
+    "g_lock_key21": m51,
     "g_lock_key22": MessageLookupByLibrary.simpleMessage(
       "Đặt lại mật khẩu cử chỉ",
     ),
@@ -2695,7 +2707,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Quá nhiều lần thử thất bại, vui lòng thử lại",
     ),
     "g_lock_key24": MessageLookupByLibrary.simpleMessage("Thêm mật khẩu ví?"),
-    "g_lock_key25": m50,
+    "g_lock_key25": m52,
     "g_lock_key26": MessageLookupByLibrary.simpleMessage(
       "Xác minh chuyển khoản",
     ),
@@ -2786,12 +2798,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Chia sẻ cho bạn bè",
     ),
     "g_mining_key62": MessageLookupByLibrary.simpleMessage("Tiếp tục"),
-    "g_mining_key63": m51,
-    "g_mining_key73": m52,
+    "g_mining_key63": m53,
+    "g_mining_key73": m54,
     "g_mining_key74": MessageLookupByLibrary.simpleMessage(
       "Tôi vừa thiết lập một node trên @N42Wallet và bắt đầu xác minh trên thiết bị di động! Hãy tham gia cùng tôi. Tương lai phi tập trung là di động!",
     ),
-    "g_mining_key76": m53,
+    "g_mining_key76": m55,
     "g_mining_key82": MessageLookupByLibrary.simpleMessage("Khoáng sản"),
     "g_mining_key83": MessageLookupByLibrary.simpleMessage("nút"),
     "g_mining_key84": MessageLookupByLibrary.simpleMessage("Mạng"),
@@ -2828,7 +2840,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_108": MessageLookupByLibrary.simpleMessage(
       "Định dạng dữ liệu mã hóa không được hỗ trợ!",
     ),
-    "g_mining_key_109": m54,
+    "g_mining_key_109": m56,
     "g_mining_key_11": MessageLookupByLibrary.simpleMessage(
       "Phần thưởng hôm qua",
     ),
@@ -2842,7 +2854,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_115": MessageLookupByLibrary.simpleMessage(
       "Đổi thưởng cần một chút thời gian, vui lòng đợi một lát!",
     ),
-    "g_mining_key_116": m55,
+    "g_mining_key_116": m57,
     "g_mining_key_12": MessageLookupByLibrary.simpleMessage(
       "Phần thưởng tích lũy hàng ngày và chỉ được gửi đến ví N của bạn khi đạt ~0.5 N.",
     ),
@@ -2928,7 +2940,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_70": MessageLookupByLibrary.simpleMessage(
       "100 khối/ngày~15 phút",
     ),
-    "g_mining_key_71": m56,
+    "g_mining_key_71": m58,
     "g_mining_key_72": MessageLookupByLibrary.simpleMessage(
       "128 giây mỗi lần kiểm tra",
     ),
@@ -2994,7 +3006,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_97": MessageLookupByLibrary.simpleMessage(
       "Vui lòng nhập mật khẩu mã hóa",
     ),
-    "g_mining_key_98": m57,
+    "g_mining_key_98": m59,
     "g_mining_key_99": MessageLookupByLibrary.simpleMessage(
       "Vui lòng nhập lại mật khẩu để đảm bảo chính xác",
     ),
@@ -3071,8 +3083,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_portfolio_total": MessageLookupByLibrary.simpleMessage("Tổng giá trị"),
     "g_pred_add_outcome": MessageLookupByLibrary.simpleMessage("Thêm kết quả"),
-    "g_pred_amount_input": m58,
-    "g_pred_balance": m59,
+    "g_pred_amount_input": m60,
+    "g_pred_balance": m61,
     "g_pred_buy": MessageLookupByLibrary.simpleMessage("Mua"),
     "g_pred_cancel_refund": MessageLookupByLibrary.simpleMessage(
       "Hủy và hoàn tiền",
@@ -3084,7 +3096,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_pred_confirm_resolve": MessageLookupByLibrary.simpleMessage(
       "Xác nhận kết quả",
     ),
-    "g_pred_confirm_resolve_msg": m60,
+    "g_pred_confirm_resolve_msg": m62,
     "g_pred_create_title": MessageLookupByLibrary.simpleMessage(
       "Bắt đầu dự đoán",
     ),
@@ -3126,10 +3138,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_pred_err_slippage": MessageLookupByLibrary.simpleMessage(
       "Vượt trượt giá, vui lòng thử lại",
     ),
-    "g_pred_minutes": m61,
+    "g_pred_minutes": m63,
     "g_pred_no": MessageLookupByLibrary.simpleMessage("Không"),
-    "g_pred_outcome_n": m62,
-    "g_pred_outcome_win": m63,
+    "g_pred_outcome_n": m64,
+    "g_pred_outcome_win": m65,
     "g_pred_outcomes": MessageLookupByLibrary.simpleMessage("Kết quả"),
     "g_pred_pick_winner": MessageLookupByLibrary.simpleMessage(
       "Chọn kết quả thắng để thanh toán (tiền chi theo kết quả)",
@@ -3139,11 +3151,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_pred_q_hint": MessageLookupByLibrary.simpleMessage(
       "Câu hỏi dự đoán, ví dụ: Ai thắng ván này?",
     ),
-    "g_pred_quote_info": m64,
-    "g_pred_redeem_failed": m65,
+    "g_pred_quote_info": m66,
+    "g_pred_redeem_failed": m67,
     "g_pred_resolved": MessageLookupByLibrary.simpleMessage("Đã giải quyết"),
-    "g_pred_result_label": m66,
-    "g_pred_sell_n": m67,
+    "g_pred_result_label": m68,
+    "g_pred_sell_n": m69,
     "g_pred_unlimited": MessageLookupByLibrary.simpleMessage(
       "Không giới hạn (đóng thủ công)",
     ),
@@ -3181,7 +3193,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_share_v3_key_6": MessageLookupByLibrary.simpleMessage("Giới thiệu qua"),
     "g_share_v3_key_7": MessageLookupByLibrary.simpleMessage("Liên kết"),
     "g_share_v3_key_8": MessageLookupByLibrary.simpleMessage("mã"),
-    "g_swap_key_14": m68,
+    "g_swap_key_14": m70,
     "g_swap_key_15": MessageLookupByLibrary.simpleMessage("Lỗi lấy giá coin."),
     "g_swap_key_16": MessageLookupByLibrary.simpleMessage(
       "Bằng việc tiếp tục, bạn đồng ý với ",
@@ -3193,7 +3205,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_swap_key_19": MessageLookupByLibrary.simpleMessage(
       "Giao dịch hoán đổi của bạn sẽ được phân phối trong thời gian ngắn. Vui lòng kiên nhẫn.",
     ),
-    "g_swap_key_20": m69,
+    "g_swap_key_20": m71,
     "g_swap_key_21": MessageLookupByLibrary.simpleMessage(
       "Chi phí vận hành node: Xác minh nhóm 1-49 N Node cơ bản: 50 N Node cao cấp: 100 N Node Pro: 500 N.",
     ),
@@ -3207,7 +3219,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_swap_key_29": MessageLookupByLibrary.simpleMessage("Số dư mới"),
     "g_swap_key_3": MessageLookupByLibrary.simpleMessage("Bạn trả"),
     "g_swap_key_30": MessageLookupByLibrary.simpleMessage("Ngày"),
-    "g_swap_key_31": m70,
+    "g_swap_key_31": m72,
     "g_swap_key_32": MessageLookupByLibrary.simpleMessage(
       "Các giao dịch hoán đổi có thể xem trên các trình duyệt chuỗi liên quan (Etherscan, BscScan, TRONSCAN và của chúng tôi).",
     ),
@@ -3223,7 +3235,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_theme_mode": MessageLookupByLibrary.simpleMessage("Chế độ hiển thị"),
     "g_theme_style": MessageLookupByLibrary.simpleMessage("Phong cách"),
     "g_theme_style_custom": MessageLookupByLibrary.simpleMessage("tùy chỉnh"),
-    "g_token_m_key_1": m71,
+    "g_token_m_key_1": m73,
     "g_token_m_key_10": MessageLookupByLibrary.simpleMessage(
       "Bất kỳ ai cũng có thể tạo token, bao gồm cả việc tạo phiên bản giả của token hiện có. Luôn nghiên cứu token trước khi nhập.",
     ),
@@ -3240,9 +3252,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_token_m_key_2": MessageLookupByLibrary.simpleMessage("0~18 đơn vị"),
     "g_token_m_key_20": MessageLookupByLibrary.simpleMessage("Thêm token"),
     "g_token_m_key_21": MessageLookupByLibrary.simpleMessage("Lỗi định dạng!"),
-    "g_token_m_key_22": m72,
-    "g_token_m_key_23": m73,
-    "g_token_m_key_24": m74,
+    "g_token_m_key_22": m74,
+    "g_token_m_key_23": m75,
+    "g_token_m_key_24": m76,
     "g_token_m_key_3": MessageLookupByLibrary.simpleMessage("Nhập token"),
     "g_token_m_key_4": MessageLookupByLibrary.simpleMessage("Tất cả mạng"),
     "g_token_m_key_5": MessageLookupByLibrary.simpleMessage("Token tùy chỉnh"),
@@ -3255,7 +3267,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_token_m_key_chainid_conflict": MessageLookupByLibrary.simpleMessage(
       "ID Chuỗi này đã được sử dụng bởi mạng khác.",
     ),
-    "g_token_m_key_chainid_mismatch": m75,
+    "g_token_m_key_chainid_mismatch": m77,
     "g_tx_risk_caution": MessageLookupByLibrary.simpleMessage("Thận trọng"),
     "g_tx_risk_danger": MessageLookupByLibrary.simpleMessage("Rủi ro cao"),
     "g_tx_risk_safe": MessageLookupByLibrary.simpleMessage("An toàn"),
@@ -3280,7 +3292,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_address_or_ens": MessageLookupByLibrary.simpleMessage(
       "Địa chỉ hoặc tên ENS",
     ),
-    "g_ui3_algo_recipient_no_asset": m76,
+    "g_ui3_algo_recipient_no_asset": m78,
     "g_ui3_approvals_empty": MessageLookupByLibrary.simpleMessage(
       "Các hợp đồng này chưa được cấp quyền.",
     ),
@@ -3288,7 +3300,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Không thể kiểm tra quyền trên mạng này.",
     ),
     "g_ui3_approvals_revoke": MessageLookupByLibrary.simpleMessage("Thu hồi"),
-    "g_ui3_approvals_revoke_confirm": m77,
+    "g_ui3_approvals_revoke_confirm": m79,
     "g_ui3_approvals_scope": MessageLookupByLibrary.simpleMessage(
       "Kiểm tra quyền sử dụng token bạn đã cấp cho các hợp đồng DEX, bộ tổng hợp và sàn NFT phổ biến.",
     ),
@@ -3298,14 +3310,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_approvals_unlimited": MessageLookupByLibrary.simpleMessage(
       "Không giới hạn",
     ),
-    "g_ui3_approve_action": m78,
+    "g_ui3_approve_action": m80,
     "g_ui3_approve_failed": MessageLookupByLibrary.simpleMessage(
       "Phê duyệt thất bại",
     ),
     "g_ui3_asset_controls_body": MessageLookupByLibrary.simpleMessage(
       "Các cài đặt này chỉ ảnh hưởng đến cách hiển thị trong ví này. Ẩn không thu hồi phê duyệt hay thay đổi số dư. Cách ly còn chặn mở tài sản này từ danh sách ví. Tương tác DApp không bị chặn.",
     ),
-    "g_ui3_asset_controls_title": m79,
+    "g_ui3_asset_controls_title": m81,
     "g_ui3_asset_display_controls": MessageLookupByLibrary.simpleMessage(
       "Cài đặt hiển thị tài sản",
     ),
@@ -3350,13 +3362,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_batch_nft_transfer": MessageLookupByLibrary.simpleMessage(
       "Chuyển NFT hàng loạt",
     ),
-    "g_ui3_batch_operation_invalid": m80,
+    "g_ui3_batch_operation_invalid": m82,
     "g_ui3_borrow": MessageLookupByLibrary.simpleMessage("Vay"),
     "g_ui3_borrow_apr": MessageLookupByLibrary.simpleMessage("APR vay"),
     "g_ui3_borrow_submitted": MessageLookupByLibrary.simpleMessage(
       "Đã gửi lệnh vay",
     ),
-    "g_ui3_btc_other_addresses": m81,
+    "g_ui3_btc_other_addresses": m83,
     "g_ui3_calldata_required": MessageLookupByLibrary.simpleMessage(
       "Cần nhập calldata",
     ),
@@ -3375,7 +3387,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_close_all_tabs_confirm": MessageLookupByLibrary.simpleMessage(
       "Đóng tất cả thẻ?",
     ),
-    "g_ui3_confirm_action": m82,
+    "g_ui3_confirm_action": m84,
     "g_ui3_copy_template": MessageLookupByLibrary.simpleMessage("Sao chép mẫu"),
     "g_ui3_csv_address_desc": MessageLookupByLibrary.simpleMessage(
       "Bắt buộc — địa chỉ EVM (0x + 40 ký tự hex)",
@@ -3455,7 +3467,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_falcon_owner_changed": MessageLookupByLibrary.simpleMessage(
       "Chủ sở hữu ví đã thay đổi",
     ),
-    "g_ui3_falcon_public_key": m83,
+    "g_ui3_falcon_public_key": m85,
     "g_ui3_falcon_query_previous": MessageLookupByLibrary.simpleMessage(
       "Tra cứu lần gửi trước",
     ),
@@ -3489,7 +3501,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_hw_bt_permission_title": MessageLookupByLibrary.simpleMessage(
       "Cần quyền Bluetooth",
     ),
-    "g_ui3_hw_devices_found": m84,
+    "g_ui3_hw_devices_found": m86,
     "g_ui3_hw_ledger_device": MessageLookupByLibrary.simpleMessage(
       "Thiết bị Ledger",
     ),
@@ -3594,7 +3606,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_filter": MessageLookupByLibrary.simpleMessage("Bộ lọc"),
     "g_ui3_live_filter_cool": MessageLookupByLibrary.simpleMessage("Lạnh"),
     "g_ui3_live_filter_mono": MessageLookupByLibrary.simpleMessage("Đen trắng"),
-    "g_ui3_live_filter_named": m85,
+    "g_ui3_live_filter_named": m87,
     "g_ui3_live_filter_natural": MessageLookupByLibrary.simpleMessage(
       "Tự nhiên",
     ),
@@ -3609,13 +3621,13 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_ui3_live_gift_rocket": MessageLookupByLibrary.simpleMessage("Tên lửa"),
     "g_ui3_live_gift_rose": MessageLookupByLibrary.simpleMessage("Hoa hồng"),
-    "g_ui3_live_gift_sent": m86,
+    "g_ui3_live_gift_sent": m88,
     "g_ui3_live_hold_compare": MessageLookupByLibrary.simpleMessage(
       "Nhấn giữ để xem ảnh gốc",
     ),
     "g_ui3_live_like": MessageLookupByLibrary.simpleMessage("Thích"),
     "g_ui3_live_list": MessageLookupByLibrary.simpleMessage("Danh sách live"),
-    "g_ui3_live_load_failed": m87,
+    "g_ui3_live_load_failed": m89,
     "g_ui3_live_mute": MessageLookupByLibrary.simpleMessage("Tắt tiếng"),
     "g_ui3_live_pause_video": MessageLookupByLibrary.simpleMessage(
       "Tạm dừng hình",
@@ -3649,11 +3661,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "Hãy chuyển sang camera sau có hỗ trợ đèn",
     ),
     "g_ui3_live_unmute": MessageLookupByLibrary.simpleMessage("Bật tiếng"),
-    "g_ui3_live_user_joined": m88,
+    "g_ui3_live_user_joined": m90,
     "g_ui3_live_video_unavailable": MessageLookupByLibrary.simpleMessage(
       "Video không khả dụng. Các tính năng live khác vẫn hoạt động.",
     ),
-    "g_ui3_live_viewers": m89,
+    "g_ui3_live_viewers": m91,
     "g_ui3_live_waiting_video": MessageLookupByLibrary.simpleMessage(
       "Đang chờ hình…",
     ),
@@ -3663,7 +3675,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_min_balance": MessageLookupByLibrary.simpleMessage(
       "Số dư tối thiểu",
     ),
-    "g_ui3_missing_parent_chain": m90,
+    "g_ui3_missing_parent_chain": m92,
     "g_ui3_nft_transfer_unsupported": MessageLookupByLibrary.simpleMessage(
       "Không hỗ trợ chuyển NFT",
     ),
@@ -3683,29 +3695,29 @@ class MessageLookup extends MessageLookupByLibrary {
       "Nhận hoàn tiền",
     ),
     "g_ui3_pred_closed": MessageLookupByLibrary.simpleMessage("Đã đóng"),
-    "g_ui3_pred_closes_in": m91,
-    "g_ui3_pred_held": m92,
+    "g_ui3_pred_closes_in": m93,
+    "g_ui3_pred_held": m94,
     "g_ui3_pred_redeem_winnings": MessageLookupByLibrary.simpleMessage(
       "Nhận tiền thắng",
     ),
     "g_ui3_pred_resolve": MessageLookupByLibrary.simpleMessage(
       "Công bố kết quả",
     ),
-    "g_ui3_pred_volume": m93,
+    "g_ui3_pred_volume": m95,
     "g_ui3_receipt_lookup_failed": MessageLookupByLibrary.simpleMessage(
       "Tra cứu biên nhận thất bại",
     ),
     "g_ui3_remove_asset_message": MessageLookupByLibrary.simpleMessage(
       "Tài sản này sẽ không còn hiển thị trong ví. Tài sản on-chain của bạn không bị ảnh hưởng.",
     ),
-    "g_ui3_remove_asset_title": m94,
+    "g_ui3_remove_asset_title": m96,
     "g_ui3_remove_search_history_title": MessageLookupByLibrary.simpleMessage(
       "Xóa tìm kiếm gần đây này?",
     ),
     "g_ui3_rpc_genesis_unverified": MessageLookupByLibrary.simpleMessage(
       "Không thể xác minh khối genesis của RPC. Mạng chưa được thêm.",
     ),
-    "g_ui3_rpc_idn_hostname_warning": m95,
+    "g_ui3_rpc_idn_hostname_warning": m97,
     "g_ui3_rpc_url_not_configured": MessageLookupByLibrary.simpleMessage(
       "Chưa cấu hình URL RPC",
     ),
@@ -3733,7 +3745,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_similar_address_title": MessageLookupByLibrary.simpleMessage(
       "Kiểm tra toàn bộ địa chỉ người nhận",
     ),
-    "g_ui3_stake_confirm_message": m96,
+    "g_ui3_stake_confirm_message": m98,
     "g_ui3_supply": MessageLookupByLibrary.simpleMessage("Cung cấp"),
     "g_ui3_supply_apy": MessageLookupByLibrary.simpleMessage("APY cung cấp"),
     "g_ui3_supply_submitted": MessageLookupByLibrary.simpleMessage(
@@ -3752,7 +3764,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_token_contract_required": MessageLookupByLibrary.simpleMessage(
       "Cần nhập địa chỉ hợp đồng token",
     ),
-    "g_ui3_token_name_decimals": m97,
+    "g_ui3_token_name_decimals": m99,
     "g_ui3_turn_off": MessageLookupByLibrary.simpleMessage("Tắt"),
     "g_ui3_turn_off_verification_message": MessageLookupByLibrary.simpleMessage(
       "Thiết lập đã lưu sẽ bị xóa. Bạn cần thiết lập lại để bật lại.",
@@ -3781,7 +3793,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_algo_asset_add_fee": MessageLookupByLibrary.simpleMessage(
       "Việc thêm tài sản này yêu cầu phí mạng. Nhấn Thêm để tiếp tục.",
     ),
-    "g_ui_algo_asset_missing": m98,
+    "g_ui_algo_asset_missing": m100,
     "g_ui_assistant_hint": MessageLookupByLibrary.simpleMessage(
       "Hỏi về số dư, danh mục đầu tư, phí gas",
     ),
@@ -3817,7 +3829,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_import_failed": MessageLookupByLibrary.simpleMessage(
       "Không thể khôi phục bản sao lưu. Vui lòng kiểm tra mật khẩu và tập tin sao lưu, rồi thử lại.",
     ),
-    "g_ui_backup_import_result": m99,
+    "g_ui_backup_import_result": m101,
     "g_ui_backup_import_wallets": MessageLookupByLibrary.simpleMessage(
       "Nhập Ví",
     ),
@@ -3866,8 +3878,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_warning": MessageLookupByLibrary.simpleMessage(
       "Tệp sao lưu này chứa khóa riêng tư / cụm từ khôi phục, mật khẩu ví và cài đặt ví. Hãy giữ an toàn tệp sao lưu và mật khẩu. Không bao giờ chia sẻ chúng với ai.",
     ),
-    "g_ui_balance_value": m100,
-    "g_ui_base_fee_value": m101,
+    "g_ui_balance_value": m102,
+    "g_ui_base_fee_value": m103,
     "g_ui_buy_n_description": MessageLookupByLibrary.simpleMessage(
       "Mua N thông qua giao thức N42",
     ),
@@ -3882,7 +3894,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_checking_approval": MessageLookupByLibrary.simpleMessage(
       "Đang kiểm tra phê duyệt...",
     ),
-    "g_ui_clipboard_clear": m102,
+    "g_ui_clipboard_clear": m104,
     "g_ui_clipboard_empty": MessageLookupByLibrary.simpleMessage(
       "Bàn phím tạm thời trống",
     ),
@@ -3902,14 +3914,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_csv_header_only": MessageLookupByLibrary.simpleMessage(
       "Không tìm thấy dòng dữ liệu (chỉ phát hiện tiêu đề).",
     ),
-    "g_ui_csv_missing_fields": m103,
+    "g_ui_csv_missing_fields": m105,
     "g_ui_csv_no_data": MessageLookupByLibrary.simpleMessage(
       "Không tìm thấy dữ liệu sau khi loại bỏ phần chú thích.",
     ),
     "g_ui_custom_tag": MessageLookupByLibrary.simpleMessage("Thẻ tùy chỉnh..."),
-    "g_ui_days": m104,
+    "g_ui_days": m106,
     "g_ui_destination_tag": MessageLookupByLibrary.simpleMessage("Nhãn đích"),
-    "g_ui_device_connected": m105,
+    "g_ui_device_connected": m107,
     "g_ui_dex_description": MessageLookupByLibrary.simpleMessage(
       "Hoán đổi token qua Uniswap / 1inch / Jupiter",
     ),
@@ -3940,9 +3952,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_gas_prediction": MessageLookupByLibrary.simpleMessage(
       "Dự báo phí Gas cho khối tiếp theo",
     ),
-    "g_ui_gas_value": m106,
-    "g_ui_hours": m107,
-    "g_ui_import_valid": m108,
+    "g_ui_gas_value": m108,
+    "g_ui_hours": m109,
+    "g_ui_import_valid": m110,
     "g_ui_invalid_email": MessageLookupByLibrary.simpleMessage(
       "Vui lòng nhập địa chỉ email hợp lệ",
     ),
@@ -3952,19 +3964,19 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_ui_limit_orders": MessageLookupByLibrary.simpleMessage("Lệnh giới hạn"),
     "g_ui_limit_price": MessageLookupByLibrary.simpleMessage("Giá giới hạn"),
-    "g_ui_limit_price_pair": m109,
-    "g_ui_limit_value": m110,
+    "g_ui_limit_price_pair": m111,
+    "g_ui_limit_value": m112,
     "g_ui_liquidation_price": MessageLookupByLibrary.simpleMessage(
       "Giá thanh lý",
     ),
     "g_ui_margin_utilization": MessageLookupByLibrary.simpleMessage(
       "Tỷ lệ sử dụng",
     ),
-    "g_ui_markets_count": m111,
+    "g_ui_markets_count": m113,
     "g_ui_memo": MessageLookupByLibrary.simpleMessage("Ghi chú"),
     "g_ui_mempool": MessageLookupByLibrary.simpleMessage("Mempool"),
     "g_ui_message": MessageLookupByLibrary.simpleMessage("Tin nhắn"),
-    "g_ui_min_balance_value": m112,
+    "g_ui_min_balance_value": m114,
     "g_ui_mnemonic_wallet": MessageLookupByLibrary.simpleMessage(
       "Ví từ cụm từ khôi phục",
     ),
@@ -4011,7 +4023,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_order_triggered": MessageLookupByLibrary.simpleMessage(
       "Đã kích hoạt",
     ),
-    "g_ui_orders_count": m113,
+    "g_ui_orders_count": m115,
     "g_ui_orders_load_failed": MessageLookupByLibrary.simpleMessage(
       "Không thể tải lệnh giới hạn",
     ),
@@ -4028,12 +4040,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Token phổ biến",
     ),
     "g_ui_position_size": MessageLookupByLibrary.simpleMessage("Kích thước"),
-    "g_ui_positions_count": m114,
+    "g_ui_positions_count": m116,
     "g_ui_private_key_wallet": MessageLookupByLibrary.simpleMessage(
       "Ví từ khóa riêng",
     ),
     "g_ui_read_only": MessageLookupByLibrary.simpleMessage("Chỉ đọc"),
-    "g_ui_recipients_count": m115,
+    "g_ui_recipients_count": m117,
     "g_ui_room_id": MessageLookupByLibrary.simpleMessage("Mã phòng"),
     "g_ui_save_failed": MessageLookupByLibrary.simpleMessage(
       "Lưu thất bại. Vui lòng thử lại.",
@@ -4052,21 +4064,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_token_contract_hint": MessageLookupByLibrary.simpleMessage(
       "Hợp đồng Token (0x...)",
     ),
-    "g_ui_token_found": m116,
+    "g_ui_token_found": m118,
     "g_ui_token_lookup": MessageLookupByLibrary.simpleMessage(
       "Đang tra cứu thông tin token...",
     ),
     "g_ui_token_manual": MessageLookupByLibrary.simpleMessage(
       "Không tìm thấy token trong danh sách — điền mã và số chữ số thập phân thủ công",
     ),
-    "g_ui_token_value": m117,
+    "g_ui_token_value": m119,
     "g_ui_trade_delete_failed": MessageLookupByLibrary.simpleMessage(
       "Không thể xóa giao dịch. Vui lòng thử lại.",
     ),
     "g_ui_trade_save_failed": MessageLookupByLibrary.simpleMessage(
       "Không thể lưu giao dịch. Vui lòng thử lại.",
     ),
-    "g_ui_transaction_hash_value": m118,
+    "g_ui_transaction_hash_value": m120,
     "g_ui_unknown_status": MessageLookupByLibrary.simpleMessage(
       "Trạng thái không xác định",
     ),
@@ -4074,11 +4086,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_update_email": MessageLookupByLibrary.simpleMessage(
       "Cập nhật địa chỉ email",
     ),
-    "g_ui_validation_counts": m119,
+    "g_ui_validation_counts": m121,
     "g_ui_validation_issues": MessageLookupByLibrary.simpleMessage(
       "Vấn đề xác thực",
     ),
-    "g_ui_validation_more": m120,
+    "g_ui_validation_more": m122,
     "g_ui_verification_code": MessageLookupByLibrary.simpleMessage(
       "Mã xác minh",
     ),
@@ -4087,7 +4099,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Xem dữ liệu thị trường",
     ),
     "g_ui_volume_24h": MessageLookupByLibrary.simpleMessage("Khối lượng 24h"),
-    "g_ui_volume_interest": m121,
+    "g_ui_volume_interest": m123,
     "g_ui_wallet_ai": MessageLookupByLibrary.simpleMessage("AI Ví"),
     "g_ui_wallet_get_started": MessageLookupByLibrary.simpleMessage(
       "Tạo hoặc nhập ví để bắt đầu",
@@ -4098,7 +4110,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_wallet_loading": MessageLookupByLibrary.simpleMessage(
       "Đang tải ví...",
     ),
-    "g_ui_wallet_number": m122,
+    "g_ui_wallet_number": m124,
     "g_version_later": MessageLookupByLibrary.simpleMessage("Để sau"),
     "g_wallet_balance_warning": MessageLookupByLibrary.simpleMessage(
       "Số dư không thể làm mới",
@@ -4117,11 +4129,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_wallet_prices_cached": MessageLookupByLibrary.simpleMessage(
       "Giá đã lưu",
     ),
-    "g_wallet_prices_hours": m123,
+    "g_wallet_prices_hours": m125,
     "g_wallet_prices_just_updated": MessageLookupByLibrary.simpleMessage(
       "Cập nhật ngay lúc này",
     ),
-    "g_wallet_prices_minutes": m124,
+    "g_wallet_prices_minutes": m126,
     "g_wallet_prices_partial": MessageLookupByLibrary.simpleMessage(
       "Giá một phần",
     ),
@@ -4189,7 +4201,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3BackgroundPaused": MessageLookupByLibrary.simpleMessage(
       "Đã tạm dừng khi chạy nền",
     ),
-    "miningV3Block": m125,
+    "miningV3Block": m127,
     "miningV3BlockHash": MessageLookupByLibrary.simpleMessage("Hàm băm khối"),
     "miningV3Certified": MessageLookupByLibrary.simpleMessage(
       "Khối đã có chứng nhận",
@@ -4208,7 +4220,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3CopyHash": MessageLookupByLibrary.simpleMessage(
       "Sao chép hàm băm khối",
     ),
-    "miningV3Device": m126,
+    "miningV3Device": m128,
     "miningV3Duration": MessageLookupByLibrary.simpleMessage("Thời gian phiên"),
     "miningV3EmptyBody": MessageLookupByLibrary.simpleMessage(
       "Bắt đầu khai thác để xem các khối đã xác minh và chứng nhận của bạn.",
@@ -4232,7 +4244,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3LoadMore": MessageLookupByLibrary.simpleMessage(
       "Hiển thị thêm khối",
     ),
-    "miningV3Milliseconds": m127,
+    "miningV3Milliseconds": m129,
     "miningV3Node": MessageLookupByLibrary.simpleMessage("Nút xác minh"),
     "miningV3NodeHint": MessageLookupByLibrary.simpleMessage(
       "Kết nối với một nút để bắt đầu xác minh khối.",
@@ -4300,7 +4312,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "miningV3Time": MessageLookupByLibrary.simpleMessage("Thời điểm ghi nhận"),
     "miningV3Title": MessageLookupByLibrary.simpleMessage("Khai thác"),
-    "miningV3Transactions": m128,
+    "miningV3Transactions": m130,
     "miningV3TransactionsLabel": MessageLookupByLibrary.simpleMessage(
       "Giao dịch",
     ),
@@ -4311,7 +4323,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Khối đã xác minh",
     ),
     "next": MessageLookupByLibrary.simpleMessage("Tiếp theo"),
-    "nicknameMessage": m129,
+    "nicknameMessage": m131,
     "personalInformation": MessageLookupByLibrary.simpleMessage(
       "Chỉnh sửa hồ sơ",
     ),

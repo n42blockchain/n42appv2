@@ -2040,5 +2040,8 @@
   "g_ui3_approvals_revoke_confirm": "Cabut izin {spender} untuk membelanjakan {token} Anda? Transaksi akan dikirim dan dikenai biaya gas.",
   "g_ui3_approvals_failed": "Izin pada jaringan ini tidak dapat diperiksa.",
   "g_key_sim_balance_changes": "Perkiraan perubahan saldo",
-  "g_ui3_btc_other_addresses": "Ada {amount} BTC di {count} alamat lain dalam dompet ini, misalnya alamat kembalian yang dibuat aplikasi lain. Aplikasi ini hanya mengelola alamat pertama."
+  "g_ui3_btc_other_addresses": "Ada {amount} BTC di {count} alamat lain dalam dompet ini, misalnya alamat kembalian yang dibuat aplikasi lain. Aplikasi ini hanya mengelola alamat pertama.",
+  "g_key_send_memo_too_long": "Memo terlalu panjang. Batasnya {max} byte (satu karakter Tionghoa memakai 3 byte).",
+  "g_key_ton_jetton_fee_needed": "Untuk mengirim {symbol}, dompet ini perlu setidaknya {amount} TON untuk biaya jaringan. TON yang tersisa akan dikembalikan.",
+  "g_key_ton_recipient_is_jetton_wallet": "Alamat ini milik kontrak dompet Jetton. Token yang dikirim ke alamat ini tidak dapat dipulihkan. Masukkan alamat dompet TON penerima."
 }

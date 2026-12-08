@@ -2040,5 +2040,8 @@
   "g_ui3_approvals_revoke_confirm": "{spender} に付与した {token} の利用許可を取り消しますか？ トランザクションが送信され、ガス代がかかります。",
   "g_ui3_approvals_failed": "このネットワークの利用許可を確認できませんでした。",
   "g_key_sim_balance_changes": "残高の推定変動",
-  "g_ui3_btc_other_addresses": "このウォレットの他の {count} 件のアドレスに {amount} BTC があります。他のアプリが作成したお釣り用アドレスなどが該当します。このアプリは最初のアドレスのみ管理します。"
+  "g_ui3_btc_other_addresses": "このウォレットの他の {count} 件のアドレスに {amount} BTC があります。他のアプリが作成したお釣り用アドレスなどが該当します。このアプリは最初のアドレスのみ管理します。",
+  "g_key_send_memo_too_long": "メモが長すぎます。上限は {max} バイトです（中国語の文字は1文字3バイトです）。",
+  "g_key_ton_jetton_fee_needed": "{symbol} を送るには、ネットワーク手数料としてこのウォレットに少なくとも {amount} TON が必要です。未使用の TON は返金されます。",
+  "g_key_ton_recipient_is_jetton_wallet": "このアドレスは Jetton ウォレットのコントラクトです。ここに送ったトークンは戻せません。受取人の TON ウォレットアドレスを入力してください。"
 }

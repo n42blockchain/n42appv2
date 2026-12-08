@@ -91,226 +91,232 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m30(value) =>
       "هل تريد إزالة الشبكة المخصصة ${value}؟ لن تُعرض أرصدتها بعد ذلك. لن تتأثر أصولك على السلسلة.";
 
-  static String m31(value) => "مؤسسة. الغاز: ~ وحدات ${value}";
+  static String m31(max) =>
+      "المذكرة طويلة جدًا. الحد الأقصى ${max} بايت (الحرف الصيني يشغل 3 بايت).";
 
-  static String m32(reason) => "السبب: ${reason}";
+  static String m32(value) => "مؤسسة. الغاز: ~ وحدات ${value}";
 
-  static String m33(value) => "${value}d غير مرتبط";
+  static String m33(reason) => "السبب: ${reason}";
 
-  static String m34(value) => "الأيام المتبقية على ${value}";
+  static String m34(value) => "${value}d غير مرتبط";
 
-  static String m35(value) =>
+  static String m35(value) => "الأيام المتبقية على ${value}";
+
+  static String m36(value) =>
       "يستغرق الإزالة أيام ${value}. سيتم قفل الرموز الخاصة بك خلال هذه الفترة.";
 
-  static String m36(value) => "ليس لديك ما يكفي من \"${value}\"";
+  static String m37(value) => "ليس لديك ما يكفي من \"${value}\"";
 
-  static String m37(value) => "فشل الحصول على حساب \"${value}\".";
+  static String m38(value) => "فشل الحصول على حساب \"${value}\".";
 
-  static String m38(value) => "الحد الأدنى ${value} XRP للتحويل الأول";
+  static String m39(value) => "الحد الأدنى ${value} XRP للتحويل الأول";
 
-  static String m39(count) => "إضافة (${count})";
+  static String m40(count) => "إضافة (${count})";
 
-  static String m40(count) =>
+  static String m41(count) =>
       "${Intl.plural(count, one: 'تم اكتشاف رمز مميز جديد', other: 'تم اكتشاف رموز مميزة جديدة ${count}')} — انقر للمراجعة";
 
-  static String m41(value) => "لم تتم إضافة سلسلة ${value}.";
+  static String m42(symbol, amount) =>
+      "لإرسال ${symbol}، يجب أن تحتوي هذه المحفظة على ${amount} TON على الأقل لتغطية رسوم الشبكة. تُعاد كمية TON غير المستخدمة.";
 
-  static String m42(value) =>
+  static String m43(value) => "لم تتم إضافة سلسلة ${value}.";
+
+  static String m44(value) =>
       "${value} لديه معاملات غير مكتملة، يرجى المحاولة مرة أخرى لاحقًا.";
 
-  static String m43(value) => "لم يتم العثور على عنوان لـ ${value}.";
+  static String m45(value) => "لم يتم العثور على عنوان لـ ${value}.";
 
-  static String m44(value) => "رصيد ${value} غير كافي.";
-
-  static String m45(value, value1) =>
-      "يجب أن يحتفظ كل حساب XRP بـ ${value} XRP (قطرات ${value1}) كخط أساسي، ولا يمكن إنفاقه.";
-
-  static String m46(value, value1) =>
-      "لكل كائن يمتلكه الحساب، تتم إضافة ${value} XRP (قطرات ${value1}) إلى الاحتياطي.";
+  static String m46(value) => "رصيد ${value} غير كافي.";
 
   static String m47(value, value1) =>
+      "يجب أن يحتفظ كل حساب XRP بـ ${value} XRP (قطرات ${value1}) كخط أساسي، ولا يمكن إنفاقه.";
+
+  static String m48(value, value1) =>
+      "لكل كائن يمتلكه الحساب، تتم إضافة ${value} XRP (قطرات ${value1}) إلى الاحتياطي.";
+
+  static String m49(value, value1) =>
       "يمتلك هذا الحساب كائنات ${value}، مما يعني أنه تم حجز ${value1} XRP إضافي.";
 
-  static String m48(message) => "فشل الدخول إلى الغرفة\n${message}";
+  static String m50(message) => "فشل الدخول إلى الغرفة\n${message}";
 
-  static String m49(value) => "نمط غير صحيح، ${value} محاولات متبقية";
+  static String m51(value) => "نمط غير صحيح، ${value} محاولات متبقية";
 
-  static String m50(value) => "نمط غير صحيح، ${value} محاولة متبقية";
+  static String m52(value) => "نمط غير صحيح، ${value} محاولة متبقية";
 
-  static String m51(value) =>
+  static String m53(value) =>
       "لقد نجحت في إعداد ${value} وستبدأ في التحقق باستخدام N42Wallet!";
 
-  static String m52(value) =>
+  static String m54(value) =>
       "انضم إلى مجموعتي ${value} على @N42Wallet لتكون من أوائل عمال التعدين لسلسلة الطبقة الأولى، واحصل على العملات المشفرة على هاتفك!";
 
-  static String m53(value, value1) =>
+  static String m55(value, value1) =>
       "هل أنت متأكد أنك تريد قفل ${value} N حتى ${value1} لتشغيل العقدة؟";
 
-  static String m54(value) => "فشل الاستيراد: ${value}";
+  static String m56(value) => "فشل الاستيراد: ${value}";
 
-  static String m55(value) =>
+  static String m57(value) =>
       "مطلوب رصيد مساحي لا يقل عن ${value} لكسب المكافآت.";
 
-  static String m56(value, value1) => "${value} N يتم تعدين كل كتل ${value1}";
+  static String m58(value, value1) => "${value} N يتم تعدين كل كتل ${value1}";
 
-  static String m57(value) => "يجب أن يكون هناك أحرف ${value}";
+  static String m59(value) => "يجب أن يكون هناك أحرف ${value}";
 
-  static String m58(symbol) => "المبلغ (${symbol})";
+  static String m60(symbol) => "المبلغ (${symbol})";
 
-  static String m59(amount, symbol) => "الرصيد: ${amount} ${symbol}";
+  static String m61(amount, symbol) => "الرصيد: ${amount} ${symbol}";
 
-  static String m60(label) =>
+  static String m62(label) =>
       "إعلان «${label}» فائزًا والتسوية؟ لا يمكن التراجع.";
 
-  static String m61(n) => "${n} دقيقة";
+  static String m63(n) => "${n} دقيقة";
 
-  static String m62(n) => "النتيجة ${n}";
+  static String m64(n) => "النتيجة ${n}";
 
-  static String m63(label, pct) => "${label} يفوز (${pct}%)";
+  static String m65(label, pct) => "${label} يفوز (${pct}%)";
 
-  static String m64(shares, avg, after) =>
+  static String m66(shares, avg, after) =>
       "تقدير ${shares} حصة · متوسط ${avg}% · بعد ${after}%";
 
-  static String m65(reason) => "فشل الاسترداد: ${reason}";
+  static String m67(reason) => "فشل الاسترداد: ${reason}";
 
-  static String m66(label) => "النتيجة: ${label}";
+  static String m68(label) => "النتيجة: ${label}";
 
-  static String m67(n) => "بيع ${n}";
+  static String m69(n) => "بيع ${n}";
 
-  static String m68(value) => "${value} رصيد غير كافي.";
+  static String m70(value) => "${value} رصيد غير كافي.";
 
-  static String m69(value) => "${value} واردة...";
+  static String m71(value) => "${value} واردة...";
 
-  static String m70(value) =>
+  static String m72(value) =>
       "سيتم توزيع ${value} داخل التطبيق قريبًا على محفظتك ولا يمكن بيعه عبر هذه العملية. يمكن استخدامه لتشغيل العقدة.";
 
-  static String m71(value) => "الحد الأقصى لعدد الأحرف ${value}";
+  static String m73(value) => "الحد الأقصى لعدد الأحرف ${value}";
 
-  static String m72(value) => "تطبيق سلسلة ${value} مدعوم بالفعل!";
-
-  static String m73(value) =>
-      "تطبيق سلسلة ${value} مدعوم بالفعل، هل تريد إضافته؟";
-
-  static String m74(value) => "فشل رابط اختبار العنوان ${value}!";
+  static String m74(value) => "تطبيق سلسلة ${value} مدعوم بالفعل!";
 
   static String m75(value) =>
+      "تطبيق سلسلة ${value} مدعوم بالفعل، هل تريد إضافته؟";
+
+  static String m76(value) => "فشل رابط اختبار العنوان ${value}!";
+
+  static String m77(value) =>
       "أبلغ RPC عن معرّف السلسلة ${value}، وهو لا يطابق القيمة التي أدخلتها.";
 
-  static String m76(address, asset) =>
+  static String m78(address, asset) =>
       "لم يقم عنوان المستلم ${address} بالاشتراك في الأصل ${asset}، ولا يمكنه استلامه.";
 
-  static String m77(spender, token) =>
+  static String m79(spender, token) =>
       "هل تريد إلغاء إذن ${spender} بإنفاق ${token}؟ سيُرسل طلب معاملة برسوم شبكة.";
 
-  static String m78(action) => "الموافقة على ${action}";
+  static String m80(action) => "الموافقة على ${action}";
 
-  static String m79(name) => "${name} · إعدادات عرض الأصل";
+  static String m81(name) => "${name} · إعدادات عرض الأصل";
 
-  static String m80(index) => "العملية #${index}: عنوان أو مبلغ غير صالح";
+  static String m82(index) => "العملية #${index}: عنوان أو مبلغ غير صالح";
 
-  static String m81(amount, count) =>
+  static String m83(amount, count) =>
       "يوجد ${amount} BTC في ${count} من عناوين المحفظة الأخرى، مثل عناوين الباقي التي أنشأها تطبيق آخر. يدير هذا التطبيق العنوان الأول فقط.";
 
-  static String m82(action) => "تأكيد ${action}";
+  static String m84(action) => "تأكيد ${action}";
 
-  static String m83(key) => "المفتاح العام: ${key}";
+  static String m85(key) => "المفتاح العام: ${key}";
 
-  static String m84(count) => "تم العثور على ${count} جهاز";
+  static String m86(count) => "تم العثور على ${count} جهاز";
 
-  static String m85(name) => "فلتر ${name}";
+  static String m87(name) => "فلتر ${name}";
 
-  static String m86(name, gift) => "أرسل ${name} ${gift}";
+  static String m88(name, gift) => "أرسل ${name} ${gift}";
 
-  static String m87(reason) => "فشل التحميل: ${reason}";
+  static String m89(reason) => "فشل التحميل: ${reason}";
 
-  static String m88(name) => "انضم ${name}";
+  static String m90(name) => "انضم ${name}";
 
-  static String m89(count) => "${count} مشاهد";
+  static String m91(count) => "${count} مشاهد";
 
-  static String m90(value) => "السلسلة الأم مفقودة لـ ${value}";
+  static String m92(value) => "السلسلة الأم مفقودة لـ ${value}";
 
-  static String m91(time) => "يُغلق خلال ${time}";
+  static String m93(time) => "يُغلق خلال ${time}";
 
-  static String m92(shares) => "مملوك: ${shares}";
+  static String m94(shares) => "مملوك: ${shares}";
 
-  static String m93(amount, symbol) => "الحجم ${amount} ${symbol}";
+  static String m95(amount, symbol) => "الحجم ${amount} ${symbol}";
 
-  static String m94(name) => "إزالة ${name}؟";
+  static String m96(name) => "إزالة ${name}؟";
 
-  static String m95(host) =>
+  static String m97(host) =>
       "اسم مضيف RPC مُدوَّل: ${host}\\nقد يشبه هذا الاسم خدمة أخرى. تحقق من اسم المضيف بصيغة ASCII بشكل مستقل.";
 
-  static String m96(amount, symbol, protocol) =>
+  static String m98(amount, symbol, protocol) =>
       "هل تريد تخزين ${amount} ${symbol} عبر ${protocol}؟ سيؤدي ذلك إلى إرسال معاملة على السلسلة من محفظتك.";
 
-  static String m97(name, decimals) => "${name} · ${decimals} منازل عشرية";
+  static String m99(name, decimals) => "${name} · ${decimals} منازل عشرية";
 
-  static String m98(asset, contract, address) =>
+  static String m100(asset, contract, address) =>
       "لم يتم إضافة الأصل ${asset} (${contract}) إلى الحساب ${address}.";
 
-  static String m99(imported, skipped) =>
+  static String m101(imported, skipped) =>
       "تم استيراد المحافظ: ${imported}. تم تخطي: ${skipped}.";
 
-  static String m100(value) => "التوازن: ${value}";
+  static String m102(value) => "التوازن: ${value}";
 
-  static String m101(value) => "الرسوم الأساسية: ${value} جوي";
+  static String m103(value) => "الرسوم الأساسية: ${value} جوي";
 
-  static String m102(value) => "سيتم مسح الحافظة تلقائيًا بعد ${value} ثانية";
+  static String m104(value) => "سيتم مسح الحافظة تلقائيًا بعد ${value} ثانية";
 
-  static String m103(value) => "السطر ${value}: معلومات مفقودة";
+  static String m105(value) => "السطر ${value}: معلومات مفقودة";
 
-  static String m104(value) => "${value} يوم";
+  static String m106(value) => "${value} يوم";
 
-  static String m105(value) => "متصّل بـ ${value}";
+  static String m107(value) => "متصّل بـ ${value}";
 
-  static String m106(value) => "الرسوم: ${value}";
+  static String m108(value) => "الرسوم: ${value}";
 
-  static String m107(value) => "${value} س";
+  static String m109(value) => "${value} س";
 
-  static String m108(value) => "استيراد مستلمين صالحين (${value})";
+  static String m110(value) => "استيراد مستلمين صالحين (${value})";
 
-  static String m109(quote, base) => "السعر المحدد (${quote} لكل ${base})";
+  static String m111(quote, base) => "السعر المحدد (${quote} لكل ${base})";
 
-  static String m110(value) => "السعر المحدد ${value}";
+  static String m112(value) => "السعر المحدد ${value}";
 
-  static String m111(value) => "الأسواق (${value})";
+  static String m113(value) => "الأسواق (${value})";
 
-  static String m112(value) => "أقل توازن مطلوب: ${value}";
+  static String m114(value) => "أقل توازن مطلوب: ${value}";
 
-  static String m113(value) => "الأوامر (${value})";
+  static String m115(value) => "الأوامر (${value})";
 
-  static String m114(value) => "المراكز (${value})";
+  static String m116(value) => "المراكز (${value})";
 
-  static String m115(value) => "المرسل إليهم: ${value}";
+  static String m117(value) => "المرسل إليهم: ${value}";
 
-  static String m116(value) => "تم العثور على العملة: ${value}";
+  static String m118(value) => "تم العثور على العملة: ${value}";
 
-  static String m117(value) => "الرمز: ${value}";
+  static String m119(value) => "الرمز: ${value}";
 
-  static String m118(value) => "الصفقة: ${value}";
+  static String m120(value) => "الصفقة: ${value}";
 
-  static String m119(valid, issues) => "صالح: ${valid}. قضايا: ${issues}.";
+  static String m121(valid, issues) => "صالح: ${valid}. قضايا: ${issues}.";
 
-  static String m120(value) => "… و${value} قضايا إضافية";
+  static String m122(value) => "… و${value} قضايا إضافية";
 
-  static String m121(volume, interest) =>
+  static String m123(volume, interest) =>
       "الحجم: ${volume} · الفائدة المفتوحة: ${interest}";
 
-  static String m122(value) => "المحفظة ${value}";
+  static String m124(value) => "المحفظة ${value}";
 
-  static String m123(value) => "تم التحديث قبل ${value} س";
+  static String m125(value) => "تم التحديث قبل ${value} س";
 
-  static String m124(value) => "تم التحديث قبل ${value} د";
+  static String m126(value) => "تم التحديث قبل ${value} د";
 
-  static String m125(number) => "الكتلة رقم ${number}";
+  static String m127(number) => "الكتلة رقم ${number}";
 
-  static String m126(index) => "الجهاز ${index}";
+  static String m128(index) => "الجهاز ${index}";
 
-  static String m127(value) => "${value} مللي ثانية";
+  static String m129(value) => "${value} مللي ثانية";
 
-  static String m128(count) => "${count} معاملة";
+  static String m130(count) => "${count} معاملة";
 
-  static String m129(value) => "0~${value} أحرف";
+  static String m131(value) => "0~${value} أحرف";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -2245,6 +2251,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_send_memo_label": MessageLookupByLibrary.simpleMessage(
       "مذكرة / ملاحظة (اختياري)",
     ),
+    "g_key_send_memo_too_long": m31,
     "g_key_share_code": MessageLookupByLibrary.simpleMessage(
       "مشاركة رمز الاستجابة السريعة",
     ),
@@ -2255,11 +2262,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_sim_balance_changes": MessageLookupByLibrary.simpleMessage(
       "تغيّرات الرصيد المقدّرة",
     ),
-    "g_key_sim_gas_estimate": m31,
+    "g_key_sim_gas_estimate": m32,
     "g_key_sim_reverted": MessageLookupByLibrary.simpleMessage(
       "من المرجح أن تفشل الصفقة",
     ),
-    "g_key_sim_reverted_reason": m32,
+    "g_key_sim_reverted_reason": m33,
     "g_key_sim_simulating": MessageLookupByLibrary.simpleMessage(
       "محاكاة المعاملات...",
     ),
@@ -2284,8 +2291,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "تم إنشاء المعاملة، لكن بث المعاملات لهذه السلسلة من داخل المحفظة غير مدعوم بعد.",
     ),
     "g_key_stake_commission": MessageLookupByLibrary.simpleMessage("اللجنة"),
-    "g_key_stake_d_unbond": m33,
-    "g_key_stake_days_remaining": m34,
+    "g_key_stake_d_unbond": m34,
+    "g_key_stake_days_remaining": m35,
     "g_key_stake_estimated_daily": MessageLookupByLibrary.simpleMessage(
       "مؤسسة. المكافأة اليومية",
     ),
@@ -2356,7 +2363,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_stake_unbonding": MessageLookupByLibrary.simpleMessage(
       "فك الارتباط",
     ),
-    "g_key_stake_unbonding_warning": m35,
+    "g_key_stake_unbonding_warning": m36,
     "g_key_stake_unstake": MessageLookupByLibrary.simpleMessage("غير مستقر"),
     "g_key_stake_updating": MessageLookupByLibrary.simpleMessage(
       "جارٍ التحديث...",
@@ -2374,7 +2381,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "الحد الأقصى للرسوم لكل غاز",
     ),
     "g_key_t_2": MessageLookupByLibrary.simpleMessage("في انتظار"),
-    "g_key_t_29": m36,
+    "g_key_t_29": m37,
     "g_key_t_3": MessageLookupByLibrary.simpleMessage("الفشل"),
     "g_key_t_31": MessageLookupByLibrary.simpleMessage("تابع"),
     "g_key_t_32": MessageLookupByLibrary.simpleMessage("كلمة مرور المحفظة"),
@@ -2395,7 +2402,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_t_44": MessageLookupByLibrary.simpleMessage(
       "فشل الحصول على البيانات",
     ),
-    "g_key_t_45": m37,
+    "g_key_t_45": m38,
     "g_key_t_46": MessageLookupByLibrary.simpleMessage(
       "التحقق من حساب عنوان الاستقبال",
     ),
@@ -2404,15 +2411,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_t_5": MessageLookupByLibrary.simpleMessage("نقل في"),
     "g_key_t_50": MessageLookupByLibrary.simpleMessage("عنوان غير صالح"),
     "g_key_t_51": MessageLookupByLibrary.simpleMessage("نجح التحقق من الحساب"),
-    "g_key_t_52": m38,
+    "g_key_t_52": m39,
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("الغاز مستعمل"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("الغاز"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage("أضف"),
-    "g_key_token_discovery_add_selected": m39,
+    "g_key_token_discovery_add_selected": m40,
     "g_key_token_discovery_added": MessageLookupByLibrary.simpleMessage(
       "تمت إضافة الرمز المميز",
     ),
-    "g_key_token_discovery_banner": m40,
+    "g_key_token_discovery_banner": m41,
     "g_key_token_discovery_deselect_all": MessageLookupByLibrary.simpleMessage(
       "قم بإلغاء تحديد الكل",
     ),
@@ -2428,6 +2435,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_token_discovery_title": MessageLookupByLibrary.simpleMessage(
       "الرموز المكتشفة",
     ),
+    "g_key_ton_jetton_fee_needed": m42,
+    "g_key_ton_recipient_is_jetton_wallet":
+        MessageLookupByLibrary.simpleMessage(
+          "هذا العنوان لعقد محفظة Jetton. لا يمكن استرداد الرموز المرسلة إليه. أدخل عنوان محفظة TON للمستلم.",
+        ),
     "g_key_tran_1": MessageLookupByLibrary.simpleMessage("تاريخ المعاملات"),
     "g_key_tran_4": MessageLookupByLibrary.simpleMessage("تفاصيل الصفقة"),
     "g_key_tran_6": MessageLookupByLibrary.simpleMessage(
@@ -2573,8 +2585,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_wallet_k56": MessageLookupByLibrary.simpleMessage("نونس"),
     "g_key_wallet_k57": MessageLookupByLibrary.simpleMessage("تسريع"),
     "g_key_wallet_k58": MessageLookupByLibrary.simpleMessage("ملاحظة"),
-    "g_key_wallet_m1": m41,
-    "g_key_wallet_m19": m42,
+    "g_key_wallet_m1": m43,
+    "g_key_wallet_m19": m44,
     "g_key_wallet_m2": MessageLookupByLibrary.simpleMessage(
       "لم تتم إضافة الرمز المميز الحالي.",
     ),
@@ -2582,11 +2594,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "أدخل العبارة الأولية الخاصة بك بكلمات مفصولة بمسافات",
     ),
     "g_key_wallet_m22": MessageLookupByLibrary.simpleMessage("استيراد المحفظة"),
-    "g_key_wallet_m3": m43,
+    "g_key_wallet_m3": m45,
     "g_key_wallet_m4": MessageLookupByLibrary.simpleMessage(
       "رصيد الرمز المميز الحالي غير كاف.",
     ),
-    "g_key_wallet_m5": m44,
+    "g_key_wallet_m5": m46,
     "g_key_wallet_m6": MessageLookupByLibrary.simpleMessage("خطأ في التوقيع"),
     "g_key_wallet_manage": MessageLookupByLibrary.simpleMessage(
       "إدارة المحفظة",
@@ -2610,13 +2622,13 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_xml_0": MessageLookupByLibrary.simpleMessage("محفوظة"),
     "g_key_xml_1": MessageLookupByLibrary.simpleMessage("الاحتياطي الأساسي"),
-    "g_key_xml_11": m45,
+    "g_key_xml_11": m47,
     "g_key_xml_2": MessageLookupByLibrary.simpleMessage("الاحتياطي المتزايد"),
-    "g_key_xml_22": m46,
+    "g_key_xml_22": m48,
     "g_key_xml_3": MessageLookupByLibrary.simpleMessage(
       "عدد الكائنات المملوكة",
     ),
-    "g_key_xml_33": m47,
+    "g_key_xml_33": m49,
     "g_key_xml_4": MessageLookupByLibrary.simpleMessage(
       "كيفية حساب إجمالي المبلغ المحجوز",
     ),
@@ -2624,7 +2636,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "إجمالي الاحتياطي = الاحتياطي الأساسي + (عدد الأشياء المملوكة × الاحتياطي المتزايد)",
     ),
     "g_live_ended": MessageLookupByLibrary.simpleMessage("انتهى البث المباشر"),
-    "g_live_enter_room_failed": m48,
+    "g_live_enter_room_failed": m50,
     "g_live_follow": MessageLookupByLibrary.simpleMessage("متابعة"),
     "g_live_follow_wip": MessageLookupByLibrary.simpleMessage(
       "ميزة المتابعة قريبًا",
@@ -2645,7 +2657,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_lock_key20": MessageLookupByLibrary.simpleMessage(
       "ارسم الإيماءة الحالية",
     ),
-    "g_lock_key21": m49,
+    "g_lock_key21": m51,
     "g_lock_key22": MessageLookupByLibrary.simpleMessage(
       "إعادة تعيين كلمة مرور الإيماءات",
     ),
@@ -2655,7 +2667,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_lock_key24": MessageLookupByLibrary.simpleMessage(
       "إضافة كلمة مرور المحفظة؟",
     ),
-    "g_lock_key25": m50,
+    "g_lock_key25": m52,
     "g_lock_key26": MessageLookupByLibrary.simpleMessage("التحقق من التحويل"),
     "g_lock_key27": MessageLookupByLibrary.simpleMessage(
       "طلب المصادقة البيومترية (Face ID / بصمة الإصبع) لتأكيد كل تحويل من المحفظة.",
@@ -2744,12 +2756,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_mining_key61": MessageLookupByLibrary.simpleMessage("شارك مع الأصدقاء"),
     "g_mining_key62": MessageLookupByLibrary.simpleMessage("متابعة"),
-    "g_mining_key63": m51,
-    "g_mining_key73": m52,
+    "g_mining_key63": m53,
+    "g_mining_key73": m54,
     "g_mining_key74": MessageLookupByLibrary.simpleMessage(
       "لقد قمت للتو بإعداد عقدة على @N42Wallet وبدأت عملية التحقق على الأجهزة المحمولة! تعال وانضم إلي. المستقبل اللامركزي متنقل!",
     ),
-    "g_mining_key76": m53,
+    "g_mining_key76": m55,
     "g_mining_key82": MessageLookupByLibrary.simpleMessage("المعدنية"),
     "g_mining_key83": MessageLookupByLibrary.simpleMessage("عقدة"),
     "g_mining_key84": MessageLookupByLibrary.simpleMessage("الشبكة"),
@@ -2784,7 +2796,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_108": MessageLookupByLibrary.simpleMessage(
       "تنسيق البيانات المشفرة غير معتمد!",
     ),
-    "g_mining_key_109": m54,
+    "g_mining_key_109": m56,
     "g_mining_key_11": MessageLookupByLibrary.simpleMessage("مكافآت الأمس"),
     "g_mining_key_110": MessageLookupByLibrary.simpleMessage(
       "البيانات المشفرة",
@@ -2800,7 +2812,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_115": MessageLookupByLibrary.simpleMessage(
       "يستغرق الاسترداد بعض الوقت، يرجى الانتظار لحظة!",
     ),
-    "g_mining_key_116": m55,
+    "g_mining_key_116": m57,
     "g_mining_key_12": MessageLookupByLibrary.simpleMessage(
       "تتراكم المكافأة يوميًا ولا يتم إرسالها إلى محفظة N الخاصة بك إلا عندما تصل إلى 0.5 N تقريبًا.",
     ),
@@ -2876,7 +2888,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_70": MessageLookupByLibrary.simpleMessage(
       "100 قطعة / يوم ~ 15 دقيقة",
     ),
-    "g_mining_key_71": m56,
+    "g_mining_key_71": m58,
     "g_mining_key_72": MessageLookupByLibrary.simpleMessage(
       "128 ثانية لكل شيك",
     ),
@@ -2934,7 +2946,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_97": MessageLookupByLibrary.simpleMessage(
       "الرجاء إدخال كلمة المرور التشفير",
     ),
-    "g_mining_key_98": m57,
+    "g_mining_key_98": m59,
     "g_mining_key_99": MessageLookupByLibrary.simpleMessage(
       "الرجاء إعادة إدخال كلمة المرور الخاصة بك للتأكد من صحتها",
     ),
@@ -3007,8 +3019,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "القيمة الإجمالية",
     ),
     "g_pred_add_outcome": MessageLookupByLibrary.simpleMessage("إضافة نتيجة"),
-    "g_pred_amount_input": m58,
-    "g_pred_balance": m59,
+    "g_pred_amount_input": m60,
+    "g_pred_balance": m61,
     "g_pred_buy": MessageLookupByLibrary.simpleMessage("شراء"),
     "g_pred_cancel_refund": MessageLookupByLibrary.simpleMessage(
       "إلغاء واسترداد",
@@ -3020,7 +3032,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_pred_confirm_resolve": MessageLookupByLibrary.simpleMessage(
       "تأكيد التسوية",
     ),
-    "g_pred_confirm_resolve_msg": m60,
+    "g_pred_confirm_resolve_msg": m62,
     "g_pred_create_title": MessageLookupByLibrary.simpleMessage("بدء التوقع"),
     "g_pred_creating": MessageLookupByLibrary.simpleMessage("جارٍ الإنشاء…"),
     "g_pred_deadline": MessageLookupByLibrary.simpleMessage("الموعد النهائي"),
@@ -3060,10 +3072,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_pred_err_slippage": MessageLookupByLibrary.simpleMessage(
       "تجاوز الانزلاق، حاول مجددًا",
     ),
-    "g_pred_minutes": m61,
+    "g_pred_minutes": m63,
     "g_pred_no": MessageLookupByLibrary.simpleMessage("لا"),
-    "g_pred_outcome_n": m62,
-    "g_pred_outcome_win": m63,
+    "g_pred_outcome_n": m64,
+    "g_pred_outcome_win": m65,
     "g_pred_outcomes": MessageLookupByLibrary.simpleMessage("النتائج"),
     "g_pred_pick_winner": MessageLookupByLibrary.simpleMessage(
       "اختر النتيجة الفائزة للتسوية (تُدفع الأموال حسب النتيجة)",
@@ -3073,11 +3085,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_pred_q_hint": MessageLookupByLibrary.simpleMessage(
       "سؤال التوقع، مثل: من يفوز بهذه الجولة؟",
     ),
-    "g_pred_quote_info": m64,
-    "g_pred_redeem_failed": m65,
+    "g_pred_quote_info": m66,
+    "g_pred_redeem_failed": m67,
     "g_pred_resolved": MessageLookupByLibrary.simpleMessage("تمت التسوية"),
-    "g_pred_result_label": m66,
-    "g_pred_sell_n": m67,
+    "g_pred_result_label": m68,
+    "g_pred_sell_n": m69,
     "g_pred_unlimited": MessageLookupByLibrary.simpleMessage(
       "غير محدود (إغلاق يدوي)",
     ),
@@ -3115,7 +3127,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_share_v3_key_6": MessageLookupByLibrary.simpleMessage("الرجوع عبر"),
     "g_share_v3_key_7": MessageLookupByLibrary.simpleMessage("رابط"),
     "g_share_v3_key_8": MessageLookupByLibrary.simpleMessage("كود"),
-    "g_swap_key_14": m68,
+    "g_swap_key_14": m70,
     "g_swap_key_15": MessageLookupByLibrary.simpleMessage(
       "الحصول على خطأ في سعر العملة.",
     ),
@@ -3127,7 +3139,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_swap_key_19": MessageLookupByLibrary.simpleMessage(
       "سيتم توزيع مبادلة الخاص بك قريبا. يرجى التحلي بالصبر.",
     ),
-    "g_swap_key_20": m69,
+    "g_swap_key_20": m71,
     "g_swap_key_21": MessageLookupByLibrary.simpleMessage(
       "تكاليف تشغيل العقدة: التحقق من المجموعة 1-49 N العقدة الأساسية: 50 N العقدة المميزة: 100 N العقدة الاحترافية: 500 N.",
     ),
@@ -3139,7 +3151,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_swap_key_29": MessageLookupByLibrary.simpleMessage("توازن جديد"),
     "g_swap_key_3": MessageLookupByLibrary.simpleMessage("أنت تدفع"),
     "g_swap_key_30": MessageLookupByLibrary.simpleMessage("التاريخ"),
-    "g_swap_key_31": m70,
+    "g_swap_key_31": m72,
     "g_swap_key_32": MessageLookupByLibrary.simpleMessage(
       "يمكن الاطلاع على المقايضات على مستكشفات السلسلة ذات الصلة (Etherscan، وBscScan، وTRONSCAN، ومستكشفاتنا).",
     ),
@@ -3155,7 +3167,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_theme_mode": MessageLookupByLibrary.simpleMessage("المظهر"),
     "g_theme_style": MessageLookupByLibrary.simpleMessage("النمط"),
     "g_theme_style_custom": MessageLookupByLibrary.simpleMessage("مخصص"),
-    "g_token_m_key_1": m71,
+    "g_token_m_key_1": m73,
     "g_token_m_key_10": MessageLookupByLibrary.simpleMessage(
       "يمكن لأي شخص إنشاء رمز مميز، بما في ذلك إنشاء إصدارات مزيفة من الرموز المميزة الموجودة. ابحث دائمًا عن الرمز المميز قبل استيراده.",
     ),
@@ -3172,9 +3184,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_token_m_key_2": MessageLookupByLibrary.simpleMessage("0 ~ 18 وحدة"),
     "g_token_m_key_20": MessageLookupByLibrary.simpleMessage("إضافة الرموز"),
     "g_token_m_key_21": MessageLookupByLibrary.simpleMessage("خطأ في التنسيق!"),
-    "g_token_m_key_22": m72,
-    "g_token_m_key_23": m73,
-    "g_token_m_key_24": m74,
+    "g_token_m_key_22": m74,
+    "g_token_m_key_23": m75,
+    "g_token_m_key_24": m76,
     "g_token_m_key_3": MessageLookupByLibrary.simpleMessage("رموز الاستيراد"),
     "g_token_m_key_4": MessageLookupByLibrary.simpleMessage("جميع الشبكات"),
     "g_token_m_key_5": MessageLookupByLibrary.simpleMessage("رمز مخصص"),
@@ -3187,7 +3199,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_token_m_key_chainid_conflict": MessageLookupByLibrary.simpleMessage(
       "معرّف السلسلة هذا مستخدم بالفعل لشبكة أخرى.",
     ),
-    "g_token_m_key_chainid_mismatch": m75,
+    "g_token_m_key_chainid_mismatch": m77,
     "g_tx_risk_caution": MessageLookupByLibrary.simpleMessage("الحذر"),
     "g_tx_risk_danger": MessageLookupByLibrary.simpleMessage("مخاطر عالية"),
     "g_tx_risk_safe": MessageLookupByLibrary.simpleMessage("آمنة"),
@@ -3212,7 +3224,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_address_or_ens": MessageLookupByLibrary.simpleMessage(
       "العنوان أو اسم ENS",
     ),
-    "g_ui3_algo_recipient_no_asset": m76,
+    "g_ui3_algo_recipient_no_asset": m78,
     "g_ui3_approvals_empty": MessageLookupByLibrary.simpleMessage(
       "لم تُمنح هذه العقود أي أذونات.",
     ),
@@ -3220,7 +3232,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "تعذر فحص الأذونات على هذه الشبكة.",
     ),
     "g_ui3_approvals_revoke": MessageLookupByLibrary.simpleMessage("إبطال"),
-    "g_ui3_approvals_revoke_confirm": m77,
+    "g_ui3_approvals_revoke_confirm": m79,
     "g_ui3_approvals_scope": MessageLookupByLibrary.simpleMessage(
       "يفحص أذونات رموزك لعقود منصات التداول اللامركزية والمجمّعات وأسواق NFT الشائعة.",
     ),
@@ -3230,14 +3242,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_approvals_unlimited": MessageLookupByLibrary.simpleMessage(
       "غير محدود",
     ),
-    "g_ui3_approve_action": m78,
+    "g_ui3_approve_action": m80,
     "g_ui3_approve_failed": MessageLookupByLibrary.simpleMessage(
       "فشلت الموافقة",
     ),
     "g_ui3_asset_controls_body": MessageLookupByLibrary.simpleMessage(
       "تؤثر هذه الإعدادات على العرض في هذه المحفظة فقط. الإخفاء لا يلغي الموافقات ولا يغيّر الأرصدة. يمنع العزل أيضًا فتح هذا الأصل من قائمة المحفظة. لا يتم حظر التفاعل مع تطبيقات DApp.",
     ),
-    "g_ui3_asset_controls_title": m79,
+    "g_ui3_asset_controls_title": m81,
     "g_ui3_asset_display_controls": MessageLookupByLibrary.simpleMessage(
       "إعدادات عرض الأصول",
     ),
@@ -3282,7 +3294,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_batch_nft_transfer": MessageLookupByLibrary.simpleMessage(
       "نقل NFT دفعة واحدة",
     ),
-    "g_ui3_batch_operation_invalid": m80,
+    "g_ui3_batch_operation_invalid": m82,
     "g_ui3_borrow": MessageLookupByLibrary.simpleMessage("اقتراض"),
     "g_ui3_borrow_apr": MessageLookupByLibrary.simpleMessage(
       "الفائدة السنوية للاقتراض (APR)",
@@ -3290,7 +3302,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_borrow_submitted": MessageLookupByLibrary.simpleMessage(
       "تم إرسال طلب الاقتراض",
     ),
-    "g_ui3_btc_other_addresses": m81,
+    "g_ui3_btc_other_addresses": m83,
     "g_ui3_calldata_required": MessageLookupByLibrary.simpleMessage(
       "Calldata مطلوبة",
     ),
@@ -3309,7 +3321,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_close_all_tabs_confirm": MessageLookupByLibrary.simpleMessage(
       "إغلاق كل علامات التبويب؟",
     ),
-    "g_ui3_confirm_action": m82,
+    "g_ui3_confirm_action": m84,
     "g_ui3_copy_template": MessageLookupByLibrary.simpleMessage("نسخ القالب"),
     "g_ui3_csv_address_desc": MessageLookupByLibrary.simpleMessage(
       "مطلوب — عنوان EVM (0x + 40 خانة سداسية عشرية)",
@@ -3389,7 +3401,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_falcon_owner_changed": MessageLookupByLibrary.simpleMessage(
       "تغيّر مالك المحفظة",
     ),
-    "g_ui3_falcon_public_key": m83,
+    "g_ui3_falcon_public_key": m85,
     "g_ui3_falcon_query_previous": MessageLookupByLibrary.simpleMessage(
       "الاستعلام عن الإرسال السابق",
     ),
@@ -3423,7 +3435,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_hw_bt_permission_title": MessageLookupByLibrary.simpleMessage(
       "يلزم إذن البلوتوث",
     ),
-    "g_ui3_hw_devices_found": m84,
+    "g_ui3_hw_devices_found": m86,
     "g_ui3_hw_ledger_device": MessageLookupByLibrary.simpleMessage(
       "جهاز Ledger",
     ),
@@ -3530,7 +3542,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_filter_mono": MessageLookupByLibrary.simpleMessage(
       "أبيض وأسود",
     ),
-    "g_ui3_live_filter_named": m85,
+    "g_ui3_live_filter_named": m87,
     "g_ui3_live_filter_natural": MessageLookupByLibrary.simpleMessage("طبيعي"),
     "g_ui3_live_filter_original": MessageLookupByLibrary.simpleMessage(
       "الأصلي",
@@ -3543,13 +3555,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_gift_diamond": MessageLookupByLibrary.simpleMessage("ماسة"),
     "g_ui3_live_gift_rocket": MessageLookupByLibrary.simpleMessage("صاروخ"),
     "g_ui3_live_gift_rose": MessageLookupByLibrary.simpleMessage("وردة"),
-    "g_ui3_live_gift_sent": m86,
+    "g_ui3_live_gift_sent": m88,
     "g_ui3_live_hold_compare": MessageLookupByLibrary.simpleMessage(
       "اضغط مطولًا لعرض الأصل",
     ),
     "g_ui3_live_like": MessageLookupByLibrary.simpleMessage("إعجاب"),
     "g_ui3_live_list": MessageLookupByLibrary.simpleMessage("البث المباشر"),
-    "g_ui3_live_load_failed": m87,
+    "g_ui3_live_load_failed": m89,
     "g_ui3_live_mute": MessageLookupByLibrary.simpleMessage("كتم الصوت"),
     "g_ui3_live_pause_video": MessageLookupByLibrary.simpleMessage(
       "إيقاف الفيديو مؤقتًا",
@@ -3587,11 +3599,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_unmute": MessageLookupByLibrary.simpleMessage(
       "إلغاء كتم الصوت",
     ),
-    "g_ui3_live_user_joined": m88,
+    "g_ui3_live_user_joined": m90,
     "g_ui3_live_video_unavailable": MessageLookupByLibrary.simpleMessage(
       "الفيديو غير متاح. لا تزال ميزات البث الأخرى تعمل.",
     ),
-    "g_ui3_live_viewers": m89,
+    "g_ui3_live_viewers": m91,
     "g_ui3_live_waiting_video": MessageLookupByLibrary.simpleMessage(
       "بانتظار الفيديو…",
     ),
@@ -3601,7 +3613,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_min_balance": MessageLookupByLibrary.simpleMessage(
       "الحد الأدنى للرصيد",
     ),
-    "g_ui3_missing_parent_chain": m90,
+    "g_ui3_missing_parent_chain": m92,
     "g_ui3_nft_transfer_unsupported": MessageLookupByLibrary.simpleMessage(
       "نقل NFT غير مدعوم",
     ),
@@ -3623,27 +3635,27 @@ class MessageLookup extends MessageLookupByLibrary {
       "المطالبة بالاسترداد",
     ),
     "g_ui3_pred_closed": MessageLookupByLibrary.simpleMessage("مغلق"),
-    "g_ui3_pred_closes_in": m91,
-    "g_ui3_pred_held": m92,
+    "g_ui3_pred_closes_in": m93,
+    "g_ui3_pred_held": m94,
     "g_ui3_pred_redeem_winnings": MessageLookupByLibrary.simpleMessage(
       "استرداد الأرباح",
     ),
     "g_ui3_pred_resolve": MessageLookupByLibrary.simpleMessage("إعلان النتيجة"),
-    "g_ui3_pred_volume": m93,
+    "g_ui3_pred_volume": m95,
     "g_ui3_receipt_lookup_failed": MessageLookupByLibrary.simpleMessage(
       "فشل البحث عن إيصال المعاملة",
     ),
     "g_ui3_remove_asset_message": MessageLookupByLibrary.simpleMessage(
       "لن يظهر بعد الآن في هذه المحفظة. لن تتأثر أصولك على السلسلة.",
     ),
-    "g_ui3_remove_asset_title": m94,
+    "g_ui3_remove_asset_title": m96,
     "g_ui3_remove_search_history_title": MessageLookupByLibrary.simpleMessage(
       "هل تريد إزالة عملية البحث هذه؟",
     ),
     "g_ui3_rpc_genesis_unverified": MessageLookupByLibrary.simpleMessage(
       "تعذر التحقق من كتلة التكوين الخاصة بـ RPC. لم تتم إضافة الشبكة.",
     ),
-    "g_ui3_rpc_idn_hostname_warning": m95,
+    "g_ui3_rpc_idn_hostname_warning": m97,
     "g_ui3_rpc_url_not_configured": MessageLookupByLibrary.simpleMessage(
       "عنوان URL لـ RPC غير مُعدّ",
     ),
@@ -3669,7 +3681,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_similar_address_title": MessageLookupByLibrary.simpleMessage(
       "تحقق من عنوان المستلم بالكامل",
     ),
-    "g_ui3_stake_confirm_message": m96,
+    "g_ui3_stake_confirm_message": m98,
     "g_ui3_supply": MessageLookupByLibrary.simpleMessage("إيداع"),
     "g_ui3_supply_apy": MessageLookupByLibrary.simpleMessage(
       "العائد السنوي للإيداع (APY)",
@@ -3690,7 +3702,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_token_contract_required": MessageLookupByLibrary.simpleMessage(
       "عنوان عقد الرمز مطلوب",
     ),
-    "g_ui3_token_name_decimals": m97,
+    "g_ui3_token_name_decimals": m99,
     "g_ui3_turn_off": MessageLookupByLibrary.simpleMessage("إيقاف"),
     "g_ui3_turn_off_verification_message": MessageLookupByLibrary.simpleMessage(
       "ستُحذف إعداداته المحفوظة. ستحتاج إلى إعداده مجددًا لتشغيله مرة أخرى.",
@@ -3717,7 +3729,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_algo_asset_add_fee": MessageLookupByLibrary.simpleMessage(
       "يتطلب إضافة هذا الأصل رسوم شبكة. اضغط على إضافة للمتابعة.",
     ),
-    "g_ui_algo_asset_missing": m98,
+    "g_ui_algo_asset_missing": m100,
     "g_ui_assistant_hint": MessageLookupByLibrary.simpleMessage(
       "اسأل عن التوازن، المحفظة، رسوم الشبكة",
     ),
@@ -3755,7 +3767,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_import_failed": MessageLookupByLibrary.simpleMessage(
       "تعذر استعادة النسخة الاحتياطية. يُرجى التحقق من كلمة المرور وملف النسخة الاحتياطية، ثم المحاولة مرة أخرى.",
     ),
-    "g_ui_backup_import_result": m99,
+    "g_ui_backup_import_result": m101,
     "g_ui_backup_import_wallets": MessageLookupByLibrary.simpleMessage(
       "استيراد المحافظ",
     ),
@@ -3804,8 +3816,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_warning": MessageLookupByLibrary.simpleMessage(
       "تحتوي هذه النسخة الاحتياطية على مفاتيحك الخاصة / عبارات الاسترداد وكلمات مرور المحافظ وإعداداتها. احتفظ بملف النسخة الاحتياطية وكلمة المرور بأمان. لا تشاركهما مع أي شخص مطلقًا.",
     ),
-    "g_ui_balance_value": m100,
-    "g_ui_base_fee_value": m101,
+    "g_ui_balance_value": m102,
+    "g_ui_base_fee_value": m103,
     "g_ui_buy_n_description": MessageLookupByLibrary.simpleMessage(
       "شراء N عبر بروتوكول N42",
     ),
@@ -3822,7 +3834,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_checking_approval": MessageLookupByLibrary.simpleMessage(
       "جاري التحقق من الموافقة…",
     ),
-    "g_ui_clipboard_clear": m102,
+    "g_ui_clipboard_clear": m104,
     "g_ui_clipboard_empty": MessageLookupByLibrary.simpleMessage(
       "الحافظة فارغة",
     ),
@@ -3840,16 +3852,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_csv_header_only": MessageLookupByLibrary.simpleMessage(
       "لم يتم العثور على صفوف بيانات (تم اكتشاف الرأس فقط).",
     ),
-    "g_ui_csv_missing_fields": m103,
+    "g_ui_csv_missing_fields": m105,
     "g_ui_csv_no_data": MessageLookupByLibrary.simpleMessage(
       "لم يتم العثور على بيانات بعد إزالة التعليقات.",
     ),
     "g_ui_custom_tag": MessageLookupByLibrary.simpleMessage("وسوم مخصصة..."),
-    "g_ui_days": m104,
+    "g_ui_days": m106,
     "g_ui_destination_tag": MessageLookupByLibrary.simpleMessage(
       "وسم العنوان المستلم",
     ),
-    "g_ui_device_connected": m105,
+    "g_ui_device_connected": m107,
     "g_ui_dex_description": MessageLookupByLibrary.simpleMessage(
       "مبادلة الرموز عبر Uniswap / 1inch / Jupiter",
     ),
@@ -3880,9 +3892,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_gas_prediction": MessageLookupByLibrary.simpleMessage(
       "توقّع رسوم البلوك التالي",
     ),
-    "g_ui_gas_value": m106,
-    "g_ui_hours": m107,
-    "g_ui_import_valid": m108,
+    "g_ui_gas_value": m108,
+    "g_ui_hours": m109,
+    "g_ui_import_valid": m110,
     "g_ui_invalid_email": MessageLookupByLibrary.simpleMessage(
       "أدخل عنوان بريد إلكتروني صالحًا",
     ),
@@ -3894,21 +3906,21 @@ class MessageLookup extends MessageLookupByLibrary {
       "أوامر محددة السعر",
     ),
     "g_ui_limit_price": MessageLookupByLibrary.simpleMessage("السعر المحدد"),
-    "g_ui_limit_price_pair": m109,
-    "g_ui_limit_value": m110,
+    "g_ui_limit_price_pair": m111,
+    "g_ui_limit_value": m112,
     "g_ui_liquidation_price": MessageLookupByLibrary.simpleMessage(
       "سعر التصفية",
     ),
     "g_ui_margin_utilization": MessageLookupByLibrary.simpleMessage(
       "نسبة الاستخدام",
     ),
-    "g_ui_markets_count": m111,
+    "g_ui_markets_count": m113,
     "g_ui_memo": MessageLookupByLibrary.simpleMessage("مذكرة"),
     "g_ui_mempool": MessageLookupByLibrary.simpleMessage(
       "مُستودع الذاكرة المؤقتة (Mempool)",
     ),
     "g_ui_message": MessageLookupByLibrary.simpleMessage("الرسالة"),
-    "g_ui_min_balance_value": m112,
+    "g_ui_min_balance_value": m114,
     "g_ui_mnemonic_wallet": MessageLookupByLibrary.simpleMessage(
       "محفظة بعبارة استرداد",
     ),
@@ -3961,7 +3973,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "تقديم أمر محدد السعر",
     ),
     "g_ui_order_triggered": MessageLookupByLibrary.simpleMessage("تم التفعيل"),
-    "g_ui_orders_count": m113,
+    "g_ui_orders_count": m115,
     "g_ui_orders_load_failed": MessageLookupByLibrary.simpleMessage(
       "تعذّر تحميل الأوامر محددة السعر",
     ),
@@ -3978,12 +3990,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "العملات الشهيرة",
     ),
     "g_ui_position_size": MessageLookupByLibrary.simpleMessage("الحجم"),
-    "g_ui_positions_count": m114,
+    "g_ui_positions_count": m116,
     "g_ui_private_key_wallet": MessageLookupByLibrary.simpleMessage(
       "محفظة بمفتاح خاص",
     ),
     "g_ui_read_only": MessageLookupByLibrary.simpleMessage("قراءة فقط"),
-    "g_ui_recipients_count": m115,
+    "g_ui_recipients_count": m117,
     "g_ui_room_id": MessageLookupByLibrary.simpleMessage("معرّف الغرفة"),
     "g_ui_save_failed": MessageLookupByLibrary.simpleMessage(
       "فشل الحفظ. يُرجى المحاولة مرة أخرى.",
@@ -4002,21 +4014,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_token_contract_hint": MessageLookupByLibrary.simpleMessage(
       "عنوان عقد العملة (0x...)",
     ),
-    "g_ui_token_found": m116,
+    "g_ui_token_found": m118,
     "g_ui_token_lookup": MessageLookupByLibrary.simpleMessage(
       "جاري البحث عن معلومات العملة…",
     ),
     "g_ui_token_manual": MessageLookupByLibrary.simpleMessage(
       "لم يتم العثور على العملة في القائمة — أدخل الرمز والعدد العشري يدويًا",
     ),
-    "g_ui_token_value": m117,
+    "g_ui_token_value": m119,
     "g_ui_trade_delete_failed": MessageLookupByLibrary.simpleMessage(
       "تعذر حذف الصفقة. يرجى المحاولة مرة أخرى.",
     ),
     "g_ui_trade_save_failed": MessageLookupByLibrary.simpleMessage(
       "تعذر حفظ الصفقة. يرجى المحاولة مرة أخرى.",
     ),
-    "g_ui_transaction_hash_value": m118,
+    "g_ui_transaction_hash_value": m120,
     "g_ui_unknown_status": MessageLookupByLibrary.simpleMessage(
       "حالة غير معروفة",
     ),
@@ -4024,11 +4036,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_update_email": MessageLookupByLibrary.simpleMessage(
       "تحديث البريد الإلكتروني",
     ),
-    "g_ui_validation_counts": m119,
+    "g_ui_validation_counts": m121,
     "g_ui_validation_issues": MessageLookupByLibrary.simpleMessage(
       "مشاكل التحقق",
     ),
-    "g_ui_validation_more": m120,
+    "g_ui_validation_more": m122,
     "g_ui_verification_code": MessageLookupByLibrary.simpleMessage(
       "رمز التحقق",
     ),
@@ -4039,7 +4051,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_volume_24h": MessageLookupByLibrary.simpleMessage(
       "حجم التداول خلال 24 ساعة",
     ),
-    "g_ui_volume_interest": m121,
+    "g_ui_volume_interest": m123,
     "g_ui_wallet_ai": MessageLookupByLibrary.simpleMessage(
       "ذكاء اصطناعي المحفظة",
     ),
@@ -4052,7 +4064,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_wallet_loading": MessageLookupByLibrary.simpleMessage(
       "جاري تحميل المحفظة...",
     ),
-    "g_ui_wallet_number": m122,
+    "g_ui_wallet_number": m124,
     "g_version_later": MessageLookupByLibrary.simpleMessage("في وقت لاحق"),
     "g_wallet_balance_warning": MessageLookupByLibrary.simpleMessage(
       "تعذّر تحديث الرصيد",
@@ -4071,11 +4083,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_wallet_prices_cached": MessageLookupByLibrary.simpleMessage(
       "الأسعار المحفوظة",
     ),
-    "g_wallet_prices_hours": m123,
+    "g_wallet_prices_hours": m125,
     "g_wallet_prices_just_updated": MessageLookupByLibrary.simpleMessage(
       "تم التحديث الآن",
     ),
-    "g_wallet_prices_minutes": m124,
+    "g_wallet_prices_minutes": m126,
     "g_wallet_prices_partial": MessageLookupByLibrary.simpleMessage(
       "أسعار جزئية",
     ),
@@ -4143,7 +4155,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3BackgroundPaused": MessageLookupByLibrary.simpleMessage(
       "متوقف مؤقتًا في الخلفية",
     ),
-    "miningV3Block": m125,
+    "miningV3Block": m127,
     "miningV3BlockHash": MessageLookupByLibrary.simpleMessage("تجزئة الكتلة"),
     "miningV3Certified": MessageLookupByLibrary.simpleMessage(
       "الكتل الحاصلة على شهادة",
@@ -4162,7 +4174,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3CopyHash": MessageLookupByLibrary.simpleMessage(
       "نسخ تجزئة الكتلة",
     ),
-    "miningV3Device": m126,
+    "miningV3Device": m128,
     "miningV3Duration": MessageLookupByLibrary.simpleMessage("مدة الجلسة"),
     "miningV3EmptyBody": MessageLookupByLibrary.simpleMessage(
       "ابدأ التعدين لعرض الكتل التي تم التحقق منها وشهاداتك.",
@@ -4184,7 +4196,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3LoadMore": MessageLookupByLibrary.simpleMessage(
       "عرض المزيد من الكتل",
     ),
-    "miningV3Milliseconds": m127,
+    "miningV3Milliseconds": m129,
     "miningV3Node": MessageLookupByLibrary.simpleMessage("عقدة التحقق"),
     "miningV3NodeHint": MessageLookupByLibrary.simpleMessage(
       "اتصل بعقدة لبدء التحقق من الكتل.",
@@ -4244,7 +4256,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3SuccessRate": MessageLookupByLibrary.simpleMessage("نجاح التحقق"),
     "miningV3Time": MessageLookupByLibrary.simpleMessage("الوقت المسجَّل"),
     "miningV3Title": MessageLookupByLibrary.simpleMessage("التعدين"),
-    "miningV3Transactions": m128,
+    "miningV3Transactions": m130,
     "miningV3TransactionsLabel": MessageLookupByLibrary.simpleMessage(
       "المعاملات",
     ),
@@ -4253,7 +4265,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "الكتل التي تم التحقق منها",
     ),
     "next": MessageLookupByLibrary.simpleMessage("التالي"),
-    "nicknameMessage": m129,
+    "nicknameMessage": m131,
     "personalInformation": MessageLookupByLibrary.simpleMessage(
       "تحرير الملف الشخصي",
     ),

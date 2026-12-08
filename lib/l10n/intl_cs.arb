@@ -2061,5 +2061,8 @@
   "g_ui3_approvals_revoke_confirm": "Odebrat subjektu {spender} oprávnění utrácet vaše tokeny {token}? Odešle se transakce se síťovým poplatkem.",
   "g_ui3_approvals_failed": "Oprávnění v této síti se nepodařilo ověřit.",
   "g_key_sim_balance_changes": "Odhadované změny zůstatku",
-  "g_ui3_btc_other_addresses": "Na dalších adresách této peněženky je {amount} BTC (počet adres: {count}). Může jít o adresy pro vrácení zbytku vytvořené jinou aplikací. Tato aplikace spravuje pouze první adresu."
+  "g_ui3_btc_other_addresses": "Na dalších adresách této peněženky je {amount} BTC (počet adres: {count}). Může jít o adresy pro vrácení zbytku vytvořené jinou aplikací. Tato aplikace spravuje pouze první adresu.",
+  "g_key_send_memo_too_long": "Poznámka je příliš dlouhá. Nejvýše {max} bajtů (čínský znak zabírá 3 bajty).",
+  "g_key_ton_jetton_fee_needed": "K odeslání {symbol} musí být v této peněžence alespoň {amount} TON na síťové poplatky. Nevyužité TON se vrátí.",
+  "g_key_ton_recipient_is_jetton_wallet": "Tato adresa patří kontraktu peněženky Jetton. Odeslané tokeny nelze získat zpět. Zadejte adresu peněženky TON příjemce."
 }

@@ -2068,5 +2068,8 @@
   "g_ui3_approvals_revoke_confirm": "Cofnąć uprawnienie podmiotu {spender} do wydawania Twoich tokenów {token}? Zostanie wysłana transakcja wymagająca opłaty sieciowej.",
   "g_ui3_approvals_failed": "Nie udało się sprawdzić uprawnień w tej sieci.",
   "g_key_sim_balance_changes": "Szacowane zmiany salda",
-  "g_ui3_btc_other_addresses": "Na innych adresach tego portfela jest {amount} BTC (liczba adresów: {count}). Mogą to być adresy reszty utworzone przez inną aplikację. Ta aplikacja zarządza tylko pierwszym adresem."
+  "g_ui3_btc_other_addresses": "Na innych adresach tego portfela jest {amount} BTC (liczba adresów: {count}). Mogą to być adresy reszty utworzone przez inną aplikację. Ta aplikacja zarządza tylko pierwszym adresem.",
+  "g_key_send_memo_too_long": "Notatka jest za długa. Limit wynosi {max} bajtów (chiński znak zajmuje 3 bajty).",
+  "g_key_ton_jetton_fee_needed": "Aby wysłać {symbol}, w tym portfelu musi być co najmniej {amount} TON na opłaty sieciowe. Niewykorzystane TON zostaną zwrócone.",
+  "g_key_ton_recipient_is_jetton_wallet": "Ten adres należy do kontraktu portfela Jetton. Tokenów wysłanych na ten adres nie da się odzyskać. Wpisz adres portfela TON odbiorcy."
 }

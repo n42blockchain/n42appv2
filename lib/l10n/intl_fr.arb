@@ -2040,5 +2040,8 @@
   "g_ui3_approvals_revoke_confirm": "Révoquer l’autorisation accordée à {spender} de dépenser vos {token} ? Une transaction sera envoyée et des frais de réseau seront facturés.",
   "g_ui3_approvals_failed": "Impossible de vérifier les autorisations sur ce réseau.",
   "g_key_sim_balance_changes": "Variations estimées du solde",
-  "g_ui3_btc_other_addresses": "Ce portefeuille détient {amount} BTC sur {count} autres adresses, par exemple des adresses de monnaie créées par une autre application. Cette application gère uniquement la première adresse."
+  "g_ui3_btc_other_addresses": "Ce portefeuille détient {amount} BTC sur {count} autres adresses, par exemple des adresses de monnaie créées par une autre application. Cette application gère uniquement la première adresse.",
+  "g_key_send_memo_too_long": "Le mémo est trop long. La limite est de {max} octets (un caractère chinois occupe 3 octets).",
+  "g_key_ton_jetton_fee_needed": "Pour envoyer {symbol}, ce portefeuille doit contenir au moins {amount} TON pour couvrir les frais de réseau. Les TON inutilisés seront remboursés.",
+  "g_key_ton_recipient_is_jetton_wallet": "Cette adresse appartient à un contrat de portefeuille Jetton. Les jetons qui y sont envoyés ne peuvent pas être récupérés. Saisissez l’adresse du portefeuille TON du destinataire."
 }

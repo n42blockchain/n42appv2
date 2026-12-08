@@ -2061,5 +2061,8 @@
   "g_ui3_approvals_revoke_confirm": "Ungependa kuondoa ruhusa ya {spender} kutumia {token} zako? Muamala utatumwa na utalipia ada ya mtandao.",
   "g_ui3_approvals_failed": "Imeshindikana kukagua ruhusa kwenye mtandao huu.",
   "g_key_sim_balance_changes": "Makadirio ya mabadiliko ya salio",
-  "g_ui3_btc_other_addresses": "Kuna {amount} BTC katika anwani nyingine {count} za pochi hii, kama vile anwani za chenji zilizoundwa na programu nyingine. Programu hii husimamia anwani ya kwanza pekee."
+  "g_ui3_btc_other_addresses": "Kuna {amount} BTC katika anwani nyingine {count} za pochi hii, kama vile anwani za chenji zilizoundwa na programu nyingine. Programu hii husimamia anwani ya kwanza pekee.",
+  "g_key_send_memo_too_long": "Dokezo ni refu sana. Kikomo ni baiti {max} (herufi moja ya Kichina hutumia baiti 3).",
+  "g_key_ton_jetton_fee_needed": "Ili kutuma {symbol}, pochi hii inahitaji angalau {amount} TON kwa ada za mtandao. TON ambazo hazijatumika zitarejeshwa.",
+  "g_key_ton_recipient_is_jetton_wallet": "Anwani hii ni ya mkataba wa pochi ya Jetton. Tokeni zitakazotumwa hapa haziwezi kurejeshwa. Weka anwani ya pochi ya TON ya mpokeaji."
 }

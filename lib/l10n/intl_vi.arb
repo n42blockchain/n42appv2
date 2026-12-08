@@ -2040,5 +2040,8 @@
   "g_ui3_approvals_revoke_confirm": "Thu hồi quyền sử dụng {token} của {spender}? Một giao dịch sẽ được gửi và bạn sẽ phải trả phí gas.",
   "g_ui3_approvals_failed": "Không thể kiểm tra quyền trên mạng này.",
   "g_key_sim_balance_changes": "Thay đổi số dư ước tính",
-  "g_ui3_btc_other_addresses": "Có {amount} BTC ở {count} địa chỉ khác của ví này, chẳng hạn như địa chỉ nhận tiền thừa do ứng dụng khác tạo. Ứng dụng này chỉ quản lý địa chỉ đầu tiên."
+  "g_ui3_btc_other_addresses": "Có {amount} BTC ở {count} địa chỉ khác của ví này, chẳng hạn như địa chỉ nhận tiền thừa do ứng dụng khác tạo. Ứng dụng này chỉ quản lý địa chỉ đầu tiên.",
+  "g_key_send_memo_too_long": "Ghi chú quá dài. Tối đa {max} byte (một chữ Hán chiếm 3 byte).",
+  "g_key_ton_jetton_fee_needed": "Để gửi {symbol}, ví này cần có ít nhất {amount} TON để trả phí mạng. Số TON còn lại sẽ được hoàn trả.",
+  "g_key_ton_recipient_is_jetton_wallet": "Địa chỉ này thuộc hợp đồng ví Jetton. Không thể thu hồi token đã gửi vào địa chỉ này. Hãy nhập địa chỉ ví TON của người nhận."
 }

@@ -2040,5 +2040,8 @@
   "g_ui3_approvals_revoke_confirm": "Die Berechtigung von {spender} widerrufen, deine {token} auszugeben? Dafür wird eine Transaktion mit Gasgebühren gesendet.",
   "g_ui3_approvals_failed": "Die Freigaben in diesem Netzwerk konnten nicht geprüft werden.",
   "g_key_sim_balance_changes": "Geschätzte Guthabenänderungen",
-  "g_ui3_btc_other_addresses": "Auf {count} weiteren Adressen dieser Wallet liegen {amount} BTC. Dazu können Wechselgeldadressen anderer Apps gehören. Diese App verwaltet nur die erste Adresse."
+  "g_ui3_btc_other_addresses": "Auf {count} weiteren Adressen dieser Wallet liegen {amount} BTC. Dazu können Wechselgeldadressen anderer Apps gehören. Diese App verwaltet nur die erste Adresse.",
+  "g_key_send_memo_too_long": "Der Vermerk ist zu lang. Höchstens {max} Byte (ein chinesisches Zeichen belegt 3 Byte).",
+  "g_key_ton_jetton_fee_needed": "Für den Versand von {symbol} braucht diese Wallet mindestens {amount} TON für die Netzwerkgebühren. Nicht verbrauchte TON werden erstattet.",
+  "g_key_ton_recipient_is_jetton_wallet": "Diese Adresse gehört zu einem Jetton-Wallet-Vertrag. Dorthin gesendete Token lassen sich nicht zurückholen. Gib die TON-Wallet-Adresse des Empfängers ein."
 }

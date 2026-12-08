@@ -90,231 +90,237 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m30(value) =>
       "Ungependa kuondoa mtandao maalum ${value}? Salio kwenye mtandao huu halitaonyeshwa tena. Mali zako kwenye blockchain hazitaathiriwa.";
 
-  static String m31(value) => "Est. gesi: ~ vitengo ${value}";
+  static String m31(max) =>
+      "Dokezo ni refu sana. Kikomo ni baiti ${max} (herufi moja ya Kichina hutumia baiti 3).";
 
-  static String m32(reason) => "Sababu: ${reason}";
+  static String m32(value) => "Est. gesi: ~ vitengo ${value}";
 
-  static String m33(value) => "${value}d unbond";
+  static String m33(reason) => "Sababu: ${reason}";
 
-  static String m34(value) => "Siku ${value} zimesalia";
+  static String m34(value) => "${value}d unbond";
 
-  static String m35(value) =>
+  static String m35(value) => "Siku ${value} zimesalia";
+
+  static String m36(value) =>
       "Kuondoa huchukua siku ${value}. Tokeni zako zitafungwa katika kipindi hiki.";
 
-  static String m36(value) => "Huna \"${value}\" ya kutosha";
+  static String m37(value) => "Huna \"${value}\" ya kutosha";
 
-  static String m37(value) => "Imeshindwa kupata akaunti ya \"${value}\".";
+  static String m38(value) => "Imeshindwa kupata akaunti ya \"${value}\".";
 
-  static String m38(value) =>
+  static String m39(value) =>
       "Kiwango cha chini cha ${value} XRP kwa uhamisho wa kwanza";
 
-  static String m39(count) => "Ongeza (${count})";
+  static String m40(count) => "Ongeza (${count})";
 
-  static String m40(count) =>
+  static String m41(count) =>
       "${Intl.plural(count, one: 'Tokeni 1 mpya imetambuliwa', other: '${count} tokeni mpya zimegunduliwa')} — gusa ili kukagua";
 
-  static String m41(value) => "Hakuna mnyororo wa ${value} ulioongezwa.";
+  static String m42(symbol, amount) =>
+      "Ili kutuma ${symbol}, pochi hii inahitaji angalau ${amount} TON kwa ada za mtandao. TON ambazo hazijatumika zitarejeshwa.";
 
-  static String m42(value) =>
+  static String m43(value) => "Hakuna mnyororo wa ${value} ulioongezwa.";
+
+  static String m44(value) =>
       "${value} ina miamala ambayo haijakamilika, tafadhali jaribu tena baadaye.";
 
-  static String m43(value) => "Hakuna anwani iliyopatikana ya ${value}.";
+  static String m45(value) => "Hakuna anwani iliyopatikana ya ${value}.";
 
-  static String m44(value) => "Salio lisilotosha la ${value}.";
-
-  static String m45(value, value1) =>
-      "Kila akaunti ya XRP lazima ihifadhi ${value} XRP (${value1} drops) kama msingi, ambayo haiwezi kutumika.";
-
-  static String m46(value, value1) =>
-      "Kwa kila kitu ambacho akaunti inamiliki, ${value} XRP (${value1} drops) huongezwa kwenye hifadhi.";
+  static String m46(value) => "Salio lisilotosha la ${value}.";
 
   static String m47(value, value1) =>
+      "Kila akaunti ya XRP lazima ihifadhi ${value} XRP (${value1} drops) kama msingi, ambayo haiwezi kutumika.";
+
+  static String m48(value, value1) =>
+      "Kwa kila kitu ambacho akaunti inamiliki, ${value} XRP (${value1} drops) huongezwa kwenye hifadhi.";
+
+  static String m49(value, value1) =>
       "Akaunti hii inamiliki vitu vya ${value}, kumaanisha kuwa ${value1} XRP ya ziada imehifadhiwa.";
 
-  static String m48(message) => "Imeshindwa kuingia chumbani\n${message}";
-
-  static String m49(value) =>
-      "Mchoro usio sahihi, ${value} majaribio yaliyobaki";
-
-  static String m50(value) => "Mchoro usio sahihi, ${value} jaribio lililobaki";
+  static String m50(message) => "Imeshindwa kuingia chumbani\n${message}";
 
   static String m51(value) =>
+      "Mchoro usio sahihi, ${value} majaribio yaliyobaki";
+
+  static String m52(value) => "Mchoro usio sahihi, ${value} jaribio lililobaki";
+
+  static String m53(value) =>
       "Umefanikiwa kusanidi ${value} na utaanza uthibitishaji kwa N42Wallet!";
 
-  static String m52(value) =>
+  static String m54(value) =>
       "Jiunge na kikundi changu cha ${value} kwenye @N42Wallet ili uwe mchimbaji wa mapema wa safu ya 1, na upate crypto kwenye simu yako!";
 
-  static String m53(value, value1) =>
+  static String m55(value, value1) =>
       "Je, una uhakika unataka kufunga ${value} N hadi ${value1} ili kuendesha nodi?";
 
-  static String m54(value) => "Imeshindwa kuleta:${value}";
+  static String m56(value) => "Imeshindwa kuleta:${value}";
 
-  static String m55(value) =>
+  static String m57(value) =>
       "Salio kuu la angalau ${value} linahitajika ili kupata zawadi.";
 
-  static String m56(value, value1) =>
+  static String m58(value, value1) =>
       "${value} N kila vitalu vya ${value1} vinachimbwa";
 
-  static String m57(value) => "Lazima ziwe na herufi ${value}";
+  static String m59(value) => "Lazima ziwe na herufi ${value}";
 
-  static String m58(symbol) => "Kiasi (${symbol})";
+  static String m60(symbol) => "Kiasi (${symbol})";
 
-  static String m59(amount, symbol) => "Salio: ${amount} ${symbol}";
+  static String m61(amount, symbol) => "Salio: ${amount} ${symbol}";
 
-  static String m60(label) =>
+  static String m62(label) =>
       "Tangaza “${label}” mshindi na utatue? Haiwezi kutenduliwa.";
 
-  static String m61(n) => "dakika ${n}";
+  static String m63(n) => "dakika ${n}";
 
-  static String m62(n) => "Tokeo ${n}";
+  static String m64(n) => "Tokeo ${n}";
 
-  static String m63(label, pct) => "${label} inashinda (${pct}%)";
+  static String m65(label, pct) => "${label} inashinda (${pct}%)";
 
-  static String m64(shares, avg, after) =>
+  static String m66(shares, avg, after) =>
       "Kadirio ${shares} hisa · wastani ${avg}% · baada ${after}%";
 
-  static String m65(reason) => "Ukombozi umeshindwa: ${reason}";
+  static String m67(reason) => "Ukombozi umeshindwa: ${reason}";
 
-  static String m66(label) => "Tokeo: ${label}";
+  static String m68(label) => "Tokeo: ${label}";
 
-  static String m67(n) => "Uza ${n}";
+  static String m69(n) => "Uza ${n}";
 
-  static String m68(value) => "${value} Salio Lililotosha.";
+  static String m70(value) => "${value} Salio Lililotosha.";
 
-  static String m69(value) => "${value} zinazoingia...";
+  static String m71(value) => "${value} zinazoingia...";
 
-  static String m70(value) =>
+  static String m72(value) =>
       "${value} iliyobadilishwa ndani ya programu itasambazwa kwa mkoba wako hivi karibuni na haiwezi kuuzwa kupitia mchakato huu. Inaweza kutumika kuendesha nodi.";
 
-  static String m71(value) => "Upeo wa herufi ${value}";
+  static String m73(value) => "Upeo wa herufi ${value}";
 
-  static String m72(value) => "${value} mnyororo APP tayari inatumika!";
-
-  static String m73(value) =>
-      "${value} mnyororo APP tayari inatumika, je, ungependa kuiongeza?";
-
-  static String m74(value) =>
-      "Kiungo cha jaribio la anwani ya ${value} kimeshindwa!";
+  static String m74(value) => "${value} mnyororo APP tayari inatumika!";
 
   static String m75(value) =>
+      "${value} mnyororo APP tayari inatumika, je, ungependa kuiongeza?";
+
+  static String m76(value) =>
+      "Kiungo cha jaribio la anwani ya ${value} kimeshindwa!";
+
+  static String m77(value) =>
       "RPC inaripoti Chain ID ${value}, ambayo hailingani na thamani uliyoingiza.";
 
-  static String m76(address, asset) =>
+  static String m78(address, asset) =>
       "Anwani ya mpokeaji ${address} haijajiunga na mali ${asset} na haiwezi kuipokea.";
 
-  static String m77(spender, token) =>
+  static String m79(spender, token) =>
       "Ungependa kuondoa ruhusa ya ${spender} kutumia ${token} zako? Muamala utatumwa na utalipia ada ya mtandao.";
 
-  static String m78(action) => "Idhinisha ${action}";
+  static String m80(action) => "Idhinisha ${action}";
 
-  static String m79(name) => "${name} · Mipangilio ya kuonyesha mali";
+  static String m81(name) => "${name} · Mipangilio ya kuonyesha mali";
 
-  static String m80(index) => "Operesheni #${index}: anwani au kiasi si sahihi";
+  static String m82(index) => "Operesheni #${index}: anwani au kiasi si sahihi";
 
-  static String m81(amount, count) =>
+  static String m83(amount, count) =>
       "Kuna ${amount} BTC katika anwani nyingine ${count} za pochi hii, kama vile anwani za chenji zilizoundwa na programu nyingine. Programu hii husimamia anwani ya kwanza pekee.";
 
-  static String m82(action) => "Thibitisha ${action}";
+  static String m84(action) => "Thibitisha ${action}";
 
-  static String m83(key) => "Ufunguo wa umma: ${key}";
+  static String m85(key) => "Ufunguo wa umma: ${key}";
 
-  static String m84(count) => "Vifaa ${count} vimepatikana";
+  static String m86(count) => "Vifaa ${count} vimepatikana";
 
-  static String m85(name) => "Kichujio cha ${name}";
+  static String m87(name) => "Kichujio cha ${name}";
 
-  static String m86(name, gift) => "${name} ametuma ${gift}";
+  static String m88(name, gift) => "${name} ametuma ${gift}";
 
-  static String m87(reason) => "Imeshindwa kupakia: ${reason}";
+  static String m89(reason) => "Imeshindwa kupakia: ${reason}";
 
-  static String m88(name) => "${name} amejiunga";
+  static String m90(name) => "${name} amejiunga";
 
-  static String m89(count) => "Watazamaji ${count}";
+  static String m91(count) => "Watazamaji ${count}";
 
-  static String m90(value) => "Mnyororo mzazi wa ${value} haupo";
+  static String m92(value) => "Mnyororo mzazi wa ${value} haupo";
 
-  static String m91(time) => "Inafungwa baada ya ${time}";
+  static String m93(time) => "Inafungwa baada ya ${time}";
 
-  static String m92(shares) => "Unazo: ${shares}";
+  static String m94(shares) => "Unazo: ${shares}";
 
-  static String m93(amount, symbol) => "Kiasi ${amount} ${symbol}";
+  static String m95(amount, symbol) => "Kiasi ${amount} ${symbol}";
 
-  static String m94(name) => "Ondoa ${name}?";
+  static String m96(name) => "Ondoa ${name}?";
 
-  static String m95(host) =>
+  static String m97(host) =>
       "Jina la mwenyeji la RPC la kimataifa: ${host}\\nJina hili linaweza kufanana na huduma nyingine. Thibitisha jina la mwenyeji la ASCII kivyako.";
 
-  static String m96(amount, symbol, protocol) =>
+  static String m98(amount, symbol, protocol) =>
       "Weka hisa ${amount} ${symbol} kupitia ${protocol}? Hii itatuma muamala kwenye mnyororo kutoka kwenye pochi yako.";
 
-  static String m97(name, decimals) => "${name} · desimali ${decimals}";
+  static String m99(name, decimals) => "${name} · desimali ${decimals}";
 
-  static String m98(asset, contract, address) =>
+  static String m100(asset, contract, address) =>
       "Mali ${asset} (${contract}) haijaongezwa kwenye akaunti ${address}.";
 
-  static String m99(imported, skipped) =>
+  static String m101(imported, skipped) =>
       "Pochi zilizoingizwa: ${imported}. Zilizorukwa: ${skipped}.";
 
-  static String m100(value) => "Salio: ${value}";
+  static String m102(value) => "Salio: ${value}";
 
-  static String m101(value) => "Ada ya msingi: ${value} Gwei";
+  static String m103(value) => "Ada ya msingi: ${value} Gwei";
 
-  static String m102(value) =>
+  static String m104(value) =>
       "Ubao wa kunakili utafutwa kiotomatiki baada ya sekunde ${value}";
 
-  static String m103(value) => "Safu ${value}: sehemu hazijakamilika";
+  static String m105(value) => "Safu ${value}: sehemu hazijakamilika";
 
-  static String m104(value) => "Siku ${value}";
+  static String m106(value) => "Siku ${value}";
 
-  static String m105(value) => "Imeunganishwa na ${value}";
+  static String m107(value) => "Imeunganishwa na ${value}";
 
-  static String m106(value) => "Gas: ${value}";
+  static String m108(value) => "Gas: ${value}";
 
-  static String m107(value) => "Saa ${value}";
+  static String m109(value) => "Saa ${value}";
 
-  static String m108(value) => "Ingiza wapokeaji halali (${value})";
+  static String m110(value) => "Ingiza wapokeaji halali (${value})";
 
-  static String m109(quote, base) => "Bei maalum (${quote} kwa kila ${base})";
+  static String m111(quote, base) => "Bei maalum (${quote} kwa kila ${base})";
 
-  static String m110(value) => "Bei maalum ${value}";
+  static String m112(value) => "Bei maalum ${value}";
 
-  static String m111(value) => "Masoko (${value})";
+  static String m113(value) => "Masoko (${value})";
 
-  static String m112(value) => "Salio la chini: ${value}";
+  static String m114(value) => "Salio la chini: ${value}";
 
-  static String m113(value) => "Oda (${value})";
+  static String m115(value) => "Oda (${value})";
 
-  static String m114(value) => "Nafasi (${value})";
+  static String m116(value) => "Nafasi (${value})";
 
-  static String m115(value) => "Wapokeaji: ${value}";
+  static String m117(value) => "Wapokeaji: ${value}";
 
-  static String m116(value) => "Tokeni imepatikana: ${value}";
+  static String m118(value) => "Tokeni imepatikana: ${value}";
 
-  static String m117(value) => "Tokeni: ${value}";
+  static String m119(value) => "Tokeni: ${value}";
 
-  static String m118(value) => "Muamala: ${value}";
+  static String m120(value) => "Muamala: ${value}";
 
-  static String m119(valid, issues) => "Halali: ${valid}. Matatizo: ${issues}.";
+  static String m121(valid, issues) => "Halali: ${valid}. Matatizo: ${issues}.";
 
-  static String m120(value) => "… na matatizo mengine ${value}";
+  static String m122(value) => "… na matatizo mengine ${value}";
 
-  static String m121(volume, interest) =>
+  static String m123(volume, interest) =>
       "Kiasi: ${volume} · Mikataba iliyo wazi: ${interest}";
 
-  static String m122(value) => "Pochi ${value}";
+  static String m124(value) => "Pochi ${value}";
 
-  static String m123(value) => "Ilisasishwa saa ${value} zilizopita";
+  static String m125(value) => "Ilisasishwa saa ${value} zilizopita";
 
-  static String m124(value) => "Ilisasishwa dakika ${value} zilizopita";
+  static String m126(value) => "Ilisasishwa dakika ${value} zilizopita";
 
-  static String m125(number) => "Bloku #${number}";
+  static String m127(number) => "Bloku #${number}";
 
-  static String m126(index) => "Kifaa ${index}";
+  static String m128(index) => "Kifaa ${index}";
 
-  static String m127(value) => "${value} ms";
+  static String m129(value) => "${value} ms";
 
-  static String m128(count) => "Miamala ${count}";
+  static String m130(count) => "Miamala ${count}";
 
-  static String m129(value) => "0~${value} herufi";
+  static String m131(value) => "0~${value} herufi";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -2383,6 +2389,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_send_memo_label": MessageLookupByLibrary.simpleMessage(
       "Memo / Kumbuka (si lazima)",
     ),
+    "g_key_send_memo_too_long": m31,
     "g_key_share_code": MessageLookupByLibrary.simpleMessage(
       "Shiriki msimbo wa QR",
     ),
@@ -2393,11 +2400,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_sim_balance_changes": MessageLookupByLibrary.simpleMessage(
       "Makadirio ya mabadiliko ya salio",
     ),
-    "g_key_sim_gas_estimate": m31,
+    "g_key_sim_gas_estimate": m32,
     "g_key_sim_reverted": MessageLookupByLibrary.simpleMessage(
       "Muamala utafeli",
     ),
-    "g_key_sim_reverted_reason": m32,
+    "g_key_sim_reverted_reason": m33,
     "g_key_sim_simulating": MessageLookupByLibrary.simpleMessage(
       "Inaiga muamala...",
     ),
@@ -2424,8 +2431,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Muamala umetengenezwa, lakini kutangaza miamala kwenye blockchain hii kutoka kwenye pochi bado hakutumiki.",
     ),
     "g_key_stake_commission": MessageLookupByLibrary.simpleMessage("Tume"),
-    "g_key_stake_d_unbond": m33,
-    "g_key_stake_days_remaining": m34,
+    "g_key_stake_d_unbond": m34,
+    "g_key_stake_days_remaining": m35,
     "g_key_stake_estimated_daily": MessageLookupByLibrary.simpleMessage(
       "Est. Zawadi ya Kila Siku",
     ),
@@ -2496,7 +2503,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_stake_unbonding": MessageLookupByLibrary.simpleMessage(
       "Kutenganisha",
     ),
-    "g_key_stake_unbonding_warning": m35,
+    "g_key_stake_unbonding_warning": m36,
     "g_key_stake_unstake": MessageLookupByLibrary.simpleMessage("Ondoa hisa"),
     "g_key_stake_updating": MessageLookupByLibrary.simpleMessage(
       "Inasasisha...",
@@ -2510,7 +2517,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_t_16": MessageLookupByLibrary.simpleMessage("Ada ya juu ya gesi"),
     "g_key_t_17": MessageLookupByLibrary.simpleMessage("Ada ya juu kwa gesi"),
     "g_key_t_2": MessageLookupByLibrary.simpleMessage("Inasubiri"),
-    "g_key_t_29": m36,
+    "g_key_t_29": m37,
     "g_key_t_3": MessageLookupByLibrary.simpleMessage("Kushindwa"),
     "g_key_t_31": MessageLookupByLibrary.simpleMessage("Endelea"),
     "g_key_t_32": MessageLookupByLibrary.simpleMessage("Nenosiri la Wallet"),
@@ -2533,7 +2540,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_t_44": MessageLookupByLibrary.simpleMessage(
       "Imeshindwa kupata data",
     ),
-    "g_key_t_45": m37,
+    "g_key_t_45": m38,
     "g_key_t_46": MessageLookupByLibrary.simpleMessage(
       "Angalia kupokea akaunti ya anwani",
     ),
@@ -2544,15 +2551,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_t_51": MessageLookupByLibrary.simpleMessage(
       "Uthibitishaji wa akaunti umefaulu",
     ),
-    "g_key_t_52": m38,
+    "g_key_t_52": m39,
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("Gesi Inayotumika"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("Gesi"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage("Ongeza"),
-    "g_key_token_discovery_add_selected": m39,
+    "g_key_token_discovery_add_selected": m40,
     "g_key_token_discovery_added": MessageLookupByLibrary.simpleMessage(
       "Ishara imeongezwa",
     ),
-    "g_key_token_discovery_banner": m40,
+    "g_key_token_discovery_banner": m41,
     "g_key_token_discovery_deselect_all": MessageLookupByLibrary.simpleMessage(
       "Acha kuchagua zote",
     ),
@@ -2568,6 +2575,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_token_discovery_title": MessageLookupByLibrary.simpleMessage(
       "Ishara zilizogunduliwa",
     ),
+    "g_key_ton_jetton_fee_needed": m42,
+    "g_key_ton_recipient_is_jetton_wallet":
+        MessageLookupByLibrary.simpleMessage(
+          "Anwani hii ni ya mkataba wa pochi ya Jetton. Tokeni zitakazotumwa hapa haziwezi kurejeshwa. Weka anwani ya pochi ya TON ya mpokeaji.",
+        ),
     "g_key_tran_1": MessageLookupByLibrary.simpleMessage("Historia ya muamala"),
     "g_key_tran_4": MessageLookupByLibrary.simpleMessage("Maelezo ya Muamala"),
     "g_key_tran_6": MessageLookupByLibrary.simpleMessage(
@@ -2727,8 +2739,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_wallet_k56": MessageLookupByLibrary.simpleMessage("Nonce"),
     "g_key_wallet_k57": MessageLookupByLibrary.simpleMessage("Ongeza kasi"),
     "g_key_wallet_k58": MessageLookupByLibrary.simpleMessage("Kumbuka"),
-    "g_key_wallet_m1": m41,
-    "g_key_wallet_m19": m42,
+    "g_key_wallet_m1": m43,
+    "g_key_wallet_m19": m44,
     "g_key_wallet_m2": MessageLookupByLibrary.simpleMessage(
       "Tokeni ya sasa haijaongezwa.",
     ),
@@ -2736,11 +2748,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "Ingiza kifungu chako cha mbegu na maneno yaliyotenganishwa na nafasi",
     ),
     "g_key_wallet_m22": MessageLookupByLibrary.simpleMessage("Ingiza Wallet"),
-    "g_key_wallet_m3": m43,
+    "g_key_wallet_m3": m45,
     "g_key_wallet_m4": MessageLookupByLibrary.simpleMessage(
       "Salio la sasa la tokeni halitoshi.",
     ),
-    "g_key_wallet_m5": m44,
+    "g_key_wallet_m5": m46,
     "g_key_wallet_m6": MessageLookupByLibrary.simpleMessage(
       "Hitilafu ya kusaini",
     ),
@@ -2768,15 +2780,15 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_xml_0": MessageLookupByLibrary.simpleMessage("Imehifadhiwa"),
     "g_key_xml_1": MessageLookupByLibrary.simpleMessage("Hifadhi ya Msingi"),
-    "g_key_xml_11": m45,
+    "g_key_xml_11": m47,
     "g_key_xml_2": MessageLookupByLibrary.simpleMessage(
       "Hifadhi ya Kuongezeka",
     ),
-    "g_key_xml_22": m46,
+    "g_key_xml_22": m48,
     "g_key_xml_3": MessageLookupByLibrary.simpleMessage(
       "Hesabu ya Vitu Vinavyomilikiwa",
     ),
-    "g_key_xml_33": m47,
+    "g_key_xml_33": m49,
     "g_key_xml_4": MessageLookupByLibrary.simpleMessage(
       "Jinsi ya kuhesabu jumla ya kiasi kilichohifadhiwa",
     ),
@@ -2786,7 +2798,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_live_ended": MessageLookupByLibrary.simpleMessage(
       "Matangazo ya moja kwa moja yameisha",
     ),
-    "g_live_enter_room_failed": m48,
+    "g_live_enter_room_failed": m50,
     "g_live_follow": MessageLookupByLibrary.simpleMessage("Fuata"),
     "g_live_follow_wip": MessageLookupByLibrary.simpleMessage(
       "Kipengele cha kufuata kinakuja",
@@ -2807,7 +2819,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_lock_key20": MessageLookupByLibrary.simpleMessage(
       "Chora ishara ya sasa",
     ),
-    "g_lock_key21": m49,
+    "g_lock_key21": m51,
     "g_lock_key22": MessageLookupByLibrary.simpleMessage(
       "Weka upya nenosiri la ishara",
     ),
@@ -2817,7 +2829,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_lock_key24": MessageLookupByLibrary.simpleMessage(
       "Ungependa kuongeza Nenosiri la Wallet?",
     ),
-    "g_lock_key25": m50,
+    "g_lock_key25": m52,
     "g_lock_key26": MessageLookupByLibrary.simpleMessage(
       "Uthibitishaji wa uhamishaji",
     ),
@@ -2922,12 +2934,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Shiriki kwa marafiki",
     ),
     "g_mining_key62": MessageLookupByLibrary.simpleMessage("Endelea"),
-    "g_mining_key63": m51,
-    "g_mining_key73": m52,
+    "g_mining_key63": m53,
+    "g_mining_key73": m54,
     "g_mining_key74": MessageLookupByLibrary.simpleMessage(
       "Nimeanzisha nodi kwenye @N42Wallet na nikaanza uthibitishaji kwenye vifaa vya rununu! Njoo ujiunge nami. Wakati ujao uliowekwa madarakani ni wa simu!",
     ),
-    "g_mining_key76": m53,
+    "g_mining_key76": m55,
     "g_mining_key82": MessageLookupByLibrary.simpleMessage("Madini"),
     "g_mining_key83": MessageLookupByLibrary.simpleMessage("Nodi"),
     "g_mining_key84": MessageLookupByLibrary.simpleMessage("Mtandao"),
@@ -2960,7 +2972,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_108": MessageLookupByLibrary.simpleMessage(
       "Umbizo la data iliyosimbwa kwa njia isiyotumika!",
     ),
-    "g_mining_key_109": m54,
+    "g_mining_key_109": m56,
     "g_mining_key_11": MessageLookupByLibrary.simpleMessage("Zawadi za Jana"),
     "g_mining_key_110": MessageLookupByLibrary.simpleMessage(
       "Data iliyosimbwa kwa njia fiche",
@@ -2974,7 +2986,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_115": MessageLookupByLibrary.simpleMessage(
       "Ukombozi huchukua muda, tafadhali subiri kidogo!",
     ),
-    "g_mining_key_116": m55,
+    "g_mining_key_116": m57,
     "g_mining_key_12": MessageLookupByLibrary.simpleMessage(
       "Zawadi hujilimbikiza kila siku na hutumwa kwa pochi yako ya N tu inapofikia ~0.5 N.",
     ),
@@ -3068,7 +3080,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_70": MessageLookupByLibrary.simpleMessage(
       "Vitalu 100 kwa siku ~ dakika 15",
     ),
-    "g_mining_key_71": m56,
+    "g_mining_key_71": m58,
     "g_mining_key_72": MessageLookupByLibrary.simpleMessage(
       "Sekunde 128 kwa hundi",
     ),
@@ -3138,7 +3150,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_97": MessageLookupByLibrary.simpleMessage(
       "Tafadhali weka nenosiri la usimbaji fiche",
     ),
-    "g_mining_key_98": m57,
+    "g_mining_key_98": m59,
     "g_mining_key_99": MessageLookupByLibrary.simpleMessage(
       "Tafadhali ingiza tena nenosiri lako ili kuhakikisha kuwa ni sahihi",
     ),
@@ -3225,8 +3237,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Jumla ya Thamani",
     ),
     "g_pred_add_outcome": MessageLookupByLibrary.simpleMessage("Ongeza tokeo"),
-    "g_pred_amount_input": m58,
-    "g_pred_balance": m59,
+    "g_pred_amount_input": m60,
+    "g_pred_balance": m61,
     "g_pred_buy": MessageLookupByLibrary.simpleMessage("Nunua"),
     "g_pred_cancel_refund": MessageLookupByLibrary.simpleMessage(
       "Ghairi & rejesha",
@@ -3238,7 +3250,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_pred_confirm_resolve": MessageLookupByLibrary.simpleMessage(
       "Thibitisha utatuzi",
     ),
-    "g_pred_confirm_resolve_msg": m60,
+    "g_pred_confirm_resolve_msg": m62,
     "g_pred_create_title": MessageLookupByLibrary.simpleMessage("Anza Utabiri"),
     "g_pred_creating": MessageLookupByLibrary.simpleMessage("Inaunda…"),
     "g_pred_deadline": MessageLookupByLibrary.simpleMessage("Tarehe ya mwisho"),
@@ -3278,10 +3290,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_pred_err_slippage": MessageLookupByLibrary.simpleMessage(
       "Mteremko umezidi, jaribu tena",
     ),
-    "g_pred_minutes": m61,
+    "g_pred_minutes": m63,
     "g_pred_no": MessageLookupByLibrary.simpleMessage("Hapana"),
-    "g_pred_outcome_n": m62,
-    "g_pred_outcome_win": m63,
+    "g_pred_outcome_n": m64,
+    "g_pred_outcome_win": m65,
     "g_pred_outcomes": MessageLookupByLibrary.simpleMessage("Matokeo"),
     "g_pred_pick_winner": MessageLookupByLibrary.simpleMessage(
       "Chagua matokeo yaliyoshinda kutatua (fedha kwa matokeo)",
@@ -3291,11 +3303,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_pred_q_hint": MessageLookupByLibrary.simpleMessage(
       "Swali la utabiri, mf.: Nani atashinda raundi hii?",
     ),
-    "g_pred_quote_info": m64,
-    "g_pred_redeem_failed": m65,
+    "g_pred_quote_info": m66,
+    "g_pred_redeem_failed": m67,
     "g_pred_resolved": MessageLookupByLibrary.simpleMessage("Imetatuliwa"),
-    "g_pred_result_label": m66,
-    "g_pred_sell_n": m67,
+    "g_pred_result_label": m68,
+    "g_pred_sell_n": m69,
     "g_pred_unlimited": MessageLookupByLibrary.simpleMessage(
       "Bila kikomo (funga mwenyewe)",
     ),
@@ -3335,7 +3347,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_share_v3_key_6": MessageLookupByLibrary.simpleMessage("Rejea kupitia"),
     "g_share_v3_key_7": MessageLookupByLibrary.simpleMessage("Kiungo"),
     "g_share_v3_key_8": MessageLookupByLibrary.simpleMessage("kanuni"),
-    "g_swap_key_14": m68,
+    "g_swap_key_14": m70,
     "g_swap_key_15": MessageLookupByLibrary.simpleMessage(
       "Pata hitilafu ya bei ya sarafu.",
     ),
@@ -3349,7 +3361,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_swap_key_19": MessageLookupByLibrary.simpleMessage(
       "Mabadilishano yako yatasambazwa baada ya muda mfupi. Tafadhali kuwa na subira.",
     ),
-    "g_swap_key_20": m69,
+    "g_swap_key_20": m71,
     "g_swap_key_21": MessageLookupByLibrary.simpleMessage(
       "Gharama za kuendesha nodi: Uthibitishaji wa Kikundi 1-49 N Njia ya Msingi: 50 N Nodi ya Kulipiwa: 100 N Pro Nodi: 500 N.",
     ),
@@ -3363,7 +3375,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_swap_key_29": MessageLookupByLibrary.simpleMessage("Salio Mpya"),
     "g_swap_key_3": MessageLookupByLibrary.simpleMessage("Unalipa"),
     "g_swap_key_30": MessageLookupByLibrary.simpleMessage("Tarehe"),
-    "g_swap_key_31": m70,
+    "g_swap_key_31": m72,
     "g_swap_key_32": MessageLookupByLibrary.simpleMessage(
       "Ubadilishanaji unaweza kutazamwa kwenye wachunguzi wa mlolongo husika (Etherscan, BscScan, TRONSCAN na yetu wenyewe).",
     ),
@@ -3381,7 +3393,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_theme_mode": MessageLookupByLibrary.simpleMessage("Mwonekano"),
     "g_theme_style": MessageLookupByLibrary.simpleMessage("Mtindo"),
     "g_theme_style_custom": MessageLookupByLibrary.simpleMessage("Desturi"),
-    "g_token_m_key_1": m71,
+    "g_token_m_key_1": m73,
     "g_token_m_key_10": MessageLookupByLibrary.simpleMessage(
       "Mtu yeyote anaweza kuunda ishara, ikiwa ni pamoja na kuunda matoleo ya bandia ya ishara zilizopo. Chunguza tokeni kila wakati kabla ya kuiingiza.",
     ),
@@ -3404,9 +3416,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_token_m_key_21": MessageLookupByLibrary.simpleMessage(
       "Hitilafu ya Umbizo!",
     ),
-    "g_token_m_key_22": m72,
-    "g_token_m_key_23": m73,
-    "g_token_m_key_24": m74,
+    "g_token_m_key_22": m74,
+    "g_token_m_key_23": m75,
+    "g_token_m_key_24": m76,
     "g_token_m_key_3": MessageLookupByLibrary.simpleMessage("Leta tokeni"),
     "g_token_m_key_4": MessageLookupByLibrary.simpleMessage("Mitandao yote"),
     "g_token_m_key_5": MessageLookupByLibrary.simpleMessage("Tokeni Maalum"),
@@ -3419,7 +3431,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_token_m_key_chainid_conflict": MessageLookupByLibrary.simpleMessage(
       "Chain ID hii tayari inatumiwa na mtandao mwingine.",
     ),
-    "g_token_m_key_chainid_mismatch": m75,
+    "g_token_m_key_chainid_mismatch": m77,
     "g_tx_risk_caution": MessageLookupByLibrary.simpleMessage("Tahadhari"),
     "g_tx_risk_danger": MessageLookupByLibrary.simpleMessage("Hatari kubwa"),
     "g_tx_risk_safe": MessageLookupByLibrary.simpleMessage("Salama"),
@@ -3444,7 +3456,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_address_or_ens": MessageLookupByLibrary.simpleMessage(
       "Anwani au jina la ENS",
     ),
-    "g_ui3_algo_recipient_no_asset": m76,
+    "g_ui3_algo_recipient_no_asset": m78,
     "g_ui3_approvals_empty": MessageLookupByLibrary.simpleMessage(
       "Mikataba hii haina ruhusa.",
     ),
@@ -3452,7 +3464,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Imeshindikana kukagua ruhusa kwenye mtandao huu.",
     ),
     "g_ui3_approvals_revoke": MessageLookupByLibrary.simpleMessage("Batilisha"),
-    "g_ui3_approvals_revoke_confirm": m77,
+    "g_ui3_approvals_revoke_confirm": m79,
     "g_ui3_approvals_scope": MessageLookupByLibrary.simpleMessage(
       "Hukagua ruhusa za kutumia tokeni zako ulizotoa kwa mikataba ya kawaida ya DEX, vijumlishi na masoko ya NFT.",
     ),
@@ -3462,14 +3474,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_approvals_unlimited": MessageLookupByLibrary.simpleMessage(
       "Bila kikomo",
     ),
-    "g_ui3_approve_action": m78,
+    "g_ui3_approve_action": m80,
     "g_ui3_approve_failed": MessageLookupByLibrary.simpleMessage(
       "Uidhinishaji umeshindwa",
     ),
     "g_ui3_asset_controls_body": MessageLookupByLibrary.simpleMessage(
       "Mipangilio hii inaathiri tu jinsi inavyoonyeshwa kwenye pochi hii. Kuficha hakubatilishi idhini wala kubadilisha salio. Karantini pia huzuia kufungua mali hii kutoka kwenye orodha ya pochi. Mwingiliano na DApp hauzuiwi.",
     ),
-    "g_ui3_asset_controls_title": m79,
+    "g_ui3_asset_controls_title": m81,
     "g_ui3_asset_display_controls": MessageLookupByLibrary.simpleMessage(
       "Mipangilio ya kuonyesha mali",
     ),
@@ -3516,13 +3528,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_batch_nft_transfer": MessageLookupByLibrary.simpleMessage(
       "Uhamishaji wa NFT kwa wingi",
     ),
-    "g_ui3_batch_operation_invalid": m80,
+    "g_ui3_batch_operation_invalid": m82,
     "g_ui3_borrow": MessageLookupByLibrary.simpleMessage("Kopa"),
     "g_ui3_borrow_apr": MessageLookupByLibrary.simpleMessage("APR ya kukopa"),
     "g_ui3_borrow_submitted": MessageLookupByLibrary.simpleMessage(
       "Ukopaji umewasilishwa",
     ),
-    "g_ui3_btc_other_addresses": m81,
+    "g_ui3_btc_other_addresses": m83,
     "g_ui3_calldata_required": MessageLookupByLibrary.simpleMessage(
       "Calldata inahitajika",
     ),
@@ -3541,7 +3553,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_close_all_tabs_confirm": MessageLookupByLibrary.simpleMessage(
       "Funga vichupo vyote?",
     ),
-    "g_ui3_confirm_action": m82,
+    "g_ui3_confirm_action": m84,
     "g_ui3_copy_template": MessageLookupByLibrary.simpleMessage(
       "Nakili kiolezo",
     ),
@@ -3625,7 +3637,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_falcon_owner_changed": MessageLookupByLibrary.simpleMessage(
       "Mmiliki wa pochi amebadilika",
     ),
-    "g_ui3_falcon_public_key": m83,
+    "g_ui3_falcon_public_key": m85,
     "g_ui3_falcon_query_previous": MessageLookupByLibrary.simpleMessage(
       "Kagua uwasilishaji uliopita",
     ),
@@ -3659,7 +3671,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_hw_bt_permission_title": MessageLookupByLibrary.simpleMessage(
       "Ruhusa ya Bluetooth inahitajika",
     ),
-    "g_ui3_hw_devices_found": m84,
+    "g_ui3_hw_devices_found": m86,
     "g_ui3_hw_ledger_device": MessageLookupByLibrary.simpleMessage(
       "Kifaa cha Ledger",
     ),
@@ -3770,7 +3782,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_filter_mono": MessageLookupByLibrary.simpleMessage(
       "Nyeusi na nyeupe",
     ),
-    "g_ui3_live_filter_named": m85,
+    "g_ui3_live_filter_named": m87,
     "g_ui3_live_filter_natural": MessageLookupByLibrary.simpleMessage("Asili"),
     "g_ui3_live_filter_original": MessageLookupByLibrary.simpleMessage(
       "Halisi",
@@ -3783,13 +3795,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_gift_diamond": MessageLookupByLibrary.simpleMessage("Almasi"),
     "g_ui3_live_gift_rocket": MessageLookupByLibrary.simpleMessage("Roketi"),
     "g_ui3_live_gift_rose": MessageLookupByLibrary.simpleMessage("Waridi"),
-    "g_ui3_live_gift_sent": m86,
+    "g_ui3_live_gift_sent": m88,
     "g_ui3_live_hold_compare": MessageLookupByLibrary.simpleMessage(
       "Shikilia ili kuona asili",
     ),
     "g_ui3_live_like": MessageLookupByLibrary.simpleMessage("Penda"),
     "g_ui3_live_list": MessageLookupByLibrary.simpleMessage("Mubashara"),
-    "g_ui3_live_load_failed": m87,
+    "g_ui3_live_load_failed": m89,
     "g_ui3_live_mute": MessageLookupByLibrary.simpleMessage("Zima sauti"),
     "g_ui3_live_pause_video": MessageLookupByLibrary.simpleMessage(
       "Sitisha video",
@@ -3821,11 +3833,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "Badilisha hadi kamera ya nyuma inayotumia tochi",
     ),
     "g_ui3_live_unmute": MessageLookupByLibrary.simpleMessage("Washa sauti"),
-    "g_ui3_live_user_joined": m88,
+    "g_ui3_live_user_joined": m90,
     "g_ui3_live_video_unavailable": MessageLookupByLibrary.simpleMessage(
       "Video haipatikani. Vipengele vingine vya mubashara bado vinafanya kazi.",
     ),
-    "g_ui3_live_viewers": m89,
+    "g_ui3_live_viewers": m91,
     "g_ui3_live_waiting_video": MessageLookupByLibrary.simpleMessage(
       "Inasubiri video…",
     ),
@@ -3835,7 +3847,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_min_balance": MessageLookupByLibrary.simpleMessage(
       "Salio la chini kabisa",
     ),
-    "g_ui3_missing_parent_chain": m90,
+    "g_ui3_missing_parent_chain": m92,
     "g_ui3_nft_transfer_unsupported": MessageLookupByLibrary.simpleMessage(
       "Uhamishaji wa NFT hautumiki",
     ),
@@ -3857,27 +3869,27 @@ class MessageLookup extends MessageLookupByLibrary {
       "Dai marejesho",
     ),
     "g_ui3_pred_closed": MessageLookupByLibrary.simpleMessage("Imefungwa"),
-    "g_ui3_pred_closes_in": m91,
-    "g_ui3_pred_held": m92,
+    "g_ui3_pred_closes_in": m93,
+    "g_ui3_pred_held": m94,
     "g_ui3_pred_redeem_winnings": MessageLookupByLibrary.simpleMessage(
       "Komboa ushindi",
     ),
     "g_ui3_pred_resolve": MessageLookupByLibrary.simpleMessage("Toa matokeo"),
-    "g_ui3_pred_volume": m93,
+    "g_ui3_pred_volume": m95,
     "g_ui3_receipt_lookup_failed": MessageLookupByLibrary.simpleMessage(
       "Utafutaji wa risiti umeshindwa",
     ),
     "g_ui3_remove_asset_message": MessageLookupByLibrary.simpleMessage(
       "Haitaonyeshwa tena kwenye pochi hii. Mali zako kwenye mnyororo haziathiriwi.",
     ),
-    "g_ui3_remove_asset_title": m94,
+    "g_ui3_remove_asset_title": m96,
     "g_ui3_remove_search_history_title": MessageLookupByLibrary.simpleMessage(
       "Ondoa utafutaji huu wa hivi karibuni?",
     ),
     "g_ui3_rpc_genesis_unverified": MessageLookupByLibrary.simpleMessage(
       "Haiwezekani kuthibitisha bloku ya mwanzo ya RPC. Mtandao haukuongezwa.",
     ),
-    "g_ui3_rpc_idn_hostname_warning": m95,
+    "g_ui3_rpc_idn_hostname_warning": m97,
     "g_ui3_rpc_url_not_configured": MessageLookupByLibrary.simpleMessage(
       "URL ya RPC haijasanidiwa",
     ),
@@ -3905,7 +3917,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_similar_address_title": MessageLookupByLibrary.simpleMessage(
       "Kagua anwani kamili ya mpokeaji",
     ),
-    "g_ui3_stake_confirm_message": m96,
+    "g_ui3_stake_confirm_message": m98,
     "g_ui3_supply": MessageLookupByLibrary.simpleMessage("Weka"),
     "g_ui3_supply_apy": MessageLookupByLibrary.simpleMessage("APY ya kuweka"),
     "g_ui3_supply_submitted": MessageLookupByLibrary.simpleMessage(
@@ -3924,7 +3936,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_token_contract_required": MessageLookupByLibrary.simpleMessage(
       "Anwani ya mkataba wa tokeni inahitajika",
     ),
-    "g_ui3_token_name_decimals": m97,
+    "g_ui3_token_name_decimals": m99,
     "g_ui3_turn_off": MessageLookupByLibrary.simpleMessage("Zima"),
     "g_ui3_turn_off_verification_message": MessageLookupByLibrary.simpleMessage(
       "Mipangilio yake iliyohifadhiwa itaondolewa. Utahitaji kuisanidi upya ili kuiwasha tena.",
@@ -3955,7 +3967,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_algo_asset_add_fee": MessageLookupByLibrary.simpleMessage(
       "Kuongeza mali hii kunahitaji ada ya mtandao. Gusa Ongeza ili kuendelea.",
     ),
-    "g_ui_algo_asset_missing": m98,
+    "g_ui_algo_asset_missing": m100,
     "g_ui_assistant_hint": MessageLookupByLibrary.simpleMessage(
       "Uliza kuhusu salio, mali na gas",
     ),
@@ -3995,7 +4007,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_import_failed": MessageLookupByLibrary.simpleMessage(
       "Imeshindwa kurejesha nakala rudufu. Kagua nenosiri na faili ya nakala rudufu, kisha jaribu tena.",
     ),
-    "g_ui_backup_import_result": m99,
+    "g_ui_backup_import_result": m101,
     "g_ui_backup_import_wallets": MessageLookupByLibrary.simpleMessage(
       "Ingiza pochi",
     ),
@@ -4044,8 +4056,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_warning": MessageLookupByLibrary.simpleMessage(
       "Nakala hii rudufu ina funguo zako za siri / maneno ya kurejesha, manenosiri ya pochi na mipangilio ya pochi. Hifadhi faili ya nakala rudufu na nenosiri kwa usalama. Usimpe mtu yeyote.",
     ),
-    "g_ui_balance_value": m100,
-    "g_ui_base_fee_value": m101,
+    "g_ui_balance_value": m102,
+    "g_ui_base_fee_value": m103,
     "g_ui_buy_n_description": MessageLookupByLibrary.simpleMessage(
       "Nunua N kupitia itifaki ya N42",
     ),
@@ -4062,7 +4074,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_checking_approval": MessageLookupByLibrary.simpleMessage(
       "Inakagua idhini…",
     ),
-    "g_ui_clipboard_clear": m102,
+    "g_ui_clipboard_clear": m104,
     "g_ui_clipboard_empty": MessageLookupByLibrary.simpleMessage(
       "Ubao wa kunakili ni tupu",
     ),
@@ -4082,16 +4094,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_csv_header_only": MessageLookupByLibrary.simpleMessage(
       "Hakuna safu za data zilizopatikana (kichwa pekee kimegunduliwa).",
     ),
-    "g_ui_csv_missing_fields": m103,
+    "g_ui_csv_missing_fields": m105,
     "g_ui_csv_no_data": MessageLookupByLibrary.simpleMessage(
       "Hakuna data iliyopatikana baada ya kuondoa maoni.",
     ),
     "g_ui_custom_tag": MessageLookupByLibrary.simpleMessage("Lebo maalum…"),
-    "g_ui_days": m104,
+    "g_ui_days": m106,
     "g_ui_destination_tag": MessageLookupByLibrary.simpleMessage(
       "Lebo ya mahali panapolengwa",
     ),
-    "g_ui_device_connected": m105,
+    "g_ui_device_connected": m107,
     "g_ui_dex_description": MessageLookupByLibrary.simpleMessage(
       "Badilisha tokeni kupitia Uniswap / 1inch / Jupiter",
     ),
@@ -4120,9 +4132,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_gas_prediction": MessageLookupByLibrary.simpleMessage(
       "Utabiri wa gas wa block inayofuata",
     ),
-    "g_ui_gas_value": m106,
-    "g_ui_hours": m107,
-    "g_ui_import_valid": m108,
+    "g_ui_gas_value": m108,
+    "g_ui_hours": m109,
+    "g_ui_import_valid": m110,
     "g_ui_invalid_email": MessageLookupByLibrary.simpleMessage(
       "Ingiza anwani halali ya barua pepe",
     ),
@@ -4134,19 +4146,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "Oda za bei maalum",
     ),
     "g_ui_limit_price": MessageLookupByLibrary.simpleMessage("Bei maalum"),
-    "g_ui_limit_price_pair": m109,
-    "g_ui_limit_value": m110,
+    "g_ui_limit_price_pair": m111,
+    "g_ui_limit_value": m112,
     "g_ui_liquidation_price": MessageLookupByLibrary.simpleMessage(
       "Bei ya kufungwa kwa lazima",
     ),
     "g_ui_margin_utilization": MessageLookupByLibrary.simpleMessage("Matumizi"),
-    "g_ui_markets_count": m111,
+    "g_ui_markets_count": m113,
     "g_ui_memo": MessageLookupByLibrary.simpleMessage("Maelezo"),
     "g_ui_mempool": MessageLookupByLibrary.simpleMessage(
       "Hifadhi ya miamala inayosubiri",
     ),
     "g_ui_message": MessageLookupByLibrary.simpleMessage("Ujumbe"),
-    "g_ui_min_balance_value": m112,
+    "g_ui_min_balance_value": m114,
     "g_ui_mnemonic_wallet": MessageLookupByLibrary.simpleMessage(
       "Pochi ya maneno ya kurejesha",
     ),
@@ -4195,7 +4207,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Weka oda ya bei maalum",
     ),
     "g_ui_order_triggered": MessageLookupByLibrary.simpleMessage("Imechochewa"),
-    "g_ui_orders_count": m113,
+    "g_ui_orders_count": m115,
     "g_ui_orders_load_failed": MessageLookupByLibrary.simpleMessage(
       "Imeshindwa kupakia oda za bei maalum",
     ),
@@ -4212,12 +4224,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Tokeni maarufu",
     ),
     "g_ui_position_size": MessageLookupByLibrary.simpleMessage("Kiasi"),
-    "g_ui_positions_count": m114,
+    "g_ui_positions_count": m116,
     "g_ui_private_key_wallet": MessageLookupByLibrary.simpleMessage(
       "Pochi ya ufunguo wa siri",
     ),
     "g_ui_read_only": MessageLookupByLibrary.simpleMessage("Ya kutazama tu"),
-    "g_ui_recipients_count": m115,
+    "g_ui_recipients_count": m117,
     "g_ui_room_id": MessageLookupByLibrary.simpleMessage("ID ya chumba"),
     "g_ui_save_failed": MessageLookupByLibrary.simpleMessage(
       "Kuhifadhi kumeshindikana. Tafadhali jaribu tena.",
@@ -4236,21 +4248,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_token_contract_hint": MessageLookupByLibrary.simpleMessage(
       "Mkataba wa tokeni (0x...)",
     ),
-    "g_ui_token_found": m116,
+    "g_ui_token_found": m118,
     "g_ui_token_lookup": MessageLookupByLibrary.simpleMessage(
       "Inatafuta taarifa za tokeni…",
     ),
     "g_ui_token_manual": MessageLookupByLibrary.simpleMessage(
       "Tokeni haijapatikana kwenye orodha; jaza alama na idadi ya nafasi za desimali mwenyewe",
     ),
-    "g_ui_token_value": m117,
+    "g_ui_token_value": m119,
     "g_ui_trade_delete_failed": MessageLookupByLibrary.simpleMessage(
       "Imeshindwa kufuta biashara. Tafadhali jaribu tena.",
     ),
     "g_ui_trade_save_failed": MessageLookupByLibrary.simpleMessage(
       "Imeshindwa kuhifadhi biashara. Tafadhali jaribu tena.",
     ),
-    "g_ui_transaction_hash_value": m118,
+    "g_ui_transaction_hash_value": m120,
     "g_ui_unknown_status": MessageLookupByLibrary.simpleMessage(
       "Hali isiyojulikana",
     ),
@@ -4258,11 +4270,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_update_email": MessageLookupByLibrary.simpleMessage(
       "Sasisha barua pepe",
     ),
-    "g_ui_validation_counts": m119,
+    "g_ui_validation_counts": m121,
     "g_ui_validation_issues": MessageLookupByLibrary.simpleMessage(
       "Matatizo ya uthibitishaji",
     ),
-    "g_ui_validation_more": m120,
+    "g_ui_validation_more": m122,
     "g_ui_verification_code": MessageLookupByLibrary.simpleMessage(
       "Msimbo wa uthibitishaji",
     ),
@@ -4275,7 +4287,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_volume_24h": MessageLookupByLibrary.simpleMessage(
       "Kiasi cha biashara cha saa 24",
     ),
-    "g_ui_volume_interest": m121,
+    "g_ui_volume_interest": m123,
     "g_ui_wallet_ai": MessageLookupByLibrary.simpleMessage("AI ya pochi"),
     "g_ui_wallet_get_started": MessageLookupByLibrary.simpleMessage(
       "Unda au ingiza pochi ili kuanza",
@@ -4286,7 +4298,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_wallet_loading": MessageLookupByLibrary.simpleMessage(
       "Inapakia pochi…",
     ),
-    "g_ui_wallet_number": m122,
+    "g_ui_wallet_number": m124,
     "g_version_later": MessageLookupByLibrary.simpleMessage("Baadaye"),
     "g_wallet_balance_warning": MessageLookupByLibrary.simpleMessage(
       "Salio halikuweza kuonyeshwa upya",
@@ -4307,11 +4319,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_wallet_prices_cached": MessageLookupByLibrary.simpleMessage(
       "Bei zilizohifadhiwa",
     ),
-    "g_wallet_prices_hours": m123,
+    "g_wallet_prices_hours": m125,
     "g_wallet_prices_just_updated": MessageLookupByLibrary.simpleMessage(
       "Imesasishwa sasa",
     ),
-    "g_wallet_prices_minutes": m124,
+    "g_wallet_prices_minutes": m126,
     "g_wallet_prices_partial": MessageLookupByLibrary.simpleMessage(
       "Baadhi ya bei zinapatikana",
     ),
@@ -4383,7 +4395,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3BackgroundPaused": MessageLookupByLibrary.simpleMessage(
       "Imesitishwa chinichini",
     ),
-    "miningV3Block": m125,
+    "miningV3Block": m127,
     "miningV3BlockHash": MessageLookupByLibrary.simpleMessage("Hashi ya bloku"),
     "miningV3Certified": MessageLookupByLibrary.simpleMessage(
       "Bloku zenye cheti",
@@ -4402,7 +4414,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3CopyHash": MessageLookupByLibrary.simpleMessage(
       "Nakili hashi ya bloku",
     ),
-    "miningV3Device": m126,
+    "miningV3Device": m128,
     "miningV3Duration": MessageLookupByLibrary.simpleMessage("Muda wa kipindi"),
     "miningV3EmptyBody": MessageLookupByLibrary.simpleMessage(
       "Anza uchimbaji ili kuona bloku zako zilizothibitishwa na vyeti.",
@@ -4428,7 +4440,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3LoadMore": MessageLookupByLibrary.simpleMessage(
       "Onyesha bloku zaidi",
     ),
-    "miningV3Milliseconds": m127,
+    "miningV3Milliseconds": m129,
     "miningV3Node": MessageLookupByLibrary.simpleMessage(
       "Nodi ya uthibitishaji",
     ),
@@ -4494,7 +4506,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "miningV3Time": MessageLookupByLibrary.simpleMessage("Muda uliorekodiwa"),
     "miningV3Title": MessageLookupByLibrary.simpleMessage("Uchimbaji"),
-    "miningV3Transactions": m128,
+    "miningV3Transactions": m130,
     "miningV3TransactionsLabel": MessageLookupByLibrary.simpleMessage(
       "Miamala",
     ),
@@ -4503,7 +4515,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Bloku zilizothibitishwa",
     ),
     "next": MessageLookupByLibrary.simpleMessage("Inayofuata"),
-    "nicknameMessage": m129,
+    "nicknameMessage": m131,
     "personalInformation": MessageLookupByLibrary.simpleMessage(
       "Badilisha Wasifu",
     ),

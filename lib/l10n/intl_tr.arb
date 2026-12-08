@@ -2068,5 +2068,8 @@
   "g_ui3_approvals_revoke_confirm": "{spender} için {token} harcama izni kaldırılsın mı? Bir işlem gönderilir ve ağ ücreti ödenir.",
   "g_ui3_approvals_failed": "Bu ağdaki izinler denetlenemedi.",
   "g_key_sim_balance_changes": "Tahmini bakiye değişiklikleri",
-  "g_ui3_btc_other_addresses": "Bu cüzdanın diğer {count} adresinde {amount} BTC var. Bunlar başka bir uygulamanın oluşturduğu para üstü adresleri olabilir. Bu uygulama yalnızca ilk adresi yönetir."
+  "g_ui3_btc_other_addresses": "Bu cüzdanın diğer {count} adresinde {amount} BTC var. Bunlar başka bir uygulamanın oluşturduğu para üstü adresleri olabilir. Bu uygulama yalnızca ilk adresi yönetir.",
+  "g_key_send_memo_too_long": "Not çok uzun. En fazla {max} bayt kullanılabilir (bir Çince karakter 3 bayttır).",
+  "g_key_ton_jetton_fee_needed": "{symbol} göndermek için bu cüzdanda ağ ücretlerini karşılayacak en az {amount} TON olmalıdır. Kullanılmayan TON iade edilir.",
+  "g_key_ton_recipient_is_jetton_wallet": "Bu adres bir Jetton cüzdan sözleşmesine aittir. Bu adrese gönderilen tokenlar geri alınamaz. Alıcının TON cüzdan adresini girin."
 }

@@ -91,226 +91,232 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m30(value) =>
       "Odstranit vlastní síť ${value}? Zůstávající prostředky v této síti už nebudou zobrazeny. Vaše aktiva v řetězci nejsou ovlivněna.";
 
-  static String m31(value) => "Odhad. plyn: ~${value} jednotky";
+  static String m31(max) =>
+      "Poznámka je příliš dlouhá. Nejvýše ${max} bajtů (čínský znak zabírá 3 bajty).";
 
-  static String m32(reason) => "Důvod: ${reason}";
+  static String m32(value) => "Odhad. plyn: ~${value} jednotky";
 
-  static String m33(value) => "Rozpojení ${value}d";
+  static String m33(reason) => "Důvod: ${reason}";
 
-  static String m34(value) => "${value} zbývajících dní";
+  static String m34(value) => "Rozpojení ${value}d";
 
-  static String m35(value) =>
+  static String m35(value) => "${value} zbývajících dní";
+
+  static String m36(value) =>
       "Vysazení trvá ${value} dní. Vaše tokeny budou během této doby uzamčeny.";
 
-  static String m36(value) => "Nemáte dostatek \"${value}\"";
+  static String m37(value) => "Nemáte dostatek \"${value}\"";
 
-  static String m37(value) => "Nepodařilo se získat účet „${value}“.";
+  static String m38(value) => "Nepodařilo se získat účet „${value}“.";
 
-  static String m38(value) => "Minimální ${value} XRP pro první přenos";
+  static String m39(value) => "Minimální ${value} XRP pro první přenos";
 
-  static String m39(count) => "Přidat (${count})";
+  static String m40(count) => "Přidat (${count})";
 
-  static String m40(count) =>
+  static String m41(count) =>
       "${Intl.plural(count, one: 'Byl zjištěn 1 nový token', other: 'Byly zjištěny nové tokeny ${count}')} — klepněte pro kontrolu";
 
-  static String m41(value) => "Nebyl přidán žádný řetěz ${value}.";
+  static String m42(symbol, amount) =>
+      "K odeslání ${symbol} musí být v této peněžence alespoň ${amount} TON na síťové poplatky. Nevyužité TON se vrátí.";
 
-  static String m42(value) =>
+  static String m43(value) => "Nebyl přidán žádný řetěz ${value}.";
+
+  static String m44(value) =>
       "${value} má nedokončené transakce, zkuste to prosím znovu později.";
 
-  static String m43(value) => "Pro ${value} nebyla nalezena žádná adresa.";
+  static String m45(value) => "Pro ${value} nebyla nalezena žádná adresa.";
 
-  static String m44(value) => "Nedostatečný zůstatek ${value}.";
-
-  static String m45(value, value1) =>
-      "Každý účet XRP si musí rezervovat ${value} XRP (${value1} poklesy) jako základ, který nelze utratit.";
-
-  static String m46(value, value1) =>
-      "Pro každý objekt, který účet vlastní, se do rezervy přidá ${value} XRP (${value1} klesne).";
+  static String m46(value) => "Nedostatečný zůstatek ${value}.";
 
   static String m47(value, value1) =>
+      "Každý účet XRP si musí rezervovat ${value} XRP (${value1} poklesy) jako základ, který nelze utratit.";
+
+  static String m48(value, value1) =>
+      "Pro každý objekt, který účet vlastní, se do rezervy přidá ${value} XRP (${value1} klesne).";
+
+  static String m49(value, value1) =>
       "Tento účet vlastní objekty ${value}, což znamená, že je vyhrazen další ${value1} XRP.";
 
-  static String m48(message) =>
+  static String m50(message) =>
       "Nepodařilo se vstoupit do místnosti\n${message}";
 
-  static String m49(value) => "Nesprávný vzor, zbývá ${value} pokusů";
+  static String m51(value) => "Nesprávný vzor, zbývá ${value} pokusů";
 
-  static String m50(value) => "Nesprávný vzor, zbývá ${value} pokus";
+  static String m52(value) => "Nesprávný vzor, zbývá ${value} pokus";
 
-  static String m51(value) =>
+  static String m53(value) =>
       "Úspěšně jste nastavili ${value} a zahájíte ověřování pomocí N42Wallet!";
 
-  static String m52(value) =>
+  static String m54(value) =>
       "Připojte se k mé skupině ${value} na @N42Wallet a staňte se prvním těžařem řetězce Layer 1 a získejte kryptoměny do svého telefonu!";
 
-  static String m53(value, value1) =>
+  static String m55(value, value1) =>
       "Opravdu chcete zamknout ${value} N do ${value1} pro spuštění uzlu?";
 
-  static String m54(value) => "Import se nezdařil: ${value}";
+  static String m56(value) => "Import se nezdařil: ${value}";
 
-  static String m55(value) =>
+  static String m57(value) =>
       "K získání odměn je nutný zůstatek v sázce alespoň ${value}.";
 
-  static String m56(value, value1) => "${value} N každý blok ${value1} vytěžen";
+  static String m58(value, value1) => "${value} N každý blok ${value1} vytěžen";
 
-  static String m57(value) => "Musí být ${value} znaků";
+  static String m59(value) => "Musí být ${value} znaků";
 
-  static String m58(symbol) => "Částka (${symbol})";
+  static String m60(symbol) => "Částka (${symbol})";
 
-  static String m59(amount, symbol) => "Zůstatek: ${amount} ${symbol}";
+  static String m61(amount, symbol) => "Zůstatek: ${amount} ${symbol}";
 
-  static String m60(label) =>
+  static String m62(label) =>
       "Prohlásit „${label}“ vítězem a vypořádat? Nelze vrátit.";
 
-  static String m61(n) => "${n} min";
+  static String m63(n) => "${n} min";
 
-  static String m62(n) => "Výsledek ${n}";
+  static String m64(n) => "Výsledek ${n}";
 
-  static String m63(label, pct) => "${label} vyhrává (${pct}%)";
+  static String m65(label, pct) => "${label} vyhrává (${pct}%)";
 
-  static String m64(shares, avg, after) =>
+  static String m66(shares, avg, after) =>
       "Odh. ${shares} podílů · prům ${avg}% · poté ${after}%";
 
-  static String m65(reason) => "Výplata selhala: ${reason}";
+  static String m67(reason) => "Výplata selhala: ${reason}";
 
-  static String m66(label) => "Výsledek: ${label}";
+  static String m68(label) => "Výsledek: ${label}";
 
-  static String m67(n) => "Prodat ${n}";
+  static String m69(n) => "Prodat ${n}";
 
-  static String m68(value) => "${value} Nedostatečný zůstatek.";
+  static String m70(value) => "${value} Nedostatečný zůstatek.";
 
-  static String m69(value) => "${value} příchozí...";
+  static String m71(value) => "${value} příchozí...";
 
-  static String m70(value) =>
+  static String m72(value) =>
       "${value} vyměněné v aplikaci budou brzy distribuovány do vaší peněženky a nelze je tímto procesem prodávat. Lze jej použít ke spuštění uzlu.";
 
-  static String m71(value) => "Max. ${value} znaků";
+  static String m73(value) => "Max. ${value} znaků";
 
-  static String m72(value) => "Řetězová aplikace ${value} je již podporována!";
-
-  static String m73(value) =>
-      "Řetězová aplikace ${value} je již podporována, chcete ji přidat?";
-
-  static String m74(value) => "Odkaz na test adresy ${value} se nezdařil!";
+  static String m74(value) => "Řetězová aplikace ${value} je již podporována!";
 
   static String m75(value) =>
+      "Řetězová aplikace ${value} je již podporována, chcete ji přidat?";
+
+  static String m76(value) => "Odkaz na test adresy ${value} se nezdařil!";
+
+  static String m77(value) =>
       "RPC hlásí Chain ID ${value}, které se neshoduje s hodnotou, kterou jste zadali.";
 
-  static String m76(address, asset) =>
+  static String m78(address, asset) =>
       "Adresa příjemce ${address} nemá povolené aktivum ${asset} (opt-in) a nemůže ho přijmout.";
 
-  static String m77(spender, token) =>
+  static String m79(spender, token) =>
       "Odebrat subjektu ${spender} oprávnění utrácet vaše tokeny ${token}? Odešle se transakce se síťovým poplatkem.";
 
-  static String m78(action) => "Schválit ${action}";
+  static String m80(action) => "Schválit ${action}";
 
-  static String m79(name) => "${name} · Nastavení zobrazení aktiva";
+  static String m81(name) => "${name} · Nastavení zobrazení aktiva";
 
-  static String m80(index) => "Operace #${index}: neplatná adresa nebo částka";
+  static String m82(index) => "Operace #${index}: neplatná adresa nebo částka";
 
-  static String m81(amount, count) =>
+  static String m83(amount, count) =>
       "Na dalších adresách této peněženky je ${amount} BTC (počet adres: ${count}). Může jít o adresy pro vrácení zbytku vytvořené jinou aplikací. Tato aplikace spravuje pouze první adresu.";
 
-  static String m82(action) => "Potvrdit ${action}";
+  static String m84(action) => "Potvrdit ${action}";
 
-  static String m83(key) => "Veřejný klíč: ${key}";
+  static String m85(key) => "Veřejný klíč: ${key}";
 
-  static String m84(count) => "Nalezená zařízení: ${count}";
+  static String m86(count) => "Nalezená zařízení: ${count}";
 
-  static String m85(name) => "Filtr ${name}";
+  static String m87(name) => "Filtr ${name}";
 
-  static String m86(name, gift) => "${name} poslal(a) ${gift}";
+  static String m88(name, gift) => "${name} poslal(a) ${gift}";
 
-  static String m87(reason) => "Načtení se nezdařilo: ${reason}";
+  static String m89(reason) => "Načtení se nezdařilo: ${reason}";
 
-  static String m88(name) => "${name} se připojil(a)";
+  static String m90(name) => "${name} se připojil(a)";
 
-  static String m89(count) => "Diváci: ${count}";
+  static String m91(count) => "Diváci: ${count}";
 
-  static String m90(value) => "Chybí nadřazený řetězec pro ${value}";
+  static String m92(value) => "Chybí nadřazený řetězec pro ${value}";
 
-  static String m91(time) => "Uzavírá se za ${time}";
+  static String m93(time) => "Uzavírá se za ${time}";
 
-  static String m92(shares) => "Drženo: ${shares}";
+  static String m94(shares) => "Drženo: ${shares}";
 
-  static String m93(amount, symbol) => "Objem ${amount} ${symbol}";
+  static String m95(amount, symbol) => "Objem ${amount} ${symbol}";
 
-  static String m94(name) => "Odebrat ${name}?";
+  static String m96(name) => "Odebrat ${name}?";
 
-  static String m95(host) =>
+  static String m97(host) =>
       "Internacionalizovaný název hostitele RPC: ${host}\\nTento název se může podobat jiné službě. Ověřte si samostatně název hostitele v ASCII.";
 
-  static String m96(amount, symbol, protocol) =>
+  static String m98(amount, symbol, protocol) =>
       "Stakovat ${amount} ${symbol} přes ${protocol}? Z vaší peněženky se odešle on-chain transakce.";
 
-  static String m97(name, decimals) => "${name} · ${decimals} desetinných míst";
+  static String m99(name, decimals) => "${name} · ${decimals} desetinných míst";
 
-  static String m98(asset, contract, address) =>
+  static String m100(asset, contract, address) =>
       "Aktivum ${asset} (${contract}) nebylo přidáno k účtu ${address}.";
 
-  static String m99(imported, skipped) =>
+  static String m101(imported, skipped) =>
       "Peněženky importovány: ${imported}. Přeskočeno: ${skipped}.";
 
-  static String m100(value) => "Zůstatek: ${value}";
+  static String m102(value) => "Zůstatek: ${value}";
 
-  static String m101(value) => "Základní poplatek: ${value} Gwei";
+  static String m103(value) => "Základní poplatek: ${value} Gwei";
 
-  static String m102(value) => "Schránka se automaticky vymaže za ${value}s";
+  static String m104(value) => "Schránka se automaticky vymaže za ${value}s";
 
-  static String m103(value) => "Řádek ${value}: chybějící pole";
+  static String m105(value) => "Řádek ${value}: chybějící pole";
 
-  static String m104(value) => "${value} dní";
+  static String m106(value) => "${value} dní";
 
-  static String m105(value) => "Připojeno k ${value}";
+  static String m107(value) => "Připojeno k ${value}";
 
-  static String m106(value) => "Poplatek za síť: ${value}";
+  static String m108(value) => "Poplatek za síť: ${value}";
 
-  static String m107(value) => "${value} hod.";
+  static String m109(value) => "${value} hod.";
 
-  static String m108(value) => "Import platných příjemců (${value})";
+  static String m110(value) => "Import platných příjemců (${value})";
 
-  static String m109(quote, base) => "Limitní cena (${quote} za ${base})";
+  static String m111(quote, base) => "Limitní cena (${quote} za ${base})";
 
-  static String m110(value) => "Limit ${value}";
+  static String m112(value) => "Limit ${value}";
 
-  static String m111(value) => "Trhy (${value})";
+  static String m113(value) => "Trhy (${value})";
 
-  static String m112(value) => "Minimální zůstatek: ${value}";
+  static String m114(value) => "Minimální zůstatek: ${value}";
 
-  static String m113(value) => "Objednávky (${value})";
+  static String m115(value) => "Objednávky (${value})";
 
-  static String m114(value) => "Pozice (${value})";
+  static String m116(value) => "Pozice (${value})";
 
-  static String m115(value) => "Příjemci: ${value}";
+  static String m117(value) => "Příjemci: ${value}";
 
-  static String m116(value) => "Token nalezen: ${value}";
+  static String m118(value) => "Token nalezen: ${value}";
 
-  static String m117(value) => "Token: ${value}";
+  static String m119(value) => "Token: ${value}";
 
-  static String m118(value) => "Transakce: ${value}";
+  static String m120(value) => "Transakce: ${value}";
 
-  static String m119(valid, issues) => "Platné: ${valid}. Chyby: ${issues}.";
+  static String m121(valid, issues) => "Platné: ${valid}. Chyby: ${issues}.";
 
-  static String m120(value) => "… a ${value} dalších chyb";
+  static String m122(value) => "… a ${value} dalších chyb";
 
-  static String m121(volume, interest) => "Objem: ${volume} · OI: ${interest}";
+  static String m123(volume, interest) => "Objem: ${volume} · OI: ${interest}";
 
-  static String m122(value) => "Peněženka ${value}";
+  static String m124(value) => "Peněženka ${value}";
 
-  static String m123(value) => "Aktualizováno před ${value}h";
+  static String m125(value) => "Aktualizováno před ${value}h";
 
-  static String m124(value) => "Aktualizováno před ${value}m";
+  static String m126(value) => "Aktualizováno před ${value}m";
 
-  static String m125(number) => "Blok č. ${number}";
+  static String m127(number) => "Blok č. ${number}";
 
-  static String m126(index) => "Zařízení ${index}";
+  static String m128(index) => "Zařízení ${index}";
 
-  static String m127(value) => "${value} ms";
+  static String m129(value) => "${value} ms";
 
-  static String m128(count) => "Transakce: ${count}";
+  static String m130(count) => "Transakce: ${count}";
 
-  static String m129(value) => "0~${value} znaků";
+  static String m131(value) => "0~${value} znaků";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -2335,6 +2341,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_send_memo_label": MessageLookupByLibrary.simpleMessage(
       "Poznámka / Poznámka (volitelné)",
     ),
+    "g_key_send_memo_too_long": m31,
     "g_key_share_code": MessageLookupByLibrary.simpleMessage("Sdílejte QR kód"),
     "g_key_share_link": MessageLookupByLibrary.simpleMessage("Sdílejte odkaz"),
     "g_key_share_method": MessageLookupByLibrary.simpleMessage(
@@ -2343,11 +2350,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_sim_balance_changes": MessageLookupByLibrary.simpleMessage(
       "Odhadované změny zůstatku",
     ),
-    "g_key_sim_gas_estimate": m31,
+    "g_key_sim_gas_estimate": m32,
     "g_key_sim_reverted": MessageLookupByLibrary.simpleMessage(
       "Transakce se pravděpodobně nezdaří",
     ),
-    "g_key_sim_reverted_reason": m32,
+    "g_key_sim_reverted_reason": m33,
     "g_key_sim_simulating": MessageLookupByLibrary.simpleMessage(
       "Simulace transakce…",
     ),
@@ -2372,8 +2379,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "Transakce byla vytvořena, ale odesílání přes peněženku pro tuto síť ještě není podporováno.",
     ),
     "g_key_stake_commission": MessageLookupByLibrary.simpleMessage("Komise"),
-    "g_key_stake_d_unbond": m33,
-    "g_key_stake_days_remaining": m34,
+    "g_key_stake_d_unbond": m34,
+    "g_key_stake_days_remaining": m35,
     "g_key_stake_estimated_daily": MessageLookupByLibrary.simpleMessage(
       "Odhad. Denní odměna",
     ),
@@ -2442,7 +2449,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Transakce byla úspěšně připravena",
     ),
     "g_key_stake_unbonding": MessageLookupByLibrary.simpleMessage("Rozpojení"),
-    "g_key_stake_unbonding_warning": m35,
+    "g_key_stake_unbonding_warning": m36,
     "g_key_stake_unstake": MessageLookupByLibrary.simpleMessage("Odsadit"),
     "g_key_stake_updating": MessageLookupByLibrary.simpleMessage(
       "Aktualizace...",
@@ -2456,7 +2463,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Maximální poplatek za plyn",
     ),
     "g_key_t_2": MessageLookupByLibrary.simpleMessage("Čeká na vyřízení"),
-    "g_key_t_29": m36,
+    "g_key_t_29": m37,
     "g_key_t_3": MessageLookupByLibrary.simpleMessage("Selhání"),
     "g_key_t_31": MessageLookupByLibrary.simpleMessage("Pokračujte"),
     "g_key_t_32": MessageLookupByLibrary.simpleMessage("Heslo peněženky"),
@@ -2479,7 +2486,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_t_44": MessageLookupByLibrary.simpleMessage(
       "Nepodařilo se získat data",
     ),
-    "g_key_t_45": m37,
+    "g_key_t_45": m38,
     "g_key_t_46": MessageLookupByLibrary.simpleMessage(
       "Zkontrolujte účet s adresou příjemce",
     ),
@@ -2490,15 +2497,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_t_51": MessageLookupByLibrary.simpleMessage(
       "Ověření účtu proběhlo úspěšně",
     ),
-    "g_key_t_52": m38,
+    "g_key_t_52": m39,
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("Použitý plyn"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("plyn"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage("Přidat"),
-    "g_key_token_discovery_add_selected": m39,
+    "g_key_token_discovery_add_selected": m40,
     "g_key_token_discovery_added": MessageLookupByLibrary.simpleMessage(
       "Token přidán",
     ),
-    "g_key_token_discovery_banner": m40,
+    "g_key_token_discovery_banner": m41,
     "g_key_token_discovery_deselect_all": MessageLookupByLibrary.simpleMessage(
       "Zrušte výběr všech",
     ),
@@ -2514,6 +2521,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_token_discovery_title": MessageLookupByLibrary.simpleMessage(
       "Objevené tokeny",
     ),
+    "g_key_ton_jetton_fee_needed": m42,
+    "g_key_ton_recipient_is_jetton_wallet":
+        MessageLookupByLibrary.simpleMessage(
+          "Tato adresa patří kontraktu peněženky Jetton. Odeslané tokeny nelze získat zpět. Zadejte adresu peněženky TON příjemce.",
+        ),
     "g_key_tran_1": MessageLookupByLibrary.simpleMessage("Historie transakcí"),
     "g_key_tran_4": MessageLookupByLibrary.simpleMessage("Detail transakce"),
     "g_key_tran_6": MessageLookupByLibrary.simpleMessage(
@@ -2661,8 +2673,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_wallet_k56": MessageLookupByLibrary.simpleMessage("Nikdy"),
     "g_key_wallet_k57": MessageLookupByLibrary.simpleMessage("Zrychlit"),
     "g_key_wallet_k58": MessageLookupByLibrary.simpleMessage("Poznámka"),
-    "g_key_wallet_m1": m41,
-    "g_key_wallet_m19": m42,
+    "g_key_wallet_m1": m43,
+    "g_key_wallet_m19": m44,
     "g_key_wallet_m2": MessageLookupByLibrary.simpleMessage(
       "Aktuální token nebyl přidán.",
     ),
@@ -2672,11 +2684,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_wallet_m22": MessageLookupByLibrary.simpleMessage(
       "Importovat peněženku",
     ),
-    "g_key_wallet_m3": m43,
+    "g_key_wallet_m3": m45,
     "g_key_wallet_m4": MessageLookupByLibrary.simpleMessage(
       "Aktuální zůstatek tokenů je nedostatečný.",
     ),
-    "g_key_wallet_m5": m44,
+    "g_key_wallet_m5": m46,
     "g_key_wallet_m6": MessageLookupByLibrary.simpleMessage("Chyba podpisu"),
     "g_key_wallet_manage": MessageLookupByLibrary.simpleMessage(
       "Spravovat Peněženku",
@@ -2702,13 +2714,13 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_xml_0": MessageLookupByLibrary.simpleMessage("Rezervováno"),
     "g_key_xml_1": MessageLookupByLibrary.simpleMessage("Základní rezerva"),
-    "g_key_xml_11": m45,
+    "g_key_xml_11": m47,
     "g_key_xml_2": MessageLookupByLibrary.simpleMessage("Přírůstková rezerva"),
-    "g_key_xml_22": m46,
+    "g_key_xml_22": m48,
     "g_key_xml_3": MessageLookupByLibrary.simpleMessage(
       "Počet vlastněných objektů",
     ),
-    "g_key_xml_33": m47,
+    "g_key_xml_33": m49,
     "g_key_xml_4": MessageLookupByLibrary.simpleMessage(
       "Jak vypočítat celkovou rezervovanou částku",
     ),
@@ -2716,7 +2728,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Celková rezerva = základní rezerva + (počet vlastněných objektů × přírůstková rezerva)",
     ),
     "g_live_ended": MessageLookupByLibrary.simpleMessage("Živý přenos skončil"),
-    "g_live_enter_room_failed": m48,
+    "g_live_enter_room_failed": m50,
     "g_live_follow": MessageLookupByLibrary.simpleMessage("Sledovat"),
     "g_live_follow_wip": MessageLookupByLibrary.simpleMessage(
       "Funkce sledování již brzy",
@@ -2733,7 +2745,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_lock_key20": MessageLookupByLibrary.simpleMessage(
       "Nakreslete aktuální vzor",
     ),
-    "g_lock_key21": m49,
+    "g_lock_key21": m51,
     "g_lock_key22": MessageLookupByLibrary.simpleMessage(
       "Resetovat vzorové heslo",
     ),
@@ -2743,7 +2755,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_lock_key24": MessageLookupByLibrary.simpleMessage(
       "Přidat heslo k Peněžence?",
     ),
-    "g_lock_key25": m50,
+    "g_lock_key25": m52,
     "g_lock_key26": MessageLookupByLibrary.simpleMessage("Ověření převodu"),
     "g_lock_key27": MessageLookupByLibrary.simpleMessage(
       "Vyžadovat biometrické ověření (Face ID / otisk prstu) pro potvrzení každého převodu peněz z peněženky.",
@@ -2834,12 +2846,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Sdílejte s přáteli",
     ),
     "g_mining_key62": MessageLookupByLibrary.simpleMessage("Pokračujte"),
-    "g_mining_key63": m51,
-    "g_mining_key73": m52,
+    "g_mining_key63": m53,
+    "g_mining_key73": m54,
     "g_mining_key74": MessageLookupByLibrary.simpleMessage(
       "Právě jsem nastavil uzel na @N42Wallet a zahájil ověřování na mobilních zařízeních! Pojď a přidej se ke mně. Decentralizovaná budoucnost je mobilní!",
     ),
-    "g_mining_key76": m53,
+    "g_mining_key76": m55,
     "g_mining_key82": MessageLookupByLibrary.simpleMessage("Minerální"),
     "g_mining_key83": MessageLookupByLibrary.simpleMessage("Uzel"),
     "g_mining_key84": MessageLookupByLibrary.simpleMessage("Síť"),
@@ -2874,7 +2886,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_108": MessageLookupByLibrary.simpleMessage(
       "Nepodporovaný formát šifrovaných dat!",
     ),
-    "g_mining_key_109": m54,
+    "g_mining_key_109": m56,
     "g_mining_key_11": MessageLookupByLibrary.simpleMessage("Včerejší odměny"),
     "g_mining_key_110": MessageLookupByLibrary.simpleMessage("Šifrovaná data"),
     "g_mining_key_111": MessageLookupByLibrary.simpleMessage(
@@ -2888,7 +2900,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_115": MessageLookupByLibrary.simpleMessage(
       "Vykoupení nějakou dobu trvá, chvíli prosím počkejte!",
     ),
-    "g_mining_key_116": m55,
+    "g_mining_key_116": m57,
     "g_mining_key_12": MessageLookupByLibrary.simpleMessage(
       "Odměna se hromadí denně a je odeslána do vaší peněženky N, až když dosáhne ~0,5 N.",
     ),
@@ -2960,7 +2972,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_70": MessageLookupByLibrary.simpleMessage(
       "100 bloků/den ~ 15 minut",
     ),
-    "g_mining_key_71": m56,
+    "g_mining_key_71": m58,
     "g_mining_key_72": MessageLookupByLibrary.simpleMessage(
       "128 sekund na kontrolu",
     ),
@@ -3026,7 +3038,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_97": MessageLookupByLibrary.simpleMessage(
       "Zadejte heslo pro šifrování",
     ),
-    "g_mining_key_98": m57,
+    "g_mining_key_98": m59,
     "g_mining_key_99": MessageLookupByLibrary.simpleMessage(
       "Zadejte prosím své heslo znovu, abyste se ujistili, že je správné",
     ),
@@ -3103,8 +3115,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_pred_add_outcome": MessageLookupByLibrary.simpleMessage(
       "Přidat výsledek",
     ),
-    "g_pred_amount_input": m58,
-    "g_pred_balance": m59,
+    "g_pred_amount_input": m60,
+    "g_pred_balance": m61,
     "g_pred_buy": MessageLookupByLibrary.simpleMessage("Koupit"),
     "g_pred_cancel_refund": MessageLookupByLibrary.simpleMessage(
       "Zrušit a vrátit",
@@ -3116,7 +3128,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_pred_confirm_resolve": MessageLookupByLibrary.simpleMessage(
       "Potvrdit vyhodnocení",
     ),
-    "g_pred_confirm_resolve_msg": m60,
+    "g_pred_confirm_resolve_msg": m62,
     "g_pred_create_title": MessageLookupByLibrary.simpleMessage(
       "Spustit predikci",
     ),
@@ -3158,10 +3170,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_pred_err_slippage": MessageLookupByLibrary.simpleMessage(
       "Překročen skluz, zkuste znovu",
     ),
-    "g_pred_minutes": m61,
+    "g_pred_minutes": m63,
     "g_pred_no": MessageLookupByLibrary.simpleMessage("Ne"),
-    "g_pred_outcome_n": m62,
-    "g_pred_outcome_win": m63,
+    "g_pred_outcome_n": m64,
+    "g_pred_outcome_win": m65,
     "g_pred_outcomes": MessageLookupByLibrary.simpleMessage("Výsledky"),
     "g_pred_pick_winner": MessageLookupByLibrary.simpleMessage(
       "Vyberte vítězný výsledek k vypořádání (prostředky dle výsledku)",
@@ -3171,11 +3183,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_pred_q_hint": MessageLookupByLibrary.simpleMessage(
       "Otázka predikce, např.: Kdo vyhraje toto kolo?",
     ),
-    "g_pred_quote_info": m64,
-    "g_pred_redeem_failed": m65,
+    "g_pred_quote_info": m66,
+    "g_pred_redeem_failed": m67,
     "g_pred_resolved": MessageLookupByLibrary.simpleMessage("Vyhodnoceno"),
-    "g_pred_result_label": m66,
-    "g_pred_sell_n": m67,
+    "g_pred_result_label": m68,
+    "g_pred_sell_n": m69,
     "g_pred_unlimited": MessageLookupByLibrary.simpleMessage(
       "Bez limitu (ruční uzavření)",
     ),
@@ -3211,7 +3223,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_share_v3_key_6": MessageLookupByLibrary.simpleMessage("Odkazovat přes"),
     "g_share_v3_key_7": MessageLookupByLibrary.simpleMessage("Odkaz"),
     "g_share_v3_key_8": MessageLookupByLibrary.simpleMessage("kód"),
-    "g_swap_key_14": m68,
+    "g_swap_key_14": m70,
     "g_swap_key_15": MessageLookupByLibrary.simpleMessage(
       "Získejte chybu ceny mince.",
     ),
@@ -3223,7 +3235,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_swap_key_19": MessageLookupByLibrary.simpleMessage(
       "Váš swap bude brzy distribuován. Buďte prosím trpěliví.",
     ),
-    "g_swap_key_20": m69,
+    "g_swap_key_20": m71,
     "g_swap_key_21": MessageLookupByLibrary.simpleMessage(
       "Náklady na provoz uzlu: Ověření skupiny 1-49 N Základní uzel: 50 N Prémiový uzel: 100 N Pro uzel: 500 N.",
     ),
@@ -3235,7 +3247,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_swap_key_29": MessageLookupByLibrary.simpleMessage("Nová rovnováha"),
     "g_swap_key_3": MessageLookupByLibrary.simpleMessage("Vy platíte"),
     "g_swap_key_30": MessageLookupByLibrary.simpleMessage("Datum"),
-    "g_swap_key_31": m70,
+    "g_swap_key_31": m72,
     "g_swap_key_32": MessageLookupByLibrary.simpleMessage(
       "Swapy lze prohlížet na příslušných průzkumnících řetězců (Etherscan, BscScan, TRONSCAN a naše vlastní).",
     ),
@@ -3253,7 +3265,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_theme_mode": MessageLookupByLibrary.simpleMessage("Vzhled"),
     "g_theme_style": MessageLookupByLibrary.simpleMessage("Styl"),
     "g_theme_style_custom": MessageLookupByLibrary.simpleMessage("Vlastní"),
-    "g_token_m_key_1": m71,
+    "g_token_m_key_1": m73,
     "g_token_m_key_10": MessageLookupByLibrary.simpleMessage(
       "Každý může vytvořit token, včetně vytváření falešných verzí existujících tokenů. Před importem tokenu vždy prozkoumejte.",
     ),
@@ -3272,9 +3284,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_token_m_key_2": MessageLookupByLibrary.simpleMessage("Celé číslo 0–18"),
     "g_token_m_key_20": MessageLookupByLibrary.simpleMessage("Přidat tokeny"),
     "g_token_m_key_21": MessageLookupByLibrary.simpleMessage("Chyba formátu!"),
-    "g_token_m_key_22": m72,
-    "g_token_m_key_23": m73,
-    "g_token_m_key_24": m74,
+    "g_token_m_key_22": m74,
+    "g_token_m_key_23": m75,
+    "g_token_m_key_24": m76,
     "g_token_m_key_3": MessageLookupByLibrary.simpleMessage("Import tokenů"),
     "g_token_m_key_4": MessageLookupByLibrary.simpleMessage("Všechny sítě"),
     "g_token_m_key_5": MessageLookupByLibrary.simpleMessage("Vlastní token"),
@@ -3287,7 +3299,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_token_m_key_chainid_conflict": MessageLookupByLibrary.simpleMessage(
       "Toto Chain ID je již použito jinou sítí.",
     ),
-    "g_token_m_key_chainid_mismatch": m75,
+    "g_token_m_key_chainid_mismatch": m77,
     "g_tx_risk_caution": MessageLookupByLibrary.simpleMessage("Pozor"),
     "g_tx_risk_danger": MessageLookupByLibrary.simpleMessage("Vysoké riziko"),
     "g_tx_risk_safe": MessageLookupByLibrary.simpleMessage("Bezpečný"),
@@ -3312,7 +3324,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_address_or_ens": MessageLookupByLibrary.simpleMessage(
       "Adresa nebo název ENS",
     ),
-    "g_ui3_algo_recipient_no_asset": m76,
+    "g_ui3_algo_recipient_no_asset": m78,
     "g_ui3_approvals_empty": MessageLookupByLibrary.simpleMessage(
       "Tyto kontrakty nemají žádná oprávnění.",
     ),
@@ -3320,7 +3332,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Oprávnění v této síti se nepodařilo ověřit.",
     ),
     "g_ui3_approvals_revoke": MessageLookupByLibrary.simpleMessage("Odvolat"),
-    "g_ui3_approvals_revoke_confirm": m77,
+    "g_ui3_approvals_revoke_confirm": m79,
     "g_ui3_approvals_scope": MessageLookupByLibrary.simpleMessage(
       "Kontroluje oprávnění k vašim tokenům pro běžné kontrakty decentralizovaných burz, agregátorů a tržišť NFT.",
     ),
@@ -3330,14 +3342,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_approvals_unlimited": MessageLookupByLibrary.simpleMessage(
       "Neomezené",
     ),
-    "g_ui3_approve_action": m78,
+    "g_ui3_approve_action": m80,
     "g_ui3_approve_failed": MessageLookupByLibrary.simpleMessage(
       "Schválení se nezdařilo",
     ),
     "g_ui3_asset_controls_body": MessageLookupByLibrary.simpleMessage(
       "Tato nastavení ovlivňují pouze zobrazení v této peněžence. Skrytí neruší schválení ani nemění zůstatky. Karanténa navíc zakáže otevření tohoto aktiva ze seznamu peněženky. Interakce s DApp nejsou blokovány.",
     ),
-    "g_ui3_asset_controls_title": m79,
+    "g_ui3_asset_controls_title": m81,
     "g_ui3_asset_display_controls": MessageLookupByLibrary.simpleMessage(
       "Nastavení zobrazení aktiv",
     ),
@@ -3382,13 +3394,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_batch_nft_transfer": MessageLookupByLibrary.simpleMessage(
       "Hromadný převod NFT",
     ),
-    "g_ui3_batch_operation_invalid": m80,
+    "g_ui3_batch_operation_invalid": m82,
     "g_ui3_borrow": MessageLookupByLibrary.simpleMessage("Půjčit si"),
     "g_ui3_borrow_apr": MessageLookupByLibrary.simpleMessage("APR půjčky"),
     "g_ui3_borrow_submitted": MessageLookupByLibrary.simpleMessage(
       "Půjčka odeslána",
     ),
-    "g_ui3_btc_other_addresses": m81,
+    "g_ui3_btc_other_addresses": m83,
     "g_ui3_calldata_required": MessageLookupByLibrary.simpleMessage(
       "Calldata jsou povinná",
     ),
@@ -3407,7 +3419,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_close_all_tabs_confirm": MessageLookupByLibrary.simpleMessage(
       "Zavřít všechny karty?",
     ),
-    "g_ui3_confirm_action": m82,
+    "g_ui3_confirm_action": m84,
     "g_ui3_copy_template": MessageLookupByLibrary.simpleMessage(
       "Kopírovat šablonu",
     ),
@@ -3489,7 +3501,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_falcon_owner_changed": MessageLookupByLibrary.simpleMessage(
       "Vlastník peněženky se změnil",
     ),
-    "g_ui3_falcon_public_key": m83,
+    "g_ui3_falcon_public_key": m85,
     "g_ui3_falcon_query_previous": MessageLookupByLibrary.simpleMessage(
       "Ověřit předchozí odeslání",
     ),
@@ -3523,7 +3535,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_hw_bt_permission_title": MessageLookupByLibrary.simpleMessage(
       "Je vyžadováno oprávnění Bluetooth",
     ),
-    "g_ui3_hw_devices_found": m84,
+    "g_ui3_hw_devices_found": m86,
     "g_ui3_hw_ledger_device": MessageLookupByLibrary.simpleMessage(
       "Zařízení Ledger",
     ),
@@ -3632,7 +3644,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_filter": MessageLookupByLibrary.simpleMessage("Filtr"),
     "g_ui3_live_filter_cool": MessageLookupByLibrary.simpleMessage("Chladný"),
     "g_ui3_live_filter_mono": MessageLookupByLibrary.simpleMessage("Černobílý"),
-    "g_ui3_live_filter_named": m85,
+    "g_ui3_live_filter_named": m87,
     "g_ui3_live_filter_natural": MessageLookupByLibrary.simpleMessage(
       "Přirozený",
     ),
@@ -3647,13 +3659,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_gift_diamond": MessageLookupByLibrary.simpleMessage("Diamant"),
     "g_ui3_live_gift_rocket": MessageLookupByLibrary.simpleMessage("Raketa"),
     "g_ui3_live_gift_rose": MessageLookupByLibrary.simpleMessage("Růže"),
-    "g_ui3_live_gift_sent": m86,
+    "g_ui3_live_gift_sent": m88,
     "g_ui3_live_hold_compare": MessageLookupByLibrary.simpleMessage(
       "Podržením zobrazíte originál",
     ),
     "g_ui3_live_like": MessageLookupByLibrary.simpleMessage("To se mi líbí"),
     "g_ui3_live_list": MessageLookupByLibrary.simpleMessage("Živá vysílání"),
-    "g_ui3_live_load_failed": m87,
+    "g_ui3_live_load_failed": m89,
     "g_ui3_live_mute": MessageLookupByLibrary.simpleMessage("Ztlumit"),
     "g_ui3_live_pause_video": MessageLookupByLibrary.simpleMessage(
       "Pozastavit video",
@@ -3695,11 +3707,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_unmute": MessageLookupByLibrary.simpleMessage(
       "Zrušit ztlumení",
     ),
-    "g_ui3_live_user_joined": m88,
+    "g_ui3_live_user_joined": m90,
     "g_ui3_live_video_unavailable": MessageLookupByLibrary.simpleMessage(
       "Video není k dispozici. Ostatní funkce vysílání fungují dál.",
     ),
-    "g_ui3_live_viewers": m89,
+    "g_ui3_live_viewers": m91,
     "g_ui3_live_waiting_video": MessageLookupByLibrary.simpleMessage(
       "Čekání na video…",
     ),
@@ -3709,7 +3721,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_min_balance": MessageLookupByLibrary.simpleMessage(
       "Minimální zůstatek",
     ),
-    "g_ui3_missing_parent_chain": m90,
+    "g_ui3_missing_parent_chain": m92,
     "g_ui3_nft_transfer_unsupported": MessageLookupByLibrary.simpleMessage(
       "Převod NFT není podporován",
     ),
@@ -3731,27 +3743,27 @@ class MessageLookup extends MessageLookupByLibrary {
       "Vyzvednout refundaci",
     ),
     "g_ui3_pred_closed": MessageLookupByLibrary.simpleMessage("Uzavřeno"),
-    "g_ui3_pred_closes_in": m91,
-    "g_ui3_pred_held": m92,
+    "g_ui3_pred_closes_in": m93,
+    "g_ui3_pred_held": m94,
     "g_ui3_pred_redeem_winnings": MessageLookupByLibrary.simpleMessage(
       "Vyplatit výhru",
     ),
     "g_ui3_pred_resolve": MessageLookupByLibrary.simpleMessage("Vyhodnotit"),
-    "g_ui3_pred_volume": m93,
+    "g_ui3_pred_volume": m95,
     "g_ui3_receipt_lookup_failed": MessageLookupByLibrary.simpleMessage(
       "Vyhledání potvrzení se nezdařilo",
     ),
     "g_ui3_remove_asset_message": MessageLookupByLibrary.simpleMessage(
       "V této peněžence se již nebude zobrazovat. Vaše aktiva na blockchainu nejsou ovlivněna.",
     ),
-    "g_ui3_remove_asset_title": m94,
+    "g_ui3_remove_asset_title": m96,
     "g_ui3_remove_search_history_title": MessageLookupByLibrary.simpleMessage(
       "Odstranit toto nedávné hledání?",
     ),
     "g_ui3_rpc_genesis_unverified": MessageLookupByLibrary.simpleMessage(
       "Genesis blok RPC nelze ověřit. Síť nebyla přidána.",
     ),
-    "g_ui3_rpc_idn_hostname_warning": m95,
+    "g_ui3_rpc_idn_hostname_warning": m97,
     "g_ui3_rpc_url_not_configured": MessageLookupByLibrary.simpleMessage(
       "URL RPC není nastavena",
     ),
@@ -3779,7 +3791,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_similar_address_title": MessageLookupByLibrary.simpleMessage(
       "Zkontrolujte celou adresu příjemce",
     ),
-    "g_ui3_stake_confirm_message": m96,
+    "g_ui3_stake_confirm_message": m98,
     "g_ui3_supply": MessageLookupByLibrary.simpleMessage("Vložit"),
     "g_ui3_supply_apy": MessageLookupByLibrary.simpleMessage("APY vkladu"),
     "g_ui3_supply_submitted": MessageLookupByLibrary.simpleMessage(
@@ -3798,7 +3810,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_token_contract_required": MessageLookupByLibrary.simpleMessage(
       "Adresa kontraktu tokenu je povinná",
     ),
-    "g_ui3_token_name_decimals": m97,
+    "g_ui3_token_name_decimals": m99,
     "g_ui3_turn_off": MessageLookupByLibrary.simpleMessage("Vypnout"),
     "g_ui3_turn_off_verification_message": MessageLookupByLibrary.simpleMessage(
       "Uložené nastavení bude odstraněno. Pro opětovné zapnutí jej budete muset nastavit znovu.",
@@ -3825,7 +3837,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_algo_asset_add_fee": MessageLookupByLibrary.simpleMessage(
       "Přidání tohoto aktivum vyžaduje poplatek za síť. Tapněte na Přidat pro pokračování.",
     ),
-    "g_ui_algo_asset_missing": m98,
+    "g_ui_algo_asset_missing": m100,
     "g_ui_assistant_hint": MessageLookupByLibrary.simpleMessage(
       "Zeptejte se na zůstatek, portfolia, poplatky za síť",
     ),
@@ -3859,7 +3871,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_import_failed": MessageLookupByLibrary.simpleMessage(
       "Nepodařilo se obnovit zálohu. Zkontrolujte heslo a soubor zálohy, pak zkuste znovu.",
     ),
-    "g_ui_backup_import_result": m99,
+    "g_ui_backup_import_result": m101,
     "g_ui_backup_import_wallets": MessageLookupByLibrary.simpleMessage(
       "Importovat peněženky",
     ),
@@ -3908,8 +3920,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_warning": MessageLookupByLibrary.simpleMessage(
       "Tato záloha obsahuje vaše privátní klíče / fráze, hesla peněženky a nastavení peněženky. Uchovávejte soubor zálohy a heslo v bezpečí. Nikdy je nesdílejte s nikým.",
     ),
-    "g_ui_balance_value": m100,
-    "g_ui_base_fee_value": m101,
+    "g_ui_balance_value": m102,
+    "g_ui_base_fee_value": m103,
     "g_ui_buy_n_description": MessageLookupByLibrary.simpleMessage(
       "Koupě N prostřednictvím protokolu N42",
     ),
@@ -3926,7 +3938,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_checking_approval": MessageLookupByLibrary.simpleMessage(
       "Kontrola schválení…",
     ),
-    "g_ui_clipboard_clear": m102,
+    "g_ui_clipboard_clear": m104,
     "g_ui_clipboard_empty": MessageLookupByLibrary.simpleMessage(
       "Schránka je prázdná",
     ),
@@ -3948,18 +3960,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_csv_header_only": MessageLookupByLibrary.simpleMessage(
       "Nebyly nalezeny žádné řádky dat (zjištěn pouze hlavička).",
     ),
-    "g_ui_csv_missing_fields": m103,
+    "g_ui_csv_missing_fields": m105,
     "g_ui_csv_no_data": MessageLookupByLibrary.simpleMessage(
       "Po odstranění komentářů nebyly nalezeny žádné údaje.",
     ),
     "g_ui_custom_tag": MessageLookupByLibrary.simpleMessage(
       "Vlastní štítek...",
     ),
-    "g_ui_days": m104,
+    "g_ui_days": m106,
     "g_ui_destination_tag": MessageLookupByLibrary.simpleMessage(
       "Značka příjemce",
     ),
-    "g_ui_device_connected": m105,
+    "g_ui_device_connected": m107,
     "g_ui_dex_description": MessageLookupByLibrary.simpleMessage(
       "Výměna tokenů prostřednictvím Uniswap / 1inch / Jupiter",
     ),
@@ -3988,9 +4000,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_gas_prediction": MessageLookupByLibrary.simpleMessage(
       "Odhad ceny poplatku za blok",
     ),
-    "g_ui_gas_value": m106,
-    "g_ui_hours": m107,
-    "g_ui_import_valid": m108,
+    "g_ui_gas_value": m108,
+    "g_ui_hours": m109,
+    "g_ui_import_valid": m110,
     "g_ui_invalid_email": MessageLookupByLibrary.simpleMessage(
       "Zadejte platnou e-mailovou adresu",
     ),
@@ -4002,19 +4014,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "Objednávky s omezením",
     ),
     "g_ui_limit_price": MessageLookupByLibrary.simpleMessage("Cena omezení"),
-    "g_ui_limit_price_pair": m109,
-    "g_ui_limit_value": m110,
+    "g_ui_limit_price_pair": m111,
+    "g_ui_limit_value": m112,
     "g_ui_liquidation_price": MessageLookupByLibrary.simpleMessage(
       "Cena likvidace",
     ),
     "g_ui_margin_utilization": MessageLookupByLibrary.simpleMessage("Využití"),
-    "g_ui_markets_count": m111,
+    "g_ui_markets_count": m113,
     "g_ui_memo": MessageLookupByLibrary.simpleMessage("Poznámka"),
     "g_ui_mempool": MessageLookupByLibrary.simpleMessage(
       "Fond nepotvrzených transakcí",
     ),
     "g_ui_message": MessageLookupByLibrary.simpleMessage("Zpráva"),
-    "g_ui_min_balance_value": m112,
+    "g_ui_min_balance_value": m114,
     "g_ui_mnemonic_wallet": MessageLookupByLibrary.simpleMessage(
       "Peněženka s frází",
     ),
@@ -4065,7 +4077,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Vytvořit objednávku s omezením",
     ),
     "g_ui_order_triggered": MessageLookupByLibrary.simpleMessage("Spuštěno"),
-    "g_ui_orders_count": m113,
+    "g_ui_orders_count": m115,
     "g_ui_orders_load_failed": MessageLookupByLibrary.simpleMessage(
       "Nepodařilo se načíst objednávky s omezením",
     ),
@@ -4082,12 +4094,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Populární mince",
     ),
     "g_ui_position_size": MessageLookupByLibrary.simpleMessage("Velikost"),
-    "g_ui_positions_count": m114,
+    "g_ui_positions_count": m116,
     "g_ui_private_key_wallet": MessageLookupByLibrary.simpleMessage(
       "Peněženka s privátním klíčem",
     ),
     "g_ui_read_only": MessageLookupByLibrary.simpleMessage("Pouze pro čtení"),
-    "g_ui_recipients_count": m115,
+    "g_ui_recipients_count": m117,
     "g_ui_room_id": MessageLookupByLibrary.simpleMessage("ID místnosti"),
     "g_ui_save_failed": MessageLookupByLibrary.simpleMessage(
       "Uložení selhalo. Zkuste to prosím znovu.",
@@ -4106,31 +4118,31 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_token_contract_hint": MessageLookupByLibrary.simpleMessage(
       "Smlouva tokenu (0x...)",
     ),
-    "g_ui_token_found": m116,
+    "g_ui_token_found": m118,
     "g_ui_token_lookup": MessageLookupByLibrary.simpleMessage(
       "Vyhledávání informací o tokenu…",
     ),
     "g_ui_token_manual": MessageLookupByLibrary.simpleMessage(
       "Token nebyl nalezen v seznamu — vyplňte značku a počet desetinných míst ručně",
     ),
-    "g_ui_token_value": m117,
+    "g_ui_token_value": m119,
     "g_ui_trade_delete_failed": MessageLookupByLibrary.simpleMessage(
       "Nepodařilo se smazat obchod. Zkuste to znovu.",
     ),
     "g_ui_trade_save_failed": MessageLookupByLibrary.simpleMessage(
       "Nepodařilo se uložit obchod. Zkuste to znovu.",
     ),
-    "g_ui_transaction_hash_value": m118,
+    "g_ui_transaction_hash_value": m120,
     "g_ui_unknown_status": MessageLookupByLibrary.simpleMessage("Neznámý stav"),
     "g_ui_update": MessageLookupByLibrary.simpleMessage("Aktualizovat"),
     "g_ui_update_email": MessageLookupByLibrary.simpleMessage(
       "Aktualizovat e-mail",
     ),
-    "g_ui_validation_counts": m119,
+    "g_ui_validation_counts": m121,
     "g_ui_validation_issues": MessageLookupByLibrary.simpleMessage(
       "Problémy s ověřením",
     ),
-    "g_ui_validation_more": m120,
+    "g_ui_validation_more": m122,
     "g_ui_verification_code": MessageLookupByLibrary.simpleMessage(
       "Kód ověření",
     ),
@@ -4139,7 +4151,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Zobrazit data trhu",
     ),
     "g_ui_volume_24h": MessageLookupByLibrary.simpleMessage("Objem 24h"),
-    "g_ui_volume_interest": m121,
+    "g_ui_volume_interest": m123,
     "g_ui_wallet_ai": MessageLookupByLibrary.simpleMessage("Peněženka AI"),
     "g_ui_wallet_get_started": MessageLookupByLibrary.simpleMessage(
       "Vytvořte nebo importujte peněženku, abyste mohli začít",
@@ -4150,7 +4162,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_wallet_loading": MessageLookupByLibrary.simpleMessage(
       "Načítání peněženky...",
     ),
-    "g_ui_wallet_number": m122,
+    "g_ui_wallet_number": m124,
     "g_version_later": MessageLookupByLibrary.simpleMessage("Později"),
     "g_wallet_balance_warning": MessageLookupByLibrary.simpleMessage(
       "Zůstatek se nepodařilo aktualizovat",
@@ -4171,11 +4183,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_wallet_prices_cached": MessageLookupByLibrary.simpleMessage(
       "Uložené ceny",
     ),
-    "g_wallet_prices_hours": m123,
+    "g_wallet_prices_hours": m125,
     "g_wallet_prices_just_updated": MessageLookupByLibrary.simpleMessage(
       "Aktualizováno právě teď",
     ),
-    "g_wallet_prices_minutes": m124,
+    "g_wallet_prices_minutes": m126,
     "g_wallet_prices_partial": MessageLookupByLibrary.simpleMessage(
       "Částečné ceny",
     ),
@@ -4243,7 +4255,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3BackgroundPaused": MessageLookupByLibrary.simpleMessage(
       "Pozastaveno na pozadí",
     ),
-    "miningV3Block": m125,
+    "miningV3Block": m127,
     "miningV3BlockHash": MessageLookupByLibrary.simpleMessage("Hash bloku"),
     "miningV3Certified": MessageLookupByLibrary.simpleMessage(
       "Bloky s certifikátem",
@@ -4262,7 +4274,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3CopyHash": MessageLookupByLibrary.simpleMessage(
       "Kopírovat hash bloku",
     ),
-    "miningV3Device": m126,
+    "miningV3Device": m128,
     "miningV3Duration": MessageLookupByLibrary.simpleMessage("Doba relace"),
     "miningV3EmptyBody": MessageLookupByLibrary.simpleMessage(
       "Spusťte těžbu a zobrazte si ověřené bloky a certifikáty.",
@@ -4284,7 +4296,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3LoadMore": MessageLookupByLibrary.simpleMessage(
       "Zobrazit další bloky",
     ),
-    "miningV3Milliseconds": m127,
+    "miningV3Milliseconds": m129,
     "miningV3Node": MessageLookupByLibrary.simpleMessage("Ověřovací uzel"),
     "miningV3NodeHint": MessageLookupByLibrary.simpleMessage(
       "Připojte se k uzlu a začněte ověřovat bloky.",
@@ -4344,7 +4356,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "miningV3Time": MessageLookupByLibrary.simpleMessage("Čas záznamu"),
     "miningV3Title": MessageLookupByLibrary.simpleMessage("Těžba"),
-    "miningV3Transactions": m128,
+    "miningV3Transactions": m130,
     "miningV3TransactionsLabel": MessageLookupByLibrary.simpleMessage(
       "Transakce",
     ),
@@ -4353,7 +4365,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "miningV3Verified": MessageLookupByLibrary.simpleMessage("Ověřené bloky"),
     "next": MessageLookupByLibrary.simpleMessage("Další"),
-    "nicknameMessage": m129,
+    "nicknameMessage": m131,
     "personalInformation": MessageLookupByLibrary.simpleMessage(
       "Upravit profil",
     ),

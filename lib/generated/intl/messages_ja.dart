@@ -86,218 +86,223 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m30(value) =>
       "カスタムネットワーク ${value} を削除しますか？このネットワーク上の残高は表示されなくなります。ブロックチェーン上の資産には影響ありません。";
 
-  static String m31(value) => "推定ガス: ~${value} 単位";
+  static String m31(max) => "メモが長すぎます。上限は ${max} バイトです（中国語の文字は1文字3バイトです）。";
 
-  static String m32(reason) => "理由: ${reason}";
+  static String m32(value) => "推定ガス: ~${value} 単位";
 
-  static String m33(value) => "${value}d 結合解除";
+  static String m33(reason) => "理由: ${reason}";
 
-  static String m34(value) => "残り ${value} 日";
+  static String m34(value) => "${value}d 結合解除";
 
-  static String m35(value) => "アンステークには ${value} 日かかります。この期間中、トークンはロックされます。";
+  static String m35(value) => "残り ${value} 日";
 
-  static String m36(value) => "「${value}」が不足しています";
+  static String m36(value) => "アンステークには ${value} 日かかります。この期間中、トークンはロックされます。";
 
-  static String m37(value) => "「${value}」アカウントの取得に失敗しました";
+  static String m37(value) => "「${value}」が不足しています";
 
-  static String m38(value) => "初回送金には最低${value} XRPが必要です";
+  static String m38(value) => "「${value}」アカウントの取得に失敗しました";
 
-  static String m39(count) => "追加 (${count})";
+  static String m39(value) => "初回送金には最低${value} XRPが必要です";
 
-  static String m40(count) =>
+  static String m40(count) => "追加 (${count})";
+
+  static String m41(count) =>
       "${Intl.plural(count, one: '1 個の新しいトークンが検出されました', other: '${count} 新しいトークンが検出されました')} — タップして確認してください";
 
-  static String m41(value) => "${value}チェーンが追加されていません。";
+  static String m42(symbol, amount) =>
+      "${symbol} を送るには、ネットワーク手数料としてこのウォレットに少なくとも ${amount} TON が必要です。未使用の TON は返金されます。";
 
-  static String m42(value) => "${value}には未完了の取引があります。後でもう一度お試しください。";
+  static String m43(value) => "${value}チェーンが追加されていません。";
 
-  static String m43(value) => "${value}のアドレスが見つかりません。";
+  static String m44(value) => "${value}には未完了の取引があります。後でもう一度お試しください。";
 
-  static String m44(value) => "${value}の残高が不足しています。";
+  static String m45(value) => "${value}のアドレスが見つかりません。";
 
-  static String m45(value, value1) =>
-      "すべてのXRPアカウントはベースラインとして${value} XRP（${value1}ドロップ）を準備金として確保する必要があり、これは使用できません。";
-
-  static String m46(value, value1) =>
-      "アカウントが所有するオブジェクトごとに、${value} XRP（${value1}ドロップ）が準備金に追加されます。";
+  static String m46(value) => "${value}の残高が不足しています。";
 
   static String m47(value, value1) =>
+      "すべてのXRPアカウントはベースラインとして${value} XRP（${value1}ドロップ）を準備金として確保する必要があり、これは使用できません。";
+
+  static String m48(value, value1) =>
+      "アカウントが所有するオブジェクトごとに、${value} XRP（${value1}ドロップ）が準備金に追加されます。";
+
+  static String m49(value, value1) =>
       "このアカウントは${value}個のオブジェクトを所有しているため、追加で${value1} XRPが準備金として確保されています。";
 
-  static String m48(message) => "配信ルームへの入室に失敗\n${message}";
+  static String m50(message) => "配信ルームへの入室に失敗\n${message}";
 
-  static String m49(value) => "パターンが違います、残り${value}回";
+  static String m51(value) => "パターンが違います、残り${value}回";
 
-  static String m50(value) => "パターンが違います、残り${value}回";
+  static String m52(value) => "パターンが違います、残り${value}回";
 
-  static String m51(value) => "${value}のセットアップに成功しました。N42Walletで認証を開始します！";
+  static String m53(value) => "${value}のセットアップに成功しました。N42Walletで認証を開始します！";
 
-  static String m52(value) =>
+  static String m54(value) =>
       "@N42Walletで私の${value}グループに参加して、Layer 1チェーンの初期マイナーになり、スマホで暗号資産を獲得しよう！";
 
-  static String m53(value, value1) =>
+  static String m55(value, value1) =>
       "ノードを実行するために${value1}まで${value} Nをロックしてもよろしいですか？";
 
-  static String m54(value) => "インポートに失敗しました：${value}";
+  static String m56(value) => "インポートに失敗しました：${value}";
 
-  static String m55(value) => "報酬を得るには、最低${value}のステーキング残高が必要です。";
+  static String m57(value) => "報酬を得るには、最低${value}のステーキング残高が必要です。";
 
-  static String m56(value, value1) => "${value1}ブロックマイニングごとに${value} N";
+  static String m58(value, value1) => "${value1}ブロックマイニングごとに${value} N";
 
-  static String m57(value) => "${value}文字である必要があります";
+  static String m59(value) => "${value}文字である必要があります";
 
-  static String m58(symbol) => "投入額（${symbol}）";
+  static String m60(symbol) => "投入額（${symbol}）";
 
-  static String m59(amount, symbol) => "残高：${amount} ${symbol}";
+  static String m61(amount, symbol) => "残高：${amount} ${symbol}";
 
-  static String m60(label) => "「${label}」を勝者として精算しますか？この操作は取り消せません。";
+  static String m62(label) => "「${label}」を勝者として精算しますか？この操作は取り消せません。";
 
-  static String m61(n) => "${n} 分";
+  static String m63(n) => "${n} 分";
 
-  static String m62(n) => "結果 ${n}";
+  static String m64(n) => "結果 ${n}";
 
-  static String m63(label, pct) => "${label} 勝利（${pct}%）";
+  static String m65(label, pct) => "${label} 勝利（${pct}%）";
 
-  static String m64(shares, avg, after) =>
+  static String m66(shares, avg, after) =>
       "予想 ${shares} シェア · 平均 ${avg}% · 約定後 ${after}%";
 
-  static String m65(reason) => "償還に失敗：${reason}";
+  static String m67(reason) => "償還に失敗：${reason}";
 
-  static String m66(label) => "結果：${label}";
+  static String m68(label) => "結果：${label}";
 
-  static String m67(n) => "売却 ${n}";
+  static String m69(n) => "売却 ${n}";
 
-  static String m68(value) => "${value}の残高が不足しています。";
+  static String m70(value) => "${value}の残高が不足しています。";
 
-  static String m69(value) => "${value}を受取中...";
+  static String m71(value) => "${value}を受取中...";
 
-  static String m70(value) =>
+  static String m72(value) =>
       "アプリ内でスワップされた${value}はまもなくウォレットに配布され、このプロセスでは売却できません。ノードの運用に使用できます。";
 
-  static String m71(value) => "最大${value}文字";
+  static String m73(value) => "最大${value}文字";
 
-  static String m72(value) => "${value}チェーンは既にアプリでサポートされています！";
+  static String m74(value) => "${value}チェーンは既にアプリでサポートされています！";
 
-  static String m73(value) => "${value}チェーンは既にアプリでサポートされています。追加しますか？";
+  static String m75(value) => "${value}チェーンは既にアプリでサポートされています。追加しますか？";
 
-  static String m74(value) => "${value}アドレスのテストリンクに失敗しました！";
+  static String m76(value) => "${value}アドレスのテストリンクに失敗しました！";
 
-  static String m75(value) => "RPCが報告するChain ID ${value} が、入力した値と一致しません。";
+  static String m77(value) => "RPCが報告するChain ID ${value} が、入力した値と一致しません。";
 
-  static String m76(address, asset) =>
+  static String m78(address, asset) =>
       "受取アドレス ${address} はアセット ${asset} をオプトインしていないため、受け取れません。";
 
-  static String m77(spender, token) =>
+  static String m79(spender, token) =>
       "${spender} に付与した ${token} の利用許可を取り消しますか？ トランザクションが送信され、ガス代がかかります。";
 
-  static String m78(action) => "${action}を承認";
+  static String m80(action) => "${action}を承認";
 
-  static String m79(name) => "${name} · 資産の表示設定";
+  static String m81(name) => "${name} · 資産の表示設定";
 
-  static String m80(index) => "操作 #${index}:アドレスまたは金額が無効です";
+  static String m82(index) => "操作 #${index}:アドレスまたは金額が無効です";
 
-  static String m81(amount, count) =>
+  static String m83(amount, count) =>
       "このウォレットの他の ${count} 件のアドレスに ${amount} BTC があります。他のアプリが作成したお釣り用アドレスなどが該当します。このアプリは最初のアドレスのみ管理します。";
 
-  static String m82(action) => "${action}を確認";
+  static String m84(action) => "${action}を確認";
 
-  static String m83(key) => "公開鍵: ${key}";
+  static String m85(key) => "公開鍵: ${key}";
 
-  static String m84(count) => "${count} 台のデバイスが見つかりました";
+  static String m86(count) => "${count} 台のデバイスが見つかりました";
 
-  static String m85(name) => "${name}フィルター";
+  static String m87(name) => "${name}フィルター";
 
-  static String m86(name, gift) => "${name} が ${gift} を贈りました";
+  static String m88(name, gift) => "${name} が ${gift} を贈りました";
 
-  static String m87(reason) => "読み込みに失敗しました: ${reason}";
+  static String m89(reason) => "読み込みに失敗しました: ${reason}";
 
-  static String m88(name) => "${name} が入室しました";
+  static String m90(name) => "${name} が入室しました";
 
-  static String m89(count) => "${count} 人視聴中";
+  static String m91(count) => "${count} 人視聴中";
 
-  static String m90(value) => "${value} の親チェーンがありません";
+  static String m92(value) => "${value} の親チェーンがありません";
 
-  static String m91(time) => "締切まで ${time}";
+  static String m93(time) => "締切まで ${time}";
 
-  static String m92(shares) => "保有 ${shares}";
+  static String m94(shares) => "保有 ${shares}";
 
-  static String m93(amount, symbol) => "出来高 ${amount} ${symbol}";
+  static String m95(amount, symbol) => "出来高 ${amount} ${symbol}";
 
-  static String m94(name) => "${name} を削除しますか？";
+  static String m96(name) => "${name} を削除しますか？";
 
-  static String m95(host) =>
+  static String m97(host) =>
       "国際化 RPC ホスト名:${host}\\nこの名前は別のサービスに似ている可能性があります。ASCII ホスト名を別途確認してください。";
 
-  static String m96(amount, symbol, protocol) =>
+  static String m98(amount, symbol, protocol) =>
       "${protocol} で ${amount} ${symbol} をステーキングしますか？ウォレットからオンチェーン取引が送信されます。";
 
-  static String m97(name, decimals) => "${name} · 小数点以下 ${decimals} 桁";
+  static String m99(name, decimals) => "${name} · 小数点以下 ${decimals} 桁";
 
-  static String m98(asset, contract, address) =>
+  static String m100(asset, contract, address) =>
       "アセット ${asset} (${contract}) がアカウント ${address} に追加されていません。";
 
-  static String m99(imported, skipped) =>
+  static String m101(imported, skipped) =>
       "ウォレットをインポート: ${imported}。スキップ: ${skipped}。";
 
-  static String m100(value) => "残高: ${value}";
+  static String m102(value) => "残高: ${value}";
 
-  static String m101(value) => "基本手数料: ${value} Gwei";
+  static String m103(value) => "基本手数料: ${value} Gwei";
 
-  static String m102(value) => "クリップボードは ${value} 秒後に自動クリアされます";
+  static String m104(value) => "クリップボードは ${value} 秒後に自動クリアされます";
 
-  static String m103(value) => "行 ${value}: フィールドが欠落しています";
+  static String m105(value) => "行 ${value}: フィールドが欠落しています";
 
-  static String m104(value) => "${value}日";
+  static String m106(value) => "${value}日";
 
-  static String m105(value) => "${value} に接続されました";
+  static String m107(value) => "${value} に接続されました";
 
-  static String m106(value) => "ガス: ${value}";
+  static String m108(value) => "ガス: ${value}";
 
-  static String m107(value) => "${value}時間";
+  static String m109(value) => "${value}時間";
 
-  static String m108(value) => "有効な受取人をインポート (${value})";
+  static String m110(value) => "有効な受取人をインポート (${value})";
 
-  static String m109(quote, base) => "指値価格 (${quote} あたり ${base})";
+  static String m111(quote, base) => "指値価格 (${quote} あたり ${base})";
 
-  static String m110(value) => "リミット ${value}";
+  static String m112(value) => "リミット ${value}";
 
-  static String m111(value) => "市場 (${value})";
+  static String m113(value) => "市場 (${value})";
 
-  static String m112(value) => "最小残高: ${value}";
+  static String m114(value) => "最小残高: ${value}";
 
-  static String m113(value) => "注文 (${value})";
+  static String m115(value) => "注文 (${value})";
 
-  static String m114(value) => "ポジション (${value})";
+  static String m116(value) => "ポジション (${value})";
 
-  static String m115(value) => "受取人: ${value}";
+  static String m117(value) => "受取人: ${value}";
 
-  static String m116(value) => "トークンが見つかりました: ${value}";
+  static String m118(value) => "トークンが見つかりました: ${value}";
 
-  static String m117(value) => "トークン: ${value}";
+  static String m119(value) => "トークン: ${value}";
 
-  static String m118(value) => "取引: ${value}";
+  static String m120(value) => "取引: ${value}";
 
-  static String m119(valid, issues) => "有効: ${valid}。問題: ${issues}。";
+  static String m121(valid, issues) => "有効: ${valid}。問題: ${issues}。";
 
-  static String m120(value) => "… および ${value} 件のその他の問題";
+  static String m122(value) => "… および ${value} 件のその他の問題";
 
-  static String m121(volume, interest) => "取引高: ${volume} · 未決済: ${interest}";
+  static String m123(volume, interest) => "取引高: ${volume} · 未決済: ${interest}";
 
-  static String m122(value) => "ウォレット ${value}";
+  static String m124(value) => "ウォレット ${value}";
 
-  static String m123(value) => "${value}時間前に更新";
+  static String m125(value) => "${value}時間前に更新";
 
-  static String m124(value) => "${value}分前に更新";
+  static String m126(value) => "${value}分前に更新";
 
-  static String m125(number) => "ブロック #${number}";
+  static String m127(number) => "ブロック #${number}";
 
-  static String m126(index) => "デバイス ${index}";
+  static String m128(index) => "デバイス ${index}";
 
-  static String m127(value) => "${value} ミリ秒";
+  static String m129(value) => "${value} ミリ秒";
 
-  static String m128(count) => "${count} 件の取引";
+  static String m130(count) => "${count} 件の取引";
 
-  static String m129(value) => "0〜${value}文字";
+  static String m131(value) => "0〜${value}文字";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -1896,17 +1901,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_send_memo_label": MessageLookupByLibrary.simpleMessage(
       "メモ/メモ (オプション)",
     ),
+    "g_key_send_memo_too_long": m31,
     "g_key_share_code": MessageLookupByLibrary.simpleMessage("QRコードを共有"),
     "g_key_share_link": MessageLookupByLibrary.simpleMessage("リンクを共有"),
     "g_key_share_method": MessageLookupByLibrary.simpleMessage("共有方法"),
     "g_key_sim_balance_changes": MessageLookupByLibrary.simpleMessage(
       "残高の推定変動",
     ),
-    "g_key_sim_gas_estimate": m31,
+    "g_key_sim_gas_estimate": m32,
     "g_key_sim_reverted": MessageLookupByLibrary.simpleMessage(
       "トランザクションが失敗する可能性が高い",
     ),
-    "g_key_sim_reverted_reason": m32,
+    "g_key_sim_reverted_reason": m33,
     "g_key_sim_simulating": MessageLookupByLibrary.simpleMessage(
       "トランザクションをシミュレートしています…",
     ),
@@ -1931,8 +1937,8 @@ class MessageLookup extends MessageLookupByLibrary {
       "取引が作成されましたが、このチェーンではウォレット内でのブロードキャストがまだサポートされていません。",
     ),
     "g_key_stake_commission": MessageLookupByLibrary.simpleMessage("手数料"),
-    "g_key_stake_d_unbond": m33,
-    "g_key_stake_days_remaining": m34,
+    "g_key_stake_d_unbond": m34,
+    "g_key_stake_days_remaining": m35,
     "g_key_stake_estimated_daily": MessageLookupByLibrary.simpleMessage(
       "推定毎日の報酬",
     ),
@@ -1993,7 +1999,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "トランザクションが正常に準備されました",
     ),
     "g_key_stake_unbonding": MessageLookupByLibrary.simpleMessage("アンボンディング中"),
-    "g_key_stake_unbonding_warning": m35,
+    "g_key_stake_unbonding_warning": m36,
     "g_key_stake_unstake": MessageLookupByLibrary.simpleMessage("アンステーク"),
     "g_key_stake_updating": MessageLookupByLibrary.simpleMessage("更新中..."),
     "g_key_stake_validator": MessageLookupByLibrary.simpleMessage("バリデーター"),
@@ -2003,7 +2009,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_t_16": MessageLookupByLibrary.simpleMessage("最大ガス手数料"),
     "g_key_t_17": MessageLookupByLibrary.simpleMessage("ガスあたりの最大手数料"),
     "g_key_t_2": MessageLookupByLibrary.simpleMessage("保留中"),
-    "g_key_t_29": m36,
+    "g_key_t_29": m37,
     "g_key_t_3": MessageLookupByLibrary.simpleMessage("失敗"),
     "g_key_t_31": MessageLookupByLibrary.simpleMessage("続行"),
     "g_key_t_32": MessageLookupByLibrary.simpleMessage("ウォレットパスワード"),
@@ -2014,22 +2020,22 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_t_4": MessageLookupByLibrary.simpleMessage("送金"),
     "g_key_t_43": MessageLookupByLibrary.simpleMessage("0より大きい整数を入力してください。"),
     "g_key_t_44": MessageLookupByLibrary.simpleMessage("データの取得に失敗しました"),
-    "g_key_t_45": m37,
+    "g_key_t_45": m38,
     "g_key_t_46": MessageLookupByLibrary.simpleMessage("受取アドレスアカウントを確認"),
     "g_key_t_47": MessageLookupByLibrary.simpleMessage("検索"),
     "g_key_t_49": MessageLookupByLibrary.simpleMessage("アカウントなし"),
     "g_key_t_5": MessageLookupByLibrary.simpleMessage("入金"),
     "g_key_t_50": MessageLookupByLibrary.simpleMessage("無効なアドレス"),
     "g_key_t_51": MessageLookupByLibrary.simpleMessage("アカウント確認成功"),
-    "g_key_t_52": m38,
+    "g_key_t_52": m39,
     "g_key_t_6": MessageLookupByLibrary.simpleMessage("使用ガス"),
     "g_key_t_7": MessageLookupByLibrary.simpleMessage("ガス"),
     "g_key_token_discovery_add": MessageLookupByLibrary.simpleMessage("追加"),
-    "g_key_token_discovery_add_selected": m39,
+    "g_key_token_discovery_add_selected": m40,
     "g_key_token_discovery_added": MessageLookupByLibrary.simpleMessage(
       "トークンが追加されました",
     ),
-    "g_key_token_discovery_banner": m40,
+    "g_key_token_discovery_banner": m41,
     "g_key_token_discovery_deselect_all": MessageLookupByLibrary.simpleMessage(
       "すべての選択を解除します",
     ),
@@ -2045,6 +2051,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_token_discovery_title": MessageLookupByLibrary.simpleMessage(
       "検出されたトークン",
     ),
+    "g_key_ton_jetton_fee_needed": m42,
+    "g_key_ton_recipient_is_jetton_wallet":
+        MessageLookupByLibrary.simpleMessage(
+          "このアドレスは Jetton ウォレットのコントラクトです。ここに送ったトークンは戻せません。受取人の TON ウォレットアドレスを入力してください。",
+        ),
     "g_key_tran_1": MessageLookupByLibrary.simpleMessage("取引履歴"),
     "g_key_tran_4": MessageLookupByLibrary.simpleMessage("取引詳細"),
     "g_key_tran_6": MessageLookupByLibrary.simpleMessage("取引レシートは履歴でご確認ください"),
@@ -2156,8 +2167,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_wallet_k56": MessageLookupByLibrary.simpleMessage("ノンス"),
     "g_key_wallet_k57": MessageLookupByLibrary.simpleMessage("高速化"),
     "g_key_wallet_k58": MessageLookupByLibrary.simpleMessage("メモ"),
-    "g_key_wallet_m1": m41,
-    "g_key_wallet_m19": m42,
+    "g_key_wallet_m1": m43,
+    "g_key_wallet_m19": m44,
     "g_key_wallet_m2": MessageLookupByLibrary.simpleMessage(
       "現在のトークンが追加されていません。",
     ),
@@ -2165,11 +2176,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "シードフレーズをスペースで区切って入力してください",
     ),
     "g_key_wallet_m22": MessageLookupByLibrary.simpleMessage("ウォレットをインポート"),
-    "g_key_wallet_m3": m43,
+    "g_key_wallet_m3": m45,
     "g_key_wallet_m4": MessageLookupByLibrary.simpleMessage(
       "現在のトークン残高が不足しています。",
     ),
-    "g_key_wallet_m5": m44,
+    "g_key_wallet_m5": m46,
     "g_key_wallet_m6": MessageLookupByLibrary.simpleMessage("署名エラー"),
     "g_key_wallet_manage": MessageLookupByLibrary.simpleMessage("ウォレット管理"),
     "g_key_wallet_tx_replace_hint": MessageLookupByLibrary.simpleMessage(
@@ -2191,17 +2202,17 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_xml_0": MessageLookupByLibrary.simpleMessage("予約済み"),
     "g_key_xml_1": MessageLookupByLibrary.simpleMessage("基本準備金"),
-    "g_key_xml_11": m45,
+    "g_key_xml_11": m47,
     "g_key_xml_2": MessageLookupByLibrary.simpleMessage("増分準備金"),
-    "g_key_xml_22": m46,
+    "g_key_xml_22": m48,
     "g_key_xml_3": MessageLookupByLibrary.simpleMessage("所有オブジェクト数"),
-    "g_key_xml_33": m47,
+    "g_key_xml_33": m49,
     "g_key_xml_4": MessageLookupByLibrary.simpleMessage("合計準備金額の計算方法"),
     "g_key_xml_44": MessageLookupByLibrary.simpleMessage(
       "合計準備金 = 基本準備金 +（所有オブジェクト数 × 増分準備金）",
     ),
     "g_live_ended": MessageLookupByLibrary.simpleMessage("ライブストリームは終了しました"),
-    "g_live_enter_room_failed": m48,
+    "g_live_enter_room_failed": m50,
     "g_live_follow": MessageLookupByLibrary.simpleMessage("フォロー"),
     "g_live_follow_wip": MessageLookupByLibrary.simpleMessage("フォロー機能は開発中"),
     "g_lock_key1": MessageLookupByLibrary.simpleMessage("Touch IDとFace ID"),
@@ -2210,13 +2221,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_lock_key18": MessageLookupByLibrary.simpleMessage("ジェスチャーパターンを描いてください"),
     "g_lock_key19": MessageLookupByLibrary.simpleMessage("ジェスチャーパターンを確認してください"),
     "g_lock_key20": MessageLookupByLibrary.simpleMessage("現在のジェスチャーを描いてください"),
-    "g_lock_key21": m49,
+    "g_lock_key21": m51,
     "g_lock_key22": MessageLookupByLibrary.simpleMessage("ジェスチャーパスワードをリセット"),
     "g_lock_key23": MessageLookupByLibrary.simpleMessage(
       "試行回数が多すぎます、もう一度お試しください",
     ),
     "g_lock_key24": MessageLookupByLibrary.simpleMessage("ウォレットパスワードを追加しますか？"),
-    "g_lock_key25": m50,
+    "g_lock_key25": m52,
     "g_lock_key26": MessageLookupByLibrary.simpleMessage("送金確認"),
     "g_lock_key27": MessageLookupByLibrary.simpleMessage(
       "ウォレットの送金を確認する際に、顔認証／指紋認証のバイオメトリクス認証を必須にします。",
@@ -2283,12 +2294,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_mining_key61": MessageLookupByLibrary.simpleMessage("友達に共有"),
     "g_mining_key62": MessageLookupByLibrary.simpleMessage("続行"),
-    "g_mining_key63": m51,
-    "g_mining_key73": m52,
+    "g_mining_key63": m53,
+    "g_mining_key73": m54,
     "g_mining_key74": MessageLookupByLibrary.simpleMessage(
       "@N42Walletでノードをセットアップし、モバイルデバイスで認証を開始しました！ぜひ参加してください。分散化された未来はモバイルです！",
     ),
-    "g_mining_key76": m53,
+    "g_mining_key76": m55,
     "g_mining_key82": MessageLookupByLibrary.simpleMessage("ミネラル"),
     "g_mining_key83": MessageLookupByLibrary.simpleMessage("ノード"),
     "g_mining_key84": MessageLookupByLibrary.simpleMessage("ネットワーク"),
@@ -2319,7 +2330,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_108": MessageLookupByLibrary.simpleMessage(
       "サポートされていない暗号化データ形式です！",
     ),
-    "g_mining_key_109": m54,
+    "g_mining_key_109": m56,
     "g_mining_key_11": MessageLookupByLibrary.simpleMessage("昨日の報酬"),
     "g_mining_key_110": MessageLookupByLibrary.simpleMessage("暗号化データ"),
     "g_mining_key_111": MessageLookupByLibrary.simpleMessage("ファイルをインポート"),
@@ -2331,7 +2342,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_115": MessageLookupByLibrary.simpleMessage(
       "引き換えには時間がかかります。しばらくお待ちください！",
     ),
-    "g_mining_key_116": m55,
+    "g_mining_key_116": m57,
     "g_mining_key_12": MessageLookupByLibrary.simpleMessage(
       "報酬は毎日蓄積され、約0.5 Nに達した時にのみNウォレットに送信されます。",
     ),
@@ -2387,7 +2398,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_69": MessageLookupByLibrary.simpleMessage("1日500ブロック〜約70分"),
     "g_mining_key_7": MessageLookupByLibrary.simpleMessage("ロック解除日"),
     "g_mining_key_70": MessageLookupByLibrary.simpleMessage("1日100ブロック〜約15分"),
-    "g_mining_key_71": m56,
+    "g_mining_key_71": m58,
     "g_mining_key_72": MessageLookupByLibrary.simpleMessage("128秒ごとにチェック"),
     "g_mining_key_74": MessageLookupByLibrary.simpleMessage(
       "テストチェーンはアップグレード中のため、一時的にブロックを検証できません。",
@@ -2437,7 +2448,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_mining_key_97": MessageLookupByLibrary.simpleMessage(
       "暗号化パスワードを入力してください",
     ),
-    "g_mining_key_98": m57,
+    "g_mining_key_98": m59,
     "g_mining_key_99": MessageLookupByLibrary.simpleMessage(
       "正確であることを確認するために、パスワードを再入力してください",
     ),
@@ -2486,14 +2497,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_portfolio_title": MessageLookupByLibrary.simpleMessage("ポートフォリオ"),
     "g_portfolio_total": MessageLookupByLibrary.simpleMessage("合計値"),
     "g_pred_add_outcome": MessageLookupByLibrary.simpleMessage("結果を追加"),
-    "g_pred_amount_input": m58,
-    "g_pred_balance": m59,
+    "g_pred_amount_input": m60,
+    "g_pred_balance": m61,
     "g_pred_buy": MessageLookupByLibrary.simpleMessage("購入"),
     "g_pred_cancel_refund": MessageLookupByLibrary.simpleMessage("キャンセルして返金"),
     "g_pred_close_only": MessageLookupByLibrary.simpleMessage("締切のみ"),
     "g_pred_closed_waiting": MessageLookupByLibrary.simpleMessage("締切済み、結果待ち"),
     "g_pred_confirm_resolve": MessageLookupByLibrary.simpleMessage("結果を確定"),
-    "g_pred_confirm_resolve_msg": m60,
+    "g_pred_confirm_resolve_msg": m62,
     "g_pred_create_title": MessageLookupByLibrary.simpleMessage("予測を開始"),
     "g_pred_creating": MessageLookupByLibrary.simpleMessage("作成中…"),
     "g_pred_deadline": MessageLookupByLibrary.simpleMessage("締切"),
@@ -2529,10 +2540,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_pred_err_slippage": MessageLookupByLibrary.simpleMessage(
       "スリッページ超過、再試行してください",
     ),
-    "g_pred_minutes": m61,
+    "g_pred_minutes": m63,
     "g_pred_no": MessageLookupByLibrary.simpleMessage("いいえ"),
-    "g_pred_outcome_n": m62,
-    "g_pred_outcome_win": m63,
+    "g_pred_outcome_n": m64,
+    "g_pred_outcome_win": m65,
     "g_pred_outcomes": MessageLookupByLibrary.simpleMessage("結果の選択肢"),
     "g_pred_pick_winner": MessageLookupByLibrary.simpleMessage(
       "勝利結果を選んで精算（資金は結果に従って支払われます）",
@@ -2540,11 +2551,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_pred_processing": MessageLookupByLibrary.simpleMessage("処理中…"),
     "g_pred_publish": MessageLookupByLibrary.simpleMessage("予測を公開"),
     "g_pred_q_hint": MessageLookupByLibrary.simpleMessage("予測の質問（例：今回は誰が勝つ？）"),
-    "g_pred_quote_info": m64,
-    "g_pred_redeem_failed": m65,
+    "g_pred_quote_info": m66,
+    "g_pred_redeem_failed": m67,
     "g_pred_resolved": MessageLookupByLibrary.simpleMessage("結果確定"),
-    "g_pred_result_label": m66,
-    "g_pred_sell_n": m67,
+    "g_pred_result_label": m68,
+    "g_pred_sell_n": m69,
     "g_pred_unlimited": MessageLookupByLibrary.simpleMessage("無制限（手動で締切）"),
     "g_pred_yes": MessageLookupByLibrary.simpleMessage("はい"),
     "g_referral_downloaded": MessageLookupByLibrary.simpleMessage("ダウンロード"),
@@ -2574,7 +2585,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_share_v3_key_6": MessageLookupByLibrary.simpleMessage("紹介方法"),
     "g_share_v3_key_7": MessageLookupByLibrary.simpleMessage("リンク"),
     "g_share_v3_key_8": MessageLookupByLibrary.simpleMessage("コード"),
-    "g_swap_key_14": m68,
+    "g_swap_key_14": m70,
     "g_swap_key_15": MessageLookupByLibrary.simpleMessage("コイン価格の取得エラー。"),
     "g_swap_key_16": MessageLookupByLibrary.simpleMessage(
       "続行すると、以下に同意したことになります：",
@@ -2584,7 +2595,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_swap_key_19": MessageLookupByLibrary.simpleMessage(
       "スワップはまもなく配布されます。しばらくお待ちください。",
     ),
-    "g_swap_key_20": m69,
+    "g_swap_key_20": m71,
     "g_swap_key_21": MessageLookupByLibrary.simpleMessage(
       "ノード運用コスト：グループ認証 1-49 N、ベーシックノード：50 N、プレミアムノード：100 N、プロノード：500 N。",
     ),
@@ -2596,7 +2607,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_swap_key_29": MessageLookupByLibrary.simpleMessage("新残高"),
     "g_swap_key_3": MessageLookupByLibrary.simpleMessage("支払い"),
     "g_swap_key_30": MessageLookupByLibrary.simpleMessage("日付"),
-    "g_swap_key_31": m70,
+    "g_swap_key_31": m72,
     "g_swap_key_32": MessageLookupByLibrary.simpleMessage(
       "スワップは関連するチェーンエクスプローラー（Etherscan、BscScan、TRONSCAN、および当社独自のエクスプローラー）で確認できます。",
     ),
@@ -2612,7 +2623,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_theme_mode": MessageLookupByLibrary.simpleMessage("外観"),
     "g_theme_style": MessageLookupByLibrary.simpleMessage("スタイル"),
     "g_theme_style_custom": MessageLookupByLibrary.simpleMessage("カスタム"),
-    "g_token_m_key_1": m71,
+    "g_token_m_key_1": m73,
     "g_token_m_key_10": MessageLookupByLibrary.simpleMessage(
       "誰でもトークンを作成できます。既存のトークンの偽バージョンを作成することも可能です。インポートする前に必ずトークンを調査してください。",
     ),
@@ -2627,9 +2638,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_token_m_key_2": MessageLookupByLibrary.simpleMessage("0〜18の整数"),
     "g_token_m_key_20": MessageLookupByLibrary.simpleMessage("トークンを追加"),
     "g_token_m_key_21": MessageLookupByLibrary.simpleMessage("フォーマットエラー！"),
-    "g_token_m_key_22": m72,
-    "g_token_m_key_23": m73,
-    "g_token_m_key_24": m74,
+    "g_token_m_key_22": m74,
+    "g_token_m_key_23": m75,
+    "g_token_m_key_24": m76,
     "g_token_m_key_3": MessageLookupByLibrary.simpleMessage("トークンをインポート"),
     "g_token_m_key_4": MessageLookupByLibrary.simpleMessage("全てのネットワーク"),
     "g_token_m_key_5": MessageLookupByLibrary.simpleMessage("カスタムトークン"),
@@ -2640,7 +2651,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_token_m_key_chainid_conflict": MessageLookupByLibrary.simpleMessage(
       "このChain IDは、他のネットワークで既に使用されています。",
     ),
-    "g_token_m_key_chainid_mismatch": m75,
+    "g_token_m_key_chainid_mismatch": m77,
     "g_tx_risk_caution": MessageLookupByLibrary.simpleMessage("注意"),
     "g_tx_risk_danger": MessageLookupByLibrary.simpleMessage("高リスク"),
     "g_tx_risk_safe": MessageLookupByLibrary.simpleMessage("安全"),
@@ -2661,7 +2672,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_address_or_ens": MessageLookupByLibrary.simpleMessage(
       "アドレスまたは ENS 名",
     ),
-    "g_ui3_algo_recipient_no_asset": m76,
+    "g_ui3_algo_recipient_no_asset": m78,
     "g_ui3_approvals_empty": MessageLookupByLibrary.simpleMessage(
       "これらのコントラクトに利用許可はありません。",
     ),
@@ -2669,18 +2680,18 @@ class MessageLookup extends MessageLookupByLibrary {
       "このネットワークの利用許可を確認できませんでした。",
     ),
     "g_ui3_approvals_revoke": MessageLookupByLibrary.simpleMessage("取り消し"),
-    "g_ui3_approvals_revoke_confirm": m77,
+    "g_ui3_approvals_revoke_confirm": m79,
     "g_ui3_approvals_scope": MessageLookupByLibrary.simpleMessage(
       "主なDEX、アグリゲーター、NFTマーケットプレイスのコントラクトに付与したトークンの利用許可を確認します。",
     ),
     "g_ui3_approvals_title": MessageLookupByLibrary.simpleMessage("トークンの利用許可"),
     "g_ui3_approvals_unlimited": MessageLookupByLibrary.simpleMessage("無制限"),
-    "g_ui3_approve_action": m78,
+    "g_ui3_approve_action": m80,
     "g_ui3_approve_failed": MessageLookupByLibrary.simpleMessage("承認に失敗しました"),
     "g_ui3_asset_controls_body": MessageLookupByLibrary.simpleMessage(
       "これらの設定はこのウォレットでの表示にのみ影響します。非表示にしても承認は取り消されず、残高も変わりません。隔離するとウォレット一覧からこの資産を開くこともできなくなります。DApp とのやり取りはブロックされません。",
     ),
-    "g_ui3_asset_controls_title": m79,
+    "g_ui3_asset_controls_title": m81,
     "g_ui3_asset_display_controls": MessageLookupByLibrary.simpleMessage(
       "資産の表示設定",
     ),
@@ -2721,11 +2732,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_batch_nft_transfer": MessageLookupByLibrary.simpleMessage(
       "NFT 一括送付",
     ),
-    "g_ui3_batch_operation_invalid": m80,
+    "g_ui3_batch_operation_invalid": m82,
     "g_ui3_borrow": MessageLookupByLibrary.simpleMessage("借入"),
     "g_ui3_borrow_apr": MessageLookupByLibrary.simpleMessage("借入 APR"),
     "g_ui3_borrow_submitted": MessageLookupByLibrary.simpleMessage("借入を送信しました"),
-    "g_ui3_btc_other_addresses": m81,
+    "g_ui3_btc_other_addresses": m83,
     "g_ui3_calldata_required": MessageLookupByLibrary.simpleMessage(
       "Calldata は必須です",
     ),
@@ -2744,7 +2755,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_close_all_tabs_confirm": MessageLookupByLibrary.simpleMessage(
       "すべてのタブを閉じますか？",
     ),
-    "g_ui3_confirm_action": m82,
+    "g_ui3_confirm_action": m84,
     "g_ui3_copy_template": MessageLookupByLibrary.simpleMessage("テンプレートをコピー"),
     "g_ui3_csv_address_desc": MessageLookupByLibrary.simpleMessage(
       "必須 — EVM アドレス(0x + 16進数40桁)",
@@ -2818,7 +2829,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_falcon_owner_changed": MessageLookupByLibrary.simpleMessage(
       "ウォレットの所有者が変更されました",
     ),
-    "g_ui3_falcon_public_key": m83,
+    "g_ui3_falcon_public_key": m85,
     "g_ui3_falcon_query_previous": MessageLookupByLibrary.simpleMessage(
       "前回の送信を確認",
     ),
@@ -2850,7 +2861,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_hw_bt_permission_title": MessageLookupByLibrary.simpleMessage(
       "Bluetooth の権限が必要です",
     ),
-    "g_ui3_hw_devices_found": m84,
+    "g_ui3_hw_devices_found": m86,
     "g_ui3_hw_ledger_device": MessageLookupByLibrary.simpleMessage(
       "Ledger デバイス",
     ),
@@ -2935,7 +2946,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_filter": MessageLookupByLibrary.simpleMessage("フィルター"),
     "g_ui3_live_filter_cool": MessageLookupByLibrary.simpleMessage("クール"),
     "g_ui3_live_filter_mono": MessageLookupByLibrary.simpleMessage("モノクロ"),
-    "g_ui3_live_filter_named": m85,
+    "g_ui3_live_filter_named": m87,
     "g_ui3_live_filter_natural": MessageLookupByLibrary.simpleMessage("ナチュラル"),
     "g_ui3_live_filter_original": MessageLookupByLibrary.simpleMessage("オリジナル"),
     "g_ui3_live_filter_vivid": MessageLookupByLibrary.simpleMessage("ビビッド"),
@@ -2946,13 +2957,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_live_gift_diamond": MessageLookupByLibrary.simpleMessage("ダイヤモンド"),
     "g_ui3_live_gift_rocket": MessageLookupByLibrary.simpleMessage("ロケット"),
     "g_ui3_live_gift_rose": MessageLookupByLibrary.simpleMessage("バラ"),
-    "g_ui3_live_gift_sent": m86,
+    "g_ui3_live_gift_sent": m88,
     "g_ui3_live_hold_compare": MessageLookupByLibrary.simpleMessage(
       "長押しで元の画像を表示",
     ),
     "g_ui3_live_like": MessageLookupByLibrary.simpleMessage("いいね"),
     "g_ui3_live_list": MessageLookupByLibrary.simpleMessage("ライブ配信"),
-    "g_ui3_live_load_failed": m87,
+    "g_ui3_live_load_failed": m89,
     "g_ui3_live_mute": MessageLookupByLibrary.simpleMessage("ミュート"),
     "g_ui3_live_pause_video": MessageLookupByLibrary.simpleMessage("映像を一時停止"),
     "g_ui3_live_permission_required": MessageLookupByLibrary.simpleMessage(
@@ -2980,11 +2991,11 @@ class MessageLookup extends MessageLookupByLibrary {
       "ライト対応の背面カメラに切り替えてください",
     ),
     "g_ui3_live_unmute": MessageLookupByLibrary.simpleMessage("ミュート解除"),
-    "g_ui3_live_user_joined": m88,
+    "g_ui3_live_user_joined": m90,
     "g_ui3_live_video_unavailable": MessageLookupByLibrary.simpleMessage(
       "映像を利用できません。その他のライブ機能は引き続き使えます。",
     ),
-    "g_ui3_live_viewers": m89,
+    "g_ui3_live_viewers": m91,
     "g_ui3_live_waiting_video": MessageLookupByLibrary.simpleMessage(
       "映像を待っています…",
     ),
@@ -2992,7 +3003,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_market": MessageLookupByLibrary.simpleMessage("成行"),
     "g_ui3_method": MessageLookupByLibrary.simpleMessage("メソッド"),
     "g_ui3_min_balance": MessageLookupByLibrary.simpleMessage("最低残高"),
-    "g_ui3_missing_parent_chain": m90,
+    "g_ui3_missing_parent_chain": m92,
     "g_ui3_nft_transfer_unsupported": MessageLookupByLibrary.simpleMessage(
       "NFT の送付はサポートされていません",
     ),
@@ -3010,27 +3021,27 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_pred_awaiting": MessageLookupByLibrary.simpleMessage("結果待ち"),
     "g_ui3_pred_claim_refund": MessageLookupByLibrary.simpleMessage("返金を受け取る"),
     "g_ui3_pred_closed": MessageLookupByLibrary.simpleMessage("締切"),
-    "g_ui3_pred_closes_in": m91,
-    "g_ui3_pred_held": m92,
+    "g_ui3_pred_closes_in": m93,
+    "g_ui3_pred_held": m94,
     "g_ui3_pred_redeem_winnings": MessageLookupByLibrary.simpleMessage(
       "賞金を受け取る",
     ),
     "g_ui3_pred_resolve": MessageLookupByLibrary.simpleMessage("結果を確定"),
-    "g_ui3_pred_volume": m93,
+    "g_ui3_pred_volume": m95,
     "g_ui3_receipt_lookup_failed": MessageLookupByLibrary.simpleMessage(
       "レシートの取得に失敗しました",
     ),
     "g_ui3_remove_asset_message": MessageLookupByLibrary.simpleMessage(
       "このウォレットには表示されなくなります。オンチェーン上の資産には影響しません。",
     ),
-    "g_ui3_remove_asset_title": m94,
+    "g_ui3_remove_asset_title": m96,
     "g_ui3_remove_search_history_title": MessageLookupByLibrary.simpleMessage(
       "この最近の検索を削除しますか？",
     ),
     "g_ui3_rpc_genesis_unverified": MessageLookupByLibrary.simpleMessage(
       "RPC のジェネシスブロックを検証できません。ネットワークは追加されませんでした。",
     ),
-    "g_ui3_rpc_idn_hostname_warning": m95,
+    "g_ui3_rpc_idn_hostname_warning": m97,
     "g_ui3_rpc_url_not_configured": MessageLookupByLibrary.simpleMessage(
       "RPC URL が設定されていません",
     ),
@@ -3056,7 +3067,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_similar_address_title": MessageLookupByLibrary.simpleMessage(
       "受取アドレス全体を確認してください",
     ),
-    "g_ui3_stake_confirm_message": m96,
+    "g_ui3_stake_confirm_message": m98,
     "g_ui3_supply": MessageLookupByLibrary.simpleMessage("供給"),
     "g_ui3_supply_apy": MessageLookupByLibrary.simpleMessage("供給 APY"),
     "g_ui3_supply_submitted": MessageLookupByLibrary.simpleMessage("供給を送信しました"),
@@ -3071,7 +3082,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui3_token_contract_required": MessageLookupByLibrary.simpleMessage(
       "トークンのコントラクトアドレスは必須です",
     ),
-    "g_ui3_token_name_decimals": m97,
+    "g_ui3_token_name_decimals": m99,
     "g_ui3_turn_off": MessageLookupByLibrary.simpleMessage("オフにする"),
     "g_ui3_turn_off_verification_message": MessageLookupByLibrary.simpleMessage(
       "保存された設定は削除されます。再度オンにするには、もう一度設定する必要があります。",
@@ -3094,7 +3105,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_algo_asset_add_fee": MessageLookupByLibrary.simpleMessage(
       "このアセットを追加するにはネットワーク手数料が必要です。追加を続行するには[追加]をタップしてください。",
     ),
-    "g_ui_algo_asset_missing": m98,
+    "g_ui_algo_asset_missing": m100,
     "g_ui_assistant_hint": MessageLookupByLibrary.simpleMessage(
       "残高、ポートフォリオ、ガスについて質問してください",
     ),
@@ -3128,7 +3139,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_import_failed": MessageLookupByLibrary.simpleMessage(
       "バックアップを復元できませんでした。パスワードとバックアップファイルを確認して、もう一度お試しください。",
     ),
-    "g_ui_backup_import_result": m99,
+    "g_ui_backup_import_result": m101,
     "g_ui_backup_import_wallets": MessageLookupByLibrary.simpleMessage(
       "ウォレットをインポート",
     ),
@@ -3175,8 +3186,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_backup_warning": MessageLookupByLibrary.simpleMessage(
       "このバックアップにはプライベートキー / ミスノニック、ウォレットパスワード、ウォレット設定が含まれます。バックアップファイルとパスワードを安全に保管してください。誰とも共有しないでください。",
     ),
-    "g_ui_balance_value": m100,
-    "g_ui_base_fee_value": m101,
+    "g_ui_balance_value": m102,
+    "g_ui_base_fee_value": m103,
     "g_ui_buy_n_description": MessageLookupByLibrary.simpleMessage(
       "N42プロトコルを通じてNを購入",
     ),
@@ -3189,7 +3200,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_cancel_order": MessageLookupByLibrary.simpleMessage("注文をキャンセル"),
     "g_ui_change_email": MessageLookupByLibrary.simpleMessage("メールアドレスを変更"),
     "g_ui_checking_approval": MessageLookupByLibrary.simpleMessage("承認の確認中…"),
-    "g_ui_clipboard_clear": m102,
+    "g_ui_clipboard_clear": m104,
     "g_ui_clipboard_empty": MessageLookupByLibrary.simpleMessage("クリップボードは空です"),
     "g_ui_coins_load_failed": MessageLookupByLibrary.simpleMessage(
       "コインの読み込みに失敗しました。もう一度お試しください。",
@@ -3201,14 +3212,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_csv_header_only": MessageLookupByLibrary.simpleMessage(
       "データ行が見つかりませんでした（ヘッダーのみ検出）。",
     ),
-    "g_ui_csv_missing_fields": m103,
+    "g_ui_csv_missing_fields": m105,
     "g_ui_csv_no_data": MessageLookupByLibrary.simpleMessage(
       "コメントを除外した後、データが見つかりませんでした。",
     ),
     "g_ui_custom_tag": MessageLookupByLibrary.simpleMessage("カスタムタグ..."),
-    "g_ui_days": m104,
+    "g_ui_days": m106,
     "g_ui_destination_tag": MessageLookupByLibrary.simpleMessage("送金先タグ"),
-    "g_ui_device_connected": m105,
+    "g_ui_device_connected": m107,
     "g_ui_dex_description": MessageLookupByLibrary.simpleMessage(
       "Uniswap / 1inch / Jupiter でトークンを交換",
     ),
@@ -3235,9 +3246,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_ui_free_margin": MessageLookupByLibrary.simpleMessage("フリー"),
     "g_ui_gas_prediction": MessageLookupByLibrary.simpleMessage("次のブロックのガス予測"),
-    "g_ui_gas_value": m106,
-    "g_ui_hours": m107,
-    "g_ui_import_valid": m108,
+    "g_ui_gas_value": m108,
+    "g_ui_hours": m109,
+    "g_ui_import_valid": m110,
     "g_ui_invalid_email": MessageLookupByLibrary.simpleMessage(
       "有効なメールアドレスを入力してください",
     ),
@@ -3247,15 +3258,15 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_ui_limit_orders": MessageLookupByLibrary.simpleMessage("指値注文"),
     "g_ui_limit_price": MessageLookupByLibrary.simpleMessage("指値価格"),
-    "g_ui_limit_price_pair": m109,
-    "g_ui_limit_value": m110,
+    "g_ui_limit_price_pair": m111,
+    "g_ui_limit_value": m112,
     "g_ui_liquidation_price": MessageLookupByLibrary.simpleMessage("清算価格"),
     "g_ui_margin_utilization": MessageLookupByLibrary.simpleMessage("利用率"),
-    "g_ui_markets_count": m111,
+    "g_ui_markets_count": m113,
     "g_ui_memo": MessageLookupByLibrary.simpleMessage("メモ"),
     "g_ui_mempool": MessageLookupByLibrary.simpleMessage("メモポール"),
     "g_ui_message": MessageLookupByLibrary.simpleMessage("メッセージ"),
-    "g_ui_min_balance_value": m112,
+    "g_ui_min_balance_value": m114,
     "g_ui_mnemonic_wallet": MessageLookupByLibrary.simpleMessage("ミスノニックウォレット"),
     "g_ui_mpc_intro": MessageLookupByLibrary.simpleMessage(
       "ソーシャルアカウントでログインして、安全なMPCウォレットを作成します。あなたの秘密鍵は暗号化されたシェアに分割され、シードフレーズを紛失する心配がありません。",
@@ -3288,7 +3299,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_order_executed": MessageLookupByLibrary.simpleMessage("実行済み"),
     "g_ui_order_place": MessageLookupByLibrary.simpleMessage("指値注文を出す"),
     "g_ui_order_triggered": MessageLookupByLibrary.simpleMessage("トリガーされました"),
-    "g_ui_orders_count": m113,
+    "g_ui_orders_count": m115,
     "g_ui_orders_load_failed": MessageLookupByLibrary.simpleMessage(
       "指値注文の読み込みに失敗しました",
     ),
@@ -3299,12 +3310,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_pending_mempool": MessageLookupByLibrary.simpleMessage("保留中 (メモポール)"),
     "g_ui_popular_tokens": MessageLookupByLibrary.simpleMessage("人気トークン"),
     "g_ui_position_size": MessageLookupByLibrary.simpleMessage("サイズ"),
-    "g_ui_positions_count": m114,
+    "g_ui_positions_count": m116,
     "g_ui_private_key_wallet": MessageLookupByLibrary.simpleMessage(
       "プライベートキー・ウォレット",
     ),
     "g_ui_read_only": MessageLookupByLibrary.simpleMessage("読み取り専用"),
-    "g_ui_recipients_count": m115,
+    "g_ui_recipients_count": m117,
     "g_ui_room_id": MessageLookupByLibrary.simpleMessage("ルームID"),
     "g_ui_save_failed": MessageLookupByLibrary.simpleMessage(
       "保存に失敗しました。もう一度お試しください。",
@@ -3321,30 +3332,30 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_token_contract_hint": MessageLookupByLibrary.simpleMessage(
       "トークンコントラクト (0x...)",
     ),
-    "g_ui_token_found": m116,
+    "g_ui_token_found": m118,
     "g_ui_token_lookup": MessageLookupByLibrary.simpleMessage("トークン情報の検索中…"),
     "g_ui_token_manual": MessageLookupByLibrary.simpleMessage(
       "トークンリストに見つかりません — トークン記号と小数点以下の桁数を手動で入力してください",
     ),
-    "g_ui_token_value": m117,
+    "g_ui_token_value": m119,
     "g_ui_trade_delete_failed": MessageLookupByLibrary.simpleMessage(
       "取引を削除できませんでした。もう一度お試しください。",
     ),
     "g_ui_trade_save_failed": MessageLookupByLibrary.simpleMessage(
       "取引を保存できませんでした。もう一度お試しください。",
     ),
-    "g_ui_transaction_hash_value": m118,
+    "g_ui_transaction_hash_value": m120,
     "g_ui_unknown_status": MessageLookupByLibrary.simpleMessage("不明なステータス"),
     "g_ui_update": MessageLookupByLibrary.simpleMessage("更新"),
     "g_ui_update_email": MessageLookupByLibrary.simpleMessage("メールアドレスを更新"),
-    "g_ui_validation_counts": m119,
+    "g_ui_validation_counts": m121,
     "g_ui_validation_issues": MessageLookupByLibrary.simpleMessage("検証の問題"),
-    "g_ui_validation_more": m120,
+    "g_ui_validation_more": m122,
     "g_ui_verification_code": MessageLookupByLibrary.simpleMessage("確認コード"),
     "g_ui_verify_code": MessageLookupByLibrary.simpleMessage("コードを確認"),
     "g_ui_view_market": MessageLookupByLibrary.simpleMessage("市場データを表示"),
     "g_ui_volume_24h": MessageLookupByLibrary.simpleMessage("24時間の取引高"),
-    "g_ui_volume_interest": m121,
+    "g_ui_volume_interest": m123,
     "g_ui_wallet_ai": MessageLookupByLibrary.simpleMessage("ウォレットAI"),
     "g_ui_wallet_get_started": MessageLookupByLibrary.simpleMessage(
       "ウォレットを作成するかインポートして、始めましょう",
@@ -3355,7 +3366,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_wallet_loading": MessageLookupByLibrary.simpleMessage(
       "ウォレットを読み込み中...",
     ),
-    "g_ui_wallet_number": m122,
+    "g_ui_wallet_number": m124,
     "g_version_later": MessageLookupByLibrary.simpleMessage("後で"),
     "g_wallet_balance_warning": MessageLookupByLibrary.simpleMessage(
       "残高の更新に失敗しました",
@@ -3370,11 +3381,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_wallet_pin_token": MessageLookupByLibrary.simpleMessage("トークンをピン留め"),
     "g_wallet_prices_cached": MessageLookupByLibrary.simpleMessage("保存済み価格"),
-    "g_wallet_prices_hours": m123,
+    "g_wallet_prices_hours": m125,
     "g_wallet_prices_just_updated": MessageLookupByLibrary.simpleMessage(
       "今更新しました",
     ),
-    "g_wallet_prices_minutes": m124,
+    "g_wallet_prices_minutes": m126,
     "g_wallet_prices_partial": MessageLookupByLibrary.simpleMessage("部分的な価格"),
     "g_wallet_prices_unavailable": MessageLookupByLibrary.simpleMessage(
       "価格が利用できません",
@@ -3428,7 +3439,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3BackgroundPaused": MessageLookupByLibrary.simpleMessage(
       "バックグラウンドで一時停止中",
     ),
-    "miningV3Block": m125,
+    "miningV3Block": m127,
     "miningV3BlockHash": MessageLookupByLibrary.simpleMessage("ブロックハッシュ"),
     "miningV3Certified": MessageLookupByLibrary.simpleMessage("証明書取得済みブロック"),
     "miningV3CertifiedStatus": MessageLookupByLibrary.simpleMessage("証明書取得済み"),
@@ -3439,7 +3450,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "miningV3Copied": MessageLookupByLibrary.simpleMessage("ブロックハッシュをコピーしました"),
     "miningV3CopyHash": MessageLookupByLibrary.simpleMessage("ブロックハッシュをコピー"),
-    "miningV3Device": m126,
+    "miningV3Device": m128,
     "miningV3Duration": MessageLookupByLibrary.simpleMessage("セッション時間"),
     "miningV3EmptyBody": MessageLookupByLibrary.simpleMessage(
       "マイニングを開始すると、検証済みブロックと証明書が表示されます。",
@@ -3455,7 +3466,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "miningV3Latency": MessageLookupByLibrary.simpleMessage("検証時間"),
     "miningV3LoadMore": MessageLookupByLibrary.simpleMessage("さらにブロックを表示"),
-    "miningV3Milliseconds": m127,
+    "miningV3Milliseconds": m129,
     "miningV3Node": MessageLookupByLibrary.simpleMessage("検証ノード"),
     "miningV3NodeHint": MessageLookupByLibrary.simpleMessage(
       "ノードに接続してブロックの検証を開始します。",
@@ -3499,12 +3510,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "miningV3SuccessRate": MessageLookupByLibrary.simpleMessage("検証成功率"),
     "miningV3Time": MessageLookupByLibrary.simpleMessage("記録時刻"),
     "miningV3Title": MessageLookupByLibrary.simpleMessage("マイニング"),
-    "miningV3Transactions": m128,
+    "miningV3Transactions": m130,
     "miningV3TransactionsLabel": MessageLookupByLibrary.simpleMessage("取引"),
     "miningV3Uncertified": MessageLookupByLibrary.simpleMessage("証明書未取得"),
     "miningV3Verified": MessageLookupByLibrary.simpleMessage("検証済みブロック"),
     "next": MessageLookupByLibrary.simpleMessage("次へ"),
-    "nicknameMessage": m129,
+    "nicknameMessage": m131,
     "personalInformation": MessageLookupByLibrary.simpleMessage("プロフィール編集"),
     "photograph": MessageLookupByLibrary.simpleMessage("撮影"),
     "please_input_address": MessageLookupByLibrary.simpleMessage(

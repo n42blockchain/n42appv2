@@ -2040,5 +2040,8 @@
   "g_ui3_approvals_revoke_confirm": "Revogar a permissão de {spender} para gastar seus {token}? Uma transação será enviada e haverá cobrança de gás.",
   "g_ui3_approvals_failed": "Não foi possível verificar as permissões nesta rede.",
   "g_key_sim_balance_changes": "Variações estimadas do saldo",
-  "g_ui3_btc_other_addresses": "Há {amount} BTC em outros {count} endereços desta carteira, como endereços de troco criados por outro aplicativo. Este aplicativo gerencia apenas o primeiro endereço."
+  "g_ui3_btc_other_addresses": "Há {amount} BTC em outros {count} endereços desta carteira, como endereços de troco criados por outro aplicativo. Este aplicativo gerencia apenas o primeiro endereço.",
+  "g_key_send_memo_too_long": "A nota é longa demais. O limite é de {max} bytes (um caractere chinês ocupa 3 bytes).",
+  "g_key_ton_jetton_fee_needed": "Para enviar {symbol}, esta carteira precisa ter pelo menos {amount} TON para as taxas de rede. O saldo de TON não utilizado será devolvido.",
+  "g_key_ton_recipient_is_jetton_wallet": "Este endereço pertence a um contrato de carteira Jetton. Os tokens enviados para lá não podem ser recuperados. Informe o endereço da carteira TON do destinatário."
 }
