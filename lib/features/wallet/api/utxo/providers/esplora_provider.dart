@@ -38,20 +38,11 @@ class EsploraProvider implements UtxoIndexProvider {
   Future<HttpStatusResult> _get(String path) =>
       _fetch('$baseUrl/$path', method: 'GET', timeout: _timeout);
 
-  static UtxoProviderException _failure(String op, HttpStatusResult result) {
-    final status = result.statusCode;
-    final body = result.data?.toString() ?? '';
-    return UtxoProviderException(
-      '$op failed (status=$status): ${body.length > 160 ? body.substring(0, 160) : body}',
-      statusCode: status,
-      unknownOutcome: status == null,
-    );
-  }
-
   @override
   Future<BigInt> getBalance(String coinType, String address) async {
     final result = await _get('address/${Uri.encodeComponent(address)}');
-    if (result.statusCode != 200) throw _failure('$coinType balance', result);
+    if (result.statusCode != 200)
+      throw UtxoProviderException.fromHttp('$coinType balance', result);
     final json = result.jsonObject;
     final chain = json?['chain_stats'];
     final mempool = json?['mempool_stats'];
@@ -74,8 +65,8 @@ class EsploraProvider implements UtxoIndexProvider {
     required int pageSize,
   }) async {
     final result = await _get('address/${Uri.encodeComponent(address)}/utxo');
-    if (result.statusCode == 404) return const [];
-    if (result.statusCode != 200) throw _failure('$coinType UTXO', result);
+    if (result.statusCode != 200)
+      throw UtxoProviderException.fromHttp('$coinType UTXO', result);
     final data = asList(result.data);
     if (data == null) {
       throw UtxoProviderException('$coinType UTXO response is not a list');
@@ -90,13 +81,19 @@ class EsploraProvider implements UtxoIndexProvider {
 
     final candidates = <({String txid, int vout, int sat})>[];
     for (final item in pageItems) {
-      if (item is! Map) continue;
-      final txid = item['txid'];
-      final vout = item['vout'];
-      final sat = item['value'];
-      if (txid is String && vout is int && sat is int) {
-        candidates.add((txid: txid, vout: vout, sat: sat));
+      final txid = item is Map ? item['txid'] : null;
+      final vout = item is Map ? item['vout'] : null;
+      final sat = item is Map ? item['value'] : null;
+      if (txid is! String ||
+          vout is! int ||
+          vout < 0 ||
+          sat is! int ||
+          sat <= 0) {
+        throw UtxoProviderException(
+          '$coinType UTXO response contains an invalid output',
+        );
       }
+      candidates.add((txid: txid, vout: vout, sat: sat));
     }
     if (candidates.isEmpty) return const [];
 
@@ -115,7 +112,11 @@ class EsploraProvider implements UtxoIndexProvider {
     final all = <Map<String, dynamic>>[];
     for (final c in candidates) {
       final script = scripts[c.txid]?[c.vout];
-      if (script == null) continue;
+      if (script == null) {
+        throw UtxoProviderException(
+          '$coinType UTXO previous output script is unavailable',
+        );
+      }
       final value = (Decimal.fromInt(c.sat) / Decimal.fromInt(100000000))
           .toDecimal()
           .toString();
@@ -156,7 +157,8 @@ class EsploraProvider implements UtxoIndexProvider {
   }) async {
     final result = await _get('address/${Uri.encodeComponent(address)}/txs');
     if (result.statusCode == 404) return const [];
-    if (result.statusCode != 200) throw _failure('$coinType tx list', result);
+    if (result.statusCode != 200)
+      throw UtxoProviderException.fromHttp('$coinType tx list', result);
     final txs = asList(result.data);
     if (txs == null) return const [];
     final start = (page - 1) * pageSize;
@@ -176,15 +178,16 @@ class EsploraProvider implements UtxoIndexProvider {
     );
     final status = result.statusCode;
     if (status != null && status >= 200 && status < 300) {
-      final txid = result.data is String
-          ? result.data as String
-          : result.data?.toString();
-      if (txid != null) {
-        final cleaned = txid.trim().replaceAll('"', '');
-        if (cleaned.isNotEmpty) return cleaned;
-      }
-      throw UtxoProviderException('$coinType broadcast returned no txid');
+      final decoded = decodeBody(result.data);
+      return requireUtxoBroadcastTxId(
+        coinType,
+        decoded is String ? decoded : result.data,
+      );
     }
-    throw _failure('$coinType broadcast', result);
+    throw UtxoProviderException.fromHttp(
+      '$coinType broadcast',
+      result,
+      broadcast: true,
+    );
   }
 }

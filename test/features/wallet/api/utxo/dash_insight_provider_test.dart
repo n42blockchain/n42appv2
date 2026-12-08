@@ -138,7 +138,7 @@ void main() {
       final provider = DashInsightProvider(
         fetch: _fake(
           {
-            '/tx/send': _json({'txid': 'deadbeef'}),
+            '/tx/send': _json({'txid': 'd' * 64}),
           },
           record: (path, m, d) {
             method = m;
@@ -147,7 +147,7 @@ void main() {
         ),
       );
       final txid = await provider.broadcast('DASH', '0100000000ff');
-      expect(txid, 'deadbeef');
+      expect(txid, 'd' * 64);
       expect(method, 'POST');
       expect(body, {'rawtx': '0100000000ff'});
     });

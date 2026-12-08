@@ -3,8 +3,6 @@
 // Apache License 2.0 and MIT License.
 // See LICENSE file in the project root for full license information.
 
-import 'dart:convert';
-
 import 'package:decimal/decimal.dart';
 import 'package:n42_wallet/core/network/base_http.dart';
 import 'package:n42_wallet/features/wallet/api/utxo/utxo_index.dart';
@@ -29,20 +27,11 @@ class DashInsightProvider implements UtxoIndexProvider {
   Future<HttpStatusResult> _get(String path) =>
       _fetch('$baseUrl/$path', method: 'GET', timeout: _timeout);
 
-  static UtxoProviderException _failure(String op, HttpStatusResult result) {
-    final status = result.statusCode;
-    final body = result.data?.toString() ?? '';
-    return UtxoProviderException(
-      '$op failed (status=$status): ${body.length > 160 ? body.substring(0, 160) : body}',
-      statusCode: status,
-      unknownOutcome: status == null,
-    );
-  }
-
   @override
   Future<BigInt> getBalance(String coinType, String address) async {
     final result = await _get('addr/${Uri.encodeComponent(address)}');
-    if (result.statusCode != 200) throw _failure('DASH balance', result);
+    if (result.statusCode != 200)
+      throw UtxoProviderException.fromHttp('DASH balance', result);
     final json = result.jsonObject;
     // balanceSat is an int on Insight. Fall back to totalReceived - totalSent
     // only if the field is missing, never use the double `balance`.
@@ -61,7 +50,8 @@ class DashInsightProvider implements UtxoIndexProvider {
   }) async {
     final result = await _get('addr/${Uri.encodeComponent(address)}/utxo');
     if (result.statusCode == 404) return const [];
-    if (result.statusCode != 200) throw _failure('DASH UTXO', result);
+    if (result.statusCode != 200)
+      throw UtxoProviderException.fromHttp('DASH UTXO', result);
 
     final data = asList(result.data);
     if (data == null) {
@@ -116,7 +106,8 @@ class DashInsightProvider implements UtxoIndexProvider {
   }) async {
     final result = await _get('addr/${Uri.encodeComponent(address)}');
     if (result.statusCode == 404) return const [];
-    if (result.statusCode != 200) throw _failure('DASH tx list', result);
+    if (result.statusCode != 200)
+      throw UtxoProviderException.fromHttp('DASH tx list', result);
     final txs = result.jsonObject?['transactions'];
     if (txs is! List) return const [];
     final start = (page - 1) * pageSize;
@@ -136,16 +127,12 @@ class DashInsightProvider implements UtxoIndexProvider {
     );
     final status = result.statusCode;
     if (status != null && status >= 200 && status < 300) {
-      final body = result.data;
-      final json = body is Map<String, dynamic>
-          ? body
-          : body is String
-          ? jsonDecode(body) as Map<String, dynamic>
-          : null;
-      final txid = json?['txid'];
-      if (txid is String && txid.isNotEmpty) return txid;
-      throw UtxoProviderException('DASH broadcast returned no txid');
+      return requireUtxoBroadcastTxId('DASH', result.jsonObject?['txid']);
     }
-    throw _failure('DASH broadcast', result);
+    throw UtxoProviderException.fromHttp(
+      'DASH broadcast',
+      result,
+      broadcast: true,
+    );
   }
 }

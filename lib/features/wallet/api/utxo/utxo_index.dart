@@ -31,6 +31,25 @@ class UtxoProviderException implements Exception {
     this.unknownOutcome = false,
   });
 
+  factory UtxoProviderException.fromHttp(
+    String operation,
+    HttpStatusResult result, {
+    bool broadcast = false,
+  }) {
+    final status = result.statusCode;
+    if (broadcast && (status == null || status == 408 || status >= 500)) {
+      return UtxoProviderException(
+        '$operation outcome is unknown (status=$status)',
+        statusCode: status,
+        unknownOutcome: true,
+      );
+    }
+    return UtxoProviderException(
+      '$operation failed (status=$status)',
+      statusCode: status,
+    );
+  }
+
   final String message;
   final int? statusCode;
 
@@ -101,6 +120,17 @@ Object? decodeBody(Object? body) {
   } catch (_) {
     return null;
   }
+}
+
+/// A successful HTTP response must acknowledge the signed transaction with a
+/// transaction ID. An unreadable reply may follow a successful submission.
+String requireUtxoBroadcastTxId(String coin, Object? result) {
+  final id = result is String ? result.trim() : '';
+  if (RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(id)) return id.toLowerCase();
+  throw UtxoProviderException(
+    '$coin broadcast outcome is unknown: missing transaction ID',
+    unknownOutcome: true,
+  );
 }
 
 /// A list-valued response body, decoded from a JSON string when needed.

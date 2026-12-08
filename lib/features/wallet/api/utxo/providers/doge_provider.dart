@@ -33,22 +33,13 @@ class DogeProvider implements UtxoIndexProvider {
   Future<HttpStatusResult> _get(String url) =>
       _fetch(url, method: 'GET', timeout: _timeout);
 
-  static UtxoProviderException _failure(String op, HttpStatusResult result) {
-    final status = result.statusCode;
-    final body = result.data?.toString() ?? '';
-    return UtxoProviderException(
-      '$op failed (status=$status): ${body.length > 160 ? body.substring(0, 160) : body}',
-      statusCode: status,
-      unknownOutcome: status == null,
-    );
-  }
-
   @override
   Future<BigInt> getBalance(String coinType, String address) async {
     final result = await _get(
       '$_dogeBase/address/balance/${Uri.encodeComponent(address)}',
     );
-    if (result.statusCode != 200) throw _failure('DOGE balance', result);
+    if (result.statusCode != 200)
+      throw UtxoProviderException.fromHttp('DOGE balance', result);
     final json = result.jsonObject;
     final value = json?['confirmed'] ?? json?['balance'];
     // dogechain returns the coin amount as a decimal string. Convert via
@@ -73,7 +64,8 @@ class DogeProvider implements UtxoIndexProvider {
       '$_dogeBase/address/unspent/${Uri.encodeComponent(address)}',
     );
     if (result.statusCode == 404) return const [];
-    if (result.statusCode != 200) throw _failure('DOGE UTXO', result);
+    if (result.statusCode != 200)
+      throw UtxoProviderException.fromHttp('DOGE UTXO', result);
     final outputs = result.jsonObject?['unspent_outputs'];
     if (outputs is! List) {
       throw UtxoProviderException('DOGE UTXO missing unspent_outputs');
@@ -112,7 +104,8 @@ class DogeProvider implements UtxoIndexProvider {
       '$_blockcypherBase/addrs/${Uri.encodeComponent(address)}',
     );
     if (result.statusCode == 404) return const [];
-    if (result.statusCode != 200) throw _failure('DOGE tx list', result);
+    if (result.statusCode != 200)
+      throw UtxoProviderException.fromHttp('DOGE tx list', result);
     final refs = result.jsonObject?['txrefs'];
     if (refs is! List) return const [];
     final start = (page - 1) * pageSize;
@@ -136,10 +129,13 @@ class DogeProvider implements UtxoIndexProvider {
     final status = result.statusCode;
     final json = result.jsonObject;
     if (status != null && status >= 200 && status < 300) {
-      final txid = json?['tx']?['hash'];
-      if (txid is String && txid.isNotEmpty) return txid;
-      throw UtxoProviderException('DOGE broadcast returned no txid');
+      final tx = json?['tx'];
+      return requireUtxoBroadcastTxId('DOGE', tx is Map ? tx['hash'] : null);
     }
-    throw _failure('DOGE broadcast', result);
+    throw UtxoProviderException.fromHttp(
+      'DOGE broadcast',
+      result,
+      broadcast: true,
+    );
   }
 }

@@ -48,18 +48,9 @@ class BchProvider implements UtxoIndexProvider {
     timeout: _timeout,
   );
 
-  static UtxoProviderException _failure(String op, HttpStatusResult result) {
-    final status = result.statusCode;
-    final body = result.data?.toString() ?? '';
-    return UtxoProviderException(
-      '$op failed (status=$status): ${body.length > 160 ? body.substring(0, 160) : body}',
-      statusCode: status,
-      unknownOutcome: status == null,
-    );
-  }
-
   Map<String, dynamic> _node(HttpStatusResult result, String address) {
-    if (result.statusCode != 200) throw _failure('BCH address', result);
+    if (result.statusCode != 200)
+      throw UtxoProviderException.fromHttp('BCH address', result);
     final data = result.jsonObject?['data'];
     final node = data is Map ? data[address] : null;
     if (node is! Map) {
@@ -156,10 +147,12 @@ class BchProvider implements UtxoIndexProvider {
         final msg = error is Map ? error['message'] : error.toString();
         throw UtxoProviderException('BCH broadcast rejected: $msg');
       }
-      final txid = json?['result'];
-      if (txid is String && txid.isNotEmpty) return txid;
-      throw UtxoProviderException('BCH broadcast returned no txid');
+      return requireUtxoBroadcastTxId('BCH', json?['result']);
     }
-    throw _failure('BCH broadcast', result);
+    throw UtxoProviderException.fromHttp(
+      'BCH broadcast',
+      result,
+      broadcast: true,
+    );
   }
 }

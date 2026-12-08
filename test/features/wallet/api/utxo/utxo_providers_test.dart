@@ -81,19 +81,25 @@ void main() {
       },
     );
 
-    test('UTXO with missing script is skipped', () async {
-      final p = EsploraProvider(
-        baseUrl: 'https://mempool.space/api',
-        supportedCoins: const {'BTC'},
-        fetch: _fetchByUrl({
-          'https://mempool.space/api/address/$addr/utxo': _json([
-            {'txid': 'tx1', 'vout': 0, 'value': 1000},
-          ]),
-          'https://mempool.space/api/tx/tx1': _json({'vout': []}),
-        }),
-      );
-      expect(await p.getUtxos('BTC', addr, page: 1, pageSize: 10), isEmpty);
-    });
+    test(
+      'UTXO page fails when a previous output script is unavailable',
+      () async {
+        final p = EsploraProvider(
+          baseUrl: 'https://mempool.space/api',
+          supportedCoins: const {'BTC'},
+          fetch: _fetchByUrl({
+            'https://mempool.space/api/address/$addr/utxo': _json([
+              {'txid': 'tx1', 'vout': 0, 'value': 1000},
+            ]),
+            'https://mempool.space/api/tx/tx1': _json({'vout': []}),
+          }),
+        );
+        await expectLater(
+          p.getUtxos('BTC', addr, page: 1, pageSize: 10),
+          throwsA(isA<UtxoProviderException>()),
+        );
+      },
+    );
 
     test('broadcast POSTs raw text and returns txid', () async {
       final calls = <(String, String, dynamic)>[];
@@ -101,12 +107,56 @@ void main() {
         baseUrl: 'https://mempool.space/api',
         supportedCoins: const {'BTC'},
         fetch: _fetchByUrl({
-          'https://mempool.space/api/tx': HttpStatusResult(200, 'abc123\n'),
+          'https://mempool.space/api/tx': HttpStatusResult(
+            200,
+            'a' * 64 + '\n',
+          ),
         }, calls: calls),
       );
-      expect(await p.broadcast('BTC', 'rawhex'), 'abc123');
+      expect(await p.broadcast('BTC', 'rawhex'), 'a' * 64);
       expect(calls.single.$2, 'POST');
       expect(calls.single.$3, 'rawhex');
+    });
+
+    test('unclear broadcast acknowledgements never fall back', () async {
+      const firstUrl = 'https://mempool.space/api';
+      const secondUrl = 'https://backup.example/api';
+      for (final response in [
+        HttpStatusResult(502, 'bad gateway'),
+        HttpStatusResult(200, '<html>gateway notice</html>'),
+      ]) {
+        final calls = <(String, String, dynamic)>[];
+        final fetch = _fetchByUrl({
+          '$firstUrl/tx': response,
+          '$secondUrl/tx': HttpStatusResult(200, 'a' * 64),
+        }, calls: calls);
+        final registry = UtxoProviderRegistry(
+          providers: [
+            EsploraProvider(
+              baseUrl: firstUrl,
+              supportedCoins: const {'BTC'},
+              fetch: fetch,
+            ),
+            EsploraProvider(
+              baseUrl: secondUrl,
+              supportedCoins: const {'BTC'},
+              fetch: fetch,
+            ),
+          ],
+        );
+
+        await expectLater(
+          registry.broadcast('BTC', '00'),
+          throwsA(
+            isA<UtxoProviderException>().having(
+              (error) => error.unknownOutcome,
+              'unknownOutcome',
+              isTrue,
+            ),
+          ),
+        );
+        expect(calls.map((call) => call.$1), ['$firstUrl/tx']);
+      }
     });
 
     test('id distinguishes BTC and LTC instances', () {
@@ -181,11 +231,11 @@ void main() {
       final p = DogeProvider(
         fetch: _fetchByUrl({
           'https://api.blockcypher.com/v1/doge/main/txs/push': _json({
-            'tx': {'hash': 'doge-txid'},
+            'tx': {'hash': 'd' * 64},
           }),
         }, calls: calls),
       );
-      expect(await p.broadcast('DOGE', 'rawhex'), 'doge-txid');
+      expect(await p.broadcast('DOGE', 'rawhex'), 'd' * 64);
       expect(calls.single.$2, 'POST');
       expect(calls.single.$3, contains('"tx":"rawhex"'));
     });
@@ -259,11 +309,11 @@ void main() {
         final p = BchProvider(
           fetch: _fetchByUrl({
             'https://bitcoin-cash-mainnet.gateway.tatum.io': _json({
-              'result': 'bch-txid',
+              'result': 'b' * 64,
             }),
           }),
         );
-        expect(await p.broadcast('BCH', 'rawhex'), 'bch-txid');
+        expect(await p.broadcast('BCH', 'rawhex'), 'b' * 64);
 
         final failing = BchProvider(
           fetch: _fetchByUrl({
