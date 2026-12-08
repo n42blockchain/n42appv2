@@ -10,6 +10,7 @@ import 'package:n42_wallet/core/network/request_url.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 import 'package:n42_wallet/features/wallet/models/transaction/explorer_response_utils.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/chain_eip1559.dart';
+import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:web3dart/web3dart.dart';
 
 int? parseErc20DecimalsResult(String hex) {
@@ -23,12 +24,22 @@ int? parseErc20DecimalsResult(String hex) {
 }
 
 class EthAPI {
+  static final _hexResult = RegExp(r'^0x[0-9a-fA-F]+$');
+
   String? cType;
   String? rpc;
   String? api;
 
   EthAPI();
   EthAPI.init(this.cType, this.rpc, this.api);
+
+  static String walletRpcUrl(String coinType, {required bool isTest}) {
+    final key = isTest ? 'service_test' : 'service';
+    final config = chainUrlMap[coinType.toUpperCase()];
+    final raw = config?['baseInfo']?[key];
+    if (raw is String && raw.trim().isNotEmpty) return raw.trim();
+    return RequestUrl().getUrl2(coinType, 'rpc', isTest: isTest);
+  }
 
   /// Resolve coinType with fallback to instance cType.
   String? _coin(String? coinType) => coinType ?? cType;
@@ -49,7 +60,12 @@ class EthAPI {
       enableRetry: enableRetry,
     );
     final mm = resultToMessageModel(result);
-    if (mm.error == false) mm.data = hexToInt(mm.data);
+    if (mm.error) return mm;
+    final value = mm.data;
+    if (value is! String || !_hexResult.hasMatch(value)) {
+      return MessageModel.error()..data = 'Invalid ETH RPC result for $method';
+    }
+    mm.data = BigInt.parse(value.substring(2), radix: 16);
     return mm;
   }
 
@@ -294,6 +310,17 @@ class EthAPI {
       } else {
         url = RequestUrl().getUrl2(coinType, 'rpc', isTest: isTest);
       }
+      final endpoint = Uri.tryParse(url);
+      if (endpoint == null ||
+          (endpoint.scheme != 'http' && endpoint.scheme != 'https') ||
+          endpoint.host.isEmpty) {
+        return Result.failure(
+          AppError.blockchain(
+            'ETH RPC URL is not configured',
+            code: 'ETH_NO_RPC_URL',
+          ),
+        );
+      }
       final postData = {
         'jsonrpc': '2.0',
         'method': method,
@@ -317,6 +344,11 @@ class EthAPI {
             code: 'ETH_RPC_ERROR',
             originalError: data['error'],
           ),
+        );
+      }
+      if (!data.containsKey('result')) {
+        return Result.failure(
+          AppError.blockchain('ETH RPC response is missing result'),
         );
       }
       return Result.success(data['result']);

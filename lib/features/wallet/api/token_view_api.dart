@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:n42_wallet/core/app/app_globals.dart';
 import 'package:n42_wallet/core/config/app_config.dart';
 import 'package:n42_wallet/core/network/base_api.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
@@ -28,12 +27,9 @@ import 'package:n42_wallet/features/wallet/api/chain_api/zil_api.dart';
 import 'package:n42_wallet/features/wallet/api/utxo/providers/doge_provider.dart';
 import 'package:n42_wallet/features/wallet/api/utxo/providers/esplora_provider.dart';
 import 'package:n42_wallet/features/wallet/api/utxo/utxo_index.dart';
-import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
-import 'package:n42_wallet/features/wallet/utils/chain/chain_eip1559.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:web3dart/web3dart.dart';
 
 part 'token_view_api_btc.dart';
 part 'token_view_api_eth.dart';
@@ -150,7 +146,6 @@ class TokenViewApi {
           coinType,
           address,
           contract,
-          returnDouble: returnDouble,
           isTest: isTest,
           rpc: rpc,
         );

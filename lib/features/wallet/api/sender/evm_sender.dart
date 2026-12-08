@@ -259,25 +259,18 @@ class EvmSender implements ChainSender {
     final hasCalldata = (params.calldata ?? '').length > 2;
     final gas = getCoinGas(coinType, contract: isContract || hasCalldata);
 
-    // EVM 链有自己的 RPC 时统一直连。部分新链（包括 Sonic）尚未被旧的
-    // TokenView 后端按 coinType 路由，继续走后端会产生 5xx/521，并可能把
-    // 交易提交到错误的网络。测试网 URL 为空时保留后端回退。
-    final String? rpcOverride = resolveRpcOverride(
-      chainConfig,
-      isTest: params.isTest,
-    );
-
-    if (rpcOverride != null) {
-      final remoteChain = await EthAPI.init(
-        null,
-        rpcOverride,
-        null,
-      ).getChainId();
-      if (remoteChain.error || remoteChain.data != BigInt.from(chainId)) {
-        return SendResult.fail(
-          'RPC chain ID does not match the selected network',
-        );
-      }
+    final rpcOverride =
+        resolveRpcOverride(chainConfig, isTest: params.isTest) ??
+        EthAPI.walletRpcUrl(coinType, isTest: params.isTest);
+    final remoteChain = await EthAPI.init(
+      coinType,
+      rpcOverride,
+      null,
+    ).getChainId();
+    if (remoteChain.error || remoteChain.data != BigInt.from(chainId)) {
+      return SendResult.fail(
+        'RPC chain ID does not match the selected network',
+      );
     }
 
     final baseConfig = chainConfig?['baseInfo'] is Map
@@ -285,7 +278,7 @@ class EvmSender implements ChainSender {
         : chainConfig;
     final pinnedGenesis =
         baseConfig?[params.isTest ? 'genesisHash_test' : 'genesisHash'];
-    if (rpcOverride != null && pinnedGenesis != null) {
+    if (pinnedGenesis != null) {
       try {
         RpcEndpointPolicy.parse(rpcOverride);
         final block = await EthAPI.init(null, rpcOverride, null).baseRPCEth(

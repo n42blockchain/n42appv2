@@ -9,14 +9,16 @@ import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
 import 'package:n42_wallet/features/utils/data_utils.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
-import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
+import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/chain_eip1559.dart';
 import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
 import 'package:n42_wallet/features/wallet/utils/validation/signature_validator.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 
+import '../chain_api/eth_api.dart';
 import 'chain_sender.dart';
+import 'evm_sender.dart';
 
 /// EVM NFT sender — handles ERC-721 and ERC-1155 transfers.
 ///
@@ -54,15 +56,26 @@ class NftSender implements ChainSender {
       return SendResult.fail('NFT contract address is required');
     }
 
-    final int? resolvedChainId = resolveChainConfigIdOrNull(
-      params.chainConfig,
+    final chainConfig =
+        params.chainConfig ?? chainUrlMap[coinType.toUpperCase()];
+    final chainId = EvmSender.resolveChainId(
+      chainConfig,
       isTest: params.isTest,
     );
-    // 测试网缺 chainId_test 时绝不能回退主网 chainId：签出的交易在主网合法。
-    if (params.isTest && resolvedChainId == null) {
-      return SendResult.fail('Missing testnet chain ID for $coinType');
+    if (chainId == null) {
+      return SendResult.fail(
+        'Missing ${params.isTest ? 'testnet' : 'mainnet'} chain ID for $coinType',
+      );
     }
-    final chainId = resolvedChainId ?? 1;
+    final rpc =
+        EvmSender.resolveRpcOverride(chainConfig, isTest: params.isTest) ??
+        EthAPI.walletRpcUrl(coinType, isTest: params.isTest);
+    final remoteChain = await EthAPI.init(coinType, rpc, null).getChainId();
+    if (remoteChain.error || remoteChain.data != BigInt.from(chainId)) {
+      return SendResult.fail(
+        'RPC chain ID does not match the selected network',
+      );
+    }
     final gas = getCoinGas(coinType, contract: true);
 
     // Chain balance for gas
@@ -73,6 +86,7 @@ class NftSender implements ChainSender {
           params.fromAddress,
           contract: '',
           isTest: params.isTest,
+          rpc: rpc,
         ) ??
         _errMM();
     if (mmchain.error) return SendResult.fail(mmchain.data?.toString());
@@ -87,6 +101,7 @@ class NftSender implements ChainSender {
           BlockchainType.Ethereum.name,
           coinType,
           isTest: params.isTest,
+          rpc: rpc,
         ) ??
         _errMM();
     if (mmg.error) return SendResult.fail(mmg.data?.toString());
@@ -108,6 +123,7 @@ class NftSender implements ChainSender {
       chainId: chainId,
       contractAddress: params.contractAddress,
       isTest: params.isTest,
+      rpc: rpc,
       privateKey: params.privateKey,
       tokenId: tokenId,
       nftStandard: nftStandard,
@@ -135,6 +151,7 @@ class NftSender implements ChainSender {
           coinType,
           signStr,
           netMode: params.isTest ? 'test' : 'main',
+          rpc: rpc,
         ) ??
         _errMM();
 
@@ -156,6 +173,7 @@ class NftSender implements ChainSender {
     required String nftStandard,
     required int nftQuantity,
     bool isTest = false,
+    required String rpc,
     String? privateKey,
   }) async {
     final gasPriceHex = _dataUtils.bigIntToHex(gasPrice, need0x: false);
@@ -183,6 +201,7 @@ class NftSender implements ChainSender {
       coinType,
       fromAddress,
       netMode: isTest ? 'test' : 'main',
+      rpc: rpc,
     );
     if (mmn.error) return SendResult.fail(mmn.data?.toString());
     final nonceHex = _dataUtils.bigIntToHex(mmn.data, need0x: false);

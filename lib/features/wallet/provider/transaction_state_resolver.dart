@@ -711,29 +711,21 @@ class TransactionStateResolver {
   // ---------- per-chain resolvers ----------
 
   Future<int> _resolveEth(TransationRecordModel trm) async {
-    final bool isTest = trm.isTest != 0;
-    final String? customRpc = _receiptRpc(trm);
-    final MessageModel mm = await _tokenViewApi.getTransactionReceiptEth(
+    final hash = trm.txHash;
+    final network = trm.isTest;
+    if (network != 0 && network != 1) return -1;
+    final message = await _tokenViewApi.getTransactionReceiptEth(
       trm.coin['coinType'],
-      trm.txHash,
-      isTest: isTest,
-      rpc: customRpc,
+      hash,
+      isTest: network == 1,
+      rpc: _receiptRpc(trm),
     );
-    if (mm.error) return -1;
-    dynamic receipt = mm.data;
-    if (customRpc == null) {
-      if (receipt is! Map ||
-          receipt['error'] is! Map ||
-          receipt['error']['code'] != 0) {
-        return -1;
-      }
-      receipt = receipt['result'];
-    }
+    if (trm.txHash != hash || trm.isTest != network || message.error) return -1;
+    final receipt = message.data;
     if (receipt == null) return 0;
-    if (receipt is! Map ||
-        (receipt['transactionHash'] != null &&
-            receipt['transactionHash'].toString().toLowerCase() !=
-                trm.txHash.toLowerCase())) {
+    final actualHash = receipt is Map ? receipt['transactionHash'] : null;
+    if (actualHash is! String ||
+        actualHash.toLowerCase() != hash.toLowerCase()) {
       return -1;
     }
     return _statusFromHex(receipt['status']);
