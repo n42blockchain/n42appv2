@@ -55,30 +55,6 @@ void main() {
         build: () => ProxyConfig.tokenviewContractCreator,
         path: '/v1/tokenview/contract/creator',
       ),
-      'tokenviewChainHeights': (
-        build: () => ProxyConfig.tokenviewChainHeights,
-        path: '/v1/tokenview/chain/heights',
-      ),
-      'tokenviewChainInfo': (
-        build: () => ProxyConfig.tokenviewChainInfo,
-        path: '/v1/tokenview/chain/info',
-      ),
-      'tokenviewTokenInfo': (
-        build: () => ProxyConfig.tokenviewTokenInfo,
-        path: '/v1/tokenview/token/info',
-      ),
-      'tokenviewTokenSupply': (
-        build: () => ProxyConfig.tokenviewTokenSupply,
-        path: '/v1/tokenview/token/supply',
-      ),
-      'tokenviewMarketInfo': (
-        build: () => ProxyConfig.tokenviewMarketInfo,
-        path: '/v1/tokenview/market/info',
-      ),
-      'tokenviewStablecoinEvents': (
-        build: () => ProxyConfig.tokenviewStablecoinEvents,
-        path: '/v1/tokenview/stablecoin/events',
-      ),
       'bundler': (
         build: () => ProxyConfig.bundler('8453'),
         path: '/v1/bundler/8453',

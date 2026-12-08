@@ -3,14 +3,9 @@ import 'dart:ui';
 import 'package:n42_wallet/core/config/proxy_config.dart';
 import 'package:n42_wallet/core/network/external_http.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
-import 'package:n42_wallet/features/wallet/models/tokenview/chain_abstract.dart';
-import 'package:n42_wallet/features/wallet/models/tokenview/coin_market_info.dart';
-import 'package:n42_wallet/features/wallet/models/tokenview/stablecoin_event.dart';
-import 'package:n42_wallet/features/wallet/models/tokenview/token_metadata.dart';
 import 'package:n42_wallet/features/wallet/models/tokenview/parse_helpers.dart';
-import 'package:n42_wallet/features/wallet/models/tokenview/token_supply_info.dart';
 
-/// TokenView 增强 API — Gas 预测、Mempool、合约创建者
+/// Gas 预测、Mempool 和合约创建者查询。
 class TokenViewEnhancedApi {
   const TokenViewEnhancedApi();
 
@@ -92,121 +87,6 @@ class TokenViewEnhancedApi {
     } catch (e) {
       AppLogger.w('TokenViewEnhanced', 'getContractCreator error: $e');
       return null;
-    }
-  }
-
-  // ── Chain Heights ─────────────────────────────────────────
-
-  /// All chain latest block heights (cached 15s on server)
-  Future<Map<String, int>?> getChainHeights() async {
-    try {
-      final raw = await ExternalHttp.get(ProxyConfig.tokenviewChainHeights);
-      if (raw == null || raw is! Map) return null;
-      final data = raw['data'];
-      if (data == null || data is! Map) return null;
-      return Map<String, dynamic>.from(data)
-          .map((key, value) => MapEntry(key, toIntSafe(value) ?? 0));
-    } catch (e) {
-      AppLogger.w('TokenViewEnhanced', 'getChainHeights error: $e');
-      return null;
-    }
-  }
-
-  // ── Chain Info ────────────────────────────────────────────
-
-  /// Chain basic information (cached 6h on server)
-  Future<ChainAbstract?> getChainInfo(String chain) async {
-    try {
-      final raw = await ExternalHttp.get(
-        '${ProxyConfig.tokenviewChainInfo}?chain=${Uri.encodeComponent(chain)}',
-      );
-      if (raw == null || raw is! Map) return null;
-      final data = raw['data'];
-      if (data == null || data is! Map) return null;
-      return ChainAbstract.fromJson(Map<String, dynamic>.from(data));
-    } catch (e) {
-      AppLogger.w('TokenViewEnhanced', 'getChainInfo error: $e');
-      return null;
-    }
-  }
-
-  // ── Token Info ────────────────────────────────────────────
-
-  /// Token metadata by contract (cached 24h on server)
-  Future<TokenMetadata?> getTokenInfo(String chain, String contract) async {
-    try {
-      final raw = await ExternalHttp.get(
-        '${ProxyConfig.tokenviewTokenInfo}?chain=${Uri.encodeComponent(chain)}&contract=${Uri.encodeComponent(contract)}',
-      );
-      if (raw == null || raw is! Map) return null;
-      final data = raw['data'];
-      if (data == null || data is! Map) return null;
-      return TokenMetadata.fromJson(Map<String, dynamic>.from(data));
-    } catch (e) {
-      AppLogger.w('TokenViewEnhanced', 'getTokenInfo error: $e');
-      return null;
-    }
-  }
-
-  // ── Token Supply ──────────────────────────────────────────
-
-  /// Token supply data (cached 1h on server)
-  Future<TokenSupplyInfo?> getTokenSupply(String chain, String contract) async {
-    try {
-      final raw = await ExternalHttp.get(
-        '${ProxyConfig.tokenviewTokenSupply}?chain=${Uri.encodeComponent(chain)}&contract=${Uri.encodeComponent(contract)}',
-      );
-      if (raw == null || raw is! Map) return null;
-      final data = raw['data'];
-      if (data == null || data is! Map) return null;
-      return TokenSupplyInfo.fromJson(Map<String, dynamic>.from(data));
-    } catch (e) {
-      AppLogger.w('TokenViewEnhanced', 'getTokenSupply error: $e');
-      return null;
-    }
-  }
-
-  // ── Market Info ───────────────────────────────────────────
-
-  /// Market info for a coin (cached 60s on server)
-  Future<CoinMarketInfo?> getMarketInfo(String coin) async {
-    try {
-      final raw = await ExternalHttp.get(
-        '${ProxyConfig.tokenviewMarketInfo}?coin=${Uri.encodeComponent(coin)}',
-      );
-      if (raw == null || raw is! Map) return null;
-      final data = raw['data'];
-      if (data == null || data is! Map) return null;
-      return CoinMarketInfo.fromJson(Map<String, dynamic>.from(data));
-    } catch (e) {
-      AppLogger.w('TokenViewEnhanced', 'getMarketInfo error: $e');
-      return null;
-    }
-  }
-
-  // ── Stablecoin Events ────────────────────────────────────
-
-  /// Stablecoin mint/burn/freeze events (cached 5min on server)
-  Future<List<StablecoinEvent>> getStablecoinEvents(
-    String coin,
-    String action, {
-    int page = 1,
-    int size = 10,
-  }) async {
-    try {
-      final raw = await ExternalHttp.get(
-        '${ProxyConfig.tokenviewStablecoinEvents}?coin=${Uri.encodeComponent(coin)}&action=${Uri.encodeComponent(action)}&page=$page&size=$size',
-      );
-      if (raw == null || raw is! Map) return [];
-      final data = raw['data'];
-      if (data is! List) return [];
-      return data
-          .whereType<Map>()
-          .map((e) => StablecoinEvent.fromJson(Map<String, dynamic>.from(e)))
-          .toList();
-    } catch (e) {
-      AppLogger.w('TokenViewEnhanced', 'getStablecoinEvents error: $e');
-      return [];
     }
   }
 }

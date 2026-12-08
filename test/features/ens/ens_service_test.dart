@@ -52,6 +52,11 @@ void main() {
       expect(EnsService.isEnsName('user.n42'), isTrue);
     });
 
+    test('recognises the current SNS suffix and the legacy Solana suffix', () {
+      expect(EnsService.detectProtocol('Team.Alice.SNS'), DomainProtocol.sns);
+      expect(EnsService.detectProtocol('alice.sol'), DomainProtocol.sns);
+    });
+
     test('app.xyz is recognised as ENS', () {
       expect(EnsService.isEnsName('app.xyz'), isTrue);
     });

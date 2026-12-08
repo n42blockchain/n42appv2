@@ -43,6 +43,8 @@ class ProxyConfig {
   static String get walletChainTokens => '$_normalizedBaseUrl/v1/chains/coins';
   static String ethereumEns(String operation) =>
       '$_normalizedBaseUrl/v1/ens/$operation';
+  static String solanaNameService(String operation) =>
+      '$_normalizedBaseUrl/v1/sns/$operation';
 
   // ==================== Market (shared, cacheable) ====================
   static String get marketBase => '$_normalizedBaseUrl/v1/market';
@@ -53,7 +55,7 @@ class ProxyConfig {
   static String get marketTrending => '$_normalizedBaseUrl/v1/market/trending';
   static String get marketSearch => '$_normalizedBaseUrl/v1/market/search';
 
-  // ==================== TokenView (shared gas data, cacheable) ====================
+  // ==================== Chain data (legacy proxy routes) ====================
   static String get tokenviewGasNextBlock =>
       '$_normalizedBaseUrl/v1/tokenview/gas/nextblock';
   static String get tokenviewPendingStat =>
@@ -62,18 +64,6 @@ class ProxyConfig {
       '$_normalizedBaseUrl/v1/tokenview/pending/tx';
   static String get tokenviewContractCreator =>
       '$_normalizedBaseUrl/v1/tokenview/contract/creator';
-  static String get tokenviewChainHeights =>
-      '$_normalizedBaseUrl/v1/tokenview/chain/heights';
-  static String get tokenviewChainInfo =>
-      '$_normalizedBaseUrl/v1/tokenview/chain/info';
-  static String get tokenviewTokenInfo =>
-      '$_normalizedBaseUrl/v1/tokenview/token/info';
-  static String get tokenviewTokenSupply =>
-      '$_normalizedBaseUrl/v1/tokenview/token/supply';
-  static String get tokenviewMarketInfo =>
-      '$_normalizedBaseUrl/v1/tokenview/market/info';
-  static String get tokenviewStablecoinEvents =>
-      '$_normalizedBaseUrl/v1/tokenview/stablecoin/events';
 
   // ==================== Bundler (API key protection, low volume) ====================
   static String bundler(String chainId) =>

@@ -16,7 +16,7 @@ enum DomainProtocol {
   /// Unstoppable Domains (.crypto / .wallet / .nft / .blockchain / .dao / …)
   unstoppableDomains,
 
-  /// Solana Name Service (.sol)
+  /// Solana Name Service (.sns / .sol)
   sns,
 
   unknown,
@@ -114,7 +114,7 @@ class EnsProtocolUtils {
   static const n42Suffixes = ['.n42'];
 
   /// Solana Name Service 后缀
-  static const snsSuffixes = ['.sol'];
+  static const snsSuffixes = ['.sns', '.sol'];
 
   /// Unstoppable Domains 后缀（截止 2025 年已发布的 TLD）
   ///

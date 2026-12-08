@@ -25,7 +25,7 @@ Map<String, dynamic>? _ensServiceMapValue(dynamic value) {
 /// 支持 4 种协议（解析优先级从高到低）：
 ///
 /// 1. **N42 Name Service** — `.n42` 后缀
-/// 2. **Solana Name Service (SNS)** — `.sol` 后缀，Bonfida 协议
+/// 2. **Solana Name Service (SNS)** — `.sns` 和 `.sol`
 /// 3. **Unstoppable Domains (UD)** — `.crypto` / `.wallet` / `.nft` / …
 /// 4. **Ethereum Name Service (ENS)** — `.eth` / `.xyz` / `.app` / …
 ///
@@ -348,7 +348,7 @@ class EnsService {
 
   /// Solana Name Service 正向解析
   ///
-  /// [domain] — .sol 域名（如 alice.sol）
+  /// [domain] — .sns 或 .sol 域名
   Future<EnsResolutionResult?> _resolveWithSns(String domain) =>
       _resolveForward(
         apiCall: () => _tokenViewApi.getSnsResolve(domain),

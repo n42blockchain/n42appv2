@@ -20,12 +20,11 @@ extension TokenViewApiNameService on TokenViewApi {
     }
   }
 
-  Future<MessageModel> _ethereumEns(
-    String operation,
+  Future<MessageModel> _proxyNameLookup(
+    String endpoint,
     Map<String, String> query,
   ) {
-    final uri = Uri.parse(ProxyConfig.ethereumEns(operation))
-        .replace(queryParameters: query);
+    final uri = Uri.parse(endpoint).replace(queryParameters: query);
     return _nsGet(uri.toString());
   }
 
@@ -33,15 +32,17 @@ extension TokenViewApiNameService on TokenViewApi {
 
   /// ENS 正向解析
   Future<MessageModel> getEnsResolve(String domain) =>
-      _ethereumEns('resolve', {'domain': domain});
+      _proxyNameLookup(ProxyConfig.ethereumEns('resolve'), {'domain': domain});
 
   /// N42 链专用 ENS 解析（支持 .n42 后缀域名）
   Future<MessageModel> getN42EnsResolve(String domain) =>
       _nsGet('${url}v1/n42/ens/resolve?domain=$domain');
 
   /// ENS 反向解析（地址 -> 名称）
-  Future<MessageModel> getEnsReverseResolve(String address) =>
-      _ethereumEns('reverse', {'address': address});
+  Future<MessageModel> getEnsReverseResolve(String address) => _proxyNameLookup(
+    ProxyConfig.ethereumEns('reverse'),
+    {'address': address},
+  );
 
   /// N42 ENS 反向解析
   Future<MessageModel> getN42ReverseResolve(String address) =>
@@ -49,11 +50,13 @@ extension TokenViewApiNameService on TokenViewApi {
 
   /// 获取 ENS 头像
   Future<MessageModel> getEnsAvatar(String domain) =>
-      _ethereumEns('avatar', {'domain': domain});
+      _proxyNameLookup(ProxyConfig.ethereumEns('avatar'), {'domain': domain});
 
   /// 获取 ENS 文本记录（email、twitter、github 等）
-  Future<MessageModel> getEnsTextRecords(String domain) =>
-      _ethereumEns('text-records', {'domain': domain});
+  Future<MessageModel> getEnsTextRecords(String domain) => _proxyNameLookup(
+    ProxyConfig.ethereumEns('text-records'),
+    {'domain': domain},
+  );
 
   // -- Unstoppable Domains ----------------------------------------------------
 
@@ -77,11 +80,15 @@ extension TokenViewApiNameService on TokenViewApi {
 
   // -- Solana Name Service (SNS / Bonfida) ------------------------------------
 
-  /// SNS 正向解析：.sol 域名 -> Solana 地址
-  Future<MessageModel> getSnsResolve(String domain) =>
-      _nsGet('${url}v1/sns/resolve?domain=$domain');
+  /// SNS 正向解析：.sns 或 .sol 域名 -> Solana 地址
+  Future<MessageModel> getSnsResolve(String domain) => _proxyNameLookup(
+    ProxyConfig.solanaNameService('resolve'),
+    {'domain': domain},
+  );
 
-  /// SNS 反向解析：Solana 地址 -> .sol 域名
-  Future<MessageModel> getSnsReverseResolve(String address) =>
-      _nsGet('${url}v1/sns/reverse?address=$address');
+  /// SNS 反向解析：Solana 地址 -> .sns 主域名
+  Future<MessageModel> getSnsReverseResolve(String address) => _proxyNameLookup(
+    ProxyConfig.solanaNameService('reverse'),
+    {'address': address},
+  );
 }
