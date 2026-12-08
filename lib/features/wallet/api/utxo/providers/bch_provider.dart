@@ -70,8 +70,9 @@ class BchProvider implements UtxoIndexProvider {
     final data = await _get(
       '${_addressPath(address)}/unspent?limit=$pageSize&offset=${(page - 1) * pageSize}',
     );
-    if (data is! List)
+    if (data is! List) {
       throw const UtxoProviderException('Invalid BCH UTXO list');
+    }
     final result = <Map<String, dynamic>>[];
     for (final item in data) {
       final script = item is Map ? item['pkscript'] : null;
@@ -216,8 +217,9 @@ class BchProvider implements UtxoIndexProvider {
   }
 
   int _confirmations(int height, int tip) {
-    if (height > tip)
+    if (height > tip) {
       throw const UtxoProviderException('BCH tip behind transaction');
+    }
     return tip - height + 1;
   }
 
@@ -236,8 +238,9 @@ class BchProvider implements UtxoIndexProvider {
     } on FormatException {
       throw const UtxoProviderException('Invalid signed BCH transaction');
     }
-    if (bytes.isEmpty)
+    if (bytes.isEmpty) {
       throw const UtxoProviderException('Empty signed BCH transaction');
+    }
     final expected = hex.encode(
       sha256.convert(sha256.convert(bytes).bytes).bytes.reversed.toList(),
     );
