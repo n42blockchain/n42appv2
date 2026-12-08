@@ -24,6 +24,7 @@ import 'package:n42_wallet/features/wallet/api/chain_api/xrp_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/xtz_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/zil_api.dart';
 import 'package:n42_wallet/features/wallet/api/utxo/providers/doge_provider.dart';
+import 'package:n42_wallet/features/wallet/api/utxo/providers/bch_provider.dart';
 import 'package:n42_wallet/features/wallet/api/utxo/providers/dash_insight_provider.dart';
 import 'package:n42_wallet/features/wallet/api/utxo/providers/esplora_provider.dart';
 import 'package:n42_wallet/features/wallet/api/utxo/utxo_index.dart';

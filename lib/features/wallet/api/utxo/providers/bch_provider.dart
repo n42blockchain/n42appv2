@@ -3,71 +3,61 @@
 // Apache License 2.0 and MIT License.
 // See LICENSE file in the project root for full license information.
 
-import 'dart:convert';
-
+import 'package:convert/convert.dart';
+import 'package:crypto/crypto.dart';
 import 'package:decimal/decimal.dart';
-import 'package:n42_wallet/core/network/base_http.dart';
 import 'package:n42_wallet/features/wallet/api/utxo/utxo_index.dart';
+import 'package:n42_wallet/features/wallet/models/transaction/btc_tran_detail.dart';
 
-/// BCH provider using Blockchair for indexing and Tatum RPC for broadcast.
-///
-/// Blockchair's `dashboards/address?state=utxo` returns:
-/// - `address.balance`    -> satoshi int
-/// - `address.script_hex` -> the locking script for this address (P2PKH etc.)
-/// - `utxo[]`             -> {transaction_hash, index, value} (no script)
-/// - `transactions[]`     -> txid strings
-///
-/// Since all returned UTXOs belong to the queried address, `address.script_hex`
-/// is the correct locking script for every one of them — no per-tx lookup and
-/// no base58 derivation needed.
-///
-/// Blockchair free tier can return HTTP 430 under load; the registry's
-/// circuit-breaker + backend fallback cover that.
+/// Bitcoin Cash mainnet reads and signed transaction submission via Haskoin.
 class BchProvider implements UtxoIndexProvider {
   BchProvider({UtxoHttpFetch? fetch}) : _fetch = fetch ?? defaultUtxoFetch;
 
+  static const baseUrl = 'https://api.blockchain.info/haskoin-store/bch';
+  static const _timeout = Duration(seconds: 15);
+  static final _hash = RegExp(r'^[a-fA-F0-9]{64}$');
+  static final _plainOutputScript = RegExp(
+    r'^(?:76a914[a-fA-F0-9]{40}88ac|a914[a-fA-F0-9]{40}87|aa20[a-fA-F0-9]{64}87)$',
+  );
+
   final UtxoHttpFetch _fetch;
-
-  static const _blockchairBase = 'https://api.blockchair.com/bitcoin-cash';
-  static const _tatumRpc = 'https://bitcoin-cash-mainnet.gateway.tatum.io';
-  static const _timeout = Duration(seconds: 20);
-
   @override
-  String get id => 'bch-blockchair';
-
+  String get id => 'bch-haskoin';
   @override
   Set<String> get supportedCoins => const {'BCH'};
 
-  Future<HttpStatusResult> _dashboard(
-    String address, {
-    bool withUtxo = false,
-  }) => _fetch(
-    '$_blockchairBase/dashboards/address/${Uri.encodeComponent(address)}'
-    '${withUtxo ? '?state=utxo' : ''}',
-    method: 'GET',
-    timeout: _timeout,
-  );
-
-  Map<String, dynamic> _node(HttpStatusResult result, String address) {
-    if (result.statusCode != 200)
-      throw UtxoProviderException.fromHttp('BCH address', result);
-    final data = result.jsonObject?['data'];
-    final node = data is Map ? data[address] : null;
-    if (node is! Map) {
-      throw UtxoProviderException('BCH address missing in response');
+  Future<Object?> _get(String path) async {
+    final response = await _fetch(
+      '$baseUrl/$path',
+      method: 'GET',
+      timeout: _timeout,
+    );
+    if (response.statusCode != 200) {
+      throw UtxoProviderException.fromHttp('BCH lookup', response);
     }
-    return Map<String, dynamic>.from(node);
+    return decodeBody(response.data);
+  }
+
+  String _addressPath(String address) =>
+      'address/${Uri.encodeComponent(address)}';
+
+  Future<Map> _balance(String address) async {
+    final result = await _get('${_addressPath(address)}/balance');
+    if (result is! Map ||
+        result['address'] is! String ||
+        result['confirmed'] is! int ||
+        result['unconfirmed'] is! int) {
+      throw const UtxoProviderException('Invalid BCH address balance');
+    }
+    return result;
   }
 
   @override
   Future<BigInt> getBalance(String coinType, String address) async {
-    final node = _node(await _dashboard(address, withUtxo: false), address);
-    final balance = node['address'] is Map
-        ? (node['address'] as Map)['balance']
-        : null;
-    if (balance is int) return BigInt.from(balance);
-    if (balance is String) return BigInt.tryParse(balance) ?? BigInt.zero;
-    throw UtxoProviderException('BCH balance missing/invalid');
+    final data = await _balance(address);
+    final balance = (data['confirmed'] as int) + (data['unconfirmed'] as int);
+    if (balance < 0) throw const UtxoProviderException('Invalid BCH balance');
+    return BigInt.from(balance);
   }
 
   @override
@@ -77,35 +67,44 @@ class BchProvider implements UtxoIndexProvider {
     required int page,
     required int pageSize,
   }) async {
-    final node = _node(await _dashboard(address, withUtxo: true), address);
-    final addrInfo = node['address'] is Map
-        ? Map<String, dynamic>.from(node['address'] as Map)
-        : <String, dynamic>{};
-    final script = addrInfo['script_hex'];
-    if (script is! String ||
-        !RegExp(r'^(?:[a-fA-F0-9]{2})+$').hasMatch(script)) {
-      throw UtxoProviderException('BCH UTXO missing address script_hex');
+    final data = await _get(
+      '${_addressPath(address)}/unspent?limit=$pageSize&offset=${(page - 1) * pageSize}',
+    );
+    if (data is! List)
+      throw const UtxoProviderException('Invalid BCH UTXO list');
+    final result = <Map<String, dynamic>>[];
+    for (final item in data) {
+      final script = item is Map ? item['pkscript'] : null;
+      final id = item is Map ? item['txid'] : null;
+      final index = item is Map ? item['index'] : null;
+      final value = item is Map ? item['value'] : null;
+      if (item is! Map ||
+          script is! String ||
+          id is! String ||
+          !_hash.hasMatch(id) ||
+          index is! int ||
+          index < 0 ||
+          value is! int ||
+          value <= 0) {
+        throw const UtxoProviderException('Invalid BCH UTXO');
+      }
+      // Native BCH sends only spend plain output scripts. Leave CashTokens
+      // and unfamiliar scripts out of the input set.
+      if (item['token'] != null ||
+          item['tokenData'] != null ||
+          !_plainOutputScript.hasMatch(script)) {
+        continue;
+      }
+      result.add({
+        'txid': id,
+        'output_no': index,
+        'value': (Decimal.fromInt(value) / Decimal.fromInt(100000000))
+            .toDecimal()
+            .toString(),
+        'hex': script,
+      });
     }
-    final utxos = node['utxo'];
-    if (utxos is! List) return const [];
-
-    final all = <Map<String, dynamic>>[];
-    for (final item in utxos) {
-      if (item is! Map) continue;
-      final txid = item['transaction_hash'];
-      final vout = item['index'];
-      final sat = item['value'];
-      if (txid is! String || vout is! int || sat is! int) continue;
-      final value = (Decimal.fromInt(sat) / Decimal.fromInt(100000000))
-          .toDecimal()
-          .toString();
-      all.add({'txid': txid, 'output_no': vout, 'value': value, 'hex': script});
-    }
-
-    final start = (page - 1) * pageSize;
-    if (start >= all.length) return const [];
-    final end = (start + pageSize).clamp(0, all.length);
-    return all.sublist(start, end);
+    return result;
   }
 
   @override
@@ -115,44 +114,156 @@ class BchProvider implements UtxoIndexProvider {
     required int page,
     required int pageSize,
   }) async {
-    final node = _node(await _dashboard(address, withUtxo: false), address);
-    final txs = node['transactions'];
-    if (txs is! List) return const [];
-    final start = (page - 1) * pageSize;
-    if (start >= txs.length) return const [];
-    final end = (start + pageSize).clamp(0, txs.length);
-    return txs.sublist(start, end);
+    final data = await _get(
+      '${_addressPath(address)}/transactions?limit=$pageSize&offset=${(page - 1) * pageSize}',
+    );
+    if (data is! List) throw const UtxoProviderException('Invalid BCH history');
+    return data.map((row) => _txId(row is Map ? row['txid'] : null)).toList();
+  }
+
+  int? _blockHeight(Map tx) {
+    final block = tx['block'];
+    if (tx['deleted'] != false || block is! Map) {
+      throw const UtxoProviderException('Unknown BCH transaction state');
+    }
+    final height = block['height'];
+    if (height is int && height >= 0) return height;
+    if (block['mempool'] is int) return null;
+    throw const UtxoProviderException('Unknown BCH transaction state');
+  }
+
+  Future<int> _tipHeight() async {
+    final tip = await _get('block/best?notx=true');
+    final height = tip is Map ? tip['height'] : null;
+    if (tip is! Map ||
+        tip['mainchain'] != true ||
+        height is! int ||
+        height < 0) {
+      throw const UtxoProviderException('BCH best block unavailable');
+    }
+    return height;
+  }
+
+  Future<int> getConfirmations(String txId) async {
+    final hash = _txId(txId);
+    final tx = await _get('transaction/$hash');
+    if (tx is! Map || tx['txid'] != hash) {
+      throw const UtxoProviderException('BCH transaction ID mismatch');
+    }
+    final height = _blockHeight(tx);
+    if (height == null) return 0;
+    return _confirmations(height, await _tipHeight());
+  }
+
+  Future<List<BtcTranDetail>> getHistory(
+    String address, {
+    required int start,
+    required int size,
+  }) async {
+    final data = await _get(
+      '${_addressPath(address)}/transactions/full?limit=$size&offset=$start',
+    );
+    if (data is! List) throw const UtxoProviderException('Invalid BCH history');
+    if (data.isEmpty) return const [];
+    final owner = address.toLowerCase().startsWith('bitcoincash:')
+        ? address.toLowerCase()
+        : (await _balance(address))['address'] as String;
+    List<String> addresses(dynamic wireAddress) => [
+      if (wireAddress is String) wireAddress == owner ? address : wireAddress,
+    ];
+    int? tip;
+    final result = <BtcTranDetail>[];
+    for (final tx in data.cast<Map>()) {
+      if (tx['deleted'] == true) continue;
+      final height = _blockHeight(tx);
+      if (height != null) tip ??= await _tipHeight();
+      final outputs = [
+        for (final output in (tx['outputs'] as List).cast<Map>())
+          Output(
+            output['value'] as int,
+            output['pkscript'] as String?,
+            addresses(output['address']),
+          ),
+      ];
+      result.add(
+        BtcTranDetail(
+          null,
+          height ?? -1,
+          _txId(tx['txid']),
+          null,
+          outputs.fold(0, (total, output) => total + output.value),
+          tx['fee'] as int,
+          DateTime.fromMillisecondsSinceEpoch(
+            (tx['time'] as int) * 1000,
+            isUtc: true,
+          ).toIso8601String(),
+          height == null ? 0 : _confirmations(height, tip!),
+          [
+            for (final input in (tx['inputs'] as List).cast<Map>())
+              Input(
+                input['txid'] as String,
+                input['output'] as int,
+                input['sigscript'] as String?,
+                input['value'] as int? ?? 0,
+                addresses(input['address']),
+              ),
+          ],
+          outputs,
+        ),
+      );
+    }
+    return result;
+  }
+
+  int _confirmations(int height, int tip) {
+    if (height > tip)
+      throw const UtxoProviderException('BCH tip behind transaction');
+    return tip - height + 1;
+  }
+
+  String _txId(Object? value) {
+    if (value is! String || !_hash.hasMatch(value)) {
+      throw const UtxoProviderException('Invalid BCH transaction ID');
+    }
+    return value.toLowerCase();
   }
 
   @override
   Future<String> broadcast(String coinType, String rawHex) async {
-    final body = jsonEncode({
-      'jsonrpc': '2.0',
-      'id': 1,
-      'method': 'sendrawtransaction',
-      'params': [rawHex],
-    });
-    final result = await _fetch(
-      _tatumRpc,
+    final List<int> bytes;
+    try {
+      bytes = hex.decode(rawHex);
+    } on FormatException {
+      throw const UtxoProviderException('Invalid signed BCH transaction');
+    }
+    if (bytes.isEmpty)
+      throw const UtxoProviderException('Empty signed BCH transaction');
+    final expected = hex.encode(
+      sha256.convert(sha256.convert(bytes).bytes).bytes.reversed.toList(),
+    );
+    final response = await _fetch(
+      '$baseUrl/transactions',
       method: 'POST',
-      data: body,
-      header: {'content-type': 'application/json'},
+      data: rawHex,
+      header: {'content-type': 'text/plain'},
       timeout: _timeout,
     );
-    final status = result.statusCode;
-    final json = result.jsonObject;
-    if (status != null && status >= 200 && status < 300) {
-      final error = json?['error'];
-      if (error != null) {
-        final msg = error is Map ? error['message'] : error.toString();
-        throw UtxoProviderException('BCH broadcast rejected: $msg');
-      }
-      return requireUtxoBroadcastTxId('BCH', json?['result']);
+    final status = response.statusCode;
+    if (status == null || status < 200 || status >= 300) {
+      throw UtxoProviderException.fromHttp(
+        'BCH broadcast',
+        response,
+        broadcast: true,
+      );
     }
-    throw UtxoProviderException.fromHttp(
-      'BCH broadcast',
-      result,
-      broadcast: true,
-    );
+    final body = response.jsonObject;
+    final id = requireUtxoBroadcastTxId('BCH', body?['txid']);
+    if (id != expected || body?['sent'] == false) {
+      throw const UtxoProviderException(
+        'BCH broadcast outcome is unknown: unverified reply',
+        unknownOutcome: true,
+      );
+    }
+    return id;
   }
 }

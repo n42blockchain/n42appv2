@@ -243,88 +243,169 @@ void main() {
 
   group('BchProvider', () {
     const addr = '1BpEi6DfDAUFd7GtittLSdBeYJvcoaVggu';
+    const cashAddress =
+        'bitcoincash:qpm2qsznhks23z7629mms6s4cwef74vcwvy22gdx6a';
     const script = '76a91476a04053bda0a88bda5177b86a15c3b29f55987388ac';
-    const dashBase = 'https://api.blockchair.com/bitcoin-cash';
+    const base = BchProvider.baseUrl;
+    final hash = 'a' * 64;
 
-    test('balance uses integer balance satoshis', () async {
+    test('balance accounts for unconfirmed spends in satoshis', () async {
       final p = BchProvider(
         fetch: _fetchByUrl({
-          '$dashBase/dashboards/address/$addr': _json({
-            'data': {
-              addr: {
-                'address': {'balance': 5593777459},
-              },
-            },
+          '$base/address/$addr/balance': _json({
+            'address': cashAddress,
+            'confirmed': 5593777459,
+            'unconfirmed': -100,
           }),
         }),
       );
-      expect(await p.getBalance('BCH', addr), BigInt.from(5593777459));
-    });
-
-    test('UTXO uses address script_hex for every output', () async {
-      final p = BchProvider(
-        fetch: _fetchByUrl({
-          '$dashBase/dashboards/address/$addr?state=utxo': _json({
-            'data': {
-              addr: {
-                'address': {'balance': 100, 'script_hex': script},
-                'utxo': [
-                  {'transaction_hash': 'txhash', 'index': 0, 'value': 10238},
-                ],
-              },
-            },
-          }),
-        }),
-      );
-      final utxos = await p.getUtxos('BCH', addr, page: 1, pageSize: 10);
-      expect(utxos, hasLength(1));
-      expect(utxos.first['txid'], 'txhash');
-      expect(utxos.first['output_no'], 0);
-      expect(utxos.first['value'], '0.00010238');
-      expect(utxos.first['hex'], script);
-    });
-
-    test('tx list returns txid strings', () async {
-      final p = BchProvider(
-        fetch: _fetchByUrl({
-          '$dashBase/dashboards/address/$addr': _json({
-            'data': {
-              addr: {
-                'address': {},
-                'transactions': ['tx1', 'tx2'],
-              },
-            },
-          }),
-        }),
-      );
-      expect(await p.getTxList('BCH', addr, page: 1, pageSize: 10), [
-        'tx1',
-        'tx2',
-      ]);
+      expect(await p.getBalance('BCH', addr), BigInt.from(5593777359));
     });
 
     test(
-      'broadcast returns Tatum RPC result and rejects JSON-RPC errors',
+      'UTXO keeps the output locking script and excludes CashTokens',
+      () async {
+        final utxo = {
+          'txid': hash,
+          'index': 0,
+          'value': 10238,
+          'pkscript': script,
+        };
+        final p = BchProvider(
+          fetch: _fetchByUrl({
+            '$base/address/$addr/unspent?limit=10&offset=0': _json([
+              utxo,
+              {
+                ...utxo,
+                'index': 1,
+                'token': {'amount': 1},
+              },
+              {...utxo, 'index': 2, 'pkscript': 'ef$script'},
+            ]),
+          }),
+        );
+        final utxos = await p.getUtxos('BCH', addr, page: 1, pageSize: 10);
+        expect(utxos, [
+          {'txid': hash, 'output_no': 0, 'value': '0.00010238', 'hex': script},
+        ]);
+      },
+    );
+
+    test(
+      'history pages by offset and reads confirmations from the same chain',
       () async {
         final p = BchProvider(
           fetch: _fetchByUrl({
-            'https://bitcoin-cash-mainnet.gateway.tatum.io': _json({
-              'result': 'b' * 64,
+            '$base/address/$addr/transactions?limit=10&offset=10': _json([
+              {'txid': hash},
+            ]),
+            '$base/transaction/$hash': _json({
+              'txid': hash,
+              'deleted': false,
+              'block': {'height': 9, 'position': 1},
+            }),
+            '$base/block/best?notx=true': _json({
+              'height': 10,
+              'mainchain': true,
             }),
           }),
         );
-        expect(await p.broadcast('BCH', 'rawhex'), 'b' * 64);
+        expect(await p.getTxList('BCH', addr, page: 2, pageSize: 10), [hash]);
+        expect(await p.getConfirmations(hash), 2);
+      },
+    );
 
-        final failing = BchProvider(
+    test('a mempool entry is pending and a deleted entry is unknown', () async {
+      final removed = 'b' * 64;
+      final p = BchProvider(
+        fetch: _fetchByUrl({
+          '$base/transaction/$hash': _json({
+            'txid': hash,
+            'deleted': false,
+            'block': {'mempool': 1796723549},
+          }),
+          '$base/transaction/$removed': _json({
+            'txid': removed,
+            'deleted': true,
+            'block': {'mempool': 1796723549},
+          }),
+        }),
+      );
+      expect(await p.getConfirmations(hash), 0);
+      await expectLater(
+        p.getConfirmations(removed),
+        throwsA(isA<UtxoProviderException>()),
+      );
+    });
+
+    test(
+      'history maps the canonical owner back to the wallet address',
+      () async {
+        final p = BchProvider(
           fetch: _fetchByUrl({
-            'https://bitcoin-cash-mainnet.gateway.tatum.io': _json({
-              'error': {'code': -22, 'message': 'TX decode failed'},
+            '$base/address/$addr/balance': _json({
+              'address': cashAddress,
+              'confirmed': 100,
+              'unconfirmed': 0,
             }),
+            '$base/address/$addr/transactions/full?limit=1&offset=0': _json([
+              {
+                'txid': hash,
+                'deleted': false,
+                'block': {'height': 9, 'position': 1},
+                'time': 1796723549,
+                'fee': 100,
+                'inputs': [
+                  {'txid': 'b' * 64, 'output': 0, 'value': 10338},
+                ],
+                'outputs': [
+                  {'address': cashAddress, 'value': 10238, 'pkscript': script},
+                ],
+              },
+            ]),
+            '$base/block/best?notx=true': _json({
+              'height': 10,
+              'mainchain': true,
+            }),
+          }),
+        );
+        final item = (await p.getHistory(addr, start: 0, size: 1)).single;
+        expect(item.confirmations, 2);
+        expect(item.outputs!.single.addresses, [addr]);
+        expect(item.total, 10238);
+      },
+    );
+
+    test(
+      'broadcast submits once and ties acknowledgement to the raw transaction',
+      () async {
+        const expected =
+            '9a538906e6466ebd2617d321f71bc94e56056ce213d366773699e28158e00614';
+        final calls = <(String, String, dynamic)>[];
+        final p = BchProvider(
+          fetch: _fetchByUrl({
+            '$base/transactions': const HttpStatusResult(202, {
+              'txid': expected,
+            }),
+          }, calls: calls),
+        );
+        expect(await p.broadcast('BCH', '00'), expected);
+        expect(calls, [('$base/transactions', 'POST', '00')]);
+
+        final wrongHash = BchProvider(
+          fetch: _fetchByUrl({
+            '$base/transactions': HttpStatusResult(202, {'txid': hash}),
           }),
         );
         await expectLater(
-          failing.broadcast('BCH', '00'),
-          throwsA(isA<UtxoProviderException>()),
+          wrongHash.broadcast('BCH', '00'),
+          throwsA(
+            isA<UtxoProviderException>().having(
+              (e) => e.unknownOutcome,
+              'unknown outcome',
+              isTrue,
+            ),
+          ),
         );
       },
     );

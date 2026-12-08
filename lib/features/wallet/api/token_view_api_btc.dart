@@ -2,8 +2,13 @@ part of 'token_view_api.dart';
 
 final UtxoProviderRegistry _sharedUtxoRegistry = UtxoProviderRegistry();
 
-bool _usesIndependentUtxo(String coinType) =>
-    const {'BTC', 'DOGE', 'LTC', 'DASH'}.contains(coinType.toUpperCase());
+bool _usesIndependentUtxo(String coinType) => const {
+  'BTC',
+  'DOGE',
+  'LTC',
+  'DASH',
+  'BCH',
+}.contains(coinType.toUpperCase());
 
 // ── Bitcoin (BTC) ──────────────────────────────────────────────────────────
 
@@ -33,6 +38,16 @@ extension TokenViewApiBtc on TokenViewApi {
       ..data = '$coin confirmations unavailable';
     if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(hash)) return response;
     const timeout = Duration(seconds: 10);
+
+    if (coin == 'BCH') {
+      try {
+        final count = await BchProvider(fetch: _utxoFetch)
+            .getConfirmations(hash);
+        return MessageModel()..data = count;
+      } on UtxoProviderException catch (error) {
+        return response..data = error.message;
+      }
+    }
 
     if (coin == 'DOGE' || coin == 'DASH') {
       final isDash = coin == 'DASH';

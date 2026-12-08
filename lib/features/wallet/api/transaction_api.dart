@@ -11,6 +11,7 @@ import 'package:n42_wallet/features/wallet/data/transaction_record_dao.dart';
 import 'package:n42_wallet/features/wallet/api/utxo/utxo_index.dart';
 import 'package:n42_wallet/features/wallet/api/utxo/providers/esplora_provider.dart';
 import 'package:n42_wallet/features/wallet/api/utxo/providers/dash_insight_provider.dart';
+import 'package:n42_wallet/features/wallet/api/utxo/providers/bch_provider.dart';
 import 'package:n42_wallet/features/wallet/models/transaction/explorer_response_utils.dart';
 import 'package:n42_wallet/features/wallet/models/transaction/btc_response.dart';
 import 'package:n42_wallet/features/wallet/models/transaction/btc_tran_detail.dart';
@@ -57,6 +58,7 @@ class TransactionApi {
         case 'MOVR':
         case 'GLMR':
         case 'MTR':
+        case 'BCH':
         case 'LTC':
         case 'DASH':
         case 'DOGE':

@@ -51,7 +51,7 @@ extension TransactionApiBtcSolTrx on TransactionApi {
     try {
       final normalizedPage = page ?? 1;
       final size = offset ?? 10;
-      if (const {'BTC', 'LTC', 'DOGE', 'DASH'}.contains(coinType)) {
+      if (const {'BTC', 'LTC', 'DOGE', 'DASH', 'BCH'}.contains(coinType)) {
         if (normalizedPage < 1 || size < 1 || size > 100) {
           throw const FormatException('Invalid UTXO history page');
         }
@@ -64,6 +64,11 @@ extension TransactionApiBtcSolTrx on TransactionApi {
         }
         if (isTest) {
           throw FormatException('$coinType testnet history is unavailable');
+        }
+        if (coinType == 'BCH') {
+          return mm
+            ..data = await BchProvider(fetch: _utxoFetch)
+                .getHistory(address, start: start, size: size);
         }
         if (coinType == 'DASH') {
           return mm..data = await _dashInsightHistory(address, start, size);
