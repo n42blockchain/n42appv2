@@ -1,4 +1,5 @@
 import 'package:n42_wallet/core/config/app_config.dart';
+import 'package:n42_wallet/core/config/proxy_config.dart';
 import 'package:n42_wallet/core/network/base_api.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
@@ -59,15 +60,15 @@ class TokenViewApi {
 
   /// 统一的 GET 请求模板：发起请求、校验状态码、提取数据
   Future<MessageModel> _request(
-    String path, {
+    String requestUrl, {
     int successCode = 200,
     dynamic Function(Map<String, dynamic> response)? extractData,
   }) async {
     try {
       final a = await BaseApi.requestEmptyH.get(
-        '$url$path',
+        requestUrl,
         params: {},
-        header: header,
+        header: ProxyConfig.mergeAuthHeaders(requestUrl, header),
       );
       final mm = MessageModel.error();
       if (a['code'] == successCode) {
@@ -90,17 +91,21 @@ class TokenViewApi {
     String chains = '',
     String coins = '',
   }) {
-    final parts = <String>[];
-    if (chains.isNotEmpty) parts.add('chains=$chains');
-    if (coins.isNotEmpty) parts.add('coins=$coins');
-    final query = parts.isEmpty ? '' : '?${parts.join('&')}';
-    return _request('v2/chains/coins/v2$query');
+    final endpoint = Uri.parse(ProxyConfig.walletCatalog).replace(
+      queryParameters: {
+        if (chains.isNotEmpty) 'chains': chains,
+        if (coins.isNotEmpty) 'coins': coins,
+      },
+    );
+    return _request(endpoint.toString());
   }
 
   /// 获取某主链的所有代币列表
   Future<MessageModel> getTokenListFullname(String fullname) {
+    final endpoint = Uri.parse(ProxyConfig.walletChainTokens)
+        .replace(queryParameters: {'chains': fullname});
     return _request(
-      'v1/chains/coins?chains=$fullname',
+      endpoint.toString(),
       extractData: (a) {
         final List<dynamic> rData = a['data'];
         return rData.isEmpty ? [] : rData[0]['coins'];
@@ -114,7 +119,7 @@ class TokenViewApi {
       return _getIndependentUtxoConfirmations(coinType, txHash);
     }
     return _request(
-      'v1/vipapi/tx/confirmation?coin=${coinType.toLowerCase()}&tx_hash=$txHash',
+      '${url}v1/vipapi/tx/confirmation?coin=${coinType.toLowerCase()}&tx_hash=$txHash',
       successCode: 1,
       extractData: (a) => a['data']['confirmation'],
     );

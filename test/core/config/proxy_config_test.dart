@@ -5,6 +5,19 @@ void main() {
   group('ProxyConfig route builders', () {
     final base = ProxyConfig.baseUrl.replaceFirst(RegExp(r'/+$'), '');
     final routes = <String, ({String Function() build, String path})>{
+      'walletCatalog': (
+        build: () => ProxyConfig.walletCatalog,
+        path: '/v2/chains/coins/v2',
+      ),
+      'walletChainTokens': (
+        build: () => ProxyConfig.walletChainTokens,
+        path: '/v1/chains/coins',
+      ),
+      for (final operation in ['resolve', 'reverse', 'avatar', 'text-records'])
+        'ethereumEns:$operation': (
+          build: () => ProxyConfig.ethereumEns(operation),
+          path: '/v1/ens/$operation',
+        ),
       'marketBase': (build: () => ProxyConfig.marketBase, path: '/v1/market'),
       'marketOhlcv': (
         build: () => ProxyConfig.marketOhlcv,

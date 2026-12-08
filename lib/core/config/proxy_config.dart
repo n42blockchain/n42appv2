@@ -39,6 +39,11 @@ class ProxyConfig {
       ? baseUrl.substring(0, baseUrl.length - 1)
       : baseUrl;
 
+  static String get walletCatalog => '$_normalizedBaseUrl/v2/chains/coins/v2';
+  static String get walletChainTokens => '$_normalizedBaseUrl/v1/chains/coins';
+  static String ethereumEns(String operation) =>
+      '$_normalizedBaseUrl/v1/ens/$operation';
+
   // ==================== Market (shared, cacheable) ====================
   static String get marketBase => '$_normalizedBaseUrl/v1/market';
   static String get marketOhlcv => '$_normalizedBaseUrl/v1/market/ohlcv';
