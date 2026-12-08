@@ -245,6 +245,7 @@ class _NonEvmFeeSelectorState extends State<NonEvmFeeSelector> {
     final formatted = Decimal.parse(
       toEther(fee.toString(), decimals).toString(),
     );
+    final feeText = '$formatted $unit';
 
     return Container(
       padding: EdgeInsets.all(AppSpacing.space8),
@@ -274,9 +275,18 @@ class _NonEvmFeeSelectorState extends State<NonEvmFeeSelector> {
             ),
           ),
           SizedBox(width: AppSpacing.space4),
-          Text(
-            '$formatted $unit',
-            style: AppTypography.body.copyWith(color: mainText),
+          // 与转账页紧凑费用行一致：金额可换行、超长省略，长按看完整值。
+          Flexible(
+            child: Tooltip(
+              message: feeText,
+              child: Text(
+                feeText,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: AppTypography.body.copyWith(color: mainText),
+              ),
+            ),
           ),
         ],
       ),

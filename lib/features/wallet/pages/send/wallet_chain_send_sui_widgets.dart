@@ -115,7 +115,10 @@ mixin _SuiSendWidgetsMixin on _SuiSendLogicMixin {
             ),
             child: Row(
               children: [
-                Flexible(
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: ScreenUtil().setWidth(200),
+                  ),
                   child: Text(
                     S.of(context).g_key_44,
                     style: AppTypography.body.copyWith(

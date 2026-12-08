@@ -1359,8 +1359,8 @@ final Map<String, dynamic> chainUrlConfigsPart1 = <String, dynamic>{
       "isContract": false,
       "mKey": "VET",
       "path": {"legacy": "m/44'/818'/0'/0/0"},
-      "service": "https://mainnet.veblocks.net",
-      "service_test": "https://testnet.veblocks.net",
+      "service": "https://mainnet.vechain.org",
+      "service_test": "https://testnet.vechain.org",
       "chainId": 0,
       "chainId_test": 0,
       "contract": "",
@@ -1374,7 +1374,7 @@ final Map<String, dynamic> chainUrlConfigsPart1 = <String, dynamic>{
     "testnets": [
       {
         "testnetWS": "",
-        "testnetRPC": "https://testnet.veblocks.net",
+        "testnetRPC": "https://testnet.vechain.org",
         "testnetChainID": 0,
         "testnetContract": <String, dynamic>{},
       },

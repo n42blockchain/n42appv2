@@ -72,6 +72,8 @@ void main() {
         ..malformed = problem == 'malformed'
         ..wrongAccount = problem == 'wrong account' ? 'GOTHER' : null;
       final state = await mount(tester, api);
+      // A failed reserve/fee quote must not surface as a balance load error.
+      expect(state.errorMessage, isEmpty);
       state.maxTag();
       expect(state.amountError, isNotEmpty);
       state.amountCheck(value: '1');

@@ -1,5 +1,10 @@
 part of 'wallet_chain_send_btc.dart';
 
+/// 费用行展示金额（satoshi）。输入金额前 `_fee.totalFees` 恒为 0，此时用费率
+/// 模型的预估值兜底，避免刚进页面就显示 "0.0 DASH"。
+int btcFeeDisplaySat(int totalFees, int estimatedFee) =>
+    totalFees > 0 ? totalFees : estimatedFee;
+
 /// UI widget build methods mixin for [_WalletChainSendBtcState].
 ///
 /// Depends on [_BtcSendLogicMixin] for all shared state and business methods.
@@ -58,7 +63,10 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
         children: [
           Row(
             children: [
-              Flexible(
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: ScreenUtil().setWidth(200),
+                ),
                 child: Text(
                   S.of(context).g_key_44,
                   style: AppTypography.body.copyWith(
@@ -208,7 +216,11 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
   /// Compact fee display (replaces the old gasFeeWidgetPrice + gasFeeWidgetBtc).
   Widget buildBtcFeeCompact() {
     final coinType = widget.coinModel.coin['coinType']?.toString() ?? 'BTC';
-    final fees = _fee.totalFees;
+    // totalFees is only computed once an amount is entered (calculateGasFee
+    // returns early while price == 0). Before that, fall back to the fee
+    // model's estimate so the row never displays a misleading "0.0 DASH".
+    final estimatedFee = _btcFeeModel?.currentOption.fee.toInt() ?? 0;
+    final fees = btcFeeDisplaySat(_fee.totalFees, estimatedFee);
     final feesBtc = _fee.loading
         ? '...'
         : '${flustars.NumUtil.divide(fees, 100000000)} $coinType';

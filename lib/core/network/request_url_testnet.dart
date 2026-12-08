@@ -267,9 +267,9 @@ final Map<String, Map<String, dynamic>> _requestUrlTest1 = {
     'rpc': 'https://horizon-testnet.stellar.org',
   },
   'VET': {
-    'api': 'https://testnet.veblocks.net/',
+    'api': 'https://testnet.vechain.org/',
     'browser': 'https://explore-testnet.vechain.org/',
-    'rpc': 'https://testnet.veblocks.net',
+    'rpc': 'https://testnet.vechain.org',
   },
   'IOTX': {
     'api': 'https://api.testnet.iotex.one/',

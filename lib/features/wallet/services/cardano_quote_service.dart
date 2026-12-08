@@ -28,8 +28,7 @@ class CardanoQuoteService {
     }
 
     check();
-    if (api.projectId.trim().isEmpty ||
-        sender.isEmpty ||
+    if (sender.isEmpty ||
         recipient.isEmpty ||
         (!maximum && amount <= BigInt.zero)) {
       throw const FormatException('Cardano quote unavailable');

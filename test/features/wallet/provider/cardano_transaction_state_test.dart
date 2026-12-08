@@ -100,13 +100,15 @@ void main() {
     expect(await resolver.resolveState(record(network: 2)), -1);
     expect(api.calls, 0);
   });
-  test('missing project configuration does not query', () async {
-    final api = _Api(projectId: '');
+  test('missing project configuration still queries via Koios', () async {
+    // Koios needs no Blockfrost key, so an empty project_id must not block
+    // the lookup. The injected _Api stands in for the Koios-backed read.
+    final api = _Api(projectId: '')..body = body();
     expect(
       await TransactionStateResolver(adaApi: api).resolveState(record()),
-      -1,
+      1,
     );
-    expect(api.calls, 0);
+    expect(api.calls, 1);
   });
   for (final field in [
     'hash',

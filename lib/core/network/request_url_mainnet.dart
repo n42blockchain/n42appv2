@@ -287,9 +287,9 @@ final Map<String, Map<String, dynamic>> _requestUrlMain1 = {
     'rpc': 'https://horizon.stellar.org',
   },
   'VET': {
-    'api': 'https://mainnet.veblocks.net/',
+    'api': 'https://mainnet.vechain.org/',
     'browser': 'https://explore.vechain.org/',
-    'rpc': 'https://mainnet.veblocks.net',
+    'rpc': 'https://mainnet.vechain.org',
   },
   'IOTX': {
     'api': 'https://api.iotex.one/',

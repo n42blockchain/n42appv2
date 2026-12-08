@@ -320,24 +320,34 @@ mixin _MemoSendLogicMixin on ConsumerState<WalletChainSendMemo> {
       );
       if (!current()) return;
       if (_isStellarNative) {
-        final api = widget.stellarApi ?? XlmApi();
-        final account = await api.getAccount(address, isTest: isTest);
-        if (!current()) return;
-        if (account.error ||
-            account.data is! Map ||
-            account.data['account_id'] != address) {
-          throw const FormatException('Stellar account quote mismatch');
+        // Reserve/fee quote is optional detail on top of the balance already
+        // loaded above. A failed or in-flight quote must never downgrade the
+        // successful balance load into a "failed to get data" error.
+        try {
+          final api = widget.stellarApi ?? XlmApi();
+          final account = await api.getAccount(address, isTest: isTest);
+          if (!current()) return;
+          if (account.error ||
+              account.data is! Map ||
+              account.data['account_id'] != address) {
+            throw const FormatException('Stellar account quote mismatch');
+          }
+          final ledger = await api.getLatestLedger(isTest: isTest);
+          if (!current()) return;
+          if (ledger.error) {
+            throw const FormatException('Stellar ledger unavailable');
+          }
+          final funds = StellarSpendableBalance.parse(
+            account.data,
+            ledger.data,
+          );
+          if (!current()) return;
+          _stellarFunds = funds;
+          _stellarQuoteContext = (owner, address, isTest);
+          totalGasPrice = funds.fee;
+        } catch (_) {
+          // Quote unavailable: keep the balance, Max stays disabled.
         }
-        final ledger = await api.getLatestLedger(isTest: isTest);
-        if (!current()) return;
-        if (ledger.error) {
-          throw const FormatException('Stellar ledger unavailable');
-        }
-        final funds = StellarSpendableBalance.parse(account.data, ledger.data);
-        _stellarFunds = funds;
-        _stellarQuoteContext = (owner, address, isTest);
-        totalGasPrice = funds.fee;
-        ok = true;
       }
     } catch (_) {
       if (!current()) return;

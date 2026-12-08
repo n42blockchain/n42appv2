@@ -7,6 +7,8 @@ import 'package:n42_wallet/core/network/request_url.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 
+import '../../utils/stellar/spendable_balance.dart';
+
 /// Stellar (XLM) — Horizon REST API
 class XlmApi {
   final Future<dynamic> Function(
@@ -44,18 +46,75 @@ class XlmApi {
 
   static MessageModel _err(dynamic e) => MessageModel.error()..data = e;
 
-  /// 获取账户信息（余额 + sequence number）
+  /// 获取账户信息（余额 + sequence number）。
+  ///
+  /// Horizon answers 404 for an unfunded account. Return a synthetic empty
+  /// account then, so the send page can show a zero balance instead of
+  /// treating a normal unfunded state as a load failure. Real transport
+  /// errors still return an error.
   Future<MessageModel> getAccount(String address, {bool isTest = false}) async {
     try {
-      final data = await BaseApi.requestEmptyH.get(
-        '${_base(isTest)}/accounts/$address',
-        params: {},
-        defaultReturn: false,
-        header: _header,
-      );
+      final response = await lookup('/accounts/$address', isTest: isTest);
+      final status = response.statusCode;
+      if (status == 404) {
+        return MessageModel()
+          ..data = <String, dynamic>{
+            'account_id': address,
+            'sequence': '0',
+            'subentry_count': 0,
+            'num_sponsoring': 0,
+            'num_sponsored': 0,
+            'balances': <dynamic>[
+              <String, dynamic>{
+                'asset_type': 'native',
+                'balance': '0.0000000',
+                'selling_liabilities': '0.0000000',
+              },
+            ],
+          };
+      }
+      if (status == null || status < 200 || status >= 300) {
+        return _err('Stellar account lookup failed');
+      }
+      final data = response.jsonObject;
+      if (data == null) return _err('Invalid Stellar account response');
       return MessageModel()..data = data;
     } catch (e) {
       return _err(e);
+    }
+  }
+
+  /// Native XLM balance in stroops (1 XLM = 10^7 stroops).
+  ///
+  /// Horizon answers 404 for an unfunded account; that is a valid zero
+  /// balance, not a failed read. Any other unsuccessful or malformed response
+  /// returns an error so the caller never mistakes it for a zero balance.
+  Future<MessageModel> getBalance(String address, {bool isTest = false}) async {
+    try {
+      final response = await lookup('/accounts/$address', isTest: isTest);
+      final status = response.statusCode;
+      if (status == 404) return MessageModel()..data = BigInt.zero;
+      if (status == null || status < 200 || status >= 300) {
+        return _err('Stellar account lookup failed');
+      }
+      final body = response.jsonObject;
+      final balances = body?['balances'];
+      if (balances is! List) {
+        return _err('Invalid Stellar account response');
+      }
+      final native = balances
+          .where((entry) => entry is Map && entry['asset_type'] == 'native')
+          .toList();
+      if (native.length != 1) {
+        return _err('Missing or duplicate native Stellar balance');
+      }
+      final raw = native.single['balance'];
+      final text = raw is String ? raw : raw?.toString();
+      return MessageModel()..data = StellarSpendableBalance.stroops(text);
+    } on FormatException catch (error) {
+      return _err(error.message);
+    } catch (error) {
+      return _err(error);
     }
   }
 
@@ -126,7 +185,8 @@ class XlmApi {
         if (tx is String) tx,
         if (ops is List) ...ops.whereType<String>(),
       ];
-      if (parts.isNotEmpty) return 'Stellar rejected the transaction: ${parts.join(', ')}';
+      if (parts.isNotEmpty)
+        return 'Stellar rejected the transaction: ${parts.join(', ')}';
     }
     return 'Stellar rejected the transaction';
   }

@@ -1,5 +1,6 @@
 import 'package:n42_wallet/core/network/base_api.dart';
 import 'package:n42_wallet/core/network/base_http.dart';
+import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 
 /// Read-only lookup on the same fixed network origins used by EgldSender.
 class EgldApi {
@@ -23,6 +24,29 @@ class EgldApi {
   static String _origin(bool isTest) => isTest
       ? 'https://testnet-api.multiversx.com'
       : 'https://api.multiversx.com';
+
+  /// MultiversX native balance. The API returns `balance` as a planck string
+  /// (EGLD has 18 decimals), matching the BigInt convention used elsewhere.
+  /// Returns an error MessageModel on a malformed or failed response so the
+  /// caller never mistakes a failed read for a zero balance.
+  Future<MessageModel> getBalance(
+    String address, {
+    required bool isTest,
+  }) async {
+    try {
+      final data = await _get('${_origin(isTest)}/accounts/$address');
+      if (data is! Map || data['balance'] == null) {
+        return MessageModel.error()..data = 'Invalid account response';
+      }
+      final balance = BigInt.tryParse(data['balance'].toString());
+      if (balance == null) {
+        return MessageModel.error()..data = 'Invalid balance value';
+      }
+      return MessageModel()..data = balance;
+    } catch (e) {
+      return MessageModel.error()..data = e.toString();
+    }
+  }
 
   Future<dynamic> getTransaction(String hash, {required bool isTest}) {
     if (hash.length != 64 || !RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(hash)) {

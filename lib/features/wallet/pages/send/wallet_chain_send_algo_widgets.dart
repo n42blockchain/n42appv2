@@ -191,7 +191,10 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
         children: [
           Row(
             children: [
-              Flexible(
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: ScreenUtil().setWidth(200),
+                ),
                 child: Text(
                   S.of(context).g_key_44,
                   style: AppTypography.body.copyWith(color: mainText),

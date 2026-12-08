@@ -75,7 +75,8 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
         children: [
           Row(
             children: [
-              Flexible(
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: su.setWidth(200)),
                 child: Text(
                   S.of(context).g_key_44,
                   style: AppTypography.body.copyWith(color: mainText),

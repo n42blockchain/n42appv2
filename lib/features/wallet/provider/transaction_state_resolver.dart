@@ -358,9 +358,7 @@ class TransactionStateResolver {
     final ttl = MemoExpiryProof.unsigned(proof, 'ttl');
     final hash = record.txHash.toLowerCase();
     final isTest = record.isTest == 1;
-    if (ttl == null ||
-        _adaApi.projectId.trim().isEmpty ||
-        !RegExp(r'^[0-9a-f]{64}$').hasMatch(hash)) {
+    if (ttl == null || !RegExp(r'^[0-9a-f]{64}$').hasMatch(hash)) {
       return null;
     }
     final tip = await _adaApi.lookup('/blocks/latest', isTest: isTest);
@@ -628,8 +626,7 @@ class TransactionStateResolver {
       record.coinId,
     );
     final hashPattern = RegExp(r'^[0-9a-fA-F]{64}$');
-    if (_adaApi.projectId.trim().isEmpty ||
-        !hashPattern.hasMatch(hash) ||
+    if (!hashPattern.hasMatch(hash) ||
         hash.length != 64 ||
         ![0, 1].contains(network) ||
         record.from1.isEmpty) {

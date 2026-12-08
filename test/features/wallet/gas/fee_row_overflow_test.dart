@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/models/gas_estimate_model.dart';
+import 'package:n42_wallet/features/wallet/models/non_evm_fee_model.dart';
 import 'package:n42_wallet/features/wallet/widgets/gas_selector_widget.dart';
 import 'package:n42_wallet/features/wallet/widgets/non_evm_fee_selector.dart';
 
@@ -123,6 +124,37 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('non-EVM fee settings header also uses elastic layout', (
+    tester,
+  ) async {
+    final model = NonEvmFeeModel.fixed(
+      fee: BigInt.parse('612504517812345678901234567890'),
+      chainSymbol: 'BTC',
+      unit: 'BTC',
+      decimals: 18,
+    );
+    await pumpNarrow(
+      tester,
+      NonEvmFeeSelector(
+        feeModel: model,
+        onSpeedChanged: (_) {},
+        showDetails: false,
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            (widget.data?.contains('BTC') ?? false) &&
+            widget.maxLines == 2 &&
+            widget.overflow == TextOverflow.ellipsis,
+      ),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('short fee rows stay right-aligned', (tester) async {
     await pumpNarrow(
