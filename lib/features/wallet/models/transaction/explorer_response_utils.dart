@@ -46,6 +46,21 @@ BigInt parseExplorerAmount(String? rawValue, int decimals) {
   return BigInt.tryParse(value) ?? BigInt.zero;
 }
 
+List<Map<String, dynamic>>? blockscoutHistoryItems(dynamic payload) {
+  final decoded = normalizeExplorerPayload(payload);
+  if (decoded is! Map || decoded['result'] is! List) return null;
+  final result = decoded['result'] as List;
+  if (decoded['status'] == '1' && result.every((item) => item is Map)) {
+    return _mapList(result);
+  }
+  if (decoded['status'] == '0' &&
+      decoded['message'] == 'No transactions found' &&
+      result.isEmpty) {
+    return const [];
+  }
+  return null;
+}
+
 /// Older proxies ignore the network selector and return mainnet history.
 bool matchesTronExplorerNetwork(dynamic payload, {required bool isTest}) {
   final decoded = normalizeExplorerPayload(payload);

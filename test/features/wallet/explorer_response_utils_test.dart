@@ -2,6 +2,39 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/models/transaction/explorer_response_utils.dart';
 
 void main() {
+  test('only documented Blockscout empty results count as history', () {
+    expect(
+      blockscoutHistoryItems({
+        'status': '0',
+        'message': 'No transactions found',
+        'result': [],
+      }),
+      isEmpty,
+    );
+    expect(
+      blockscoutHistoryItems({'status': '0', 'message': 'NOTOK', 'result': []}),
+      isNull,
+    );
+    expect(
+      blockscoutHistoryItems({
+        'status': '1',
+        'result': ['malformed'],
+      }),
+      isNull,
+    );
+    expect(
+      blockscoutHistoryItems({
+        'status': '1',
+        'result': [
+          {'hash': 'tx'},
+        ],
+      }),
+      [
+        {'hash': 'tx'},
+      ],
+    );
+  });
+
   test('TRON test history requires a test network marker', () {
     expect(matchesTronExplorerNetwork({'result': []}, isTest: true), isFalse);
     expect(matchesTronExplorerNetwork({'result': []}, isTest: false), isTrue);

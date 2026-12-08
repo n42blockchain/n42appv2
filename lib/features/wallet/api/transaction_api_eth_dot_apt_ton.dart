@@ -45,16 +45,23 @@ extension TransactionApiEthDotAptTon on TransactionApi {
         mm.data = null;
         return mm;
       }
-      final requestUrl = proxyChain == null
-          ? '${hostUrl}module=account&action=txlist&address=$address'
-                '&startblock=$fromBlock&page=$page&offset=$offset&sort=desc'
-                '${endBlock != null ? '&endblock=$endBlock' : ''}'
-          : ProxyConfig.explorerTxlist(proxyChain);
+      if (proxyChain != null) {
+        return await _evmProxyHistory(
+          proxyChain,
+          address,
+          fromBlock: fromBlock,
+          endBlock: endBlock,
+          page: page,
+          size: offset,
+        );
+      }
+      final requestUrl =
+          '${hostUrl}module=account&action=txlist&address=$address'
+          '&startblock=$fromBlock&page=$page&offset=$offset&sort=desc'
+          '${endBlock != null ? '&endblock=$endBlock' : ''}';
       final data = await BaseApi.requestEmptyH.get(
         requestUrl,
-        params: proxyChain == null
-            ? {}
-            : {'address': address, 'page': '$page', 'size': '$offset'},
+        params: {},
         header: header,
       );
       final items = extractExplorerItems(data);
@@ -123,6 +130,68 @@ extension TransactionApiEthDotAptTon on TransactionApi {
       mm.data = e.toString();
     }
     return mm;
+  }
+
+  Future<MessageModel> _evmProxyHistory(
+    String chain,
+    String address, {
+    required int? fromBlock,
+    required int? endBlock,
+    required int? page,
+    required int? size,
+  }) async {
+    final endpoint = Uri.parse(ProxyConfig.explorerTxlist(chain)).replace(
+      queryParameters: {
+        'address': address,
+        'page': '${page ?? 1}',
+        'size': '${size ?? 10}',
+      },
+    );
+    final response = await BaseApi.requestEmptyH.requestWithStatus(
+      endpoint.toString(),
+      method: 'GET',
+      timeout: _kProxyExplorerTimeout,
+    );
+    final data = response.data;
+    if (response.statusCode == 200 && hasExplorerItemContainer(data)) {
+      return MessageModel()
+        ..data = extractExplorerItems(data)
+            .map(CommonResponseItemModel.fromJson)
+            .toList();
+    }
+
+    final host = switch (chain) {
+      'eth' => 'eth.blockscout.com',
+      'optimism' => 'optimism.blockscout.com',
+      _ => null,
+    };
+    if (host != null &&
+        (response.statusCode == null ||
+            const {404, 500, 502, 503, 504}.contains(response.statusCode))) {
+      final fallback = Uri.https(host, '/api', {
+        'module': 'account',
+        'action': 'txlist',
+        'address': address,
+        if (fromBlock != null) 'startblock': '$fromBlock',
+        if (endBlock != null) 'endblock': '$endBlock',
+        'page': '${page ?? 1}',
+        'offset': '${size ?? 10}',
+        'sort': 'desc',
+      });
+      final reply = await BaseApi.requestEmptyH.requestWithStatus(
+        fallback.toString(),
+        method: 'GET',
+        timeout: const Duration(seconds: 8),
+      );
+      final rows = reply.statusCode == 200
+          ? blockscoutHistoryItems(reply.data)
+          : null;
+      if (rows != null) {
+        return MessageModel()
+          ..data = rows.map(CommonResponseItemModel.fromJson).toList();
+      }
+    }
+    return MessageModel.error()..data = 'EVM transaction history unavailable';
   }
 
   // ---------------------------------------------------------------------------
