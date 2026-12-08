@@ -5,7 +5,8 @@ import 'package:n42_wallet/core/network/base_http.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/koios_api.dart';
 
 void main() {
-  const addr = 'addr1q97t7asgxkvy0q7s4mu2juuyhjgkqc07xse0u5mjsh287zdjvhjmpn8smcmmznfztpw2myj33pvv5mh00w5nkhckv0rqderqzj';
+  const addr =
+      'addr1q97t7asgxkvy0q7s4mu2juuyhjgkqc07xse0u5mjsh287zdjvhjmpn8smcmmznfztpw2myj33pvv5mh00w5nkhckv0rqderqzj';
   final txHash = 'ab' * 32;
   final blockHash = 'cd' * 32;
 
@@ -29,7 +30,9 @@ void main() {
       final api = provider((url, method, data) async {
         urls.add(url);
         expect(method, 'POST');
-        expect(data, {'_addresses': [addr]});
+        expect(data, {
+          '_addresses': [addr],
+        });
         return HttpStatusResult(200, [
           {'address': addr, 'balance': '15723361'},
         ]);
@@ -51,14 +54,17 @@ void main() {
     });
 
     test('unseen address (empty list) is zero balance', () async {
-      final api = provider((url, method, data) async => HttpStatusResult(200, []));
+      final api = provider(
+        (url, method, data) async => HttpStatusResult(200, []),
+      );
       expect(await api.getBalance(addr, isTest: false), BigInt.zero);
     });
 
     for (final status in [null, 400, 403, 429, 500]) {
       test('non-2xx status $status throws', () async {
         final api = provider(
-          (url, method, data) async => HttpStatusResult(status, {'error': 'nope'}),
+          (url, method, data) async =>
+              HttpStatusResult(status, {'error': 'nope'}),
         );
         expect(
           () => api.getBalance(addr, isTest: false),
@@ -68,7 +74,9 @@ void main() {
     }
 
     test('malformed body throws', () async {
-      final api = provider((url, method, data) async => HttpStatusResult(200, 'x'));
+      final api = provider(
+        (url, method, data) async => HttpStatusResult(200, 'x'),
+      );
       expect(
         () => api.getBalance(addr, isTest: false),
         throwsA(isA<KoiosException>()),
@@ -97,8 +105,29 @@ void main() {
       expect(info['type'], 'shelley');
     });
 
+    test(
+      'rejects missing balances and results for a different address',
+      () async {
+        for (final row in [
+          {'address': addr},
+          {'address': addr, 'balance': '-1'},
+          {'address': 'different-address', 'balance': '100'},
+        ]) {
+          final api = provider(
+            (url, method, data) async => HttpStatusResult(200, [row]),
+          );
+          await expectLater(
+            api.getAddressInfo(addr, isTest: false),
+            throwsA(isA<KoiosException>()),
+          );
+        }
+      },
+    );
+
     test('empty address returns zero lovelace', () async {
-      final api = provider((url, method, data) async => HttpStatusResult(200, []));
+      final api = provider(
+        (url, method, data) async => HttpStatusResult(200, []),
+      );
       final info = await api.getAddressInfo(addr, isTest: false);
       expect(info['amount'], [
         {'unit': 'lovelace', 'quantity': '0'},
@@ -114,7 +143,10 @@ void main() {
           tipCalls++;
           return HttpStatusResult(200, [tip()]);
         }
-        expect(data, {'_addresses': [addr], '_extended': true});
+        expect(data, {
+          '_addresses': [addr],
+          '_extended': true,
+        });
         return HttpStatusResult(200, [
           {
             'tx_hash': txHash,
@@ -176,11 +208,7 @@ void main() {
             'address': addr,
             'value': '2000000',
             'asset_list': [
-              {
-                'policy_id': 'a' * 56,
-                'asset_name': 'TOKEN',
-                'quantity': '5',
-              },
+              {'policy_id': 'a' * 56, 'asset_name': 'TOKEN', 'quantity': '5'},
             ],
           },
         ]);
@@ -248,13 +276,11 @@ void main() {
   group('KoiosProvider.getTransaction', () {
     test('normalizes tx_info to resolver shape', () async {
       final api = provider((url, method, data) async {
-        expect(data, {'_tx_hashes': [txHash]});
+        expect(data, {
+          '_tx_hashes': [txHash],
+        });
         return HttpStatusResult(200, [
-          {
-            'tx_hash': txHash,
-            'block_hash': blockHash,
-            'block_height': 123,
-          },
+          {'tx_hash': txHash, 'block_hash': blockHash, 'block_height': 123},
         ]);
       });
       final tx = await api.getTransaction(txHash, isTest: false);
@@ -267,7 +293,9 @@ void main() {
     });
 
     test('unknown hash throws', () async {
-      final api = provider((url, method, data) async => HttpStatusResult(200, []));
+      final api = provider(
+        (url, method, data) async => HttpStatusResult(200, []),
+      );
       expect(
         () => api.getTransaction(txHash, isTest: false),
         throwsA(isA<KoiosException>()),
@@ -286,7 +314,9 @@ void main() {
     });
 
     test('unknown tx returns 404', () async {
-      final api = provider((url, method, data) async => HttpStatusResult(200, []));
+      final api = provider(
+        (url, method, data) async => HttpStatusResult(200, []),
+      );
       final result = await api.lookup('/txs/$txHash', isTest: false);
       expect(result.statusCode, 404);
       expect(result.jsonObject?['status_code'], 404);
@@ -330,11 +360,7 @@ void main() {
       expect(
         () => api.submit(bytes, isTest: false),
         throwsA(
-          isA<KoiosException>().having(
-            (e) => e.pushed,
-            'pushed',
-            isTrue,
-          ),
+          isA<KoiosException>().having((e) => e.pushed, 'pushed', isTrue),
         ),
       );
     });
@@ -346,11 +372,7 @@ void main() {
       expect(
         () => api.submit(bytes, isTest: false),
         throwsA(
-          isA<KoiosException>().having(
-            (e) => e.pushed,
-            'pushed',
-            isTrue,
-          ),
+          isA<KoiosException>().having((e) => e.pushed, 'pushed', isTrue),
         ),
       );
     });

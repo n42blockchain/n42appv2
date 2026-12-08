@@ -97,13 +97,16 @@ class _Tip {
 }
 
 class KoiosProvider {
-  KoiosProvider({KoiosFetch? fetch, DateTime Function()? now, bool? enableBreaker})
-    : _fetch = fetch ?? _defaultKoiosFetch,
-      _now = now ?? DateTime.now,
-      // Injected transports are test doubles: keep the shared breaker out of
-      // unit tests by default so they stay deterministic and independent.
-      // Tests that exercise the breaker can opt in via enableBreaker.
-      _useBreaker = enableBreaker ?? (fetch == null);
+  KoiosProvider({
+    KoiosFetch? fetch,
+    DateTime Function()? now,
+    bool? enableBreaker,
+  }) : _fetch = fetch ?? _defaultKoiosFetch,
+       _now = now ?? DateTime.now,
+       // Injected transports are test doubles: keep the shared breaker out of
+       // unit tests by default so they stay deterministic and independent.
+       // Tests that exercise the breaker can opt in via enableBreaker.
+       _useBreaker = enableBreaker ?? (fetch == null);
 
   final KoiosFetch _fetch;
   final DateTime Function() _now;
@@ -190,7 +193,9 @@ class KoiosProvider {
     final response = await _call(
       '${_base(isTest)}/address_info',
       method: 'POST',
-      data: {'_addresses': [address]},
+      data: {
+        '_addresses': [address],
+      },
       header: const {'content-type': 'application/json'},
     );
     _ensureOk(response, 'Koios address_info', key);
@@ -204,12 +209,14 @@ class KoiosProvider {
       return BigInt.zero;
     }
     final first = list.first;
-    if (first is! Map) {
+    if (first is! Map || first['address'] != address) {
       _noteFailure(key);
-      throw const KoiosException('Koios address_info item is invalid');
+      throw const KoiosException(
+        'Koios address_info returned an unexpected address',
+      );
     }
     final balance = BigInt.tryParse(first['balance']?.toString() ?? '');
-    if (balance == null) {
+    if (balance == null || balance < BigInt.zero) {
       _noteFailure(key);
       throw const KoiosException('Koios address balance is missing');
     }
@@ -229,7 +236,9 @@ class KoiosProvider {
     final response = await _call(
       '${_base(isTest)}/address_info',
       method: 'POST',
-      data: {'_addresses': [address]},
+      data: {
+        '_addresses': [address],
+      },
       header: const {'content-type': 'application/json'},
     );
     _ensureOk(response, 'Koios address_info', key);
@@ -249,20 +258,22 @@ class KoiosProvider {
       };
     }
     final first = list.first;
-    if (first is! Map) {
+    if (first is! Map || first['address'] != address) {
       _noteFailure(key);
-      throw const KoiosException('Koios address_info item is invalid');
+      throw const KoiosException(
+        'Koios address_info returned an unexpected address',
+      );
     }
-    final rawBalance = first['balance']?.toString() ?? '0';
-    if (BigInt.tryParse(rawBalance) == null) {
+    final balance = BigInt.tryParse(first['balance']?.toString() ?? '');
+    if (balance == null || balance < BigInt.zero) {
       _noteFailure(key);
       throw const KoiosException('Koios address balance is invalid');
     }
     _noteSuccess(key);
     return {
-      'address': first['address'] ?? address,
+      'address': address,
       'amount': [
-        {'unit': 'lovelace', 'quantity': rawBalance},
+        {'unit': 'lovelace', 'quantity': balance.toString()},
       ],
       'stake_address': first['stake_address'],
       'type': first['script_address'] == true ? 'script' : 'shelley',
@@ -285,7 +296,10 @@ class KoiosProvider {
     final response = await _call(
       '${_base(isTest)}/address_utxos',
       method: 'POST',
-      data: {'_addresses': [address], '_extended': true},
+      data: {
+        '_addresses': [address],
+        '_extended': true,
+      },
       header: const {'content-type': 'application/json'},
     );
     _ensureOk(response, 'Koios address_utxos', key);
@@ -346,9 +360,9 @@ class KoiosProvider {
           final nameHex = RegExp(r'^[0-9a-fA-F]*$').hasMatch(name)
               ? name.toLowerCase()
               : utf8
-                  .encode(name)
-                  .map((b) => b.toRadixString(16).padLeft(2, '0'))
-                  .join();
+                    .encode(name)
+                    .map((b) => b.toRadixString(16).padLeft(2, '0'))
+                    .join();
           amounts.add({
             'unit': policy.toLowerCase() + nameHex,
             'quantity': quantity.toString(),
@@ -372,10 +386,7 @@ class KoiosProvider {
   }
 
   Future<_Tip> _tip(bool isTest, String key) async {
-    final response = await _call(
-      '${_base(isTest)}/tip',
-      method: 'GET',
-    );
+    final response = await _call('${_base(isTest)}/tip', method: 'GET');
     _ensureOk(response, 'Koios tip', key);
     final list = _asList(response.data);
     if (list == null || list.isEmpty || list.first is! Map) {
@@ -404,10 +415,7 @@ class KoiosProvider {
   /// - `/txs/<hash>` -> 200 with `{hash}` when found, 404 with
   ///   `{status_code:404}` when not (matching Blockfrost's 404 body).
   /// Any other path returns 404 so the resolver stays conservative.
-  Future<HttpStatusResult> lookup(
-    String path, {
-    required bool isTest,
-  }) async {
+  Future<HttpStatusResult> lookup(String path, {required bool isTest}) async {
     final key = _netKey(isTest);
     if (_coolingDown(key)) {
       return const HttpStatusResult(null, null);
@@ -431,7 +439,9 @@ class KoiosProvider {
     final response = await _call(
       '${_base(isTest)}/tx_info',
       method: 'POST',
-      data: {'_tx_hashes': [hash]},
+      data: {
+        '_tx_hashes': [hash],
+      },
       header: const {'content-type': 'application/json'},
     );
     final status = response.statusCode;
@@ -465,7 +475,9 @@ class KoiosProvider {
     final response = await _call(
       '${_base(isTest)}/tx_info',
       method: 'POST',
-      data: {'_tx_hashes': [normalizedHash]},
+      data: {
+        '_tx_hashes': [normalizedHash],
+      },
       header: const {'content-type': 'application/json'},
     );
     _ensureOk(response, 'Koios tx_info', key);

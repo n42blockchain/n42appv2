@@ -70,6 +70,9 @@ class RpcStorageProvider implements SubstrateBalanceProvider {
     if (error != null) {
       throw SubstrateProviderException('RPC error: $error');
     }
+    if (!body.containsKey('result')) {
+      throw const SubstrateProviderException('RPC response is missing result');
+    }
     final value = body['result'];
     // No storage entry means the account was never seen on chain.
     if (value == null) return BigInt.zero;
@@ -127,7 +130,8 @@ class RpcStorageProvider implements SubstrateBalanceProvider {
   /// `AccountInfo` = 4 u32 counters + AccountData. `free` is the first u128.
   static BigInt decodeFreeBalance(String hex) {
     final clean = hex.startsWith('0x') ? hex.substring(2) : hex;
-    if (clean.length % 2 != 0 || clean.length < 64) {
+    if (clean.length < 64 ||
+        !RegExp(r'^(?:[0-9a-fA-F]{2})+$').hasMatch(clean)) {
       throw const SubstrateProviderException('Malformed AccountInfo hex');
     }
     final bytes = _bytesFromHex(clean);

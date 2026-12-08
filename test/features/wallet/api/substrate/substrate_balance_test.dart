@@ -95,6 +95,22 @@ void main() {
       expect(provider.getBalance('KSM', _ksmAddress), completion(BigInt.zero));
     });
 
+    test('rejects a missing result and invalid storage hex', () async {
+      for (final body in [
+        {'jsonrpc': '2.0', 'id': 1},
+        {'jsonrpc': '2.0', 'id': 1, 'result': '0x${'gg' * 40}'},
+      ]) {
+        final fake = _FakeFetch(
+          (_, {required method}) async => HttpStatusResult(200, body),
+        );
+        final provider = RpcStorageProvider(fetch: fake.call);
+        await expectLater(
+          provider.getBalance('KSM', _ksmAddress),
+          throwsA(isA<SubstrateProviderException>()),
+        );
+      }
+    });
+
     test('reads free balance via state_getStorage', () {
       final fake = _FakeFetch(
         (_, {required method}) async => HttpStatusResult(200, {
@@ -270,7 +286,6 @@ class _StubProvider implements SubstrateBalanceProvider {
 
   @override
   final String id;
-  @override
   final Set<String> coins;
   final Future<BigInt> Function() _balance;
 
