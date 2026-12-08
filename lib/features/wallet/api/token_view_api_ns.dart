@@ -67,14 +67,14 @@ extension TokenViewApiNameService on TokenViewApi {
   Future<MessageModel> getUdResolve(String domain, {String? ticker}) =>
       _proxyNameLookup(ProxyConfig.unstoppableDomains('resolve'), {
         'domain': domain,
-        if (ticker != null) 'ticker': ticker,
+        'ticker': ?ticker,
       });
 
   /// Unstoppable Domains 反向解析
   Future<MessageModel> getUdReverseResolve(String address, {String? ticker}) =>
       _proxyNameLookup(ProxyConfig.unstoppableDomains('reverse'), {
         'address': address,
-        if (ticker != null) 'ticker': ticker,
+        'ticker': ?ticker,
       });
 
   // -- Solana Name Service (SNS / Bonfida) ------------------------------------
