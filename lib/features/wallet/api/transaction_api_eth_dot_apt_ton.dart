@@ -162,7 +162,7 @@ extension TransactionApiEthDotAptTon on TransactionApi {
 
     final host = switch (chain) {
       'eth' => 'eth.blockscout.com',
-      'optimism' => 'optimism.blockscout.com',
+      'optimism' => 'explorer.optimism.io',
       _ => null,
     };
     if (host != null &&
@@ -181,6 +181,7 @@ extension TransactionApiEthDotAptTon on TransactionApi {
       final reply = await BaseApi.requestEmptyH.requestWithStatus(
         fallback.toString(),
         method: 'GET',
+        header: {'User-Agent': 'N42 Wallet'},
         timeout: const Duration(seconds: 8),
       );
       final rows = reply.statusCode == 200
