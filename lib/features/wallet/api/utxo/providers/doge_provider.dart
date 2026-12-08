@@ -20,7 +20,7 @@ class DogeProvider implements UtxoIndexProvider {
 
   final UtxoHttpFetch _fetch;
 
-  static const _dogeBase = 'https://dogechain.info/api/v1';
+  static const _dogeBase = 'https://dogechain.com/api/v1';
   static const _blockcypherBase = 'https://api.blockcypher.com/v1/doge/main';
   static const _timeout = Duration(seconds: 20);
 

@@ -173,7 +173,7 @@ void main() {
 
   group('DogeProvider', () {
     const addr = 'DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L';
-    const dogeBase = 'https://dogechain.info/api/v1';
+    const dogeBase = 'https://dogechain.com/api/v1';
 
     test('balance converts decimal coin string to satoshi BigInt', () async {
       final p = DogeProvider(
