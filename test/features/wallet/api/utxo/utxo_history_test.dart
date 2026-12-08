@@ -82,7 +82,14 @@ void main() {
               'total': 123456789,
               'fees': 6,
               'confirmations': 0,
-              'inputs': [],
+              'inputs': [
+                {
+                  'prev_hash': 'b' * 64,
+                  'output_index': 1,
+                  'output_value': 123456795,
+                  'addresses': ['another-address'],
+                },
+              ],
               'outputs': [
                 {
                   'addresses': [owner],
@@ -100,5 +107,6 @@ void main() {
     expect(detail.hash, tx);
     expect(detail.confirmations, 0);
     expect(detail.total, 123456789);
+    expect(detail.inputs!.single.outputValue, 123456795);
   });
 }

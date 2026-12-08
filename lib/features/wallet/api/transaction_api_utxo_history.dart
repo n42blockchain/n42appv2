@@ -144,7 +144,7 @@ extension _TransactionApiUtxoHistory on TransactionApi {
             'block_index': tx['block_index'] ?? -1,
             'inputs': [
               for (final input in tx['inputs'] as List)
-                {
+                <String, dynamic>{
                   ...input as Map,
                   if (input['prev_hash'] == null && input['output_index'] == -1)
                     'prev_hash': '',
