@@ -234,6 +234,11 @@ extension TransactionApiBtcSolTrx on TransactionApi {
       AppLogger.w('TransactionApi', 'trxTransactionInfoHash proxy error: $e');
     }
 
+    if (isTest) {
+      return MessageModel.error()
+        ..data = 'Nile transaction details unavailable';
+    }
+
     try {
       final hostUrl = getHostByCoinMiniName('TRX');
       final requestUrl = '${hostUrl}transaction-info?hash=$hash';
@@ -363,6 +368,9 @@ extension TransactionApiBtcSolTrx on TransactionApi {
         header: header,
         timeout: _kProxyExplorerTimeout,
       );
+      if (!matchesTronExplorerNetwork(data, isTest: isTest)) {
+        return MessageModel.error()..data = 'TRX explorer network unavailable';
+      }
       final items = extractExplorerItems(data);
       if (items.isNotEmpty || hasExplorerItemContainer(data)) {
         mm.data = items
@@ -400,6 +408,9 @@ extension TransactionApiBtcSolTrx on TransactionApi {
         header: header,
         timeout: _kProxyExplorerTimeout,
       );
+      if (!matchesTronExplorerNetwork(data, isTest: isTest)) {
+        return MessageModel.error()..data = 'TRX explorer network unavailable';
+      }
       final items = extractExplorerItems(data);
       if (items.isNotEmpty || hasExplorerItemContainer(data)) {
         mm.data = items

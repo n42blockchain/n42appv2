@@ -46,6 +46,13 @@ BigInt parseExplorerAmount(String? rawValue, int decimals) {
   return BigInt.tryParse(value) ?? BigInt.zero;
 }
 
+/// Older proxies ignore the network selector and return mainnet history.
+bool matchesTronExplorerNetwork(dynamic payload, {required bool isTest}) {
+  final decoded = normalizeExplorerPayload(payload);
+  final network = decoded is Map ? decoded['network'] : null;
+  return isTest ? network == 'test' : network == null || network == 'main';
+}
+
 bool hasExplorerItemContainer(dynamic payload) {
   payload = normalizeExplorerPayload(payload);
   if (payload is List<dynamic>) {

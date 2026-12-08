@@ -2,6 +2,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/models/transaction/explorer_response_utils.dart';
 
 void main() {
+  test('TRON test history requires a test network marker', () {
+    expect(matchesTronExplorerNetwork({'result': []}, isTest: true), isFalse);
+    expect(matchesTronExplorerNetwork({'result': []}, isTest: false), isTrue);
+    expect(
+      matchesTronExplorerNetwork({'network': 'main'}, isTest: true),
+      isFalse,
+    );
+    expect(
+      matchesTronExplorerNetwork({'network': 'test'}, isTest: false),
+      isFalse,
+    );
+    expect(
+      matchesTronExplorerNetwork(
+        '{"network":"test","result":[]}',
+        isTest: true,
+      ),
+      isTrue,
+    );
+  });
+
   group('normalizeExplorerPayload', () {
     test('decodes a JSON response delivered as text', () {
       expect(normalizeExplorerPayload('{"result":[]}'), {'result': []});
