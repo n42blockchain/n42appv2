@@ -37,68 +37,25 @@ void main() {
     },
   );
 
-  test(
-    'wallet catalogs fall back to the public legacy path on proxy 401',
-    () async {
-      for (final entry in [
-        (
-          call: (TokenViewApi api) => api.getChainListAll(),
-          path: 'v2/chains/coins/v2',
-          query: <String, String>{},
-          data: [
-            {
-              'chain_name': 'Ethereum',
-              'coins': ['ETH'],
-            },
-          ],
-          expected: [
-            {
-              'chain_name': 'Ethereum',
-              'coins': ['ETH'],
-            },
-          ],
-        ),
-        (
-          call: (TokenViewApi api) => api.getTokenListFullname('Ethereum'),
-          path: 'v1/chains/coins',
-          query: <String, String>{'chains': 'Ethereum'},
-          data: [
-            {
-              'chain_name': 'Ethereum',
-              'coins': [
-                {'coin_name': 'USDC'},
-              ],
-            },
-          ],
-          expected: [
-            {'coin_name': 'USDC'},
-          ],
-        ),
-      ]) {
-        final requests = <Uri>[];
-        final api = TokenViewApi(
-          walletRead: (uri) async {
-            requests.add(uri);
-            if (requests.length == 1) {
-              return const HttpStatusResult(401, {'error': 'unauthorized'});
-            }
-            return HttpStatusResult(200, {'code': 200, 'data': entry.data});
-          },
-        )..url = 'https://legacy.example/wallet/';
+  test('wallet catalogs return proxy authentication errors', () async {
+    for (final read in [
+      (TokenViewApi api) => api.getChainListAll(),
+      (TokenViewApi api) => api.getTokenListFullname('Ethereum'),
+    ]) {
+      final requests = <Uri>[];
+      final api = TokenViewApi(
+        walletRead: (uri) async {
+          requests.add(uri);
+          return const HttpStatusResult(401, {'error': 'unauthorized'});
+        },
+      )..url = 'https://legacy.example/wallet/';
 
-        final reply = await entry.call(api);
-        expect(reply.error, isFalse);
-        expect(reply.data, entry.expected);
-        expect(requests, hasLength(2));
-        expect(
-          requests.last.path,
-          '/wallet/${entry.path}',
-          reason: 'legacy catalog endpoint',
-        );
-        expect(requests.last.queryParameters, entry.query);
-      }
-    },
-  );
+      final reply = await read(api);
+      expect(reply.error, isTrue);
+      expect(reply.data, 'unauthorized');
+      expect(requests, hasLength(1));
+    }
+  });
 
   test('authoritative name misses and auth errors do not fall back', () async {
     for (final first in [

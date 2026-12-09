@@ -26,6 +26,7 @@ import 'dart:convert';
 
 import 'package:n42_wallet/core/network/base_api.dart';
 import 'package:n42_wallet/core/network/base_http.dart';
+import 'package:n42_wallet/features/wallet/api/chain_api/toncenter_queue.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/ton_address.dart';
 
 typedef TonFetch = Future<HttpStatusResult> Function(
@@ -66,14 +67,14 @@ class TonRpcProvider {
     List<String>? testnetUrls,
     bool? enableBreaker,
   }) : _fetch = fetch ?? _defaultTonFetch,
+       _queue = fetch == null ? TonCenterQueue.shared : null,
        _now = now ?? DateTime.now,
        _useBreaker = enableBreaker ?? (fetch == null),
-       _mainnetUrls = mainnetUrls ?? const [
-         'https://toncenter.com/api/v2/jsonRPC',
-       ],
-       _testnetUrls = testnetUrls ?? const [
-         'https://testnet.toncenter.com/api/v2/jsonRPC',
-       ];
+       _mainnetUrls =
+           mainnetUrls ?? const ['https://toncenter.com/api/v2/jsonRPC'],
+       _testnetUrls =
+           testnetUrls ??
+           const ['https://testnet.toncenter.com/api/v2/jsonRPC'];
 
   static const String tonapiMainnet = 'https://tonapi.io/v2/accounts/';
   static const String tonapiTestnet = 'https://testnet.tonapi.io/v2/accounts/';
@@ -86,6 +87,7 @@ class TonRpcProvider {
   static const Duration _cooldown = Duration(seconds: 60);
 
   final TonFetch _fetch;
+  final TonCenterQueue? _queue;
   final DateTime Function() _now;
   final bool _useBreaker;
   final List<String> _mainnetUrls;
@@ -142,8 +144,8 @@ class TonRpcProvider {
 
   /// Runs a read JSON-RPC call on the first healthy endpoint.
   ///
-  /// Only transport failures, 429s and non-JSON replies advance to the next
-  /// endpoint. A definite JSON-RPC answer (including `ok: false`) is returned
+  /// Transport failures, throttling, server errors and malformed replies
+  /// advance to the next endpoint. A definite JSON-RPC answer (including `ok: false`) is returned
   /// verbatim so callers can distinguish a business error from a dead node.
   Future<Map<String, dynamic>> call(
     String method,
@@ -160,20 +162,25 @@ class TonRpcProvider {
       if (_coolingDown(url)) continue;
       HttpStatusResult response;
       try {
-        response = await _fetch(
+        Future<HttpStatusResult> fetch() => _fetch(
           url,
           method: 'POST',
           data: body,
           header: _jsonHeader,
           timeout: _timeout,
         );
+        response = await (_queue?.run(fetch) ?? fetch());
       } catch (_) {
         _noteFailure(url);
         continue;
       }
-      // Public TonCenter throttles anonymous callers; a 429 is a node
-      // failure for our purposes even though it carries a JSON body.
-      if (response.statusCode == 429) {
+      final status = response.statusCode;
+      if (status == null ||
+          status < 200 ||
+          (status >= 300 && status < 400) ||
+          status == 408 ||
+          status == 429 ||
+          status >= 500) {
         _noteFailure(url);
         continue;
       }
@@ -198,7 +205,7 @@ class TonRpcProvider {
   }) async {
     for (final url in _urls(isTest)) {
       if (_coolingDown(url)) continue;
-      final response = await _fetch(
+      Future<HttpStatusResult> fetch() => _fetch(
         url,
         method: 'POST',
         data: <String, dynamic>{
@@ -210,9 +217,16 @@ class TonRpcProvider {
         header: _jsonHeader,
         timeout: _timeout,
       );
+      final response =
+          await (_queue?.run(fetch, retryThrottled: false) ?? fetch());
       final parsed = _parse(response.data);
-      if (parsed == null) {
-        throw const TonRpcException('Invalid TON sendBoc response');
+      if (response.statusCode != 200 ||
+          parsed == null ||
+          parsed['ok'] != true ||
+          parsed['result'] == null) {
+        throw const TonRpcException(
+          'TON broadcast was not acknowledged; check its status',
+        );
       }
       return parsed;
     }
@@ -237,9 +251,10 @@ class TonRpcProvider {
         return null;
       }
       final value = body['balance'];
-      if (value is String) return BigInt.tryParse(value);
-      if (value is int) return BigInt.from(value);
-      return null;
+      final balance = value is String
+          ? BigInt.tryParse(value)
+          : (value is int ? BigInt.from(value) : null);
+      return balance != null && !balance.isNegative ? balance : null;
     } catch (_) {
       return null;
     }

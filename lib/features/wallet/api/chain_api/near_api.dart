@@ -23,11 +23,8 @@ class NearApi {
   final NearRpcProvider rpcProvider;
   late final String _baseUrl;
 
-  NearApi({
-    this.isTest = false,
-    this.request,
-    NearRpcProvider? provider,
-  }) : rpcProvider = provider ?? NearRpcProvider() {
+  NearApi({this.isTest = false, this.request, NearRpcProvider? provider})
+    : rpcProvider = provider ?? NearRpcProvider() {
     _baseUrl = isTest
         ? 'https://rpc.testnet.near.org'
         : 'https://rpc.mainnet.near.org';
@@ -104,7 +101,7 @@ class NearApi {
     dynamic params,
     dynamic Function(dynamic result) extractor, {
     String errorMsg = 'RPC error',
-    dynamic Function(Map<String, dynamic> error)? onError,
+    MessageModel? Function(Map<String, dynamic> error)? onError,
   }) async {
     try {
       final response = await _rpcResponse(method, params);
@@ -121,7 +118,7 @@ class NearApi {
         final errorMap = Map<String, dynamic>.from(error);
         if (onError != null) {
           final handled = onError(errorMap);
-          if (handled != null) return handled as MessageModel;
+          if (handled != null) return handled;
         }
         return MessageModel()
           ..error = true
@@ -149,7 +146,13 @@ class NearApi {
         'finality': 'final',
         'account_id': accountId,
       },
-      (r) => BigInt.parse(r['amount'] ?? '0'),
+      (r) {
+        final amount = r is Map ? r['amount'] : null;
+        if (amount is! String || !RegExp(r'^\d+$').hasMatch(amount)) {
+          throw const FormatException('Invalid NEAR account amount');
+        }
+        return BigInt.parse(amount);
+      },
       errorMsg: 'Failed to get NEAR account balance',
       onError: (error) {
         if (_isUnknownAccount(error)) {
@@ -182,9 +185,11 @@ class NearApi {
       }
       // Unactivated implicit account: nothing to transfer, zero spendable.
       // Never fail the whole screen for an account that simply has no funds.
-      if (_isUnknownAccount(response['error'] is Map
-          ? Map<String, dynamic>.from(response['error'] as Map)
-          : null)) {
+      if (_isUnknownAccount(
+        response['error'] is Map
+            ? Map<String, dynamic>.from(response['error'] as Map)
+            : null,
+      )) {
         return MessageModel()
           ..data = {'balance': BigInt.zero, 'storageReserve': BigInt.zero};
       }

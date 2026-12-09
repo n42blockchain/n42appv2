@@ -65,13 +65,11 @@ class NearRpcResult {
 
   final String? endpointUsed;
 
-  bool get hasResult =>
-      response != null && response!['result'] != null;
+  bool get hasResult => response != null && response!['result'] != null;
 
-  Map<String, dynamic>? get error =>
-      response?['error'] is Map
-          ? Map<String, dynamic>.from(response!['error'] as Map)
-          : null;
+  Map<String, dynamic>? get error => response?['error'] is Map
+      ? Map<String, dynamic>.from(response!['error'] as Map)
+      : null;
 }
 
 class NearRpcProvider {
@@ -84,15 +82,19 @@ class NearRpcProvider {
   }) : _fetch = fetch ?? _defaultNearFetch,
        _now = now ?? DateTime.now,
        _useBreaker = enableBreaker ?? (fetch == null),
-       _mainnetUrls = mainnetUrls ?? const [
-         'https://rpc.mainnet.near.org',
-         'https://free.rpc.fastnear.com',
-         'https://near.drpc.org',
-       ],
-       _testnetUrls = testnetUrls ?? const [
-         'https://rpc.testnet.near.org',
-         'https://near-testnet.drpc.org',
-       ];
+       _mainnetUrls =
+           mainnetUrls ??
+           const [
+             'https://rpc.mainnet.near.org',
+             'https://free.rpc.fastnear.com',
+             'https://near.drpc.org',
+           ],
+       _testnetUrls =
+           testnetUrls ??
+           const [
+             'https://rpc.testnet.near.org',
+             'https://near-testnet.drpc.org',
+           ];
 
   final NearFetch _fetch;
   final DateTime Function() _now;
@@ -116,10 +118,6 @@ class NearRpcProvider {
   }
 
   List<String> _urls(bool isTest) => isTest ? _testnetUrls : _mainnetUrls;
-  String _netKey(bool isTest) => isTest ? 'near-testnet' : 'near-mainnet';
-
-  String _endpointKey(String url) => '${_netKey(false)}:$url';
-
   bool _coolingDown(String url) {
     if (!_useBreaker) return false;
     final until = _cooldownUntil[url];
@@ -164,7 +162,7 @@ class NearRpcProvider {
     final urls = _urls(isTest);
     NearRpcResult? last;
     for (final url in urls) {
-      if (_coolingDown(_endpointKey(url))) continue;
+      if (_coolingDown(url)) continue;
       HttpStatusResult response;
       try {
         response = await _fetch(
@@ -175,24 +173,24 @@ class NearRpcProvider {
           timeout: _timeout,
         );
       } catch (_) {
-        _noteFailure(_endpointKey(url));
+        _noteFailure(url);
         last = const NearRpcResult(transportFailed: true);
         continue;
       }
       final status = response.statusCode;
       if (status == null || status < 200 || status >= 300) {
-        _noteFailure(_endpointKey(url));
+        _noteFailure(url);
         last = const NearRpcResult(transportFailed: true);
         continue;
       }
       final parsed = _parse(response.data);
       if (parsed == null ||
           (parsed['result'] == null && parsed['error'] == null)) {
-        _noteFailure(_endpointKey(url));
-        last = NearRpcResult(response: parsed, transportFailed: true);
+        _noteFailure(url);
+        last = const NearRpcResult(transportFailed: true);
         continue;
       }
-      _noteSuccess(_endpointKey(url));
+      _noteSuccess(url);
       return NearRpcResult(response: parsed, endpointUsed: url);
     }
     return last ?? const NearRpcResult(transportFailed: true);

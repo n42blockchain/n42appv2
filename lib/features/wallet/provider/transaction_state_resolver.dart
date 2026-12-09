@@ -54,6 +54,7 @@ class TransactionStateResolver {
   final TrxApi _trxApi;
   final XlmApi _xlmApi;
   final AdaApi _adaApi;
+  final AlgoApi _algoApi;
   final EgldApi _egldApi;
   final NearApi Function(bool) _nearApiFactory;
   final SuiApi Function(bool) _suiApiFactory;
@@ -65,6 +66,7 @@ class TransactionStateResolver {
     TrxApi? trxApi,
     XlmApi? xlmApi,
     AdaApi? adaApi,
+    AlgoApi? algoApi,
     EgldApi? egldApi,
     NearApi Function(bool)? nearApiFactory,
   }) : _tokenViewApi = tokenViewApi ?? TokenViewApi(),
@@ -72,6 +74,7 @@ class TransactionStateResolver {
        _trxApi = trxApi ?? TrxApi(),
        _xlmApi = xlmApi ?? XlmApi(),
        _egldApi = egldApi ?? EgldApi(),
+       _algoApi = algoApi ?? AlgoApi(),
        _nearApiFactory = nearApiFactory ?? ((test) => NearApi(isTest: test)),
        _suiApiFactory = suiApiFactory ?? ((test) => SuiApi(isTest: test)),
        _adaApi =
@@ -757,12 +760,16 @@ class TransactionStateResolver {
   }
 
   Future<int> _resolveAlgorand(TransationRecordModel trm) async {
-    final MessageModel mm = await AlgoApi().getTransactionsInfo(
-      trm.txHash,
-      isTest: trm.isTest != 0,
+    final hash = trm.txHash;
+    final network = trm.isTest;
+    final receipt = await _algoApi.getTransactionsInfo(
+      hash,
+      isTest: network != 0,
     );
-    if (mm.error) return 0;
-    return 1;
+    if (trm.txHash != hash || trm.isTest != network) return -1;
+    if (receipt.error || receipt.data is! Map) return 0;
+    final round = receipt.data['confirmed-round'];
+    return round is int && round > 0 ? 1 : 0;
   }
 
   Future<int> _resolveTezos(TransationRecordModel trm) async {

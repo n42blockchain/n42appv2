@@ -75,24 +75,17 @@ class TokenViewApi {
   }
 
   /// Keep deployed wallet reads available while the new proxy routes roll out.
-  /// An HTTP 404 means the new route was not installed. A 401 from the proxy
-  /// means its auth token is unavailable/rejected; for public wallet catalogs
-  /// the legacy endpoint is still authoritative and safe to fall back to.
-  /// Other application errors returned by an installed route stay authoritative.
+  /// Only an HTTP 404 means the new route was not installed. An application
+  /// error returned by an installed route must remain authoritative.
   Future<MessageModel> _readWalletResource(
     String endpoint,
     Map<String, String> query, {
     String? legacyPath,
-    bool fallbackOnUnauthorized = false,
   }) async {
     try {
       final proxy = Uri.parse(endpoint).replace(queryParameters: query);
       var response = await _read(proxy);
-      final canFallback =
-          legacyPath != null &&
-          (response.statusCode == 404 ||
-              (fallbackOnUnauthorized && response.statusCode == 401));
-      if (canFallback) {
+      if (response.statusCode == 404 && legacyPath != null) {
         final legacy = Uri.parse(url).resolve(legacyPath);
         response = await _read(legacy.replace(queryParameters: query));
       }
@@ -112,24 +105,16 @@ class TokenViewApi {
   Future<MessageModel> getChainListAll({
     String chains = '',
     String coins = '',
-  }) => _readWalletResource(
-    ProxyConfig.walletCatalog,
-    {
-      if (chains.isNotEmpty) 'chains': chains,
-      if (coins.isNotEmpty) 'coins': coins,
-    },
-    legacyPath: 'v2/chains/coins/v2',
-    fallbackOnUnauthorized: true,
-  );
+  }) => _readWalletResource(ProxyConfig.walletCatalog, {
+    if (chains.isNotEmpty) 'chains': chains,
+    if (coins.isNotEmpty) 'coins': coins,
+  }, legacyPath: 'v2/chains/coins/v2');
 
   /// 获取某主链的所有代币列表
   Future<MessageModel> getTokenListFullname(String fullname) async {
-    final reply = await _readWalletResource(
-      ProxyConfig.walletChainTokens,
-      {'chains': fullname},
-      legacyPath: 'v1/chains/coins',
-      fallbackOnUnauthorized: true,
-    );
+    final reply = await _readWalletResource(ProxyConfig.walletChainTokens, {
+      'chains': fullname,
+    }, legacyPath: 'v1/chains/coins');
     if (reply.error) return reply;
     final chains = reply.data;
     if (chains is! List) {

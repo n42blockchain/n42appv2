@@ -15,22 +15,23 @@ class TonApi {
 
   Future<MessageModel> getBalanceTon(String address) async {
     try {
-      final response = await _rpc.call(
-        'getAddressBalance',
-        {'address': address},
-        isTest: isTestNet,
-      );
+      final response = await _rpc.call('getAddressBalance', {
+        'address': address,
+      }, isTest: isTestNet);
       if (response['ok'] == false) {
         return MessageModel.error()
-          ..data = response['error']?.toString() ??
+          ..data =
+              response['error']?.toString() ??
               response['description']?.toString() ??
               'TON RPC error';
       }
       final result = response['result'];
       if (result is String) {
         final value = BigInt.tryParse(result);
-        if (value != null) return MessageModel()..data = value;
-      } else if (result is int) {
+        if (value != null && !value.isNegative) {
+          return MessageModel()..data = value;
+        }
+      } else if (result is int && result >= 0) {
         return MessageModel()..data = BigInt.from(result);
       }
     } catch (_) {
@@ -43,14 +44,15 @@ class TonApi {
 
   Future<MessageModel> getSeqnoTon(String address) async {
     try {
-      final response = await _rpc.call(
-        'runGetMethod',
-        {'address': address, 'method': 'seqno', 'stack': []},
-        isTest: isTestNet,
-      );
+      final response = await _rpc.call('runGetMethod', {
+        'address': address,
+        'method': 'seqno',
+        'stack': [],
+      }, isTest: isTestNet);
       if (response['ok'] == false) {
         return MessageModel.error()
-          ..data = response['error']?.toString() ??
+          ..data =
+              response['error']?.toString() ??
               response['description']?.toString() ??
               'TON RPC error';
       }
@@ -60,17 +62,23 @@ class TonApi {
       }
       // An uninitialised wallet has no seqno getter; it behaves as seqno 0
       // (same semantics as the old proxy path).
-      if (result['exit_code'] != 0) return MessageModel()..data = 0;
+      final exitCode = result['exit_code'];
+      if (exitCode == -13) return MessageModel()..data = 0;
+      if (exitCode != 0) {
+        return MessageModel.error()..data = 'TON seqno getter failed';
+      }
       final stack = result['stack'];
       if (stack is List && stack.isNotEmpty && stack.first is List) {
         final top = stack.first as List;
-        if (top.length >= 2) {
+        if (top.length >= 2 && top.first == 'num') {
           // TonCenter reports numeric stack items as hex strings ("0x14c97").
           final raw = '${top[1]}';
           final seqno = raw.startsWith('0x')
               ? int.tryParse(raw.substring(2), radix: 16)
               : int.tryParse(raw);
-          if (seqno != null) return MessageModel()..data = seqno;
+          if (seqno != null && seqno >= 0 && seqno <= 0xffffffff) {
+            return MessageModel()..data = seqno;
+          }
         }
       }
       return MessageModel.error()..data = 'Invalid seqno response';
@@ -84,15 +92,8 @@ class TonApi {
   Future<MessageModel> submitTon(String signStr) async {
     try {
       final response = await _rpc.postBoc(signStr, isTest: isTestNet);
-      if (response['ok'] == false) {
-        return MessageModel.error()
-          ..data = response['error']?.toString() ??
-              response['description']?.toString() ??
-              'TON RPC error';
-      }
       final result = response['result'];
-      return MessageModel()
-        ..data = result is Map ? result['@extra'] : result;
+      return MessageModel()..data = result is Map ? result['@extra'] : result;
     } catch (e) {
       return MessageModel.error()..data = e.toString();
     }
@@ -124,9 +125,8 @@ class TonApi {
     String path,
     Map<String, dynamic> query,
   ) async {
-    final uri = Uri.parse('$_v3$path').replace(
-      queryParameters: query.map((k, v) => MapEntry(k, '$v')),
-    );
+    final uri = Uri.parse('$_v3$path')
+        .replace(queryParameters: query.map((k, v) => MapEntry(k, '$v')));
     final r = await TonCenterQueue.shared.run(
       () => BaseApi.requestEmptyH.requestWithStatus(
         uri.toString(),
@@ -176,7 +176,10 @@ class TonApi {
   /// Whether [address] is itself a jetton wallet contract. Tokens sent "to"
   /// a jetton wallet as owner are lost, so the send flow refuses them.
   Future<bool> isJettonWallet(String address) async {
-    final data = await _v3Get('jetton/wallets', {'address': address, 'limit': 1});
+    final data = await _v3Get('jetton/wallets', {
+      'address': address,
+      'limit': 1,
+    });
     final rows = data['jetton_wallets'];
     if (rows is! List) {
       throw const FormatException('Invalid jetton wallet response');
@@ -193,7 +196,6 @@ class TonApi {
       return -1;
     }
   }
-
 }
 
 /// See [TonApi.getTxStateByMessageHash].
@@ -207,12 +209,17 @@ int tonTxState(Object? data) {
   final compute = d['compute_ph'];
   final action = d['action'];
   if (d['aborted'] == true ||
-      (compute is Map && (compute['success'] == false || compute['skipped'] == true)) ||
+      (compute is Map &&
+          (compute['success'] == false || compute['skipped'] == true)) ||
       (action is Map && action['success'] == false)) {
     return 2;
   }
-  if (d['aborted'] != false || compute is! Map || compute['success'] != true ||
-      action is! Map || action['success'] != true || action['msgs_created'] is! int) {
+  if (d['aborted'] != false ||
+      compute is! Map ||
+      compute['success'] != true ||
+      action is! Map ||
+      action['success'] != true ||
+      action['msgs_created'] is! int) {
     return -1;
   }
   return action['msgs_created'] == 1 ? 1 : 2;

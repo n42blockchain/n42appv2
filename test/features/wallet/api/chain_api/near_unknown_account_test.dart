@@ -26,9 +26,7 @@ void main() {
       'name': 'HANDLER_ERROR',
       'cause': {
         'name': 'UNKNOWN_ACCOUNT',
-        'info': {
-          'requested_account_id': 'alice.near',
-        },
+        'info': {'requested_account_id': 'alice.near'},
       },
       'code': -32000,
       'message': 'Server error',
@@ -44,33 +42,42 @@ void main() {
   });
 
   test('getBalance: UNKNOWN_ACCOUNT via message text is zero', () async {
-    final api = apiFor((url, body) => {
-      'error': {
-        'message': 'account x.near does not exist while viewing',
+    final api = apiFor(
+      (url, body) => {
+        'error': {'message': 'account x.near does not exist while viewing'},
       },
-    });
+    );
     final r = await api.getBalance('x.near');
     expect(r.error, isFalse);
     expect(r.data, BigInt.zero);
   });
 
   test('getBalance: a real funded account returns its amount', () async {
-    final api = apiFor((url, body) => {
-      'result': {'amount': '5000000000000000000000000'},
-    });
+    final api = apiFor(
+      (url, body) => {
+        'result': {'amount': '5000000000000000000000000'},
+      },
+    );
     final r = await api.getBalance('alice.near');
     expect(r.error, isFalse);
     expect(r.data, BigInt.parse('5000000000000000000000000'));
   });
 
+  test('missing account amount is an error', () async {
+    final api = apiFor((url, body) => {'result': {}});
+    expect((await api.getBalance('alice.near')).error, isTrue);
+  });
+
   test('getBalance: other RPC errors stay errors', () async {
-    final api = apiFor((url, body) => {
-      'error': {
-        'name': 'HANDLER_ERROR',
-        'cause': {'name': 'INTERNAL_ERROR'},
-        'message': 'boom',
+    final api = apiFor(
+      (url, body) => {
+        'error': {
+          'name': 'HANDLER_ERROR',
+          'cause': {'name': 'INTERNAL_ERROR'},
+          'message': 'boom',
+        },
       },
-    });
+    );
     final r = await api.getBalance('alice.near');
     expect(r.error, isTrue);
   });
@@ -85,10 +92,7 @@ void main() {
     final api = apiFor((url, body) => unknownAccount());
     final r = await api.getTransferBalance('alice.near');
     expect(r.error, isFalse);
-    expect(r.data, {
-      'balance': BigInt.zero,
-      'storageReserve': BigInt.zero,
-    });
+    expect(r.data, {'balance': BigInt.zero, 'storageReserve': BigInt.zero});
   });
 
   test('getTransferBalance: funded account still computes reserve', () async {

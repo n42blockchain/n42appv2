@@ -41,12 +41,15 @@ void main() {
     ]);
   });
 
-  test('no wait when the previous request is older than the interval', () async {
-    await queue.run(() async => ok());
-    time.now = time.now.add(const Duration(seconds: 5));
-    await queue.run(() async => ok());
-    expect(time.waits, isEmpty);
-  });
+  test(
+    'no wait when the previous request is older than the interval',
+    () async {
+      await queue.run(() async => ok());
+      time.now = time.now.add(const Duration(seconds: 5));
+      await queue.run(() async => ok());
+      expect(time.waits, isEmpty);
+    },
+  );
 
   test('retries a 429 twice, then succeeds', () async {
     var n = 0;
@@ -68,6 +71,16 @@ void main() {
     expect(n, 3); // first try + 2 retries
   });
 
+  test('a throttled broadcast uses one request', () async {
+    var count = 0;
+    final result = await queue.run(() async {
+      count++;
+      return limited;
+    }, retryThrottled: false);
+    expect(result.statusCode, 429);
+    expect(count, 1);
+  });
+
   test('other errors are not retried', () async {
     var n = 0;
     final r = await queue.run(() async {
@@ -85,18 +98,21 @@ void main() {
     expect((await next).data, 'after');
   });
 
-  test('a request queued during a retry waits for it (keeps its turn)', () async {
-    final order = <String>[];
-    var n = 0;
-    final first = queue.run(() async {
-      order.add('first#${++n}');
-      return n < 2 ? limited : ok();
-    });
-    final second = queue.run(() async {
-      order.add('second');
-      return ok();
-    });
-    await Future.wait([first, second]);
-    expect(order, ['first#1', 'first#2', 'second']);
-  });
+  test(
+    'a request queued during a retry waits for it (keeps its turn)',
+    () async {
+      final order = <String>[];
+      var n = 0;
+      final first = queue.run(() async {
+        order.add('first#${++n}');
+        return n < 2 ? limited : ok();
+      });
+      final second = queue.run(() async {
+        order.add('second');
+        return ok();
+      });
+      await Future.wait([first, second]);
+      expect(order, ['first#1', 'first#2', 'second']);
+    },
+  );
 }

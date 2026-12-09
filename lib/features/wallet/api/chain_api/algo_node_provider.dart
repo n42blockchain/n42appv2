@@ -35,14 +35,13 @@ Future<HttpStatusResult> _defaultAlgoFetch(
   dynamic data,
   Map<String, String>? header,
   Duration? timeout,
-}) =>
-    BaseApi.requestEmptyH.requestWithStatus(
-      url,
-      method: method,
-      data: data,
-      header: header,
-      timeout: timeout,
-    );
+}) => BaseApi.requestEmptyH.requestWithStatus(
+  url,
+  method: method,
+  data: data,
+  header: header,
+  timeout: timeout,
+);
 
 /// Thrown when every configured node failed at the transport level (no usable
 /// HTTP response). Callers turn this into a MessageModel error.
@@ -54,9 +53,8 @@ class AlgoNodeException implements Exception {
 }
 
 /// Reads address / transaction data from a list of keyless Algorand REST nodes,
-/// falling over on transport failures only. A definite HTTP response (2xx or a
-/// business code such as 404 for an unheld ASA) is returned to the caller —
-/// it is an answer, not a node failure, so it must not trigger a fail-over.
+/// falling over on transport, throttling and server failures. A business code
+/// such as 404 for an unheld ASA is returned to the caller.
 class AlgoNodeProvider {
   AlgoNodeProvider({AlgoFetch? fetch, DateTime Function()? now})
     : _fetch = fetch ?? _defaultAlgoFetch,
@@ -125,16 +123,11 @@ class AlgoNodeProvider {
           timeout: const Duration(seconds: 15),
         );
         final status = result.statusCode;
-        if (status == null) {
-          // Transport failure: this node is unreachable, try the next one.
-          _noteFailure(base);
-          continue;
-        }
-        // A 2xx whose body is not a JSON object is the exact failure mode of
-        // the parked legacy domain (HTTP 200 + HTML). Treat it as a dead node
-        // and fail over. Definite non-2xx codes (e.g. 404 for an unheld ASA)
-        // are business answers and are returned untouched.
-        if (status >= 200 && status < 300 && result.jsonObject == null) {
+        if (status == null ||
+            status == 408 ||
+            status == 429 ||
+            status >= 500 ||
+            result.jsonObject == null) {
           _noteFailure(base);
           continue;
         }
