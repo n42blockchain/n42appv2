@@ -63,7 +63,8 @@ void main() {
       'contractTest': 'test-asset-id',
     }
     ..address = 'SENDER'
-    ..balance = balance ?? BigInt.from(10000000);
+    ..balance = balance ?? BigInt.from(10000000)
+    ..other = AlgoModel.fromMinBalance(BigInt.from(100000));
 
   Future<dynamic> mount(WidgetTester tester, {BigInt? balance}) async {
     await tester.pumpWidget(
@@ -94,22 +95,26 @@ void main() {
         state.amountCheck(value: value);
         expect(state.amountErrorMessage, isNotEmpty, reason: value);
       }
-      state.amountCheck(value: '9.999');
+      // 10 ALGO - 0.1 reserve - 0.001 fee = 9.899 ALGO.
+      state.amountCheck(value: '9.899');
       expect(state.amountErrorMessage, isEmpty);
-      expect(state.transferValue, BigInt.from(9999000));
+      expect(state.transferValue, BigInt.from(9899000));
+      // 9.999 would leave the account below its 0.1 ALGO minimum balance.
+      state.amountCheck(value: '9.999');
+      expect(state.amountErrorMessage, isNotEmpty);
       state.amountCheck(value: '10');
       expect(state.amountErrorMessage, isNotEmpty);
     },
   );
 
-  testWidgets('ALGO Max subtracts the fixed fee and clamps at zero', (
+  testWidgets('ALGO Max leaves the reserve, subtracts the fee, clamps at zero', (
     tester,
   ) async {
     final state = await mount(tester, balance: BigInt.from(10000000));
     state.totalGasPrice = BigInt.from(1000);
     await state.maxTag();
-    expect(state.transferValue, BigInt.from(9999000));
-    expect(state.valueTextEditingController.text, '9.999');
+    expect(state.transferValue, BigInt.from(9899000));
+    expect(state.valueTextEditingController.text, '9.899');
     expect(state.amountErrorMessage, isEmpty);
 
     state.widget.coinModel.balance = BigInt.from(1000);

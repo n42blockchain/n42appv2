@@ -57,44 +57,46 @@ class _AASendPageState extends State<AASendPage>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_key_48),
-      body: Stack(
-        children: [
-          SingleChildScrollView(
-            padding: EdgeInsets.all(AppSpacing.space6),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // 发送方信息
-                buildFromSection(),
-                SizedBox(height: AppSpacing.space6),
+      body: SafeArea(
+        child: Stack(
+          children: [
+            SingleChildScrollView(
+              padding: EdgeInsets.all(AppSpacing.space6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // 发送方信息
+                  buildFromSection(),
+                  SizedBox(height: AppSpacing.space6),
 
-                // 接收方地址
-                buildToSection(),
-                SizedBox(height: AppSpacing.space6),
+                  // 接收方地址
+                  buildToSection(),
+                  SizedBox(height: AppSpacing.space6),
 
-                // 金额输入
-                buildAmountSection(),
-                SizedBox(height: AppSpacing.space6),
+                  // 金额输入
+                  buildAmountSection(),
+                  SizedBox(height: AppSpacing.space6),
 
-                // Paymaster 选择
-                buildPaymasterSection(),
-                SizedBox(height: AppSpacing.space6),
+                  // Paymaster 选择
+                  buildPaymasterSection(),
+                  SizedBox(height: AppSpacing.space6),
 
-                // Gas 估算
-                buildGasSection(),
-                SizedBox(height: AppSpacing.space8),
+                  // Gas 估算
+                  buildGasSection(),
+                  SizedBox(height: AppSpacing.space8),
 
-                // 发送按钮
-                buildSendButton(),
-              ],
+                  // 发送按钮
+                  buildSendButton(),
+                ],
+              ),
             ),
-          ),
-          if (isSending)
-            Container(
-              color: Colors.black.withAlpha(50),
-              child: const Center(child: CircularProgressIndicator()),
-            ),
-        ],
+            if (isSending)
+              Container(
+                color: Colors.black.withAlpha(50),
+                child: const Center(child: CircularProgressIndicator()),
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -9,6 +9,14 @@ import 'package:n42_wallet/generated/l10n.dart';
 import '../../../../helpers/widget_test_helpers.dart';
 
 void main() {
+  testWidgets('portfolio body is safe-area aware', (tester) async {
+    await _pumpPortfolio(tester, WalletActionProvider());
+
+    final body = tester.widget<Scaffold>(find.byType(Scaffold).last).body;
+    expect(body, isA<SafeArea>());
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('empty portfolio explains that the wallet has no assets', (
     tester,
   ) async {

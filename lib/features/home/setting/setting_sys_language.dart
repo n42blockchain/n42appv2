@@ -16,23 +16,25 @@ class SettingSysLanguage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_key_149),
-      body: ListView.builder(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space8,
-          vertical: AppSpacing.space4,
+      body: SafeArea(
+        child: ListView.builder(
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.space8,
+            vertical: AppSpacing.space4,
+          ),
+          itemCount: kSupportedLanguages.length,
+          itemBuilder: (context, index) {
+            final lang = kSupportedLanguages[index];
+            final isSelected = isLanguageSelected(currentCode, lang.code);
+            return _LanguageItem(
+              lang: lang,
+              isSelected: isSelected,
+              onTap: () {
+                Navigator.pop(context, lang.code);
+              },
+            );
+          },
         ),
-        itemCount: kSupportedLanguages.length,
-        itemBuilder: (context, index) {
-          final lang = kSupportedLanguages[index];
-          final isSelected = isLanguageSelected(currentCode, lang.code);
-          return _LanguageItem(
-            lang: lang,
-            isSelected: isSelected,
-            onTap: () {
-              Navigator.pop(context, lang.code);
-            },
-          );
-        },
       ),
     );
   }

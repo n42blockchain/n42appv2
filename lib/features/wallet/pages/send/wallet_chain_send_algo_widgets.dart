@@ -121,23 +121,46 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
               children: [
                 Expanded(
                   child: TextField(
-                    style: AppTypography.headline.copyWith(
+                    // Keep a plain TextStyle (no `height`): the 22/17 leading
+                    // in AppTypography.headline shifts the hint upward.
+                    style: TextStyle(
                       color: mainText,
+                      fontSize: AppTypography.headline.fontSize,
                       fontWeight: FontWeight.w400,
                     ),
+                    // Counter-intuitive but required for a non-outline,
+                    // non-dense InputDecorator: its interactiveAdjustment
+                    // already centers short text; passing `center` here would
+                    // add another half of the free space and push text down.
+                    textAlignVertical: TextAlignVertical.top,
                     controller: toTextEditingController,
                     focusNode: toNode,
                     textInputAction: TextInputAction.next,
                     keyboardType: TextInputType.text,
                     decoration: InputDecoration(
                       hintText: S.of(context).g_key_155,
-                      border: InputBorder.none,
-                      errorBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      isCollapsed: true,
-                      contentPadding: EdgeInsets.symmetric(
-                        vertical: AppSpacing.space2,
+                      hintStyle: TextStyle(
+                        color: _tc(AppThemeKeys.textFieldHintColor.name),
+                        fontSize: AppTypography.headline.fontSize,
+                        fontWeight: FontWeight.w400,
                       ),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      // Do NOT collapse the decorator. A collapsed field
+                      // shrinks to the text line height; the Row then centers
+                      // that short box while InputDecorator paints the hint
+                      // at its top, so the hint looks higher than the icons.
+                      // Keep the default (non-dense) decorator: its 48pt
+                      // minimum gives InputDecorator the interactiveAdjustment
+                      // that centers short text inside the 44pt row. isDense
+                      // would drop that minimum to the text height and pin
+                      // the hint to the top again.
+                      isDense: false,
+                      contentPadding: EdgeInsets.zero,
                     ),
                     maxLines: 1,
                     onEditingComplete: () {
@@ -241,8 +264,11 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
                             color: _tc(AppThemeKeys.textFieldHintColor.name),
                           ),
                           border: InputBorder.none,
-                          errorBorder: InputBorder.none,
+                          enabledBorder: InputBorder.none,
                           focusedBorder: InputBorder.none,
+                          errorBorder: InputBorder.none,
+                          focusedErrorBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
                           isCollapsed: true,
                           contentPadding: const EdgeInsets.all(10.0),
                         ),
@@ -289,12 +315,20 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
 
   Widget amountBalanceWidget() {
     final String unit = widget.coinModel.coin['unit'];
+    final BigInt reserve = widget.coinModel.other is AlgoModel
+        ? (widget.coinModel.other as AlgoModel).minBalance
+        : BigInt.from(AlgoModel.defaultMinBalance);
     final double minBalance = toEther(
-      (widget.coinModel.other?.minBalance ?? BigInt.zero).toString(),
-      widget.coinModel.coin['decimals'] ?? 0,
+      reserve.toString(),
+      widget.coinModel.coin['decimals'] ?? 6,
     ).toDouble();
+    // A freshly created / emptied account can be below the protocol reserve.
+    // Never show a negative "available" balance.
     final double availableBalance =
-        widget.coinModel.balanceDoubleAll() - minBalance;
+        (widget.coinModel.balanceDoubleAll() - minBalance).clamp(
+          0.0,
+          double.infinity,
+        ).toDouble();
 
     if (widget.coinModel.config.isContract) {
       return _balanceText(
@@ -313,18 +347,22 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
               ),
           _tc(AppThemeKeys.mainBlueColor.name),
         ),
-        _balanceText(
-          S
-              .of(context)
-              .g_ui_min_balance_value(
-                '${regular.formartNumDouble(minBalance, 14, isCrop: true, isFill0: false)} $unit',
-              ),
-          _tc(AppThemeKeys.errorTextColor.name),
-        ),
-        _balanceText(
-          '${S.of(context).g_key_43}: ${regular.formartNumDouble(availableBalance, 14, isCrop: true, isFill0: false)} $unit',
-          _tc(AppThemeKeys.rightTextColor.name),
-        ),
+        // With no ALGO at all, minimum/available rows only explain a negative
+        // number the user cannot act on. Hide them until balance is positive.
+        if (widget.coinModel.balance > BigInt.zero) ...[
+          _balanceText(
+            S
+                .of(context)
+                .g_ui_min_balance_value(
+                  '${regular.formartNumDouble(minBalance, 14, isCrop: true, isFill0: false)} $unit',
+                ),
+            _tc(AppThemeKeys.errorTextColor.name),
+          ),
+          _balanceText(
+            '${S.of(context).g_key_43}: ${regular.formartNumDouble(availableBalance, 14, isCrop: true, isFill0: false)} $unit',
+            _tc(AppThemeKeys.rightTextColor.name),
+          ),
+        ],
       ],
     );
   }
@@ -346,9 +384,11 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
 
   Widget minerFeeWidget() {
     final bool isContract = widget.coinModel.config.isContract;
+    // The fee is always paid in ALGO (6 decimals), independent of an ASA's
+    // own decimals. Fall back to 6 when the native chain model is missing.
     final int decimals = isContract
-        ? (chainModel?.coin['decimals'] ?? 0)
-        : widget.coinModel.coin['decimals'] as int;
+        ? (chainModel?.coin['decimals'] as int? ?? 6)
+        : (widget.coinModel.coin['decimals'] as int? ?? 6);
     final String title = widget.coinModel.config.coinType;
     final String feeText =
         '${toEther(totalGasPrice.toString(), decimals)} $title';
@@ -363,13 +403,19 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
   }
 
   Widget minerFeeWidgetChainBalance() {
-    final String unit = chainModel?.coin['unit'] ?? "";
+    final String unit = chainModel?.coin['unit'] ?? "ALGO";
+    final BigInt reserve = chainModel?.other is AlgoModel
+        ? (chainModel!.other as AlgoModel).minBalance
+        : BigInt.from(AlgoModel.defaultMinBalance);
     final double minBalance = toEther(
-      (chainModel?.other.minBalance ?? BigInt.zero).toString(),
-      chainModel?.coin['decimals'] ?? 0,
+      reserve.toString(),
+      chainModel?.coin['decimals'] ?? 6,
     ).toDouble();
     final double availableBalance =
-        (chainModel?.balanceDoubleAll() ?? 0) - minBalance;
+        ((chainModel?.balanceDoubleAll() ?? 0) - minBalance).clamp(
+          0.0,
+          double.infinity,
+        ).toDouble();
 
     final labelStyle = AppTypography.body.copyWith(
       color: _tc(AppThemeKeys.itemSubtitleTextColor.name),
@@ -393,19 +439,23 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
         children: [
           balanceRow(
             S.of(context).g_key_29,
-            '${chainModel?.balanceDoubleAll() ?? 0} $unit',
+            '${chainModel?.balanceStringAll() ?? '0'} $unit',
             _tc(AppThemeKeys.mainBlueColor.name),
           ),
-          balanceRow(
-            S.of(context).g_ui3_min_balance,
-            '${regular.formartNumDouble(minBalance, 14, isCrop: true, isFill0: false)} $unit',
-            _tc(AppThemeKeys.errorTextColor.name),
-          ),
-          balanceRow(
-            S.of(context).g_key_43,
-            '${regular.formartNumDouble(availableBalance, 14, isCrop: true, isFill0: false)} $unit',
-            _tc(AppThemeKeys.rightTextColor.name),
-          ),
+          // Same rule as the main balance block: no need to explain a negative
+          // available balance when the native account holds no ALGO.
+          if ((chainModel?.balance ?? BigInt.zero) > BigInt.zero) ...[
+            balanceRow(
+              S.of(context).g_ui3_min_balance,
+              '${regular.formartNumDouble(minBalance, 14, isCrop: true, isFill0: false)} $unit',
+              _tc(AppThemeKeys.errorTextColor.name),
+            ),
+            balanceRow(
+              S.of(context).g_key_43,
+              '${regular.formartNumDouble(availableBalance, 14, isCrop: true, isFill0: false)} $unit',
+              _tc(AppThemeKeys.rightTextColor.name),
+            ),
+          ],
         ],
       ),
     );

@@ -75,6 +75,23 @@ void main() {
 
   tearDown(() => providerContainer.dispose());
 
+  testWidgets('body is safe-area aware with tokens and empty state', (
+    tester,
+  ) async {
+    _setPhoneViewport(tester);
+    final store = _WalletStore();
+    for (final tokens in <List<DiscoveredToken>>[
+      [_token()],
+      const [],
+    ]) {
+      await tester.pumpWidget(_app(TokenDiscoveryPage(tokens: tokens), store));
+      await tester.pumpAndSettle();
+      final body = tester.widget<Scaffold>(find.byType(Scaffold)).body;
+      expect(body, isA<SafeArea>());
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
   testWidgets('selection controls update the batch add count', (tester) async {
     _setPhoneViewport(tester);
     final store = _WalletStore();

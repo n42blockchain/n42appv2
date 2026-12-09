@@ -164,19 +164,21 @@ class _AAHomePageState extends State<AAHomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_key_aa_title),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(AppSpacing.space6),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            buildHeaderCard(),
-            SizedBox(height: AppSpacing.space6),
-            buildFeatureCards(),
-            SizedBox(height: AppSpacing.space6),
-            buildAdvancedFeatures(),
-            SizedBox(height: AppSpacing.space6),
-            buildAccountsSection(),
-          ],
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(AppSpacing.space6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              buildHeaderCard(),
+              SizedBox(height: AppSpacing.space6),
+              buildFeatureCards(),
+              SizedBox(height: AppSpacing.space6),
+              buildAdvancedFeatures(),
+              SizedBox(height: AppSpacing.space6),
+              buildAccountsSection(),
+            ],
+          ),
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(

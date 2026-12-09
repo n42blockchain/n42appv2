@@ -147,7 +147,9 @@ class _AddAddressPageState extends ConsumerState<AddAddressPage> {
         ],
       ),
       // Scrollable so the fields stay reachable with the keyboard open.
-      body: SingleChildScrollView(child: buildContentList(context)),
+      body: SafeArea(
+        child: SingleChildScrollView(child: buildContentList(context)),
+      ),
     );
   }
 

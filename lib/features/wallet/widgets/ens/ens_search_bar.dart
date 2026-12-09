@@ -66,12 +66,6 @@ class EnsSearchBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgBase,
         borderRadius: AppRadius.brMd,
-        border: Border.all(
-          color: focusNode.hasFocus
-              ? AppColorTokens.of(context).brand
-              : Colors.transparent,
-          width: 2,
-        ),
       ),
       child: Row(
         children: [
@@ -96,6 +90,11 @@ class EnsSearchBar extends StatelessWidget {
                   color: AppColorTokens.of(context).textSubtitle,
                 ),
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                errorBorder: InputBorder.none,
+                focusedErrorBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
                 contentPadding: EdgeInsets.symmetric(
                   vertical: AppSpacing.space4,
                 ),

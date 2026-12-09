@@ -110,15 +110,17 @@ class _AAAccountListPageState extends State<AAAccountListPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_key_aa_my_accounts),
-      body: Column(
-        children: [
-          _buildFilters(),
-          Expanded(
-            child: _filteredAccounts.isEmpty
-                ? _buildEmptyState()
-                : _buildAccountList(),
-          ),
-        ],
+      body: SafeArea(
+        child: Column(
+          children: [
+            _buildFilters(),
+            Expanded(
+              child: _filteredAccounts.isEmpty
+                  ? _buildEmptyState()
+                  : _buildAccountList(),
+            ),
+          ],
+        ),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _navigateToCreate,

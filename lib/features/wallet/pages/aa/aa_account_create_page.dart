@@ -158,23 +158,25 @@ class _AAAccountCreatePageState extends State<AAAccountCreatePage>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_key_aa_create_account),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(AppSpacing.space6),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildLabelInput(),
-            SizedBox(height: AppSpacing.space6),
-            _buildChainSelector(),
-            SizedBox(height: AppSpacing.space6),
-            _buildTypeSelector(),
-            SizedBox(height: AppSpacing.space6),
-            _buildPreviewSection(),
-            SizedBox(height: AppSpacing.space6),
-            _buildInfoSection(),
-            SizedBox(height: AppSpacing.space8),
-            _buildCreateButton(),
-          ],
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(AppSpacing.space6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildLabelInput(),
+              SizedBox(height: AppSpacing.space6),
+              _buildChainSelector(),
+              SizedBox(height: AppSpacing.space6),
+              _buildTypeSelector(),
+              SizedBox(height: AppSpacing.space6),
+              _buildPreviewSection(),
+              SizedBox(height: AppSpacing.space6),
+              _buildInfoSection(),
+              SizedBox(height: AppSpacing.space8),
+              _buildCreateButton(),
+            ],
+          ),
         ),
       ),
     );

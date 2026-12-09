@@ -88,24 +88,26 @@ class _MiningSettingsState extends State<MiningSettings> {
     _ensureOptions();
     return Scaffold(
       appBar: AppBarWidget(text: S.current.g_mining_key33),
-      body: ListenableBuilder(
-        listenable: globalMiningV1,
-        builder: (context, _) {
-          return Padding(
-            padding: EdgeInsets.all(AppSpacing.space8),
-            child: Column(
-              children: [
-                _buildSwitchItem(),
-                SizedBox(height: AppSpacing.space12),
-                _buildNodeSelector(),
-                SizedBox(height: AppSpacing.space12),
-                if (Platform.isIOS) _buildBgmSelector(),
-                if (Platform.isIOS) SizedBox(height: AppSpacing.space12),
-                _buildNetworkSelector(),
-              ],
-            ),
-          );
-        },
+      body: SafeArea(
+        child: ListenableBuilder(
+          listenable: globalMiningV1,
+          builder: (context, _) {
+            return Padding(
+              padding: EdgeInsets.all(AppSpacing.space8),
+              child: Column(
+                children: [
+                  _buildSwitchItem(),
+                  SizedBox(height: AppSpacing.space12),
+                  _buildNodeSelector(),
+                  SizedBox(height: AppSpacing.space12),
+                  if (Platform.isIOS) _buildBgmSelector(),
+                  if (Platform.isIOS) SizedBox(height: AppSpacing.space12),
+                  _buildNetworkSelector(),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

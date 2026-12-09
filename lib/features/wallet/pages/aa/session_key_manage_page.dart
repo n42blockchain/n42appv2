@@ -156,16 +156,18 @@ class _SessionKeyManagePageState extends State<SessionKeyManagePage>
 
     return Scaffold(
       appBar: AppBarWidget(text: s.g_key_aa_session_keys),
-      body: Column(
-        children: [
-          _buildInfoHeader(s, activeKeys, expiredKeys, revokedKeys),
-          _buildTabBar(s, blueColor, activeKeys, expiredKeys, revokedKeys),
-          Expanded(
-            child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : _buildTabContent(activeKeys, expiredKeys, revokedKeys),
-          ),
-        ],
+      body: SafeArea(
+        child: Column(
+          children: [
+            _buildInfoHeader(s, activeKeys, expiredKeys, revokedKeys),
+            _buildTabBar(s, blueColor, activeKeys, expiredKeys, revokedKeys),
+            Expanded(
+              child: _isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _buildTabContent(activeKeys, expiredKeys, revokedKeys),
+            ),
+          ],
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _createNewSessionKey,

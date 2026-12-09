@@ -103,8 +103,11 @@ class CoinModel {
 }
 
 class AlgoModel {
+  /// Base minimum balance of a bare Algorand account in microALGO (0.1 ALGO).
+  static const int defaultMinBalance = 100000;
+
   int? code;
-  BigInt minBalance = BigInt.from(100000);
+  BigInt minBalance = BigInt.from(defaultMinBalance);
   AlgoModel.fromCode(this.code);
   AlgoModel.fromMinBalance(this.minBalance);
 }

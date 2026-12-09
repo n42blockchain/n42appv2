@@ -90,6 +90,21 @@ void main() {
     expect(tester.takeException(), isNull);
   }
 
+  testWidgets('search field stays borderless in every input state', (
+    tester,
+  ) async {
+    await mount(tester);
+
+    final deco = tester.widget<TextField>(find.byType(TextField)).decoration!;
+    expect(deco.border, InputBorder.none);
+    expect(deco.enabledBorder, InputBorder.none);
+    expect(deco.focusedBorder, InputBorder.none);
+    expect(deco.errorBorder, InputBorder.none);
+    expect(deco.focusedErrorBorder, InputBorder.none);
+    expect(deco.disabledBorder, InputBorder.none);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets(
     'shows the wallet list, searches by relevance, and clears query',
     (tester) async {

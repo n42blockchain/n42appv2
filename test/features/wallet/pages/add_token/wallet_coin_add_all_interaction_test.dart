@@ -132,6 +132,30 @@ void main() {
     expect(store.walletMap, isEmpty);
   });
 
+  testWidgets('Search field keeps every input border removed', (tester) async {
+    final api = _TokenListApi(
+      MessageModel()
+        ..data = [
+          _chain(
+            symbol: 'ETH',
+            blockchain: 'Ethereum',
+            fullname: 'Ethereum',
+            childChainName: 'Ethereum',
+          ),
+        ],
+    );
+    await openPage(tester, api);
+
+    expect(find.byType(TextField), findsOneWidget);
+    final deco = tester.widget<TextField>(find.byType(TextField)).decoration!;
+    expect(deco.border, InputBorder.none);
+    expect(deco.enabledBorder, InputBorder.none);
+    expect(deco.focusedBorder, InputBorder.none);
+    expect(deco.errorBorder, InputBorder.none);
+    expect(deco.focusedErrorBorder, InputBorder.none);
+    expect(deco.disabledBorder, InputBorder.none);
+  });
+
   testWidgets('API errors finish loading and surface the response', (
     tester,
   ) async {

@@ -200,24 +200,26 @@ class _MiningImportState extends ConsumerState<MiningImport> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_mining_key_82),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(AppSpacing.space8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildTitleWidget(
-              S.of(context).g_mining_key_110,
-              rightWidget: _buildActionButtons(),
-            ),
-            SizedBox(height: ScreenUtil().setWidth(_fieldSpacing)),
-            _buildEncryptedDataField(),
-            SizedBox(height: ScreenUtil().setWidth(_fieldSpacing)),
-            _buildTitleWidget(S.of(context).login_password),
-            SizedBox(height: ScreenUtil().setWidth(_fieldSpacing)),
-            _buildPasswordField(),
-            if (_errorMessage.isNotEmpty) _buildErrorMessage(),
-            SizedBox(height: ScreenUtil().setWidth(_fieldSpacing)),
-          ],
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(AppSpacing.space8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildTitleWidget(
+                S.of(context).g_mining_key_110,
+                rightWidget: _buildActionButtons(),
+              ),
+              SizedBox(height: ScreenUtil().setWidth(_fieldSpacing)),
+              _buildEncryptedDataField(),
+              SizedBox(height: ScreenUtil().setWidth(_fieldSpacing)),
+              _buildTitleWidget(S.of(context).login_password),
+              SizedBox(height: ScreenUtil().setWidth(_fieldSpacing)),
+              _buildPasswordField(),
+              if (_errorMessage.isNotEmpty) _buildErrorMessage(),
+              SizedBox(height: ScreenUtil().setWidth(_fieldSpacing)),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: _buildImportButton(),

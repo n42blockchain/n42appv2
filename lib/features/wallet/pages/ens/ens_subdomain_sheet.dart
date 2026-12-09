@@ -159,27 +159,29 @@ class _EnsCreateSubdomainSheetState extends State<EnsCreateSubdomainSheet> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: canDismissEnsSubdomainSheet(_creating),
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(AppSpacing.space6),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildHeader(context),
-              SizedBox(height: AppSpacing.space2),
-              _buildPreview(context),
-              SizedBox(height: AppSpacing.space2),
-              _buildLabelField(context),
-              SizedBox(height: AppSpacing.space4),
-              _buildOwnerField(context),
-              SizedBox(height: AppSpacing.space6),
-              _buildCreateButton(context),
-              SizedBox(height: AppSpacing.space2),
-            ],
+      child: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+          ),
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(AppSpacing.space6),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildHeader(context),
+                SizedBox(height: AppSpacing.space2),
+                _buildPreview(context),
+                SizedBox(height: AppSpacing.space2),
+                _buildLabelField(context),
+                SizedBox(height: AppSpacing.space4),
+                _buildOwnerField(context),
+                SizedBox(height: AppSpacing.space6),
+                _buildCreateButton(context),
+                SizedBox(height: AppSpacing.space2),
+              ],
+            ),
           ),
         ),
       ),

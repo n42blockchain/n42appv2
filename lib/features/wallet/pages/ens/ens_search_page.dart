@@ -178,32 +178,35 @@ class _EnsSearchPageState extends State<EnsSearchPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_key_ens_search_title),
-      body: Column(
-        children: [
-          EnsSearchBar(
-            controller: _searchController,
-            focusNode: _searchFocusNode,
-            onChanged: _onSearchChanged,
-            searchQuery: _searchQuery,
-            ensService: _ensService,
-          ),
-          Expanded(
-            child: EnsSearchResultView(
+      // Keep the whole body clear of display cutouts (iPhone Duo right inset).
+      body: SafeArea(
+        child: Column(
+          children: [
+            EnsSearchBar(
+              controller: _searchController,
+              focusNode: _searchFocusNode,
+              onChanged: _onSearchChanged,
               searchQuery: _searchQuery,
-              isSearching: _isSearching,
-              isLoadingPrice: _isLoadingPrice,
-              availabilityResult: _availabilityResult,
-              priceInfo: _priceInfo,
-              selectedYears: _selectedYears,
-              onYearsChanged: _onYearsChanged,
-              onSuggestionTap: _onSuggestionTap,
-              onRetry: () => _performSearch(_searchQuery),
-              onRegisterTap: _priceInfo != null && _hasWalletAddress
-                  ? _navigateToPurchase
-                  : null,
+              ensService: _ensService,
             ),
-          ),
-        ],
+            Expanded(
+              child: EnsSearchResultView(
+                searchQuery: _searchQuery,
+                isSearching: _isSearching,
+                isLoadingPrice: _isLoadingPrice,
+                availabilityResult: _availabilityResult,
+                priceInfo: _priceInfo,
+                selectedYears: _selectedYears,
+                onYearsChanged: _onYearsChanged,
+                onSuggestionTap: _onSuggestionTap,
+                onRetry: () => _performSearch(_searchQuery),
+                onRegisterTap: _priceInfo != null && _hasWalletAddress
+                    ? _navigateToPurchase
+                    : null,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -74,12 +74,14 @@ class _ChooseCoinsPageState extends ConsumerState<ChooseCoinsPage> {
           ),
         ],
       ),
-      body: mList.isEmpty
-          ? const Center(child: EmptyView())
-          : ListView.builder(
-              itemCount: mList.length,
-              itemBuilder: (_, index) => _buildCoinItem(index),
-            ),
+      body: SafeArea(
+        child: mList.isEmpty
+            ? const Center(child: EmptyView())
+            : ListView.builder(
+                itemCount: mList.length,
+                itemBuilder: (_, index) => _buildCoinItem(index),
+              ),
+      ),
     );
   }
 

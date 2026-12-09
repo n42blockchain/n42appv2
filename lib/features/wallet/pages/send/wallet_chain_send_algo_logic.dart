@@ -10,6 +10,18 @@ mixin _AlgoSendLogicMixin on ConsumerState<WalletChainSendAlgo> {
   Regular? _logicRegular;
   Regular get regular => _logicRegular ??= Regular();
 
+  /// Minimum ALGO balance that must stay in the native account after a
+  /// payment (or after paying an ASA fee). Falls back to the protocol base
+  /// reserve when balance metadata has not loaded yet, so the UI can never
+  /// offer an amount that the sender would later reject.
+  BigInt get algoReserve {
+    final dynamic model = widget.coinModel.config.isContract
+        ? chainModel?.other
+        : widget.coinModel.other;
+    final BigInt? minBalance = model is AlgoModel ? model.minBalance : null;
+    return minBalance ?? BigInt.from(AlgoModel.defaultMinBalance);
+  }
+
   TokenViewApi? _logicTokenViewApi;
   TokenViewApi get tokenViewApi => _logicTokenViewApi ??= TokenViewApi();
 
@@ -145,9 +157,13 @@ mixin _AlgoSendLogicMixin on ConsumerState<WalletChainSendAlgo> {
       setState(() {});
       return;
     }
+    // Native ALGO payments must leave the protocol minimum balance untouched;
+    // ASA transfers only need their ALGO fee covered by the native account.
+    final bool isContract = widget.coinModel.config.isContract;
     if (valueBi > widget.coinModel.balance ||
-        (!widget.coinModel.config.isContract &&
-            valueBi + totalGasPrice > widget.coinModel.balance)) {
+        (!isContract &&
+            valueBi + totalGasPrice + algoReserve >
+                widget.coinModel.balance)) {
       amountErrorMessage = S.of(context).g_key_47;
       setState(() {});
       return;
@@ -250,7 +266,8 @@ mixin _AlgoSendLogicMixin on ConsumerState<WalletChainSendAlgo> {
     if (widget.coinModel.config.isContract) {
       uBalance = chainModel?.balance ?? BigInt.zero;
     }
-    if (totalGasPrice > uBalance || widget.coinModel.balance == BigInt.zero) {
+    if (totalGasPrice + algoReserve > uBalance ||
+        widget.coinModel.balance == BigInt.zero) {
       _finishLoading();
       return;
     }
@@ -274,7 +291,7 @@ mixin _AlgoSendLogicMixin on ConsumerState<WalletChainSendAlgo> {
       return;
     }
     final BigInt uBalance = chainModel?.balance ?? BigInt.zero;
-    if (totalGasPrice > uBalance) {
+    if (totalGasPrice + algoReserve > uBalance) {
       _finishLoading();
       return;
     }
@@ -415,6 +432,7 @@ mixin _AlgoSendLogicMixin on ConsumerState<WalletChainSendAlgo> {
       transferValue = maxTransferableAmount(
         balance: widget.coinModel.balance,
         fee: totalGasPrice,
+        reserve: algoReserve,
       );
       valueTextEditingController.text = toEther(
         transferValue.toString(),

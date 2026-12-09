@@ -31,12 +31,14 @@ class SettingHomePage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_key_94),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space8,
-          vertical: AppSpacing.space8,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.space8,
+            vertical: AppSpacing.space8,
+          ),
+          child: Column(children: [_buildNavEnter(context, ref, localeCode)]),
         ),
-        child: Column(children: [_buildNavEnter(context, ref, localeCode)]),
       ),
     );
   }

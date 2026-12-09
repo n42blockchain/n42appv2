@@ -246,20 +246,24 @@ class _AddressBookListState extends ConsumerState<AddressBookList>
           ),
         ],
       ),
-      body: Column(
-        children: [
-          _buildSearchBar(mainText, blueColor, itemBg),
+      body: SafeArea(
+        child: Column(
+          children: [
+            _buildSearchBar(mainText, blueColor, itemBg),
 
-          Expanded(
-            child: _filteredItems.isEmpty
-                ? const Center(child: EmptyView())
-                : ListView.builder(
-                    padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(20)),
-                    itemCount: _filteredItems.length,
-                    itemBuilder: (ctx, idx) => buildItem(ctx, idx),
-                  ),
-          ),
-        ],
+            Expanded(
+              child: _filteredItems.isEmpty
+                  ? const Center(child: EmptyView())
+                  : ListView.builder(
+                      padding: EdgeInsets.only(
+                        bottom: ScreenUtil().setWidth(20),
+                      ),
+                      itemCount: _filteredItems.length,
+                      itemBuilder: (ctx, idx) => buildItem(ctx, idx),
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

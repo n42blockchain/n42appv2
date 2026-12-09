@@ -368,9 +368,15 @@ class _WalletSearchCoinState extends ConsumerState<WalletSearchCoin> {
                   color: AppColorTokens.of(context).textSubtitle,
                   fontWeight: FontWeight.w400,
                 ),
+                // The container paints the field surface; every decorator
+                // state must stay borderless, including enabledBorder (the
+                // app theme injects a global outline otherwise).
                 border: InputBorder.none,
-                errorBorder: InputBorder.none,
+                enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
+                errorBorder: InputBorder.none,
+                focusedErrorBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
               ),
               onChanged: (v) => _onTextChanged(v, waValue),
               onSubmitted: (v) {

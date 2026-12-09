@@ -1,64 +1,101 @@
-import 'package:n42_wallet/core/app/app_globals.dart';
-import 'package:n42_wallet/core/config/proxy_config.dart';
 import 'package:n42_wallet/core/config/rpc_config.dart';
+import 'package:n42_wallet/features/wallet/api/chain_api/ton_rpc_provider.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/toncenter_queue.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/ton_address.dart';
-import 'package:n42_wallet/core/utils/message_model_bridge.dart';
-import 'package:n42_wallet/core/utils/result.dart';
-import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/network/base_api.dart';
-import 'package:n42_wallet/core/network/request_url.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 
 class TonApi {
-  String url = "";
   final bool isTestNet;
-  TonApi({bool isTest = false}) : isTestNet = isTest {
-    // TON RPC now goes through server proxy — API key injected server-side.
-    url = isTest
-        ? RequestUrl().getUrl2(CoinType.TON.name, "rpc", isTest: true)
-        : '${ProxyConfig.tonRpc}/';
+  late final TonRpcProvider _rpc;
+
+  TonApi({bool isTest = false, TonRpcProvider? provider}) : isTestNet = isTest {
+    _rpc = provider ?? TonRpcProvider();
   }
+
   Future<MessageModel> getBalanceTon(String address) async {
-    final result = await baseRPCTon("getAddressBalance", {
-      "address": address,
-    }, 'jsonRPC');
-    final rmm = resultToMessageModel(result);
-    if (rmm.error == false) {
-      rmm.data = BigInt.parse(rmm.data);
+    try {
+      final response = await _rpc.call(
+        'getAddressBalance',
+        {'address': address},
+        isTest: isTestNet,
+      );
+      if (response['ok'] == false) {
+        return MessageModel.error()
+          ..data = response['error']?.toString() ??
+              response['description']?.toString() ??
+              'TON RPC error';
+      }
+      final result = response['result'];
+      if (result is String) {
+        final value = BigInt.tryParse(result);
+        if (value != null) return MessageModel()..data = value;
+      } else if (result is int) {
+        return MessageModel()..data = BigInt.from(result);
+      }
+    } catch (_) {
+      // JSON-RPC unreachable: try the keyless REST balance endpoint below.
     }
-    return rmm;
+    final rest = await _rpc.fetchBalanceRest(address, isTest: isTestNet);
+    if (rest != null) return MessageModel()..data = rest;
+    return MessageModel.error()..data = 'Failed to query TON balance';
   }
 
   Future<MessageModel> getSeqnoTon(String address) async {
-    final result = await baseRPC2Ton({
-      "address": address,
-      "method": "seqno",
-      "stack": [],
-    }, 'runGetMethod');
-    final rmm = resultToMessageModel(result);
-    if (rmm.error == false) {
-      if (rmm.data['exit_code'] == 0) {
-        rmm.data = int.parse(rmm.data['stack'][0][1]);
-      } else {
-        rmm.data = 0;
+    try {
+      final response = await _rpc.call(
+        'runGetMethod',
+        {'address': address, 'method': 'seqno', 'stack': []},
+        isTest: isTestNet,
+      );
+      if (response['ok'] == false) {
+        return MessageModel.error()
+          ..data = response['error']?.toString() ??
+              response['description']?.toString() ??
+              'TON RPC error';
       }
+      final result = response['result'];
+      if (result is! Map) {
+        return MessageModel.error()..data = 'Invalid runGetMethod response';
+      }
+      // An uninitialised wallet has no seqno getter; it behaves as seqno 0
+      // (same semantics as the old proxy path).
+      if (result['exit_code'] != 0) return MessageModel()..data = 0;
+      final stack = result['stack'];
+      if (stack is List && stack.isNotEmpty && stack.first is List) {
+        final top = stack.first as List;
+        if (top.length >= 2) {
+          // TonCenter reports numeric stack items as hex strings ("0x14c97").
+          final raw = '${top[1]}';
+          final seqno = raw.startsWith('0x')
+              ? int.tryParse(raw.substring(2), radix: 16)
+              : int.tryParse(raw);
+          if (seqno != null) return MessageModel()..data = seqno;
+        }
+      }
+      return MessageModel.error()..data = 'Invalid seqno response';
+    } catch (e) {
+      return MessageModel.error()..data = e.toString();
     }
-    return rmm;
   }
 
-  //发送交易（明确禁用重试，防止双发）
+  /// Broadcast to exactly one node. The provider never fails over after the
+  /// BOC is pushed, because a lost response may mean it is already on chain.
   Future<MessageModel> submitTon(String signStr) async {
-    final result = await baseRPC2Ton(
-      {"boc": signStr},
-      'sendBoc',
-      enableRetry: false,
-    );
-    final rmm = resultToMessageModel(result);
-    if (rmm.error == false) {
-      rmm.data = rmm.data['@extra'];
+    try {
+      final response = await _rpc.postBoc(signStr, isTest: isTestNet);
+      if (response['ok'] == false) {
+        return MessageModel.error()
+          ..data = response['error']?.toString() ??
+              response['description']?.toString() ??
+              'TON RPC error';
+      }
+      final result = response['result'];
+      return MessageModel()
+        ..data = result is Map ? result['@extra'] : result;
+    } catch (e) {
+      return MessageModel.error()..data = e.toString();
     }
-    return rmm;
   }
 
   /// State of the transaction an external message created, by message hash
@@ -157,77 +194,6 @@ class TonApi {
     }
   }
 
-  Future<Result<dynamic, AppError>> baseRPCTon(
-    String method,
-    dynamic value,
-    String path, {
-    bool enableRetry = true,
-  }) async {
-    try {
-      Map<String, dynamic> postData = {
-        "jsonrpc": "2.0",
-        "method": method,
-        "params": value,
-        "id": AppGlobals.nextId,
-      };
-      final data = await BaseApi.requestEmptyH.post(
-        url + path,
-        params: {},
-        data: postData,
-        enableRetry: enableRetry,
-      );
-      if (data['ok'] == false) {
-        return Result.failure(
-          AppError.blockchain(
-            data['description']?.toString() ??
-                data['error']?.toString() ??
-                'RPC error',
-            code: 'TON_RPC_ERROR',
-            originalError: data,
-          ),
-        );
-      }
-      return Result.success(data['result']);
-    } catch (e, st) {
-      // BaseHttp converts DioException to a localized String upstream.
-      return Result.failure(
-        AppError.network(e.toString(), originalError: e, stackTrace: st),
-      );
-    }
-  }
-
-  Future<Result<dynamic, AppError>> baseRPC2Ton(
-    dynamic value,
-    String path, {
-    bool enableRetry = true,
-  }) async {
-    try {
-      final data = await BaseApi.requestEmptyH.post(
-        url + path,
-        params: {},
-        data: value,
-        header: {'Content-Type': 'application/json'},
-        enableRetry: enableRetry,
-      );
-      if (data['ok'] == false) {
-        return Result.failure(
-          AppError.blockchain(
-            data['description']?.toString() ??
-                data['error']?.toString() ??
-                'RPC error',
-            code: 'TON_RPC2_ERROR',
-            originalError: data,
-          ),
-        );
-      }
-      return Result.success(data['result']);
-    } catch (e, st) {
-      // BaseHttp converts DioException to a localized String upstream.
-      return Result.failure(
-        AppError.network(e.toString(), originalError: e, stackTrace: st),
-      );
-    }
-  }
 }
 
 /// See [TonApi.getTxStateByMessageHash].

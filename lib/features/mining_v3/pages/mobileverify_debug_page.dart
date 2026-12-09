@@ -70,56 +70,61 @@ class _MobileVerifyDebugPageState extends State<MobileVerifyDebugPage> {
       appBar: AppBar(
         title: Text('Mining v3 probe', style: AppTypography.title),
       ),
-      body: Padding(
-        padding: AppSpacing.pageHorizontal,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(height: AppSpacing.space4),
-            TextField(
-              controller: _baseUrl,
-              enabled: !_running,
-              decoration: const InputDecoration(labelText: 'mobileverify URL'),
-            ),
-            TextField(
-              controller: _chain,
-              enabled: !_running,
-              decoration: const InputDecoration(labelText: 'chain'),
-            ),
-            SizedBox(height: AppSpacing.space4),
-            FilledButton(
-              onPressed: _running ? null : _run,
-              child: Text(_running ? 'Running…' : 'Verify one block'),
-            ),
-            if (result != null) ...[
+      body: SafeArea(
+        child: Padding(
+          padding: AppSpacing.pageHorizontal,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
               SizedBox(height: AppSpacing.space4),
-              Text(
-                result.passed
-                    ? 'PASS: ${result.signers} signers'
-                    : 'FAIL: ${result.failure}',
-                style: AppTypography.bodyStrong.copyWith(
-                  color: result.passed ? colors.success : colors.danger,
+              TextField(
+                controller: _baseUrl,
+                enabled: !_running,
+                decoration: const InputDecoration(
+                  labelText: 'mobileverify URL',
                 ),
               ),
-            ],
-            SizedBox(height: AppSpacing.space4),
-            Expanded(
-              child: ListView.builder(
-                itemCount: _log.length,
-                itemBuilder: (context, i) => Padding(
-                  padding: EdgeInsets.symmetric(
-                    vertical: AppSpacing.space2 / 2,
+              SizedBox(height: AppSpacing.space6),
+              TextField(
+                controller: _chain,
+                enabled: !_running,
+                decoration: const InputDecoration(labelText: 'chain'),
+              ),
+              SizedBox(height: AppSpacing.space4),
+              FilledButton(
+                onPressed: _running ? null : _run,
+                child: Text(_running ? 'Running…' : 'Verify one block'),
+              ),
+              if (result != null) ...[
+                SizedBox(height: AppSpacing.space4),
+                Text(
+                  result.passed
+                      ? 'PASS: ${result.signers} signers'
+                      : 'FAIL: ${result.failure}',
+                  style: AppTypography.bodyStrong.copyWith(
+                    color: result.passed ? colors.success : colors.danger,
                   ),
-                  child: Text(
-                    _log[i],
-                    style: AppTypography.caption.copyWith(
-                      color: colors.textSecondary,
+                ),
+              ],
+              SizedBox(height: AppSpacing.space4),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: _log.length,
+                  itemBuilder: (context, i) => Padding(
+                    padding: EdgeInsets.symmetric(
+                      vertical: AppSpacing.space2 / 2,
+                    ),
+                    child: Text(
+                      _log[i],
+                      style: AppTypography.caption.copyWith(
+                        color: colors.textSecondary,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

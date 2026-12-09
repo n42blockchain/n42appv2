@@ -42,6 +42,18 @@ void main() {
     return S.of(tester.element(find.byType(AAHomePage)));
   }
 
+  testWidgets('home body is safe-area aware', (tester) async {
+    await openHome(
+      tester,
+      walletAddress: _owner,
+      accountInfo: AAAccountInfo(smartAccounts: {}),
+    );
+
+    final body = tester.widget<Scaffold>(find.byType(Scaffold).last).body;
+    expect(body, isA<SafeArea>());
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('unsupported owner address disables AA actions with guidance', (
     tester,
   ) async {

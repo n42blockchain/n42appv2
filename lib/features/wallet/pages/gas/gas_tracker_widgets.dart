@@ -41,25 +41,28 @@ class _AlertsOverviewSheet extends StatelessWidget {
             ScreenUtil().setWidth(40) +
             MediaQuery.of(context).viewInsets.bottom,
       ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _SheetDragHandle(subtitleText: subtitleText),
-            SizedBox(height: AppSpacing.space4),
-            Text(
-              S.of(context).g_key_gas_alert,
-              style: AppTypography.headline.copyWith(
-                fontWeight: FontWeight.w600,
-                color: mainText,
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _SheetDragHandle(subtitleText: subtitleText),
+              SizedBox(height: AppSpacing.space4),
+              Text(
+                S.of(context).g_key_gas_alert,
+                style: AppTypography.headline.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: mainText,
+                ),
               ),
-            ),
-            SizedBox(height: AppSpacing.space4),
-            ...networks.map(
-              (n) => _buildNetworkTile(context, n, mainText, subtitleText),
-            ),
-          ],
+              SizedBox(height: AppSpacing.space4),
+              ...networks.map(
+                (n) => _buildNetworkTile(context, n, mainText, subtitleText),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -247,31 +250,34 @@ class _AlertConfigSheetState extends State<_AlertConfigSheet> {
               ScreenUtil().setWidth(40) +
               MediaQuery.of(context).viewInsets.bottom,
         ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _SheetDragHandle(subtitleText: subtitleText),
-              SizedBox(height: AppSpacing.space4),
-              _buildTitleRow(context, mainText),
-              SizedBox(height: AppSpacing.space6),
-              _buildEnabledToggle(context, itemBg, mainText, blueColor),
-              SizedBox(height: AppSpacing.space4),
-              _buildThresholdSection(
-                context,
-                itemBg,
-                subtitleText,
-                mainText,
-                bgColor,
-              ),
-              SizedBox(height: AppSpacing.space6),
-              _buildSaveButton(context, blueColor),
-              if (widget.existing != null) ...[
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _SheetDragHandle(subtitleText: subtitleText),
                 SizedBox(height: AppSpacing.space4),
-                _buildRemoveButton(context),
+                _buildTitleRow(context, mainText),
+                SizedBox(height: AppSpacing.space6),
+                _buildEnabledToggle(context, itemBg, mainText, blueColor),
+                SizedBox(height: AppSpacing.space4),
+                _buildThresholdSection(
+                  context,
+                  itemBg,
+                  subtitleText,
+                  mainText,
+                  bgColor,
+                ),
+                SizedBox(height: AppSpacing.space6),
+                _buildSaveButton(context, blueColor),
+                if (widget.existing != null) ...[
+                  SizedBox(height: AppSpacing.space4),
+                  _buildRemoveButton(context),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

@@ -148,18 +148,20 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          _buildInfoSection(),
-          Expanded(
-            child: switch (_loadState) {
-              _LoadState.loading => _buildLoading(),
-              _LoadState.error => _buildError(),
-              _LoadState.success => _buildOptionsList(),
-            },
-          ),
-          if (_loadState == _LoadState.success) _buildConfirmButton(),
-        ],
+      body: SafeArea(
+        child: Column(
+          children: [
+            _buildInfoSection(),
+            Expanded(
+              child: switch (_loadState) {
+                _LoadState.loading => _buildLoading(),
+                _LoadState.error => _buildError(),
+                _LoadState.success => _buildOptionsList(),
+              },
+            ),
+            if (_loadState == _LoadState.success) _buildConfirmButton(),
+          ],
+        ),
       ),
     );
   }

@@ -23,97 +23,99 @@ class MiningOutputTip extends StatelessWidget {
       },
       child: Scaffold(
         appBar: AppBarWidget(text: S.of(context).g_mining_key_89),
-        body: SingleChildScrollView(
-          padding: EdgeInsets.all(AppSpacing.space8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: ScreenUtil().setWidth(120),
-                  height: ScreenUtil().setWidth(120),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(AppSpacing.space8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: ScreenUtil().setWidth(120),
+                    height: ScreenUtil().setWidth(120),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          AppColorTokens.of(context).warning
+                              .withValues(alpha: 0.2),
+                          AppColorTokens.of(context).warning
+                              .withValues(alpha: 0.1),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: Icon(
+                        Icons.shield_outlined,
+                        size: ScreenUtil().setWidth(56),
+                        color: AppColorTokens.of(context).warning,
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: AppSpacing.space12),
+                Text(
+                  S.of(context).g_mining_key_90,
+                  style: AppTypography.titleLg.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: AppColorTokens.of(context).textPrimary,
+                    height: 1.3,
+                  ),
+                ),
+                SizedBox(height: ScreenUtil().setWidth(36)),
+                Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(AppSpacing.space6),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        AppColorTokens.of(context).warning
-                            .withValues(alpha: 0.2),
-                        AppColorTokens.of(context).warning
-                            .withValues(alpha: 0.1),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Center(
-                    child: Icon(
-                      Icons.shield_outlined,
-                      size: ScreenUtil().setWidth(56),
-                      color: AppColorTokens.of(context).warning,
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(height: AppSpacing.space12),
-              Text(
-                S.of(context).g_mining_key_90,
-                style: AppTypography.titleLg.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColorTokens.of(context).textPrimary,
-                  height: 1.3,
-                ),
-              ),
-              SizedBox(height: ScreenUtil().setWidth(36)),
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.all(AppSpacing.space6),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.04)
-                      : AppColorTokens.of(context).textTertiary
-                            .withValues(alpha: 0.04),
-                  borderRadius: AppRadius.brMd,
-                  border: Border.all(
                     color: isDark
-                        ? Colors.white.withValues(alpha: 0.08)
-                        : Colors.black.withValues(alpha: 0.06),
-                    width: 1,
+                        ? Colors.white.withValues(alpha: 0.04)
+                        : AppColorTokens.of(context).textTertiary
+                              .withValues(alpha: 0.04),
+                    borderRadius: AppRadius.brMd,
+                    border: Border.all(
+                      color: isDark
+                          ? Colors.white.withValues(alpha: 0.08)
+                          : Colors.black.withValues(alpha: 0.06),
+                      width: 1,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildTipItem(
+                        context,
+                        Icons.key,
+                        S.of(context).g_mining_key_91,
+                        const Color(0xFF5C6BC0),
+                      ),
+                      SizedBox(height: AppSpacing.space4),
+                      _buildTipItem(
+                        context,
+                        Icons.folder_special_outlined,
+                        S.of(context).g_mining_key_92,
+                        const Color(0xFF26A69A),
+                      ),
+                      SizedBox(height: AppSpacing.space4),
+                      _buildTipItem(
+                        context,
+                        Icons.no_photography_outlined,
+                        S.of(context).g_mining_key_93,
+                        const Color(0xFFFF6B4A),
+                      ),
+                      SizedBox(height: AppSpacing.space4),
+                      _buildTipItem(
+                        context,
+                        Icons.warning_amber_rounded,
+                        S.of(context).g_mining_key_94,
+                        AppColorTokens.of(context).danger,
+                      ),
+                    ],
                   ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildTipItem(
-                      context,
-                      Icons.key,
-                      S.of(context).g_mining_key_91,
-                      const Color(0xFF5C6BC0),
-                    ),
-                    SizedBox(height: AppSpacing.space4),
-                    _buildTipItem(
-                      context,
-                      Icons.folder_special_outlined,
-                      S.of(context).g_mining_key_92,
-                      const Color(0xFF26A69A),
-                    ),
-                    SizedBox(height: AppSpacing.space4),
-                    _buildTipItem(
-                      context,
-                      Icons.no_photography_outlined,
-                      S.of(context).g_mining_key_93,
-                      const Color(0xFFFF6B4A),
-                    ),
-                    SizedBox(height: AppSpacing.space4),
-                    _buildTipItem(
-                      context,
-                      Icons.warning_amber_rounded,
-                      S.of(context).g_mining_key_94,
-                      AppColorTokens.of(context).danger,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         bottomNavigationBar: SafeArea(

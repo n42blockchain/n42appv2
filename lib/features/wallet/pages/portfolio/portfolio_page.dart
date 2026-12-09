@@ -92,55 +92,57 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
         ),
         centerTitle: false,
       ),
-      body: records.isEmpty
-          ? _buildEmpty(context, textColor)
-          : SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 24.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildSummaryCards(
-                    context,
-                    totalValue,
-                    total24hPnl,
-                    total24hPct,
-                    itemBg,
-                    textColor,
-                    accentColor,
-                  ),
-                  SizedBox(height: 32.h),
-                  _buildPieSection(
-                    context,
-                    valuedRecords,
-                    totalValue,
-                    itemBg,
-                    textColor,
-                    accentColor,
-                  ),
-                  SizedBox(height: 32.h),
-                  _buildMoversSection(
-                    context,
-                    valuedRecords,
-                    itemBg,
-                    textColor,
-                  ),
-                  if (DeBankDatasource.hasApiKey && evmAddress != null) ...[
+      body: SafeArea(
+        child: records.isEmpty
+            ? _buildEmpty(context, textColor)
+            : SingleChildScrollView(
+                padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 24.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildSummaryCards(
+                      context,
+                      totalValue,
+                      total24hPnl,
+                      total24hPct,
+                      itemBg,
+                      textColor,
+                      accentColor,
+                    ),
                     SizedBox(height: 32.h),
-                    DeFiPositionsSection(walletAddress: evmAddress),
+                    _buildPieSection(
+                      context,
+                      valuedRecords,
+                      totalValue,
+                      itemBg,
+                      textColor,
+                      accentColor,
+                    ),
+                    SizedBox(height: 32.h),
+                    _buildMoversSection(
+                      context,
+                      valuedRecords,
+                      itemBg,
+                      textColor,
+                    ),
+                    if (DeBankDatasource.hasApiKey && evmAddress != null) ...[
+                      SizedBox(height: 32.h),
+                      DeFiPositionsSection(walletAddress: evmAddress),
+                    ],
+                    SizedBox(height: 32.h),
+                    _buildHoldingsList(
+                      context,
+                      records,
+                      totalValue,
+                      itemBg,
+                      textColor,
+                      accentColor,
+                    ),
+                    SizedBox(height: 64.h),
                   ],
-                  SizedBox(height: 32.h),
-                  _buildHoldingsList(
-                    context,
-                    records,
-                    totalValue,
-                    itemBg,
-                    textColor,
-                    accentColor,
-                  ),
-                  SizedBox(height: 64.h),
-                ],
+                ),
               ),
-            ),
+      ),
     );
   }
 

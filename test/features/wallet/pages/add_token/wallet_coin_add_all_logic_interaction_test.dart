@@ -122,6 +122,49 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('Custom Token fields fill the grey surface without borders', (
+    tester,
+  ) async {
+    await openImportForm(tester);
+
+    final fields = tester
+        .widgetList<TextField>(find.byType(TextField))
+        .toList();
+    expect(fields.length, 3);
+    final hints = [
+      find.text(S.current.g_key_155),
+      find.text(S.current.g_token_m_key_7),
+      find.text(S.current.g_token_m_key_8),
+    ];
+
+    for (var i = 0; i < fields.length; i++) {
+      final deco = fields[i].decoration!;
+      expect(deco.border, InputBorder.none);
+      expect(deco.enabledBorder, InputBorder.none);
+      expect(deco.focusedBorder, InputBorder.none);
+      expect(deco.errorBorder, InputBorder.none);
+      expect(deco.focusedErrorBorder, InputBorder.none);
+      expect(deco.disabledBorder, InputBorder.none);
+      expect(deco.isCollapsed, isNot(true));
+      expect(deco.isDense, isNot(true));
+      expect(deco.contentPadding, EdgeInsets.zero);
+      expect(fields[i].style?.height, isNull);
+      expect(deco.hintStyle?.height, isNull);
+
+      final fieldRect = tester.getRect(find.byType(TextField).at(i));
+      final hintRect = tester.getRect(
+        find.descendant(of: find.byType(TextField).at(i), matching: hints[i]),
+      );
+      final fieldCenter = (fieldRect.top + fieldRect.bottom) / 2;
+      final hintCenter = (hintRect.top + hintRect.bottom) / 2;
+      expect(
+        (fieldCenter - hintCenter).abs(),
+        lessThan(2),
+        reason: 'field $i hint center=$hintCenter field center=$fieldCenter',
+      );
+    }
+  });
+
   testWidgets('empty contract address short-circuits native validation', (
     tester,
   ) async {

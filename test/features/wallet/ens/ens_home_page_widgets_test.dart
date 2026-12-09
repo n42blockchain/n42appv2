@@ -28,6 +28,33 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('body stays clear of the right display inset', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const rightInset = 96.0;
+
+    await tester.pumpWidget(
+      wrapForTest(
+        Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(padding: EdgeInsets.only(right: rightInset)),
+            child: const EnsHomePage(walletAddress: invalidAddress),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final listRect = tester.getRect(find.byType(ListView).first);
+    expect(
+      listRect.right,
+      lessThanOrEqualTo(390 - rightInset + 1),
+      reason: 'ENS body must respect the same right inset as wallet home',
+    );
+  });
+
   testWidgets('shows empty state and disables ENS actions without wallet', (
     tester,
   ) async {

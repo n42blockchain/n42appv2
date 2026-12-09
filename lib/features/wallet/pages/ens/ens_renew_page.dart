@@ -132,44 +132,47 @@ class _EnsRenewPageState extends State<EnsRenewPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_key_ens_renew),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(AppSpacing.space6),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // 域名信息卡片
-            _buildDomainCard(),
-            SizedBox(height: AppSpacing.space6),
-
-            // 续费成功后显示结果
-            if (_renewResult?.success == true) ...[
-              EnsRenewSuccessCard(
-                ensName: widget.ownedEns.name,
-                renewResult: _renewResult!,
-              ),
+      // Keep the whole body clear of display cutouts (iPhone Duo right inset).
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(AppSpacing.space6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // 域名信息卡片
+              _buildDomainCard(),
               SizedBox(height: AppSpacing.space6),
+
+              // 续费成功后显示结果
+              if (_renewResult?.success == true) ...[
+                EnsRenewSuccessCard(
+                  ensName: widget.ownedEns.name,
+                  renewResult: _renewResult!,
+                ),
+                SizedBox(height: AppSpacing.space6),
+              ],
+
+              // 续费期限选择
+              if (_renewResult?.success != true) ...[
+                _buildYearsSelector(),
+                SizedBox(height: AppSpacing.space6),
+
+                // 价格信息
+                if (_isLoadingPrice)
+                  const Center(child: CircularProgressIndicator())
+                else if (_priceInfo != null)
+                  EnsPriceCard(price: _priceInfo!),
+                SizedBox(height: AppSpacing.space6),
+
+                // 新到期时间预览
+                if (_priceInfo != null) _buildExpiryPreview(),
+                SizedBox(height: AppSpacing.space8),
+              ],
+
+              // 操作按钮
+              _buildActionButton(),
             ],
-
-            // 续费期限选择
-            if (_renewResult?.success != true) ...[
-              _buildYearsSelector(),
-              SizedBox(height: AppSpacing.space6),
-
-              // 价格信息
-              if (_isLoadingPrice)
-                const Center(child: CircularProgressIndicator())
-              else if (_priceInfo != null)
-                EnsPriceCard(price: _priceInfo!),
-              SizedBox(height: AppSpacing.space6),
-
-              // 新到期时间预览
-              if (_priceInfo != null) _buildExpiryPreview(),
-              SizedBox(height: AppSpacing.space8),
-            ],
-
-            // 操作按钮
-            _buildActionButton(),
-          ],
+          ),
         ),
       ),
     );

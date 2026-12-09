@@ -77,146 +77,152 @@ class SettingTheme extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_key_126),
-      body: ListView(
-        children: [
-          // ── Style preset section ──────────────────────────────────────
-          _SectionHeader(
-            title: S.of(context).g_theme_style,
-            subtitle: currentStyle == null
-                ? S.of(context).g_theme_style_custom
-                : currentStyle.name,
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-            child: Wrap(
-              spacing: AppSpacing.space4,
-              runSpacing: AppSpacing.space4,
-              children: AppStylePresets.all.map((preset) {
-                return _StylePresetCard(
-                  preset: preset,
-                  selected: currentStyle?.id == preset.id,
-                  onTap: () {
-                    ref
-                        .read(accentColorProvider.notifier)
-                        .setAccent(preset.accent);
-                    ref.read(themeModeProvider.notifier).setTheme(preset.mode);
-                  },
-                );
-              }).toList(),
+      body: SafeArea(
+        child: ListView(
+          children: [
+            // ── Style preset section ──────────────────────────────────────
+            _SectionHeader(
+              title: S.of(context).g_theme_style,
+              subtitle: currentStyle == null
+                  ? S.of(context).g_theme_style_custom
+                  : currentStyle.name,
             ),
-          ),
-          SizedBox(height: AppSpacing.space8),
-
-          // ── Theme mode section ────────────────────────────────────────
-          _SectionHeader(title: S.of(context).g_theme_mode),
-          ...List.generate(_themeOptions.length, (index) {
-            final option = _themeOptions[index];
-            return _ThemeItem(
-              option: option,
-              isSelected: currentMode == option.mode,
-              onTap: () =>
-                  ref.read(themeModeProvider.notifier).setTheme(option.mode),
-            );
-          }),
-
-          // ── Accent color section ──────────────────────────────────────
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.space8,
-              AppSpacing.space8,
-              AppSpacing.space8,
-              AppSpacing.space2,
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+              child: Wrap(
+                spacing: AppSpacing.space4,
+                runSpacing: AppSpacing.space4,
+                children: AppStylePresets.all.map((preset) {
+                  return _StylePresetCard(
+                    preset: preset,
+                    selected: currentStyle?.id == preset.id,
+                    onTap: () {
+                      ref
+                          .read(accentColorProvider.notifier)
+                          .setAccent(preset.accent);
+                      ref
+                          .read(themeModeProvider.notifier)
+                          .setTheme(preset.mode);
+                    },
+                  );
+                }).toList(),
+              ),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Flexible(
-                  child: Text(
-                    S.of(context).g_theme_accent_color,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.headline.copyWith(
-                      color: Theme.of(context).textTheme.bodyMedium?.color
-                          ?.withAlpha(180),
-                    ),
-                  ),
-                ),
-                if (!isDefault)
-                  TextButton(
-                    onPressed: () =>
-                        ref.read(accentColorProvider.notifier).reset(),
+            SizedBox(height: AppSpacing.space8),
+
+            // ── Theme mode section ────────────────────────────────────────
+            _SectionHeader(title: S.of(context).g_theme_mode),
+            ...List.generate(_themeOptions.length, (index) {
+              final option = _themeOptions[index];
+              return _ThemeItem(
+                option: option,
+                isSelected: currentMode == option.mode,
+                onTap: () =>
+                    ref.read(themeModeProvider.notifier).setTheme(option.mode),
+              );
+            }),
+
+            // ── Accent color section ──────────────────────────────────────
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.space8,
+                AppSpacing.space8,
+                AppSpacing.space8,
+                AppSpacing.space2,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
                     child: Text(
-                      S.of(context).g_theme_accent_reset,
-                      style: AppTypography.bodySm.copyWith(
-                        // 4.5:1 shade of the accent for small text.
-                        color: AppColorTokens.of(context).brandOnTint,
+                      S.of(context).g_theme_accent_color,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.headline.copyWith(
+                        color: Theme.of(context).textTheme.bodyMedium?.color
+                            ?.withAlpha(180),
                       ),
                     ),
                   ),
-              ],
+                  if (!isDefault)
+                    TextButton(
+                      onPressed: () =>
+                          ref.read(accentColorProvider.notifier).reset(),
+                      child: Text(
+                        S.of(context).g_theme_accent_reset,
+                        style: AppTypography.bodySm.copyWith(
+                          // 4.5:1 shade of the accent for small text.
+                          color: AppColorTokens.of(context).brandOnTint,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space8,
-              vertical: AppSpacing.space2,
-            ),
-            child: Wrap(
-              spacing: AppSpacing.space4,
-              runSpacing: AppSpacing.space4,
-              children: _presetAccents.indexed.map((entry) {
-                final (index, color) = entry;
-                final selected = color.toARGB32() == currentAccent.toARGB32();
-                void select() =>
-                    ref.read(accentColorProvider.notifier).setAccent(color);
-                // Color-only swatch: give screen readers a name and state.
-                return Semantics(
-                  button: true,
-                  selected: selected,
-                  label: '${S.of(context).g_theme_accent_color} ${index + 1}',
-                  excludeSemantics: true,
-                  onTap: select,
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      onTap: select,
-                      customBorder: const CircleBorder(),
-                      child: AnimatedContainer(
-                        duration: AppMotion.fast,
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: color,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: selected ? Colors.white : Colors.transparent,
-                            width: 3,
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.space8,
+                vertical: AppSpacing.space2,
+              ),
+              child: Wrap(
+                spacing: AppSpacing.space4,
+                runSpacing: AppSpacing.space4,
+                children: _presetAccents.indexed.map((entry) {
+                  final (index, color) = entry;
+                  final selected = color.toARGB32() == currentAccent.toARGB32();
+                  void select() =>
+                      ref.read(accentColorProvider.notifier).setAccent(color);
+                  // Color-only swatch: give screen readers a name and state.
+                  return Semantics(
+                    button: true,
+                    selected: selected,
+                    label: '${S.of(context).g_theme_accent_color} ${index + 1}',
+                    excludeSemantics: true,
+                    onTap: select,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: select,
+                        customBorder: const CircleBorder(),
+                        child: AnimatedContainer(
+                          duration: AppMotion.fast,
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: color,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: selected
+                                  ? Colors.white
+                                  : Colors.transparent,
+                              width: 3,
+                            ),
+                            boxShadow: selected
+                                ? [
+                                    BoxShadow(
+                                      color: color.withAlpha(120),
+                                      blurRadius: 8,
+                                      spreadRadius: 2,
+                                    ),
+                                  ]
+                                : null,
                           ),
-                          boxShadow: selected
-                              ? [
-                                  BoxShadow(
-                                    color: color.withAlpha(120),
-                                    blurRadius: 8,
-                                    spreadRadius: 2,
-                                  ),
-                                ]
+                          child: selected
+                              ? const Icon(
+                                  Icons.check,
+                                  color: Colors.white,
+                                  size: 22,
+                                )
                               : null,
                         ),
-                        child: selected
-                            ? const Icon(
-                                Icons.check,
-                                color: Colors.white,
-                                size: 22,
-                              )
-                            : null,
                       ),
                     ),
-                  ),
-                );
-              }).toList(),
+                  );
+                }).toList(),
+              ),
             ),
-          ),
-          SizedBox(height: AppSpacing.space6),
-        ],
+            SizedBox(height: AppSpacing.space6),
+          ],
+        ),
       ),
     );
   }

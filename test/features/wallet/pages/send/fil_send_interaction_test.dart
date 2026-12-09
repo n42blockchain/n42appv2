@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
@@ -50,6 +51,51 @@ void main() {
     expect(tester.takeException(), isNull);
     return state;
   }
+
+  testWidgets('FIL inputs have no borders and are vertically centered', (
+    tester,
+  ) async {
+    await mount(tester);
+    final fields = tester.widgetList<TextField>(find.byType(TextField)).toList();
+    expect(fields.length, 2, reason: 'To address + Amount');
+
+    for (final field in fields) {
+      final deco = field.decoration!;
+      expect(field.style?.height, isNull, reason: 'no line-height multiplier');
+      expect(field.textAlignVertical, TextAlignVertical.top);
+      expect(deco.hintStyle?.height, isNull, reason: 'hintStyle height');
+      expect(deco.isCollapsed, isNot(true), reason: 'not collapsed');
+      expect(deco.isDense, isNot(true), reason: 'non-dense centers short text');
+      expect(deco.contentPadding, EdgeInsets.zero);
+      expect(deco.border, InputBorder.none);
+      expect(deco.enabledBorder, InputBorder.none);
+      expect(deco.focusedBorder, InputBorder.none);
+      expect(deco.errorBorder, InputBorder.none);
+      expect(deco.focusedErrorBorder, InputBorder.none);
+      expect(deco.disabledBorder, InputBorder.none);
+    }
+
+    final toRect = tester.getRect(find.byType(TextField).at(0));
+    final hintRect = tester.getRect(find.text('Wallet address'));
+    final toCenter = (toRect.top + toRect.bottom) / 2;
+    final hintCenter = (hintRect.top + hintRect.bottom) / 2;
+    expect(
+      (hintCenter - toCenter).abs(),
+      lessThan(2),
+      reason: 'To hint center=$hintCenter field center=$toCenter',
+    );
+
+    final amountRect = tester.getRect(find.byType(TextField).at(1));
+    final editableRect = tester.getRect(find.byType(EditableText).at(1));
+    final amountCenter = (amountRect.top + amountRect.bottom) / 2;
+    final editableCenter = (editableRect.top + editableRect.bottom) / 2;
+    expect(
+      (editableCenter - amountCenter).abs(),
+      lessThan(2),
+      reason: 'Amount center=$editableCenter field center=$amountCenter',
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('FIL rejects positive amounts below one base unit', (
     tester,

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'near_rpc_provider.dart';
 import 'near_transaction_hash.dart';
 
 import 'package:fast_base58/fast_base58.dart';
@@ -12,10 +13,21 @@ class NearApi {
   // Conservative reserve, not the exact gas burned by a native transfer.
   static final transferGasReserve = BigInt.from(300000000000000);
   final bool isTest;
+
+  /// Single-endpoint transport, kept for injection-based tests. When set, all
+  /// RPC reads use it verbatim (the caller is emulating one specific node).
   final Future<dynamic> Function(String, Map<String, dynamic>)? request;
+
+  /// Multi-endpoint provider used in production. Falls back between free
+  /// public RPCs so one slow/dead node cannot break the transfer screen.
+  final NearRpcProvider rpcProvider;
   late final String _baseUrl;
 
-  NearApi({this.isTest = false, this.request}) {
+  NearApi({
+    this.isTest = false,
+    this.request,
+    NearRpcProvider? provider,
+  }) : rpcProvider = provider ?? NearRpcProvider() {
     _baseUrl = isTest
         ? 'https://rpc.testnet.near.org'
         : 'https://rpc.mainnet.near.org';
@@ -44,22 +56,76 @@ class NearApi {
     );
   }
 
+  /// Executes a JSON-RPC body and returns the parsed response object.
+  ///
+  /// Injected [request] (tests) keeps the original single-node behaviour.
+  /// Production uses the multi-endpoint provider with fallback + breaker.
+  Future<Map<String, dynamic>?> _rpcResponse(
+    String method,
+    dynamic params,
+  ) async {
+    final body = _rpcBody(method, params);
+    if (request == null) {
+      final result = await rpcProvider.call(body, isTest: isTest);
+      return result.response;
+    }
+    final response = await _rpcPost(body);
+    if (response is Map<String, dynamic>) return response;
+    if (response is Map) return Map<String, dynamic>.from(response);
+    if (response is String) {
+      try {
+        final decoded = jsonDecode(response);
+        if (decoded is Map) return Map<String, dynamic>.from(decoded);
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  /// True when a JSON-RPC error means "account is not on chain yet". NEAR
+  /// implicit accounts do not exist until first funded; that is a zero
+  /// balance, not a data-fetch failure (same class as Stellar 404).
+  static bool _isUnknownAccount(Map<String, dynamic>? error) {
+    if (error == null) return false;
+    if (error['cause'] is Map) {
+      final cause = error['cause'] as Map;
+      if (cause['name'] == 'UNKNOWN_ACCOUNT') return true;
+      final info = cause['info'];
+      if (info is Map && info['name'] == 'UNKNOWN_ACCOUNT') return true;
+    }
+    final data = error['data']?.toString() ?? '';
+    final message = error['message']?.toString() ?? '';
+    return data.contains('does not exist while viewing') ||
+        message.contains('does not exist while viewing');
+  }
+
   /// Helper: execute RPC, extract result via [extractor], handle error responses
   Future<MessageModel> _rpcCall(
     String method,
     dynamic params,
     dynamic Function(dynamic result) extractor, {
     String errorMsg = 'RPC error',
+    dynamic Function(Map<String, dynamic> error)? onError,
   }) async {
     try {
-      final response = await _rpcPost(_rpcBody(method, params));
-      if (response != null && response['result'] != null) {
-        return MessageModel()..data = extractor(response['result']);
-      }
-      if (response != null && response['error'] != null) {
+      final response = await _rpcResponse(method, params);
+      if (response == null) {
         return MessageModel()
           ..error = true
-          ..data = (response['error']['message'] ?? errorMsg);
+          ..data = errorMsg;
+      }
+      if (response['result'] != null) {
+        return MessageModel()..data = extractor(response['result']);
+      }
+      final error = response['error'];
+      if (error is Map) {
+        final errorMap = Map<String, dynamic>.from(error);
+        if (onError != null) {
+          final handled = onError(errorMap);
+          if (handled != null) return handled as MessageModel;
+        }
+        return MessageModel()
+          ..error = true
+          ..data = (error['message'] ?? errorMsg);
       }
       return MessageModel()
         ..error = true
@@ -69,13 +135,29 @@ class NearApi {
     }
   }
 
-  /// Get account balance
+  /// Get account balance.
+  ///
+  /// A NEAR implicit account does not exist on chain until it is first
+  /// funded; `view_account` then answers UNKNOWN_ACCOUNT. Treat that as a
+  /// zero balance instead of a data-fetch error so the transfer page can
+  /// still load (input validation will block an oversized amount).
   Future<MessageModel> getBalance(String accountId) async {
-    return _rpcCall('query', {
-      'request_type': 'view_account',
-      'finality': 'final',
-      'account_id': accountId,
-    }, (r) => BigInt.parse(r['amount'] ?? '0'));
+    return _rpcCall(
+      'query',
+      {
+        'request_type': 'view_account',
+        'finality': 'final',
+        'account_id': accountId,
+      },
+      (r) => BigInt.parse(r['amount'] ?? '0'),
+      errorMsg: 'Failed to get NEAR account balance',
+      onError: (error) {
+        if (_isUnknownAccount(error)) {
+          return MessageModel()..data = BigInt.zero;
+        }
+        return null;
+      },
+    );
   }
 
   /// Account amount and liquid storage reserve at the same finalized block.
@@ -90,14 +172,23 @@ class NearApi {
         return BigInt.parse(text);
       }
 
-      final response = await _rpcPost(
-        _rpcBody('query', {
-          'request_type': 'view_account',
-          'finality': 'final',
-          'account_id': accountId,
-        }),
-      );
-      if (response is! Map || response['result'] is! Map) {
+      final response = await _rpcResponse('query', {
+        'request_type': 'view_account',
+        'finality': 'final',
+        'account_id': accountId,
+      });
+      if (response == null) {
+        throw const FormatException('Missing NEAR account');
+      }
+      // Unactivated implicit account: nothing to transfer, zero spendable.
+      // Never fail the whole screen for an account that simply has no funds.
+      if (_isUnknownAccount(response['error'] is Map
+          ? Map<String, dynamic>.from(response['error'] as Map)
+          : null)) {
+        return MessageModel()
+          ..data = {'balance': BigInt.zero, 'storageReserve': BigInt.zero};
+      }
+      if (response['result'] is! Map) {
         throw const FormatException('Missing NEAR account');
       }
       final account = response['result'] as Map;
@@ -108,10 +199,11 @@ class NearApi {
       if (block is! String || block.isEmpty) {
         throw const FormatException('Missing finalized block');
       }
-      final configResponse = await _rpcPost(
-        _rpcBody('EXPERIMENTAL_protocol_config', {'block_id': block}),
+      final configResponse = await _rpcResponse(
+        'EXPERIMENTAL_protocol_config',
+        {'block_id': block},
       );
-      if (configResponse is! Map || configResponse['result'] is! Map) {
+      if (configResponse == null || configResponse['result'] is! Map) {
         throw const FormatException('Missing NEAR protocol configuration');
       }
       final config = configResponse['result']['runtime_config'];
@@ -243,14 +335,7 @@ class NearApi {
   /// null when the transport failed or the body is not a JSON object.
   Future<Map<String, dynamic>?> rpcRaw(String method, dynamic params) async {
     try {
-      final response = await _rpcPost(_rpcBody(method, params));
-      if (response is Map<String, dynamic>) return response;
-      if (response is Map) return Map<String, dynamic>.from(response);
-      if (response is String) {
-        final decoded = jsonDecode(response);
-        if (decoded is Map) return Map<String, dynamic>.from(decoded);
-      }
-      return null;
+      return await _rpcResponse(method, params);
     } catch (_) {
       return null;
     }

@@ -156,13 +156,15 @@ class _EditAddressPageState extends ConsumerState<EditAddressPage> {
       ),
       // Scrolls when the keyboard is open; the Spacer still pins the
       // delete button to the bottom when there is room.
-      body: CustomScrollView(
-        slivers: [
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: buildContentList(context),
-          ),
-        ],
+      body: SafeArea(
+        child: CustomScrollView(
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: buildContentList(context),
+            ),
+          ],
+        ),
       ),
     );
   }

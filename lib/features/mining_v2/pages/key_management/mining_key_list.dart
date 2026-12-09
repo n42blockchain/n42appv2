@@ -59,113 +59,117 @@ class _MiningKeyListState extends ConsumerState<MiningKeyList> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_mining_key_81),
-      body: ListView.builder(
-        padding: EdgeInsets.all(AppSpacing.space8),
-        itemBuilder: (BuildContext context, index) {
-          Map<String, dynamic> keyValue =
-              miningList[index] as Map<String, dynamic>;
-          bool isMining = keyValue['isMining'] ?? false;
-          return containerStyle1(
-            context,
-            padding: EdgeInsets.all(AppSpacing.space8),
-            margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            miningKeyList[index],
-                            style: AppTypography.headline.copyWith(
-                              color: AppColorTokens.of(context).textItem,
-                            ),
-                          ),
-                          Text(
-                            isMining
-                                ? S.of(context).g_key_193
-                                : S.of(context).g_mining_key_102,
-                            style: AppTypography.body.copyWith(
-                              color: AppThemeUtils.getColorByKey(
-                                context,
-                                isMining
-                                    ? AppThemeKeys.rightTextColor.name
-                                    : AppThemeKeys.errorTextColor.name,
+      body: SafeArea(
+        child: ListView.builder(
+          padding: EdgeInsets.all(AppSpacing.space8),
+          itemBuilder: (BuildContext context, index) {
+            Map<String, dynamic> keyValue =
+                miningList[index] as Map<String, dynamic>;
+            bool isMining = keyValue['isMining'] ?? false;
+            return containerStyle1(
+              context,
+              padding: EdgeInsets.all(AppSpacing.space8),
+              margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              miningKeyList[index],
+                              style: AppTypography.headline.copyWith(
+                                color: AppColorTokens.of(context).textItem,
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    if (!isMining)
-                      AppTapArea(
-                        tooltip: S.of(context).g_key_113,
-                        onTap: () => removeKey(index),
-                        child: Icon(
-                          Icons.delete_forever_outlined,
-                          color: AppColorTokens.of(context).danger,
-                          size: ScreenUtil().setWidth(40),
+                            Text(
+                              isMining
+                                  ? S.of(context).g_key_193
+                                  : S.of(context).g_mining_key_102,
+                              style: AppTypography.body.copyWith(
+                                color: AppThemeUtils.getColorByKey(
+                                  context,
+                                  isMining
+                                      ? AppThemeKeys.rightTextColor.name
+                                      : AppThemeKeys.errorTextColor.name,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    if (isMining)
-                      AppTapArea(
-                        tooltip: S.of(context).g_a11y_export_key,
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                MiningOutputTip(value: keyValue['keypart']),
+                      const SizedBox(width: 10),
+                      if (!isMining)
+                        AppTapArea(
+                          tooltip: S.of(context).g_key_113,
+                          onTap: () => removeKey(index),
+                          child: Icon(
+                            Icons.delete_forever_outlined,
+                            color: AppColorTokens.of(context).danger,
+                            size: ScreenUtil().setWidth(40),
                           ),
                         ),
+                      if (isMining)
+                        AppTapArea(
+                          tooltip: S.of(context).g_a11y_export_key,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  MiningOutputTip(value: keyValue['keypart']),
+                            ),
+                          ),
+                          child: Icon(
+                            Icons.output_outlined,
+                            color: AppColorTokens.of(context).brand,
+                            size: ScreenUtil().setWidth(40),
+                          ),
+                        ),
+                    ],
+                  ),
+                  Divider(
+                    height: ScreenUtil().setWidth(20),
+                    color: AppColorTokens.of(context).border,
+                    indent: 0,
+                    endIndent: 0,
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'PublicKey:${keyValue['keypart']['publicKey']}',
+                          style: AppTypography.headline.copyWith(
+                            color: AppColorTokens.of(context).textItem,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      AppTapArea(
+                        tooltip: S.of(context).g_key_119,
+                        onTap: () {
+                          Clipboard.setData(
+                            ClipboardData(
+                              text: keyValue['keypart']['publicKey'],
+                            ),
+                          );
+                          ToastUtils.show(S.of(context).copy);
+                        },
                         child: Icon(
-                          Icons.output_outlined,
+                          Icons.copy,
                           color: AppColorTokens.of(context).brand,
                           size: ScreenUtil().setWidth(40),
                         ),
                       ),
-                  ],
-                ),
-                Divider(
-                  height: ScreenUtil().setWidth(20),
-                  color: AppColorTokens.of(context).border,
-                  indent: 0,
-                  endIndent: 0,
-                ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'PublicKey:${keyValue['keypart']['publicKey']}',
-                        style: AppTypography.headline.copyWith(
-                          color: AppColorTokens.of(context).textItem,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    AppTapArea(
-                      tooltip: S.of(context).g_key_119,
-                      onTap: () {
-                        Clipboard.setData(
-                          ClipboardData(text: keyValue['keypart']['publicKey']),
-                        );
-                        ToastUtils.show(S.of(context).copy);
-                      },
-                      child: Icon(
-                        Icons.copy,
-                        color: AppColorTokens.of(context).brand,
-                        size: ScreenUtil().setWidth(40),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          );
-        },
-        itemCount: miningList.length,
+                    ],
+                  ),
+                ],
+              ),
+            );
+          },
+          itemCount: miningList.length,
+        ),
       ),
     );
   }

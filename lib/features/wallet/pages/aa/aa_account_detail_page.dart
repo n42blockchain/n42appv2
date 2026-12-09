@@ -137,24 +137,28 @@ class _AAAccountDetailPageState extends ConsumerState<AAAccountDetailPage>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBarWidget(text: widget.account.displayName),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(AppSpacing.space6),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            buildAccountCard(),
-            SizedBox(height: AppSpacing.space6),
-            buildQuickActions(
-              onSend: widget.account.state.canExecute ? _navigateToSend : null,
-              onReceive: _showReceiveDialog,
-              onCheckStatus: _checkAccountStatus,
-              isDeploying: _isDeploying,
-            ),
-            SizedBox(height: AppSpacing.space6),
-            buildDetailsSection(),
-            SizedBox(height: AppSpacing.space6),
-            buildTransactionHistory(),
-          ],
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(AppSpacing.space6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              buildAccountCard(),
+              SizedBox(height: AppSpacing.space6),
+              buildQuickActions(
+                onSend: widget.account.state.canExecute
+                    ? _navigateToSend
+                    : null,
+                onReceive: _showReceiveDialog,
+                onCheckStatus: _checkAccountStatus,
+                isDeploying: _isDeploying,
+              ),
+              SizedBox(height: AppSpacing.space6),
+              buildDetailsSection(),
+              SizedBox(height: AppSpacing.space6),
+              buildTransactionHistory(),
+            ],
+          ),
         ),
       ),
     );

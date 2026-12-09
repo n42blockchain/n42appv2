@@ -26,6 +26,9 @@ Future<bool?> showPriceAlertSheet({
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
+    // 本弹层已在白色卡片内自绘 drag handle；全局 bottomSheetTheme 的
+    // showDragHandle 会在透明 sheet 顶部额外画一个，落在遮罩上成为游离黑条。
+    showDragHandle: false,
     builder: (_) => _PriceAlertSheet(
       coinId: coinId,
       symbol: symbol,

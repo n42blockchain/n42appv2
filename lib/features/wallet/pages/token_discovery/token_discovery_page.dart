@@ -100,14 +100,16 @@ class _TokenDiscoveryPageState extends ConsumerState<TokenDiscoveryPage> {
           onPressed: _popResult,
         ),
       ),
-      body: _tokens.isEmpty
-          ? _buildEmpty()
-          : Column(
-              children: [
-                Expanded(child: _buildList()),
-                _buildBottomBar(),
-              ],
-            ),
+      body: SafeArea(
+        child: _tokens.isEmpty
+            ? _buildEmpty()
+            : Column(
+                children: [
+                  Expanded(child: _buildList()),
+                  _buildBottomBar(),
+                ],
+              ),
+      ),
     );
   }
 

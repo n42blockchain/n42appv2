@@ -140,81 +140,83 @@ class _MiningOutputPkState extends State<MiningOutputPk> {
       },
       child: Scaffold(
         appBar: AppBar(title: Text(S.of(context).g_mining_key_96)),
-        body: SingleChildScrollView(
-          padding: EdgeInsets.all(AppSpacing.space8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (!_showEncryptResult) ...[
-                Text(
-                  S.of(context).g_mining_key_97,
-                  style: AppTypography.headline.copyWith(
-                    color: AppColorTokens.of(context).textPrimary,
-                  ),
-                ),
-                SizedBox(height: AppSpacing.space2),
-                textFieldStyle3(
-                  context,
-                  controller: _pwdController,
-                  focusNode: _pwdFocus,
-                  hintText: S.of(context).g_mining_key_98(8),
-                  textInputAction: TextInputAction.next,
-                  errorMessage: pwdErrorMessage,
-                  onEditingComplete: () {
-                    FocusScope.of(context).requestFocus(_confirmFocus);
-                  },
-                  obscure: obscure,
-                  rightWidget1: _buildObscureToggle(),
-                  rightOnTap1: _toggleObscure,
-                ),
-                SizedBox(height: AppSpacing.space12),
-                Text(
-                  S.of(context).g_mining_key_99,
-                  style: AppTypography.headline.copyWith(
-                    color: AppColorTokens.of(context).textPrimary,
-                  ),
-                ),
-                SizedBox(height: AppSpacing.space2),
-                textFieldStyle3(
-                  context,
-                  controller: _confirmController,
-                  focusNode: _confirmFocus,
-                  hintText: S.of(context).rest_Confirm_password,
-                  textInputAction: TextInputAction.done,
-                  errorMessage: confirmErrorMessage,
-                  onEditingComplete: () {
-                    FocusScope.of(context).unfocus();
-                  },
-                  obscure: obscure,
-                  rightWidget1: _buildObscureToggle(),
-                  rightOnTap1: _toggleObscure,
-                ),
-              ],
-
-              if (_showEncryptResult) ...[
-                Text(
-                  S.of(context).g_mining_key_100,
-                  style: AppTypography.title.copyWith(
-                    color: AppColorTokens.of(context).textPrimary,
-                  ),
-                ),
-                SizedBox(height: AppSpacing.space12),
-                Container(
-                  padding: EdgeInsets.all(AppSpacing.space8),
-                  decoration: BoxDecoration(
-                    color: AppColorTokens.of(context).bgSurface,
-                    borderRadius: AppRadius.brMd,
-                  ),
-                  width: double.infinity,
-                  child: Text(
-                    _encryptedData,
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(AppSpacing.space8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (!_showEncryptResult) ...[
+                  Text(
+                    S.of(context).g_mining_key_97,
                     style: AppTypography.headline.copyWith(
-                      color: AppColorTokens.of(context).textItem,
+                      color: AppColorTokens.of(context).textPrimary,
                     ),
                   ),
-                ),
+                  SizedBox(height: AppSpacing.space2),
+                  textFieldStyle3(
+                    context,
+                    controller: _pwdController,
+                    focusNode: _pwdFocus,
+                    hintText: S.of(context).g_mining_key_98(8),
+                    textInputAction: TextInputAction.next,
+                    errorMessage: pwdErrorMessage,
+                    onEditingComplete: () {
+                      FocusScope.of(context).requestFocus(_confirmFocus);
+                    },
+                    obscure: obscure,
+                    rightWidget1: _buildObscureToggle(),
+                    rightOnTap1: _toggleObscure,
+                  ),
+                  SizedBox(height: AppSpacing.space12),
+                  Text(
+                    S.of(context).g_mining_key_99,
+                    style: AppTypography.headline.copyWith(
+                      color: AppColorTokens.of(context).textPrimary,
+                    ),
+                  ),
+                  SizedBox(height: AppSpacing.space2),
+                  textFieldStyle3(
+                    context,
+                    controller: _confirmController,
+                    focusNode: _confirmFocus,
+                    hintText: S.of(context).rest_Confirm_password,
+                    textInputAction: TextInputAction.done,
+                    errorMessage: confirmErrorMessage,
+                    onEditingComplete: () {
+                      FocusScope.of(context).unfocus();
+                    },
+                    obscure: obscure,
+                    rightWidget1: _buildObscureToggle(),
+                    rightOnTap1: _toggleObscure,
+                  ),
+                ],
+
+                if (_showEncryptResult) ...[
+                  Text(
+                    S.of(context).g_mining_key_100,
+                    style: AppTypography.title.copyWith(
+                      color: AppColorTokens.of(context).textPrimary,
+                    ),
+                  ),
+                  SizedBox(height: AppSpacing.space12),
+                  Container(
+                    padding: EdgeInsets.all(AppSpacing.space8),
+                    decoration: BoxDecoration(
+                      color: AppColorTokens.of(context).bgSurface,
+                      borderRadius: AppRadius.brMd,
+                    ),
+                    width: double.infinity,
+                    child: Text(
+                      _encryptedData,
+                      style: AppTypography.headline.copyWith(
+                        color: AppColorTokens.of(context).textItem,
+                      ),
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
 

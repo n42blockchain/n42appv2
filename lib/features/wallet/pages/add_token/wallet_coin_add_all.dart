@@ -280,9 +280,15 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
                   color: _color(AppThemeKeys.itemSubtitleTextColor),
                   fontWeight: FontWeight.w400,
                 ),
+                // The container supplies the surface; every decorator state
+                // must stay borderless, including enabledBorder (the app
+                // theme adds a global outline that otherwise shows here).
                 border: InputBorder.none,
-                errorBorder: InputBorder.none,
+                enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
+                errorBorder: InputBorder.none,
+                focusedErrorBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
               ),
               onChanged: (_) {},
               onSubmitted: (_) => seachCoin(),

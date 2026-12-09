@@ -79,23 +79,38 @@ mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
               children: [
                 Expanded(
                   child: TextField(
-                    style: AppTypography.headline.copyWith(
+                    // Plain style/hintStyle: headline's 22/17 leading pushes
+                    // the hint upward inside a single-line field.
+                    style: TextStyle(
                       color: mainText,
+                      fontSize: AppTypography.headline.fontSize,
                       fontWeight: FontWeight.w400,
                     ),
+                    // Non-outline, non-dense decorator already centers short
+                    // text via interactiveAdjustment; `center` would double
+                    // count and push it down.
+                    textAlignVertical: TextAlignVertical.top,
                     controller: toTextEditingController,
                     focusNode: toNode,
                     textInputAction: TextInputAction.next,
                     keyboardType: TextInputType.text,
                     decoration: InputDecoration(
                       hintText: S.of(context).g_key_155,
-                      border: InputBorder.none,
-                      errorBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      isCollapsed: true,
-                      contentPadding: EdgeInsets.symmetric(
-                        vertical: AppSpacing.space2,
+                      hintStyle: TextStyle(
+                        color: _tc(AppThemeKeys.textFieldHintColor.name),
+                        fontSize: AppTypography.headline.fontSize,
+                        fontWeight: FontWeight.w400,
                       ),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      focusedErrorBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                      // Collapsed shrinks to the text line and paints the hint
+                      // at its top, so it looks higher than the row icons.
+                      isDense: false,
+                      contentPadding: EdgeInsets.zero,
                     ),
                     maxLines: 1,
                     onEditingComplete: () {
@@ -186,6 +201,7 @@ mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
                           color: mainText,
                           fontSize: amountFontSize,
                         ),
+                        textAlignVertical: TextAlignVertical.top,
                         controller: valueTextEditingController,
                         focusNode: valueNode,
                         textInputAction: TextInputAction.next,
@@ -199,10 +215,13 @@ mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
                             color: _tc(AppThemeKeys.textFieldHintColor.name),
                           ),
                           border: InputBorder.none,
-                          errorBorder: InputBorder.none,
+                          enabledBorder: InputBorder.none,
                           focusedBorder: InputBorder.none,
-                          isCollapsed: true,
-                          contentPadding: const EdgeInsets.all(10.0),
+                          errorBorder: InputBorder.none,
+                          focusedErrorBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          isDense: false,
+                          contentPadding: EdgeInsets.zero,
                         ),
                         maxLines: 1,
                         onChanged: (value) => amountCheck(value: value),

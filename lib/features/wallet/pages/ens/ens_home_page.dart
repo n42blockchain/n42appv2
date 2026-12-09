@@ -54,7 +54,14 @@ class _EnsHomePageState extends State<EnsHomePage>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_key_ens_title),
-      body: RefreshIndicator(onRefresh: loadOwnedNames, child: _buildContent()),
+      // Mirror the wallet home page: keep the whole body out of display
+      // cutouts/status-bar regions (e.g. iPhone Duo's right-side inset).
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: loadOwnedNames,
+          child: _buildContent(),
+        ),
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _hasWalletAddress ? navigateToSearch : _showUnsupportedSnack,
         backgroundColor: AppColorTokens.of(context).brandFill,

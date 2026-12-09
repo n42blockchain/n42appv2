@@ -1,15 +1,20 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:n42_wallet/features/component/enums/coin_type.dart';
-import 'package:n42_wallet/core/network/base_api.dart';
-import 'package:n42_wallet/core/network/request_url.dart';
+import 'package:n42_wallet/features/wallet/api/chain_api/algo_node_provider.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
-import 'package:dio/dio.dart';
 
+/// Algorand (ALGO) API.
+///
+/// Reads broadcast across keyless public nodes via [AlgoNodeProvider] (the
+/// legacy algoexplorerapi.io endpoints are parked/retired). An injectable
+/// [provider] keeps unit tests deterministic; existing subclasses that only
+/// override these methods keep working because the public signatures are
+/// unchanged.
 class AlgoApi {
-  String _uri(bool isTest) =>
-      RequestUrl().getUrl2(CoinType.ALGO.name, 'api', isTest: isTest);
+  final AlgoNodeProvider _provider;
+
+  AlgoApi({AlgoNodeProvider? provider})
+    : _provider = provider ?? AlgoNodeProvider();
 
   /// 获取余额（native 或 ASA）
   Future<MessageModel> getBalance(
@@ -18,34 +23,44 @@ class AlgoApi {
     bool isTest = false,
   }) async {
     try {
-      final uri = _uri(isTest);
       if (assetId != '') {
-        MessageModel data = await BaseApi.requestEmptyH.get(
-          '${uri}v2/accounts/$address/assets/$assetId',
-          params: {},
+        final response = await _provider.get(
+          'v2/accounts/$address/assets/$assetId',
+          isTest: isTest,
         );
-        Response rData = data.data;
-        if (rData.statusCode == 200 || rData.statusCode == 201) {
-          Map<String, dynamic> rDataMap = jsonDecode(rData.data);
-          data.data = {
-            'balance': BigInt.from(rDataMap['asset-holding']['amount']),
-            'code': rData.statusCode,
-          };
-        } else if (rData.statusCode == 404) {
-          data.data = {'balance': BigInt.zero, 'code': rData.statusCode};
+        final status = response.statusCode;
+        if (status == 200 || status == 201) {
+          final body = response.jsonObject;
+          final holding = body?['asset-holding'];
+          if (holding is Map) {
+            return MessageModel()
+              ..data = {
+                'balance': BigInt.from(holding['amount'] as num),
+                'code': status,
+              };
+          }
+          return MessageModel.error()..data = 'Invalid ASA holding response';
         }
-        return data;
+        if (status == 404) {
+          // Account holds no such asset — a definite zero, not an error.
+          return MessageModel()
+            ..data = {'balance': BigInt.zero, 'code': status};
+        }
+        return MessageModel.error()..data = 'ASA balance request failed ($status)';
       } else {
-        final data = await BaseApi.requestEmptyH.get(
-          '${uri}v2/accounts/$address',
-          params: {},
+        final response = await _provider.get(
+          'v2/accounts/$address',
+          isTest: isTest,
         );
-        final mm = MessageModel();
-        mm.data = {
-          'balance': BigInt.from(data['amount']),
-          'minBalance': BigInt.from(data['min-balance']),
-        };
-        return mm;
+        final body = response.jsonObject;
+        if (body != null && body['amount'] != null) {
+          return MessageModel()
+            ..data = {
+              'balance': BigInt.from(body['amount'] as num),
+              'minBalance': BigInt.from((body['min-balance'] ?? 0) as num),
+            };
+        }
+        return MessageModel.error()..data = 'Invalid account balance response';
       }
     } catch (e) {
       return MessageModel.error()..data = e;
@@ -55,11 +70,15 @@ class AlgoApi {
   /// 获取签名用的链上参数
   Future<MessageModel> getTransactionsParams({bool isTest = false}) async {
     try {
-      final data = await BaseApi.requestEmptyH.get(
-        '${_uri(isTest)}v2/transactions/params',
-        params: {},
+      final response = await _provider.get(
+        'v2/transactions/params',
+        isTest: isTest,
       );
-      return MessageModel()..data = data;
+      final body = response.jsonObject;
+      if (body == null) {
+        return MessageModel.error()..data = 'Invalid transaction params response';
+      }
+      return MessageModel()..data = body;
     } catch (e) {
       return MessageModel.error()..data = e;
     }
@@ -69,13 +88,18 @@ class AlgoApi {
   Future<MessageModel> sendTx(Uint8List txHash, {bool isTest = false}) async {
     try {
       final txData = Stream.fromIterable(txHash.map((i) => [i]));
-      final data = await BaseApi.requestEmptyH.post(
-        '${_uri(isTest)}v2/transactions',
-        params: {},
+      final response = await _provider.post(
+        'v2/transactions',
+        isTest: isTest,
         data: txData,
         header: {'Content-Type': 'application/x-binary'},
       );
-      return MessageModel()..data = data['txId'];
+      final body = response.jsonObject;
+      final txId = body?['txId'];
+      if (txId is String && txId.isNotEmpty) {
+        return MessageModel()..data = txId;
+      }
+      return MessageModel.error()..data = 'Invalid transaction broadcast response';
     } catch (e) {
       return MessageModel.error()..data = e;
     }
@@ -87,11 +111,15 @@ class AlgoApi {
     bool isTest = false,
   }) async {
     try {
-      final data = await BaseApi.requestEmptyH.get(
-        '${_uri(isTest)}v2/transactions/pending/$txId',
-        params: {},
+      final response = await _provider.get(
+        'v2/transactions/pending/$txId',
+        isTest: isTest,
       );
-      return MessageModel()..data = data;
+      final body = response.jsonObject;
+      if (body == null) {
+        return MessageModel.error()..data = 'Invalid transaction info response';
+      }
+      return MessageModel()..data = body;
     } catch (e) {
       return MessageModel.error()..data = e;
     }

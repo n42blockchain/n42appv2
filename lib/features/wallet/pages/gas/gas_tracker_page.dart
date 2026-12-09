@@ -322,6 +322,9 @@ class _GasTrackerPageState extends State<GasTrackerPage> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      // 两个 sheet 均自绘 drag handle；全局 bottomSheetTheme 的 handle
+      // 会落在透明 sheet 顶部、浮在遮罩上形成多余黑条。
+      showDragHandle: false,
       builder: (_) => _AlertConfigSheet(
         network: network,
         existing: existing,
@@ -343,6 +346,7 @@ class _GasTrackerPageState extends State<GasTrackerPage> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      showDragHandle: false,
       builder: (_) => _AlertsOverviewSheet(
         networks: _networks,
         alertConfigs: _alertConfigs,
@@ -373,11 +377,13 @@ class _GasTrackerPageState extends State<GasTrackerPage> {
           ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: _fetchAllGasData,
-        child: _isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : _buildContent(),
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: _fetchAllGasData,
+          child: _isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : _buildContent(),
+        ),
       ),
     );
   }

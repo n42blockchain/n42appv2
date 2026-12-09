@@ -26,6 +26,16 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
   }) {
     final su = ScreenUtil();
     final Color mainText = _formColor(AppThemeKeys.mainTextColor.name);
+    final Color hintColor = _formColor(AppThemeKeys.itemSubtitleTextColor.name);
+    // Plain style without a `height` multiplier: the non-collapsed decorator
+    // handles vertical centering, and a height multiplier would offset the hint.
+    final TextStyle fieldStyle = TextStyle(
+      fontSize: AppTypography.headline.fontSize,
+      fontFamily: AppTypography.headline.fontFamily,
+      fontWeight: FontWeight.w400,
+      letterSpacing: AppTypography.headline.letterSpacing,
+      color: mainText,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -48,23 +58,25 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
             children: [
               Expanded(
                 child: TextField(
-                  style: AppTypography.headline.copyWith(
-                    color: mainText,
-                    fontWeight: FontWeight.w400,
-                  ),
+                  style: fieldStyle,
                   controller: controller,
                   focusNode: focusNode,
                   textInputAction: TextInputAction.next,
                   keyboardType: keyboardType,
                   decoration: InputDecoration(
                     hintText: hintText,
+                    hintStyle: fieldStyle.copyWith(color: hintColor),
+                    // Fill the whole grey field surface, with no decorator
+                    // box drawn on top of it in any focus/error state.
                     border: InputBorder.none,
-                    errorBorder: InputBorder.none,
+                    enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
-                    isCollapsed: true,
-                    contentPadding: EdgeInsets.symmetric(
-                      vertical: su.setWidth(10.0),
-                    ),
+                    errorBorder: InputBorder.none,
+                    focusedErrorBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    isCollapsed: false,
+                    isDense: false,
+                    contentPadding: EdgeInsets.zero,
                   ),
                   maxLines: 1,
                   onChanged: onChanged,

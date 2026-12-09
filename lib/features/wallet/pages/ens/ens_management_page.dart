@@ -345,61 +345,64 @@ class _EnsManagementPageState extends State<EnsManagementPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_key_110),
-      body: Stack(
-        children: [
-          SingleChildScrollView(
-            padding: EdgeInsets.all(AppSpacing.space6),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                EnsDomainCard(
-                  ownedEns: widget.ownedEns,
-                  domainChain: _domainChain,
-                ),
-                SizedBox(height: AppSpacing.space4),
-                EnsQuickActions(
-                  ownedEns: widget.ownedEns,
-                  domainChain: _domainChain,
-                  onRenew: _navigateToRenew,
-                  onSetPrimary: widget.ownedEns.isPrimary
-                      ? null
-                      : _setPrimaryName,
-                  onCopy: () => _copyToClipboard(widget.ownedEns.name),
-                ),
-                SizedBox(height: AppSpacing.space6),
-                EnsAddressSection(
-                  controller: _resolvedAddressController,
-                  onSave: _saveResolvedAddress,
-                  onChanged: () => setState(() {}),
-                ),
-                SizedBox(height: AppSpacing.space6),
-                EnsTextRecordsSection(
-                  controllers: _recordControllers,
-                  recordKeys: _commonRecordKeys,
-                  onSave: _saveTextRecords,
-                ),
-                SizedBox(height: AppSpacing.space6),
-                EnsSubdomainSection(
-                  subdomains: _subdomains,
-                  isLoading: _subdomainsLoading,
-                  domainChain: _domainChain,
-                  onRefresh: _loadSubdomains,
-                  onCreate: _showCreateSubdomainSheet,
-                  onCopy: (sub) => _copyToClipboard(sub.fullName),
-                  onDelete: _deleteSubdomain,
-                ),
-                SizedBox(height: AppSpacing.space6),
-                EnsAdvancedSection(onTransfer: _showTransferDialog),
-                SizedBox(height: AppSpacing.space12),
-              ],
+      // Keep the whole body clear of display cutouts (iPhone Duo right inset).
+      body: SafeArea(
+        child: Stack(
+          children: [
+            SingleChildScrollView(
+              padding: EdgeInsets.all(AppSpacing.space6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  EnsDomainCard(
+                    ownedEns: widget.ownedEns,
+                    domainChain: _domainChain,
+                  ),
+                  SizedBox(height: AppSpacing.space4),
+                  EnsQuickActions(
+                    ownedEns: widget.ownedEns,
+                    domainChain: _domainChain,
+                    onRenew: _navigateToRenew,
+                    onSetPrimary: widget.ownedEns.isPrimary
+                        ? null
+                        : _setPrimaryName,
+                    onCopy: () => _copyToClipboard(widget.ownedEns.name),
+                  ),
+                  SizedBox(height: AppSpacing.space6),
+                  EnsAddressSection(
+                    controller: _resolvedAddressController,
+                    onSave: _saveResolvedAddress,
+                    onChanged: () => setState(() {}),
+                  ),
+                  SizedBox(height: AppSpacing.space6),
+                  EnsTextRecordsSection(
+                    controllers: _recordControllers,
+                    recordKeys: _commonRecordKeys,
+                    onSave: _saveTextRecords,
+                  ),
+                  SizedBox(height: AppSpacing.space6),
+                  EnsSubdomainSection(
+                    subdomains: _subdomains,
+                    isLoading: _subdomainsLoading,
+                    domainChain: _domainChain,
+                    onRefresh: _loadSubdomains,
+                    onCreate: _showCreateSubdomainSheet,
+                    onCopy: (sub) => _copyToClipboard(sub.fullName),
+                    onDelete: _deleteSubdomain,
+                  ),
+                  SizedBox(height: AppSpacing.space6),
+                  EnsAdvancedSection(onTransfer: _showTransferDialog),
+                  SizedBox(height: AppSpacing.space12),
+                ],
+              ),
             ),
-          ),
-          if (_isLoading)
-            Container(
-              color: Colors.black.withAlpha(50),
-              child: const Center(child: CircularProgressIndicator()),
-            ),
-        ],
+            if (_isLoading)
+              Container(
+                color: Colors.black.withAlpha(50),
+                child: const Center(child: CircularProgressIndicator()),
+              ),
+          ],
+        ),
       ),
     );
   }

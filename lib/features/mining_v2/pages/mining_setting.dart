@@ -34,43 +34,45 @@ class _MiningSettingState extends State<MiningSetting> {
           ),
         ),
       ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.only(
-          left: ScreenUtil().setWidth(30),
-          right: ScreenUtil().setWidth(30),
-          //bottom: ScreenUtil().setWidth(30),
-        ),
-        child: Column(
-          children: [
-            containerStyle1(
-              context,
-              padding: EdgeInsets.all(AppSpacing.space8),
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 1,
-                    child: Text(
-                      //"验证者列表",
-                      S.of(context).g_mining_key_81,
-                      style: AppTypography.headline.copyWith(
-                        color: AppColorTokens.of(context).textItem,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.only(
+            left: ScreenUtil().setWidth(30),
+            right: ScreenUtil().setWidth(30),
+            //bottom: ScreenUtil().setWidth(30),
+          ),
+          child: Column(
+            children: [
+              containerStyle1(
+                context,
+                padding: EdgeInsets.all(AppSpacing.space8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 1,
+                      child: Text(
+                        //"验证者列表",
+                        S.of(context).g_mining_key_81,
+                        style: AppTypography.headline.copyWith(
+                          color: AppColorTokens.of(context).textItem,
+                        ),
                       ),
                     ),
-                  ),
-                  Icon(
-                    Icons.arrow_forward_ios,
-                    color: AppColorTokens.of(context).textSubtitle,
-                    size: ScreenUtil().setWidth(40),
-                  ),
-                ],
+                    Icon(
+                      Icons.arrow_forward_ios,
+                      color: AppColorTokens.of(context).textSubtitle,
+                      size: ScreenUtil().setWidth(40),
+                    ),
+                  ],
+                ),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const MiningKeyList()),
+                  );
+                },
               ),
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const MiningKeyList()),
-                );
-              },
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

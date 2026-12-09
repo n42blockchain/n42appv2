@@ -46,6 +46,27 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('price alert sheet has no theme drag handle over the scrim', (
+    tester,
+  ) async {
+    await openSheet(
+      tester,
+      coinId: 'bitcoin',
+      symbol: 'BTC',
+      name: 'Bitcoin',
+      onResult: (_) {},
+    );
+
+    // The app-wide BottomSheetThemeData.showDragHandle paints a second handle
+    // at the top of the transparent modal sheet (visible over the scrim).
+    // This sheet draws its own handle inside the white card, so the theme
+    // handle must be disabled explicitly.
+    expect(
+      find.byWidgetPredicate((w) => w.runtimeType.toString() == '_DragHandle'),
+      findsNothing,
+    );
+  });
+
   testWidgets('invalid target price stays open and shows validation', (
     tester,
   ) async {

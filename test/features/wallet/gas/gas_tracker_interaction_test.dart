@@ -69,6 +69,55 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
+  testWidgets('tracker body is safe-area aware', (tester) async {
+    await openTracker(tester);
+    final body = tester.widget<Scaffold>(find.byType(Scaffold)).body;
+    expect(body, isA<SafeArea>());
+  });
+
+  testWidgets('alert overview and config sheets are safe-area aware', (
+    tester,
+  ) async {
+    await openTracker(tester);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byWidgetPredicate((w) => w is AppBar),
+        matching: find.byTooltip('Gas Alert'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.ancestor(
+        of: find.text('Ethereum').last,
+        matching: find.byType(SafeArea),
+      ),
+      findsNWidgets(2), // page body + overview sheet
+      reason: 'overview sheet content must be inside SafeArea',
+    );
+    expect(
+      find.byWidgetPredicate((w) => w.runtimeType.toString() == '_DragHandle'),
+      findsNothing,
+      reason: 'overview sheet must not render the theme drag handle',
+    );
+
+    await tester.tap(find.text('Ethereum').last);
+    await tester.pumpAndSettle();
+    expect(
+      find.ancestor(
+        of: find.byType(TextField),
+        matching: find.byType(SafeArea),
+      ),
+      findsOneWidget, // config sheet (its own modal route)
+      reason: 'config sheet content must be inside SafeArea',
+    );
+    expect(
+      find.byWidgetPredicate((w) => w.runtimeType.toString() == '_DragHandle'),
+      findsNothing,
+      reason: 'config sheet must not render the theme drag handle',
+    );
+  });
+
   testWidgets('overview opens network alert editor and validates threshold', (
     tester,
   ) async {
