@@ -281,16 +281,32 @@ extension WalletActionProviderToken on WalletActionProvider {
 
   //添加主链币
   Future<void> addWalletChain(Map<String, dynamic> chainMap) async {
-    final mKey = chainMap['baseInfo']['mKey'];
-    final cMap = walletMap[mKey];
+    final base = chainMap['baseInfo'] as Map<String, dynamic>;
+    final mKey = base['mKey'];
+    final chains = walletMap;
+    final cMap = chains[mKey];
+    if (cMap == null && base['custom'] == true) {
+      final id = int.tryParse(
+        '${base['chainId'] ?? chainMap['mainnetChainID']}',
+      );
+      if (id == null ||
+          id <= 0 ||
+          CustomEvmChain.chainIdExists(
+            id,
+            customChains: CustomEvmChain.customNetworks(chains),
+          )) {
+        throw StateError('Custom chain ID is invalid or already registered');
+      }
+    }
     if (cMap != null) {
       final index = _coinModels.indexWhere(
         (e) => e.config.coinType == chainMap['baseInfo']['coinType'],
       );
-      _coinModels[index].showList = true;
-      coinList.add(_coinModels[index]);
-      getCoinPrice(coinList.last);
-      applyCachedBalance(coinList.last);
+      final coin = _coinModels[index];
+      coin.showList = true;
+      if (!coinList.contains(coin)) coinList.add(coin);
+      getCoinPrice(coin);
+      applyCachedBalance(coin);
       cMap['showList'] = chainMap['showList'];
       walletMap[mKey] = cMap;
     } else {

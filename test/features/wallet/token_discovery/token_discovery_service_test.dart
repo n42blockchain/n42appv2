@@ -50,12 +50,15 @@ void main() {
       expect(usdt.name, 'Tether USD');
     });
 
-    test('matches case-insensitively and tolerates surrounding whitespace', () {
-      final meta = TokenDiscoveryService.localSolanaMetadata(
-        '  ${usdcMint.toLowerCase()}  ',
+    test('trims whitespace without case folding a Solana mint', () {
+      expect(
+        TokenDiscoveryService.localSolanaMetadata('  $usdcMint  ')?.symbol,
+        'USDC',
       );
-      expect(meta, isNotNull);
-      expect(meta!.symbol, 'USDC');
+      expect(
+        TokenDiscoveryService.localSolanaMetadata(usdcMint.toLowerCase()),
+        isNull,
+      );
     });
 
     test('returns null for unknown or empty mints', () {

@@ -13,7 +13,9 @@ String? usableMarketIcon(dynamic raw) {
   final text = raw?.toString().trim();
   if (text == null || text.isEmpty) return null;
   final uri = Uri.tryParse(text);
-  if (uri == null || (!uri.isScheme('http') && !uri.isScheme('https'))) {
+  if (uri == null ||
+      uri.host.isEmpty ||
+      (!uri.isScheme('http') && !uri.isScheme('https'))) {
     return null;
   }
   if (_deadIconHosts.contains(uri.host.toLowerCase())) return null;

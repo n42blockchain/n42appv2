@@ -370,18 +370,13 @@ class TokenDiscoveryService {
   /// app's audited offline DEX token list so common tokens (USDC, USDT, wrapped
   /// SOL) get a human-readable name with no network dependency.
   ///
-  /// Returns null for unknown mints; comparison is case-insensitive on the
-  /// hex-like address while Solana base58 mints are case-sensitive, so we try
-  /// the exact form first and then a lowercased match for compatibility.
+  /// Base58 mint addresses are case-sensitive.
   @visibleForTesting
   static DexTokenModel? localSolanaMetadata(String mint) {
     final trimmed = mint.trim();
     if (trimmed.isEmpty) return null;
-    final lower = trimmed.toLowerCase();
     for (final token in DexFallbackTokens.forChain('SOL')) {
-      if (token.address == trimmed || token.address.toLowerCase() == lower) {
-        return token;
-      }
+      if (token.address == trimmed) return token;
     }
     return null;
   }

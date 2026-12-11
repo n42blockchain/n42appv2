@@ -30,6 +30,9 @@ extension _WalletCoinAddAllLogic on _WalletCoinAddAllState {
         networkNameToken = name;
       });
       setChainsTokenWithNetwork();
+      symbolEditingController.clear();
+      decimalEditingController.clear();
+      _onContractAddressChanged(tokenEditingController.text);
     }
   }
 
@@ -209,7 +212,9 @@ extension _WalletCoinAddAllLogic on _WalletCoinAddAllState {
       tokenErrorMessage = S.of(context).g_ui3_chain_config_invalid;
       return false;
     }
+    final seq = _contractLookupSeq;
     final check = await Trustdart().validateAddress(coinType, addr);
+    if (!_isCurrentLookup(seq)) return false;
     tokenErrorMessage = check ? "" : S.current.g_key_t_50;
     return check;
   }
@@ -222,8 +227,7 @@ extension _WalletCoinAddAllLogic on _WalletCoinAddAllState {
     if (!mounted || scanValue == null) return;
     if (scanValue.isNotEmpty) {
       tokenEditingController.text = scanValue;
-      addressCheck(scanValue);
-      updateView();
+      _onContractAddressChanged(scanValue);
     }
   }
 
@@ -233,6 +237,10 @@ extension _WalletCoinAddAllLogic on _WalletCoinAddAllState {
   void _onContractAddressChanged(String value) {
     _contractDebounce?.cancel();
     final seq = ++_contractLookupSeq;
+    if (_contractState == 'found') {
+      symbolEditingController.clear();
+      decimalEditingController.clear();
+    }
     if (value.trim().isEmpty) {
       updateView(() {
         _contractState = '';
@@ -241,6 +249,11 @@ extension _WalletCoinAddAllLogic on _WalletCoinAddAllState {
       });
       return;
     }
+    updateView(() {
+      _contractState = '';
+      _contractHint = '';
+      tokenErrorMessage = '';
+    });
     _contractDebounce = Timer(const Duration(milliseconds: 800), () {
       _lookupContractInfo(value.trim(), seq);
     });
@@ -279,9 +292,16 @@ extension _WalletCoinAddAllLogic on _WalletCoinAddAllState {
     });
 
     // 2. 从 coinlist 匹配（已知代币，无需链上查询）
+    final chainSymbol = (baseInfo['miniName'] ?? coinType)
+        .toString()
+        .toUpperCase();
     final knownIdx = coinlist.indexWhere((e) {
-      if ((e['contract'] ?? '').toString().isEmpty) return false;
-      return e['contract'].toString().toLowerCase() == address.toLowerCase();
+      final contract = e['contract']?.toString() ?? '';
+      if (contract.isEmpty ||
+          e['symbol']?.toString().toUpperCase() != chainSymbol) {
+        return false;
+      }
+      return _sameCatalogContract(coinType, contract, address);
     });
     if (knownIdx != -1) {
       _applyFoundToken(coinlist[knownIdx]);
@@ -366,11 +386,28 @@ extension _WalletCoinAddAllLogic on _WalletCoinAddAllState {
     });
   }
 
+  bool _sameCatalogContract(String coinType, String left, String right) =>
+      switch (coinType) {
+        'SOL' || 'TRX' => left == right,
+        'TON' => TonAddress.same(left, right),
+        _ => left.toLowerCase() == right.toLowerCase(),
+      };
+
   Future<void> importButton() async {
+    if (load == Load.loading) return;
+    final tokenAddress = tokenEditingController.text.trim();
+    final seq = _contractLookupSeq;
+    final wap = ref.read(wapBridgeProvider);
+    final wallet = _readWalletMap();
+    if (!identical(chains, wallet)) return;
     if (!await checkTokenInput()) return;
-    if (!mounted) return;
+    if (!mounted ||
+        seq != _contractLookupSeq ||
+        tokenAddress != tokenEditingController.text.trim() ||
+        !identical(wallet, _readWalletMap())) {
+      return;
+    }
     updateView(() => load = Load.loading);
-    final tokenAddress = tokenEditingController.text;
     final cKeys = chainsToken.keys.toList();
     if (networkIndexToken < 0 || networkIndexToken >= cKeys.length) {
       ToastUtils.show(S.of(context).g_ui3_chain_config_invalid);
@@ -393,8 +430,12 @@ extension _WalletCoinAddAllLogic on _WalletCoinAddAllState {
     final cIndex = coinlist.indexWhere(
       (e) =>
           e['contract'] != "" &&
-          e['coin_name'].toString().toUpperCase() == symbolStr &&
-          e['contract'].toString().toLowerCase() == tokenAddress.toLowerCase(),
+          e['symbol']?.toString().toUpperCase() == symbolStr &&
+          _sameCatalogContract(
+            baseInfo['coinType'].toString(),
+            e['contract'].toString(),
+            tokenAddress,
+          ),
     );
     if (cIndex != -1) {
       if (coinlist[cIndex]['isAdd']) {
@@ -419,7 +460,6 @@ extension _WalletCoinAddAllLogic on _WalletCoinAddAllState {
     }
     if (!mounted) return;
 
-    final wap = ref.read(wapBridgeProvider);
     final baseToken = _cloneBaseInfo(chain);
     baseToken['contract'] = tokenAddress;
     baseToken['icon'] = "";
@@ -427,7 +467,7 @@ extension _WalletCoinAddAllLogic on _WalletCoinAddAllState {
     baseToken['miniName'] = symbolEditingController.text;
     baseToken['mKey'] = tokenAddress.toUpperCase();
     baseToken['unit'] = symbolEditingController.text;
-    baseToken['decimals'] = int.parse(decimalEditingController.text);
+    baseToken['decimals'] = int.parse(decimalEditingController.text.trim());
     baseToken['customer'] = true; // 用户自定义添加
     addSymbol = '$addSymbol,${symbolEditingController.text}';
     wap.addWalletChainToken(baseToken);
@@ -485,7 +525,7 @@ extension _WalletCoinAddAllLogic on _WalletCoinAddAllState {
       symbolErrorMessage = '';
       decimalErrorMessage = '';
     });
-    if (!await addressCheck(tokenEditingController.text)) {
+    if (!await addressCheck(tokenEditingController.text.trim())) {
       updateView(() {});
       return false;
     }
