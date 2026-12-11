@@ -9,25 +9,25 @@ import 'package:n42_wallet/features/mining_v1/provider/mining_provider.dart';
 import 'package:n42_wallet/features/mining_v1/provider/mining_v1_providers.dart';
 import 'package:n42_wallet/features/mining_v1/utils/mining_cache_utils.dart';
 import 'package:n42_wallet/features/mining_v1/utils/mining_plugin_utils.dart';
-import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:web3dart/web3dart.dart';
 
 class MiningUtils {
   ///EVM SDK init
-  static Future<bool> initEvmSdk() async {
+  static Future<bool> initEvmSdk({required bool Function() isCurrent}) async {
     try {
-      final cachePath = await MiningCacheUtils.getMiningCachePath();
-      if (cachePath == null) {
-        return false;
-      }
       final wap = globalWapAdapter;
       final MiningProvider mp = globalMiningV1;
-      final WalletInfo walletInfo = wap.walletInfoLsit[mp.walletIndex];
+      final index = mp.walletIndex;
+      final wallets = wap.walletInfoLsit;
+      if (index < 0 || index >= wallets.length) return false;
+      final walletInfo = wallets[index];
+      final astMap = walletInfo.coinInfo?[CoinType.N.name];
+      if (walletInfo.watchOnly || astMap == null) return false;
+      final cachePath = await MiningCacheUtils.getMiningCachePath();
+      if (cachePath == null || !isCurrent()) return false;
 
-      final Map<String, dynamic>? map = walletInfo.coinInfo;
-      final astMap = map?[CoinType.N.name];
       final int pathIndex = astMap['pathIndex'] ?? 0;
       final path = getPathWithIndex(
         astMap["baseInfo"]["path"]["legacy"],
@@ -52,6 +52,7 @@ class MiningUtils {
       final pk = base64Decode(privateKey ?? "");
       final astAddress = addressMap['legacy'];
       final String webSocketUrl = await MiningCacheUtils.getCurrentSocketUrl();
+      if (!isCurrent()) return false;
       final data = await MiningPluginUtils.initSetting(
         astAddress,
         cachePath,
@@ -67,10 +68,10 @@ class MiningUtils {
     }
   }
 
-  static Future<void> startMining() async {
+  static Future<void> startMining({bool Function()? isCurrent}) async {
     try {
       final openState = await SPUtil().getOpenMining();
-      if (!openState) {
+      if (!openState || isCurrent?.call() == false) {
         return;
       }
       await MiningPluginUtils.start();
