@@ -1,15 +1,14 @@
 import 'dart:async';
 
-import 'package:n42_wallet/core/config/app_config.dart';
 import 'package:n42_wallet/features/mining_v1/api/mining_api.dart';
 import 'package:n42_wallet/features/mining_v1/pages/mining_index.dart';
 import 'package:n42_wallet/features/mining_v1/provider/mining_v1_providers.dart';
+import 'package:n42_wallet/features/mining_v1/utils/mining_cache_utils.dart';
 import 'package:n42_wallet/features/mining_v1/utils/mining_utils.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/core/utils/event_bus.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
-import 'package:n42_wallet/core/storage/sp_util.dart';
 import 'package:n42_wallet/features/widgets/empty.dart';
 import 'package:n42_wallet/features/widgets/loading.dart';
 import 'package:flutter/material.dart';
@@ -104,11 +103,10 @@ class _MiningHomePageState extends State<MiningHomePage>
 
     _queueMiningWork(() async {
       if (!isCurrent()) return;
-      final isMain = await SPUtil().getIsMainChainMining() ?? true;
-      if (!isCurrent()) return;
       await MiningUtils.stopMining();
       if (!isCurrent()) return;
-      AppConfig.isMainChainMining = isMain;
+      await MiningCacheUtils.prepareMainnet();
+      if (!isCurrent()) return;
       await MiningApi.cleanToken();
       if (!isCurrent()) return;
 

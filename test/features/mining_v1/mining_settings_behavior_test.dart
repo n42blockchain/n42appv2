@@ -9,6 +9,7 @@ import 'package:n42_wallet/core/storage/sp_util.dart';
 import 'package:n42_wallet/features/mining_v1/pages/mining_settings.dart';
 import 'package:n42_wallet/features/mining_v1/provider/mining_provider.dart';
 import 'package:n42_wallet/features/mining_v1/provider/mining_v1_providers.dart';
+import 'package:n42_wallet/generated/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/widget_test_helpers.dart';
@@ -60,6 +61,11 @@ void main() {
     await _pumpSettings(tester, const MiningSettings());
 
     expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+    expect(find.text(S.current.g_key_148), findsOneWidget);
+    expect(find.text(S.current.g_key_147), findsNothing);
+    await tester.tap(find.text(S.current.g_key_148));
+    await tester.pumpAndSettle();
+    expect(find.text(S.current.g_key_147), findsNothing);
     await tester.tap(find.byType(Switch));
     await tester.pump();
     await tester.tap(find.byType(Switch));

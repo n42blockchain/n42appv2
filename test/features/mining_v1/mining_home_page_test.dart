@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_wallet/core/storage/sp_util.dart';
 import 'package:n42_wallet/core/utils/event_bus.dart';
 import 'package:n42_wallet/features/mining_v1/pages/mining_home_page.dart';
 import 'package:n42_wallet/features/mining_v1/provider/mining_provider.dart';
@@ -86,6 +87,9 @@ void main() {
     await tester.pumpAndSettle();
 
     final wallet = globalWapAdapter as _Wallet;
+    final sp = SPUtil();
+    await sp.setIsMainChainMining(false);
+    await sp.setMiningOpen(true);
     wallet.isWalletReady = false;
     await tester.pumpWidget(wrapForTest(const MiningHomePage()));
     await tester.pumpAndSettle();
@@ -95,6 +99,9 @@ void main() {
     tester.widget<EmptyView>(find.byType(EmptyView)).onPressed!();
     await tester.pumpAndSettle();
     expect(mining.checkedIndices, [1, 1]);
+    expect(await sp.getIsMainChainMining(), isTrue);
+    expect(await sp.getOpenMining(), isFalse);
+    expect(nativeCalls, isNot(contains('start')));
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
   });
