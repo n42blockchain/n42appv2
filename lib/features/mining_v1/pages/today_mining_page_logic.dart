@@ -232,7 +232,6 @@ mixin _LogicMixin on State<TodayMiningPage> {
       // plugin 返回 null（调用失败）时应视为"未运行"，而非旧逻辑的误判"运行中"
       final bool isRunning = data?["data"] == "started";
       globalMiningV1.setMiningStatus(isRunning);
-      if (!isRunning) MiningUtils.startMining();
     } catch (e) {
       AppLogger.w('TodayMining', 'getMiningStatus failed: $e');
     }
