@@ -181,6 +181,7 @@ mixin _AASendLogicMixin on State<AASendPage> {
     }
     showModalBottomSheet(
       context: context,
+      useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => AATransactionPreview(

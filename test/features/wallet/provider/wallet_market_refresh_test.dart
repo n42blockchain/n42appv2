@@ -477,4 +477,59 @@ void main() {
     expect(calls, 2);
     expect(stable.coinList.single.coinPrice, 0.99);
   });
+
+  test('valid market image replaces the configured icon', () async {
+    const image = 'https://api.n42.world/market/v1/r/coinImage/Bitcoin.png';
+    provider.coinList.single.coin['icon'] = 'https://example.com/old.png';
+    api.respond = () async => {
+      'error': false,
+      'data': [
+        {'coin': 'btc', 'price': 12.5, 'image': image},
+      ],
+    };
+    await provider.getCoinInfo();
+    expect(provider.coinList.single.coin['icon'], image);
+  });
+
+  test('dead n42.ai market image keeps the configured N icon', () async {
+    const configuredIcon = 'https://n42.world/static/n42.png';
+    provider.coinList = [
+      CoinModel()
+        ..coin = {
+          'coinType': 'N',
+          'miniName': 'N',
+          'unit': 'N',
+          'decimals': 18,
+          'icon': configuredIcon,
+        }
+        ..balance = BigInt.from(2),
+    ];
+    api.respond = () async => {
+      'error': false,
+      'data': [
+        {
+          'coin': 'n',
+          'price': 0.0001,
+          'image': 'https://n42.ai/static/n42.png',
+        },
+      ],
+    };
+    await provider.getCoinInfo();
+    expect(provider.coinList.single.coinPrice, 0.0001);
+    expect(provider.coinList.single.coin['icon'], configuredIcon);
+    expect(provider.getCoinPriceWithUnit('N')?['icon'], isNull);
+  });
+
+  test('malformed market image keeps the configured icon', () async {
+    const configuredIcon = 'https://n42.world/static/n42.png';
+    provider.coinList.single.coin['icon'] = configuredIcon;
+    api.respond = () async => {
+      'error': false,
+      'data': [
+        {'coin': 'btc', 'price': 12.5, 'image': 'not-a-url'},
+      ],
+    };
+    await provider.getCoinInfo();
+    expect(provider.coinList.single.coin['icon'], configuredIcon);
+  });
 }

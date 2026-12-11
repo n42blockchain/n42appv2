@@ -6,6 +6,7 @@ mixin _TransactionHistoryWidgetsMixin on _TransactionHistoryLogicMixin {
 
     showModalBottomSheet<void>(
       context: context,
+      useSafeArea: true,
       isScrollControlled: true,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),

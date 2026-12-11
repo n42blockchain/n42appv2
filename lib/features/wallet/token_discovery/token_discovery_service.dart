@@ -8,6 +8,7 @@ import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/eth_api.dart';
 import 'package:n42_wallet/features/wallet/models/transaction/explorer_response_utils.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/sol_api.dart';
+import 'package:n42_wallet/features/wallet/models/dex/dex_token_model.dart';
 
 import 'discovered_token.dart';
 
@@ -344,20 +345,45 @@ class TokenDiscoveryService {
       final balance = BigInt.tryParse(amountStr) ?? BigInt.zero;
       if (balance == BigInt.zero) return null;
 
-      // SPL tokens don't embed metadata in token accounts.
-      // The discovery UI shows the truncated mint address instead.
+      // SPL token accounts carry no embedded metadata. Resolve well-known
+      // mints from the app's offline DEX token list; unknown mints keep empty
+      // symbol/name so the UI falls back to the mint address as before.
+      final localMeta = localSolanaMetadata(mint);
       return DiscoveredToken(
         coinType: 'SOL',
         blockchainType: 'Solana',
         contractAddress: mint,
-        symbol: '',
-        name: '',
+        symbol: localMeta?.symbol ?? '',
+        name: localMeta?.name ?? '',
         decimals: decimals,
         rawBalance: balance,
       );
     } catch (_) {
       return null;
     }
+  }
+
+  /// Resolve a well-known Solana mint to its offline metadata (symbol/name).
+  ///
+  /// SPL token accounts do not carry metadata, so the discovery UI otherwise
+  /// falls back to showing the raw mint address. This looks the mint up in the
+  /// app's audited offline DEX token list so common tokens (USDC, USDT, wrapped
+  /// SOL) get a human-readable name with no network dependency.
+  ///
+  /// Returns null for unknown mints; comparison is case-insensitive on the
+  /// hex-like address while Solana base58 mints are case-sensitive, so we try
+  /// the exact form first and then a lowercased match for compatibility.
+  @visibleForTesting
+  static DexTokenModel? localSolanaMetadata(String mint) {
+    final trimmed = mint.trim();
+    if (trimmed.isEmpty) return null;
+    final lower = trimmed.toLowerCase();
+    for (final token in DexFallbackTokens.forChain('SOL')) {
+      if (token.address == trimmed || token.address.toLowerCase() == lower) {
+        return token;
+      }
+    }
+    return null;
   }
 
   @visibleForTesting

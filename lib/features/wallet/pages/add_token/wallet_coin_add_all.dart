@@ -93,10 +93,14 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
   String _contractState = '';
   String _contractHint = '';
   Timer? _contractDebounce;
+  // Incremented on every edit so an in-flight lookup can be discarded.
+  int _contractLookupSeq = 0;
 
   String tokenErrorMessage = "";
   String symbolErrorMessage = "";
   String decimalErrorMessage = "";
+  // Catalog load failure, already localized for display. Null means healthy.
+  String? _catalogError;
 
   @override
   void initState() {
@@ -125,6 +129,16 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
   void updateView([VoidCallback? action]) {
     if (!mounted) return;
     setState(action ?? () {});
+  }
+
+  /// walletMap throws while the wallet list is being rebuilt; callers here
+  /// only need a snapshot, so an empty map is a safe fallback.
+  Map<String, dynamic> _readWalletMap() {
+    try {
+      return ref.read(wapBridgeProvider).walletMap;
+    } catch (_) {
+      return <String, dynamic>{};
+    }
   }
 
   String get _currentNetworkLabel {

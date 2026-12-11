@@ -20,6 +20,10 @@ void sheetBottom(
 
   showModalBottomSheet(
     context: context,
+    // 让弹层背景（含圆角/阴影）整体避让系统左右/顶部安全区。
+    // iPhone 灵动岛/横屏状态栏位于右侧时，仅靠 builder 内 SafeArea 只能
+    // 缩进内容，背景 Material 仍会铺满宽度盖住状态栏。
+    useSafeArea: true,
     isDismissible: isDismissible,
     // The sheet's own Material paints the background (theme shape: 20-point
     // top corners). A transparent sheet with a decorated child hid every

@@ -19,7 +19,7 @@ class _AssetStore extends WalletActionProvider {
 class _TokenListApi extends TokenViewApi {
   _TokenListApi(this.result);
 
-  final MessageModel result;
+  MessageModel result;
   int calls = 0;
 
   @override
@@ -156,7 +156,7 @@ void main() {
     expect(deco.disabledBorder, InputBorder.none);
   });
 
-  testWidgets('API errors finish loading and surface the response', (
+  testWidgets('API errors show a localized message and can be retried', (
     tester,
   ) async {
     final api = _TokenListApi(
@@ -166,8 +166,40 @@ void main() {
 
     expect(api.calls, 1);
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(toasts, contains('synthetic token-list error'));
-    expect(store.walletMap, isEmpty);
-    await tester.pump(const Duration(seconds: 8));
+    // Raw backend copy is no longer surfaced as a toast or on the page.
+    expect(find.text('synthetic token-list error'), findsNothing);
+    expect(toasts, isEmpty);
+    expect(find.text(S.current.g_key_5), findsOneWidget);
+    expect(find.text(S.current.g_key_retry), findsOneWidget);
+
+    api.result = MessageModel()
+      ..data = [
+        _chain(
+          symbol: 'ETH',
+          blockchain: 'Ethereum',
+          fullname: 'Ethereum',
+          childChainName: 'Ethereum',
+        ),
+      ];
+    await tester.tap(find.text(S.current.g_key_retry));
+    await tester.pumpAndSettle();
+
+    expect(api.calls, 2);
+    expect(find.text(S.current.g_key_retry), findsNothing);
+    expect(find.text('USD Coin'), findsWidgets);
+  });
+
+  testWidgets('unauthorized catalog error does not suggest logging in', (
+    tester,
+  ) async {
+    await openPage(
+      tester,
+      _TokenListApi(MessageModel.error()..data = 'unauthorized'),
+    );
+
+    expect(find.text('unauthorized'), findsNothing);
+    expect(toasts, isEmpty);
+    expect(find.text(S.current.g_key_error_12), findsNothing);
+    expect(find.text(S.current.g_key_error_19), findsOneWidget);
   });
 }

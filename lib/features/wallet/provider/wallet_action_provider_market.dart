@@ -1,5 +1,25 @@
 part of 'wallet_action_provider.dart';
 
+/// Hosts known to serve no icon at all. The N42 market feed still returns
+/// `https://n42.ai/static/n42.png` for N, but n42.ai no longer resolves;
+/// writing that URL into `coin['icon']` replaces a working chain-config
+/// icon with one that can never load.
+const _deadIconHosts = <String>{'n42.ai'};
+
+/// Returns a usable icon URL from a market payload, or null when the value
+/// is missing, malformed, or points at a dead host. Callers must keep their
+/// existing icon when this returns null.
+String? usableMarketIcon(dynamic raw) {
+  final text = raw?.toString().trim();
+  if (text == null || text.isEmpty) return null;
+  final uri = Uri.tryParse(text);
+  if (uri == null || (!uri.isScheme('http') && !uri.isScheme('https'))) {
+    return null;
+  }
+  if (_deadIconHosts.contains(uri.host.toLowerCase())) return null;
+  return text;
+}
+
 /// Market prices, balance fetching, coin refresh, and stablecoin pricing.
 extension WalletActionProviderMarket on WalletActionProvider {
   /// 从 CoinGecko 获取稳定币价格
@@ -203,8 +223,9 @@ extension WalletActionProviderMarket on WalletActionProvider {
 
       // 优先使用 unit 匹配（与原始逻辑一致），然后使用 miniName
       if (coinSymbol == unit || coinSymbol == miniName) {
-        if (element['image'] != null) {
-          cm.coin["icon"] = element['image'];
+        final image = usableMarketIcon(element['image']);
+        if (image != null) {
+          cm.coin['icon'] = image;
         }
         cm.coinPrice = parseMarketDouble(element['price'], 0.0);
         cm.percentage = parseMarketDouble(element['price_change_per_24h'], 0.0);
@@ -248,7 +269,7 @@ extension WalletActionProviderMarket on WalletActionProvider {
         );
       }
       return {
-        'icon': element['image'],
+        'icon': usableMarketIcon(element['image']),
         'coinPrice': price,
         'percentage': percentage,
       };

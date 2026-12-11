@@ -395,6 +395,7 @@ class _BatchTransferPageState extends ConsumerState<BatchTransferPage> {
     if (!mounted) return;
     await showModalBottomSheet<void>(
       context: context,
+      useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: AppColorTokens.of(context).bgSurface,
       shape: RoundedRectangleBorder(

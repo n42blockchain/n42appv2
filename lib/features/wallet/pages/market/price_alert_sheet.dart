@@ -24,6 +24,7 @@ Future<bool?> showPriceAlertSheet({
 }) {
   return showModalBottomSheet<bool>(
     context: context,
+    useSafeArea: true,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     // 本弹层已在白色卡片内自绘 drag handle；全局 bottomSheetTheme 的

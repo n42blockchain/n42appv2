@@ -37,30 +37,83 @@ void main() {
     },
   );
 
-  test('wallet catalogs return proxy authentication errors', () async {
-    for (final read in [
-      (TokenViewApi api) => api.getChainListAll(),
-      (TokenViewApi api) => api.getTokenListFullname('Ethereum'),
-    ]) {
-      final requests = <Uri>[];
-      final api = TokenViewApi(
-        walletRead: (uri) async {
-          requests.add(uri);
-          return const HttpStatusResult(401, {'error': 'unauthorized'});
-        },
-      )..url = 'https://legacy.example/wallet/';
+  test(
+    'wallet catalogs fall back to the deployed route on proxy 401',
+    () async {
+      for (final entry in [
+        (
+          read: (TokenViewApi api) => api.getChainListAll(),
+          expectedPath: 'https://legacy.example/wallet/v2/chains/coins/v2',
+          reply: const HttpStatusResult(200, {
+            'code': 200,
+            'data': [
+              {'chain_name': 'Ethereum', 'coins': []},
+            ],
+          }),
+        ),
+        (
+          read: (TokenViewApi api) => api.getTokenListFullname('Ethereum'),
+          expectedPath: 'https://legacy.example/wallet/v1/chains/coins',
+          reply: const HttpStatusResult(200, {
+            'code': 200,
+            'data': [
+              {
+                'chain_name': 'Ethereum',
+                'coins': [
+                  {'coin_name': 'USDT'},
+                ],
+              },
+            ],
+          }),
+        ),
+      ]) {
+        final requests = <Uri>[];
+        final api = TokenViewApi(
+          walletRead: (uri) async {
+            requests.add(uri);
+            return requests.length == 1
+                ? const HttpStatusResult(401, {'error': 'unauthorized'})
+                : entry.reply;
+          },
+        )..url = 'https://legacy.example/wallet/';
 
-      final reply = await read(api);
-      expect(reply.error, isTrue);
-      expect(reply.data, 'unauthorized');
-      expect(requests, hasLength(1));
+      final reply = await entry.read(api);
+      expect(reply.error, isFalse);
+      expect(requests, hasLength(2));
+      expect(requests.last.toString().split('?').first, entry.expectedPath);
+      }
+    },
+  );
+
+  test('auth error bodies also trigger the legacy fallback', () {
+    for (final body in [
+      {'error': 'unauthorized'},
+      {'msg': 'Forbidden'},
+    ]) {
+      expect(
+        TokenViewApi.shouldUseLegacyRead(HttpStatusResult(200, body)),
+        isTrue,
+      );
+    }
+    expect(
+      TokenViewApi.shouldUseLegacyRead(const HttpStatusResult(403, null)),
+      isTrue,
+    );
+  });
+
+  test('genuine application errors never fall back', () {
+    for (final result in [
+      const HttpStatusResult(503, {'error': 'unavailable'}),
+      const HttpStatusResult(200, {'code': 500, 'msg': 'boom'}),
+      const HttpStatusResult(null, null),
+    ]) {
+      expect(TokenViewApi.shouldUseLegacyRead(result), isFalse);
     }
   });
 
-  test('authoritative name misses and auth errors do not fall back', () async {
+  test('authoritative application errors do not fall back', () async {
     for (final first in [
       const HttpStatusResult(200, {'code': 404, 'data': null}),
-      const HttpStatusResult(401, {'error': 'unauthorized'}),
       const HttpStatusResult(503, {'error': 'unavailable'}),
     ]) {
       var reads = 0;
@@ -73,6 +126,26 @@ void main() {
       expect((await api.getEnsResolve('name.eth')).error, isTrue);
       expect(reads, 1);
     }
+  });
+
+  test('ENS also falls back to the deployed route on proxy 401', () async {
+    final requests = <Uri>[];
+    final api = TokenViewApi(
+      walletRead: (uri) async {
+        requests.add(uri);
+        return requests.length == 1
+            ? const HttpStatusResult(401, {'error': 'unauthorized'})
+            : const HttpStatusResult(200, {'code': 200, 'data': '0xabc'});
+      },
+    )..url = 'https://legacy.example/wallet/';
+    final reply = await api.getEnsResolve('name.eth');
+    expect(reply.error, isFalse);
+    expect(reply.data, '0xabc');
+    expect(requests, hasLength(2));
+    expect(
+      requests.last.toString(),
+      'https://legacy.example/wallet/v1/ens/resolve?domain=name.eth',
+    );
   });
 
   test(

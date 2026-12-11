@@ -175,6 +175,7 @@ class _BrowserPageState extends ConsumerState<BrowserPage> {
     if (!mounted) return false;
     final approved = await showModalBottomSheet<bool>(
       context: context,
+      useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: AppColorTokens.of(context).bgBase,
       shape: const RoundedRectangleBorder(

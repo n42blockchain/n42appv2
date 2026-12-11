@@ -10,6 +10,8 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
   }
 
   Widget coinListWidget() {
+    if (_catalogError != null) return _buildCatalogError();
+
     final bool isDefaultView =
         inputEditingController.text == "" && networkIndex == -1;
 
@@ -52,6 +54,46 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
             }, childCount: coinlist.length),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Catalog failures used to be a bare toast of the backend's raw message
+  /// ("unauthorized"), leaving a blank page with no way forward. Show a
+  /// localized explanation and a retry instead; Custom Token remains usable.
+  Widget _buildCatalogError() {
+    final su = ScreenUtil();
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(AppSpacing.space8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.cloud_off_outlined,
+              size: su.setWidth(96),
+              color: AppColorTokens.of(context).textSubtitle,
+            ),
+            SizedBox(height: AppSpacing.space4),
+            Text(
+              _catalogError ?? S.of(context).g_key_5,
+              style: AppTypography.body.copyWith(
+                color: AppColorTokens.of(context).textPrimary,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: AppSpacing.space8),
+            SizedBox(
+              width: double.infinity,
+              height: AppTouch.target,
+              child: AppButton(
+                label: S.of(context).g_key_retry,
+                onPressed: load == Load.loading ? null : () => getChainList(),
+                loading: load == Load.loading,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

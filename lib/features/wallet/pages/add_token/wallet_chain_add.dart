@@ -28,7 +28,9 @@ class WalletChainAdd extends ConsumerStatefulWidget {
 class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
   late final nameController = TextEditingController();
   late final symbolController = TextEditingController();
-  late final decimalController = TextEditingController();
+  // EVM native gas tokens always have 18 decimals (EIP-3085). The field is
+  // read-only so a typo cannot produce a chain whose balances are off by 10^n.
+  late final decimalController = TextEditingController(text: '18');
   late final chainIdController = TextEditingController();
   late final rpcController = TextEditingController();
   late final browserController = TextEditingController();
@@ -55,9 +57,12 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
 
   Future<void> _probeChainId() async {
     final rpc = rpcController.text.trim();
+    // IDN hostnames need explicit user confirmation before we send anything;
+    // that dialog only appears on submit, so probing here would contact a
+    // lookalike host before the user had a chance to approve it.
     if (_probing ||
         chainIdController.text.trim().isNotEmpty ||
-        !RpcEndpointPolicy.isValid(rpc)) {
+        !CustomEvmChain.canProbeRpc(rpc)) {
       return;
     }
     _probing = true;
@@ -94,7 +99,8 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
       rpcController.text = p.rpcUrl;
       browserController.text = p.explorerUrl;
       nameErrorMessage = symbolErrorMessage = decimalErrorMessage =
-          chainIdErrorMessage = rpcErrorMessage = errorMessage = '';
+          chainIdErrorMessage = rpcErrorMessage = browserErrorMessage =
+              errorMessage = '';
     });
   }
 
@@ -135,11 +141,16 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
     String name,
     String mKey,
     String chainIdStr,
-    String decimalStr,
     String rpcStr,
   ) {
     final reg = Regular();
     final s = S.of(context);
+    // A new attempt must not inherit messages from the previous one.
+    setState(() {
+      nameErrorMessage = symbolErrorMessage = decimalErrorMessage =
+          chainIdErrorMessage = rpcErrorMessage = browserErrorMessage = '';
+      errorMessage = '';
+    });
 
     if (name.isEmpty || name.length > 30) {
       return _setFieldError((v) => nameErrorMessage = v, s.g_token_m_key_1(30));
@@ -150,17 +161,13 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
         s.g_token_m_key_1(10),
       );
     }
-    if (!reg.regularNums(chainIdStr) ||
+    // Length/emptiness are checked before parsing so an overlong or blank
+    // chain ID can never throw out of int.parse.
+    if (chainIdStr.isEmpty ||
         chainIdStr.length > 10 ||
+        !reg.regularNums(chainIdStr) ||
         int.parse(chainIdStr) <= 0) {
       return _setFieldError((v) => chainIdErrorMessage = v, s.g_token_m_key_21);
-    }
-    if (!reg.regularNums(decimalStr)) {
-      return _setFieldError((v) => decimalErrorMessage = v, s.g_token_m_key_21);
-    }
-    final decimal = int.parse(decimalStr);
-    if (decimal < 0 || decimal > 18) {
-      return _setFieldError((v) => decimalErrorMessage = v, s.g_token_m_key_2);
     }
     // 强制 https：http 明文 RPC 会让余额/nonce/gas 查询与已签名交易广播全程
     // 可被 MITM 篡改（配合假余额诱导或替换广播目标网络）。
@@ -179,40 +186,53 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
 
   Future<void> addChain() async {
     if (load == Load.loading) return;
-    final mKey = symbolController.text.toUpperCase();
-    final chainIdStr = chainIdController.text;
-    final name = nameController.text.toUpperCase();
-    final decimalStr = decimalController.text;
-    final rpcStr = rpcController.text;
+    final mKey = symbolController.text.trim().toUpperCase();
+    final chainIdStr = chainIdController.text.trim();
+    // Keep the user's casing for display; only the symbol is a case-insensitive
+    // key. The DApp path keeps the name verbatim too.
+    final name = nameController.text.trim();
+    final rpcStr = rpcController.text.trim();
+    // EIP-3085: an EVM native gas token always has 18 decimals.
+    const decimal = 18;
 
-    if (!_validateInputs(name, mKey, chainIdStr, decimalStr, rpcStr)) return;
+    if (!_validateInputs(name, mKey, chainIdStr, rpcStr)) return;
 
     final chainId = int.parse(chainIdStr);
-    final decimal = int.parse(decimalStr);
 
-    if (allChainUrlMap[mKey] != null) {
-      errorMessage = S.of(context).g_token_m_key_22(name);
+    final wap = ref.read(wapBridgeProvider);
+    // walletMap is not readable while the wallet list is being rebuilt.
+    final walletMap = wap.isWalletReady
+        ? wap.walletMap
+        : const <String, dynamic>{};
+    // The symbol is the walletMap key. Checking only the built-in registry
+    // lets a second custom chain shadow one already added: addWalletChain
+    // would reuse the old config and append a duplicate CoinModel.
+    final existing = allChainUrlMap[mKey] ?? walletMap[mKey];
+    if (existing != null) {
+      setState(() => errorMessage = S.of(context).g_token_m_key_22(name));
       final r = await tipsDialog2(
         context,
         S.of(context).g_token_m_key_23(name),
       );
       if (!mounted) return;
       if (r == true) {
-        await ref.read(wapBridgeProvider).addWalletChain(allChainUrlMap[mKey]);
+        await wap.addWalletChain(existing as Map<String, dynamic>);
         if (!mounted) return;
         Navigator.pop(context, true);
       }
       return;
     }
-    // 按 chainId 判重：symbol 判重（上方 allChainUrlMap[mKey]）挡不住"换个
-    // symbol、chainId 撞内建链"的并行链。
-    if (CustomEvmChain.chainIdExists(chainId)) {
+    // 按 chainId 判重：同时挡住内建链与当前钱包里已有的自定义链，否则两条
+    // 不同 symbol 的自定义链可以共用一个 ID，造成 nonce 混用／重放。
+    if (CustomEvmChain.chainIdExists(
+      chainId,
+      customChains: CustomEvmChain.customNetworks(walletMap),
+    )) {
       setState(() {
         chainIdErrorMessage = S.of(context).g_token_m_key_chainid_conflict;
       });
       return;
     }
-    errorMessage = "";
 
     final endpoint = RpcEndpointPolicy.parse(rpcStr);
     if (RpcEndpointPolicy.needsHostnameWarning(endpoint)) {
@@ -268,6 +288,7 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
     required FocusNode? nextFocus,
     int? maxLengths,
     bool useStyle3 = true,
+    bool readOnly = false,
   }) {
     final h = ScreenUtil().setWidth(useStyle3 ? 120.0 : 88.0);
     void onComplete() {
@@ -298,6 +319,7 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
             hintText: hintText,
             maxLines: 1,
             height: h,
+            readOnly: readOnly,
             errorMessage: errorMsg,
             onEditingComplete: onComplete,
             onChanged: (_) {},
@@ -402,6 +424,8 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
                       errorMsg: decimalErrorMessage,
                       nextFocus: rpcNode,
                       useStyle3: false,
+                      readOnly: true,
+                      maxLengths: 2,
                     ),
                     _buildField(
                       title: s.g_token_m_key_17,

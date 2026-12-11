@@ -708,6 +708,11 @@ class WalletActionProvider extends ChangeNotifier
     coinModel.coin['coinPrice'] = coinModel.isTest
         ? 0.0
         : coinInfo['coinPrice'];
-    coinModel.coin['icon'] = coinInfo['icon'];
+    // Market quotes may omit the image (stablecoins) or carry a dead URL.
+    // Never overwrite a working chain-config icon with a null/broken value.
+    final marketIcon = coinInfo['icon'];
+    if (marketIcon is String && marketIcon.isNotEmpty) {
+      coinModel.coin['icon'] = marketIcon;
+    }
   }
 }

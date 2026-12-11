@@ -86,6 +86,7 @@ class _SessionKeyManagePageState extends State<SessionKeyManagePage>
   void _createNewSessionKey() {
     showModalBottomSheet(
       context: context,
+      useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => CreateSessionKeySheet(

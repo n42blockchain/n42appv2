@@ -295,6 +295,7 @@ class _AABatchTransactionPageState extends State<AABatchTransactionPage> {
   void _showTemplatesSheet() {
     showModalBottomSheet(
       context: context,
+      useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => BatchTemplatesSheet(
@@ -369,6 +370,7 @@ class _AABatchTransactionPageState extends State<AABatchTransactionPage> {
   void _showPaymasterSheet() {
     showModalBottomSheet(
       context: context,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (context) => PaymasterSelectionSheet(
         selected: _selectedPaymaster,
@@ -386,6 +388,7 @@ class _AABatchTransactionPageState extends State<AABatchTransactionPage> {
   void _showAddOperationSheet() {
     showModalBottomSheet(
       context: context,
+      useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => AddOperationSheet(

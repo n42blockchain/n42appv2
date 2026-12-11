@@ -225,6 +225,7 @@ class _GoLivePageState extends State<GoLivePage> {
   Future<void> _showBeautySheet() async {
     await showModalBottomSheet<void>(
       context: context,
+      useSafeArea: true,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (context) => LiveBeautySheet(

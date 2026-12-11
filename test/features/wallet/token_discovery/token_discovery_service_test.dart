@@ -34,6 +34,71 @@ void main() {
     });
   });
 
+  group('TokenDiscoveryService.localSolanaMetadata', () {
+    const usdcMint = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+    const usdtMint = 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB';
+
+    test('resolves known Solana mints from the offline token list', () {
+      final usdc = TokenDiscoveryService.localSolanaMetadata(usdcMint);
+      expect(usdc, isNotNull);
+      expect(usdc!.symbol, 'USDC');
+      expect(usdc.name, 'USD Coin');
+
+      final usdt = TokenDiscoveryService.localSolanaMetadata(usdtMint);
+      expect(usdt, isNotNull);
+      expect(usdt!.symbol, 'USDT');
+      expect(usdt.name, 'Tether USD');
+    });
+
+    test('matches case-insensitively and tolerates surrounding whitespace', () {
+      final meta = TokenDiscoveryService.localSolanaMetadata(
+        '  ${usdcMint.toLowerCase()}  ',
+      );
+      expect(meta, isNotNull);
+      expect(meta!.symbol, 'USDC');
+    });
+
+    test('returns null for unknown or empty mints', () {
+      expect(
+        TokenDiscoveryService.localSolanaMetadata(
+          'So11111111111111111111111111111111111111111NotReal',
+        ),
+        isNull,
+      );
+      expect(TokenDiscoveryService.localSolanaMetadata(''), isNull);
+      expect(TokenDiscoveryService.localSolanaMetadata('   '), isNull);
+    });
+
+    test(
+      'DiscoveredToken shows metadata name when present, address when not',
+      () {
+        final meta = TokenDiscoveryService.localSolanaMetadata(usdcMint)!;
+        final withMeta = DiscoveredToken(
+          coinType: 'SOL',
+          blockchainType: 'Solana',
+          contractAddress: usdcMint,
+          symbol: meta.symbol,
+          name: meta.name,
+          decimals: 6,
+          rawBalance: BigInt.from(1000000),
+        );
+        expect(withMeta.displaySymbol, 'USDC');
+        expect(withMeta.displayName, 'USD Coin');
+
+        final unknown = DiscoveredToken(
+          coinType: 'SOL',
+          blockchainType: 'Solana',
+          contractAddress: 'UnknownMintAddress123456789',
+          symbol: '',
+          name: '',
+          decimals: 6,
+          rawBalance: BigInt.from(1000000),
+        );
+        expect(unknown.displayName, 'UnknownMintAddress123456789');
+      },
+    );
+  });
+
   group('TokenDiscoveryService.matchesTrackedContract', () {
     test('matches EVM contracts case-insensitively', () {
       final matched = TokenDiscoveryService.matchesTrackedContract(

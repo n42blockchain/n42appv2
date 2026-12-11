@@ -34,7 +34,7 @@ extension _WalletCoinAddAllLogic on _WalletCoinAddAllState {
   }
 
   void init() {
-    chains = ref.read(wapBridgeProvider).walletMap;
+    chains = _readWalletMap();
     setChainsToken();
   }
 
@@ -232,21 +232,25 @@ extension _WalletCoinAddAllLogic on _WalletCoinAddAllState {
   /// 用户输入合约地址时触发（带 800ms 防抖）。
   void _onContractAddressChanged(String value) {
     _contractDebounce?.cancel();
+    final seq = ++_contractLookupSeq;
     if (value.trim().isEmpty) {
       updateView(() {
         _contractState = '';
         _contractHint = '';
+        tokenErrorMessage = '';
       });
       return;
     }
     _contractDebounce = Timer(const Duration(milliseconds: 800), () {
-      _lookupContractInfo(value.trim());
+      _lookupContractInfo(value.trim(), seq);
     });
   }
 
+  bool _isCurrentLookup(int seq) => mounted && seq == _contractLookupSeq;
+
   /// 查询合约信息：先从本地 coinlist 匹配，再尝试链上 eth_call。
-  Future<void> _lookupContractInfo(String address) async {
-    if (!mounted) return;
+  Future<void> _lookupContractInfo(String address, int seq) async {
+    if (!_isCurrentLookup(seq)) return;
     final baseInfo = _currentTokenBaseInfo();
     final coinType = baseInfo?['coinType']?.toString() ?? '';
     if (baseInfo == null || coinType.isEmpty) {
@@ -259,17 +263,19 @@ extension _WalletCoinAddAllLogic on _WalletCoinAddAllState {
 
     // 1. 地址格式校验
     if (!await Trustdart().validateAddress(coinType, address)) {
-      if (!mounted) return;
+      if (!_isCurrentLookup(seq)) return;
       updateView(() {
         _contractState = 'error';
         _contractHint = '';
+        tokenErrorMessage = S.of(context).g_key_t_50;
       });
       return;
     }
-    if (!mounted) return;
+    if (!_isCurrentLookup(seq)) return;
     updateView(() {
       _contractState = 'loading';
       _contractHint = '';
+      tokenErrorMessage = '';
     });
 
     // 2. 从 coinlist 匹配（已知代币，无需链上查询）
@@ -287,7 +293,7 @@ extension _WalletCoinAddAllLogic on _WalletCoinAddAllState {
       final rpcUrl = baseInfo['service']?.toString() ?? '';
       if (rpcUrl.isNotEmpty) {
         final info = await EthAPI.getErc20TokenInfo(address, rpcUrl);
-        if (!mounted) return;
+        if (!_isCurrentLookup(seq)) return;
         if (info != null) {
           symbolEditingController.text = info.symbol;
           decimalEditingController.text = info.decimals.toString();
@@ -318,7 +324,7 @@ extension _WalletCoinAddAllLogic on _WalletCoinAddAllState {
           info = null;
         }
       }
-      if (!mounted) return;
+      if (!_isCurrentLookup(seq)) return;
       if (info != null && info.symbol.isNotEmpty) {
         final found = info;
         symbolEditingController.text = found.symbol;
@@ -336,7 +342,7 @@ extension _WalletCoinAddAllLogic on _WalletCoinAddAllState {
     }
 
     // 4. 未找到
-    if (mounted) {
+    if (_isCurrentLookup(seq)) {
       updateView(() {
         _contractState = 'notFound';
         _contractHint = '';
@@ -471,32 +477,53 @@ extension _WalletCoinAddAllLogic on _WalletCoinAddAllState {
   }
 
   Future<bool> checkTokenInput() async {
-    if (!await addressCheck(tokenEditingController.text)) return false;
-    final symbol = symbolEditingController.text;
+    // Clear the previous attempt's messages and repaint after every failure:
+    // importButton() returns immediately on false, so without a setState here
+    // the new error text would never reach the screen.
+    updateView(() {
+      tokenErrorMessage = '';
+      symbolErrorMessage = '';
+      decimalErrorMessage = '';
+    });
+    if (!await addressCheck(tokenEditingController.text)) {
+      updateView(() {});
+      return false;
+    }
+    final symbol = symbolEditingController.text.trim();
     if (symbol.isEmpty) {
-      symbolErrorMessage = S.current.g_key_41;
+      updateView(() {
+        symbolErrorMessage = S.current.g_key_41;
+      });
       return false;
     }
     if (symbol.length > 10) {
-      symbolErrorMessage = S.current.g_token_m_key_1(10);
+      updateView(() {
+        symbolErrorMessage = S.current.g_token_m_key_1(10);
+      });
       return false;
     }
-    symbolErrorMessage = "";
-    final decimals = decimalEditingController.text;
+    final decimals = decimalEditingController.text.trim();
     if (decimals.isEmpty) {
-      decimalErrorMessage = S.current.g_key_41;
+      updateView(() {
+        decimalErrorMessage = S.current.g_key_41;
+      });
       return false;
     }
-    if (!regular.regularNums(decimals)) {
-      decimalErrorMessage = S.current.g_token_m_key_2;
+    if (!regular.regularNums(decimals) || decimals.length > 2) {
+      // Token decimals are 0-18 (at most two digits); the length bound keeps
+      // a pasted giant number from throwing out of int.parse.
+      updateView(() {
+        decimalErrorMessage = S.current.g_token_m_key_2;
+      });
       return false;
     }
-    final decimalsInt = int.parse(decimals);
-    if (decimalsInt < 0 || decimalsInt > 18) {
-      decimalErrorMessage = S.current.g_token_m_key_2;
+    final decimalsInt = int.tryParse(decimals);
+    if (decimalsInt == null || decimalsInt < 0 || decimalsInt > 18) {
+      updateView(() {
+        decimalErrorMessage = S.current.g_token_m_key_2;
+      });
       return false;
     }
-    decimalErrorMessage = "";
     return true;
   }
 

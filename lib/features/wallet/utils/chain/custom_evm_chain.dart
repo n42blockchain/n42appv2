@@ -34,8 +34,34 @@ class CustomEvmChain {
   CustomEvmChain._();
 
   /// Any built-in or already-added EVM chain using [chainId]? A parallel
-  /// custom chain with a built-in chain ID mixes nonces and enables replay.
-  static bool chainIdExists(int chainId) => builtInKeyFor(chainId) != null;
+  /// custom chain with a reused chain ID mixes nonces and enables replay.
+  ///
+  /// [customChains] should be the current wallet's custom networks (see
+  /// [customNetworks]); unlike built-ins they are not in [allChainUrlMap],
+  /// so checking the registry alone lets two custom chains share an ID.
+  static bool chainIdExists(
+    int chainId, {
+    Iterable<Map<String, dynamic>> customChains = const [],
+  }) {
+    if (builtInKeyFor(chainId) != null) return true;
+    return customChains.any((chain) => _chainIdOf(chain) == chainId);
+  }
+
+  /// Custom EVM networks already stored in a wallet's `walletMap`.
+  static Iterable<Map<String, dynamic>> customNetworks(
+    Map<String, dynamic> walletMap,
+  ) => walletMap.values.whereType<Map<String, dynamic>>().where(
+    (chain) => (chain['baseInfo'] as Map?)?['custom'] == true,
+  );
+
+  static int? _chainIdOf(Map<String, dynamic> chain) {
+    Object? cid = chain['mainnetChainID'];
+    final base = chain['baseInfo'];
+    if (base is Map && base['chainId'] != null) cid = base['chainId'];
+    if (cid is int) return cid;
+    if (cid is String) return int.tryParse(cid);
+    return null;
+  }
 
   /// Registry key of the EVM chain whose mainnet uses [chainId], if any.
   static String? builtInKeyFor(int chainId) {
@@ -51,6 +77,16 @@ class CustomEvmChain {
       }
     }
     return null;
+  }
+
+  /// Whether a convenience `eth_chainId` probe may be sent to [rpc] before
+  /// the user explicitly confirms the endpoint. IDN hostnames must wait for
+  /// the confirmation dialog, and malformed/insecure URLs are never probed.
+  static bool canProbeRpc(String rpc) {
+    if (!RpcEndpointPolicy.isValid(rpc)) return false;
+    return !RpcEndpointPolicy.needsHostnameWarning(
+      RpcEndpointPolicy.parse(rpc),
+    );
   }
 
   /// Probes [rpc]: it must answer, report [chainId] from `eth_chainId`

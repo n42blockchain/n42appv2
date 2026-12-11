@@ -212,6 +212,7 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
     final su = ScreenUtil();
     final double iconSize = su.setWidth(28);
     final double gap = su.setWidth(10);
+    final Color errorColor = _formColor(AppThemeKeys.errorTextColor.name);
 
     final content = switch (_contractState) {
       'loading' => Row(
@@ -266,6 +267,24 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
           ],
         );
       }(),
+      // A failed lookup used to render nothing. When the field already has a
+      // specific validation message it is shown there instead, to avoid a
+      // duplicate line.
+      'error' =>
+        tokenErrorMessage.isEmpty
+            ? Row(
+                children: [
+                  Icon(Icons.error_outline, color: errorColor, size: iconSize),
+                  SizedBox(width: gap),
+                  Expanded(
+                    child: Text(
+                      S.of(context).g_key_error_3,
+                      style: AppTypography.caption.copyWith(color: errorColor),
+                    ),
+                  ),
+                ],
+              )
+            : const SizedBox.shrink(),
       _ => const SizedBox.shrink(),
     };
 

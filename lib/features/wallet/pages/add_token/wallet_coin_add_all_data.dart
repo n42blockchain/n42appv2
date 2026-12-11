@@ -210,22 +210,51 @@ extension _WalletCoinAddAllData on _WalletCoinAddAllState {
     updateView(() => load = Load.loading);
     final coinsData = await (widget.tokenViewApi ?? TokenViewApi())
         .getChainListAll();
+    if (!mounted) return;
     if (coinsData.error) {
-      ToastUtils.show(coinsData.data);
-    } else {
-      if (!mounted) return;
-      coinlist = [];
-      netChains = {};
-      final returnData = coinsData.data as List<dynamic>;
-      final chains = ref.read(wapBridgeProvider).walletMap;
-      coinDeal(returnData, chains);
-      // 从全量列表中提取热门代币（仅带合约地址的代币条目）
-      _extractPopularTokens();
+      // The backend error body is not user-facing copy (it can literally be
+      // "unauthorized"). Map it to a localized message and offer a retry.
+      updateView(() {
+        _catalogError = _localizedCatalogError(coinsData.data?.toString());
+        coinlist = [];
+        coinlistSeach = [];
+        _popularTokens = [];
+        load = Load.finish;
+      });
+      return;
     }
-    updateView(() => load = Load.finish);
+    coinlist = [];
+    netChains = {};
+    final returnData = coinsData.data as List<dynamic>;
+    coinDeal(returnData, _readWalletMap());
+    // 从全量列表中提取热门代币（仅带合约地址的代币条目）
+    _extractPopularTokens();
+    updateView(() {
+      _catalogError = null;
+      load = Load.finish;
+    });
     if (inputEditingController.text != "") {
       seachCoin();
     }
+  }
+
+  String _localizedCatalogError(String? reason) {
+    final text = (reason ?? '').toLowerCase();
+    if (text.contains('unauthorized') ||
+        text.contains('401') ||
+        text.contains('forbidden') ||
+        text.contains('403')) {
+      // A proxy 401 here means this build lacks the build-time proxy token —
+      // it is NOT a user sign-in problem. Never tell the user to log in.
+      return S.of(context).g_key_error_19;
+    }
+    if (text.contains('timeout') ||
+        text.contains('socket') ||
+        text.contains('network') ||
+        text.contains('offline')) {
+      return S.of(context).g_iap_check_network;
+    }
+    return S.of(context).g_key_5;
   }
 
   /// 从 [coinlist] 中提取热门代币，去重（同一 symbol 只保留各链一条）。

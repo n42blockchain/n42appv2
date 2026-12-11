@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:n42_wallet/core/config/app_config.dart';
 import 'package:n42_wallet/core/config/proxy_config.dart';
 import 'package:n42_wallet/core/network/base_api.dart';
@@ -74,9 +75,35 @@ class TokenViewApi {
     );
   }
 
+  /// Whether a proxy response is a transport/auth failure that the public
+  /// deployed route can answer instead. HTTP 404 means the route is not
+  /// installed; 401/403 mean this build lacks the proxy token. Both are
+  /// deployment facts, not authoritative answers about the requested resource.
+  /// A null status means no response arrived — let the caller surface it.
+  @visibleForTesting
+  static bool shouldUseLegacyRead(HttpStatusResult response) {
+    final status = response.statusCode;
+    if (status == 404 || status == 401 || status == 403) return true;
+    // Some proxies answer with a 401-shaped body but a different transport
+    // status; treat an explicit auth error in the body the same way.
+    final payload = response.jsonObject;
+    final error = (payload?['error'] ?? payload?['msg'] ?? '').toString();
+    final lowered = error.toLowerCase();
+    return lowered.contains('unauthorized') || lowered.contains('forbidden');
+  }
+
+  bool _shouldUseLegacyRead(HttpStatusResult response) =>
+      shouldUseLegacyRead(response);
+
   /// Keep deployed wallet reads available while the new proxy routes roll out.
-  /// Only an HTTP 404 means the new route was not installed. An application
-  /// error returned by an installed route must remain authoritative.
+  ///
+  /// The legacy direct routes are public, so they are a safe fallback both
+  /// when the proxy route is not installed (404) and when the proxy rejects
+  /// the request for want of a build-time token (401/403). A 401 here is a
+  /// *deployment* problem — PROXY_AUTH_TOKEN was not baked into this build —
+  /// not a user sign-in requirement; the same data is served without auth by
+  /// the deployed route. Genuine application errors (e.g. 503, or a 200 with
+  /// an error code in the body) stay authoritative and never fall back.
   Future<MessageModel> _readWalletResource(
     String endpoint,
     Map<String, String> query, {
@@ -85,7 +112,7 @@ class TokenViewApi {
     try {
       final proxy = Uri.parse(endpoint).replace(queryParameters: query);
       var response = await _read(proxy);
-      if (response.statusCode == 404 && legacyPath != null) {
+      if (_shouldUseLegacyRead(response) && legacyPath != null) {
         final legacy = Uri.parse(url).resolve(legacyPath);
         response = await _read(legacy.replace(queryParameters: query));
       }

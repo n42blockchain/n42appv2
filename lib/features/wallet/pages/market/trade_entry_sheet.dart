@@ -27,6 +27,7 @@ Future<bool?> showTradeEntrySheet({
 }) {
   return showModalBottomSheet<bool>(
     context: context,
+    useSafeArea: true,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (ctx) => _TradeEntrySheet(

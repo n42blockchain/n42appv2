@@ -51,6 +51,25 @@ Map<String, dynamic> _walletChain({required bool isEvm}) => {
   ],
 };
 
+Map<String, dynamic> _customWalletChain() => {
+  'isTest': false,
+  'showList': true,
+  'baseInfo': {
+    'blockchainType': 'Ethereum',
+    'coinType': 'FOO',
+    'name': 'Foo Network',
+    'miniName': 'FOO',
+    'unit': 'FOO',
+    'decimals': 18,
+    'service': 'https://rpc.synthetic.invalid',
+    'path': {'legacy': "m/44'/60'/0'/0/0"},
+  },
+  'mainnets': <String, dynamic>{},
+  'testnets': [
+    {'testnetContract': <String, dynamic>{}},
+  ],
+};
+
 Map<String, dynamic> _chainEntry({List<dynamic> tokens = const []}) => {
   'coin_name': 'ETH',
   'class_name': 'Ethereum',
@@ -197,6 +216,22 @@ void main() {
       expect(toasts, isEmpty);
     },
   );
+
+  testWidgets('custom-token network picker lists added wallet chains', (
+    tester,
+  ) async {
+    // The catalog (netChains) has ETH while the wallet has a custom FOO chain.
+    // The picker must use chainsToken on this tab, or FOO renders as a blank row.
+    store = _Store({'FOO': _customWalletChain()});
+    await openPage(tester, [_chainEntry()]);
+    await openImportForm(tester);
+    await tester.tap(find.text(S.current.g_token_m_key_3));
+    await tester.pumpAndSettle();
+
+    // Once in the header and once as the picker row; the buggy version
+    // rendered only the header because netChains had no FOO entry.
+    expect(find.text('Foo Network'), findsNWidgets(2));
+  });
 
   testWidgets('unknown contract on a non-EVM chain does not attempt RPC', (
     tester,

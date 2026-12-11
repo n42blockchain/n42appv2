@@ -15,6 +15,7 @@ void aboutShowDialog(BuildContext context, String aboutStr, String title) {
       ),
     ),
     context: context,
+    useSafeArea: true,
     builder: (BuildContext context) {
       return Container(
         padding: EdgeInsets.all(AppSpacing.space8),

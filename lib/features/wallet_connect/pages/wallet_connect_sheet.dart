@@ -21,6 +21,7 @@ class WalletConnectSheet extends ConsumerStatefulWidget {
   static Future<bool> show(BuildContext context, String uri) async {
     final result = await showModalBottomSheet<bool>(
       context: context,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (_) => WalletConnectSheet(uri),

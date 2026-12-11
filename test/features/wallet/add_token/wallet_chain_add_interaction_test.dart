@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/pages/add_token/wallet_chain_add.dart';
+import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
 import '../../../helpers/widget_test_helpers.dart';
@@ -10,8 +11,10 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    final wap = WalletActionProvider();
     await tester.pumpWidget(
       wrapForTest(
+        overrides: [wapBridgeProvider.overrideWith((ref) => wap)],
         Builder(
           builder: (context) {
             return Scaffold(
@@ -48,15 +51,14 @@ void main() {
     WidgetTester tester, {
     String symbol = 'TST',
     String chainId = '987654',
-    String decimals = '18',
     String rpc = 'https://rpc.example.com',
     String explorer = '',
   }) async {
     await enter(tester, 0, 'Synthetic network');
     await enter(tester, 1, symbol);
     // Fill chain ID before RPC: focus loss must not start auto-discovery.
+    // Field 3 is the read-only decimals field, always 18.
     await enter(tester, 2, chainId);
-    await enter(tester, 3, decimals);
     await enter(tester, 4, rpc);
     await enter(tester, 5, explorer);
   }
@@ -90,12 +92,12 @@ void main() {
     });
   }
 
-  testWidgets('decimals above 18 are rejected', (tester) async {
+  testWidgets('decimals are fixed at 18 for EVM native tokens', (tester) async {
     await open(tester);
-    await draft(tester, decimals: '19');
-    await submit(tester);
-    expect(find.text(S.current.g_token_m_key_2), findsNWidgets(2));
-    expect(value(tester, 3), '19');
+    await draft(tester);
+    final decimalsField = tester.widget<TextField>(field(3));
+    expect(decimalsField.readOnly, isTrue);
+    expect(value(tester, 3), '18');
   });
 
   testWidgets('plain HTTP RPC is rejected before probing', (tester) async {

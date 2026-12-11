@@ -266,6 +266,7 @@ mixin BridgeHomeLogicMixin on ConsumerState<BridgeHomePage> {
   ) {
     return showModalBottomSheet<BridgeToken>(
       context: context,
+      useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: AppColorTokens.of(context).bgBase,
       shape: RoundedRectangleBorder(

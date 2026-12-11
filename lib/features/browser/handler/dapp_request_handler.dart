@@ -331,6 +331,14 @@ class DAppRequestHandler {
     if (allChainUrlMap[symbol] != null || wap.walletMap[symbol] != null) {
       throw {'code': -32602, 'message': 'Symbol already used by a network'};
     }
+    // The chain ID must be unique across built-in and custom networks too:
+    // two networks sharing an ID mix nonces and enable transaction replay.
+    if (CustomEvmChain.chainIdExists(
+      chainId,
+      customChains: CustomEvmChain.customNetworks(wap.walletMap),
+    )) {
+      throw {'code': -32602, 'message': 'Chain ID already used by a network'};
+    }
 
     final endpoint = RpcEndpointPolicy.parse(rpc);
     final approved = await _requestApproval(

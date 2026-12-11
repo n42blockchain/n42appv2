@@ -320,6 +320,7 @@ class _GasTrackerPageState extends State<GasTrackerPage> {
     final existing = _alertConfigs[network.symbol];
     showModalBottomSheet(
       context: context,
+      useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       // 两个 sheet 均自绘 drag handle；全局 bottomSheetTheme 的 handle
@@ -344,6 +345,7 @@ class _GasTrackerPageState extends State<GasTrackerPage> {
   void _showAlertsOverview() {
     showModalBottomSheet(
       context: context,
+      useSafeArea: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       showDragHandle: false,

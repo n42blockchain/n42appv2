@@ -72,7 +72,10 @@ extension _WalletCoinAddAllNetworkDialog on _WalletCoinAddAllState {
       coinInfo = netChains[netChains.keys.toList()[index - 1]];
     } else {
       selected = networkIndexToken == index;
-      coinInfo = netChains[chainsToken.keys.toList()[index]];
+      // The Custom Token tab lists wallet chains (chainsToken), not the
+      // catalog keyed by coin name (netChains). Reading the other map left
+      // custom networks with no row in this picker.
+      coinInfo = chainsToken[chainsToken.keys.toList()[index]];
     }
 
     if (coinInfo == null) return const SizedBox.shrink();

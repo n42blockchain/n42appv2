@@ -17,6 +17,42 @@ void main() {
     expect(CustomEvmChain.builtInKeyFor(987654321), isNull);
   });
 
+  test(
+    'user-added custom networks participate in chain ID conflict checks',
+    () {
+      final custom = CustomEvmChain.buildConfig(
+        symbol: 'FOO',
+        name: 'Foo Chain',
+        decimals: 18,
+        chainId: 4242,
+        rpc: 'https://rpc.foo.example',
+        genesisHash: '0xabc',
+      );
+      final wallet = <String, dynamic>{'FOO': custom};
+      final networks = CustomEvmChain.customNetworks(wallet);
+
+      expect(networks, hasLength(1));
+      expect(
+        CustomEvmChain.chainIdExists(4242, customChains: networks),
+        isTrue,
+      );
+      expect(
+        CustomEvmChain.chainIdExists(4243, customChains: networks),
+        isFalse,
+      );
+      // Built-in conflicts still work with the new signature.
+      expect(CustomEvmChain.chainIdExists(1, customChains: networks), isTrue);
+      expect(CustomEvmChain.chainIdExists(987654321), isFalse);
+    },
+  );
+
+  test('probe guard blocks IDN and insecure hosts before confirmation', () {
+    expect(CustomEvmChain.canProbeRpc('https://rpc.example.com'), isTrue);
+    expect(CustomEvmChain.canProbeRpc('https://xn--80ak6aa92e.com'), isFalse);
+    expect(CustomEvmChain.canProbeRpc('http://rpc.example.com'), isFalse);
+    expect(CustomEvmChain.canProbeRpc('not a url'), isFalse);
+  });
+
   test('custom networks are built without a testnet', () {
     final c = CustomEvmChain.buildConfig(
       symbol: 'FOO',
