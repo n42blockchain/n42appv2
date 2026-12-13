@@ -319,10 +319,24 @@ void main() {
       expect(op.logs, isEmpty);
     });
 
-    test('missing success field defaults to true', () {
-      final json = json0(success: null);
-      final op = UserOperationReceipt.fromJson(json);
-      expect(op.success, isTrue);
+    test('missing operation result cannot imply success', () {
+      for (final json in [json0(), json0()..remove('success')]) {
+        expect(
+          () => UserOperationReceipt.fromJson(json),
+          throwsFormatException,
+        );
+      }
+    });
+
+    test('operation success requires a successful outer transaction', () {
+      for (final status in [null, '0x0', '0x2']) {
+        final json = json0(success: true);
+        json['receipt']['status'] = status;
+        expect(
+          () => UserOperationReceipt.fromJson(json),
+          throwsFormatException,
+        );
+      }
     });
 
     test('missing logs defaults to empty list', () {
