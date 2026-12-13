@@ -1,4 +1,4 @@
-// Debug-only simulator entry point. No wallet credentials or live Matrix traffic.
+// Debug-only simulator entry point. Optional local Matrix fixture only.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -24,6 +24,8 @@ import 'package:n42_chat/src/domain/entities/mini_app_entity.dart';
 import 'package:n42_chat/src/presentation/pages/mini_app/mini_app_page.dart';
 import 'package:n42_chat/src/presentation/widgets/chat/url_preview_widget.dart';
 import 'package:path_provider/path_provider.dart';
+
+import 'chat_loopback_checks.dart';
 
 class _Client extends Mock implements matrix.Client {}
 
@@ -53,10 +55,14 @@ Future<void> main() async {
   final file = File(
     '${(await getApplicationDocumentsDirectory()).path}/chat-qa.json',
   );
+  const live = bool.fromEnvironment('CHAT_LOOPBACK_QA');
+  var stage = 'restore';
+  var previousCycle = 0;
   try {
     final prior = await file.exists()
         ? jsonDecode(await file.readAsString())['cycle'] as int
         : 0;
+    previousCycle = prior;
     final cycle = prior + 1;
     final store = ChatHistoryClearStore();
     final previous = await store.read(
@@ -74,6 +80,14 @@ Future<void> main() async {
           null,
       'owner isolation',
     );
+    var replay = false;
+    if (live) {
+      stage = 'loopback';
+      await runLoopbackChecks(file.parent);
+      stage = 'signed-link';
+      replay = await checkSignedReentry(file.parent);
+    }
+    stage = 'local';
     await _syncRecovery();
     await _deviceCheck();
     await _screenChecks();
@@ -84,14 +98,24 @@ Future<void> main() async {
       isCurrent: () => true,
     );
     await file.writeAsString(
-      jsonEncode({'cycle': cycle, 'passed': true}),
+      jsonEncode({
+        'cycle': cycle,
+        'passed': true,
+        'loopback': live,
+        'replay': replay,
+      }),
       flush: true,
     );
     debugPrint('N42_RECOVERY_PASS $cycle');
   } catch (e, stack) {
-    debugPrint('N42_RECOVERY_FAIL $e $stack');
+    debugPrint('N42_RECOVERY_FAIL $stage ${e.runtimeType} $stack');
     await file.writeAsString(
-      jsonEncode({'passed': false, 'error': e.runtimeType.toString()}),
+      jsonEncode({
+        'cycle': previousCycle,
+        'passed': false,
+        'stage': stage,
+        'error': e.runtimeType.toString(),
+      }),
       flush: true,
     );
   }
