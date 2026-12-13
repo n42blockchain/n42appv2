@@ -85,7 +85,7 @@ void main() {
 
   test('a successful receipt requires matching transaction and entry point evidence', () async {
     final hash = '0x${'c' * 64}';
-    for (final variant in ['valid', 'missing', 'wrong']) {
+    for (final variant in ['valid', 'missing', 'wrong', 'noEntry']) {
       final client = _client(
         _RecordingClient([
           _Reply(
@@ -93,9 +93,10 @@ void main() {
               'userOpHash': hash,
               'sender': '0x${'2' * 40}',
               'nonce': '0x2',
-              'entryPoint': variant == 'wrong'
-                  ? '0x${'3' * 40}'
-                  : '0x${'1' * 40}',
+              if (variant != 'noEntry')
+                'entryPoint': variant == 'wrong'
+                    ? '0x${'3' * 40}'
+                    : '0x${'1' * 40}',
               'success': true,
               'receipt': {
                 if (variant != 'missing') 'transactionHash': '0x${'1' * 64}',
@@ -119,6 +120,7 @@ void main() {
         _Reply(
           _response({
             'userOpHash': '0x${'a' * 64}',
+            'entryPoint': '0x${'1' * 40}',
             'sender': '0x${'2' * 40}',
             'nonce': '0x2',
             'success': true,
@@ -201,6 +203,7 @@ void main() {
           _Reply(
             _response({
               'userOpHash': '0x${'a' * 64}',
+              'entryPoint': '0x${'1' * 40}',
               'sender': '0x2222222222222222222222222222222222222222',
               'nonce': '0x2',
               'success': false,

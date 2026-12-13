@@ -13,7 +13,7 @@ import '../../builder/calldata_builder.dart';
 
 /// EIP-7702 Simple7702Account implementation
 ///
-/// This is a hybrid EOA/smart account that uses EIP-7702 to temporarily
+/// This is a hybrid EOA/smart account that uses EIP-7702 to
 /// delegate EOA execution to a smart account implementation.
 ///
 /// Key benefits:
@@ -22,7 +22,7 @@ import '../../builder/calldata_builder.dart';
 /// - Maintains existing EOA balance and history
 /// - Supports all smart account features when delegated
 ///
-/// EIP-7702 allows an EOA to temporarily authorize a contract to execute
+/// EIP-7702 allows an EOA to authorize a contract to execute
 /// on its behalf through a special authorization signature.
 class Simple7702AccountHelper {
   /// The implementation contract address for delegation

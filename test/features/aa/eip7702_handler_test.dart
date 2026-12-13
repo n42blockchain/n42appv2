@@ -47,6 +47,48 @@ EIP7702Authorization _authWithZeroSig({
 // ─── Tests ───────────────────────────────────────────────────────────────────
 
 void main() {
+  test('verify only the canonical signature for the selected delegation', () {
+    final key = Uint8List(32)..last = 1;
+    final signer = bytesToHex(
+      publicKeyToAddress(privateKeyBytesToPublic(key)),
+      include0x: true,
+    );
+    final digest = EIP7702Handler.createAuthorizationHash(
+      chainId: 1,
+      implementationAddress: _testAddr,
+      nonce: BigInt.zero,
+    );
+    final sig = sign(digest, key);
+    Uint8List word(BigInt value) =>
+        hexToBytes(value.toRadixString(16).padLeft(64, '0'));
+    bool verify({int chain = 1, int nonce = 0, bool high = false}) =>
+        EIP7702Handler.verifyAuthorization(
+          expectedSigner: signer,
+          auth: EIP7702Authorization(
+            chainId: chain,
+            address: _testAddr,
+            nonce: BigInt.from(nonce),
+            v: high ? 55 - sig.v : sig.v,
+            r: word(sig.r),
+            s: word(high ? params.n - sig.s : sig.s),
+          ),
+        );
+    expect(verify(), isTrue);
+    expect(verify(chain: 2), isFalse);
+    expect(verify(nonce: 1), isFalse);
+    expect(verify(high: true), isFalse);
+  });
+
+  test('failed signer recovery never matches a missing account', () {
+    expect(
+      EIP7702Handler.verifyAuthorization(
+        auth: _authWithZeroSig(),
+        expectedSigner: '',
+      ),
+      isFalse,
+    );
+  });
+
   test('authorization decoding rejects trailing bytes and lossy chain IDs', () {
     final encoded = _authWithZeroSig().encode();
     expect(
