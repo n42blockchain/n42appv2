@@ -55,6 +55,22 @@ class EvmTransferReceiptVerifier {
         return _mismatch();
       }
 
+      // Some RPCs omit these fields. Supplied evidence must agree.
+      if ((transaction.containsKey('chainId') &&
+              _parseQuantity(transaction['chainId']) != chainId) ||
+          (receipt.containsKey('from') &&
+              !_same(
+                receipt['from']?.toString(),
+                transaction['from']?.toString(),
+              )) ||
+          (receipt.containsKey('to') &&
+              !_same(
+                receipt['to']?.toString(),
+                transaction['to']?.toString(),
+              ))) {
+        return _unavailable();
+      }
+
       final transactionBlock = _parseQuantity(transaction['blockNumber']);
       final includedBlock = _parseQuantity(receipt['blockNumber']);
       final transactionBlockHash = transaction['blockHash']?.toString();
@@ -82,7 +98,9 @@ class EvmTransferReceiptVerifier {
       );
       if (canonicalBlock == null) return _pending(requiredConfirmations);
       final canonicalBlockHash = canonicalBlock['hash']?.toString();
-      if (canonicalBlockHash == null ||
+      if ((canonicalBlock.containsKey('number') &&
+              _parseQuantity(canonicalBlock['number']) != includedBlock) ||
+          canonicalBlockHash == null ||
           !_hashPattern.hasMatch(canonicalBlockHash)) {
         return _unavailable();
       }
