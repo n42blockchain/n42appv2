@@ -71,13 +71,14 @@ class Simple7702AccountHelper {
   /// Build EIP-7702 authorization data
   ///
   /// The authorization allows the EOA to delegate to the implementation
-  /// contract for the duration of the transaction.
+  /// contract until replaced or revoked.
   ///
   /// Authorization structure:
   /// - chainId: Target chain
   /// - address: Implementation contract address
   /// - nonce: EOA nonce to prevent replay
   Uint8List buildAuthorization({required BigInt nonce}) {
+    EIP7702Authorization.checkScope(chainId, implementationAddress, nonce);
     // EIP-7702 authorization encoding:
     // rlp([chainId, address, nonce])
     final chainIdBytes = _encodeRlpBigInt(BigInt.from(chainId));
@@ -267,13 +268,29 @@ class EIP7702Authorization {
     required this.s,
   });
 
-  /// Check if authorization is valid
+  // The protocol permits chain zero. Wallet signing requires one explicit chain.
+  static bool _validScope(int chainId, String address, BigInt nonce) =>
+      chainId > 0 &&
+      RegExp(r'^0x[0-9a-fA-F]{40}$').hasMatch(address) &&
+      !nonce.isNegative &&
+      nonce < (BigInt.one << 64) - BigInt.one;
+
+  static void checkScope(int chainId, String address, BigInt nonce) {
+    if (!_validScope(chainId, address, nonce)) {
+      throw ArgumentError('Invalid wallet delegation scope');
+    }
+  }
+
+  /// Check if authorization is structurally valid for this wallet
   ///
   /// A valid authorization has:
   /// - 32-byte r and s components
   /// - v in {0, 1} (y-parity per EIP-7702) or {27, 28} (Ethereum legacy style)
   bool get isValid {
-    return r.length == 32 && s.length == 32 && const {0, 1, 27, 28}.contains(v);
+    return _validScope(chainId, address, nonce) &&
+        r.length == 32 &&
+        s.length == 32 &&
+        const {0, 1, 27, 28}.contains(v);
   }
 
   /// Whether this authorization is a revocation.
@@ -292,6 +309,7 @@ class EIP7702Authorization {
   /// Encode to bytes for UserOperation
   /// Layout: chainId(32) + address(20) + nonce(32) + v(1) + r(32) + s(32) = 149 bytes
   Uint8List encode() {
+    if (!isValid) throw ArgumentError('Invalid EIP-7702 authorization');
     final result = Uint8List(149);
     result.setAll(0, _bigIntToBytes32(BigInt.from(chainId))); // chainId
     result.setAll(32, hexToBytes(address.replaceFirst('0x', ''))); // address
@@ -304,7 +322,7 @@ class EIP7702Authorization {
 
   /// Decode from bytes
   factory EIP7702Authorization.decode(Uint8List bytes) {
-    if (bytes.length < 149) {
+    if (bytes.length != 149) {
       throw ArgumentError('Invalid EIP-7702 authorization length');
     }
 
@@ -312,7 +330,11 @@ class EIP7702Authorization {
 
     // Chain ID
     final chainIdBytes = bytes.sublist(offset, offset + 32);
-    final chainId = bytesToInt(chainIdBytes).toInt();
+    final rawChain = bytesToInt(chainIdBytes);
+    final chainId = rawChain.toInt();
+    if (BigInt.from(chainId) != rawChain) {
+      throw ArgumentError('Unsupported EIP-7702 chain ID');
+    }
     offset += 32;
 
     // Address

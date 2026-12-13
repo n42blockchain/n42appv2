@@ -27,6 +27,8 @@ import '../models/user_operation_receipt.dart';
 ///
 /// Supports both v0.7 and v0.8 EntryPoint versions.
 class BundlerClient {
+  static final _hash = RegExp(r'^0x[0-9a-fA-F]{64}$');
+
   final String _bundlerUrl;
   final String _entryPoint;
   final String? _apiKey;
@@ -109,7 +111,7 @@ class BundlerClient {
       _entryPoint,
     ]);
 
-    if (result is String) {
+    if (result is String && _hash.hasMatch(result)) {
       return result;
     }
 
@@ -160,7 +162,17 @@ class BundlerClient {
   ) async {
     return _safeRpcQuery('eth_getUserOperationReceipt', [userOpHash], (result) {
       if (result is Map<String, dynamic>) {
-        return UserOperationReceipt.fromJson(result);
+        final receipt = UserOperationReceipt.fromJson(result);
+        final entryPoint = result['entryPoint'];
+        if (!_hash.hasMatch(userOpHash) ||
+            receipt.userOpHash.toLowerCase() != userOpHash.toLowerCase() ||
+            !_hash.hasMatch(receipt.receipt.transactionHash) ||
+            (entryPoint != null &&
+                (entryPoint is! String ||
+                    entryPoint.toLowerCase() != _entryPoint.toLowerCase()))) {
+          return null;
+        }
+        return receipt;
       }
       return null;
     });
@@ -177,7 +189,7 @@ class BundlerClient {
       if (result == null) return null;
       return parse(result);
     } catch (e) {
-      AppLogger.w('BundlerClient', '$method error: $e');
+      AppLogger.w('BundlerClient', '$method error: ${e.runtimeType}');
       return null;
     }
   }
@@ -267,6 +279,9 @@ class BundlerClient {
 
       final json = jsonDecode(response.body) as Map<String, dynamic>;
 
+      if (json['jsonrpc'] != '2.0' || json['id'] != requestId) {
+        throw BundlerRpcError('Unrelated RPC response', method: method);
+      }
       if (json.containsKey('error')) {
         throw json.toAAError();
       }

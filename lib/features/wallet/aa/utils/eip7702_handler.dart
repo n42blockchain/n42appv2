@@ -13,7 +13,7 @@ import '../account/account_types/simple7702_account.dart';
 
 /// Handler for EIP-7702 operations
 ///
-/// EIP-7702 allows EOAs to temporarily delegate execution to a contract,
+/// EIP-7702 allows EOAs to delegate execution to a contract,
 /// enabling smart account features without deployment.
 class EIP7702Handler {
   EIP7702Handler._();
@@ -35,6 +35,7 @@ class EIP7702Handler {
     required String implementationAddress,
     required BigInt nonce,
   }) {
+    EIP7702Authorization.checkScope(chainId, implementationAddress, nonce);
     // Build RLP encoded authorization
     final chainIdBytes = _rlpEncodeBigInt(BigInt.from(chainId));
     final addressBytes = _rlpEncodeAddress(implementationAddress);
@@ -74,6 +75,7 @@ class EIP7702Handler {
     required EIP7702Authorization auth,
     required String expectedSigner,
   }) {
+    if (!auth.isValid) return false;
     // Recreate the hash that was signed
     final hash = createAuthorizationHash(
       chainId: auth.chainId,
