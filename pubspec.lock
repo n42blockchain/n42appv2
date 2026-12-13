@@ -2077,8 +2077,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: efac2e750141aa27197ce1a3fa285370d6faa0af
-      resolved-ref: efac2e750141aa27197ce1a3fa285370d6faa0af
+      ref: "48664ce4d146130a08e6b84fdf9a193d05a1f865"
+      resolved-ref: "48664ce4d146130a08e6b84fdf9a193d05a1f865"
       url: "https://github.com/n42blockchain/n42_chat"
     source: git
     version: "0.1.0"
