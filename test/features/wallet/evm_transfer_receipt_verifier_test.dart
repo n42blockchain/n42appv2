@@ -64,6 +64,7 @@ void main() {
     String chainId = '0x1',
     String latestBlock = '0x1b',
     String? canonicalBlockHash,
+    String canonicalNumber = '0x10',
     int decimals = 18,
   }) => EvmTransferReceiptVerifier.verify(
     request: request,
@@ -74,14 +75,33 @@ void main() {
       'eth_chainId' => chainId,
       'eth_getTransactionByHash' => transaction,
       'eth_getTransactionReceipt' => receipt,
-      'eth_getBlockByNumber' => canonicalBlock(
-        params,
-        canonicalBlockHash ?? blockHash,
-      ),
+      'eth_getBlockByNumber' => {
+        ...canonicalBlock(params, canonicalBlockHash ?? blockHash),
+        'number': canonicalNumber,
+      },
       'eth_blockNumber' => latestBlock,
       _ => throw StateError('Unexpected RPC method $method'),
     },
   );
+
+  for (final field in ['chainId', 'from', 'to', 'number']) {
+    test('withholds confirmation on conflicting $field evidence', () async {
+      final result = await verify(
+        request(),
+        transaction: {
+          ...nativeTx(),
+          'chainId': field == 'chainId' ? '0x2' : '0x1',
+        },
+        receipt: {
+          ...nativeReceipt(),
+          'from': field == 'from' ? receiver : sender,
+          'to': field == 'to' ? sender : receiver,
+        },
+        canonicalNumber: field == 'number' ? '0x11' : '0x10',
+      );
+      expect(result.state, WalletTransferReceiptState.unavailable);
+    });
+  }
 
   test(
     'confirms only a receipt with enough blocks and exact native fields',
