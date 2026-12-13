@@ -31,19 +31,25 @@ Future<void> runLoopbackChecks(Directory documents) async {
   final username = 'sim${DateTime.now().microsecondsSinceEpoch}';
   final password = _random();
   final registration = m.MatrixApi(homeserver: base);
-  Future<m.RegisterResponse> register(String? session) => registration.register(
-    username: username,
-    password: password,
-    auth: _Invite(invite, session),
-  );
-  late m.RegisterResponse account;
-  try {
-    account = await register(null);
-  } on m.MatrixException catch (e) {
-    final session = e.raw['session'] as String?;
-    if (session == null) rethrow;
-    account = await register(session);
+  Future<m.RegisterResponse> create(String username, String password) async {
+    Future<m.RegisterResponse> register(String? session) =>
+        registration.register(
+          username: username,
+          password: password,
+          auth: _Invite(invite, session),
+        );
+    late m.RegisterResponse account;
+    try {
+      account = await register(null);
+    } on m.MatrixException catch (e) {
+      final session = e.raw['session'] as String?;
+      if (session == null) rethrow;
+      account = await register(session);
+    }
+    return account;
   }
+
+  final account = await create(username, password);
   final api = m.MatrixApi(homeserver: base, accessToken: account.accessToken!);
   await validateFreshTokenDevice(api, account.userId, account.deviceId!);
   final room = await api.createRoom(preset: m.CreateRoomPreset.privateChat);
@@ -119,6 +125,19 @@ Future<void> runLoopbackChecks(Directory documents) async {
         1) {
       throw StateError('History missing after sign-in');
     }
+    final second = await create(
+      'guest${DateTime.now().microsecondsSinceEpoch}',
+      _random(),
+    );
+    final guest = m.MatrixApi(
+      homeserver: base,
+      accessToken: second.accessToken!,
+    );
+    try {
+      await _membership(fresh, guest, second.userId, room);
+    } finally {
+      await guest.logout();
+    }
   } finally {
     await fresh.logout();
   }
@@ -187,4 +206,45 @@ Future<bool> checkSignedReentry(Directory documents) async {
     verifier.dispose();
   }
   return replay;
+}
+
+Future<void> _membership(
+  m.MatrixApi host,
+  m.MatrixApi guest,
+  String user,
+  String room,
+) async {
+  const state = 'm.room.history_visibility';
+  await host.setRoomStateWithKey(room, state, '', {
+    'history_visibility': 'joined',
+  });
+  final readback = await host.getRoomStateWithKey(room, state, '');
+  if (readback['history_visibility'] != 'joined') {
+    throw StateError('Visibility not applied');
+  }
+  Future<String> marker() => host.sendMessage(
+    room,
+    m.EventTypes.Message,
+    _random(),
+    {'msgtype': 'm.text', 'body': 'visibility fixture'},
+  );
+  final before = await marker();
+  await host.inviteUser(room, user);
+  await guest.joinRoomById(room);
+  final during = await marker();
+  final history = await guest.getRoomEvents(room, m.Direction.b, limit: 50);
+  if (!history.chunk.any((e) => e.eventId == during)) {
+    throw StateError('Joined message missing');
+  }
+  if (history.chunk.any((e) => e.eventId == before)) {
+    throw StateError('Prejoin history visible');
+  }
+  await guest.leaveRoom(room);
+  final after = await marker();
+  try {
+    await guest.getOneRoomEvent(room, after);
+    throw StateError('Postleave event visible');
+  } on m.MatrixException catch (error) {
+    if (!{'M_FORBIDDEN', 'M_NOT_FOUND'}.contains(error.raw['errcode'])) rethrow;
+  }
 }

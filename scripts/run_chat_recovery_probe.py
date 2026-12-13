@@ -95,9 +95,17 @@ def run_cycles(args, read, launch):
             if args.loopback_invite:
                 if data.get('loopback') is not True or data.get('replay') is not (index > 0):
                     raise RuntimeError('Missing live or cross-process replay evidence')
+                if data.get('membership') is not True:
+                    raise RuntimeError('Missing joined history verification')
+            timings = data.get('decodeUs', {})
+            if data.get('privacy') is not True or any(
+                type(timings.get(key)) is not int or timings[key] < minimum
+                for key, minimum in [('avif', -1), ('webp', 0), ('jpg', 0)]
+            ):
+                raise RuntimeError('Missing privacy or codec evidence')
             prior += 1
             print(args.platform, 'seed' if not index else 'restart', index,
-                  'pass', round(time.monotonic() - start, 2), flush=True)
+                  'pass', round(time.monotonic() - start, 2), json.dumps(timings), flush=True)
             break
         else:
             raise TimeoutError('No fresh probe result')

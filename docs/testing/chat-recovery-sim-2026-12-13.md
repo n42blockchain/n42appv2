@@ -92,3 +92,24 @@ The room is unencrypted so the check can compare event IDs and count server mess
 | Android API 36 arm64 | 1 | 25/25 | 7.49 s |
 
 Both runners exited with code 0. Across the 50 measured restarts every transaction retry returned the original event ID, all 50 revoked tokens were denied, same-account reauthentication restored access in every case, and all 50 prior signed links were rejected as used. These are repeated checks within 50 restarts, not 200 independent fault trials. The 141 wallet checks and 3 Python driver tests passed. Both app invite files were absent after cleanup. The disposable service and both simulators were stopped.
+
+## Stage 5–10 rerun with Chat 9d585858
+
+Rebuild both targets with the loopback flag and run the same driver with the disposable invite. The driver now rejects older builds without privacy, membership or codec results. Use the same registration token for both disposable users in a round. Run against an isolated server only.
+
+- **5**. The app builds the actual preview card for a synthetic Punycode URL, invokes review and cancels. Its mock HTTP client must receive no request for that host. Flutter tests also exercise cleartext URLs and both preview and page-text paths. This check covers the preview card only. Ordinary HTTPS previews can still request metadata.
+- **6**. The SDK event report targets a synthetic event. A mock HTTP endpoint checks the POST body has exactly one field, the reason. Separate direct and group widget tests check the sender, cancel, confirm and replacement account. No operator received a report.
+- **7**. The simulator writes a test translation and settings using native preferences, switches owner, signs out and restores the original owner. The owner callback is synthetic. The host now uses the Matrix ID for the namespace. Unowned legacy values remain on disk and are ignored by this path. Users may need to re-enable translation. Hashing the namespace does not encrypt the values.
+- **8**. Flutter decodes synthetic 96 × 96 SMPTE bars, then truncates the first candidate and then both leading candidates to test WebP and JPEG fallback in the probe. Generate the input with FFmpeg smptebars, then use avifenc, cwebp and cjpeg at quality 75. Sizes are 484, 454 and 1892 bytes respectively. Timings cover codec creation through the first frame and disposal. AVIF runs first, so startup costs and decoder order confound comparisons. Equal encoder settings do not establish equal quality. The experiment leaves production formats unchanged.
+- **9**. The local server must return joined visibility before the first marker. A second account joins by invitation. Its history must include the in-room marker and exclude the pre-join marker. A direct read of the post-leave event must fail with M_FORBIDDEN or M_NOT_FOUND. This room uses plaintext. Independently, the plugin's local E2EE smoke run completed 16 decrypted deliveries and five ciphertext checks across three accounts and five clients. A revoked device retained old keys but could not read the new session. One invalid recovery key was rejected and one valid restore recovered four sessions. This does not cover encrypted leave and rejoin or partner interoperability.
+
+### Stage 10 acceptance
+
+Flutter 3.47.8 debug QA entry, one seed excluded per platform. The following values use all measured restarts, including slow runs. Codec columns show median and nearest-rank P95 in milliseconds. Wall time includes launch, local network operations, polling and all checks. The devices share a host and some runs overlapped other tests.
+
+| Target | Restarts | Median wall seconds | AVIF ms | WebP ms | JPEG ms |
+|---|---:|---:|---:|---:|---:|
+| iPhone Duo 27.2 | 25/25 | 5.16 | 92.32 / 190.87 | 2.70 / 8.20 | 2.13 / 10.69 |
+| Android API 36 | 25/25 | 8.37 | 122.01 / 474.18 | 1.94 / 8.26 | 1.23 / 4.93 |
+
+Both drivers exited 0. Final results had membership, privacy, loopback and replay flags set. Both app invite files were absent. The simulators and ephemeral server were stopped. Wallet chat tests passed (141), runner tests passed (4), and analysis of the three Dart probe files found no issues. The 50 restarts share checks within each cycle. They do not establish the 100 independent fault trials per platform or full wallet, hardware, moderation or release acceptance.

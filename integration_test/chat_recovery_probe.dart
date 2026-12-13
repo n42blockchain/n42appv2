@@ -25,6 +25,7 @@ import 'package:n42_chat/src/presentation/pages/mini_app/mini_app_page.dart';
 import 'package:n42_chat/src/presentation/widgets/chat/url_preview_widget.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'chat_codec_probe.dart';
 import 'chat_loopback_checks.dart';
 
 class _Client extends Mock implements matrix.Client {}
@@ -90,7 +91,12 @@ Future<void> main() async {
     stage = 'local';
     await _syncRecovery();
     await _deviceCheck();
+    stage = 'screens';
     await _screenChecks();
+    stage = 'privacy';
+    await _privacyChecks();
+    stage = 'codecs';
+    final timings = await checkCodecs();
     await store.clearThrough(
       ownerUserId: owner,
       roomId: room,
@@ -103,6 +109,9 @@ Future<void> main() async {
         'passed': true,
         'loopback': live,
         'replay': replay,
+        'membership': live,
+        'privacy': true,
+        'decodeUs': timings,
       }),
       flush: true,
     );
@@ -241,12 +250,14 @@ Future<void> _screenChecks() async {
   await _waitText('Session expired, please login again');
   check(find.byIcon(Icons.refresh).evaluate().isEmpty, 'stale retry');
   final old = Completer<http.Response>();
+  var previewRequested = false;
   final service = UrlPreviewService(
-    clientFactory: () => MockClient(
-      (request) async => request.url.host == 'old.test'
+    clientFactory: () => MockClient((request) async {
+      if (request.url.host.startsWith('xn--')) previewRequested = true;
+      return request.url.host == 'old.test'
           ? old.future
-          : http.Response('<title>Current</title>', 200),
-    ),
+          : http.Response('<title>Current</title>', 200);
+    }),
   );
   Future<void> show(String host) async {
     runApp(
@@ -275,6 +286,19 @@ Future<void> _screenChecks() async {
         find.text('Stale').evaluate().isEmpty,
     'late preview',
   );
+  await show('xn--bcher-kva.test');
+  await _waitText('https://xn--bcher-kva.test');
+  final button =
+      find.byWidgetPredicate((w) => w is TextButton).evaluate().single.widget
+          as TextButton;
+  button.onPressed!();
+  await _waitText('Cancel');
+  final cancel =
+      find.widgetWithText(TextButton, 'Cancel').evaluate().single.widget
+          as TextButton;
+  cancel.onPressed!();
+  await WidgetsBinding.instance.endOfFrame;
+  check(!previewRequested, 'unexpected network preview');
   await getIt.unregister<MiniAppSecurityService>();
   policy.dispose();
 }
@@ -285,4 +309,44 @@ Future<void> _waitText(String text) async {
     if (find.text(text).evaluate().isNotEmpty) return;
   }
   throw StateError('missing $text');
+}
+
+Future<void> _privacyChecks() async {
+  String? account = owner;
+  final prefs = PreferencesDataSource(translationOwner: () => account);
+  await prefs.saveTranslationCache('m', 'es', 'fixture');
+  await prefs.saveTranslationSettings(autoTranslate: true);
+  account = '@other:fixture.test';
+  check(
+    await prefs.getTranslationCache('m', 'es') == null &&
+        await prefs.getTranslationSettings() == null,
+    'translation isolation',
+  );
+  account = null;
+  check(await prefs.getTranslationSettings() == null, 'signed out');
+  account = owner;
+  check(
+    await prefs.getTranslationCache('m', 'es') == 'fixture' &&
+        (await prefs.getTranslationSettings())?['autoTranslate'] == true,
+    'translation restore',
+  );
+  final requests = <http.Request>[];
+  final api = matrix.MatrixApi(
+    homeserver: Uri.parse('https://fixture.test'),
+    accessToken: 'fixture',
+    httpClient: MockClient((req) async {
+      requests.add(req);
+      return http.Response('{}', 200);
+    }),
+  );
+  await api.reportEvent(room, r'$fixture', reason: 'Fraud');
+  final report = requests.single;
+  final body = jsonDecode(report.body) as Map;
+  check(
+    report.method == 'POST' &&
+        report.url.pathSegments.last == r'$fixture' &&
+        body.length == 1 &&
+        body['reason'] == 'Fraud',
+    'report scope',
+  );
 }
