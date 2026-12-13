@@ -75,6 +75,10 @@ class UserOperationReceipt {
         outer['status'] == null) {
       throw const FormatException('Incomplete UserOperation result');
     }
+    final nonce = _parseBigInt(json['nonce']);
+    if (json['nonce'] == null || nonce.isNegative || nonce.bitLength > 256) {
+      throw const FormatException('Invalid UserOperation nonce');
+    }
     final receipt = TransactionReceiptInfo.fromJson(outer);
     if ((receipt.status != 0 && receipt.status != 1) ||
         (success && !receipt.isSuccess)) {
@@ -83,7 +87,7 @@ class UserOperationReceipt {
     return UserOperationReceipt(
       userOpHash: json['userOpHash'] as String,
       sender: json['sender'] as String,
-      nonce: _parseBigInt(json['nonce']),
+      nonce: nonce,
       success: success,
       paymaster: json['paymaster'] as String?,
       actualGasUsed: _parseBigInt(json['actualGasUsed']),

@@ -208,8 +208,9 @@ class BundlerClient {
   Future<BigInt> getChainId() async {
     final result = await _rpcCall('eth_chainId', []);
 
-    if (result is String) {
-      return BigInt.parse(result.replaceFirst('0x', ''), radix: 16);
+    if (result is String &&
+        RegExp(r'^0x[1-9a-fA-F][0-9a-fA-F]*$').hasMatch(result)) {
+      return BigInt.parse(result.substring(2), radix: 16);
     }
 
     throw BundlerRpcError('Invalid chain ID response');

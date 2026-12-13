@@ -240,6 +240,14 @@ void main() {
     expect(await client.getSupportedEntryPoints(), [client.entryPoint]);
   });
 
+  test('rejects ambiguous network identifiers before signing', () async {
+    for (final id in ['89', '0x089', '0x0', '80x9']) {
+      final client = _client(_RecordingClient([_Reply(_response(id))]));
+      addTearDown(client.dispose);
+      await expectLater(client.getChainId(), throwsA(isA<BundlerRpcError>()));
+    }
+  });
+
   test('parses hexadecimal chain ID and rejects invalid responses', () async {
     final client = _client(
       _RecordingClient([

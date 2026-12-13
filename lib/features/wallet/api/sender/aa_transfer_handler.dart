@@ -16,6 +16,7 @@ import 'package:n42_wallet/features/wallet/aa/core/aa_config.dart';
 import 'package:n42_wallet/features/wallet/aa/core/aa_constants.dart';
 import 'package:n42_wallet/features/wallet/aa/core/aa_errors.dart';
 import 'package:n42_wallet/features/wallet/aa/models/user_operation.dart';
+import 'package:n42_wallet/features/wallet/aa/models/user_operation_receipt.dart';
 import 'package:n42_wallet/features/wallet/aa/models/smart_account.dart';
 import 'package:n42_wallet/features/wallet/aa/models/paymaster_data.dart';
 import 'package:n42_wallet/features/wallet/aa/builder/user_op_builder.dart';
@@ -221,13 +222,29 @@ class AATransferHandler extends BaseTransferHandler {
       signer.checkCurrent();
       final userOpHash = await bundler.sendUserOperation(signedUserOp);
 
-      AppLogger.d('AATransferHandler', 'UserOp sent, hash: $userOpHash');
-
-      // Wait for receipt (with timeout)
-      final receipt = await bundler.waitForReceipt(
-        userOpHash,
-        timeout: const Duration(seconds: 60),
+      MessageModel pending() => createError(
+        'Transaction submitted and awaiting confirmation. '
+        'Do NOT resend — check the transaction status first.',
+        data: {'userOpHash': userOpHash, 'isPending': true},
       );
+
+      // After submission a failed lookup cannot establish execution failure.
+      if (!signer._isCurrent()) return pending();
+      final UserOperationReceipt receipt;
+      try {
+        receipt = await bundler.waitForReceipt(
+          userOpHash,
+          timeout: const Duration(seconds: 60),
+        );
+      } on Exception {
+        return pending();
+      }
+      if (!signer._isCurrent() ||
+          receipt.userOpHash.toLowerCase() != userOpHash.toLowerCase() ||
+          receipt.sender.toLowerCase() != signedUserOp.sender.toLowerCase() ||
+          receipt.nonce != signedUserOp.nonce) {
+        return pending();
+      }
 
       if (receipt.success) {
         return createSuccess(
@@ -247,19 +264,6 @@ class AATransferHandler extends BaseTransferHandler {
           },
         );
       }
-    } on ReceiptTimeoutError catch (e) {
-      // UserOp 已成功提交给 bundler，超时只是没等到回执——交易很可能
-      // 仍会上链。绝不能报告为「失败」：用户重试会用同一 nonce 构建
-      // 第二笔，造成双花或 nonce 冲突。
-      AppLogger.w(
-        'AATransferHandler',
-        'receipt timeout, userOp may still land: ${e.userOpHash}',
-      );
-      return createError(
-        'Transaction submitted and awaiting confirmation. '
-        'Do NOT resend — check the transaction status first.',
-        data: {'userOpHash': e.userOpHash, 'isPending': true},
-      );
     } on AAError catch (e, s) {
       AppLogger.e('AATransferHandler', 'AA error', error: e, stackTrace: s);
       return createError(e.message, data: e.details);

@@ -307,6 +307,16 @@ void main() {
       'logs': [],
     };
 
+    test('rejects missing and invalid operation nonce', () {
+      for (final nonce in [null, '-1', BigInt.one << 256]) {
+        final json = json0(success: true)..['nonce'] = nonce;
+        expect(
+          () => UserOperationReceipt.fromJson(json),
+          throwsFormatException,
+        );
+      }
+    });
+
     test('parses all fields correctly', () {
       final op = UserOperationReceipt.fromJson(json0(success: true));
       expect(op.userOpHash, '0xopHash');
