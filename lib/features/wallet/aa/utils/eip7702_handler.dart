@@ -75,7 +75,7 @@ class EIP7702Handler {
     required EIP7702Authorization auth,
     required String expectedSigner,
   }) {
-    if (!auth.isValid) return false;
+    if (!auth.isValid || bytesToInt(auth.s) > (params.n >> 1)) return false;
     // Recreate the hash that was signed
     final hash = createAuthorizationHash(
       chainId: auth.chainId,
@@ -86,7 +86,8 @@ class EIP7702Handler {
     // Recover the signer from signature
     final recovered = _ecRecover(hash, auth.v, auth.r, auth.s);
 
-    return recovered.toLowerCase() == expectedSigner.toLowerCase();
+    return recovered.isNotEmpty &&
+        recovered.toLowerCase() == expectedSigner.toLowerCase();
   }
 
   /// Create a UserOperation with EIP-7702 authorization

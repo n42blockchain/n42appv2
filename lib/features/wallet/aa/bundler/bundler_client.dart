@@ -167,9 +167,8 @@ class BundlerClient {
         if (!_hash.hasMatch(userOpHash) ||
             receipt.userOpHash.toLowerCase() != userOpHash.toLowerCase() ||
             !_hash.hasMatch(receipt.receipt.transactionHash) ||
-            (entryPoint != null &&
-                (entryPoint is! String ||
-                    entryPoint.toLowerCase() != _entryPoint.toLowerCase()))) {
+            entryPoint is! String ||
+            entryPoint.toLowerCase() != _entryPoint.toLowerCase()) {
           return null;
         }
         return receipt;
