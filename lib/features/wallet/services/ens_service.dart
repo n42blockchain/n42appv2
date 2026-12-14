@@ -188,7 +188,7 @@ class EnsService {
 
   /// 获取域名头像 URL
   ///
-  /// 仅 ENS 和 N42 NS 支持头像，UD / SNS 暂不支持（直接返回 null）。
+  /// 独立 .n42 注册表不提供头像，不向以太坊发送其查询。
   Future<String?> getAvatar(String domainName, {bool useCache = true}) async {
     final normalized = domainName.toLowerCase().trim();
 
@@ -198,8 +198,8 @@ class EnsService {
     }
 
     final protocol = EnsProtocolUtils.detectProtocol(normalized);
-    // UD / SNS 目前无头像服务
-    if (protocol == DomainProtocol.unstoppableDomains ||
+    if (protocol == DomainProtocol.n42 ||
+        protocol == DomainProtocol.unstoppableDomains ||
         protocol == DomainProtocol.sns) {
       return null;
     }
@@ -216,8 +216,9 @@ class EnsService {
 
   // ── 文本记录 ─────────────────────────────────────────────────────────────
 
-  /// 获取 ENS 文本记录（仅 ENS / N42 NS 协议支持）
+  /// 获取以太坊 ENS 文本记录
   Future<EnsTextRecords?> getTextRecords(String domainName) async {
+    if (detectProtocol(domainName) == DomainProtocol.n42) return null;
     try {
       final result = await _tokenViewApi.getEnsTextRecords(domainName);
       if (!result.error && result.data != null) {

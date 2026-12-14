@@ -89,6 +89,20 @@ void main() {
       expect(calls.single.path, endsWith('/v1/ens/resolve'));
     },
   );
+  test('native labels never reach Ethereum metadata endpoints', () async {
+    final calls = <Uri>[];
+    final service = EnsService(
+      tokenViewApi: TokenViewApi(
+        walletRead: (uri) async {
+          calls.add(uri);
+          return const HttpStatusResult(200, {'code': 200, 'data': {}});
+        },
+      ),
+    );
+    await service.getAvatar('alice.n42');
+    await service.getTextRecords(' Alice.N42 ');
+    expect(calls, isEmpty);
+  });
   testWidgets('a late ENS response cannot overwrite a cleared destination', (
     tester,
   ) async {
