@@ -14,7 +14,7 @@ done
 kill -0 "$pid"
 [[ $(cast chain-id) == 94 ]]
 owner=$(cast rpc eth_accounts | python3 -c 'import json,sys; print(json.load(sys.stdin)[0].lower())')
-address=$(forge create src/N42Registry.sol:N42Registry --broadcast --unlocked --from "$owner" --json | python3 -c 'import json,sys; print(json.load(sys.stdin)["deployedTo"])')
+address=$(forge create src/N42Registry.sol:N42Registry --broadcast --unlocked --from "$owner" --json --constructor-args "$owner" 4000000000000000000 | python3 -c 'import json,sys; print(json.load(sys.stdin)["deployedTo"])')
 salt=$(openssl rand -hex 32)
 digest=$(cast keccak "$(cast abi-encode 'f(uint256,address,string,address,bytes32)' 94 "$address" alice "$owner" "0x$salt")")
 send() {
@@ -23,7 +23,7 @@ send() {
 send 'commit(bytes32)' "$digest"
 cast rpc evm_increaseTime 61 >/dev/null
 cast rpc evm_mine >/dev/null
-send 'register(string,bytes32)' alice "0x$salt"
+send --value 4ether 'register(string,bytes32,uint256)' alice "0x$salt" 1
 send 'setPrimary(string)' alice
 echo "Runtime $(cast code "$address" | cast keccak)"
 cd ../..

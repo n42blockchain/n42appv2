@@ -16,7 +16,7 @@ class N42Registry {
   final String rpc;
   // contracts/n42ns, solc 0.8.30, Paris, optimizer 200
   static const _runtimeHash =
-      '30943305f32f4c51daa8e6a0fd1a61e94ea3eeb6996a3240e534c00d2b8fbf10';
+      '35ce32fbff5e77572794f76ce7b6300bea43fb5918fd5f82ba4b1c9f3f520e85';
   static final _abi = ContractAbi.fromJson('''[
     {"type":"function","name":"resolve","stateMutability":"view","inputs":[{"name":"label","type":"string"}],"outputs":[{"name":"","type":"address"}]},
     {"type":"function","name":"primary","stateMutability":"view","inputs":[{"name":"owner","type":"address"}],"outputs":[{"name":"","type":"string"}]}
