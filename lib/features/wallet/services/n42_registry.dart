@@ -8,7 +8,10 @@ import 'ens_resolution_models.dart';
 /// availability or route a payment name through the Ethereum registrar.
 class N42Registry {
   const N42Registry({
-    this.address = const String.fromEnvironment('N42_NS_REGISTRY'),
+    this.address = const String.fromEnvironment(
+      'N42_NS_REGISTRY',
+      defaultValue: '0x54aFbbb54af01d7F3BbFB8Ed893B6cC651877d28',
+    ),
     this.rpc = 'https://rpc.n42.world',
   });
 

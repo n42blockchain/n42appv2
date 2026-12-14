@@ -61,7 +61,16 @@ class _EnsHomePageState extends State<EnsHomePage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBarWidget(text: S.of(context).g_key_ens_title),
+      appBar: AppBarWidget(
+        text: S.of(context).g_key_ens_title,
+        actions: [
+          TextButton(
+            onPressed: () =>
+                InAppBrowser.open(context, 'https://n42.world/names/'),
+            child: const Text('.n42'),
+          ),
+        ],
+      ),
       // Mirror the wallet home page: keep the whole body out of display
       // cutouts/status-bar regions (e.g. iPhone Duo's right-side inset).
       body: SafeArea(
