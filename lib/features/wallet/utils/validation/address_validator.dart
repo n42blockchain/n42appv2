@@ -152,6 +152,7 @@ class AddressValidator {
 
       switch (protocol) {
         case DomainProtocol.n42:
+          if (coinType == CoinType.SOL.name) return null;
           return _extractResolved(
             await _tokenViewApi.getN42EnsResolve(domainName),
           );

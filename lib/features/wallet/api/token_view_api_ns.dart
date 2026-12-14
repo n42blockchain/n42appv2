@@ -3,25 +3,13 @@ part of 'token_view_api.dart';
 // -- Name Services (ENS / N42NS / Unstoppable Domains / SNS) -------------------
 
 extension TokenViewApiNameService on TokenViewApi {
-  /// Name service GET 请求通用模板
-  Future<MessageModel> _nsGet(
-    String operation,
-    Map<String, String> params,
-  ) async {
-    final endpoint = "${url}v1/n42/ens/$operation";
-    try {
-      final a = await BaseApi.requestEmptyH.get(
-        endpoint,
-        params: params,
-        header: ProxyConfig.mergeAuthHeaders(endpoint, header),
-      );
-      if (a['code'] == 200) {
-        return MessageModel()..data = a['data'];
-      }
-      return MessageModel.error()..data = errorMessage(a['msg']);
-    } catch (e) {
-      return MessageModel.error()..data = e.toString();
-    }
+  Future<MessageModel> _nativeLookup(
+    String input, {
+    bool reverse = false,
+  }) async {
+    final value = await const N42Registry().lookup(input, reverse: reverse);
+    if (value == null) return MessageModel.error();
+    return MessageModel()..data = value;
   }
 
   Future<MessageModel> _ethereumEnsLookup(
@@ -40,8 +28,7 @@ extension TokenViewApiNameService on TokenViewApi {
       _ethereumEnsLookup('resolve', {'domain': domain});
 
   /// N42 链专用 ENS 解析（支持 .n42 后缀域名）
-  Future<MessageModel> getN42EnsResolve(String domain) =>
-      _nsGet('resolve', {'domain': domain});
+  Future<MessageModel> getN42EnsResolve(String domain) => _nativeLookup(domain);
 
   /// ENS 反向解析（地址 -> 名称）
   Future<MessageModel> getEnsReverseResolve(String address) =>
@@ -49,7 +36,7 @@ extension TokenViewApiNameService on TokenViewApi {
 
   /// N42 ENS 反向解析
   Future<MessageModel> getN42ReverseResolve(String address) =>
-      _nsGet('reverse', {'address': address});
+      _nativeLookup(address, reverse: true);
 
   /// 获取 ENS 头像
   Future<MessageModel> getEnsAvatar(String domain) =>

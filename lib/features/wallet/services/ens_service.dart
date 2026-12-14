@@ -32,7 +32,7 @@ Map<String, dynamic>? _ensServiceMapValue(dynamic value) {
 /// **多链解析**：对于 UD 域名，通过 `preferredChain` 参数获取对应链的地址；
 ///              对于 SNS 域名，始终返回 Solana 地址。
 ///
-/// **缓存策略**：所有协议共享同一套 5 分钟内存缓存。
+/// **缓存策略**：.n42 转让即时生效，不缓存其正反向结果。
 class EnsService {
   final TokenViewApi _tokenViewApi;
 
@@ -100,7 +100,10 @@ class EnsService {
 
       switch (protocol) {
         case DomainProtocol.n42:
-          result = await _resolveWithN42(normalized);
+          if (preferredChain == CoinType.SOL.name) {
+            return EnsResolutionResult.failure('N42 requires an EVM address');
+          }
+          result = await _resolveWithN42(domainName);
 
         case DomainProtocol.sns:
           if (preferredChain != null && preferredChain != CoinType.SOL.name) {
@@ -123,7 +126,10 @@ class EnsService {
       result ??= EnsResolutionResult.failure('Domain name not found');
 
       // 写入缓存
-      if (result.success) _addToCache(_forwardCache, cacheKey, result);
+      // Transfers change the payment recipient immediately.
+      if (result.success && protocol != DomainProtocol.n42) {
+        _addToCache(_forwardCache, cacheKey, result);
+      }
       return result;
     } catch (e) {
       AppLogger.w('DomainService', 'resolveName error: $e');
@@ -168,7 +174,9 @@ class EnsService {
         domainName ??= await _reverseResolveUd(normalizedAddr, coinType);
       }
 
-      if (domainName != null) _addToCache(_reverseCache, cacheKey, domainName);
+      if (domainName != null && coinType != CoinType.N.name) {
+        _addToCache(_reverseCache, cacheKey, domainName);
+      }
       return domainName;
     } catch (e) {
       AppLogger.w('DomainService', 'resolveAddress error: $e');

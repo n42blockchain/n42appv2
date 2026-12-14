@@ -30,7 +30,7 @@ class EnsChainConfig {
       id: 'n42',
       name: 'N42',
       symbol: 'N',
-      chainId: 42,
+      chainId: 94,
       color: Color(0xFF6366F1),
       suffix: '.n42',
     ),
