@@ -18,11 +18,13 @@ test('reload after an uncertain renewal checks the original hash instead of payi
     const node = {value: '1', add() {}, replaceChildren() {}, append(b) {this.buttons.push(b)}, buttons: []};
     const context = vm.createContext({
       localStorage: storage, Option: class {}, fetch: async () => ({json: () => []}),
-      document: {getElementById: id => id === 'name' ? {value:'alice'} : node,
+      document: {documentElement: {dir:'ltr'}, getElementById: id => id === 'name' ? {value:'alice'} : node,
         createElement: () => ({}), querySelector: () => node, querySelectorAll: () => []},
       ethers: {JsonRpcProvider: class {}, Interface: class {}, formatEther: () => '4.0'},
     });
     const code = fs.readFileSync(__dirname + '/names.js','utf8');
+    vm.runInContext(fs.readFileSync(__dirname + '/languages.js','utf8'), context);
+    vm.runInContext("const copy=messages.en, locale='en', years=new Intl.NumberFormat(locale); function setupLocale(){}", context);
     vm.runInContext(code.replace('rates().catch', 'Promise.resolve().catch'), context);
     Object.assign(context, {
       verify: async () => {}, account: async () => address,
