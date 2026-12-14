@@ -68,17 +68,31 @@ class UserOperationReceipt {
   });
 
   factory UserOperationReceipt.fromJson(Map<String, dynamic> json) {
+    final success = json['success'];
+    final outer = json['receipt'];
+    if (success is! bool ||
+        outer is! Map<String, dynamic> ||
+        outer['status'] == null) {
+      throw const FormatException('Incomplete UserOperation result');
+    }
+    final nonce = _parseBigInt(json['nonce']);
+    if (json['nonce'] == null || nonce.isNegative || nonce.bitLength > 256) {
+      throw const FormatException('Invalid UserOperation nonce');
+    }
+    final receipt = TransactionReceiptInfo.fromJson(outer);
+    if ((receipt.status != 0 && receipt.status != 1) ||
+        (success && !receipt.isSuccess)) {
+      throw const FormatException('Inconsistent UserOperation result');
+    }
     return UserOperationReceipt(
       userOpHash: json['userOpHash'] as String,
       sender: json['sender'] as String,
-      nonce: _parseBigInt(json['nonce']),
-      success: json['success'] as bool? ?? true,
+      nonce: nonce,
+      success: success,
       paymaster: json['paymaster'] as String?,
       actualGasUsed: _parseBigInt(json['actualGasUsed']),
       actualGasCost: _parseBigInt(json['actualGasCost']),
-      receipt: TransactionReceiptInfo.fromJson(
-        json['receipt'] as Map<String, dynamic>,
-      ),
+      receipt: receipt,
       logs:
           (json['logs'] as List<dynamic>?)
               ?.map((e) => UserOperationLog.fromJson(e as Map<String, dynamic>))

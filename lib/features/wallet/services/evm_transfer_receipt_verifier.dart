@@ -55,6 +55,22 @@ class EvmTransferReceiptVerifier {
         return _mismatch();
       }
 
+      // Some RPCs omit these fields. Supplied evidence must agree.
+      if ((transaction.containsKey('chainId') &&
+              _parseQuantity(transaction['chainId']) != chainId) ||
+          (receipt.containsKey('from') &&
+              !_same(
+                receipt['from']?.toString(),
+                transaction['from']?.toString(),
+              )) ||
+          (receipt.containsKey('to') &&
+              !_same(
+                receipt['to']?.toString(),
+                transaction['to']?.toString(),
+              ))) {
+        return _unavailable();
+      }
+
       final transactionBlock = _parseQuantity(transaction['blockNumber']);
       final includedBlock = _parseQuantity(receipt['blockNumber']);
       final transactionBlockHash = transaction['blockHash']?.toString();
@@ -82,7 +98,9 @@ class EvmTransferReceiptVerifier {
       );
       if (canonicalBlock == null) return _pending(requiredConfirmations);
       final canonicalBlockHash = canonicalBlock['hash']?.toString();
-      if (canonicalBlockHash == null ||
+      if ((canonicalBlock.containsKey('number') &&
+              _parseQuantity(canonicalBlock['number']) != includedBlock) ||
+          canonicalBlockHash == null ||
           !_hashPattern.hasMatch(canonicalBlockHash)) {
         return _unavailable();
       }
@@ -200,6 +218,7 @@ class EvmTransferReceiptVerifier {
   }) {
     final logs = receipt['logs'];
     if (logs is! List) return false;
+    final indexes = <BigInt?>{};
     var total = BigInt.zero;
     for (final value in logs) {
       final log = _asMap(value);
@@ -212,6 +231,28 @@ class EvmTransferReceiptVerifier {
           !_sameTopicAddress(topics[1]?.toString(), request.senderAddress) ||
           !_sameTopicAddress(topics[2]?.toString(), request.receiverAddress)) {
         continue;
+      }
+      if ((log.containsKey('removed') && log['removed'] != false) ||
+          (log.containsKey('transactionHash') &&
+              !_same(
+                log['transactionHash']?.toString(),
+                request.transactionHash,
+              )) ||
+          (log.containsKey('blockHash') &&
+              !_same(
+                log['blockHash']?.toString(),
+                receipt['blockHash']?.toString(),
+              )) ||
+          (log.containsKey('blockNumber') &&
+              _parseQuantity(log['blockNumber']) !=
+                  _parseQuantity(receipt['blockNumber']))) {
+        return false;
+      }
+      final index = _parseQuantity(log['logIndex']);
+      if ((index == null && log.containsKey('logIndex')) ||
+          !indexes.add(index) ||
+          (indexes.length > 1 && indexes.contains(null))) {
+        return false;
       }
       final data = log['data']?.toString() ?? '';
       if (!_wordPattern.hasMatch(data)) return false;
@@ -226,8 +267,8 @@ class EvmTransferReceiptVerifier {
     if (topic == null || !RegExp(r'^0x[0-9a-fA-F]{64}$').hasMatch(topic)) {
       return false;
     }
-    return topic.substring(topic.length - 40).toLowerCase() ==
-        address.substring(2).toLowerCase();
+    return topic.toLowerCase() ==
+        '0x${address.substring(2).toLowerCase().padLeft(64, '0')}';
   }
 
   static BigInt? _decimalToUnits(String amount, int decimals) {

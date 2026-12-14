@@ -68,6 +68,15 @@ void main() {
           feeCap: BigInt.two,
           publicKey: pair.publicKey,
         );
+    // Host-only corpus. The network must independently verify these rules.
+    for (var nonce = 0; nonce < 100; nonce++) {
+      final digest = tx(nonce: nonce).digest;
+      final signature = crypto.sign(pair.secretKey, digest);
+      expect(crypto.verify(pair.publicKey, digest, signature), isTrue);
+      for (final other in [tx(chain: 95, nonce: nonce), tx(nonce: nonce + 1)]) {
+        expect(crypto.verify(pair.publicKey, other.digest, signature), isFalse);
+      }
+    }
     final base = tx();
     final sig = crypto.sign(pair.secretKey, base.digest);
     expect(crypto.verify(pair.publicKey, base.digest, sig), true);

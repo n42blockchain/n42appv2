@@ -64,6 +64,7 @@ void main() {
     String chainId = '0x1',
     String latestBlock = '0x1b',
     String? canonicalBlockHash,
+    String canonicalNumber = '0x10',
     int decimals = 18,
   }) => EvmTransferReceiptVerifier.verify(
     request: request,
@@ -74,14 +75,33 @@ void main() {
       'eth_chainId' => chainId,
       'eth_getTransactionByHash' => transaction,
       'eth_getTransactionReceipt' => receipt,
-      'eth_getBlockByNumber' => canonicalBlock(
-        params,
-        canonicalBlockHash ?? blockHash,
-      ),
+      'eth_getBlockByNumber' => {
+        ...canonicalBlock(params, canonicalBlockHash ?? blockHash),
+        'number': canonicalNumber,
+      },
       'eth_blockNumber' => latestBlock,
       _ => throw StateError('Unexpected RPC method $method'),
     },
   );
+
+  for (final field in ['chainId', 'from', 'to', 'number']) {
+    test('withholds confirmation on conflicting $field evidence', () async {
+      final result = await verify(
+        request(),
+        transaction: {
+          ...nativeTx(),
+          'chainId': field == 'chainId' ? '0x2' : '0x1',
+        },
+        receipt: {
+          ...nativeReceipt(),
+          'from': field == 'from' ? receiver : sender,
+          'to': field == 'to' ? sender : receiver,
+        },
+        canonicalNumber: field == 'number' ? '0x11' : '0x10',
+      );
+      expect(result.state, WalletTransferReceiptState.unavailable);
+    });
+  }
 
   test(
     'confirms only a receipt with enough blocks and exact native fields',
@@ -194,11 +214,15 @@ void main() {
     },
   );
 
-  test('confirms ERC-20 only when calldata and Transfer log match', () async {
-    final amount = BigInt.from(125).toRadixString(16).padLeft(64, '0');
+  Future<WalletTransferReceiptResult> tokenResult({
+    Map<String, Object?> overrides = const {},
+    bool duplicate = false,
+    String? fromTopic,
+  }) async {
+    final amount = BigInt.from(124).toRadixString(16).padLeft(64, '0');
     final addressWord = receiver.substring(2).padLeft(64, '0');
-    final result = await verify(
-      request(assetType: 'token', assetId: token, amount: '1.25'),
+    return verify(
+      request(assetType: 'token', assetId: token, amount: '1.24'),
       transaction: {
         'hash': hash,
         'blockHash': blockHash,
@@ -211,22 +235,63 @@ void main() {
       receipt: {
         ...nativeReceipt(),
         'logs': [
-          {
-            'address': token,
-            'topics': [
-              transferTopic,
-              '0x${sender.substring(2).padLeft(64, '0')}',
-              '0x${receiver.substring(2).padLeft(64, '0')}',
-            ],
-            'data': '0x${BigInt.from(125).toRadixString(16).padLeft(64, '0')}',
-          },
+          for (var i = 0; i < (duplicate ? 2 : 1); i++)
+            {
+              'address': token,
+              'topics': [
+                transferTopic,
+                fromTopic ?? '0x${sender.substring(2).padLeft(64, '0')}',
+                '0x$addressWord',
+              ],
+              'data': '0x$amount',
+              ...overrides,
+            },
         ],
       },
       decimals: 2,
     );
+  }
 
-    expect(result.state, WalletTransferReceiptState.confirmed);
+  test('confirms a matching ERC-20 transfer', () async {
+    expect((await tokenResult()).state, WalletTransferReceiptState.confirmed);
   });
+
+  test(
+    'rejects removed, unrelated or noncanonical Transfer evidence',
+    () async {
+      for (final fields in [
+        {'removed': true},
+        {'transactionHash': blockHash},
+        {'blockHash': hash},
+        {'blockNumber': '0x11'},
+      ]) {
+        expect(
+          (await tokenResult(overrides: fields)).state,
+          isNot(WalletTransferReceiptState.confirmed),
+          reason: fields.keys.single,
+        );
+      }
+      final padded = '0x${'f' * 24}${sender.substring(2)}';
+      expect(
+        (await tokenResult(fromTopic: padded)).state,
+        isNot(WalletTransferReceiptState.confirmed),
+      );
+    },
+  );
+
+  test(
+    'a repeated log index cannot turn two half payments into one payment',
+    () async {
+      final result = await tokenResult(
+        duplicate: true,
+        overrides: {
+          'logIndex': '0x2',
+          'data': '0x${BigInt.from(62).toRadixString(16).padLeft(64, '0')}',
+        },
+      );
+      expect(result.state, isNot(WalletTransferReceiptState.confirmed));
+    },
+  );
 
   test(
     'rejects ERC-20 receipt when transfer log does not match exact amount',

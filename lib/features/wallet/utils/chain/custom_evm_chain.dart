@@ -50,9 +50,10 @@ class CustomEvmChain {
   /// Custom EVM networks already stored in a wallet's `walletMap`.
   static Iterable<Map<String, dynamic>> customNetworks(
     Map<String, dynamic> walletMap,
-  ) => walletMap.values.whereType<Map<String, dynamic>>().where(
-    (chain) => (chain['baseInfo'] as Map?)?['custom'] == true,
-  );
+  ) => walletMap.values.whereType<Map<String, dynamic>>().where((chain) {
+    final base = chain['baseInfo'];
+    return base is Map && base['custom'] == true;
+  });
 
   static int? _chainIdOf(Map<String, dynamic> chain) {
     Object? cid = chain['mainnetChainID'];

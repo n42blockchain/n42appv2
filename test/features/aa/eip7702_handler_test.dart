@@ -47,6 +47,81 @@ EIP7702Authorization _authWithZeroSig({
 // ─── Tests ───────────────────────────────────────────────────────────────────
 
 void main() {
+  test('verify only the canonical signature for the selected delegation', () {
+    final key = Uint8List(32)..last = 1;
+    final signer = bytesToHex(
+      publicKeyToAddress(privateKeyBytesToPublic(key)),
+      include0x: true,
+    );
+    final digest = EIP7702Handler.createAuthorizationHash(
+      chainId: 1,
+      implementationAddress: _testAddr,
+      nonce: BigInt.zero,
+    );
+    final sig = sign(digest, key);
+    Uint8List word(BigInt value) =>
+        hexToBytes(value.toRadixString(16).padLeft(64, '0'));
+    bool verify({int chain = 1, int nonce = 0, bool high = false}) =>
+        EIP7702Handler.verifyAuthorization(
+          expectedSigner: signer,
+          auth: EIP7702Authorization(
+            chainId: chain,
+            address: _testAddr,
+            nonce: BigInt.from(nonce),
+            v: high ? 55 - sig.v : sig.v,
+            r: word(sig.r),
+            s: word(high ? params.n - sig.s : sig.s),
+          ),
+        );
+    expect(verify(), isTrue);
+    expect(verify(chain: 2), isFalse);
+    expect(verify(nonce: 1), isFalse);
+    expect(verify(high: true), isFalse);
+  });
+
+  test('failed signer recovery never matches a missing account', () {
+    expect(
+      EIP7702Handler.verifyAuthorization(
+        auth: _authWithZeroSig(),
+        expectedSigner: '',
+      ),
+      isFalse,
+    );
+  });
+
+  test('authorization decoding rejects trailing bytes and lossy chain IDs', () {
+    final encoded = _authWithZeroSig().encode();
+    expect(
+      () => EIP7702Authorization.decode(Uint8List(150)..setAll(0, encoded)),
+      throwsArgumentError,
+    );
+    encoded[0] = 1;
+    expect(() => EIP7702Authorization.decode(encoded), throwsArgumentError);
+  });
+
+  test(
+    'wallet authorization requires a specific chain and executable nonce',
+    () {
+      final max = (BigInt.one << 64) - BigInt.one;
+      for (final auth in [
+        _authWithZeroSig(chainId: 0),
+        _authWithZeroSig(nonce: max),
+        _authWithZeroSig(nonce: -BigInt.one),
+      ]) {
+        expect(auth.isValid, isFalse);
+        expect(
+          () => EIP7702Handler.createAuthorizationHash(
+            chainId: auth.chainId,
+            implementationAddress: auth.address,
+            nonce: auth.nonce,
+          ),
+          throwsArgumentError,
+        );
+      }
+      expect(_authWithZeroSig(nonce: max - BigInt.one).isValid, isTrue);
+    },
+  );
+
   // ══════════════════════════════════════════════════════════════════════════
   // EIP7702Handler — basic checks
   // ══════════════════════════════════════════════════════════════════════════
@@ -313,19 +388,12 @@ void main() {
 
     test('returns null for authorization with invalid v (fails isValid)', () {
       // v=26 is not in {0,1,27,28} → isValid == false → parseAuthorization → null
-      final invalidAuth = EIP7702Authorization(
-        chainId: 1,
-        address: _testAddr,
-        nonce: BigInt.zero,
-        v: 26, // invalid
-        r: Uint8List(32),
-        s: Uint8List(32),
-      );
-      final userOp = _minimalUserOp(eip7702Auth: invalidAuth.encode());
+      final encoded = _authWithZeroSig().encode()..[84] = 26;
+      final userOp = _minimalUserOp(eip7702Auth: encoded);
       expect(EIP7702Handler.parseAuthorization(userOp), isNull);
     });
 
-    test('returns null for authorization with short r (fails isValid)', () {
+    test('rejects short r before encoding can pad the signature', () {
       final invalidAuth = EIP7702Authorization(
         chainId: 1,
         address: _testAddr,
@@ -334,13 +402,7 @@ void main() {
         r: Uint8List(31), // too short
         s: Uint8List(32),
       );
-      final encoded = invalidAuth
-          .encode(); // encodes 31 bytes, but decode expects 32
-      final userOp = _minimalUserOp(eip7702Auth: encoded);
-      // Decode will still produce 32-byte r (slice from bytes), but the
-      // original intent is tested via isValid check path
-      // At minimum, no exception is thrown
-      expect(() => EIP7702Handler.parseAuthorization(userOp), returnsNormally);
+      expect(invalidAuth.encode, throwsArgumentError);
     });
   });
 

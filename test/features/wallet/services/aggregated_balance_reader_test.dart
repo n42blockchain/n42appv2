@@ -30,6 +30,26 @@ void main() {
     },
   };
 
+  test('a stale RPC answer cannot replace a balance with zero', () async {
+    final reader = AggregatedBalanceReader(
+      clientFactory: () => MockClient(
+        (_) async =>
+            http.Response('{"jsonrpc":"2.0","id":1,"result":"0x0"}', 200),
+      ),
+    );
+    expect(await reader.read(eth, address), BigInt.zero);
+    await expectLater(reader.read(eth, address), throwsFormatException);
+  });
+
+  test('an uncorrelated empty SPL reply is unavailable, not zero', () async {
+    final reader = AggregatedBalanceReader(
+      clientFactory: () => MockClient(
+        (_) async => http.Response('{"result":{"value":[]}}', 200),
+      ),
+    );
+    await expectLater(reader.read(sol, 'owner'), throwsFormatException);
+  });
+
   test('ERC20 uses exact ABI owner word and returns integer above double precision', () async {
     final reader = AggregatedBalanceReader(
       clientFactory: () => MockClient((request) async {
@@ -37,7 +57,10 @@ void main() {
         expect(body['method'], 'eth_call');
         expect(body['params'][0]['to'], eth.contract);
         expect(body['params'][0]['data'], '0x70a08231${'1'.padLeft(64, '0')}');
-        return http.Response(jsonEncode({'result': '0x20000000000001'}), 200);
+        return http.Response(
+          jsonEncode({'jsonrpc': '2.0', 'id': 1, 'result': '0x20000000000001'}),
+          200,
+        );
       }),
     );
     expect(await reader.read(eth, address), BigInt.parse('9007199254740993'));
@@ -55,8 +78,16 @@ void main() {
   ]) {
     test('invalid ERC20 payload fails: $payload', () async {
       final reader = AggregatedBalanceReader(
-        clientFactory: () =>
-            MockClient((_) async => http.Response(jsonEncode(payload), 200)),
+        clientFactory: () => MockClient(
+          (_) async => http.Response(
+            jsonEncode(
+              payload is Map
+                  ? {'jsonrpc': '2.0', 'id': 1, ...payload}
+                  : payload,
+            ),
+            200,
+          ),
+        ),
       );
       await expectLater(reader.read(eth, address), throwsFormatException);
     });
@@ -64,8 +95,10 @@ void main() {
   test('ERC20 accepts the maximum uint256 balance exactly', () async {
     final reader = AggregatedBalanceReader(
       clientFactory: () => MockClient(
-        (_) async =>
-            http.Response(jsonEncode({'result': '0x${'f' * 64}'}), 200),
+        (_) async => http.Response(
+          jsonEncode({'jsonrpc': '2.0', 'id': 1, 'result': '0x${'f' * 64}'}),
+          200,
+        ),
       ),
     );
     expect(await reader.read(eth, address), (BigInt.one << 256) - BigInt.one);
@@ -73,8 +106,10 @@ void main() {
 
   test('HTTP error with plausible balance is still rejected', () async {
     final reader = AggregatedBalanceReader(
-      clientFactory: () =>
-          MockClient((_) async => http.Response('{"result":"0x01"}', 503)),
+      clientFactory: () => MockClient(
+        (_) async =>
+            http.Response('{"jsonrpc":"2.0","id":1,"result":"0x01"}', 503),
+      ),
     );
     await expectLater(reader.read(eth, address), throwsFormatException);
     await expectLater(reader.read(eth, 'wrong'), throwsFormatException);
@@ -86,6 +121,8 @@ void main() {
         expect(body['params'][1], {'mint': sol.contract});
         return http.Response(
           jsonEncode({
+            'jsonrpc': '2.0',
+            'id': 1,
             'result': {
               'value': [account('a', '12'), account('b', '9007199254740993')],
             },
@@ -99,7 +136,10 @@ void main() {
   test('SPL empty account list is genuine zero', () async {
     final reader = AggregatedBalanceReader(
       clientFactory: () => MockClient(
-        (_) async => http.Response('{"result":{"value":[]}}', 200),
+        (_) async => http.Response(
+          '{"jsonrpc":"2.0","id":1,"result":{"value":[]}}',
+          200,
+        ),
       ),
     );
     expect(await reader.read(sol, 'owner'), BigInt.zero);
@@ -115,6 +155,8 @@ void main() {
         clientFactory: () => MockClient(
           (_) async => http.Response(
             jsonEncode({
+              'jsonrpc': '2.0',
+              'id': 1,
               'result': {
                 'value': [row, if (invalid == 'duplicate') row],
               },

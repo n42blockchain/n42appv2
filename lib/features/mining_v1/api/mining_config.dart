@@ -13,18 +13,6 @@ const miningNodeMap = {
   "fujiMiningHandlerContract_test":
       "0x5b0E8c62c04B4a2fE9353AeB1a703025eC9D21Ea",
 
-  "test": [
-    // {
-    //   "name": "USA",
-    //   "ipAddress": "http://54.243.83.152:20012",
-    //   "socket": "ws://54.243.83.152:20013"
-    // },
-    {
-      "name": "USA",
-      "ipAddress": "https://testrpc2.n42.world",
-      "socket": "wss://testws.n42.world",
-    },
-  ],
   "main": [
     // {
     //   "name": "USA",

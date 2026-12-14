@@ -211,12 +211,14 @@ extension _WalletCoinAddAllData on _WalletCoinAddAllState {
     final coinsData = await (widget.tokenViewApi ?? TokenViewApi())
         .getChainListAll();
     if (!mounted) return;
-    if (coinsData.error) {
+    final catalog = coinsData.data;
+    if (coinsData.error || catalog is! List) {
       // The backend error body is not user-facing copy (it can literally be
       // "unauthorized"). Map it to a localized message and offer a retry.
       updateView(() {
         _catalogError = _localizedCatalogError(coinsData.data?.toString());
         coinlist = [];
+        netChains = {};
         coinlistSeach = [];
         _popularTokens = [];
         load = Load.finish;
@@ -225,8 +227,7 @@ extension _WalletCoinAddAllData on _WalletCoinAddAllState {
     }
     coinlist = [];
     netChains = {};
-    final returnData = coinsData.data as List<dynamic>;
-    coinDeal(returnData, _readWalletMap());
+    coinDeal(catalog, _readWalletMap());
     // 从全量列表中提取热门代币（仅带合约地址的代币条目）
     _extractPopularTokens();
     updateView(() {
@@ -281,7 +282,7 @@ extension _WalletCoinAddAllData on _WalletCoinAddAllState {
   }) {
     for (final item in returnData) {
       if (item is! Map) continue;
-      final r = item.cast<String, dynamic>();
+      final r = Map<String, dynamic>.from(item);
       if (chainName == "") {
         if (widget.coinType != null &&
             widget.coinType != r['coin_name'].toString().toUpperCase()) {
@@ -320,14 +321,14 @@ extension _WalletCoinAddAllData on _WalletCoinAddAllState {
         coinlist.add(r);
       }
 
-      final coins = r['coins'] as List<dynamic>?;
-      if (coins != null) {
+      final coins = r['coins'];
+      if (coins is List) {
         coinDeal(
           coins,
           chains,
-          rules: r['rules'],
-          chainName: r['chain_name'],
-          symbol: r['coin_name'],
+          rules: _mapString(r, 'rules'),
+          chainName: _mapString(r, 'chain_name'),
+          symbol: _mapString(r, 'coin_name'),
         );
       }
     }

@@ -19,6 +19,7 @@ class AggregatedBalanceReader {
        _tonQueue = tonQueue ?? TonCenterQueue.shared;
   final http.Client Function() _clientFactory;
   final TonCenterQueue _tonQueue;
+  int _requestId = 0;
 
   static String _tronParameter(String address) {
     final bytes = Base58Decode(address);
@@ -116,13 +117,14 @@ class AggregatedBalanceReader {
               !RegExp(r'^0x[0-9a-fA-F]{40}$').hasMatch(config.contract))) {
         throw const FormatException('Invalid ERC20 address');
       }
+      final requestId = ++_requestId;
       final response = await client
           .post(
             Uri.parse(config.rpcUrl),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({
               'jsonrpc': '2.0',
-              'id': 1,
+              'id': requestId,
               'method': isSolana ? 'getTokenAccountsByOwner' : 'eth_call',
               'params': isSolana
                   ? [
@@ -145,7 +147,10 @@ class AggregatedBalanceReader {
         throw const FormatException('Balance HTTP request failed');
       }
       final data = jsonDecode(response.body);
-      if (data is! Map || data['error'] != null) {
+      if (data is! Map ||
+          data['jsonrpc'] != '2.0' ||
+          data['id'] != requestId ||
+          data['error'] != null) {
         throw const FormatException('Balance RPC request failed');
       }
       if (!isSolana) {

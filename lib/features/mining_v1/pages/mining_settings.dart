@@ -1,14 +1,12 @@
 import 'dart:io';
 
-import 'package:n42_wallet/core/config/app_config.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/features/mining_v1/api/mining_api.dart';
-import 'package:n42_wallet/features/mining_v1/api/mining_config.dart';
 import 'package:n42_wallet/features/mining_v1/provider/mining_v1_providers.dart';
+import 'package:n42_wallet/features/mining_v1/utils/mining_cache_utils.dart';
 import 'package:n42_wallet/features/mining_v1/utils/mining_plugin_utils.dart';
 import 'package:n42_wallet/features/mining_v1/utils/mining_utils.dart';
 import 'package:n42_wallet/features/mining_v1/widgets/item_mining_node.dart';
-import 'package:n42_wallet/core/utils/event_bus.dart';
 import 'package:n42_wallet/core/storage/sp_util.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -31,14 +29,12 @@ class _MiningSettingsState extends State<MiningSettings> {
   bool isSwitched = true;
 
   ///挖矿节点列表
-  List<Map> nodeList = [];
 
   //当前用户选中的节点
-  Map? currentNode;
+  Map<String, String>? currentNode;
 
   int backgroundMiningMusic = 0; //0:default,1:空白
   late final List<String> bgmMusicOptions;
-  late final List<String> networkOptions;
   bool _optionsInitialized = false;
 
   void _ensureOptions() {
@@ -48,7 +44,6 @@ class _MiningSettingsState extends State<MiningSettings> {
       S.of(context).g_mining_key35,
       S.of(context).g_mining_key36,
     ];
-    networkOptions = [S.of(context).g_key_148, S.of(context).g_key_147];
   }
 
   @override
@@ -63,24 +58,9 @@ class _MiningSettingsState extends State<MiningSettings> {
     backgroundMiningMusic =
         await sp.getBackgroundMiningMusic() ?? backgroundMiningMusic;
 
-    final key = AppConfig.isMainChainMining ? "main" : "test";
-    nodeList = miningNodeMap[key] as List<Map>;
-    currentNode = await sp.getCurrNodeAddress() ?? nodeList[0];
+    currentNode = await MiningCacheUtils.getCurrentMainnetNode();
 
     if (mounted) setState(() {});
-  }
-
-  Future<void> networkChange(bool value) async {
-    await SPUtil().setIsMainChainMining(value);
-    if (!mounted) return;
-    eventBus.fire(
-      EventPublic(
-        EventPublicType.selectMiningWallet,
-        intValue: globalMiningV1.walletIndex,
-      ),
-    );
-    initData();
-    Navigator.pop(context);
   }
 
   @override
@@ -102,7 +82,7 @@ class _MiningSettingsState extends State<MiningSettings> {
                   SizedBox(height: AppSpacing.space12),
                   if (Platform.isIOS) _buildBgmSelector(),
                   if (Platform.isIOS) SizedBox(height: AppSpacing.space12),
-                  _buildNetworkSelector(),
+                  _buildNetworkRow(),
                 ],
               ),
             );
@@ -113,9 +93,6 @@ class _MiningSettingsState extends State<MiningSettings> {
   }
 
   Color _mainTextColor() => AppColorTokens.of(context).textPrimary;
-
-  Color _greyColor() =>
-      AppThemeUtils.getColorByKey(context, AppThemeKeys.mainGreyColor.name);
 
   Widget _buildSwitchItem() {
     return wrapItem(
@@ -139,15 +116,14 @@ class _MiningSettingsState extends State<MiningSettings> {
                 'MiningSettings',
                 'connectivityResult: $connectivityResult',
               );
-              setState(() {
-                isSwitched = value;
-                SPUtil().setMiningOpen(isSwitched);
-                if (value) {
-                  MiningUtils.startMining();
-                } else {
-                  MiningUtils.stopMining();
-                }
-              });
+              setState(() => isSwitched = value);
+              await SPUtil().setMiningOpen(value);
+              if (!mounted || isSwitched != value) return;
+              if (value) {
+                await MiningUtils.startMining();
+              } else {
+                await MiningUtils.stopMining();
+              }
             },
             value: isSwitched,
           ),
@@ -220,41 +196,33 @@ class _MiningSettingsState extends State<MiningSettings> {
     );
   }
 
-  Widget _buildNetworkSelector() {
-    return _buildDropdownRow(
-      label: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildNetworkRow() {
+    final style = AppTypography.headline.copyWith(color: _mainTextColor());
+    return wrapItem(
+      Row(
         children: [
-          Text(
-            S.of(context).g_mining_key84,
-            style: AppTypography.headline.copyWith(color: _mainTextColor()),
-          ),
-          Text(
-            S.of(context).g_mining_key85,
-            style: AppTypography.body.copyWith(color: _greyColor()),
-          ),
+          Expanded(child: Text(S.of(context).g_mining_key84, style: style)),
+          Flexible(child: Text(S.of(context).g_key_148, style: style)),
         ],
       ),
-      value: networkOptions[AppConfig.isMainChainMining ? 0 : 1],
-      onTap: _showNetworkSheet,
     );
   }
 
   Widget _buildNodeList(BuildContext context) {
-    List<Widget> list = nodeList.map((e) {
+    List<Widget> list = MiningCacheUtils.mainnetNodes.map((e) {
       return ItemMiningNode(
-        countryName: e["name"],
-        nodeAddress: e["ipAddress"],
-        socketUrl: e['socket'],
+        countryName: e["name"]!,
+        nodeAddress: e["ipAddress"]!,
+        socketUrl: e['socket']!,
         icon: '',
         onTap: () {
           setState(() {
             currentNode = e;
           });
           // 重新设置 RPC节点
-          MiningApi.setMiningNode(e["ipAddress"]);
+          MiningApi.setMiningNode(e["ipAddress"]!);
           // 重新设置 EvmSdk 节点
-          MiningPluginUtils.setRPCNodeAddress(e["socket"]);
+          MiningPluginUtils.setRPCNodeAddress(e["socket"]!);
           //设置缓存为当前节点
           SPUtil().setCurrNodeAddress(e);
           Navigator.of(context).pop();
@@ -267,7 +235,6 @@ class _MiningSettingsState extends State<MiningSettings> {
     return Column(mainAxisSize: MainAxisSize.min, children: list);
   }
 
-  /// Reusable option item for bottom sheets (music / network selectors).
   Widget _buildOptionItem({
     required String label,
     String? subtitle,
@@ -356,37 +323,6 @@ class _MiningSettingsState extends State<MiningSettings> {
               label: bgmMusicOptions[1],
               isSelected: backgroundMiningMusic == 1,
               onTap: () => _selectBgmOption(1),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showNetworkSheet() {
-    sheetBottom(
-      context,
-      "",
-      SizedBox(
-        width: double.infinity,
-        child: Column(
-          children: [
-            _buildOptionItem(
-              label: networkOptions[0],
-              isSelected: AppConfig.isMainChainMining,
-              onTap: () {
-                if (!AppConfig.isMainChainMining) networkChange(true);
-                Navigator.pop(context);
-              },
-            ),
-            SizedBox(height: AppSpacing.space6),
-            _buildOptionItem(
-              label: networkOptions[1],
-              isSelected: !AppConfig.isMainChainMining,
-              onTap: () {
-                if (AppConfig.isMainChainMining) networkChange(false);
-                Navigator.pop(context);
-              },
             ),
           ],
         ),

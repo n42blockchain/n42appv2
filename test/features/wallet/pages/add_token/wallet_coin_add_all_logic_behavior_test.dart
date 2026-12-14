@@ -171,6 +171,17 @@ void main() {
       findsOneWidget,
     );
     expect(toasts, isEmpty);
+    await tester.enterText(find.byType(TextField).at(0), '0xother-token');
+    await tester.pump();
+    expect(
+      tester.widget<TextField>(find.byType(TextField).at(1)).controller!.text,
+      isEmpty,
+    );
+    expect(
+      tester.widget<TextField>(find.byType(TextField).at(2)).controller!.text,
+      isEmpty,
+    );
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets(

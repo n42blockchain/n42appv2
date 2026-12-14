@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/wallet/provider/wallet_action_provider.dart';
+import 'package:n42_wallet/features/wallet/utils/chain/custom_evm_chain.dart';
 import 'package:n42_wallet/main.dart' as app;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -122,6 +123,27 @@ void main() {
     expect(native.pathIndex, 2);
     expect(store.coinList, [same(native)]);
     expect(store.walletInfo.coinInfo, contains('ETH'));
+  });
+
+  test('adding the same chain again keeps one visible row', () async {
+    final chain = _chain();
+    await store.addWalletChain(chain);
+    await store.addWalletChain(chain);
+    expect(store.coinList, [same(store.coinModels.single)]);
+  });
+
+  test('a second custom network cannot claim an existing chain ID', () async {
+    Map<String, dynamic> custom(String symbol) => CustomEvmChain.buildConfig(
+      symbol: symbol,
+      name: symbol,
+      decimals: 18,
+      chainId: 987654,
+      rpc: 'https://rpc.example.com',
+      genesisHash: '0x${'1' * 64}',
+    );
+    await store.addWalletChain(custom('FIRST'));
+    await expectLater(store.addWalletChain(custom('SECOND')), throwsStateError);
+    expect(store.walletMap.keys, ['FIRST']);
   });
 
   test('toggling chain visibility updates the model and wallet config', () {

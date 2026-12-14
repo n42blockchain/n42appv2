@@ -314,7 +314,7 @@ class DAppRequestHandler {
     if (!RegExp(r'^[A-Z0-9]{1,10}$').hasMatch(symbol)) {
       throw {'code': -32602, 'message': 'Invalid nativeCurrency.symbol'};
     }
-    // EIP-3085: the native currency of an EVM chain has 18 decimals.
+    // The wallet supports custom EVM gas tokens with 18 decimals.
     if (decimals != 18) {
       throw {'code': -32602, 'message': 'nativeCurrency.decimals must be 18'};
     }
@@ -325,20 +325,29 @@ class DAppRequestHandler {
         !(Uri.tryParse(explorer)?.isScheme('https') ?? false)) {
       throw {'code': -32602, 'message': 'Invalid blockExplorerUrls'};
     }
-    // The symbol is the wallet's chain key: it must not shadow a built-in
-    // chain or one the user already added.
     final wap = globalProviderContainer.read(wapBridgeProvider);
-    if (allChainUrlMap[symbol] != null || wap.walletMap[symbol] != null) {
-      throw {'code': -32602, 'message': 'Symbol already used by a network'};
+    final owner = wap.walletDataOwnerUuid;
+    final wallet = wap.isWalletReady ? wap.walletInfo : null;
+    void validateNetworkSlot() {
+      if (wallet == null ||
+          !wap.isWalletReady ||
+          wap.walletDataOwnerUuid != owner ||
+          !identical(wap.walletInfo, wallet)) {
+        throw {'code': 4001, 'message': 'Wallet changed; retry the request'};
+      }
+      final chains = wap.walletMap;
+      if (allChainUrlMap[symbol] != null || chains[symbol] != null) {
+        throw {'code': -32602, 'message': 'Symbol already used by a network'};
+      }
+      if (CustomEvmChain.chainIdExists(
+        chainId,
+        customChains: CustomEvmChain.customNetworks(chains),
+      )) {
+        throw {'code': -32602, 'message': 'Chain ID already used by a network'};
+      }
     }
-    // The chain ID must be unique across built-in and custom networks too:
-    // two networks sharing an ID mix nonces and enable transaction replay.
-    if (CustomEvmChain.chainIdExists(
-      chainId,
-      customChains: CustomEvmChain.customNetworks(wap.walletMap),
-    )) {
-      throw {'code': -32602, 'message': 'Chain ID already used by a network'};
-    }
+
+    validateNetworkSlot();
 
     final endpoint = RpcEndpointPolicy.parse(rpc);
     final approved = await _requestApproval(
@@ -371,6 +380,7 @@ class DAppRequestHandler {
       };
     }
     validateRequest();
+    validateNetworkSlot();
     await wap.addWalletChain(
       CustomEvmChain.buildConfig(
         symbol: symbol,

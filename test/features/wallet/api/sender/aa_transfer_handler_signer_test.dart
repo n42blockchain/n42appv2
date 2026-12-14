@@ -107,6 +107,7 @@ class _Bundler extends BundlerClient {
   int sends = 0;
   int closes = 0;
   UserOperation? submitted;
+  UserOperationReceipt Function(String)? receiptFor;
   void Function()? onEstimate;
   @override
   Future<BigInt> getChainId() async => BigInt.from(chain);
@@ -132,7 +133,7 @@ class _Bundler extends BundlerClient {
     String hash, {
     Duration? timeout,
     Duration? pollingInterval,
-  }) async => throw ReceiptTimeoutError(hash);
+  }) async => receiptFor?.call(hash) ?? (throw ReceiptTimeoutError(hash));
   @override
   void dispose() {
     closes++;
@@ -171,6 +172,12 @@ void main() {
   tearDownAll(() => HttpOverrides.global = previous);
   for (final scenario in [
     'mainnet',
+    'receipt valid',
+    'receipt sender',
+    'receipt nonce',
+    'receipt hash',
+    'receipt switched',
+    'receipt failed',
     'gas mainnet',
     'gas testnet',
     'testnet',
@@ -199,6 +206,20 @@ void main() {
       final signer = _Signer();
       final api = _Api();
       final bundler = _Bundler();
+      if (scenario.startsWith('receipt ')) {
+        bundler.receiptFor = (hash) {
+          if (scenario == 'receipt switched') wallet.current = WalletInfo();
+          return UserOperationReceipt.fromJson({
+            'userOpHash': scenario == 'receipt hash' ? '0x${'34' * 32}' : hash,
+            'sender': scenario == 'receipt sender'
+                ? _other
+                : _account.toUpperCase(),
+            'nonce': scenario == 'receipt nonce' ? '0x1' : '0x0',
+            'success': scenario != 'receipt failed',
+            'receipt': {'status': '0x1', 'transactionHash': '0x${'56' * 32}'},
+          });
+        };
+      }
       final testnet =
           scenario.startsWith('testnet') || scenario == 'gas testnet';
       final chainId = testnet ? 11155111 : 1;
@@ -302,6 +323,20 @@ void main() {
         return;
       }
       final result = await handler.transfer(params);
+      if (scenario.startsWith('receipt ')) {
+        expect(bundler.sends, 1);
+        expect(bundler.closes, 1);
+        expect(result.error, scenario != 'receipt valid');
+        final data = result.data as Map;
+        expect(data['userOpHash'], '0x${'12' * 32}');
+        if (scenario == 'receipt valid' || scenario == 'receipt failed') {
+          expect(data['txHash'], '0x${'56' * 32}');
+        } else {
+          expect(data['isPending'], isTrue);
+          expect(data.containsKey('txHash'), isFalse);
+        }
+        return;
+      }
       final sent =
           [
             'mainnet',

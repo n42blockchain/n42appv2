@@ -78,6 +78,22 @@ void main() {
   testWidgets('alert overview and config sheets are safe-area aware', (
     tester,
   ) async {
+    void expectSafeSheet(Finder content) {
+      final route = ModalRoute.of(tester.element(content));
+      expect(route, isA<ModalBottomSheetRoute<dynamic>>());
+      expect((route as ModalBottomSheetRoute<dynamic>).useSafeArea, isTrue);
+      expect(
+        find.ancestor(
+          of: content,
+          matching: find.byWidgetPredicate(
+            (widget) => widget is SafeArea && widget.bottom,
+          ),
+        ),
+        findsWidgets,
+        reason: 'sheet content must also avoid the home indicator',
+      );
+    }
+
     await openTracker(tester);
 
     await tester.tap(
@@ -87,14 +103,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(
-      find.ancestor(
-        of: find.text('Ethereum').last,
-        matching: find.byType(SafeArea),
-      ),
-      findsNWidgets(2), // page body + overview sheet
-      reason: 'overview sheet content must be inside SafeArea',
-    );
+    expectSafeSheet(find.text('Ethereum').last);
     expect(
       find.byWidgetPredicate((w) => w.runtimeType.toString() == '_DragHandle'),
       findsNothing,
@@ -103,14 +112,7 @@ void main() {
 
     await tester.tap(find.text('Ethereum').last);
     await tester.pumpAndSettle();
-    expect(
-      find.ancestor(
-        of: find.byType(TextField),
-        matching: find.byType(SafeArea),
-      ),
-      findsOneWidget, // config sheet (its own modal route)
-      reason: 'config sheet content must be inside SafeArea',
-    );
+    expectSafeSheet(find.byType(TextField));
     expect(
       find.byWidgetPredicate((w) => w.runtimeType.toString() == '_DragHandle'),
       findsNothing,

@@ -28,8 +28,7 @@ class WalletChainAdd extends ConsumerStatefulWidget {
 class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
   late final nameController = TextEditingController();
   late final symbolController = TextEditingController();
-  // EVM native gas tokens always have 18 decimals (EIP-3085). The field is
-  // read-only so a typo cannot produce a chain whose balances are off by 10^n.
+  // The wallet supports custom EVM gas tokens with 18 decimals.
   late final decimalController = TextEditingController(text: '18');
   late final chainIdController = TextEditingController();
   late final rpcController = TextEditingController();
@@ -192,7 +191,6 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
     // key. The DApp path keeps the name verbatim too.
     final name = nameController.text.trim();
     final rpcStr = rpcController.text.trim();
-    // EIP-3085: an EVM native gas token always has 18 decimals.
     const decimal = 18;
 
     if (!_validateInputs(name, mKey, chainIdStr, rpcStr)) return;
@@ -200,6 +198,13 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
     final chainId = int.parse(chainIdStr);
 
     final wap = ref.read(wapBridgeProvider);
+    final owner = wap.walletDataOwnerUuid;
+    final wallet = wap.isWalletReady ? wap.walletInfo : null;
+    bool walletIsCurrent() =>
+        wallet != null &&
+        wap.isWalletReady &&
+        wap.walletDataOwnerUuid == owner &&
+        identical(wap.walletInfo, wallet);
     // walletMap is not readable while the wallet list is being rebuilt.
     final walletMap = wap.isWalletReady
         ? wap.walletMap
@@ -215,7 +220,7 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
         S.of(context).g_token_m_key_23(name),
       );
       if (!mounted) return;
-      if (r == true) {
+      if (r == true && walletIsCurrent()) {
         await wap.addWalletChain(existing as Map<String, dynamic>);
         if (!mounted) return;
         Navigator.pop(context, true);
@@ -263,6 +268,26 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
       });
       return;
     }
+    // Approval and the RPC check can outlive the selected wallet or a
+    // concurrent registration from a DApp.
+    if (!walletIsCurrent()) {
+      setState(() {
+        errorMessage = S.of(context).g_ui3_chain_config_invalid;
+        load = Load.finish;
+      });
+      return;
+    }
+    if (wap.walletMap.containsKey(mKey) ||
+        CustomEvmChain.chainIdExists(
+          chainId,
+          customChains: CustomEvmChain.customNetworks(wap.walletMap),
+        )) {
+      setState(() {
+        chainIdErrorMessage = S.of(context).g_token_m_key_chainid_conflict;
+        load = Load.finish;
+      });
+      return;
+    }
     // A fingerprint is continuity protection, not proof that the provider is honest.
     final chainConfig = CustomEvmChain.buildConfig(
       symbol: mKey,
@@ -273,7 +298,7 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
       genesisHash: check.genesisHash!,
       browser: browserController.text.trim(),
     );
-    await ref.read(wapBridgeProvider).addWalletChain(chainConfig);
+    await wap.addWalletChain(chainConfig);
     if (!mounted) return;
     setState(() => load = Load.finish);
     Navigator.pop(context, true);

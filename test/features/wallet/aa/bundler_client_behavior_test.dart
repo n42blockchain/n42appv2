@@ -62,18 +62,85 @@ UserOperation _operation() => UserOperation(
   eip7702Auth: Uint8List.fromList([6]),
 );
 
-String _response(dynamic result) =>
-    jsonEncode({'jsonrpc': '2.0', 'id': 1, 'result': result});
+String _response(dynamic result, {int id = 1}) =>
+    jsonEncode({'jsonrpc': '2.0', 'id': id, 'result': result});
 
 void main() {
+  test(
+    'submission rejects a malformed hash or an unrelated RPC reply',
+    () async {
+      for (final body in [
+        _response('0x123'),
+        _response('0x${'d' * 64}', id: 33),
+      ]) {
+        final client = _client(_RecordingClient([_Reply(body)]));
+        addTearDown(client.dispose);
+        await expectLater(
+          client.sendUserOperation(_operation()),
+          throwsA(isA<BundlerRpcError>()),
+        );
+      }
+    },
+  );
+
+  test('a successful receipt requires matching transaction and entry point evidence', () async {
+    final hash = '0x${'c' * 64}';
+    for (final variant in ['valid', 'missing', 'wrong', 'noEntry']) {
+      final client = _client(
+        _RecordingClient([
+          _Reply(
+            _response({
+              'userOpHash': hash,
+              'sender': '0x${'2' * 40}',
+              'nonce': '0x2',
+              if (variant != 'noEntry')
+                'entryPoint': variant == 'wrong'
+                    ? '0x${'3' * 40}'
+                    : '0x${'1' * 40}',
+              'success': true,
+              'receipt': {
+                if (variant != 'missing') 'transactionHash': '0x${'1' * 64}',
+                'status': '0x1',
+              },
+            }),
+          ),
+        ]),
+      );
+      addTearDown(client.dispose);
+      expect(
+        (await client.getUserOperationReceipt(hash))?.success,
+        variant == 'valid' ? true : null,
+      );
+    }
+  });
+
+  test('never return a receipt for a different operation', () async {
+    final client = _client(
+      _RecordingClient([
+        _Reply(
+          _response({
+            'userOpHash': '0x${'a' * 64}',
+            'entryPoint': '0x${'1' * 40}',
+            'sender': '0x${'2' * 40}',
+            'nonce': '0x2',
+            'success': true,
+            'receipt': {'transactionHash': '0x${'1' * 64}', 'status': '0x1'},
+          }),
+        ),
+      ]),
+    );
+    addTearDown(client.dispose);
+    expect(await client.getUserOperationReceipt('0x${'b' * 64}'), isNull);
+  });
+
   test('sends a v0.8 UserOperation with request id and entry point', () async {
-    final transport = _RecordingClient([_Reply(_response('0xuser-op-hash'))]);
+    final transport = _RecordingClient([_Reply(_response('0x${'d' * 64}'))]);
     final client = _client(transport);
     addTearDown(client.dispose);
 
     final hash = await client.sendUserOperation(_operation());
 
-    expect(hash, '0xuser-op-hash');
+    expect(hash, '0x${'d' * 64}');
     final request = transport.requests.single;
     expect(request.url, Uri.parse('https://bundler.example/rpc'));
     expect(request.body['method'], 'eth_sendUserOperation');
@@ -135,13 +202,14 @@ void main() {
         _RecordingClient([
           _Reply(
             _response({
-              'userOpHash': '0xhash',
+              'userOpHash': '0x${'a' * 64}',
+              'entryPoint': '0x${'1' * 40}',
               'sender': '0x2222222222222222222222222222222222222222',
               'nonce': '0x2',
               'success': false,
               'actualGasUsed': '0x3',
               'actualGasCost': '0x4',
-              'receipt': {'transactionHash': '0xtx', 'status': '0x0'},
+              'receipt': {'transactionHash': '0x${'f' * 64}', 'status': '0x0'},
               'logs': [],
             }),
           ),
@@ -150,12 +218,12 @@ void main() {
       );
       addTearDown(client.dispose);
 
-      final receipt = await client.getUserOperationReceipt('0xhash');
+      final receipt = await client.getUserOperationReceipt('0x${'a' * 64}');
       final failedLookup = await client.getUserOperationReceipt('0xmissing');
 
       expect(receipt?.success, isFalse);
       expect(receipt?.actualGasUsed, BigInt.from(3));
-      expect(receipt?.receipt.transactionHash, '0xtx');
+      expect(receipt?.receipt.transactionHash, '0x${'f' * 64}');
       expect(failedLookup, isNull);
     },
   );
@@ -163,7 +231,7 @@ void main() {
   test('supported-entry-point query uses the configured fallback', () async {
     final transport = _RecordingClient([
       _Reply(_response(['0xaaa', '0xbbb'])),
-      _Reply(_response('unexpected')),
+      _Reply(_response('unexpected', id: 2)),
     ]);
     final client = _client(transport);
     addTearDown(client.dispose);
@@ -172,9 +240,20 @@ void main() {
     expect(await client.getSupportedEntryPoints(), [client.entryPoint]);
   });
 
+  test('rejects ambiguous network identifiers before signing', () async {
+    for (final id in ['89', '0x089', '0x0', '80x9']) {
+      final client = _client(_RecordingClient([_Reply(_response(id))]));
+      addTearDown(client.dispose);
+      await expectLater(client.getChainId(), throwsA(isA<BundlerRpcError>()));
+    }
+  });
+
   test('parses hexadecimal chain ID and rejects invalid responses', () async {
     final client = _client(
-      _RecordingClient([_Reply(_response('0x89')), _Reply(_response(137))]),
+      _RecordingClient([
+        _Reply(_response('0x89')),
+        _Reply(_response(137, id: 2)),
+      ]),
     );
     addTearDown(client.dispose);
 
