@@ -2,14 +2,14 @@
 body{margin:0;background:#f3f6ff;color:#15233f;font:16px/1.6 system-ui,sans-serif}
 main{width:min(580px,91vw);margin:auto;padding:calc(26px + env(safe-area-inset-top)) 0 64px}
 header,.field,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-header span,small,footer{font-size:13px;color:#516384}
-h1{margin:54px 0 0;font-size:clamp(34px,8vw,52px);letter-spacing:-.04em}
-h1 span,strong,a{color:#394ee4}
+small,footer{font-size:13px;color:#516384}
+h1{margin:38px 0 0;font-size:clamp(34px,8vw,52px);letter-spacing:-.04em}
+h1 bdi,strong,a{color:#394ee4}
 p{color:#455675;margin:8px 0 18px;font-size:15px}
 section{margin:25px 0 34px;padding:clamp(17px,5vw,30px);border:1px solid #dfe5ff;border-radius:22px;background:white;box-shadow:0 12px 40px #2237800c}
 .field,select{border:1px solid #bac5df;padding:12px;border-radius:12px;margin:6px 0}
 input{width:100%;border:0;font:600 22px system-ui;min-width:0}
-strong{font-size:21px}
+strong{font-size:21px;white-space:nowrap;flex:none}
 button,select{font:600 16px system-ui;padding:13px;border-radius:12px;background:white;color:#1c2857}
 button{color:white;background:#354bdb;border:0;cursor:pointer;flex:1}
 button:disabled{opacity:.55;cursor:wait}
@@ -19,5 +19,16 @@ button:disabled{opacity:.55;cursor:wait}
 #status:empty,#result:empty{display:none}
 #result{border-top:1px solid #e5e9f8;margin-top:18px;padding-top:16px;white-space:pre-line}
 #status{margin:12px 0 0;color:#3c4d84}
-h2{font-size:19px}
+h2{font-size:16px;line-height:1.55}
 footer{padding-top:17px;border-top:1px solid #d1d9f0}
+.locale{max-width:54%}
+.locale select{max-width:100%;font-size:14px;padding:8px;cursor:pointer}
+.row{flex-wrap:wrap}
+main,button{overflow-wrap:anywhere}
+h1{line-height:1.24;letter-spacing:normal}
+h1 bdi{white-space:nowrap;display:inline-block}
+.row select{max-width:100%}
+.row button{min-width:100px}
+#rates{font-variant-numeric:tabular-nums;white-space:pre-line;font-weight:600;color:#394ee4}
+#contract{display:inline-block;max-width:100%;user-select:all}
+[dir=rtl] #contract{text-align:right}
