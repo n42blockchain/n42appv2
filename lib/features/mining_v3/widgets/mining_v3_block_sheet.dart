@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/mining_v3/mining_v3_activity.dart';
 import 'package:n42_wallet/features/mining_v3/mining_v3_engine.dart';
+import 'package:n42_wallet/features/mining_v3/mining_v3_nodes.dart';
 import 'package:n42_wallet/features/mining_v3/widgets/mining_v3_dashboard.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -78,7 +79,11 @@ class _MiningV3BlockSheetState extends State<MiningV3BlockSheet> {
             if (current.receiptsRoot != null)
               _field(context, s.miningV3ReceiptsRoot, current.receiptsRoot!),
             if (current.error != null)
-              _field(context, s.miningV3ErrorDetails, current.error!),
+              _field(
+                context,
+                s.miningV3ErrorDetails,
+                miningV3HideNodeAddresses(current.error!),
+              ),
             if (current.hash != null) ...[
               SizedBox(height: AppSpacing.space8),
               AppButton(

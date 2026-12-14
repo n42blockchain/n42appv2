@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/mining_v3/mining_v3_engine.dart';
 import 'package:n42_wallet/features/mining_v3/mining_v3_nodes.dart';
+import 'package:n42_wallet/features/mining_v3/widgets/mining_v3_diagnostics_section.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
 String? normalizeMiningV3Endpoint(String value) {
@@ -174,6 +176,12 @@ class _MiningV3ConnectionSheetState extends State<MiningV3ConnectionSheet> {
                 ],
               ),
             ],
+            if (kDebugMode)
+              MiningV3DiagnosticsSection(
+                selectedId: _selected,
+                autoNode: widget.autoNode,
+                enabled: enabled,
+              ),
           ],
         ),
       );

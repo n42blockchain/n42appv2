@@ -11,7 +11,6 @@ import 'package:n42_wallet/core/storage/sp_util.dart';
 import 'package:n42_wallet/features/home/setting/setting_home_page.dart';
 import 'package:n42_wallet/features/home/setting/setting_sys_language.dart';
 import 'package:n42_wallet/features/home/setting/setting_theme.dart';
-import 'package:n42_wallet/features/mining_v3/pages/mobileverify_debug_page.dart';
 
 import '../../../helpers/widget_test_helpers.dart';
 
@@ -60,9 +59,5 @@ void main() {
 
   testWidgets('Theme settings body is safe-area aware', (tester) async {
     await expectSafeBody(tester, const SettingTheme());
-  });
-
-  testWidgets('Mining v3 debug page body is safe-area aware', (tester) async {
-    await expectSafeBody(tester, const MobileVerifyDebugPage());
   });
 }
