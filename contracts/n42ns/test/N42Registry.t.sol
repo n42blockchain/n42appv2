@@ -121,6 +121,59 @@ contract RegistryTest {
         require(r.quote("alice", 1) == 5 ether);
     }
 
+    function testFuzzRenewalNeverTransfersOwnership(uint8 rawTerm, uint32 offset) public {
+        prepare();
+        vm.warp(block.timestamp + 60);
+        r.register{value: 4 ether}("alice", salt, 1);
+        r.setPrimary("alice");
+        uint256 end = block.timestamp + 365 days;
+        vm.warp(block.timestamp + uint256(offset) % (455 days));
+        uint256 term = 1 + uint256(rawTerm) % 10;
+        uint256 cost = term * 4 ether;
+        vm.deal(other, cost);
+        vm.prank(other);
+        r.renew{value: cost}("alice", term);
+        (address owner, uint256 expiration) = r.leases("alice");
+        require(owner == address(this) && expiration == end + term * 365 days);
+        require(r.resolve("alice") == owner && bytes(r.primary(other)).length == 0);
+    }
+
+    function testDifferentOwnerAfterGraceClearsOldIdentity() public {
+        prepare();
+        vm.warp(block.timestamp + 60);
+        r.register{value: 4 ether}("alice", salt, 1);
+        r.setPrimary("alice");
+        vm.warp(block.timestamp + 455 days - 60);
+        bytes32 digest = r.commitment("alice", other, salt);
+        vm.prank(other);
+        r.commit(digest);
+        vm.warp(block.timestamp + 60);
+        vm.deal(other, 4 ether);
+        vm.prank(other);
+        r.register{value: 4 ether}("alice", salt, 1);
+        require(r.resolve("alice") == other && bytes(r.primary(address(this))).length == 0);
+        vm.expectRevert();
+        r.setPrimary("alice");
+        vm.expectRevert();
+        r.transfer("alice", address(456));
+    }
+
+    function testReplacedFeeRestartsDelayAndRejectsStalePayment() public {
+        vm.prank(address(456));
+        r.scheduleFee(5 ether);
+        vm.warp(block.timestamp + 6 days);
+        vm.prank(address(456));
+        r.scheduleFee(6 ether);
+        vm.warp(block.timestamp + 7 days - 60);
+        prepare();
+        require(r.baseFee() == 4 ether);
+        vm.warp(block.timestamp + 60);
+        vm.expectRevert();
+        r.register{value: 4 ether}("alice", salt, 1);
+        r.register{value: 6 ether}("alice", salt, 1);
+        require(r.resolve("alice") == address(this));
+    }
+
     function testLabels() public view {
         require(r.valid("a-1") && r.valid("123"));
         require(!r.valid("ab") && !r.valid("-abc") && !r.valid("abc-"));

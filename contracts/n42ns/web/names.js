@@ -107,7 +107,29 @@ async function search() {
       if (from !== owner) throw Error('请使用当前持有人账户续费。');
       const [holder, expiry] = await read('leases',label);
       if (holder !== from || expiry !== end) throw Error('到期时间已更新，请重新查询。');
-      await confirmed(await send(from,'renew',[label,term],price));
+      // A renewal can succeed more than once. Bind retries to the original expiry,
+      // including after a page reload or a change to the requested term.
+      const key = [registry,from,label,'renew',end].join(':');
+      let hash = localStorage.getItem(key);
+      if (hash === 'pending') {
+        if (!window.confirm('上次续费未返回交易编号。请先核对钱包，确认没有待处理或成功交易后再解除锁定。')) return;
+        localStorage.removeItem(key);
+        throw Error('已解除锁定，请重新查询到期时间。');
+      }
+      if (!hash) {
+        localStorage.setItem(key, 'pending');
+        try {
+          hash = await send(from,'renew',[label,term],price);
+          localStorage.setItem(key, hash);
+        } catch (e) {
+          if (e.code === 4001) localStorage.removeItem(key);
+          throw e;
+        }
+      }
+      await confirmed(hash, () => localStorage.removeItem(key));
+      const [newHolder, newExpiry] = await read('leases',label);
+      if (newHolder !== from || newExpiry <= end) throw Error('请核对链上持有人和到期时间。');
+      localStorage.removeItem(key);
       await search();
       show('续费已确认。');
     });
