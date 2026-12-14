@@ -9,13 +9,9 @@ mixin _EnsHomeLogicMixin on State<EnsHomePage> {
       EnsRegistrationServiceProvider.instance;
 
   List<OwnedEns> ownedNames = [];
-  List<OwnedEns> allOwnedNames = [];
   bool isLoading = true;
   String? errorMessage;
   int _loadVersion = 0;
-
-  // 当前选择的链，默认 Ethereum
-  EnsChainConfig selectedChain = EnsChainConfig.defaultChain;
 
   bool get _hasWalletAddress =>
       FeatureAddressUtils.isValidEvmAddress(widget.walletAddress);
@@ -35,7 +31,6 @@ mixin _EnsHomeLogicMixin on State<EnsHomePage> {
         isLoading = false;
         errorMessage = null;
         ownedNames = const [];
-        allOwnedNames = const [];
       });
       return;
     }
@@ -51,33 +46,11 @@ mixin _EnsHomeLogicMixin on State<EnsHomePage> {
       setState(() {
         isLoading = false;
         if (!result.error && result.data != null) {
-          allOwnedNames = List<OwnedEns>.from(result.data! as List<OwnedEns>);
-          ownedNames = filterOwnedEnsByChain(allOwnedNames, selectedChain);
+          ownedNames = List<OwnedEns>.from(result.data! as List<OwnedEns>);
         } else {
-          ownedNames = filterOwnedEnsByChain(allOwnedNames, selectedChain);
-          errorMessage = _shouldShowOwnedNamesError
-              ? S.of(context).g_key_5
-              : null;
+          errorMessage = S.of(context).g_key_5;
         }
       });
-    }
-  }
-
-  bool get _shouldShowOwnedNamesError =>
-      selectedChain.id == EnsChainConfig.defaultChain.id &&
-      allOwnedNames.isEmpty;
-
-  void selectChain(EnsChainConfig chain) {
-    if (selectedChain.id == chain.id) return;
-
-    setState(() {
-      selectedChain = chain;
-      errorMessage = null;
-      ownedNames = filterOwnedEnsByChain(allOwnedNames, selectedChain);
-    });
-
-    if (_hasWalletAddress && allOwnedNames.isEmpty) {
-      loadOwnedNames();
     }
   }
 
@@ -98,18 +71,17 @@ mixin _EnsHomeLogicMixin on State<EnsHomePage> {
     });
   }
 
-  void navigateToManagement(OwnedEns ens) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => EnsManagementPage(
-          ownedEns: ens,
-          walletAddress: widget.walletAddress,
-        ),
-      ),
-    ).then((_) {
-      if (!mounted) return;
-      loadOwnedNames();
-    });
+  Future<void> openDashboard() => _openManager('dashboard');
+
+  Future<void> navigateToManagement(OwnedEns ens) => _openManager(ens.name);
+
+  Future<void> _openManager(String page) async {
+    final uri = Uri(
+      scheme: 'https',
+      host: 'app.ens.domains',
+      pathSegments: [page],
+    );
+    await InAppBrowser.open(context, uri.toString());
+    if (mounted) await loadOwnedNames();
   }
 }

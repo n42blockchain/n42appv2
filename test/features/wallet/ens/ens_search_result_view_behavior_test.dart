@@ -32,6 +32,35 @@ EnsSearchResultView _view({
 );
 
 void main() {
+  testWidgets('a failed price can be retried without registering', (
+    tester,
+  ) async {
+    var retried = false;
+    await tester.pumpWidget(
+      wrapForTest(
+        _view(
+          result: EnsAvailabilityResult.available('builder.eth'),
+          onRetry: () => retried = true,
+        ),
+      ),
+    );
+    final retry = find.text(S.current.g_swap_key_6);
+    await tester.ensureVisible(retry);
+    await tester.tap(retry);
+    expect(retried, isTrue);
+    expect(
+      tester
+          .widget<ElevatedButton>(
+            find.widgetWithText(
+              ElevatedButton,
+              S.current.g_key_ens_register_now,
+            ),
+          )
+          .onPressed,
+      isNull,
+    );
+  });
+
   testWidgets('short query shows suggestions and returns selected name', (
     tester,
   ) async {

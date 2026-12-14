@@ -74,6 +74,10 @@ Map<String, String>? _ensJsonStringMap(Map<String, dynamic> json, String key) {
 
 /// ENS 价格信息
 class EnsPrice {
+  /// ENSv2 registration prices are quoted in six-decimal USDC.
+  final int? baseUnits;
+  final int? premiumUnits;
+
   /// 基础价格 (ETH)
   final double basePrice;
 
@@ -96,6 +100,8 @@ class EnsPrice {
   final double? usdPrice;
 
   const EnsPrice({
+    this.baseUnits,
+    this.premiumUnits,
     required this.basePrice,
     required this.annualPrice,
     required this.totalPrice,
@@ -106,6 +112,42 @@ class EnsPrice {
   });
 
   factory EnsPrice.fromJson(Map<String, dynamic> json) {
+    if (json.containsKey('currency') || json.containsKey('totalUnits')) {
+      int units(String key) {
+        final raw = json[key];
+        if (raw is! String || !RegExp(r'^[0-9]{1,15}$').hasMatch(raw)) {
+          throw const FormatException('Invalid ENS units');
+        }
+        return int.parse(raw);
+      }
+
+      final base = units('baseUnits');
+      final premium = units('premiumUnits');
+      final total = units('totalUnits');
+      final years = json['years'];
+      final length = json['nameLength'];
+      if (json['currency'] != 'USDC' ||
+          json['decimals'] != 6 ||
+          years is! int ||
+          years < 1 ||
+          years > 100 ||
+          length is! int ||
+          length < 3 ||
+          base == 0 ||
+          total != base + premium) {
+        throw const FormatException('Invalid ENS quote');
+      }
+      return EnsPrice(
+        baseUnits: base,
+        premiumUnits: premium,
+        basePrice: base / 1000000,
+        annualPrice: base / 1000000 / years,
+        totalPrice: total / 1000000,
+        years: years,
+        nameLength: length,
+        updatedAt: DateTime.now(),
+      );
+    }
     return EnsPrice(
       basePrice: _ensJsonDouble(json, 'basePrice'),
       annualPrice: _ensJsonDouble(json, 'annualPrice'),
@@ -121,6 +163,13 @@ class EnsPrice {
 
   Map<String, dynamic> toJson() {
     return {
+      if (baseUnits != null) ...{
+        'currency': 'USDC',
+        'decimals': 6,
+        'baseUnits': baseUnits.toString(),
+        'premiumUnits': premiumUnits.toString(),
+        'totalUnits': (baseUnits! + premiumUnits!).toString(),
+      },
       'basePrice': basePrice,
       'annualPrice': annualPrice,
       'totalPrice': totalPrice,
@@ -132,11 +181,17 @@ class EnsPrice {
   }
 
   /// 获取格式化的总价
-  String get formattedTotalPrice => '${totalPrice.toStringAsFixed(4)} ETH';
+  static String usdc(int units) =>
+      '${units ~/ 1000000}.${(units % 1000000).toString().padLeft(6, '0')} USDC';
+
+  String get formattedTotalPrice => baseUnits != null
+      ? usdc(baseUnits! + premiumUnits!)
+      : '${totalPrice.toStringAsFixed(4)} ETH';
 
   /// 获取格式化的年费
-  String get formattedAnnualPrice =>
-      '${annualPrice.toStringAsFixed(4)} ETH/year';
+  String get formattedAnnualPrice => baseUnits != null
+      ? '${annualPrice.toStringAsFixed(6)} USDC/year'
+      : '${annualPrice.toStringAsFixed(4)} ETH/year';
 }
 
 /// ENS 可用性检查结果

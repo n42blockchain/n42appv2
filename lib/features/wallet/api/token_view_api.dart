@@ -1,3 +1,4 @@
+import 'package:n42_wallet/features/wallet/services/n42_registry.dart';
 import 'package:n42_wallet/core/config/app_config.dart';
 import 'package:n42_wallet/core/config/proxy_config.dart';
 import 'package:n42_wallet/core/network/base_api.dart';

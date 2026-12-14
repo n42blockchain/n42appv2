@@ -3,6 +3,7 @@
 // Apache License 2.0 and MIT License.
 // See LICENSE file in the project root for full license information.
 
+import 'package:n42_wallet/core/config/proxy_config.dart';
 import 'package:n42_wallet/core/network/base_api.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
@@ -194,12 +195,12 @@ extension EnsManagementService on EnsRegistrationService {
 
     try {
       final response = await BaseApi.requestEmptyH.get(
-        '${baseUrl}v1/ens/subdomains',
+        ProxyConfig.ethereumEns('subdomains'),
         params: {'name': normalizeName(name)},
         header: headers,
       );
 
-      if (response['code'] == 200) {
+      if (response['code'] == 200 && response['data'] is List) {
         final dataList = _ensManagementListValue(response['data']);
         mm.error = false;
         mm.data = dataList

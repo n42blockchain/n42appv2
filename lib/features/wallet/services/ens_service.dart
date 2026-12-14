@@ -32,7 +32,7 @@ Map<String, dynamic>? _ensServiceMapValue(dynamic value) {
 /// **多链解析**：对于 UD 域名，通过 `preferredChain` 参数获取对应链的地址；
 ///              对于 SNS 域名，始终返回 Solana 地址。
 ///
-/// **缓存策略**：所有协议共享同一套 5 分钟内存缓存。
+/// **缓存策略**：.n42 转让即时生效，不缓存其正反向结果。
 class EnsService {
   final TokenViewApi _tokenViewApi;
 
@@ -100,7 +100,10 @@ class EnsService {
 
       switch (protocol) {
         case DomainProtocol.n42:
-          result = await _resolveWithN42(normalized);
+          if (preferredChain == CoinType.SOL.name) {
+            return EnsResolutionResult.failure('N42 requires an EVM address');
+          }
+          result = await _resolveWithN42(domainName);
 
         case DomainProtocol.sns:
           if (preferredChain != null && preferredChain != CoinType.SOL.name) {
@@ -114,18 +117,19 @@ class EnsService {
 
         case DomainProtocol.ens:
         case DomainProtocol.unknown:
-          // N42 链优先尝试 N42 解析（支持跨协议）
-          if (preferredChain == CoinType.N.name) {
-            result = await _resolveWithN42(normalized);
+          if (preferredChain == CoinType.SOL.name) {
+            return EnsResolutionResult.failure('ENS requires an EVM address');
           }
-          // 再尝试 ETH ENS
-          result ??= await _resolveWithEns(normalized);
+          result = await _resolveWithEns(normalized);
       }
 
       result ??= EnsResolutionResult.failure('Domain name not found');
 
       // 写入缓存
-      _addToCache(_forwardCache, cacheKey, result);
+      // Transfers change the payment recipient immediately.
+      if (result.success && protocol != DomainProtocol.n42) {
+        _addToCache(_forwardCache, cacheKey, result);
+      }
       return result;
     } catch (e) {
       AppLogger.w('DomainService', 'resolveName error: $e');
@@ -170,7 +174,9 @@ class EnsService {
         domainName ??= await _reverseResolveUd(normalizedAddr, coinType);
       }
 
-      _addToCache(_reverseCache, cacheKey, domainName);
+      if (domainName != null && coinType != CoinType.N.name) {
+        _addToCache(_reverseCache, cacheKey, domainName);
+      }
       return domainName;
     } catch (e) {
       AppLogger.w('DomainService', 'resolveAddress error: $e');
@@ -182,7 +188,7 @@ class EnsService {
 
   /// 获取域名头像 URL
   ///
-  /// 仅 ENS 和 N42 NS 支持头像，UD / SNS 暂不支持（直接返回 null）。
+  /// 独立 .n42 注册表不提供头像，不向以太坊发送其查询。
   Future<String?> getAvatar(String domainName, {bool useCache = true}) async {
     final normalized = domainName.toLowerCase().trim();
 
@@ -192,8 +198,8 @@ class EnsService {
     }
 
     final protocol = EnsProtocolUtils.detectProtocol(normalized);
-    // UD / SNS 目前无头像服务
-    if (protocol == DomainProtocol.unstoppableDomains ||
+    if (protocol == DomainProtocol.n42 ||
+        protocol == DomainProtocol.unstoppableDomains ||
         protocol == DomainProtocol.sns) {
       return null;
     }
@@ -210,8 +216,9 @@ class EnsService {
 
   // ── 文本记录 ─────────────────────────────────────────────────────────────
 
-  /// 获取 ENS 文本记录（仅 ENS / N42 NS 协议支持）
+  /// 获取以太坊 ENS 文本记录
   Future<EnsTextRecords?> getTextRecords(String domainName) async {
+    if (detectProtocol(domainName) == DomainProtocol.n42) return null;
     try {
       final result = await _tokenViewApi.getEnsTextRecords(domainName);
       if (!result.error && result.data != null) {
@@ -282,6 +289,10 @@ class EnsService {
       final result = await apiCall();
       final data = result.data;
       final address = data == null ? '' : data.toString();
+      if ((protocol == DomainProtocol.ens || protocol == DomainProtocol.n42) &&
+          !EnsProtocolUtils.validEvmRecipient(address)) {
+        return null;
+      }
       if (!result.error && address.isNotEmpty) {
         return EnsResolutionResult.success(
           address: address,

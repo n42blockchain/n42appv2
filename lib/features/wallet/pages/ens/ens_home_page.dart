@@ -9,8 +9,7 @@ import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet/pages/ens/ens_search_page.dart';
-import 'package:n42_wallet/features/wallet/pages/ens/ens_management_page.dart';
-import 'package:n42_wallet/features/wallet/pages/ens/ens_owned_name_filter.dart';
+import 'package:n42_wallet/shared/utils/in_app_browser.dart';
 import 'package:n42_wallet/features/wallet/services/ens_expiry_reminder_service.dart';
 import 'package:n42_wallet/features/wallet/services/ens_registration_service.dart';
 import 'package:n42_wallet/features/wallet/utils/feature_address_utils.dart';
@@ -18,7 +17,7 @@ import 'package:n42_wallet/features/wallet/widgets/ens/ens_owned_list_item.dart'
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 
 // 引入链配置
-export 'package:n42_wallet/features/wallet/pages/ens/ens_management_page.dart'
+export 'package:n42_wallet/features/wallet/pages/ens/ens_chain_config.dart'
     show EnsChainConfig;
 
 part 'ens_home_page_logic.dart';
@@ -51,9 +50,27 @@ class _EnsHomePageState extends State<EnsHomePage>
   }
 
   @override
+  void didUpdateWidget(covariant EnsHomePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.walletAddress != oldWidget.walletAddress) {
+      ownedNames = [];
+      loadOwnedNames();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBarWidget(text: S.of(context).g_key_ens_title),
+      appBar: AppBarWidget(
+        text: S.of(context).g_key_ens_title,
+        actions: [
+          TextButton(
+            onPressed: () =>
+                InAppBrowser.open(context, 'https://n42.world/names/'),
+            child: const Text('.n42'),
+          ),
+        ],
+      ),
       // Mirror the wallet home page: keep the whole body out of display
       // cutouts/status-bar regions (e.g. iPhone Duo's right-side inset).
       body: SafeArea(
@@ -80,8 +97,12 @@ class _EnsHomePageState extends State<EnsHomePage>
     return ListView(
       padding: EdgeInsets.all(AppSpacing.space6),
       children: [
-        // 链选择器
-        buildChainSelector(),
+        ListTile(
+          title: const Text('Ethereum · .eth'),
+          subtitle: const Text('app.ens.domains'),
+          trailing: const Icon(Icons.open_in_new),
+          onTap: openDashboard,
+        ),
         SizedBox(height: AppSpacing.space4),
 
         // 顶部说明卡片

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://rpc.n42.world; base-uri 'none'; form-action 'none'">
+<title>.n42 · N42 Names</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<header><b>N42 &nbsp; / &nbsp; Names</b><span>● &nbsp; N42 Mainnet · 94</span></header>
+<h1>你的名字<span>.n42</span></h1>
+<p>用一个短名称接收 N42 转账。查询无需连接钱包。</p>
+<section>
+<form><label for="name">域名</label>
+<div class="field"><input id="name" autocomplete="off" placeholder="alice" autocapitalize="off" spellcheck="false" maxlength="36" required><strong>.n42</strong></div>
+<small>3 至 32 位英文字母或数字，可在中间使用单个连字符。</small>
+<div class="row"><select id="term" aria-label="注册或续费年数"></select><button id="search">查询</button></div></form>
+<div id="result" aria-live="polite"></div>
+<div id="actions"></div>
+<p id="status" role="status"></p>
+</section>
+<h2>注册与续费</h2>
+<p id="rates">正在读取主网年费…</p>
+<p>先提交承诺，确认后等待 60 秒，在 24 小时内用同一浏览器和账户完成注册。等待期间请保留浏览器数据。提交承诺不会锁定域名。两次交易均需支付 Gas。</p>
+<p>到期后暂停解析，90 天内可从原到期日续费。续费不会改变持有人。请使用支持 N42 主网的钱包浏览器，签名前核对网络、合约和金额。</p>
+<footer>注册表合约 · <a href="registry.json">ABI</a><br><code id="contract"></code></footer>
+</main>
+<script src="ethers.js"></script>
+<script src="names.js"></script>
+</html>

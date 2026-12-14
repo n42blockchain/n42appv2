@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/pages/ens/ens_home_page.dart';
+import 'package:n42_wallet/shared/utils/in_app_browser.dart';
 
 import '../../../helpers/widget_test_helpers.dart';
 
@@ -92,17 +93,25 @@ void main() {
     expect(find.byType(SnackBar), findsOneWidget);
   });
 
-  testWidgets('chain selector updates the selected chain chip', (tester) async {
+  testWidgets('opens the independent N42 registry in the wallet browser', (
+    tester,
+  ) async {
+    InAppBrowser.registerPageBuilder((url) => Scaffold(body: Text(url)));
+    addTearDown(InAppBrowser.reset);
     await pumpHome(tester);
-
-    final nonDefault = EnsChainConfig.supportedChains.firstWhere(
-      (chain) => chain.id != EnsChainConfig.defaultChain.id,
-    );
-    await tester.ensureVisible(find.text(nonDefault.name));
-    await tester.tap(find.text(nonDefault.name));
+    await tester.tap(find.text('.n42'));
     await tester.pumpAndSettle();
+    expect(find.text('https://n42.world/names/'), findsOneWidget);
+  });
 
-    expect(find.text(nonDefault.suffix), findsOneWidget);
+  testWidgets('keeps Ethereum registration on the mainnet registrar', (
+    tester,
+  ) async {
+    await pumpHome(tester);
+    expect(find.text('Ethereum · .eth'), findsOneWidget);
+    expect(find.text('app.ens.domains'), findsOneWidget);
+    expect(find.text('Sepolia'), findsNothing);
+    expect(find.text('N42'), findsNothing);
   });
 
   testWidgets(
@@ -147,9 +156,13 @@ void main() {
       await tester.drag(find.byType(ListView), const Offset(0, -1000));
       await tester.pumpAndSettle();
       expect(find.byIcon(Icons.error_outline), findsOneWidget);
-      expect(find.byType(TextButton), findsOneWidget);
+      final retry = find.descendant(
+        of: find.byType(ListView),
+        matching: find.byType(TextButton),
+      );
+      expect(retry, findsOneWidget);
 
-      await tester.tap(find.byType(TextButton));
+      await tester.tap(retry);
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.error_outline), findsOneWidget);

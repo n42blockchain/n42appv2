@@ -8,10 +8,12 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:n42_wallet/core/config/app_config.dart';
+import 'package:n42_wallet/core/config/proxy_config.dart';
 import 'package:n42_wallet/core/network/base_api.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 import 'package:n42_wallet/features/wallet/services/ens_models.dart';
+import 'package:n42_wallet/features/wallet/utils/feature_address_utils.dart';
 import 'package:web3dart/web3dart.dart';
 
 export 'package:n42_wallet/features/wallet/services/ens_management_service.dart';
@@ -68,7 +70,8 @@ class EnsRegistrationService {
       _headers = {'content-type': 'application/json'};
 
   /// 去除 .eth 后缀的基础名称
-  String _baseName(String name) => normalizeName(name).replaceAll('.eth', '');
+  String _baseName(String name) =>
+      normalizeName(name).replaceFirst(RegExp(r'\.eth$'), '');
 
   // ============ 查询功能 ============
 
@@ -80,13 +83,13 @@ class EnsRegistrationService {
 
     try {
       final response = await BaseApi.requestEmptyH.get(
-        '${_baseUrl}v1/ens/available',
+        ProxyConfig.ethereumEns('available'),
         params: {'domain': normalizedName},
         header: _headers,
       );
       final data = _ensMapValue(response['data']);
 
-      if (response['code'] == 200) {
+      if (response['code'] == 200 && data?['available'] is bool) {
         if (data?['available'] == true) {
           return EnsAvailabilityResult.available(normalizedName);
         } else {
@@ -118,16 +121,22 @@ class EnsRegistrationService {
 
     try {
       final response = await BaseApi.requestEmptyH.get(
-        '${_baseUrl}v1/ens/price',
+        ProxyConfig.ethereumEns('price'),
         params: {'domain': normalizeName(name), 'years': years.toString()},
         header: _headers,
       );
 
       if (response['code'] == 200) {
-        mm.error = false;
-        mm.data = EnsPrice.fromJson(
+        final quote = EnsPrice.fromJson(
           _ensMapValue(response['data']) ?? <String, dynamic>{},
         );
+        if (quote.years != years ||
+            !quote.totalPrice.isFinite ||
+            quote.totalPrice <= 0) {
+          throw const FormatException('Inconsistent ENS price');
+        }
+        mm.error = false;
+        mm.data = quote;
       } else {
         mm.error = true;
       }
@@ -147,22 +156,30 @@ class EnsRegistrationService {
 
     try {
       final response = await BaseApi.requestEmptyH.get(
-        '${_baseUrl}v1/ens/owned',
+        ProxyConfig.ethereumEns('owned'),
         params: {'address': address.toLowerCase()},
         header: _headers,
       );
 
-      if (response['code'] == 200) {
-        final dataList = _ensListValue(response['data']);
+      if (response['code'] == 200 && response['data'] is List) {
+        mm.data = _ensListValue(response['data']).map((item) {
+          final row = _ensMapValue(item);
+          final name = row?['name'];
+          if (row == null ||
+              name is! String ||
+              !name.endsWith('.eth') ||
+              name.split('.').length != 2 ||
+              name.startsWith('.') ||
+              row['ownerAddress'] is! String ||
+              !FeatureAddressUtils.isValidEvmAddress(
+                row['ownerAddress'] as String,
+              ) ||
+              _ensDateTimeValue(row['expiresAt']) == null) {
+            throw const FormatException('Invalid ENS ownership evidence');
+          }
+          return OwnedEns.fromJson(row);
+        }).toList();
         mm.error = false;
-        mm.data = dataList
-            .whereType<Map>()
-            .map(
-              (e) => OwnedEns.fromJson(
-                e.map((key, value) => MapEntry(key.toString(), value)),
-              ),
-            )
-            .toList();
       } else {
         mm.error = true;
         mm.data = <OwnedEns>[];
@@ -360,7 +377,7 @@ class EnsRegistrationService {
   /// 验证 ENS 名称格式（至少3字符，仅含字母/数字/连字符，不可首尾为连字符）
   bool isValidEnsName(String name) {
     final normalized = _baseName(name);
-    if (normalized.length < 3) return false;
+    if (normalized.length < 3 || normalized.length > 63) return false;
     if (!RegExp(r'^[a-z0-9-]+$').hasMatch(normalized)) return false;
     if (normalized.startsWith('-') || normalized.endsWith('-')) return false;
     return true;

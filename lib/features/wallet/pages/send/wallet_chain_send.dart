@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/enums/load.dart';
@@ -133,13 +132,22 @@ class _WalletChainSendState extends ConsumerState<WalletChainSend>
     }
 
     final coinType = widget.coinModel.config.coinType;
+    final revision = ensRevision;
+    final sender = widget.coinModel.address.toString();
+    final isTest = widget.coinModel.isTest;
+    bool current() =>
+        mounted &&
+        revision == ensRevision &&
+        widget.coinModel.isTest == isTest &&
+        widget.coinModel.config.coinType == coinType &&
+        widget.coinModel.address.toString() == sender;
     final result = await addressValidator.validateAddress(
       coinType: coinType,
       address: addr,
-      senderAddress: widget.coinModel.address.toString(),
+      senderAddress: sender,
       allowEns: isEnsSupported(coinType),
     );
-    if (!mounted) return null;
+    if (!mounted || !current()) return null;
 
     if (!result.isValid) {
       toErrorMessage = result.errorMessage ?? S.current.g_key_t_50;
@@ -148,24 +156,24 @@ class _WalletChainSendState extends ConsumerState<WalletChainSend>
     }
 
     if (result.isEnsResolved && result.ensName != null) {
-      if (!ensConfirmed && mounted) {
+      final recipient = (
+        isTest,
+        sender,
+        coinType,
+        result.ensName!,
+        result.resolvedAddress!,
+      );
+      if (confirmedRecipient != recipient) {
+        confirmedRecipient = null;
         final confirmed = await EnsConfirmDialog.show(
           context: context,
           ensName: result.ensName!,
           resolvedAddress: result.resolvedAddress ?? '',
           tokenSymbol: widget.coinModel.config.symbol,
         );
-        if (!confirmed) {
-          ensConfirmed = false;
-          return null;
-        }
-        ensConfirmed = true;
+        if (!current() || !confirmed) return null;
+        confirmedRecipient = recipient;
       }
-      AppLogger.d(
-        'WalletChainSend',
-        'ENS resolved: ${result.ensName} → '
-            '${AddressValidator.getAddressPreview(result.resolvedAddress ?? "")}',
-      );
     }
 
     toErrorMessage = '';

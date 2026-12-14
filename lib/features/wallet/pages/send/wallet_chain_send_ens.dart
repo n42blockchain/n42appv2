@@ -14,13 +14,14 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 /// 负责：
 /// - 防抖监听地址输入变化
 /// - 调用 EnsService 实时解析 ENS 名称
-/// - 维护 [ensStatus] / [ensResult] / [ensConfirmed] 状态
+/// - 维护 [ensStatus] / [ensResult] / [confirmedRecipient] 状态
 mixin EnsResolveMixin<T extends StatefulWidget> on State<T> {
-  final EnsService ensService = EnsServiceProvider.instance;
+  EnsService get ensService => EnsServiceProvider.instance;
 
   EnsResolveStatus ensStatus = EnsResolveStatus.idle;
   EnsResolutionResult? ensResult;
-  bool ensConfirmed = false;
+  (bool, String, String, String, String)? confirmedRecipient;
+  int ensRevision = 0;
 
   Timer? ensDebounceTimer;
 
@@ -29,11 +30,12 @@ mixin EnsResolveMixin<T extends StatefulWidget> on State<T> {
 
   /// 地址输入变化回调，防抖 500ms 后触发解析
   void onToAddressInputChanged(String text, String coinType) {
-    if (!isEnsSupported(coinType)) return;
+    cancelEnsTimer();
+    final revision = ensRevision;
 
-    ensDebounceTimer?.cancel();
-
-    if (text.isEmpty || !EnsService.isEnsName(text)) {
+    if (!isEnsSupported(coinType) ||
+        text.isEmpty ||
+        !EnsService.isEnsName(text)) {
       if (ensStatus != EnsResolveStatus.idle) {
         setState(() {
           ensStatus = EnsResolveStatus.idle;
@@ -49,16 +51,20 @@ mixin EnsResolveMixin<T extends StatefulWidget> on State<T> {
     });
 
     ensDebounceTimer = Timer(const Duration(milliseconds: 500), () {
-      _resolveEnsRealtime(text, coinType);
+      _resolveEnsRealtime(text, coinType, revision);
     });
   }
 
-  Future<void> _resolveEnsRealtime(String ensName, String coinType) async {
+  Future<void> _resolveEnsRealtime(
+    String ensName,
+    String coinType,
+    int revision,
+  ) async {
     final result = await ensService.resolveName(
       ensName,
       preferredChain: coinType,
     );
-    if (!mounted) return;
+    if (!mounted || revision != ensRevision) return;
     final resolved = result.success && result.address != null;
     setState(() {
       ensStatus = resolved
@@ -69,6 +75,8 @@ mixin EnsResolveMixin<T extends StatefulWidget> on State<T> {
   }
 
   void cancelEnsTimer() {
+    ensRevision++;
+    confirmedRecipient = null;
     ensDebounceTimer?.cancel();
   }
 }
