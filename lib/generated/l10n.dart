@@ -11030,10 +11030,10 @@ class S {
     );
   }
 
-  /// `Add Trade`
+  /// `Record holding`
   String get g_pnl_add_trade {
     return Intl.message(
-      'Add Trade',
+      'Record holding',
       name: 'g_pnl_add_trade',
       desc: '',
       args: [],

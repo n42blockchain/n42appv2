@@ -2160,7 +2160,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_phishing_warning_url_label": MessageLookupByLibrary.simpleMessage(
       "可疑網址：",
     ),
-    "g_pnl_add_trade": MessageLookupByLibrary.simpleMessage("添加貿易"),
+    "g_pnl_add_trade": MessageLookupByLibrary.simpleMessage("記錄持倉"),
     "g_pnl_avg_cost": MessageLookupByLibrary.simpleMessage("平均成本"),
     "g_pnl_buy_price_usd": MessageLookupByLibrary.simpleMessage("買入價（美元）"),
     "g_pnl_cost_basis": MessageLookupByLibrary.simpleMessage("成本基礎"),

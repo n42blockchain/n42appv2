@@ -171,14 +171,16 @@ class _MarketCoinInfoState extends ConsumerState<MarketCoinInfo> {
   }
 
   Future<void> _openTradeSheet() async {
-    final changed = await showTradeEntrySheet(
+    await showTradeEntrySheet(
       context: context,
       coinId: _coinId,
       symbol: _coinSymbol,
       name: _coinName,
       currentPrice: toDouble(_coin['price']),
     );
-    if (changed == true && mounted) await _loadTrades();
+    // The sheet can be dismissed by backdrop/gesture without returning a
+    // result. Always reload so the P&L card reflects any saved record.
+    if (mounted) await _loadTrades();
   }
 
   Future<void> _openAlertSheet() async {

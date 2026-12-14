@@ -99,6 +99,25 @@ void main() {
     return result;
   }
 
+  testWidgets('quantity accepts a new digit after being cleared', (
+    tester,
+  ) async {
+    await openSheet(tester, store: _TradeStore());
+    final qty = find.byType(TextFormField).first;
+
+    await tester.enterText(qty, '1');
+    await tester.pump();
+    expect(tester.widget<TextFormField>(qty).controller!.text, '1');
+
+    await tester.enterText(qty, '');
+    await tester.pump();
+    expect(tester.widget<TextFormField>(qty).controller!.text, isEmpty);
+
+    await tester.enterText(qty, '5');
+    await tester.pump();
+    expect(tester.widget<TextFormField>(qty).controller!.text, '5');
+  });
+
   testWidgets('invalid quantity is rejected and valid buy is saved', (
     tester,
   ) async {
@@ -129,6 +148,7 @@ void main() {
       tester.widget<TextFormField>(fields.first).controller!.text,
       isEmpty,
     );
+    expect(find.text(strings.g_key_aa_saved), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
@@ -219,5 +239,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<IconButton>(closeButton).onPressed, isNotNull);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('missing market price asks for manual entry', (tester) async {
+    await openSheet(tester, store: _TradeStore(), currentPrice: 0);
+
+    final context = tester.element(find.byType(TextFormField).first);
+    final strings = S.of(context);
+    expect(find.text(strings.g_alert_invalid_price), findsOneWidget);
+  });
+
+  testWidgets('backdrop dismissal keeps saved record but returns null', (
+    tester,
+  ) async {
+    final store = _TradeStore();
+    final result = await openSheet(tester, store: store);
+
+    final fields = find.byType(TextFormField);
+    final saveLabel = S.of(tester.element(fields.first)).g_pnl_save;
+    await tester.enterText(fields.first, '1');
+    await tester.tap(find.text(saveLabel));
+    await tester.pumpAndSettle();
+    expect(store.saved, hasLength(1));
+
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    expect(await result, isNull);
+    expect(store.saved, hasLength(1));
   });
 }

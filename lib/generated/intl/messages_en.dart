@@ -2988,7 +2988,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_phishing_warning_url_label": MessageLookupByLibrary.simpleMessage(
       "Suspicious URL:",
     ),
-    "g_pnl_add_trade": MessageLookupByLibrary.simpleMessage("Add Trade"),
+    "g_pnl_add_trade": MessageLookupByLibrary.simpleMessage("Record holding"),
     "g_pnl_avg_cost": MessageLookupByLibrary.simpleMessage("Avg Cost"),
     "g_pnl_buy_price_usd": MessageLookupByLibrary.simpleMessage(
       "Buy Price (USD)",

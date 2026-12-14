@@ -4,7 +4,6 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
@@ -29,6 +28,9 @@ Future<bool?> showTradeEntrySheet({
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
+    // Dragging is disabled so typing on a soft keyboard cannot dismiss the
+    // sheet; the close button and backdrop tap still work.
+    enableDrag: false,
     backgroundColor: Colors.transparent,
     builder: (ctx) => _TradeEntrySheet(
       coinId: coinId,
@@ -146,6 +148,9 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
       _qtyCtrl.clear();
       _changed = true;
       await _loadTrades();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(S.of(context).g_key_aa_saved)));
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -265,6 +270,9 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
                           subColor: subColor,
                           bgColor: bgColor,
                           validator: _positiveNumberValidator,
+                          helperText: widget.currentPrice > 0
+                              ? null
+                              : s.g_alert_invalid_price,
                         ),
                       ),
                       SizedBox(width: 12.w),
@@ -389,6 +397,7 @@ class _NumField extends StatelessWidget {
   final Color subColor;
   final Color bgColor;
   final String? Function(String?)? validator;
+  final String? helperText;
 
   const _NumField({
     required this.controller,
@@ -398,6 +407,7 @@ class _NumField extends StatelessWidget {
     required this.subColor,
     required this.bgColor,
     this.validator,
+    this.helperText,
   });
 
   @override
@@ -405,7 +415,7 @@ class _NumField extends StatelessWidget {
     return TextFormField(
       controller: controller,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d\.]'))],
+      inputFormatters: const [BoundedDecimalInputFormatter()],
       style: AppTypography.bodySm.copyWith(
         color: textColor,
         fontWeight: FontWeight.w400,
@@ -420,6 +430,12 @@ class _NumField extends StatelessWidget {
         hintText: hint,
         hintStyle: AppTypography.caption.copyWith(
           color: subColor.withAlpha(100),
+          fontWeight: FontWeight.w400,
+        ),
+        helperText: helperText,
+        helperMaxLines: 2,
+        helperStyle: AppTypography.captionSm.copyWith(
+          color: subColor,
           fontWeight: FontWeight.w400,
         ),
         filled: true,
