@@ -216,7 +216,13 @@ class EnsSearchResultView extends StatelessWidget {
           if (isLoadingPrice)
             const Center(child: CircularProgressIndicator())
           else if (priceInfo != null)
-            EnsPriceCard(price: priceInfo!),
+            EnsPriceCard(price: priceInfo!)
+          else
+            TextButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh),
+              label: Text(S.of(context).g_swap_key_6),
+            ),
           SizedBox(height: AppSpacing.space8),
           ElevatedButton(
             onPressed: onRegisterTap,

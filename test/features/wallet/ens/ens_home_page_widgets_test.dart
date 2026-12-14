@@ -92,17 +92,12 @@ void main() {
     expect(find.byType(SnackBar), findsOneWidget);
   });
 
-  testWidgets('chain selector updates the selected chain chip', (tester) async {
+  testWidgets('only advertises the deployed mainnet registrar', (tester) async {
     await pumpHome(tester);
-
-    final nonDefault = EnsChainConfig.supportedChains.firstWhere(
-      (chain) => chain.id != EnsChainConfig.defaultChain.id,
-    );
-    await tester.ensureVisible(find.text(nonDefault.name));
-    await tester.tap(find.text(nonDefault.name));
-    await tester.pumpAndSettle();
-
-    expect(find.text(nonDefault.suffix), findsOneWidget);
+    expect(find.text('Ethereum · .eth'), findsOneWidget);
+    expect(find.text('app.ens.domains'), findsOneWidget);
+    expect(find.text('Sepolia'), findsNothing);
+    expect(find.text('N42'), findsNothing);
   });
 
   testWidgets(

@@ -157,6 +157,10 @@ class EnsProtocolUtils {
     return allSuffixes.any((s) => lower.endsWith(s));
   }
 
+  static bool validEvmRecipient(String value) =>
+      RegExp(r'^0x[0-9a-fA-F]{40}$').hasMatch(value) &&
+      value != '0x0000000000000000000000000000000000000000';
+
   /// 检查链是否支持域名解析
   ///
   /// - N42、EVM 兼容链：支持 N42 NS + ENS + UD
@@ -166,6 +170,7 @@ class EnsProtocolUtils {
     if (coinType == CoinType.N.name) return true;
     if (coinType == CoinType.ETH.name) return true;
     const evmChains = [
+      'BASE',
       'BNB',
       'MATIC',
       'AVAX',

@@ -42,16 +42,21 @@ class EnsPriceCard extends StatelessWidget {
           _buildPriceRow(
             context,
             S.of(context).g_key_ens_base_price,
-            '${price.basePrice.toStringAsFixed(4)} ETH',
+            price.baseUnits != null
+                ? EnsPrice.usdc(price.baseUnits!)
+                : '${price.basePrice.toStringAsFixed(4)} ETH',
           ),
           SizedBox(height: AppSpacing.space2),
 
-          // 年费
-          _buildPriceRow(
-            context,
-            '${S.of(context).g_key_ens_annual_fee} x ${price.years}',
-            '${(price.annualPrice * price.years).toStringAsFixed(4)} ETH',
-          ),
+          if (price.premiumUnits != null) ...[
+            if (price.premiumUnits! > 0)
+              _buildPriceRow(context, '+', EnsPrice.usdc(price.premiumUnits!)),
+          ] else
+            _buildPriceRow(
+              context,
+              '${S.of(context).g_key_ens_annual_fee} x ${price.years}',
+              '${(price.annualPrice * price.years).toStringAsFixed(4)} ETH',
+            ),
 
           Padding(
             padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),

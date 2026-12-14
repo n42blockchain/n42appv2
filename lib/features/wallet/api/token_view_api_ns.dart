@@ -4,11 +4,15 @@ part of 'token_view_api.dart';
 
 extension TokenViewApiNameService on TokenViewApi {
   /// Name service GET 请求通用模板
-  Future<MessageModel> _nsGet(String endpoint) async {
+  Future<MessageModel> _nsGet(
+    String operation,
+    Map<String, String> params,
+  ) async {
+    final endpoint = "${url}v1/n42/ens/$operation";
     try {
       final a = await BaseApi.requestEmptyH.get(
         endpoint,
-        params: {},
+        params: params,
         header: ProxyConfig.mergeAuthHeaders(endpoint, header),
       );
       if (a['code'] == 200) {
@@ -37,7 +41,7 @@ extension TokenViewApiNameService on TokenViewApi {
 
   /// N42 链专用 ENS 解析（支持 .n42 后缀域名）
   Future<MessageModel> getN42EnsResolve(String domain) =>
-      _nsGet('${url}v1/n42/ens/resolve?domain=$domain');
+      _nsGet('resolve', {'domain': domain});
 
   /// ENS 反向解析（地址 -> 名称）
   Future<MessageModel> getEnsReverseResolve(String address) =>
@@ -45,7 +49,7 @@ extension TokenViewApiNameService on TokenViewApi {
 
   /// N42 ENS 反向解析
   Future<MessageModel> getN42ReverseResolve(String address) =>
-      _nsGet('${url}v1/n42/ens/reverse?address=$address');
+      _nsGet('reverse', {'address': address});
 
   /// 获取 ENS 头像
   Future<MessageModel> getEnsAvatar(String domain) =>

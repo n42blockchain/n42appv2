@@ -6,7 +6,10 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/pages/ens/ens_renew_page.dart';
-import 'package:n42_wallet/features/wallet/services/ens_models.dart';
+import 'package:n42_wallet/features/wallet/pages/ens/ens_search_page.dart';
+import 'package:n42_wallet/features/wallet/pages/ens/ens_home_page.dart';
+import 'package:n42_wallet/shared/utils/in_app_browser.dart';
+import 'package:n42_wallet/features/wallet/services/ens_registration_service.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
 import '../../../helpers/widget_test_helpers.dart';
@@ -206,6 +209,99 @@ void main() {
       ),
     );
   }
+
+  test(
+    'bad index evidence cannot become an empty list or a fake expiry',
+    () async {
+      final api = EnsRegistrationService();
+      httpOverrides.respond = (_, _) => {
+        'code': 200,
+        'data': [
+          {'name': 'alice.eth', 'ownerAddress': _ownedEns.ownerAddress},
+        ],
+      };
+      expect((await api.getOwnedNames(_ownedEns.ownerAddress)).error, isTrue);
+      httpOverrides.respond = (_, _) => {'code': 200, 'data': null};
+      expect((await api.getSubdomains('alice.eth')).error, isTrue);
+    },
+  );
+
+  testWidgets(
+    'mainnet search opens only the canonical registration URL without submitting a secret',
+    (tester) async {
+      InAppBrowser.registerPageBuilder((url) => Scaffold(body: Text(url)));
+      addTearDown(InAppBrowser.reset);
+      httpOverrides.respond = (method, uri) {
+        if (uri.path.endsWith('/available')) {
+          return {
+            'code': 200,
+            'data': {'available': true},
+          };
+        }
+        return {
+          'code': 200,
+          'data': {
+            'currency': 'USDC',
+            'baseUnits': '8000021',
+            'premiumUnits': '0',
+            'totalUnits': '8000021',
+            'years': 1,
+            'nameLength': 5,
+            'decimals': 6,
+          },
+        };
+      };
+      await tester.pumpWidget(
+        wrapForTest(EnsSearchPage(walletAddress: _ownedEns.ownerAddress)),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Alice.eth');
+      await tester.pump(const Duration(milliseconds: 510));
+      await tester.pumpAndSettle();
+      expect(find.text('8.000021 USDC'), findsWidgets);
+      final register = find.text(S.current.g_key_ens_register_now);
+      await tester.ensureVisible(register);
+      await tester.tap(register);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('https://app.ens.domains/register/alice.eth'),
+        findsOneWidget,
+      );
+      expect(
+        httpOverrides.requests.every(
+          (r) => r.$1 == 'GET' && r.$2.path.startsWith('/proxy/v1/ens/'),
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  testWidgets(
+    'owned list loads through the index and opens the indexed profile',
+    (tester) async {
+      InAppBrowser.registerPageBuilder((url) => Scaffold(body: Text(url)));
+      addTearDown(InAppBrowser.reset);
+      httpOverrides.respond = (method, uri) => {
+        'code': 200,
+        'data': [
+          {
+            'name': 'alice.eth',
+            'ownerAddress': _ownedEns.ownerAddress,
+            'expiresAt': 2000000000000,
+          },
+        ],
+      };
+      await tester.pumpWidget(
+        wrapForTest(EnsHomePage(walletAddress: _ownedEns.ownerAddress)),
+      );
+      await tester.pumpAndSettle();
+      expect(httpOverrides.requests.single.$2.path, '/proxy/v1/ens/owned');
+      await tester.ensureVisible(find.text('alice.eth'));
+      await tester.tap(find.text('alice.eth'));
+      await tester.pumpAndSettle();
+      expect(find.text('https://app.ens.domains/alice.eth'), findsOneWidget);
+    },
+  );
 
   testWidgets('loads price and refreshes it when the renewal term changes', (
     tester,

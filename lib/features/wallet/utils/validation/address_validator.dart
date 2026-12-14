@@ -99,12 +99,13 @@ class AddressValidator {
     }
 
     // Layer 4: ENS resolution (for EVM compatible chains if allowed)
-    // N42 链优先，然后是 ETH 和其他 EVM 兼容链
     if (allowEns &&
         EnsService.chainSupportsEns(coinType) &&
         EnsService.isEnsName(address)) {
       final ensResult = await _resolveEns(address, coinType);
       if (ensResult != null &&
+          (coinType == CoinType.SOL.name ||
+              EnsProtocolUtils.validEvmRecipient(ensResult)) &&
           await Trustdart().validateAddress(coinType, ensResult)) {
         if (_isSelfTransfer(ensResult, senderAddress)) {
           return AddressValidationResult.invalid('Cannot transfer to yourself');
@@ -170,13 +171,7 @@ class AddressValidator {
 
         case DomainProtocol.ens:
         case DomainProtocol.unknown:
-          // N42 链时先尝试 N42 NS
-          if (coinType == CoinType.N.name) {
-            final n42Result = _extractResolved(
-              await _tokenViewApi.getN42EnsResolve(domainName),
-            );
-            if (n42Result != null) return n42Result;
-          }
+          if (coinType == CoinType.SOL.name) return null;
           return _extractResolved(
             await _tokenViewApi.getEnsResolve(domainName),
           );

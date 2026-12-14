@@ -8,7 +8,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/features/wallet/pages/ens/ens_purchase_page.dart';
+import 'package:n42_wallet/shared/utils/in_app_browser.dart';
 import 'package:n42_wallet/features/wallet/services/ens_registration_service.dart';
 import 'package:n42_wallet/features/wallet/utils/feature_address_utils.dart';
 import 'package:n42_wallet/features/wallet/widgets/ens/ens_search_bar.dart';
@@ -65,20 +65,29 @@ class _EnsSearchPageState extends State<EnsSearchPage> {
 
   void _onSearchChanged(String value) {
     _debounceTimer?.cancel();
-    _debounceTimer = Timer(const Duration(milliseconds: 500), () {
-      if (value.isNotEmpty && value.length >= 3) {
-        _performSearch(value);
-      } else {
-        setState(() {
-          _availabilityResult = null;
-          _priceInfo = null;
-          _searchQuery = value;
-        });
-      }
+    final query = value.toLowerCase().trim().replaceFirst(
+      RegExp(r'\.eth$'),
+      '',
+    );
+    final valid = _ensService.isValidEnsName(value);
+    _priceLoadVersion++;
+    setState(() {
+      _availabilityResult = null;
+      _priceInfo = null;
+      _isLoadingPrice = false;
+      _isSearching = valid;
+      _searchQuery = valid ? query : value;
     });
+    if (valid) {
+      _debounceTimer = Timer(
+        const Duration(milliseconds: 500),
+        () => _performSearch(query),
+      );
+    }
   }
 
   Future<void> _performSearch(String query) async {
+    final version = ++_priceLoadVersion;
     setState(() {
       _isSearching = true;
       _searchQuery = query;
@@ -88,7 +97,7 @@ class _EnsSearchPageState extends State<EnsSearchPage> {
     try {
       final result = await _ensService.checkAvailability(query);
 
-      if (mounted && _searchQuery == query) {
+      if (mounted && version == _priceLoadVersion && _searchQuery == query) {
         setState(() {
           _isSearching = false;
           _availabilityResult = result;
@@ -97,7 +106,7 @@ class _EnsSearchPageState extends State<EnsSearchPage> {
         if (result.isAvailable) _loadPrice(query);
       }
     } catch (_) {
-      if (mounted && _searchQuery == query) {
+      if (mounted && version == _priceLoadVersion && _searchQuery == query) {
         setState(() => _isSearching = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -111,14 +120,19 @@ class _EnsSearchPageState extends State<EnsSearchPage> {
 
   Future<void> _loadPrice(String name) async {
     final loadVersion = ++_priceLoadVersion;
-    setState(() => _isLoadingPrice = true);
+    setState(() {
+      _priceInfo = null;
+      _isLoadingPrice = true;
+    });
     try {
       final result = await _ensService.getPrice(name, _selectedYears);
 
       if (mounted && _searchQuery == name && loadVersion == _priceLoadVersion) {
         setState(() {
           _isLoadingPrice = false;
-          if (!result.error) {
+          if (!result.error &&
+              result.data is EnsPrice &&
+              (result.data as EnsPrice).baseUnits != null) {
             _priceInfo = result.data;
           }
         });
@@ -148,36 +162,40 @@ class _EnsSearchPageState extends State<EnsSearchPage> {
     _onSearchChanged(name);
   }
 
-  void _navigateToPurchase() {
-    if (_availabilityResult?.isAvailable != true || _priceInfo == null) return;
-    if (!_hasWalletAddress) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(S.of(context).g_key_bridge_chain_not_supported)),
-      );
+  Future<void> _navigateToPurchase() async {
+    final name = _ensService.normalizeName(_searchQuery);
+    if (!_hasWalletAddress ||
+        _availabilityResult?.isAvailable != true ||
+        _availabilityResult?.name != name ||
+        _isLoadingPrice ||
+        _priceInfo?.years != _selectedYears) {
       return;
     }
-
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => EnsPurchasePage(
-          name: _searchQuery,
-          walletAddress: widget.walletAddress,
-          years: _selectedYears,
-          price: _priceInfo!,
-        ),
-      ),
-    ).then((result) {
-      if (result == true && mounted) {
-        Navigator.pop(context, true);
-      }
-    });
+    final uri = Uri(
+      scheme: 'https',
+      host: 'app.ens.domains',
+      pathSegments: ['register', name],
+    );
+    await InAppBrowser.open(context, uri.toString());
+    if (mounted && _ensService.normalizeName(_searchQuery) == name) {
+      await _performSearch(_searchQuery);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBarWidget(text: S.of(context).g_key_ens_search_title),
+      appBar: AppBarWidget(
+        text: S.of(context).g_key_ens_search_title,
+        actions: [
+          IconButton(
+            tooltip: 'app.ens.domains',
+            icon: const Icon(Icons.open_in_new),
+            onPressed: () =>
+                InAppBrowser.open(context, 'https://app.ens.domains/'),
+          ),
+        ],
+      ),
       // Keep the whole body clear of display cutouts (iPhone Duo right inset).
       body: SafeArea(
         child: Column(

@@ -114,18 +114,16 @@ class EnsService {
 
         case DomainProtocol.ens:
         case DomainProtocol.unknown:
-          // N42 链优先尝试 N42 解析（支持跨协议）
-          if (preferredChain == CoinType.N.name) {
-            result = await _resolveWithN42(normalized);
+          if (preferredChain == CoinType.SOL.name) {
+            return EnsResolutionResult.failure('ENS requires an EVM address');
           }
-          // 再尝试 ETH ENS
-          result ??= await _resolveWithEns(normalized);
+          result = await _resolveWithEns(normalized);
       }
 
       result ??= EnsResolutionResult.failure('Domain name not found');
 
       // 写入缓存
-      _addToCache(_forwardCache, cacheKey, result);
+      if (result.success) _addToCache(_forwardCache, cacheKey, result);
       return result;
     } catch (e) {
       AppLogger.w('DomainService', 'resolveName error: $e');
@@ -170,7 +168,7 @@ class EnsService {
         domainName ??= await _reverseResolveUd(normalizedAddr, coinType);
       }
 
-      _addToCache(_reverseCache, cacheKey, domainName);
+      if (domainName != null) _addToCache(_reverseCache, cacheKey, domainName);
       return domainName;
     } catch (e) {
       AppLogger.w('DomainService', 'resolveAddress error: $e');
@@ -282,6 +280,10 @@ class EnsService {
       final result = await apiCall();
       final data = result.data;
       final address = data == null ? '' : data.toString();
+      if ((protocol == DomainProtocol.ens || protocol == DomainProtocol.n42) &&
+          !EnsProtocolUtils.validEvmRecipient(address)) {
+        return null;
+      }
       if (!result.error && address.isNotEmpty) {
         return EnsResolutionResult.success(
           address: address,
