@@ -158,40 +158,44 @@ void main() {
     },
   );
 
-  testWidgets('stake asks for password or biometric verification after confirming', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      wrapForTest(
-        StakePage(
-          protocol: StakingProtocols.ethLido,
-          userAddress: '0x1111111111111111111111111111111111111111',
+  testWidgets(
+    'stake asks for password or biometric verification after confirming',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        wrapForTest(
+          StakePage(
+            protocol: StakingProtocols.ethLido,
+            userAddress: '0x1111111111111111111111111111111111111111',
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, '1');
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, '1');
+      await tester.pumpAndSettle();
 
-    final stakeButton = find.widgetWithText(AppButton, S.current.g_key_stake_stake);
-    await tester.ensureVisible(stakeButton);
-    await tester.pumpAndSettle();
-    await tester.tap(stakeButton);
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AppDialog),
-        matching: find.byType(FilledButton),
-      ),
-    );
-    await tester.pumpAndSettle();
+      final stakeButton = find.widgetWithText(
+        AppButton,
+        S.current.g_key_stake_stake,
+      );
+      await tester.ensureVisible(stakeButton);
+      await tester.pumpAndSettle();
+      await tester.tap(stakeButton);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AppDialog),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.byType(WalletSecurityVerification), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.byType(WalletSecurityVerification), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
     'unstake waits for security verification and only unstakes after success',
@@ -221,9 +225,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text(S.current.g_key_stake_unstake).first);
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.textContaining('${S.current.g_key_stake_staked}:'),
-      );
+      await tester.tap(find.textContaining('${S.current.g_key_stake_staked}:'));
       await tester.pumpAndSettle();
 
       final unstakeButton = find.widgetWithText(
@@ -238,9 +240,7 @@ void main() {
       }
 
       void resolveVerification(bool? result) {
-        tester
-            .state<NavigatorState>(find.byType(Navigator).last)
-            .pop(result);
+        tester.state<NavigatorState>(find.byType(Navigator).last).pop(result);
       }
 
       // Cancel: the verification page returns false, nothing is unstaked.
@@ -269,4 +269,26 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('stake amount field has no border in any state', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      wrapForTest(StakePage(protocol: StakingProtocols.ethLido)),
+    );
+    await tester.pumpAndSettle();
+
+    final field = find.byType(TextField);
+    expect(field, findsOneWidget);
+    final decoration = tester.widget<TextField>(field).decoration!;
+    const none = InputBorder.none;
+    expect(decoration.border, none);
+    expect(decoration.enabledBorder, none);
+    expect(decoration.focusedBorder, none);
+    expect(decoration.disabledBorder, none);
+    expect(decoration.errorBorder, none);
+    expect(decoration.focusedErrorBorder, none);
+    expect(tester.takeException(), isNull);
+  });
 }

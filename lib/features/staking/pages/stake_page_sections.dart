@@ -262,12 +262,11 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
                 fontWeight: FontWeight.w600,
                 color: AppColorTokens.of(context).textPrimary,
               ),
-              decoration: InputDecoration(
+              decoration: _borderlessInputDecoration(
                 hintText: '0.0',
                 hintStyle: TextStyle(
                   color: AppColorTokens.of(context).textSubtitle,
                 ),
-                border: InputBorder.none,
               ),
               onChanged: (_) => setState(() => _errorMessage = ''),
             ),

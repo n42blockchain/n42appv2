@@ -103,12 +103,11 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
                 FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
               ],
               style: AppTypography.headline.copyWith(color: mainText),
-              decoration: InputDecoration(
+              decoration: _borderlessInputDecoration(
                 hintText: '0.0',
                 hintStyle: TextStyle(
                   color: AppColorTokens.of(context).textSubtitle,
                 ),
-                border: InputBorder.none,
               ),
               onChanged: (_) {
                 setState(() {

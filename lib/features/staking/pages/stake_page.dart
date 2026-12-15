@@ -28,6 +28,30 @@ part 'stake_page_forms.dart';
 part 'stake_page_sections.dart';
 part 'stake_page_widgets.dart';
 
+/// A truly borderless [InputDecoration].
+///
+/// The app-wide InputDecorationTheme sets `enabledBorder`/`focusedBorder` to
+/// an OutlineInputBorder, and those state-specific borders take precedence
+/// over `border` after `applyDefaults`. Setting only `border: InputBorder.none`
+/// is therefore not enough — every state border must be cleared explicitly,
+/// otherwise a rounded outline leaks into borderless amount fields.
+InputDecoration _borderlessInputDecoration({
+  required String hintText,
+  TextStyle? hintStyle,
+}) {
+  const none = InputBorder.none;
+  return InputDecoration(
+    hintText: hintText,
+    hintStyle: hintStyle,
+    border: none,
+    enabledBorder: none,
+    focusedBorder: none,
+    disabledBorder: none,
+    errorBorder: none,
+    focusedErrorBorder: none,
+  );
+}
+
 /// Stake 页面
 ///
 /// 用于质押/解除质押操作
