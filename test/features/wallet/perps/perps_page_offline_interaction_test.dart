@@ -38,15 +38,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.byType(Tab), findsNWidgets(3));
+    expect(find.byType(SegmentedButton<int>), findsOneWidget);
+    expect(find.text(S.current.g_ui_markets_count('0')), findsOneWidget);
     expect(find.textContaining('read-only'), findsNothing);
     expect(find.text(S.current.g_key_perps_read_only), findsOneWidget);
 
-    await tester.tap(find.byType(Tab).at(1));
+    await tester.tap(find.text(S.current.g_ui_positions_count('0')));
     await tester.pumpAndSettle();
     expect(find.text(S.current.g_ui_no_positions), findsOneWidget);
 
-    await tester.tap(find.byType(Tab).at(2));
+    await tester.tap(find.text(S.current.g_ui_orders_count('0')));
     await tester.pumpAndSettle();
     expect(find.text(S.current.g_ui_no_orders), findsOneWidget);
 

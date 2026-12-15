@@ -89,20 +89,72 @@ class _PerpsPageState extends State<PerpsPage>
             onPressed: _loadData,
           ),
         ],
-        bottom: TabBar(
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
-          controller: _tabController,
-          indicatorColor: AppColorTokens.of(context).brand,
-          labelColor: AppColorTokens.of(context).textPrimary,
-          unselectedLabelColor: AppColorTokens.of(context).textSubtitle,
-          tabs: [
-            Tab(text: S.of(context).g_ui_markets_count('${_markets.length}')),
-            Tab(
-              text: S.of(context).g_ui_positions_count('${_positions.length}'),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(56),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.space8,
+              vertical: AppSpacing.space2,
             ),
-            Tab(text: S.of(context).g_ui_orders_count('${_orders.length}')),
-          ],
+            child: ListenableBuilder(
+              listenable: _tabController,
+              builder: (context, _) {
+                final c = AppColorTokens.of(context);
+                return SegmentedButton<int>(
+                  segments: [
+                    ButtonSegment(
+                      value: 0,
+                      label: Text(
+                        S.of(context).g_ui_markets_count('${_markets.length}'),
+                      ),
+                    ),
+                    ButtonSegment(
+                      value: 1,
+                      label: Text(
+                        S
+                            .of(context)
+                            .g_ui_positions_count('${_positions.length}'),
+                      ),
+                    ),
+                    ButtonSegment(
+                      value: 2,
+                      label: Text(
+                        S.of(context).g_ui_orders_count('${_orders.length}'),
+                      ),
+                    ),
+                  ],
+                  selected: {_tabController.index},
+                  showSelectedIcon: false,
+                  onSelectionChanged: (selection) =>
+                      _tabController.animateTo(selection.first),
+                  style: ButtonStyle(
+                    backgroundColor: WidgetStateProperty.resolveWith((states) {
+                      return states.contains(WidgetState.selected)
+                          ? c.brandFill
+                          : c.bgSurface;
+                    }),
+                    foregroundColor: WidgetStateProperty.resolveWith((states) {
+                      return states.contains(WidgetState.selected)
+                          ? Colors.white
+                          : c.textSubtitle;
+                    }),
+                    textStyle: WidgetStateProperty.all(
+                      AppTypography.bodySm.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    side: WidgetStateProperty.all(BorderSide(color: c.border)),
+                    padding: WidgetStateProperty.all(
+                      EdgeInsets.symmetric(
+                        horizontal: AppSpacing.space4,
+                        vertical: AppSpacing.space4,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
         ),
       ),
       backgroundColor: AppColorTokens.of(context).bgBase,
@@ -135,73 +187,131 @@ class _PerpsPageState extends State<PerpsPage>
 
   Widget _buildReadOnlyBanner() {
     final c = AppColorTokens.of(context);
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space6,
-        vertical: AppSpacing.space2,
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        AppSpacing.space4,
+        AppSpacing.space8,
+        0,
       ),
-      color: c.warning.withValues(alpha: 0.12),
-      child: Row(
-        children: [
-          Icon(Icons.visibility_outlined, size: 16, color: c.warning),
-          SizedBox(width: AppSpacing.space2),
-          Expanded(
-            child: Text(
-              S.of(context).g_key_perps_read_only,
-              style: AppTypography.captionSm.copyWith(color: c.warning),
+      child: Container(
+        padding: EdgeInsets.all(AppSpacing.space4),
+        decoration: BoxDecoration(
+          color: c.warning.withValues(alpha: 0.10),
+          borderRadius: AppRadius.brMd,
+          border: Border.all(color: c.warning.withValues(alpha: 0.28)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Container(
+              padding: EdgeInsets.all(AppSpacing.space2),
+              decoration: BoxDecoration(
+                color: c.warning.withValues(alpha: 0.16),
+                borderRadius: AppRadius.brSm,
+              ),
+              child: Icon(
+                Icons.visibility_outlined,
+                size: ScreenUtil().setWidth(28),
+                color: c.warning,
+              ),
             ),
-          ),
-        ],
+            SizedBox(width: AppSpacing.space4),
+            Expanded(
+              child: Text(
+                S.of(context).g_key_perps_read_only,
+                style: AppTypography.caption.copyWith(
+                  color: c.warning,
+                  height: 1.3,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildMarginBar(MarginSummary margin) {
-    return Container(
+    return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space6,
+        horizontal: AppSpacing.space8,
         vertical: AppSpacing.space4,
       ),
-      color: AppColorTokens.of(context).bgSurface,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _buildMarginItem(
-            S.of(context).g_key_dapp_connect_account,
-            '\$${margin.accountValue.toStringAsFixed(2)}',
+      child: Container(
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.space6),
+        decoration: BoxDecoration(
+          color: AppColorTokens.of(context).bgSurface,
+          borderRadius: AppRadius.brXl,
+          border: Border.all(
+            color: AppColorTokens.of(context).border.withValues(alpha: 0.6),
           ),
-          _buildMarginItem(
-            S.of(context).g_key_loyalty_used,
-            '\$${margin.totalMarginUsed.toStringAsFixed(2)}',
-          ),
-          _buildMarginItem(
-            S.of(context).g_ui_free_margin,
-            '\$${margin.freeMargin.toStringAsFixed(2)}',
-          ),
-          _buildMarginItem(
-            S.of(context).g_ui_margin_utilization,
-            '${margin.marginUtilization.toStringAsFixed(1)}%',
-          ),
-        ],
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: _buildMarginItem(
+                S.of(context).g_key_dapp_connect_account,
+                '\$${margin.accountValue.toStringAsFixed(2)}',
+              ),
+            ),
+            _buildMarginDivider(),
+            Expanded(
+              child: _buildMarginItem(
+                S.of(context).g_key_loyalty_used,
+                '\$${margin.totalMarginUsed.toStringAsFixed(2)}',
+              ),
+            ),
+            _buildMarginDivider(),
+            Expanded(
+              child: _buildMarginItem(
+                S.of(context).g_ui_free_margin,
+                '\$${margin.freeMargin.toStringAsFixed(2)}',
+              ),
+            ),
+            _buildMarginDivider(),
+            Expanded(
+              child: _buildMarginItem(
+                S.of(context).g_ui_margin_utilization,
+                '${margin.marginUtilization.toStringAsFixed(1)}%',
+              ),
+            ),
+          ],
+        ),
       ),
+    );
+  }
+
+  Widget _buildMarginDivider() {
+    return Container(
+      width: 1,
+      height: AppSpacing.space12,
+      color: AppColorTokens.of(context).border.withValues(alpha: 0.6),
     );
   }
 
   Widget _buildMarginItem(String label, String value) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           label,
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: AppTypography.captionSm.copyWith(
             color: AppColorTokens.of(context).textSubtitle,
           ),
         ),
-        Text(
-          value,
-          style: AppTypography.caption.copyWith(
-            fontWeight: FontWeight.w600,
-            color: AppColorTokens.of(context).textPrimary,
+        SizedBox(height: AppSpacing.space2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            value,
+            style: AppTypography.headline.copyWith(
+              fontWeight: FontWeight.w600,
+              color: AppColorTokens.of(context).textPrimary,
+            ),
           ),
         ),
       ],
@@ -210,54 +320,113 @@ class _PerpsPageState extends State<PerpsPage>
 
   Widget _buildMarketsList() {
     return ListView.builder(
-      padding: EdgeInsets.all(AppSpacing.space2),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        AppSpacing.space4,
+        AppSpacing.space8,
+        AppSpacing.space8,
+      ),
       itemCount: _markets.length,
       itemBuilder: (context, index) {
         final m = _markets[index];
         final isPositive = m.priceChangePct >= 0;
-        return ListTile(
-          dense: true,
-          title: Text(
-            '${m.symbol}-PERP',
-            style: AppTypography.bodySm.copyWith(
-              fontWeight: FontWeight.w600,
-              color: AppColorTokens.of(context).textPrimary,
-            ),
-          ),
-          subtitle: Text(
-            S
-                .of(context)
-                .g_ui_volume_interest(
-                  '\$${_formatCompact(m.volume24h)}',
-                  '\$${_formatCompact(m.openInterest * m.markPrice)}',
-                ),
-            style: AppTypography.captionSm.copyWith(
-              color: AppColorTokens.of(context).textSubtitle,
-            ),
-          ),
-          trailing: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '\$${m.markPrice.toStringAsFixed(2)}',
-                style: AppTypography.bodySm.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColorTokens.of(context).textPrimary,
+        final c = AppColorTokens.of(context);
+        final changeColor = isPositive ? c.success : c.danger;
+        return Padding(
+          padding: EdgeInsets.only(bottom: AppSpacing.space4),
+          child: Material(
+            color: c.bgSurface,
+            borderRadius: AppRadius.brLg,
+            child: InkWell(
+              onTap: () => showPerpMarketDetails(context, m),
+              borderRadius: AppRadius.brLg,
+              child: Padding(
+                padding: EdgeInsets.all(AppSpacing.space6),
+                child: Row(
+                  children: [
+                    // Brand-tinted circular badge with the coin initial.
+                    Container(
+                      width: ScreenUtil().setWidth(44),
+                      height: ScreenUtil().setWidth(44),
+                      decoration: BoxDecoration(
+                        color: c.brand.withValues(alpha: 0.12),
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        m.symbol.isNotEmpty ? m.symbol.substring(0, 1) : '?',
+                        style: AppTypography.bodyStrong.copyWith(
+                          color: c.brandOnTint,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: AppSpacing.space4),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${m.symbol}-PERP',
+                            style: AppTypography.bodyStrong.copyWith(
+                              color: c.textPrimary,
+                            ),
+                          ),
+                          SizedBox(height: AppSpacing.space2),
+                          Text(
+                            S
+                                .of(context)
+                                .g_ui_volume_interest(
+                                  '\$${_formatCompact(m.volume24h)}',
+                                  '\$${_formatCompact(m.openInterest * m.markPrice)}',
+                                ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.captionSm.copyWith(
+                              color: c.textSubtitle,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(width: AppSpacing.space4),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            '\$${m.markPrice.toStringAsFixed(2)}',
+                            style: AppTypography.headline.copyWith(
+                              color: c.textPrimary,
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: AppSpacing.space2),
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: AppSpacing.space2,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: changeColor.withValues(alpha: 0.12),
+                            borderRadius: AppRadius.brSm,
+                          ),
+                          child: Text(
+                            '${isPositive ? '+' : ''}${m.priceChangePct.toStringAsFixed(2)}%',
+                            style: AppTypography.caption.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: changeColor,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              Text(
-                '${isPositive ? '+' : ''}${m.priceChangePct.toStringAsFixed(2)}%',
-                style: AppTypography.caption.copyWith(
-                  fontWeight: FontWeight.w500,
-                  color: isPositive
-                      ? AppColorTokens.of(context).success
-                      : AppColorTokens.of(context).danger,
-                ),
-              ),
-            ],
+            ),
           ),
-          onTap: () => showPerpMarketDetails(context, m),
         );
       },
     );
@@ -265,11 +434,9 @@ class _PerpsPageState extends State<PerpsPage>
 
   Widget _buildPositionsList() {
     if (_positions.isEmpty) {
-      return Center(
-        child: Text(
-          S.of(context).g_ui_no_positions,
-          style: TextStyle(color: AppColorTokens.of(context).textSubtitle),
-        ),
+      return _buildEmptyState(
+        Icons.show_chart,
+        S.of(context).g_ui_no_positions,
       );
     }
 
@@ -388,59 +555,119 @@ class _PerpsPageState extends State<PerpsPage>
 
   Widget _buildOrdersList() {
     if (_orders.isEmpty) {
-      return Center(
-        child: Text(
-          S.of(context).g_ui_no_orders,
-          style: TextStyle(color: AppColorTokens.of(context).textSubtitle),
-        ),
+      return _buildEmptyState(
+        Icons.receipt_long_outlined,
+        S.of(context).g_ui_no_orders,
       );
     }
 
     return ListView.builder(
-      padding: EdgeInsets.all(AppSpacing.space2),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        AppSpacing.space4,
+        AppSpacing.space8,
+        AppSpacing.space8,
+      ),
       itemCount: _orders.length,
       itemBuilder: (context, index) {
         final o = _orders[index];
+        final c = AppColorTokens.of(context);
+        final sideColor = o.isBuy ? c.success : c.danger;
         final side = o.isBuy
             ? S.of(context).g_pred_buy
             : S.of(context).g_ui3_sell;
-        return ListTile(
-          dense: true,
-          leading: Icon(
-            o.isBuy ? Icons.arrow_upward : Icons.arrow_downward,
-            color: o.isBuy
-                ? AppColorTokens.of(context).success
-                : AppColorTokens.of(context).danger,
-            size: 20,
-          ),
-          title: Text(
-            '$side ${o.symbol} × ${o.size}',
-            style: AppTypography.caption.copyWith(
-              color: AppColorTokens.of(context).textPrimary,
+        return Padding(
+          padding: EdgeInsets.only(bottom: AppSpacing.space4),
+          child: Container(
+            padding: EdgeInsets.all(AppSpacing.space6),
+            decoration: BoxDecoration(
+              color: c.bgSurface,
+              borderRadius: AppRadius.brLg,
             ),
-          ),
-          subtitle: Text(
-            S.of(context).g_ui_limit_value('\$${o.price.toStringAsFixed(2)}'),
-            style: AppTypography.captionSm.copyWith(
-              color: AppColorTokens.of(context).textSubtitle,
+            child: Row(
+              children: [
+                Container(
+                  padding: EdgeInsets.all(AppSpacing.space4),
+                  decoration: BoxDecoration(
+                    color: sideColor.withValues(alpha: 0.14),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    o.isBuy ? Icons.arrow_upward : Icons.arrow_downward,
+                    color: sideColor,
+                    size: ScreenUtil().setWidth(22),
+                  ),
+                ),
+                SizedBox(width: AppSpacing.space4),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '$side ${o.symbol} × ${o.size}',
+                        style: AppTypography.bodyStrong.copyWith(
+                          color: c.textPrimary,
+                        ),
+                      ),
+                      SizedBox(height: AppSpacing.space2),
+                      Text(
+                        S
+                            .of(context)
+                            .g_ui_limit_value(
+                              '\$${o.price.toStringAsFixed(2)}',
+                            ),
+                        style: AppTypography.captionSm.copyWith(
+                          color: c.textSubtitle,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: S.of(context).g_ui_cancel_order,
+                  icon: Icon(Icons.close, size: 18, color: c.danger),
+                  onPressed: () {
+                    // 撤单同样需要 Hyperliquid EIP-712 签名，未实现——如实提示。
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(S.of(context).g_key_perps_read_only),
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
-          ),
-          trailing: IconButton(
-            tooltip: S.of(context).g_ui_cancel_order,
-            icon: Icon(
-              Icons.close,
-              size: 18,
-              color: AppColorTokens.of(context).danger,
-            ),
-            onPressed: () {
-              // 撤单同样需要 Hyperliquid EIP-712 签名，未实现——如实提示。
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(S.of(context).g_key_perps_read_only)),
-              );
-            },
           ),
         );
       },
+    );
+  }
+
+  Widget _buildEmptyState(IconData icon, String message) {
+    final c = AppColorTokens.of(context);
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: EdgeInsets.all(AppSpacing.space6),
+            decoration: BoxDecoration(
+              color: c.brand.withValues(alpha: 0.08),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              icon,
+              size: ScreenUtil().setWidth(48),
+              color: c.textSubtitle,
+            ),
+          ),
+          SizedBox(height: AppSpacing.space4),
+          Text(
+            message,
+            style: AppTypography.bodySm.copyWith(color: c.textSubtitle),
+          ),
+        ],
+      ),
     );
   }
 
