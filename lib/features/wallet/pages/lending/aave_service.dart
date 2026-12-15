@@ -208,9 +208,22 @@ class AaveService {
   static const String _graphApiUrl = 'https://api.v3.aave.com/graphql';
 
   /// Fetch reserve data for [chainId] from Aave's official GraphQL API.
-  static Future<List<AaveReserve>> getReserves(int chainId) async {
+  ///
+  /// By default failures are logged and swallowed (empty list) so callers that
+  /// only need best-effort data (e.g. LendingPage) stay simple. Pass
+  /// [throwOnError] = true to surface the real cause — used by pages that need
+  /// to distinguish "no data" from "load failed" and offer a retry.
+  static Future<List<AaveReserve>> getReserves(
+    int chainId, {
+    bool throwOnError = false,
+  }) async {
     final poolAddress = poolAddresses[chainId];
-    if (poolAddress == null) return [];
+    if (poolAddress == null) {
+      if (throwOnError) {
+        throw StateError('No Aave pool configured for chain $chainId');
+      }
+      return [];
+    }
 
     try {
       final dio = Dio(
@@ -243,9 +256,22 @@ class AaveService {
         },
       );
 
+      // A GraphQL `errors` array (e.g. a renamed field) also yields no
+      // reserves — treat it as a failure when the caller asks for errors.
+      final gqlErrors = response.data is Map
+          ? (response.data as Map)['errors'] as List<dynamic>?
+          : null;
       final reserves =
           response.data['data']?['market']?['reserves'] as List<dynamic>?;
-      if (reserves == null) return [];
+      if (reserves == null) {
+        if (throwOnError) {
+          final detail = (gqlErrors != null && gqlErrors.isNotEmpty)
+              ? gqlErrors.first.toString()
+              : 'empty reserves response';
+          throw StateError('Aave GraphQL: $detail');
+        }
+        return [];
+      }
 
       return reserves
           .map((r) => AaveReserve.fromGraphApi(r as Map<String, dynamic>))
@@ -254,6 +280,7 @@ class AaveService {
         ..sort((a, b) => b.totalLiquidityUsd.compareTo(a.totalLiquidityUsd));
     } catch (e) {
       AppLogger.w('AaveService', 'reserves error: $e');
+      if (throwOnError) rethrow;
       return [];
     }
   }
