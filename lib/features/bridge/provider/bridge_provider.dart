@@ -34,6 +34,13 @@ enum BridgeState {
   error,
 }
 
+/// 单条链的代币加载状态。
+///
+/// 独立于 [BridgeState]：某条链代币加载失败不应把全局状态机打成 error，
+/// 但必须让 UI 能区分「没加载 / 加载中 / 加载过 / 失败」，否则点击
+/// Select 时只能静默返回，用户看不到任何反馈。
+enum BridgeTokenLoadStatus { idle, loading, loaded, error }
+
 /// 跨链桥 Provider
 ///
 /// 管理跨链桥的状态和业务逻辑
@@ -78,6 +85,22 @@ class BridgeProvider extends ChangeNotifier
   final Map<int, List<BridgeToken>> _tokensByChain = {};
   List<BridgeToken> getTokensForChain(int chainId) =>
       _tokensByChain[chainId] ?? [];
+
+  /// 每条链的代币加载状态，默认 idle。
+  final Map<int, BridgeTokenLoadStatus> _tokenLoadStatus = {};
+  BridgeTokenLoadStatus tokenLoadStatus(int chainId) =>
+      _tokenLoadStatus[chainId] ?? BridgeTokenLoadStatus.idle;
+
+  /// 每条链的代币加载失败原因，仅在 status == error 时有值。
+  final Map<int, String?> _tokenLoadErrors = {};
+  String? tokenLoadError(int chainId) => _tokenLoadErrors[chainId];
+
+  /// 强制重新加载指定链的代币（供 UI 点 Select / 重试时调用）。
+  Future<void> reloadTokens(int chainId) =>
+      loadTokensForChain(chainId, force: true);
+
+  /// 正在加载代币的链，避免同一条链并发重复请求。
+  final Set<int> _loadingTokenChains = {};
 
   // 选择的源链和目标链
   BridgeChain? __fromChain;
@@ -184,39 +207,58 @@ class BridgeProvider extends ChangeNotifier
   }
 
   /// 加载指定链的代币列表
-  Future<void> loadTokensForChain(int chainId) async {
-    if (_tokensByChain.containsKey(chainId)) {
+  ///
+  /// [force] 为 true 时忽略缓存重新拉取，用于失败后的重试。
+  /// 加载状态与失败原因按链记录，UI 可据此展示「加载中 / 重试」而不是静默无响应。
+  Future<void> loadTokensForChain(int chainId, {bool force = false}) async {
+    if (!force && _tokensByChain.containsKey(chainId)) {
+      _tokenLoadStatus[chainId] = BridgeTokenLoadStatus.loaded;
       return; // 已加载
     }
+    // 同一条链并发请求直接复用进行中的那次，避免重复拉取巨大列表
+    if (_loadingTokenChains.contains(chainId)) return;
 
+    _loadingTokenChains.add(chainId);
+    _tokenLoadStatus[chainId] = BridgeTokenLoadStatus.loading;
+    _tokenLoadErrors[chainId] = null;
     _setState(BridgeState.loadingTokens);
 
     final result = await _lifiApi.getTokens(chainId: chainId);
     if (_isDisposed) return;
 
-    if (!result.error) {
-      final tokens = result.data as List<BridgeToken>;
-      _tokensByChain[chainId] = tokens
-          .where((t) => t.chainId == chainId)
-          .toList();
+    _loadingTokenChains.remove(chainId);
 
-      // 默认选择原生代币
-      if (__fromChain?.chainId == chainId &&
-          __fromToken == null &&
-          _tokensByChain[chainId]!.isNotEmpty) {
-        __fromToken = _tokensByChain[chainId]?.firstWhere(
-          (t) => t.isNative,
-          orElse: () => _tokensByChain[chainId]!.first,
-        );
-      }
-      if (__toChain?.chainId == chainId &&
-          __toToken == null &&
-          _tokensByChain[chainId]!.isNotEmpty) {
-        __toToken = _tokensByChain[chainId]?.firstWhere(
-          (t) => t.isNative,
-          orElse: () => _tokensByChain[chainId]!.first,
-        );
-      }
+    if (result.error) {
+      _tokenLoadStatus[chainId] = BridgeTokenLoadStatus.error;
+      _tokenLoadErrors[chainId] = result.data?.toString();
+      // 只更新局部状态，不动全局 quote 错误条；状态回 idle 让按钮可用
+      _setState(BridgeState.idle);
+      return;
+    }
+
+    final tokens = result.data as List<BridgeToken>;
+    _tokensByChain[chainId] = tokens
+        .where((t) => t.chainId == chainId)
+        .toList();
+    _tokenLoadStatus[chainId] = BridgeTokenLoadStatus.loaded;
+    _tokenLoadErrors[chainId] = null;
+
+    // 默认选择原生代币
+    if (__fromChain?.chainId == chainId &&
+        __fromToken == null &&
+        _tokensByChain[chainId]!.isNotEmpty) {
+      __fromToken = _tokensByChain[chainId]?.firstWhere(
+        (t) => t.isNative,
+        orElse: () => _tokensByChain[chainId]!.first,
+      );
+    }
+    if (__toChain?.chainId == chainId &&
+        __toToken == null &&
+        _tokensByChain[chainId]!.isNotEmpty) {
+      __toToken = _tokensByChain[chainId]?.firstWhere(
+        (t) => t.isNative,
+        orElse: () => _tokensByChain[chainId]!.first,
+      );
     }
 
     _setState(BridgeState.idle);

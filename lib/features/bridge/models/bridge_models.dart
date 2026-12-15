@@ -71,8 +71,17 @@ class BridgeToken {
       decimals: json['decimals'] ?? 18,
       chainId: json['chainId'] ?? 0,
       logoUri: json['logoURI'] ?? '',
-      priceUSD: json['priceUSD']?.toDouble(),
+      priceUSD: _parseDouble(json['priceUSD']),
     );
+  }
+
+  /// LI.FI 的 priceUSD 有时返回 num，有时返回 String（如 "1389.01"），
+  /// 统一安全解析，兼容两者及 null/非法值。
+  static double? _parseDouble(dynamic value) {
+    if (value == null) return null;
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value);
+    return null;
   }
 
   Map<String, dynamic> toJson() {

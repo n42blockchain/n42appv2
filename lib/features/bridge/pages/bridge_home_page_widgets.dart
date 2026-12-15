@@ -189,6 +189,9 @@ mixin BridgeHomeWidgetsMixin
     BridgeToken? token,
     bool isFrom,
   ) {
+    final loadStatus = chain == null
+        ? BridgeTokenLoadStatus.idle
+        : provider.tokenLoadStatus(chain.chainId);
     return Material(
       // Fill on the Material so the ripple is not hidden under it.
       color: AppColorTokens.of(context).bgBase,
@@ -197,10 +200,33 @@ mixin BridgeHomeWidgetsMixin
         borderRadius: AppRadius.brMd,
         onTap: () async {
           if (chain == null) return;
-          final tokens = provider.getTokensForChain(chain.chainId);
-          if (tokens.isEmpty) return;
+          final chainId = chain.chainId;
+          var tokens = provider.getTokensForChain(chainId);
+
+          // 列表为空时不再静默返回：主动加载/重试，并给出可见反馈。
+          if (tokens.isEmpty) {
+            final status = provider.tokenLoadStatus(chainId);
+            if (status == BridgeTokenLoadStatus.loading) {
+              _showBridgeSnack(context, S.of(context).g_key_106);
+              return;
+            }
+            await provider.reloadTokens(chainId);
+            if (!context.mounted) return;
+            tokens = provider.getTokensForChain(chainId);
+            if (tokens.isEmpty) {
+              final reason = provider.tokenLoadError(chainId);
+              _showBridgeSnack(
+                context,
+                reason ?? S.of(context).g_key_5,
+                actionLabel: S.of(context).g_key_retry,
+                onAction: () => provider.reloadTokens(chainId),
+              );
+              return;
+            }
+          }
+
           final selected = await showTokenSelector(context, tokens, token);
-          if (selected != null) {
+          if (selected != null && context.mounted) {
             if (isFrom) {
               provider.setFromToken(selected);
             } else {
@@ -231,19 +257,35 @@ mixin BridgeHomeWidgetsMixin
               SizedBox(width: AppSpacing.space2),
               Flexible(
                 child: Text(
-                  token?.symbol ?? S.of(context).g_key_bridge_select,
+                  token?.symbol ?? _tokenPickerLabel(context, loadStatus),
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.body.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: AppColorTokens.of(context).textPrimary,
+                    color: loadStatus == BridgeTokenLoadStatus.error
+                        ? AppColorTokens.of(context).danger
+                        : AppColorTokens.of(context).textPrimary,
                   ),
                 ),
               ),
-              Icon(
-                Icons.keyboard_arrow_down,
-                size: ScreenUtil().setWidth(28),
-                color: AppColorTokens.of(context).textPrimary,
-              ),
+              if (loadStatus == BridgeTokenLoadStatus.loading)
+                SizedBox(
+                  width: ScreenUtil().setWidth(28),
+                  height: ScreenUtil().setWidth(28),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColorTokens.of(context).brand,
+                  ),
+                )
+              else
+                Icon(
+                  loadStatus == BridgeTokenLoadStatus.error
+                      ? Icons.refresh
+                      : Icons.keyboard_arrow_down,
+                  size: ScreenUtil().setWidth(28),
+                  color: loadStatus == BridgeTokenLoadStatus.error
+                      ? AppColorTokens.of(context).danger
+                      : AppColorTokens.of(context).textPrimary,
+                ),
             ],
           ),
         ),
@@ -341,6 +383,33 @@ mixin BridgeHomeWidgetsMixin
           }).toList(),
         ),
       ],
+    );
+  }
+
+  /// 代币选择按钮文案：加载中/失败时给出明确提示，替代永远的 "Select"。
+  String _tokenPickerLabel(BuildContext context, BridgeTokenLoadStatus status) {
+    return switch (status) {
+      BridgeTokenLoadStatus.loading => '${S.of(context).g_key_106}...',
+      BridgeTokenLoadStatus.error => S.of(context).g_key_retry,
+      _ => S.of(context).g_key_bridge_select,
+    };
+  }
+
+  /// 轻量 SnackBar 反馈，可附带一个操作（如失败后重试）。
+  void _showBridgeSnack(
+    BuildContext context,
+    String message, {
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        action: actionLabel != null && onAction != null
+            ? SnackBarAction(label: actionLabel, onPressed: onAction)
+            : null,
+      ),
     );
   }
 }

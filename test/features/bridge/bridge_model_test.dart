@@ -94,6 +94,30 @@ void main() {
         expect(token.priceUSD, 1.0);
       });
 
+      test('parses priceUSD when API returns a string', () {
+        final token = BridgeToken.fromJson({
+          'address': '0x0',
+          'symbol': 'ETH',
+          'name': 'Ethereum',
+          'chainId': 1,
+          'priceUSD': '1389.01',
+        });
+
+        expect(token.priceUSD, closeTo(1389.01, 0.001));
+      });
+
+      test('string priceUSD with invalid value resolves to null', () {
+        final token = BridgeToken.fromJson({
+          'address': '0x0',
+          'symbol': 'ETH',
+          'name': 'Ethereum',
+          'chainId': 1,
+          'priceUSD': 'N/A',
+        });
+
+        expect(token.priceUSD, isNull);
+      });
+
       test('should detect native token correctly', () {
         final nativeToken = BridgeToken(
           address: '0x0000000000000000000000000000000000000000',
