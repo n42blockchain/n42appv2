@@ -186,57 +186,124 @@ extension _HardwareWalletPageLogic on _HardwareWalletPageState {
   // ==================== Supported devices info ====================
 
   Widget _buildSupportedDevicesInfo(BuildContext context, S s) {
+    final c = AppColorTokens.of(context);
     return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
+      padding: EdgeInsets.all(AppSpacing.space6),
       decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
+        color: c.bgSurface,
+        borderRadius: AppRadius.brXl,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            s.g_key_hw_supported_devices,
-            style: AppTypography.body.copyWith(
-              fontWeight: FontWeight.w600,
-              color: AppColorTokens.of(context).textPrimary,
-            ),
-          ),
-          SizedBox(height: AppSpacing.space4),
-          // Ledger 设备
-          _buildDeviceInfoRow(context, 'Ledger Nano X', 'Bluetooth'),
-          _buildDeviceInfoRow(context, 'Ledger Nano S Plus', 'Bluetooth'),
-          _buildDeviceInfoRow(context, 'Ledger Stax', 'Bluetooth'),
-          SizedBox(height: AppSpacing.space2),
-          // Trezor 设备
-          _buildDeviceInfoRow(context, 'Trezor Model T', 'USB'),
-          _buildDeviceInfoRow(context, 'Trezor One', 'USB'),
-          SizedBox(height: AppSpacing.space2),
-          // Keystone 设备
-          _buildDeviceInfoRow(context, 'Keystone Essential', 'QR (Air-gap)'),
-          _buildDeviceInfoRow(context, 'Keystone Pro', 'QR (Air-gap)'),
-          SizedBox(height: AppSpacing.space4),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
-                Icons.info_outline,
-                color: AppColorTokens.of(context).textSubtitle,
-                size: ScreenUtil().setWidth(28),
+                Icons.devices_other,
+                color: c.brand,
+                size: ScreenUtil().setWidth(32),
               ),
-              SizedBox(width: AppSpacing.space2),
-              Expanded(
-                child: Text(
-                  s.g_key_hw_ble_hint,
-                  style: AppTypography.caption.copyWith(
-                    color: AppColorTokens.of(context).textSubtitle,
-                  ),
+              SizedBox(width: AppSpacing.space4),
+              Text(
+                s.g_key_hw_supported_devices,
+                style: AppTypography.headline.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: c.textPrimary,
                 ),
               ),
             ],
           ),
+          SizedBox(height: AppSpacing.space6),
+          // Group devices by brand so the list scans instead of reading as a
+          // flat table.
+          _buildDeviceGroup(
+            context,
+            icon: Icons.bluetooth,
+            brand: 'Ledger',
+            devices: const [
+              ('Ledger Nano X', 'Bluetooth'),
+              ('Ledger Nano S Plus', 'Bluetooth'),
+              ('Ledger Stax', 'Bluetooth'),
+            ],
+          ),
+          SizedBox(height: AppSpacing.space4),
+          _buildDeviceGroup(
+            context,
+            icon: Icons.usb,
+            brand: 'Trezor',
+            devices: const [('Trezor Model T', 'USB'), ('Trezor One', 'USB')],
+          ),
+          SizedBox(height: AppSpacing.space4),
+          _buildDeviceGroup(
+            context,
+            icon: Icons.qr_code,
+            brand: 'Keystone',
+            devices: const [
+              ('Keystone Essential', 'QR (Air-gap)'),
+              ('Keystone Pro', 'QR (Air-gap)'),
+            ],
+          ),
+          SizedBox(height: AppSpacing.space6),
+          // Hint as a subtle info strip rather than loose grey text.
+          Container(
+            padding: EdgeInsets.all(AppSpacing.space4),
+            decoration: BoxDecoration(
+              color: c.brandSubtle,
+              borderRadius: AppRadius.brMd,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.info_outline,
+                  color: c.brand,
+                  size: ScreenUtil().setWidth(28),
+                ),
+                SizedBox(width: AppSpacing.space4),
+                Expanded(
+                  child: Text(
+                    s.g_key_hw_ble_hint,
+                    style: AppTypography.caption.copyWith(
+                      color: c.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
+    );
+  }
+
+  Widget _buildDeviceGroup(
+    BuildContext context, {
+    required IconData icon,
+    required String brand,
+    required List<(String, String)> devices,
+  }) {
+    final c = AppColorTokens.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Icon(icon, color: c.brand, size: ScreenUtil().setWidth(28)),
+            SizedBox(width: AppSpacing.space2),
+            Text(
+              brand,
+              style: AppTypography.caption.copyWith(
+                fontWeight: FontWeight.w700,
+                color: c.brand,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: AppSpacing.space2),
+        ...devices.map(
+          (device) => _buildDeviceInfoRow(context, device.$1, device.$2),
+        ),
+      ],
     );
   }
 
@@ -245,23 +312,22 @@ extension _HardwareWalletPageLogic on _HardwareWalletPageState {
     String name,
     String connection,
   ) {
+    final c = AppColorTokens.of(context);
     return Padding(
-      padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(8)),
+      padding: EdgeInsets.only(bottom: AppSpacing.space2),
       child: Row(
         children: [
           Icon(
             Icons.check_circle,
-            color: AppColorTokens.of(context).success,
+            color: c.success,
             size: ScreenUtil().setWidth(24),
           ),
-          SizedBox(width: AppSpacing.space2),
+          SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Text(
               name,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.bodySm.copyWith(
-                color: AppColorTokens.of(context).textPrimary,
-              ),
+              style: AppTypography.bodySm.copyWith(color: c.textPrimary),
             ),
           ),
           SizedBox(width: AppSpacing.space2),
@@ -271,14 +337,12 @@ extension _HardwareWalletPageLogic on _HardwareWalletPageState {
               vertical: AppSpacing.space2,
             ),
             decoration: BoxDecoration(
-              color: AppColorTokens.of(context).brand.withAlpha(30),
+              color: c.brandSubtle,
               borderRadius: AppRadius.brSm,
             ),
             child: Text(
               connection,
-              style: AppTypography.caption.copyWith(
-                color: AppColorTokens.of(context).brand,
-              ),
+              style: AppTypography.caption.copyWith(color: c.brand),
             ),
           ),
         ],

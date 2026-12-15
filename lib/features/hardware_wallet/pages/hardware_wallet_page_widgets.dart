@@ -24,29 +24,37 @@ extension _HardwareWalletPageWidgets on _HardwareWalletPageState {
       AppThemeKeys.itemSubtitleTextColor,
     );
     final mainTextColor = _themeColor(context, AppThemeKeys.mainTextColor);
-    final successColor = AppColorTokens.of(context).success;
+    final c = AppColorTokens.of(context);
+    final successColor = c.success;
 
     return Container(
       padding: EdgeInsets.all(AppSpacing.space6),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: isConnected
-              ? [successColor, successColor]
-              : [itemBgColor, itemBgColor],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: AppRadius.brMd,
+        color: isConnected ? successColor : itemBgColor,
+        borderRadius: AppRadius.brXl,
+        border: isConnected ? null : Border.all(color: c.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(
-                _statusIcon(isConnected, device),
-                color: isConnected ? Colors.white : subtitleColor,
-                size: ScreenUtil().setWidth(40),
+              // Status icon in a tinted round badge — reads as a state, not a
+              // bare glyph floating next to text.
+              Container(
+                width: ScreenUtil().setWidth(64),
+                height: ScreenUtil().setWidth(64),
+                decoration: BoxDecoration(
+                  color: isConnected ? Colors.white24 : c.brandSubtle,
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child: Icon(
+                    _statusIcon(isConnected, device),
+                    color: isConnected ? Colors.white : c.brand,
+                    size: ScreenUtil().setWidth(34),
+                  ),
+                ),
               ),
               SizedBox(width: AppSpacing.space4),
               Expanded(
@@ -62,15 +70,15 @@ extension _HardwareWalletPageWidgets on _HardwareWalletPageState {
                         color: isConnected ? Colors.white : mainTextColor,
                       ),
                     ),
-                    if (isConnected && device != null) ...[
-                      SizedBox(height: AppSpacing.space2),
-                      Text(
-                        device.typeDisplayName,
-                        style: AppTypography.bodySm.copyWith(
-                          color: Colors.white70,
-                        ),
+                    SizedBox(height: AppSpacing.space2),
+                    Text(
+                      isConnected && device != null
+                          ? device.typeDisplayName
+                          : s.g_key_hw_not_connected,
+                      style: AppTypography.bodySm.copyWith(
+                        color: isConnected ? Colors.white70 : subtitleColor,
                       ),
-                    ],
+                    ),
                   ],
                 ),
               ),
@@ -360,39 +368,53 @@ extension _HardwareWalletPageWidgets on _HardwareWalletPageState {
     required String label,
     required VoidCallback onTap,
   }) {
-    final blueColor = _themeColor(context, AppThemeKeys.mainBlueColor);
+    final c = AppColorTokens.of(context);
 
     return Material(
       // Fill on the Material so the ripple is not hidden under it.
-      color: _themeColor(context, AppThemeKeys.itemBgColor),
-      borderRadius: AppRadius.brMd,
+      color: c.bgSurface,
+      borderRadius: AppRadius.brLg,
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppRadius.brMd,
+        borderRadius: AppRadius.brLg,
         child: Container(
-          // Row grows from ~38 to 44pt so the option is a full target.
+          // Row grows to a full 44pt+ touch target.
           constraints: BoxConstraints(minHeight: AppTouch.target),
-          padding: EdgeInsets.all(AppSpacing.space4),
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.brMd,
-            border: Border.all(color: blueColor.withAlpha(80)),
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.space4,
+            vertical: AppSpacing.space4,
           ),
           child: Row(
             children: [
-              Icon(icon, color: blueColor, size: ScreenUtil().setWidth(32)),
+              // Tinted square badge gives each connection method its own
+              // visual anchor instead of a thin outlined form row.
+              Container(
+                width: ScreenUtil().setWidth(48),
+                height: ScreenUtil().setWidth(48),
+                decoration: BoxDecoration(
+                  color: c.brandSubtle,
+                  borderRadius: AppRadius.brMd,
+                ),
+                child: Center(
+                  child: Icon(
+                    icon,
+                    color: c.brand,
+                    size: ScreenUtil().setWidth(26),
+                  ),
+                ),
+              ),
               SizedBox(width: AppSpacing.space4),
               Expanded(
                 child: Text(
                   label,
-                  style: AppTypography.body.copyWith(
-                    fontWeight: FontWeight.w500,
-                    color: _themeColor(context, AppThemeKeys.mainTextColor),
+                  style: AppTypography.bodyStrong.copyWith(
+                    color: c.textPrimary,
                   ),
                 ),
               ),
               Icon(
                 Icons.chevron_right,
-                color: _themeColor(context, AppThemeKeys.itemSubtitleTextColor),
+                color: c.textTertiary,
                 size: ScreenUtil().setWidth(28),
               ),
             ],
