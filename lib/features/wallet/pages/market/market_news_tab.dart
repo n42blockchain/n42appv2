@@ -8,28 +8,37 @@ part of 'market_page.dart';
 class _NewsTab extends StatelessWidget {
   final List<NewsArticle> articles;
   final bool loading;
+  final String? error;
   final Future<void> Function() onRefresh;
 
   const _NewsTab({
     required this.articles,
     required this.loading,
+    this.error,
     required this.onRefresh,
   });
 
   @override
   Widget build(BuildContext context) {
-    if (loading) return const Center(child: CircularProgressIndicator());
+    if (loading) {
+      return ListView.builder(
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: 5,
+        itemBuilder: (_, _) => const _NewsCardSkeleton(),
+      );
+    }
     if (articles.isEmpty) {
       return _EmptyState(
         icon: Icons.newspaper_outlined,
         message: S.of(context).g_news_empty,
+        error: error,
         onRefresh: onRefresh,
       );
     }
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: ListView.builder(
-        padding: EdgeInsets.only(bottom: 116.w),
+        padding: EdgeInsets.only(top: AppSpacing.space2, bottom: 116.w),
         itemCount: articles.length,
         itemBuilder: (_, i) => _NewsCard(article: articles[i]),
       ),
@@ -41,91 +50,128 @@ class _NewsCard extends StatelessWidget {
   final NewsArticle article;
   const _NewsCard({required this.article});
 
+  Widget _image(BuildContext context) {
+    final tokens = AppColorTokens.of(context);
+    const size = 64.0;
+    final fallback = Container(
+      width: size.w,
+      height: size.h,
+      decoration: BoxDecoration(
+        color: tokens.brand.withValues(alpha: 0.10),
+        borderRadius: AppRadius.brMd,
+        border: Border.all(color: tokens.border.withAlpha(60), width: 0.5),
+      ),
+      child: Icon(
+        Icons.article_outlined,
+        color: tokens.brandOnTint,
+        size: 28.sp,
+      ),
+    );
+    final url = article.imageUrl;
+    if (url == null || url.isEmpty) return fallback;
+    return ClipRRect(
+      borderRadius: AppRadius.brMd,
+      child: ImageNetWork(
+        imageUrl: url,
+        width: size.w,
+        height: size.h,
+        fit: BoxFit.cover,
+        builder: (context, imageUrl, placeholder) => CachedNetworkImage(
+          imageUrl: imageUrl,
+          width: size.w,
+          height: size.h,
+          fit: BoxFit.cover,
+          placeholder: (_, _) => fallback,
+          errorWidget: (_, _, _) => fallback,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final textColor = AppColorTokens.of(context).textPrimary;
-    final subColor = textColor.withAlpha(153);
-    final dividerColor = AppColorTokens.of(context).border;
+    final tokens = AppColorTokens.of(context);
+    final textColor = tokens.textPrimary;
+    final subColor = tokens.textSecondary;
 
-    return InkWell(
-      onTap: () {
-        final uri = Uri.tryParse(article.url);
-        if (uri != null && (uri.isScheme('https') || uri.isScheme('http'))) {
-          InAppBrowser.open(context, article.url);
-        }
-      },
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space2,
+      ),
+      child: Material(
+        color: tokens.bgSurface,
+        borderRadius: AppRadius.brLg,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            final uri = Uri.tryParse(article.url);
+            if (uri != null &&
+                (uri.isScheme('https') || uri.isScheme('http'))) {
+              InAppBrowser.open(context, article.url);
+            }
+          },
+          borderRadius: AppRadius.brLg,
+          highlightColor: tokens.brand.withValues(alpha: 0.08),
+          child: Container(
+            padding: EdgeInsets.all(AppSpacing.space6),
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: tokens.border.withAlpha(50),
+                width: 0.5,
+              ),
+              borderRadius: AppRadius.brLg,
+            ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8.r),
-                  child: article.imageUrl != null
-                      ? ImageNetWork(
-                          imageUrl: article.imageUrl!,
-                          width: 72.w,
-                          height: 72.w,
-                          fit: BoxFit.cover,
-                        )
-                      : Container(
-                          width: 72.w,
-                          height: 72.w,
-                          color: dividerColor,
-                          child: Icon(
-                            Icons.article_outlined,
-                            color: subColor,
-                            size: 32.sp,
-                          ),
-                        ),
-                ),
-                SizedBox(width: 12.w),
+                _image(context),
+                SizedBox(width: AppSpacing.space6),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         article.title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.caption.copyWith(
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.w600,
                           color: textColor,
                           height: 1.35,
                         ),
                       ),
-                      SizedBox(height: 6.h),
+                      SizedBox(height: AppSpacing.space4),
                       Row(
                         children: [
                           Flexible(
-                            child: Text(
-                              article.sourceName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.captionSm.copyWith(
-                                fontWeight: FontWeight.w400,
-                                color: subColor,
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: AppSpacing.space4,
+                                vertical: 2.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: tokens.brand.withValues(alpha: 0.10),
+                                borderRadius: AppRadius.brSm,
+                              ),
+                              child: Text(
+                                article.sourceName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.captionSm.copyWith(
+                                  color: tokens.brandOnTint,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
                             ),
                           ),
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 6.w),
-                            child: Text(
-                              '·',
-                              style: AppTypography.captionSm.copyWith(
-                                fontWeight: FontWeight.w400,
-                                color: subColor,
-                              ),
-                            ),
-                          ),
+                          SizedBox(width: AppSpacing.space4),
                           Text(
                             article.timeAgo(),
                             style: AppTypography.captionSm.copyWith(
-                              fontWeight: FontWeight.w400,
                               color: subColor,
+                              fontWeight: FontWeight.w400,
                             ),
                           ),
                         ],
@@ -133,23 +179,95 @@ class _NewsCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                SizedBox(width: 8.w),
-                Icon(
-                  Icons.arrow_forward_ios,
-                  size: 16.sp,
-                  color: subColor.withAlpha(128),
+                SizedBox(width: AppSpacing.space4),
+                Container(
+                  width: 28.w,
+                  height: 28.h,
+                  decoration: BoxDecoration(
+                    color: tokens.bgBase,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.arrow_forward_ios,
+                    size: 14.sp,
+                    color: subColor,
+                  ),
                 ),
               ],
             ),
           ),
-          Divider(
-            height: 1,
-            thickness: 0.5,
-            color: dividerColor,
-            indent: 16.w,
-            endIndent: 0,
-          ),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NewsCardSkeleton extends StatelessWidget {
+  const _NewsCardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = AppColorTokens.of(context);
+    final fill = tokens.border.withAlpha(50);
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space2,
+      ),
+      child: Container(
+        padding: EdgeInsets.all(AppSpacing.space6),
+        decoration: BoxDecoration(
+          color: tokens.bgSurface,
+          borderRadius: AppRadius.brLg,
+          border: Border.all(color: tokens.border.withAlpha(50), width: 0.5),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 64.w,
+              height: 64.h,
+              decoration: BoxDecoration(
+                color: fill,
+                borderRadius: AppRadius.brMd,
+              ),
+            ),
+            SizedBox(width: AppSpacing.space6),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    height: 12.h,
+                    decoration: BoxDecoration(
+                      color: fill,
+                      borderRadius: AppRadius.brSm,
+                    ),
+                  ),
+                  SizedBox(height: 6.h),
+                  Container(
+                    width: 160.w,
+                    height: 12.h,
+                    decoration: BoxDecoration(
+                      color: fill,
+                      borderRadius: AppRadius.brSm,
+                    ),
+                  ),
+                  SizedBox(height: AppSpacing.space4),
+                  Container(
+                    width: 72.w,
+                    height: 10.h,
+                    decoration: BoxDecoration(
+                      color: fill,
+                      borderRadius: AppRadius.brSm,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

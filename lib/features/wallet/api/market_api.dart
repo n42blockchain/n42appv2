@@ -131,7 +131,9 @@ class MarketApi {
   /// 使用 8 秒 Dart 级超时：在可访问地区（如加拿大）CoinGecko 通常 ~1s 返回；
   /// 在封锁地区 8s 后返回空列表，由调用方切换至 N42 后端 fallback，
   /// 避免占用 Dio 的 60s + RetryInterceptor 的 3x 重试（总计 4 分钟）。
-  Future<List<Map<String, dynamic>>> getTrendingCoins() async {
+  Future<List<Map<String, dynamic>>> getTrendingCoins({
+    bool throwOnError = false,
+  }) async {
     try {
       AppLogger.d('MarketApi', 'getTrendingCoins');
 
@@ -140,9 +142,19 @@ class MarketApi {
         headers: _geckoHeader,
       ).timeout(const Duration(seconds: 8), onTimeout: () => null);
 
-      if (raw == null || raw is! Map) return [];
+      if (raw == null || raw is! Map) {
+        if (throwOnError) {
+          throw StateError('Trending request failed or timed out');
+        }
+        return [];
+      }
       final coins = raw['coins'];
-      if (coins is! List) return [];
+      if (coins is! List) {
+        if (throwOnError) {
+          throw StateError('Invalid trending payload');
+        }
+        return [];
+      }
 
       return coins
           .whereType<Map<dynamic, dynamic>>()
@@ -155,6 +167,7 @@ class MarketApi {
           .toList();
     } catch (e, st) {
       AppLogger.w('MarketApi', 'getTrendingCoins error: $e\n$st');
+      if (throwOnError) rethrow;
       return [];
     }
   }
@@ -164,7 +177,10 @@ class MarketApi {
   /// [query] 为空时直接返回 `[]`。
   /// 返回搜索结果 coins 列表，每项包含 id, name, symbol, thumb, large,
   /// market_cap_rank 等字段。网络异常返回空列表。
-  Future<List<Map<String, dynamic>>> searchCoins(String query) async {
+  Future<List<Map<String, dynamic>>> searchCoins(
+    String query, {
+    bool throwOnError = false,
+  }) async {
     if (query.trim().isEmpty) return [];
     try {
       AppLogger.d('MarketApi', 'searchCoins: $query');
@@ -174,7 +190,12 @@ class MarketApi {
         headers: _geckoHeader,
       ).timeout(const Duration(seconds: 8), onTimeout: () => null);
 
-      if (raw == null || raw is! Map) return [];
+      if (raw == null || raw is! Map) {
+        if (throwOnError) {
+          throw StateError('Search request failed or timed out');
+        }
+        return [];
+      }
       final coins = raw['coins'];
       if (coins is! List) return [];
 
@@ -184,6 +205,7 @@ class MarketApi {
           .toList();
     } catch (e, st) {
       AppLogger.w('MarketApi', 'searchCoins error: $e\n$st');
+      if (throwOnError) rethrow;
       return [];
     }
   }
@@ -202,16 +224,24 @@ class MarketApi {
   /// 返回格式与 watchlist 一致（`coin`, `name`, `price`, `price_change_per_24h`,
   /// `image`, `coin_gecko_id`, `market_cap_rank`），调用方可直接以
   /// [_CoinSource.watchlist] 方式渲染。
-  Future<List<Map<String, dynamic>>> getFallbackTrendingCoins() async {
+  Future<List<Map<String, dynamic>>> getFallbackTrendingCoins({
+    bool throwOnError = false,
+  }) async {
     try {
       AppLogger.d('MarketApi', 'getFallbackTrendingCoins');
 
       final resp = await getWalletCoinsInfo(_fallbackTrendingSymbols);
-      if (resp['error'] != false) return [];
+      if (resp['error'] != false) {
+        if (throwOnError) {
+          throw StateError('Fallback trending request failed');
+        }
+        return [];
+      }
 
       return extractMarketCoinItems(resp['data']);
     } catch (e, st) {
       AppLogger.w('MarketApi', 'getFallbackTrendingCoins error: $e\n$st');
+      if (throwOnError) rethrow;
       return [];
     }
   }

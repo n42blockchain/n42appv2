@@ -187,6 +187,31 @@ Widget _marketApp({bool loadInitialData = false}) => ProviderScope(
   ),
 );
 
+Widget _marketAppWithTrendingLoader(
+  Future<List<Map<String, dynamic>>> Function() loader, {
+  Future<List<Map<String, dynamic>>> Function(String query)? searchLoader,
+}) => ProviderScope(
+  overrides: [spUtilProvider.overrideWithValue(_EmptyWatchlistStore())],
+  child: ScreenUtilInit(
+    designSize: const Size(750, 1334),
+    minTextAdapt: true,
+    builder: (_, _) => MaterialApp(
+      theme: ThemeAdapter.buildLight(ThemeAdapter.defaultAccent),
+      localizationsDelegates: const [
+        S.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: S.delegate.supportedLocales,
+      home: MarketPage.withTrendingLoader(
+        trendingLoader: loader,
+        searchLoader: searchLoader,
+      ),
+    ),
+  ),
+);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final previousHttpOverrides = HttpOverrides.current;
@@ -377,6 +402,105 @@ void main() {
     expect(find.text('0.00%'), findsNothing);
     expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget);
     expect(find.byIcon(Icons.star_outline_rounded), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('trending failure is visible and retry recovers', (tester) async {
+    var attempts = 0;
+    Future<List<Map<String, dynamic>>> loader() async {
+      attempts++;
+      if (attempts == 1) throw StateError('offline');
+      return const [
+        {
+          'id': 'bitcoin',
+          'symbol': 'btc',
+          'name': 'Bitcoin',
+          'large': '',
+          'market_cap_rank': 1,
+          'data': {
+            'price': r'$100.00',
+            'price_change_percentage_24h': {'usd': -1.5},
+          },
+        },
+      ];
+    }
+
+    await tester.pumpWidget(_marketAppWithTrendingLoader(loader));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text(S.current.g_key_5), findsOneWidget);
+    expect(find.textContaining('offline'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('market_retry_button')),
+      findsOneWidget,
+    );
+    expect(find.text(S.current.g_ui3_no_trending_data), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey<String>('market_retry_button')));
+    await tester.pumpAndSettle();
+
+    expect(attempts, 2);
+    expect(find.text('Bitcoin'), findsOneWidget);
+    expect(find.textContaining('100.00'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('segmented tabs switch without losing the market header', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_marketApp());
+    await tester.pump();
+
+    expect(
+      find.byKey(const ValueKey<String>('market_tab_trending')),
+      findsOneWidget,
+    );
+    await tester.tap(find.text(S.current.g_market_search));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey<String>('market_search_input')),
+      findsOneWidget,
+    );
+    expect(find.text(S.current.g_home_market), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('search failure is visible and retry recovers', (tester) async {
+    var attempts = 0;
+    Future<List<Map<String, dynamic>>> loader(String query) async {
+      attempts++;
+      if (attempts == 1) throw StateError('search offline');
+      return const [
+        {'id': 'solana', 'symbol': 'sol', 'name': 'Solana', 'large': ''},
+      ];
+    }
+
+    await tester.pumpWidget(
+      _marketAppWithTrendingLoader(() async => const [], searchLoader: loader),
+    );
+    await tester.tap(find.text(S.current.g_market_search));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('market_search_input')),
+      'sol',
+    );
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
+
+    expect(find.text(S.current.g_key_5), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('market_retry_button')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const ValueKey<String>('market_retry_button')));
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
+
+    expect(attempts, 2);
+    expect(find.text('Solana'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

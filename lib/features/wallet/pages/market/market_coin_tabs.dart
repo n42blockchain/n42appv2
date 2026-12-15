@@ -8,6 +8,8 @@ part of 'market_page.dart';
 class _TrendingTab extends StatelessWidget {
   final List<Map<String, dynamic>> coins;
   final bool loading;
+  final String? error;
+  final String? updatedLabel;
 
   /// When true, [coins] come from N42 backend (watchlist-format fields).
   final bool isFallback;
@@ -21,6 +23,8 @@ class _TrendingTab extends StatelessWidget {
   const _TrendingTab({
     required this.coins,
     required this.loading,
+    this.error,
+    this.updatedLabel,
     this.isFallback = false,
     required this.watchlistSymbols,
     required this.priceAlerts,
@@ -32,11 +36,18 @@ class _TrendingTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (loading) return const Center(child: CircularProgressIndicator());
+    if (loading) {
+      return ListView.builder(
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: 6,
+        itemBuilder: (_, _) => const _CoinTileSkeleton(),
+      );
+    }
     if (coins.isEmpty) {
       return _EmptyState(
         icon: Icons.trending_up_rounded,
         message: S.of(context).g_ui3_no_trending_data,
+        error: error,
         onRefresh: onRefresh,
       );
     }
@@ -48,9 +59,29 @@ class _TrendingTab extends StatelessWidget {
       onRefresh: onRefresh,
       child: ListView.builder(
         padding: EdgeInsets.only(bottom: 116.w),
-        itemCount: coins.length,
+        itemCount: coins.length + (updatedLabel == null ? 0 : 1),
         itemBuilder: (_, i) {
-          final coin = coins[i];
+          if (updatedLabel != null && i == 0) {
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.space8,
+                AppSpacing.space4,
+                AppSpacing.space8,
+                AppSpacing.space2,
+              ),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  updatedLabel!,
+                  style: AppTypography.captionSm.copyWith(
+                    color: AppColorTokens.of(context).textSecondary,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ),
+            );
+          }
+          final coin = coins[updatedLabel == null ? i : i - 1];
           final symbol = isFallback
               ? (coin['coin'] ?? '').toString().toLowerCase()
               : (coin['symbol'] ?? '').toString().toLowerCase();
@@ -78,6 +109,8 @@ class _SearchTab extends StatelessWidget {
   final TextEditingController controller;
   final List<Map<String, dynamic>> results;
   final bool loading;
+  final String? error;
+  final VoidCallback onRetry;
   final List<String> watchlistSymbols;
   final Map<String, CoinPriceAlertConfig> priceAlerts;
   final ValueChanged<String> onChanged;
@@ -89,6 +122,8 @@ class _SearchTab extends StatelessWidget {
     required this.controller,
     required this.results,
     required this.loading,
+    this.error,
+    required this.onRetry,
     required this.watchlistSymbols,
     required this.priceAlerts,
     required this.onChanged,
@@ -99,14 +134,27 @@ class _SearchTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textColor = AppColorTokens.of(context).textPrimary;
-    final itemBgColor = AppColorTokens.of(context).bgSurface;
-    final subColor = textColor.withAlpha(153);
+    final tokens = AppColorTokens.of(context);
+    final textColor = tokens.textPrimary;
+    final subColor = tokens.textSecondary;
+    final fieldBorder = OutlineInputBorder(
+      borderRadius: AppRadius.brLg,
+      borderSide: BorderSide(color: tokens.border.withAlpha(60), width: 0.5),
+    );
+    final focusedBorder = OutlineInputBorder(
+      borderRadius: AppRadius.brLg,
+      borderSide: BorderSide(color: tokens.brand.withAlpha(140), width: 1),
+    );
 
     return Column(
       children: [
         Padding(
-          padding: EdgeInsets.all(12.w),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.space8,
+            AppSpacing.space4,
+            AppSpacing.space8,
+            AppSpacing.space2,
+          ),
           child: TextField(
             key: const ValueKey<String>('market_search_input'),
             controller: controller,
@@ -121,12 +169,12 @@ class _SearchTab extends StatelessWidget {
                 color: subColor,
                 fontWeight: FontWeight.w400,
               ),
-              prefixIcon: Icon(Icons.search, color: subColor, size: 26.sp),
+              prefixIcon: Icon(Icons.search, color: subColor, size: 24.sp),
               suffixIcon: controller.text.isNotEmpty
                   ? IconButton(
                       tooltip: MaterialLocalizations.of(context)
                           .clearButtonTooltip,
-                      icon: Icon(Icons.clear, color: subColor, size: 24.sp),
+                      icon: Icon(Icons.clear, color: subColor, size: 22.sp),
                       onPressed: () {
                         controller.clear();
                         onChanged('');
@@ -134,15 +182,17 @@ class _SearchTab extends StatelessWidget {
                     )
                   : null,
               filled: true,
-              fillColor: itemBgColor,
+              fillColor: tokens.bgSurface,
               contentPadding: EdgeInsets.symmetric(
-                horizontal: 16.w,
-                vertical: 12.h,
+                horizontal: AppSpacing.space6,
+                vertical: AppSpacing.space4,
               ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16.r),
-                borderSide: BorderSide.none,
-              ),
+              border: fieldBorder,
+              enabledBorder: fieldBorder,
+              disabledBorder: fieldBorder,
+              focusedBorder: focusedBorder,
+              errorBorder: fieldBorder,
+              focusedErrorBorder: focusedBorder,
             ),
           ),
         ),
@@ -152,11 +202,25 @@ class _SearchTab extends StatelessWidget {
   }
 
   Widget _buildBody(BuildContext context) {
-    if (loading) return const Center(child: CircularProgressIndicator());
+    if (loading) {
+      return ListView.builder(
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: 4,
+        itemBuilder: (_, _) => const _CoinTileSkeleton(),
+      );
+    }
     if (controller.text.trim().isEmpty) {
       return _EmptyState(
         icon: Icons.search,
         message: S.of(context).g_ui3_search_coin,
+      );
+    }
+    if (error != null && results.isEmpty) {
+      return _EmptyState(
+        icon: Icons.search_off_rounded,
+        message: S.of(context).g_market_no_results,
+        error: error,
+        onRefresh: () async => onRetry(),
       );
     }
     if (results.isEmpty) {
@@ -192,6 +256,8 @@ class _WatchlistTab extends StatelessWidget {
   final List<Map<String, dynamic>> coins;
   final List<String> symbols;
   final bool loading;
+  final String? error;
+  final String? updatedLabel;
   final Map<String, CoinPriceAlertConfig> priceAlerts;
   final ValueChanged<Map<String, dynamic>> onTap;
   final ValueChanged<String> onToggleWatchlist;
@@ -202,6 +268,8 @@ class _WatchlistTab extends StatelessWidget {
     required this.coins,
     required this.symbols,
     required this.loading,
+    this.error,
+    this.updatedLabel,
     required this.priceAlerts,
     required this.onTap,
     required this.onToggleWatchlist,
@@ -211,7 +279,21 @@ class _WatchlistTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (loading) return const Center(child: CircularProgressIndicator());
+    if (loading) {
+      return ListView.builder(
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: 5,
+        itemBuilder: (_, _) => const _CoinTileSkeleton(),
+      );
+    }
+    if (error != null && coins.isEmpty) {
+      return _EmptyState(
+        icon: Icons.star_outline_rounded,
+        message: S.of(context).g_market_empty_watchlist,
+        error: error,
+        onRefresh: onRefresh,
+      );
+    }
     if (symbols.isEmpty) {
       return _EmptyState(
         icon: Icons.star_outline_rounded,
@@ -222,9 +304,29 @@ class _WatchlistTab extends StatelessWidget {
       onRefresh: onRefresh,
       child: ListView.builder(
         padding: EdgeInsets.only(bottom: 116.w),
-        itemCount: coins.length,
+        itemCount: coins.length + (updatedLabel == null ? 0 : 1),
         itemBuilder: (_, i) {
-          final coin = coins[i];
+          if (updatedLabel != null && i == 0) {
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.space8,
+                AppSpacing.space4,
+                AppSpacing.space8,
+                AppSpacing.space2,
+              ),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  updatedLabel!,
+                  style: AppTypography.captionSm.copyWith(
+                    color: AppColorTokens.of(context).textSecondary,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ),
+            );
+          }
+          final coin = coins[updatedLabel == null ? i : i - 1];
           final symbol = (coin['coin'] ?? '').toString().toLowerCase();
           final coinId = coin['coin_gecko_id']?.toString() ?? '';
           return _CoinTile(

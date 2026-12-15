@@ -5,6 +5,7 @@
 
 import 'dart:async';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
@@ -34,12 +35,31 @@ part 'market_news_tab.dart';
 // ─── Entry point ─────────────────────────────────────────────────────────────
 
 class MarketPage extends ConsumerStatefulWidget {
-  const MarketPage({super.key}) : _loadInitialData = true;
+  const MarketPage({super.key})
+    : _loadInitialData = true,
+      trendingLoader = null,
+      searchLoader = null;
 
   @visibleForTesting
-  const MarketPage.withoutInitialData({super.key}) : _loadInitialData = false;
+  const MarketPage.withoutInitialData({super.key})
+    : _loadInitialData = false,
+      trendingLoader = null,
+      searchLoader = null;
+
+  @visibleForTesting
+  const MarketPage.withTrendingLoader({
+    super.key,
+    this.trendingLoader,
+    this.searchLoader,
+  }) : _loadInitialData = true;
 
   final bool _loadInitialData;
+
+  /// 仅供测试注入：为空时走真实 CoinGecko + N42 fallback。
+  final Future<List<Map<String, dynamic>>> Function()? trendingLoader;
+
+  /// 仅供测试注入：为空时走真实 CoinGecko 搜索。
+  final Future<List<Map<String, dynamic>>> Function(String query)? searchLoader;
 
   @override
   ConsumerState<MarketPage> createState() => _MarketPageState();
@@ -53,11 +73,14 @@ class _MarketPageState extends ConsumerState<MarketPage>
   List<Map<String, dynamic>> _trending = [];
   bool _trendingLoading = false;
   bool _trendingIsFallback = false; // true when using N42 backend fallback
+  String? _trendingError;
+  DateTime? _trendingUpdatedAt;
 
   // Search
   final _searchCtrl = TextEditingController();
   List<Map<String, dynamic>> _searchResults = [];
   bool _searchLoading = false;
+  String? _searchError;
   Timer? _debounce;
   int _searchGeneration = 0;
   String _activeSearchQuery = '';
@@ -66,6 +89,8 @@ class _MarketPageState extends ConsumerState<MarketPage>
   List<String> _watchlistSymbols = [];
   List<Map<String, dynamic>> _watchlistCoins = [];
   bool _watchlistLoading = false;
+  String? _watchlistError;
+  DateTime? _watchlistUpdatedAt;
   int _watchlistGeneration = 0;
 
   // Price alerts (coinId → config)
@@ -80,6 +105,7 @@ class _MarketPageState extends ConsumerState<MarketPage>
   // News
   List<NewsArticle> _news = [];
   bool _newsLoading = false;
+  String? _newsError;
 
   @override
   void initState() {
@@ -126,7 +152,12 @@ class _MarketPageState extends ConsumerState<MarketPage>
 
   Future<void> _loadNews() async {
     if (_newsLoading) return;
-    if (mounted) setState(() => _newsLoading = true);
+    if (mounted) {
+      setState(() {
+        _newsLoading = true;
+        _newsError = null;
+      });
+    }
     try {
       final list = await CryptoNewsService.fetchLatest();
       if (mounted) {
@@ -138,7 +169,10 @@ class _MarketPageState extends ConsumerState<MarketPage>
     } catch (e) {
       AppLogger.w('MarketPage', 'failed to load news: $e');
       if (mounted) {
-        setState(() => _newsLoading = false);
+        setState(() {
+          _newsLoading = false;
+          _newsError = e.toString();
+        });
       }
     }
   }
@@ -192,10 +226,42 @@ class _MarketPageState extends ConsumerState<MarketPage>
 
   Future<void> _loadTrending() async {
     if (_trendingLoading) return;
-    setState(() => _trendingLoading = true);
+    setState(() {
+      _trendingLoading = true;
+      _trendingError = null;
+    });
+    final injectedLoader = widget.trendingLoader;
+    if (injectedLoader != null) {
+      try {
+        final result = await injectedLoader();
+        if (mounted) {
+          setState(() {
+            _trending = result;
+            _trendingIsFallback = false;
+            _trendingLoading = false;
+            _trendingUpdatedAt = DateTime.now();
+          });
+        }
+      } catch (e) {
+        AppLogger.w('MarketPage', 'failed to load trending: $e');
+        if (mounted) {
+          setState(() {
+            _trendingLoading = false;
+            _trendingError = e.toString();
+          });
+        }
+      }
+      return;
+    }
     try {
       final api = MarketApi();
-      var result = await api.getTrendingCoins();
+      List<Map<String, dynamic>> result;
+      try {
+        result = await api.getTrendingCoins(throwOnError: true);
+      } catch (_) {
+        // CoinGecko 不可达时继续走 N42 fallback；fallback 也失败才暴露错误态。
+        result = <Map<String, dynamic>>[];
+      }
       var isFallback = false;
 
       if (result.isEmpty) {
@@ -203,7 +269,7 @@ class _MarketPageState extends ConsumerState<MarketPage>
           'MarketPage',
           'CoinGecko trending empty, trying N42 fallback',
         );
-        result = await api.getFallbackTrendingCoins();
+        result = await api.getFallbackTrendingCoins(throwOnError: true);
         isFallback = result.isNotEmpty;
       }
 
@@ -212,12 +278,16 @@ class _MarketPageState extends ConsumerState<MarketPage>
           _trending = result;
           _trendingIsFallback = isFallback;
           _trendingLoading = false;
+          _trendingUpdatedAt = DateTime.now();
         });
       }
     } catch (e) {
       AppLogger.w('MarketPage', 'failed to load trending: $e');
       if (mounted) {
-        setState(() => _trendingLoading = false);
+        setState(() {
+          _trendingLoading = false;
+          _trendingError = e.toString();
+        });
       }
     }
   }
@@ -226,6 +296,7 @@ class _MarketPageState extends ConsumerState<MarketPage>
     _debounce?.cancel();
     final query = q.trim();
     _activeSearchQuery = query;
+    if (mounted) setState(() => _searchError = null);
     final requestId = ++_searchGeneration;
     if (query.isEmpty) {
       setState(() {
@@ -246,7 +317,10 @@ class _MarketPageState extends ConsumerState<MarketPage>
       }
       setState(() => _searchLoading = true);
       try {
-        final result = await MarketApi().searchCoins(query);
+        final injectedSearch = widget.searchLoader;
+        final result = injectedSearch != null
+            ? await injectedSearch(query)
+            : await MarketApi().searchCoins(query, throwOnError: true);
         if (mounted &&
             shouldApplyMarketSearchResponse(
               requestId: requestId,
@@ -257,6 +331,7 @@ class _MarketPageState extends ConsumerState<MarketPage>
           setState(() {
             _searchResults = result;
             _searchLoading = false;
+            _searchError = null;
           });
         }
       } catch (e) {
@@ -268,7 +343,10 @@ class _MarketPageState extends ConsumerState<MarketPage>
               requestQuery: query,
               activeQuery: _activeSearchQuery,
             )) {
-          setState(() => _searchLoading = false);
+          setState(() {
+            _searchLoading = false;
+            _searchError = e.toString();
+          });
         }
       }
     });
@@ -276,6 +354,7 @@ class _MarketPageState extends ConsumerState<MarketPage>
 
   Future<void> _loadWatchlist() async {
     final requestId = ++_watchlistGeneration;
+    if (mounted) setState(() => _watchlistError = null);
     try {
       final symbols = await SPUtil().getMarketWatchlist();
       if (!mounted || requestId != _watchlistGeneration) return;
@@ -290,10 +369,16 @@ class _MarketPageState extends ConsumerState<MarketPage>
 
       final resp = await MarketApi().getWalletCoinsInfo(symbols.join(','));
       if (!mounted || requestId != _watchlistGeneration) return;
+      if (resp['error'] != false) {
+        throw StateError(
+          resp['data']?.toString() ?? 'Watchlist request failed',
+        );
+      }
       final coins = extractMarketCoinItems(resp['data']);
       setState(() {
         _watchlistCoins = coins;
         _watchlistLoading = false;
+        _watchlistUpdatedAt = DateTime.now();
       });
     } catch (e) {
       AppLogger.w('MarketPage', 'failed to load watchlist: $e');
@@ -301,6 +386,7 @@ class _MarketPageState extends ConsumerState<MarketPage>
       setState(() {
         _watchlistCoins = [];
         _watchlistLoading = false;
+        _watchlistError = e.toString();
       });
     }
   }
@@ -371,6 +457,18 @@ class _MarketPageState extends ConsumerState<MarketPage>
     return pct is num ? pct.toDouble() : 0.0;
   }
 
+  String? _trendingUpdatedLabel() => _updatedLabelFor(_trendingUpdatedAt);
+
+  String? _watchlistUpdatedLabel() => _updatedLabelFor(_watchlistUpdatedAt);
+
+  String? _updatedLabelFor(DateTime? updatedAt) {
+    if (updatedAt == null) return null;
+    final minutes = DateTime.now().difference(updatedAt).inMinutes;
+    if (minutes < 1) return S.of(context).g_wallet_prices_just_updated;
+    if (minutes < 60) return S.of(context).g_wallet_prices_minutes(minutes);
+    return S.of(context).g_wallet_prices_hours(minutes ~/ 60);
+  }
+
   // ─── Build ──────────────────────────────────────────────────────────────────
 
   @override
@@ -392,6 +490,8 @@ class _MarketPageState extends ConsumerState<MarketPage>
                 _TrendingTab(
                   coins: _trending,
                   loading: _trendingLoading,
+                  error: _trendingError,
+                  updatedLabel: _trendingUpdatedLabel(),
                   isFallback: _trendingIsFallback,
                   watchlistSymbols: _watchlistSymbols,
                   priceAlerts: _priceAlerts,
@@ -423,6 +523,8 @@ class _MarketPageState extends ConsumerState<MarketPage>
                   controller: _searchCtrl,
                   results: _searchResults,
                   loading: _searchLoading,
+                  error: _searchError,
+                  onRetry: () => _onSearchChanged(_searchCtrl.text),
                   watchlistSymbols: _watchlistSymbols,
                   priceAlerts: _priceAlerts,
                   onChanged: _onSearchChanged,
@@ -440,6 +542,8 @@ class _MarketPageState extends ConsumerState<MarketPage>
                   coins: _watchlistCoins,
                   symbols: _watchlistSymbols,
                   loading: _watchlistLoading,
+                  error: _watchlistError,
+                  updatedLabel: _watchlistUpdatedLabel(),
                   priceAlerts: _priceAlerts,
                   onTap: (c) => _navigateToDetail(c, _CoinSource.watchlist),
                   onToggleWatchlist: _toggleWatchlist,
@@ -455,6 +559,7 @@ class _MarketPageState extends ConsumerState<MarketPage>
                 _NewsTab(
                   articles: _news,
                   loading: _newsLoading,
+                  error: _newsError,
                   onRefresh: _loadNews,
                 ),
               ],
@@ -471,29 +576,28 @@ class _MarketPageState extends ConsumerState<MarketPage>
     Color accentColor,
   ) {
     final dividerColor = AppColorTokens.of(context).border;
+    final tabLabels = [
+      S.of(context).g_market_trending,
+      S.of(context).g_market_search,
+      S.of(context).g_market_watchlist,
+      S.of(context).g_market_news,
+    ];
+    const tabKeys = [
+      'market_tab_trending',
+      'market_tab_search',
+      'market_tab_watchlist',
+      'market_tab_news',
+    ];
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppHomeTopBar(
           leftActionKey: const ValueKey<String>('market_open_drawer'),
-          // FittedBox 防标题+徽章在固定高顶栏内垂直溢出（宽屏/大字号下曾溢出 33px）
           titleChild: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  S.of(context).g_home_market,
-                  style: AppTypography.headline.copyWith(color: textColor),
-                ),
-                if (_fearGreed != null)
-                  Padding(
-                    padding: EdgeInsets.only(top: 4.h),
-                    child: _FearGreedBadge(data: _fearGreed!),
-                  ),
-              ],
+            child: Text(
+              S.of(context).g_home_market,
+              style: AppTypography.headline.copyWith(color: textColor),
             ),
           ),
           onLeftImageClick: () {
@@ -501,68 +605,75 @@ class _MarketPageState extends ConsumerState<MarketPage>
           },
           onLeftImageUri: "assets/img/menu.png",
         ),
-        /*Padding(
-            padding: EdgeInsets.fromLTRB(20.w, 16.h, 16.w, 0),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-
-                    Text(
-                      S.of(context).g_home_market,
-                      style: TextStyle(
-                        fontSize: AppTypography.headline.fontSize,
-                        fontWeight: FontWeight.w600,
-                        color: textColor,
-                      ),
-                    ),
-                    if (_fearGreed != null)
-                      Padding(
-                        padding: EdgeInsets.only(top: 4.h),
-                        child: _FearGreedBadge(data: _fearGreed!),
-                      ),
-                  ],
+        if (_fearGreed != null)
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.space8,
+              AppSpacing.space4,
+              AppSpacing.space8,
+              0,
+            ),
+            child: _FearGreedStrip(data: _fearGreed!),
+          ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.space8,
+            AppSpacing.space4,
+            AppSpacing.space8,
+            AppSpacing.space2,
+          ),
+          child: SegmentedButton<int>(
+            showSelectedIcon: false,
+            segments: List<ButtonSegment<int>>.generate(4, (i) {
+              final selected = i == _tabController.index;
+              return ButtonSegment<int>(
+                value: i,
+                label: Text(
+                  tabLabels[i],
+                  key: ValueKey<String>(tabKeys[i]),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.caption.copyWith(
+                    color: selected ? accentColor : textColor.withAlpha(150),
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                  ),
                 ),
-              ],
+              );
+            }),
+            selected: {_tabController.index},
+            onSelectionChanged: (values) {
+              if (values.isEmpty) return;
+              final next = values.first;
+              if (next != _tabController.index) {
+                _tabController.animateTo(next);
+              }
+            },
+            style: ButtonStyle(
+              visualDensity: VisualDensity.compact,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              padding: WidgetStateProperty.all(
+                EdgeInsets.symmetric(
+                  horizontal: AppSpacing.space2,
+                  vertical: AppSpacing.space4,
+                ),
+              ),
+              backgroundColor: WidgetStateProperty.resolveWith((states) {
+                return states.contains(WidgetState.selected)
+                    ? accentColor.withValues(alpha: 0.12)
+                    : Colors.transparent;
+              }),
+              side: WidgetStateProperty.all(
+                BorderSide(color: dividerColor.withAlpha(60), width: 0.5),
+              ),
+              shape: WidgetStateProperty.all(
+                RoundedRectangleBorder(borderRadius: AppRadius.brMd),
+              ),
+              overlayColor: WidgetStateProperty.all(
+                accentColor.withValues(alpha: 0.08),
+              ),
             ),
           ),
-          SizedBox(height: 8.h),*/
-        TabBar(
-          controller: _tabController,
-          labelColor: accentColor,
-          unselectedLabelColor: textColor.withAlpha(130),
-          indicatorColor: accentColor,
-          indicatorSize: TabBarIndicatorSize.label,
-          indicatorWeight: 2.5,
-          dividerColor: dividerColor,
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
-          labelStyle: AppTypography.caption.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-          unselectedLabelStyle: AppTypography.caption.copyWith(
-            fontWeight: FontWeight.w400,
-          ),
-          tabs: [
-            Tab(
-              key: const ValueKey<String>('market_tab_trending'),
-              text: S.of(context).g_market_trending,
-            ),
-            Tab(
-              key: const ValueKey<String>('market_tab_search'),
-              text: S.of(context).g_market_search,
-            ),
-            Tab(
-              key: const ValueKey<String>('market_tab_watchlist'),
-              text: S.of(context).g_market_watchlist,
-            ),
-            Tab(
-              key: const ValueKey<String>('market_tab_news'),
-              text: S.of(context).g_market_news,
-            ),
-          ],
         ),
       ],
     );

@@ -79,83 +79,123 @@ class _CoinTile extends StatelessWidget {
     return double.tryParse(v?.toString() ?? '') ?? 0.0;
   }
 
+  Widget _coinAvatar(BuildContext context, String url, String symbol) {
+    final size = 44.w;
+    final tokens = AppColorTokens.of(context);
+    final initial = symbol.trim().isEmpty
+        ? '?'
+        : symbol.trim()[0].toUpperCase();
+    final fallback = Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: tokens.brand.withValues(alpha: 0.12),
+        shape: BoxShape.circle,
+        border: Border.all(color: tokens.border.withAlpha(60), width: 0.5),
+      ),
+      child: Center(
+        child: Text(
+          initial,
+          style: AppTypography.caption.copyWith(
+            color: tokens.brandOnTint,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+    if (url.isEmpty) return fallback;
+    return ClipRRect(
+      borderRadius: AppRadius.brPill,
+      child: ImageNetWork(
+        imageUrl: url,
+        width: size,
+        height: size,
+        builder: (context, imageUrl, placeholder) => CachedNetworkImage(
+          imageUrl: imageUrl,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          placeholder: (_, _) => fallback,
+          errorWidget: (_, _, _) => fallback,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final textColor = AppColorTokens.of(context).textPrimary;
-    final subColor = textColor.withAlpha(153);
-    final dividerColor = AppColorTokens.of(context).border;
+    final tokens = AppColorTokens.of(context);
+    final textColor = tokens.textPrimary;
+    final subColor = tokens.textSecondary;
     final isPositive = _pct24h >= 0;
-    final pctColor = isPositive
-        ? AppColorTokens.of(context).success
-        : AppColorTokens.of(context).danger;
+    final pctColor = isPositive ? tokens.success : tokens.danger;
     final showPrice = source != _CoinSource.search;
 
     return InkWell(
       onTap: onTap,
-      // 默认 splash + 可见 highlight（此前 splash 禁用 + 3% 高亮形同虚设）
-      highlightColor: AppColorTokens.of(context).brand.withValues(alpha: 0.08),
-      child: Padding(
+      borderRadius: AppRadius.brLg,
+      highlightColor: tokens.brand.withValues(alpha: 0.08),
+      child: Container(
+        margin: EdgeInsets.symmetric(
+          horizontal: AppSpacing.space8,
+          vertical: AppSpacing.space2,
+        ),
         padding: EdgeInsets.symmetric(
           horizontal: AppSpacing.space4,
           vertical: AppSpacing.space4,
         ),
+        decoration: BoxDecoration(
+          color: tokens.bgSurface,
+          borderRadius: AppRadius.brLg,
+          border: Border.all(color: tokens.border.withAlpha(50), width: 0.5),
+        ),
         child: Row(
           children: [
-            Container(
-              width: 52.w,
-              height: 52.w,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(26.r),
-                color: dividerColor.withAlpha(60),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(26.r),
-                child: ImageNetWork(
-                  imageUrl: _imageUrl,
-                  width: 52.w,
-                  height: 52.w,
-                ),
-              ),
-            ),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      if (_rank != null) ...[
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 5.w,
-                            vertical: 1.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: dividerColor.withAlpha(80),
-                            borderRadius: BorderRadius.circular(4.r),
-                          ),
-                          child: Text(
-                            '#$_rank',
-                            style: AppTypography.captionSm.copyWith(
-                              color: subColor,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 6.w),
-                      ],
-                      Flexible(
-                        child: Text(
-                          _name,
-                          style: AppTypography.caption.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: textColor,
-                          ),
-                          overflow: TextOverflow.ellipsis,
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                _coinAvatar(context, _imageUrl, _symbol),
+                if (_rank != null)
+                  Positioned(
+                    left: -AppSpacing.space2,
+                    top: -AppSpacing.space2,
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 5.w,
+                        vertical: 1.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: tokens.border.withAlpha(110),
+                        borderRadius: AppRadius.brSm,
+                      ),
+                      child: Text(
+                        '#$_rank',
+                        style: AppTypography.captionSm.copyWith(
+                          color: textColor.withAlpha(180),
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                    ],
+                    ),
+                  ),
+              ],
+            ),
+            SizedBox(width: AppSpacing.space6),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Tooltip(
+                    message: _name,
+                    child: Text(
+                      _name,
+                      style: AppTypography.caption.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: textColor,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                   SizedBox(height: 3.h),
                   Text(
@@ -169,61 +209,81 @@ class _CoinTile extends StatelessWidget {
               ),
             ),
             if (showPrice) ...[
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    _price > 0 ? '\$${_formatPrice(_price)}' : '--',
-                    style: AppTypography.caption.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: textColor,
-                    ),
-                  ),
-                  SizedBox(height: 3.h),
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 6.w,
-                      vertical: 2.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: pctColor.withAlpha(22),
-                      borderRadius: BorderRadius.circular(6.r),
-                    ),
-                    child: Text(
-                      '${isPositive ? '+' : ''}${_pct24h.toStringAsFixed(2)}%',
-                      style: AppTypography.captionSm.copyWith(
-                        color: pctColor,
-                        fontWeight: FontWeight.w600,
+              SizedBox(width: AppSpacing.space4),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: 104.w),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        _price > 0 ? '\$${_formatPrice(_price)}' : '--',
+                        style: AppTypography.caption.copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                          fontWeight: FontWeight.w600,
+                          color: textColor,
+                        ),
                       ),
-                    ),
+                      SizedBox(height: 3.h),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 6.w,
+                          vertical: 2.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: pctColor.withValues(alpha: 0.12),
+                          borderRadius: AppRadius.brSm,
+                        ),
+                        child: Text(
+                          '${isPositive ? '+' : ''}${_pct24h.toStringAsFixed(2)}%',
+                          style: AppTypography.captionSm.copyWith(
+                            color: pctColor,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              SizedBox(width: 6.w),
-            ],
-            if (_coinId.isNotEmpty)
-              // Default IconButton density keeps the 48pt hit area.
-              IconButton(
-                tooltip: S.of(context).g_alert_set,
-                onPressed: () => onSetAlert(context, coin),
-                icon: Icon(
-                  alertActive
-                      ? Icons.notifications_active_rounded
-                      : Icons.notifications_none_rounded,
-                  color: alertActive
-                      ? AppColorTokens.of(context).brand
-                      : subColor,
-                  size: 26.sp,
                 ),
               ),
-            IconButton(
-              tooltip: S.of(context).g_market_watchlist,
-              onPressed: () => onToggleWatchlist(_symbol),
-              icon: Icon(
-                inWatchlist ? Icons.star_rounded : Icons.star_outline_rounded,
-                color: inWatchlist ? AppColorTokens.highlight : subColor,
-                size: 28.sp,
+            ],
+            SizedBox(width: AppSpacing.space2),
+            if (_coinId.isNotEmpty)
+              SizedBox(
+                width: 40.w,
+                height: 40.h,
+                child: IconButton(
+                  tooltip: S.of(context).g_alert_set,
+                  onPressed: () => onSetAlert(context, coin),
+                  icon: Icon(
+                    alertActive
+                        ? Icons.notifications_active_rounded
+                        : Icons.notifications_none_rounded,
+                    color: alertActive ? tokens.brand : subColor,
+                    size: 24.sp,
+                  ),
+                  padding: EdgeInsets.zero,
+                  constraints: BoxConstraints.tightFor(
+                    width: 40.w,
+                    height: 40.h,
+                  ),
+                ),
+              ),
+            SizedBox(
+              width: 40.w,
+              height: 40.h,
+              child: IconButton(
+                tooltip: S.of(context).g_market_watchlist,
+                onPressed: () => onToggleWatchlist(_symbol),
+                icon: Icon(
+                  inWatchlist ? Icons.star_rounded : Icons.star_outline_rounded,
+                  color: inWatchlist ? AppColorTokens.highlight : subColor,
+                  size: 26.sp,
+                ),
+                padding: EdgeInsets.zero,
+                constraints: BoxConstraints.tightFor(width: 40.w, height: 40.h),
               ),
             ),
           ],
@@ -242,41 +302,73 @@ class _CoinTile extends StatelessWidget {
 class _EmptyState extends StatelessWidget {
   final IconData icon;
   final String message;
+  final String? error;
   final Future<void> Function()? onRefresh;
 
   const _EmptyState({
     required this.icon,
     required this.message,
+    this.error,
     this.onRefresh,
   });
 
   @override
   Widget build(BuildContext context) {
-    final subColor = AppColorTokens.of(context).textPrimary.withAlpha(128);
+    final tokens = AppColorTokens.of(context);
+    final subColor = tokens.textPrimary.withAlpha(128);
+    final isError = error != null && error!.isNotEmpty;
 
     Widget body = Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: AppTouch.target,
-            height: AppTouch.target,
-            decoration: BoxDecoration(
-              color: subColor.withAlpha(14),
-              shape: BoxShape.circle,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: AppTouch.target,
+              height: AppTouch.target,
+              decoration: BoxDecoration(
+                color: isError
+                    ? tokens.danger.withValues(alpha: 0.10)
+                    : subColor.withAlpha(14),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                isError ? Icons.error_outline_rounded : icon,
+                size: 48.sp,
+                color: isError ? tokens.danger : subColor.withAlpha(160),
+              ),
             ),
-            child: Icon(icon, size: 48.sp, color: subColor.withAlpha(160)),
-          ),
-          SizedBox(height: 16.h),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: AppTypography.caption.copyWith(
-              fontWeight: FontWeight.w400,
-              color: subColor,
+            SizedBox(height: 16.h),
+            Text(
+              isError ? S.of(context).g_key_5 : message,
+              textAlign: TextAlign.center,
+              style: AppTypography.caption.copyWith(
+                fontWeight: FontWeight.w500,
+                color: isError ? tokens.textPrimary : subColor,
+              ),
             ),
-          ),
-        ],
+            if (isError) ...[
+              SizedBox(height: 6.h),
+              Text(
+                error!,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.captionSm.copyWith(color: subColor),
+              ),
+              SizedBox(height: AppSpacing.space6),
+              OutlinedButton.icon(
+                key: const ValueKey<String>('market_retry_button'),
+                onPressed: onRefresh == null
+                    ? null
+                    : () => unawaited(onRefresh!()),
+                icon: Icon(Icons.refresh, size: 18.sp),
+                label: Text(S.of(context).g_key_retry),
+              ),
+            ],
+          ],
+        ),
       ),
     );
 
@@ -297,72 +389,164 @@ class _EmptyState extends StatelessWidget {
   }
 }
 
-// ─── Fear & Greed Badge ───────────────────────────────────────────────────────
-
-class _FearGreedBadge extends StatelessWidget {
-  final FearGreedData data;
-  const _FearGreedBadge({required this.data});
+class _CoinTileSkeleton extends StatelessWidget {
+  const _CoinTileSkeleton();
 
   @override
   Widget build(BuildContext context) {
+    final fill = AppColorTokens.of(context).border.withAlpha(50);
+    return Container(
+      margin: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space2,
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space4,
+        vertical: AppSpacing.space4,
+      ),
+      decoration: BoxDecoration(
+        color: AppColorTokens.of(context).bgSurface,
+        borderRadius: AppRadius.brLg,
+        border: Border.all(
+          color: AppColorTokens.of(context).border.withAlpha(50),
+          width: 0.5,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 44.w,
+            height: 44.w,
+            decoration: BoxDecoration(color: fill, shape: BoxShape.circle),
+          ),
+          SizedBox(width: AppSpacing.space6),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 96.w,
+                  height: 12.h,
+                  decoration: BoxDecoration(
+                    color: fill,
+                    borderRadius: AppRadius.brSm,
+                  ),
+                ),
+                SizedBox(height: 6.h),
+                Container(
+                  width: 48.w,
+                  height: 10.h,
+                  decoration: BoxDecoration(
+                    color: fill,
+                    borderRadius: AppRadius.brSm,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            width: 72.w,
+            height: 12.h,
+            decoration: BoxDecoration(
+              color: fill,
+              borderRadius: AppRadius.brSm,
+            ),
+          ),
+          SizedBox(width: AppSpacing.space6),
+          Container(
+            width: 24.w,
+            height: 24.w,
+            decoration: BoxDecoration(color: fill, shape: BoxShape.circle),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─── Fear & Greed Badge ───────────────────────────────────────────────────────
+
+class _FearGreedStrip extends StatelessWidget {
+  final FearGreedData data;
+  const _FearGreedStrip({required this.data});
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = AppColorTokens.of(context);
     final level = data.level;
     final color = Color(level.colorValue);
-    final bgColor = color.withAlpha(22);
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 3.h),
-          decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: BorderRadius.circular(16.r),
-            border: Border.all(color: color.withAlpha(60), width: 1),
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space6,
+        vertical: AppSpacing.space4,
+      ),
+      decoration: BoxDecoration(
+        color: tokens.bgSurface,
+        borderRadius: AppRadius.brLg,
+        border: Border.all(color: tokens.border.withAlpha(50), width: 0.5),
+      ),
+      child: Row(
+        children: [
+          Text(
+            level.emoji,
+            style: AppTypography.caption.copyWith(fontWeight: FontWeight.w400),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                level.emoji,
-                style: AppTypography.captionSm.copyWith(
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-              SizedBox(width: 4.w),
-              Text(
-                data.classification,
-                style: AppTypography.captionSm.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              SizedBox(width: 4.w),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.h),
-                decoration: BoxDecoration(
-                  color: color.withAlpha(40),
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-                child: Text(
-                  '${data.value}',
+          SizedBox(width: AppSpacing.space4),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  S.of(context).g_ui_fear_greed,
                   style: AppTypography.captionSm.copyWith(
+                    color: tokens.textSecondary,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  '${data.classification} · ${data.value}',
+                  style: AppTypography.caption.copyWith(
                     color: color,
                     fontWeight: FontWeight.w600,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        SizedBox(width: 6.w),
-        Text(
-          S.of(context).g_ui_fear_greed,
-          style: AppTypography.captionSm.copyWith(
-            fontWeight: FontWeight.w400,
-            color: AppColorTokens.of(context).textPrimary.withAlpha(90),
+          SizedBox(width: AppSpacing.space6),
+          SizedBox(
+            width: 72.w,
+            height: 6.h,
+            child: Stack(
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    color: tokens.border.withAlpha(60),
+                    borderRadius: AppRadius.brPill,
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FractionallySizedBox(
+                    widthFactor: (data.value / 100).clamp(0.0, 1.0),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: color,
+                        borderRadius: AppRadius.brPill,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
