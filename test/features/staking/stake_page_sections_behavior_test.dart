@@ -291,4 +291,63 @@ void main() {
     expect(decoration.focusedErrorBorder, none);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'stake button invites an amount and shows the minimum as helper text',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        wrapForTest(StakePage(protocol: StakingProtocols.ethLido)),
+      );
+      await tester.pumpAndSettle();
+
+      // Untouched form: disabled primary button reads as an invitation, and the
+      // minimum is demoted to a caption instead of the button label.
+      expect(find.text(S.current.g_ui3_enter_amount), findsOneWidget);
+      expect(
+        find.text(
+          '${S.current.g_key_stake_min_stake}: ${StakingProtocols.ethLido.minStakeAmount} ${StakingProtocols.ethLido.chainSymbol}',
+        ),
+        findsOneWidget,
+      );
+
+      // Once an amount is typed the primary action takes over the label.
+      await tester.enterText(find.byType(TextField).first, '1');
+      await tester.pumpAndSettle();
+      expect(
+        find.widgetWithText(AppButton, S.current.g_key_stake_stake),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('segmented selector stays in sync with the tab view', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      wrapForTest(StakePage(protocol: StakingProtocols.ethLido)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SegmentedButton<int>), findsOneWidget);
+    final selector = tester.widget<SegmentedButton<int>>(
+      find.byType(SegmentedButton<int>),
+    );
+    expect(selector.selected, {0});
+
+    // Tapping "Unstake" moves the controller, which rebuilds the selector.
+    await tester.tap(find.text(S.current.g_key_stake_unstake).first);
+    await tester.pumpAndSettle();
+    final updated = tester.widget<SegmentedButton<int>>(
+      find.byType(SegmentedButton<int>),
+    );
+    expect(updated.selected, {1});
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -20,8 +20,14 @@ mixin _StakeViewsMixin
       builder: (context, _) {
         final provider = _provider;
         return Container(
-          margin: EdgeInsets.all(AppSpacing.space8),
-          padding: EdgeInsets.all(AppSpacing.space6),
+          margin: EdgeInsets.symmetric(
+            horizontal: AppSpacing.space8,
+            vertical: AppSpacing.space4,
+          ),
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.space6,
+            vertical: AppSpacing.space6,
+          ),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
@@ -31,7 +37,7 @@ mixin _StakeViewsMixin
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: AppRadius.brMd,
+            borderRadius: AppRadius.brXl,
           ),
           child: Row(
             children: [
@@ -107,24 +113,36 @@ mixin _StakeViewsMixin
                 ),
               ),
 
-              // APY
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    '${provider.currentApy.toStringAsFixed(1)}%',
-                    style: AppTypography.title.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
+              // APY — the headline number, wrapped in a soft chip so it reads
+              // as the key selling point at a glance.
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.space4,
+                  vertical: AppSpacing.space2,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white24,
+                  borderRadius: AppRadius.brMd,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '${provider.currentApy.toStringAsFixed(1)}%',
+                      style: AppTypography.displayLg.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
                     ),
-                  ),
-                  Text(
-                    'APY',
-                    style: AppTypography.caption.copyWith(
-                      color: Colors.white70,
+                    Text(
+                      S.of(context).g_key_stake_apy,
+                      style: AppTypography.caption.copyWith(
+                        color: Colors.white70,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
@@ -156,41 +174,52 @@ mixin _StakeViewsMixin
   // ── Tab bar ─────────────────────────────────────────────────────────────
 
   Widget _buildTabBar(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-      ),
-      child: TabBar(
-        controller: _tabController,
-        indicator: BoxDecoration(
-          color: AppColorTokens.of(context).brandFill,
-          borderRadius: AppRadius.brMd,
-        ),
-        labelColor: Colors.white,
-        unselectedLabelColor: AppColorTokens.of(context).textSubtitle,
-        labelStyle: AppTypography.body.copyWith(fontWeight: FontWeight.w600),
-        tabs: [
-          Tab(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
-                child: Text(S.of(context).g_key_stake_stake),
+    final c = AppColorTokens.of(context);
+    // Segmented capsule instead of a full-width underline tab bar. It stays
+    // in sync with the TabController (including swipes) via ListenableBuilder,
+    // so TabBarView and the selector never disagree.
+    return Padding(
+      padding: AppSpacing.pageHorizontal,
+      child: ListenableBuilder(
+        listenable: _tabController,
+        builder: (context, _) {
+          return SegmentedButton<int>(
+            segments: [
+              ButtonSegment(
+                value: 0,
+                label: Text(S.of(context).g_key_stake_stake),
+              ),
+              ButtonSegment(
+                value: 1,
+                label: Text(S.of(context).g_key_stake_unstake),
+              ),
+            ],
+            selected: {_tabController.index},
+            showSelectedIcon: false,
+            onSelectionChanged: (selection) {
+              _tabController.animateTo(selection.first);
+            },
+            style: ButtonStyle(
+              backgroundColor: WidgetStateProperty.resolveWith((states) {
+                return states.contains(WidgetState.selected)
+                    ? c.brandFill
+                    : c.bgSurface;
+              }),
+              foregroundColor: WidgetStateProperty.resolveWith((states) {
+                return states.contains(WidgetState.selected)
+                    ? Colors.white
+                    : c.textSubtitle;
+              }),
+              textStyle: WidgetStateProperty.all(
+                AppTypography.body.copyWith(fontWeight: FontWeight.w600),
+              ),
+              side: WidgetStateProperty.all(BorderSide(color: c.border)),
+              padding: WidgetStateProperty.all(
+                EdgeInsets.symmetric(vertical: AppSpacing.space4),
               ),
             ),
-          ),
-          Tab(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
-                child: Text(S.of(context).g_key_stake_unstake),
-              ),
-            ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -218,9 +247,7 @@ mixin _StakeViewsMixin
                 SizedBox(height: AppSpacing.space6),
               ],
 
-              // Amount input
-              _buildSectionTitle(context, S.of(context).g_key_stake_amount),
-              SizedBox(height: AppSpacing.space4),
+              // Amount input (label and balance are rendered inside it)
               _buildAmountInput(context),
               SizedBox(height: AppSpacing.space4),
               _buildQuickAmountButtons(context),

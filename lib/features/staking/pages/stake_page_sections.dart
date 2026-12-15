@@ -241,45 +241,47 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
   // ── Unstake amount input (ATOM partial unbond) ──────────────────────────
 
   Widget _buildUnstakeAmountInput(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: _unstakeAmountController,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
-              ],
-              style: AppTypography.headline.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppColorTokens.of(context).textPrimary,
-              ),
-              decoration: _borderlessInputDecoration(
-                hintText: '0.0',
-                hintStyle: TextStyle(
-                  color: AppColorTokens.of(context).textSubtitle,
+    final c = AppColorTokens.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: c.border, width: 1)),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _unstakeAmountController,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+                  ],
+                  style: AppTypography.displayLg.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: c.textPrimary,
+                  ),
+                  decoration: _borderlessInputDecoration(
+                    hintText: '0.0',
+                    hintStyle: TextStyle(color: c.textTertiary),
+                  ),
+                  onChanged: (_) => setState(() => _errorMessage = ''),
                 ),
               ),
-              onChanged: (_) => setState(() => _errorMessage = ''),
-            ),
+              SizedBox(width: AppSpacing.space4),
+              Text(
+                widget.protocol.chainSymbol,
+                style: AppTypography.title.copyWith(color: c.textPrimary),
+              ),
+            ],
           ),
-          Text(
-            widget.protocol.chainSymbol,
-            style: AppTypography.body.copyWith(
-              fontWeight: FontWeight.w600,
-              color: AppColorTokens.of(context).textPrimary,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -321,19 +323,27 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
               },
               child: Container(
                 padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-                margin: EdgeInsets.only(right: ScreenUtil().setWidth(8)),
+                margin: EdgeInsets.only(right: AppSpacing.space4),
                 decoration: BoxDecoration(
-                  color: AppColorTokens.of(context).bgSurface,
-                  borderRadius: AppRadius.brSm,
+                  color: pct.$2 >= 1.0
+                      ? AppColorTokens.of(context).brandSubtle
+                      : Colors.transparent,
+                  borderRadius: AppRadius.brMd,
+                  border: Border.all(
+                    color: pct.$2 >= 1.0
+                        ? AppColorTokens.of(context).brand
+                        : AppColorTokens.of(context).border,
+                    width: pct.$2 >= 1.0 ? 1.5 : 1,
+                  ),
                 ),
                 child: Center(
                   child: Text(
                     pct.$1,
-                    // Orange caption was ~2.2:1 on the chip; use the
-                    // primary label color.
                     style: AppTypography.caption.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: AppColorTokens.of(context).textPrimary,
+                      fontWeight: FontWeight.w700,
+                      color: pct.$2 >= 1.0
+                          ? AppColorTokens.of(context).brandOnTint
+                          : AppColorTokens.of(context).textSecondary,
                     ),
                   ),
                 ),
