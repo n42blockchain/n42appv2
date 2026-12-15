@@ -27,44 +27,57 @@ mixin StakingHomePageWidgetsMixin
   // ── Tab bar ──────────────────────────────────────────────────────────────────
 
   Widget buildTabBar(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.symmetric(
+    final c = AppColorTokens.of(context);
+    // Segmented capsule, matching the stake detail page. ListenableBuilder
+    // keeps it in sync with TabBarView on both tap and swipe.
+    return Padding(
+      padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.space8,
         vertical: AppSpacing.space4,
       ),
-      decoration: BoxDecoration(
-        color: _themeColor(AppThemeKeys.itemBgColor),
-        borderRadius: AppRadius.brMd,
-      ),
-      child: TabBar(
-        controller: tabController,
-        indicator: BoxDecoration(
-          color: _themeColor(AppThemeKeys.mainBlueColor),
-          borderRadius: AppRadius.brMd,
-        ),
-        labelColor: Colors.white,
-        unselectedLabelColor: _themeColor(AppThemeKeys.itemSubtitleTextColor),
-        labelStyle: AppTypography.bodySm.copyWith(fontWeight: FontWeight.w600),
-        unselectedLabelStyle: AppTypography.bodySm.copyWith(
-          fontWeight: FontWeight.normal,
-        ),
-        labelPadding: EdgeInsets.symmetric(horizontal: AppSpacing.space2),
-        tabs: [
-          _fittedTab(S.of(context).g_key_stake_protocols),
-          _fittedTab(S.of(context).g_key_stake_positions),
-        ],
-      ),
-    );
-  }
-
-  Widget _fittedTab(String label) {
-    return Tab(
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
-          child: Text(label),
-        ),
+      child: ListenableBuilder(
+        listenable: tabController,
+        builder: (context, _) {
+          return SegmentedButton<int>(
+            segments: [
+              ButtonSegment(
+                value: 0,
+                label: Text(S.of(context).g_key_stake_protocols),
+              ),
+              ButtonSegment(
+                value: 1,
+                label: Text(S.of(context).g_key_stake_positions),
+              ),
+            ],
+            selected: {tabController.index},
+            showSelectedIcon: false,
+            onSelectionChanged: (selection) {
+              tabController.animateTo(selection.first);
+            },
+            style: ButtonStyle(
+              backgroundColor: WidgetStateProperty.resolveWith((states) {
+                return states.contains(WidgetState.selected)
+                    ? c.brandFill
+                    : c.bgSurface;
+              }),
+              foregroundColor: WidgetStateProperty.resolveWith((states) {
+                return states.contains(WidgetState.selected)
+                    ? Colors.white
+                    : c.textSubtitle;
+              }),
+              textStyle: WidgetStateProperty.all(
+                AppTypography.bodySm.copyWith(fontWeight: FontWeight.w600),
+              ),
+              side: WidgetStateProperty.all(BorderSide(color: c.border)),
+              padding: WidgetStateProperty.all(
+                EdgeInsets.symmetric(
+                  horizontal: AppSpacing.space8,
+                  vertical: AppSpacing.space4,
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -92,21 +105,25 @@ mixin StakingHomePageWidgetsMixin
 
   Widget _buildProtocolCard(BuildContext context, StakingProtocol protocol) {
     return Padding(
-      padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(16)),
+      padding: EdgeInsets.only(bottom: AppSpacing.space4),
       child: Material(
         // Card fill on the Material so the ripple is not hidden under it.
         color: _themeColor(AppThemeKeys.itemBgColor),
-        borderRadius: AppRadius.brMd,
+        borderRadius: AppRadius.brXl,
         child: InkWell(
           onTap: () => navigateToStakePage(context, protocol),
-          borderRadius: AppRadius.brMd,
-          child: Container(
-            padding: EdgeInsets.all(AppSpacing.space6),
+          borderRadius: AppRadius.brXl,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.space6,
+              vertical: AppSpacing.space6,
+            ),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // 协议 Logo
+                // 协议 Logo — circular avatar to match the detail page.
                 ClipRRect(
-                  borderRadius: AppRadius.brLg,
+                  borderRadius: AppRadius.brPill,
                   child: protocol.logoUri.isNotEmpty
                       ? Image.network(
                           protocol.logoUri,
@@ -184,9 +201,11 @@ mixin StakingHomePageWidgetsMixin
 
   Widget _buildApyColumn(BuildContext context, StakingProtocol protocol) {
     final isApyLoading = loadingApys && !liveApys.containsKey(protocol.id);
+    final c = AppColorTokens.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisSize: MainAxisSize.min,
       children: [
         isApyLoading
             ? SizedBox(
@@ -194,27 +213,27 @@ mixin StakingHomePageWidgetsMixin
                 height: ScreenUtil().setWidth(20),
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    AppColorTokens.of(context).success,
-                  ),
+                  valueColor: AlwaysStoppedAnimation<Color>(c.success),
                 ),
               )
-            : Text(
-                '${(liveApys[protocol.id] ?? protocol.apy).toStringAsFixed(1)}%',
-                style: AppTypography.headline.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColorTokens.of(context).success,
+            : FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '${(liveApys[protocol.id] ?? protocol.apy).toStringAsFixed(1)}%',
+                  style: AppTypography.titleLg.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: c.success,
+                  ),
                 ),
               ),
         Text(
           isApyLoading
               ? S.of(context).g_key_stake_updating
               : S.of(context).g_key_stake_apy,
-          style: AppTypography.caption.copyWith(
-            color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
-          ),
+          style: AppTypography.caption.copyWith(color: c.textSubtitle),
         ),
         SizedBox(height: AppSpacing.space2),
+        // Unbonding period as a quiet caption so it doesn't compete with APY.
         Text(
           protocol.unbondingPeriodDays > 0
               ? S
@@ -223,9 +242,7 @@ mixin StakingHomePageWidgetsMixin
                       protocol.unbondingPeriodDays.toString(),
                     )
               : S.of(context).g_key_stake_no_lock,
-          style: AppTypography.caption.copyWith(
-            color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
-          ),
+          style: AppTypography.caption.copyWith(color: c.textTertiary),
         ),
       ],
     );

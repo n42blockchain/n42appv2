@@ -215,7 +215,10 @@ mixin _StakeViewsMixin
               ),
               side: WidgetStateProperty.all(BorderSide(color: c.border)),
               padding: WidgetStateProperty.all(
-                EdgeInsets.symmetric(vertical: AppSpacing.space4),
+                EdgeInsets.symmetric(
+                  horizontal: AppSpacing.space8,
+                  vertical: AppSpacing.space4,
+                ),
               ),
             ),
           );
