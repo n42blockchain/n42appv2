@@ -11,10 +11,10 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/bridge/pages/bridge_home_page.dart';
 import 'package:n42_wallet/features/airdrop/pages/airdrop_home_page.dart';
 import 'package:n42_wallet/features/earn/provider/earn_provider.dart';
+import 'package:n42_wallet/core/providers/core_providers.dart';
 import 'package:n42_wallet/features/loyalty/pages/loyalty_home_page.dart';
 import 'package:n42_wallet/features/staking/pages/staking_home_page.dart';
 import 'package:n42_wallet/features/hardware_wallet/pages/hardware_wallet_page.dart';
-import 'package:n42_wallet/features/mining_v2/pages/mining_today_v2.dart';
 import 'package:n42_wallet/features/wallet/pages/gas/gas_tracker_page.dart';
 import 'package:n42_wallet/features/wallet/pages/batch_transfer/batch_transfer_select_page.dart';
 import 'package:n42_wallet/features/wallet/pages/perps/perps_page.dart';
@@ -26,6 +26,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 /// 页面区域 mixin：主要功能区、快捷工具
 mixin EarnPageSectionsMixin
     on ConsumerState<EarnPage>, EarnPageLogicMixin, EarnPageWidgetsMixin {
+  /// Mining 是 HomePage 的常驻 tab（index 1，Android/iOS 一致），它依赖
+  /// HomePage 的 Scaffold 提供底部导航条与 drawer。旧实现用 Navigator.push
+  /// 把它当独立全屏页面推出，导致底部导航消失、左上角菜单 openDrawer() 失效。
+  /// 正确做法是切回 HomePage 的 Mining tab，让页面回到主导航容器内。
+  static const int miningTabIndex = 1;
+
+  void _openMiningTab() {
+    ref.read(homeTabIndexProvider.notifier).state = miningTabIndex;
+  }
+
   // ──────────────────────────────────────────────────────────────────────────
   //  主要功能区（含 Mining + Swap）
   // ──────────────────────────────────────────────────────────────────────────
@@ -74,10 +84,7 @@ mixin EarnPageSectionsMixin
                   icon: Icons.developer_board_rounded,
                   gradientColors: const [Color(0xFFF7931A), Color(0xFFFFD700)],
                   badge: 'N42',
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const MiningTodayV2()),
-                  ),
+                  onTap: _openMiningTab,
                 ),
                 // iOS 商店审核对 DEX/交易所类功能审查严格(Guideline 3.1.5),
                 // 该卡片(Buy N42)在 iOS 上隐藏,仅 Android 保留。
