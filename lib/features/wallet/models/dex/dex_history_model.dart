@@ -25,17 +25,28 @@ class DexHistoryModel {
 
   factory DexHistoryModel.fromJson(Map<String, dynamic> json) =>
       DexHistoryModel(
-        orderId: json['order_id'] as String? ?? '',
-        chain: json['chain'] as String? ?? '',
-        tokenInSymbol: json['token_in_symbol'] as String? ?? '',
-        tokenOutSymbol: json['token_out_symbol'] as String? ?? '',
-        amountIn: json['amount_in'] as String? ?? '',
-        amountOut: json['amount_out'] as String? ?? '',
-        source: json['source'] as String? ?? '',
-        txHash: json['tx_hash'] as String? ?? '',
-        status: json['status'] as int? ?? 0,
-        createdAt: json['created_at'] as int? ?? 0,
+        orderId: _text(json['order_id']),
+        chain: _text(json['chain']),
+        tokenInSymbol: _text(json['token_in_symbol']),
+        tokenOutSymbol: _text(json['token_out_symbol']),
+        amountIn: _text(json['amount_in']),
+        amountOut: _text(json['amount_out']),
+        source: _text(json['source']),
+        txHash: _text(json['tx_hash']),
+        status: _int(json['status']),
+        createdAt: _int(json['created_at']),
       );
+
+  static String _text(Object? value) => value?.toString() ?? '';
+
+  /// The backend may send ints, num or numeric strings; never let one odd
+  /// field crash the whole history list.
+  static int _int(Object? value) {
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value) ?? 0;
+    return 0;
+  }
 
   String get statusText {
     switch (status) {

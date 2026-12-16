@@ -22,12 +22,26 @@ class CandlestickChart extends StatelessWidget {
   /// Fraction of height devoted to volume bars (0 = no volume section).
   final double volumeHeightRatio;
 
+  /// Optional theme-aware colors. Defaults keep legacy callers unchanged.
+  final Color? upColor;
+  final Color? downColor;
+  final Color? gridColor;
+  final Color? labelColor;
+  final Color? labelBackgroundColor;
+  final double labelFontSize;
+
   const CandlestickChart({
     super.key,
     required this.ohlcData,
     this.volumeData = const [],
     this.height = 260,
     this.volumeHeightRatio = 0.22,
+    this.upColor,
+    this.downColor,
+    this.gridColor,
+    this.labelColor,
+    this.labelBackgroundColor,
+    this.labelFontSize = 9,
   });
 
   @override
@@ -47,6 +61,12 @@ class CandlestickChart extends StatelessWidget {
           isDark: isDark,
           // [FIX] Honour caller's ratio only when volume data is present.
           volumeHeightRatio: volumeData.isEmpty ? 0.0 : volumeHeightRatio,
+          upColor: upColor ?? _CandlestickPainter._upColor,
+          downColor: downColor ?? _CandlestickPainter._downColor,
+          gridColor: gridColor ?? _CandlestickPainter._gridColor,
+          labelColor: labelColor ?? _CandlestickPainter._labelColor,
+          labelBackgroundColor: labelBackgroundColor ?? Colors.transparent,
+          labelFontSize: labelFontSize,
         ),
       ),
     );
@@ -58,6 +78,12 @@ class _CandlestickPainter extends CustomPainter {
   final List<double> volumeData;
   final bool isDark;
   final double volumeHeightRatio;
+  final Color upColor;
+  final Color downColor;
+  final Color gridColor;
+  final Color labelColor;
+  final Color labelBackgroundColor;
+  final double labelFontSize;
 
   static const Color _upColor = Color(0xFF44A677);
   static const Color _downColor = Color(0xFFD9445A);
@@ -69,6 +95,12 @@ class _CandlestickPainter extends CustomPainter {
     required this.volumeData,
     required this.isDark,
     required this.volumeHeightRatio,
+    required this.upColor,
+    required this.downColor,
+    required this.gridColor,
+    required this.labelColor,
+    required this.labelBackgroundColor,
+    required this.labelFontSize,
   });
 
   @override
@@ -142,19 +174,15 @@ class _CandlestickPainter extends CustomPainter {
       ..strokeWidth = 1.0
       ..style = PaintingStyle.stroke;
     final bodyPaint = Paint()..style = PaintingStyle.fill;
-    final dojiPaint = Paint()
-      ..strokeWidth = 1.5
-      ..style = PaintingStyle.stroke;
     final volPaint = Paint()..style = PaintingStyle.fill;
 
     for (int i = 0; i < n; i++) {
       final d = ohlcData[i];
       final cx = candleSlotW * i + candleSlotW / 2;
 
-      final color = d.isBullish ? _upColor : _downColor;
+      final color = d.isBullish ? upColor : downColor;
       wickPaint.color = color;
       bodyPaint.color = color;
-      dojiPaint.color = color;
 
       final highY = toY(d.high);
       final lowY = toY(d.low);
@@ -164,22 +192,18 @@ class _CandlestickPainter extends CustomPainter {
       // Wick
       canvas.drawLine(Offset(cx, highY), Offset(cx, lowY), wickPaint);
 
-      // Body
+      // Body. A min-height bar keeps flat/doji candles from rendering as
+      // disconnected dashed fragments when the price barely moves.
       final bodyTop = min(openY, closeY);
       final bodyBottom = max(openY, closeY);
-      if ((bodyBottom - bodyTop) < 1.0) {
-        // Doji – draw a horizontal line instead of a zero-height rect.
-        canvas.drawLine(
-          Offset(cx - halfBody, bodyTop),
-          Offset(cx + halfBody, bodyTop),
-          dojiPaint,
-        );
-      } else {
-        canvas.drawRect(
-          Rect.fromLTRB(cx - halfBody, bodyTop, cx + halfBody, bodyBottom),
-          bodyPaint,
-        );
-      }
+      final shownTop = (bodyBottom - bodyTop) < 2.0 ? bodyTop - 1.0 : bodyTop;
+      final shownBottom = (bodyBottom - bodyTop) < 2.0
+          ? shownTop + 2.0
+          : bodyBottom;
+      canvas.drawRect(
+        Rect.fromLTRB(cx - halfBody, shownTop, cx + halfBody, shownBottom),
+        bodyPaint,
+      );
 
       // Volume bar
       if (alignedVolumes.isNotEmpty && volH > 0) {
@@ -206,7 +230,7 @@ class _CandlestickPainter extends CustomPainter {
         Offset(0, chartH),
         Offset(size.width, chartH),
         Paint()
-          ..color = _gridColor
+          ..color = gridColor
           ..strokeWidth = 0.5,
       );
     }
@@ -216,7 +240,7 @@ class _CandlestickPainter extends CustomPainter {
     final gridPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.5
-      ..color = _gridColor;
+      ..color = gridColor;
     const steps = 4;
     for (int i = 1; i < steps; i++) {
       final y = chartH * i / steps;
@@ -240,17 +264,31 @@ class _CandlestickPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: label,
-          style: const TextStyle(
-            color: _labelColor,
-            fontSize: 9,
+          style: TextStyle(
+            color: labelColor,
+            fontSize: labelFontSize,
             fontWeight: FontWeight.w400,
           ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
       // Only draw if the label fits within the chart area.
-      if (y - tp.height / 2 >= 0 && y + tp.height / 2 <= chartH) {
-        tp.paint(canvas, Offset(size.width - tp.width - 2, y - tp.height / 2));
+      final left = size.width - tp.width - 6;
+      final top = y - tp.height / 2;
+      if (top >= 0 && top + tp.height <= chartH) {
+        if (labelBackgroundColor.a > 0) {
+          canvas.drawRRect(
+            RRect.fromLTRBR(
+              left - 4,
+              top - 2,
+              size.width - 2,
+              top + tp.height + 2,
+              const Radius.circular(3),
+            ),
+            Paint()..color = labelBackgroundColor,
+          );
+        }
+        tp.paint(canvas, Offset(left, top));
       }
     }
   }
@@ -270,6 +308,12 @@ class _CandlestickPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _CandlestickPainter old) {
     return old.isDark != isDark ||
+        old.upColor != upColor ||
+        old.downColor != downColor ||
+        old.gridColor != gridColor ||
+        old.labelColor != labelColor ||
+        old.labelBackgroundColor != labelBackgroundColor ||
+        old.labelFontSize != labelFontSize ||
         !listEquals(old.ohlcData, ohlcData) ||
         !listEquals(old.volumeData, volumeData);
   }

@@ -54,9 +54,11 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
         ],
       ),
       body: SafeArea(
-        child: Stack(
+        // Fixed bottom action + scrollable content, without a hardcoded
+        // spacer that breaks on short/large screens.
+        child: Column(
           children: [
-            Positioned.fill(
+            Expanded(
               child: RefreshIndicator(
                 onRefresh: () async {
                   if (load == Load.finish || load == Load.error) {
@@ -76,35 +78,10 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
                   physics: const AlwaysScrollableScrollPhysics(),
                   child: Column(
                     children: [
-                      SwapAstPayWidget(
-                        payController: payTextEditingController,
-                        payNode: payNode,
-                        getNode: getNode,
-                        youPay: youPay,
-                        payCoinModel: payCoinModel,
-                        token: token,
-                        hasValidInput: checkPayInput(),
-                        swapAstList: swapAstList,
-                        regular: _regular,
-                        onPayChanged: (v) => payInput(value: v),
-                        onPayEditingComplete: payInput,
-                        onChainSelected: _onChainSelected,
-                        onAddToken: init,
-                        onCloseKeyboard: closeKeyboard,
-                      ),
-                      SwapAstGetWidget(
-                        getController: getTextEditingController,
-                        getNode: getNode,
-                        payNode: payNode,
-                        getCoinModel: getCoinModel,
-                        getLoad: getLoad,
-                        onGetChanged: (v) => getInput(value: v),
-                        onGetEditingComplete: getInput,
-                      ),
+                      _buildSwapCard(context),
                       SwapAstPriceWidget(
                         youPay: youPay,
                         getCoinModel: getCoinModel,
-                        regular: _regular,
                       ),
                       SwapAstPercentWidget(onPercentTap: percentTap),
                       SwapAstMinerFeeWidget(
@@ -118,7 +95,7 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
                         onToggle: _toggleReadStatement,
                       ),
                       if (errorMessage.isNotEmpty) _errorWidget(context),
-                      SizedBox(height: ScreenUtil().setWidth(130)),
+                      SizedBox(height: AppSpacing.space8),
                     ],
                   ),
                 ),
@@ -135,20 +112,114 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
     );
   }
 
-  Widget _errorWidget(BuildContext context) {
+  /// Pay and get share one card, separated by a divider and a static
+  /// direction marker (the target token is fixed, so no flip affordance).
+  Widget _buildSwapCard(BuildContext context) {
+    final tokens = AppColorTokens.of(context);
     return Container(
-      margin: EdgeInsets.all(AppSpacing.space8),
-      padding: EdgeInsets.all(AppSpacing.space8),
+      margin: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space8,
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space4,
+      ),
       decoration: BoxDecoration(
-        color: AppColorTokens.of(context).dangerBg,
+        color: AppThemeUtils.getColorByKey(
+          context,
+          AppThemeKeys.itemBgColor4.name,
+        ),
+        borderRadius: AppRadius.brLg,
+        border: Border.all(color: tokens.border),
+      ),
+      child: Column(
+        children: [
+          SwapAstPayWidget(
+            payController: payTextEditingController,
+            payNode: payNode,
+            getNode: getNode,
+            youPay: youPay,
+            payCoinModel: payCoinModel,
+            token: token,
+            hasValidInput: checkPayInput(),
+            swapAstList: swapAstList,
+            regular: _regular,
+            embedded: true,
+            onPayChanged: (v) => payInput(value: v),
+            onPayEditingComplete: payInput,
+            onChainSelected: _onChainSelected,
+            onAddToken: init,
+            onCloseKeyboard: closeKeyboard,
+          ),
+          _buildDirectionDivider(context),
+          SwapAstGetWidget(
+            getController: getTextEditingController,
+            getNode: getNode,
+            payNode: payNode,
+            getCoinModel: getCoinModel,
+            getLoad: getLoad,
+            embedded: true,
+            onGetChanged: (v) => getInput(value: v),
+            onGetEditingComplete: getInput,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDirectionDivider(BuildContext context) {
+    final tokens = AppColorTokens.of(context);
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
+      child: Row(
+        children: [
+          Expanded(child: Divider(color: tokens.border, height: 1)),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
+            child: Icon(
+              Icons.south,
+              size: ScreenUtil().setWidth(40),
+              color: tokens.brand,
+            ),
+          ),
+          Expanded(child: Divider(color: tokens.border, height: 1)),
+        ],
+      ),
+    );
+  }
+
+  Widget _errorWidget(BuildContext context) {
+    final tokens = AppColorTokens.of(context);
+    return Container(
+      margin: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space2,
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space4,
+        vertical: AppSpacing.space4,
+      ),
+      decoration: BoxDecoration(
+        color: tokens.dangerBg,
         borderRadius: AppRadius.brMd,
       ),
-      child: Text(
-        errorMessage,
-        style: AppTypography.body.copyWith(
-          color: AppColorTokens.of(context).danger,
-        ),
-        textAlign: TextAlign.center,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: ScreenUtil().setWidth(32),
+            color: tokens.danger,
+          ),
+          SizedBox(width: AppSpacing.space4),
+          Expanded(
+            child: Text(
+              errorMessage,
+              style: AppTypography.bodySm.copyWith(color: tokens.danger),
+            ),
+          ),
+        ],
       ),
     );
   }

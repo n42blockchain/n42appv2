@@ -154,4 +154,34 @@ void main() {
     expect(prefs.getString('gasAlertSettings'), contains('ETH'));
     expect(prefs.getString('gasAlertSettings'), contains('24.5'));
   });
+
+  testWidgets('threshold field gains focus when tapped', (tester) async {
+    await openTracker(tester);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byWidgetPredicate((w) => w is AppBar),
+        matching: find.byTooltip('Gas Alert'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ethereum').last);
+    await tester.pumpAndSettle();
+
+    final field = find.byType(TextField);
+    expect(field, findsOneWidget);
+
+    // Tapping the input must focus it (so the soft keyboard/caret appears).
+    // A widget layered on top that swallows taps breaks this.
+    final editable = tester.widget<EditableText>(
+      find.descendant(of: field, matching: find.byType(EditableText)),
+    );
+    await tester.tap(field);
+    await tester.pump();
+    expect(
+      editable.focusNode.hasFocus,
+      isTrue,
+      reason: 'threshold input should receive focus on tap',
+    );
+  });
 }

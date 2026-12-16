@@ -115,7 +115,9 @@ void main() {
     state.load = Load.finish;
     state.youPay.balance = 12.0;
     state.percentTap(25);
-    expect(state.payTextEditingController.text, '3.0');
+    // Clean formatting drops trailing zeros ("3.0" -> "3") while keeping
+    // the value parseable by double.tryParse on the reverse conversion.
+    expect(state.payTextEditingController.text, '3');
     expect(state.getTextEditingController.text, '1.2');
 
     state.payTextEditingController.text = 'unchanged';

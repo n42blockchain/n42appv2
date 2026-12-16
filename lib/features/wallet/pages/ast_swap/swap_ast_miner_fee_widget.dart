@@ -45,48 +45,60 @@ class SwapAstMinerFeeWidget extends StatelessWidget {
         : CoinType.N.name;
     final feeStrings = _buildFeeStrings(context, title);
 
+    final tokens = AppColorTokens.of(context);
+    final rows = <Widget>[
+      _buildFeeRow(
+        context,
+        label: S.of(context).g_key_29,
+        value:
+            '${payCoinModel!.balanceStringAll()} ${payCoinModel!.coin['unit'] ?? ""}',
+        valueColor: AppThemeUtils.getColorByKey(
+          context,
+          AppThemeKeys.mainButtonBgColor.name,
+        ),
+      ),
+      _buildFeeRow(
+        context,
+        label: S.of(context).g_key_t_15,
+        value: feeStrings.gasPriceStr,
+      ),
+      if (feeStrings.gasLimitStr != null)
+        _buildFeeRow(
+          context,
+          label: S.of(context).g_key_101,
+          value: feeStrings.gasLimitStr!,
+        ),
+      _buildFeeRow(
+        context,
+        label: S.of(context).g_key_t_16,
+        value: feeStrings.totalGasPriceStr,
+        valueColor: feeStrings.totalGasPriceColor,
+        emphasize: true,
+        showWarningIcon: feeStrings.insufficient,
+      ),
+    ];
+
+    // Insert hairline dividers between rows for even, predictable rhythm.
+    final withDividers = <Widget>[];
+    for (var i = 0; i < rows.length; i++) {
+      if (i > 0) {
+        withDividers.add(Divider(color: tokens.border, height: 1));
+      }
+      withDividers.add(rows[i]);
+    }
+
     return Container(
-      alignment: Alignment.center,
+      width: double.infinity,
       margin: AppSpacing.pageHorizontal,
-      padding: EdgeInsets.all(AppSpacing.space8),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space4,
+      ),
       decoration: BoxDecoration(
         borderRadius: AppRadius.brMd,
-        color: AppColorTokens.of(context).bgSurface,
+        color: tokens.bgSurface,
       ),
-      child: Column(
-        children: [
-          _buildFeeRow(
-            context,
-            label: S.of(context).g_key_29,
-            value:
-                '${payCoinModel!.balanceStringAll()} ${payCoinModel!.coin['unit'] ?? ""}',
-            valueColor: AppThemeUtils.getColorByKey(
-              context,
-              AppThemeKeys.mainButtonBgColor.name,
-            ),
-          ),
-          _buildFeeRow(
-            context,
-            label: S.of(context).g_key_t_15,
-            value: feeStrings.gasPriceStr,
-          ),
-          if (feeStrings.gasLimitStr != null)
-            _buildFeeRow(
-              context,
-              label: S.of(context).g_key_101,
-              value: feeStrings.gasLimitStr!,
-              topMargin: true,
-            ),
-          _buildFeeRow(
-            context,
-            label: S.of(context).g_key_t_16,
-            value: feeStrings.totalGasPriceStr,
-            valueColor: feeStrings.totalGasPriceColor,
-            topMargin: true,
-            showWarningIcon: feeStrings.insufficient,
-          ),
-        ],
-      ),
+      child: Column(children: withDividers),
     );
   }
 
@@ -151,37 +163,42 @@ class SwapAstMinerFeeWidget extends StatelessWidget {
     required String label,
     required String value,
     Color? valueColor,
-    bool topMargin = false,
+    bool emphasize = false,
     bool showWarningIcon = false,
   }) {
-    return Container(
-      alignment: Alignment.center,
-      margin: topMargin
-          ? EdgeInsets.only(top: AppSpacing.space8)
-          : EdgeInsets.only(bottom: AppSpacing.space8),
+    final tokens = AppColorTokens.of(context);
+    final labelStyle = (emphasize ? AppTypography.body : AppTypography.bodySm)
+        .copyWith(
+          color: emphasize ? tokens.textPrimary : tokens.textSubtitle,
+          fontWeight: emphasize ? FontWeight.w600 : FontWeight.normal,
+        );
+    final valueStyle = (emphasize ? AppTypography.body : AppTypography.bodySm)
+        .copyWith(
+          color: valueColor ?? tokens.textPrimary,
+          fontWeight: emphasize ? FontWeight.w600 : FontWeight.normal,
+        );
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: AppTypography.body.copyWith(
-              color: AppColorTokens.of(context).textSubtitle,
-            ),
-          ),
+          Text(label, style: labelStyle),
           const Spacer(),
           // 余额不足不只靠红色：补 error 图标（规范 §5 红线）。
           if (showWarningIcon) ...[
             Icon(
               Icons.error_outline,
               size: ScreenUtil().setWidth(28),
-              color: valueColor ?? AppColorTokens.of(context).danger,
+              color: valueColor ?? tokens.danger,
             ),
             SizedBox(width: AppSpacing.space2),
           ],
-          Text(
-            value,
-            style: AppTypography.bodyStrong.copyWith(
-              color: valueColor ?? AppColorTokens.of(context).textPrimary,
+          Flexible(
+            child: Text(
+              value,
+              style: valueStyle,
+              textAlign: TextAlign.right,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],

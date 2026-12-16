@@ -57,6 +57,7 @@ class DexQuoteCard extends StatelessWidget {
         borderRadius: AppRadius.brMd,
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _rowWidget(
             context,
@@ -64,13 +65,28 @@ class DexQuoteCard extends StatelessWidget {
             quote.source,
             trailing: secsLeft > 0 ? _countdownText(context, s) : null,
           ),
-          _rowWidget(
-            context,
-            s.g_key_dex_price_impact,
-            quote.priceImpact.isEmpty ? '—' : quote.priceImpact,
-            valueColor: impactColor,
+          // Impact and gas share one row to keep the card compact.
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _rowWidget(
+                  context,
+                  s.g_key_dex_price_impact,
+                  quote.priceImpact.isEmpty ? '—' : quote.priceImpact,
+                  valueColor: impactColor,
+                ),
+              ),
+              SizedBox(width: AppSpacing.space4),
+              Expanded(
+                child: _rowWidget(
+                  context,
+                  s.g_key_dex_gas_estimate,
+                  quote.gasEstimate,
+                ),
+              ),
+            ],
           ),
-          _rowWidget(context, s.g_key_dex_gas_estimate, quote.gasEstimate),
           _rowWidget(
             context,
             s.g_key_dex_min_received,

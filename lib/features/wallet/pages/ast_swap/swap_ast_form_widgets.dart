@@ -3,12 +3,10 @@ import 'package:n42_wallet/core/config/app_config.dart';
 import 'package:n42_wallet/shared/utils/in_app_browser.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/enums/load.dart';
-import 'package:n42_wallet/features/utils/regular.dart';
 import 'package:n42_wallet/features/wallet/models/ast_swap/swap_ast_model.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
-import 'package:decimal/decimal.dart' as dec;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -16,40 +14,82 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class SwapAstPriceWidget extends StatelessWidget {
   final SwapAstModel? youPay;
   final CoinModel? getCoinModel;
-  final Regular regular;
 
   const SwapAstPriceWidget({
     super.key,
     required this.youPay,
     required this.getCoinModel,
-    required this.regular,
   });
 
   @override
   Widget build(BuildContext context) {
     final double gCoinPrice = getCoinModel?.coinPrice ?? 0;
     final double yPrice = youPay?.price ?? 0;
-    final String text;
-    if (gCoinPrice != 0 && yPrice != 0) {
+    final String symbol = youPay?.payCoin ?? "";
+    final String rateText;
+    if (gCoinPrice > 0 && yPrice > 0) {
       final double pc = yPrice / gCoinPrice;
-      text =
-          "1${youPay?.payCoin ?? ""} = ${regular.formartNumDouble(dec.Decimal.parse(pc.toString()).toDouble(), 8, isCrop: true, isFill0: false)}${CoinType.N.name}";
+      rateText = _formatRate(pc);
     } else {
-      text = "??${youPay?.payCoin ?? ""} = ??${CoinType.N.name}";
+      rateText = "??";
     }
 
+    final tokens = AppColorTokens.of(context);
     return Container(
       height: ScreenUtil().setWidth(100),
       width: double.infinity,
       margin: AppSpacing.pageHorizontal,
       alignment: Alignment.center,
-      child: Text(
-        text,
-        style: AppTypography.body.copyWith(
-          color: AppColorTokens.of(context).textPrimary,
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.space6,
+          vertical: AppSpacing.space2,
+        ),
+        decoration: BoxDecoration(
+          color: tokens.bgSurface,
+          borderRadius: AppRadius.brPill,
+          border: Border.all(color: tokens.border),
+        ),
+        child: Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: "1 $symbol ≈ ",
+                style: AppTypography.bodySm.copyWith(
+                  color: tokens.textSubtitle,
+                ),
+              ),
+              TextSpan(
+                text: "$rateText ${CoinType.N.name}",
+                style: AppTypography.bodySm.copyWith(
+                  color: tokens.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  /// Thousands grouping with capped precision so a rate like
+  /// 10089.99999999 reads as "10,090" instead of a long fraction.
+  String _formatRate(double value) {
+    final String fixed = value >= 1000
+        ? value.toStringAsFixed(0)
+        : value >= 1
+        ? value.toStringAsFixed(2)
+        : value.toStringAsFixed(6);
+    final String trimmed = fixed.contains('.')
+        ? fixed.replaceAll(RegExp(r'0+$'), '').replaceAll(RegExp(r'\.$'), '')
+        : fixed;
+    final parts = trimmed.split('.');
+    final intPart = parts[0].replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+$)'),
+      (m) => '${m.group(1)},',
+    );
+    return parts.length > 1 ? '$intPart.${parts[1]}' : intPart;
   }
 }
 
@@ -61,39 +101,40 @@ class SwapAstPercentWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double itemWidth =
-        (MediaQuery.of(context).size.width - ScreenUtil().setWidth(60)) / 4;
+    final tokens = AppColorTokens.of(context);
     return Container(
       height: AppTouch.target,
       width: double.infinity,
       margin: AppSpacing.pageHorizontal,
-      alignment: Alignment.center,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        itemCount: 4,
-        physics: const NeverScrollableScrollPhysics(),
-        itemBuilder: (context, int index) {
-          final int percent = 25 * (4 - index);
-          // Material 包裹使按压 splash 在透明背景上可见；高 88.w(=44dp) 满足触控红线。
-          return Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () => onPercentTap(percent),
-              borderRadius: AppRadius.brSm,
-              child: Container(
-                height: AppTouch.target,
-                width: itemWidth,
-                alignment: Alignment.center,
-                child: Text(
-                  "$percent%",
-                  style: AppTypography.body.copyWith(
-                    color: AppColorTokens.of(context).brandOnTint,
+      child: Row(
+        children: [
+          for (final percent in const [25, 50, 75, 100]) ...[
+            Expanded(
+              child: AppTapArea(
+                minSize: AppTouch.target,
+                borderRadius: AppRadius.brMd,
+                onTap: () => onPercentTap(percent),
+                child: Container(
+                  height: ScreenUtil().setWidth(72),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: tokens.bgSurface,
+                    borderRadius: AppRadius.brMd,
+                    border: Border.all(color: tokens.border),
+                  ),
+                  child: Text(
+                    "$percent%",
+                    style: AppTypography.bodySm.copyWith(
+                      color: tokens.brandOnTint,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
             ),
-          );
-        },
+            if (percent != 100) SizedBox(width: AppSpacing.space4),
+          ],
+        ],
       ),
     );
   }
@@ -209,12 +250,19 @@ class SwapAstPreviewButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isLoading = load == Load.loading;
 
-    return Positioned(
-      left: 0,
-      right: 0,
-      bottom: ScreenUtil().setWidth(36.0),
-      child: Container(
-        padding: AppSpacing.pageHorizontal,
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space4,
+      ),
+      decoration: BoxDecoration(
+        color: AppColorTokens.of(context).bgBase,
+        border: Border(
+          top: BorderSide(color: AppColorTokens.of(context).border),
+        ),
+      ),
+      child: SizedBox(
+        width: double.infinity,
         height: AppTouch.target,
         child: load == Load.error
             ? AppButton(label: S.of(context).g_swap_key_6, onPressed: onRetry)

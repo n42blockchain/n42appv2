@@ -428,14 +428,7 @@ class _SwapAstHomeState extends ConsumerState<SwapAstHome> {
   bool _isValidNumericInput(String value) =>
       _regular.regularNums(value) || _regular.regularDouble(value);
 
-  String _formatAmount(double value) => _regular
-      .formartNumDouble(
-        dec.Decimal.parse(value.toString()).toDouble(),
-        8,
-        isCrop: true,
-        isFill0: false,
-      )
-      .toString();
+  String _formatAmount(double value) => formatSwapAmount(value);
 
   void payInput({String? value}) {
     value ??= payTextEditingController.text;

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:n42_wallet/core/config/app_config.dart';
 import 'package:n42_wallet/core/network/base_api.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
@@ -63,11 +64,34 @@ class SwapAstApi {
         },
         header: _header,
       );
-      return _ok(data['data']['list']);
+      // BaseHttp only validates the HTTP status, not the business `code`.
+      // The backend answers HTTP 200 with code=400 and `data: []` when uuid
+      // is missing, so a blind data['data']['list'] throws here and is
+      // misreported as a network failure. Malformed/empty payloads simply
+      // mean "no orders"; only transport errors should surface as failures.
+      return _ok(_extractOrderList(data));
     } catch (e) {
       return _err(e);
     }
   }
+
+  /// Returns the order list from a raw API response, or an empty list when
+  /// the payload is missing/malformed (e.g. code != 200, `data: null`,
+  /// `data: []`, or `list: null`). Extracted so it can be unit-tested.
+  @visibleForTesting
+  static List<dynamic> extractOrderList(Object? raw) {
+    if (raw is! Map) return const [];
+    final code = raw['code'];
+    // Accept int/string success codes; reject explicit business failures.
+    if (code != null && code != 200 && code != '200') return const [];
+    final payload = raw['data'];
+    if (payload is! Map) return const [];
+    final list = payload['list'];
+    if (list is! List) return const [];
+    return list;
+  }
+
+  List<dynamic> _extractOrderList(Object? raw) => extractOrderList(raw);
 
   // 新增订单
   Future<MessageModel> postNftOrAstAddOrder(

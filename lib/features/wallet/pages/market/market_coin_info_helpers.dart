@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:n42_wallet/features/wallet/pages/market/market_price_format_utils.dart';
+import 'package:n42_wallet/shared/domain/entities/ohlc_point.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
 // ─── period selector constants ─────────────────────────────────────────────
 // Both arrays must stay in sync (enforced by assert in initState).
 const periodLabels = ['1D', '7D', '1M', '3M', '1Y'];
 const periodDays = [1, 7, 30, 90, 365];
+
+/// Chart rendering mode on the coin detail page.
+enum CoinChartType { candle, line }
+
+typedef CoinChartSnapshot = ({List<OhlcPoint> ohlc, List<double> volume});
 
 // Record type for social link list items.
 typedef LinkItem = ({String icon, String label, String url});

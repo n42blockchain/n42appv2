@@ -138,6 +138,11 @@ class _AlertConfigSheetState extends State<_AlertConfigSheet> {
   String _error = '';
   bool _saving = false;
 
+  // Width reserved on each side of the centred threshold value. Wide enough
+  // to hold "Gwei" on one line without squeezing, and equal on both sides so
+  // the number lands on the true centre of the box.
+  static const double _thresholdUnitWidth = 48;
+
   @override
   void initState() {
     super.initState();
@@ -417,32 +422,62 @@ class _AlertConfigSheetState extends State<_AlertConfigSheet> {
         borderRadius: AppRadius.brSm,
         border: Border.all(color: borderColor),
       ),
+      // A plain Row (no overlay) keeps the TextField focusable so the soft
+      // keyboard opens and the caret shows when the value is tapped.
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          // Equal left/right insets place the centred value on the true
+          // middle of the box, not the middle of the leftover space.
+          SizedBox(width: _thresholdUnitWidth),
           Expanded(
-            child: TextField(
-              enabled: !_saving,
-              controller: _thresholdCtrl,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
+            child: SizedBox(
+              height: AppTouch.target,
+              child: TextField(
+                enabled: !_saving,
+                controller: _thresholdCtrl,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                inputFormatters: [
+                  // A Gwei threshold never needs more than ~12 chars; capping
+                  // it keeps the centred value inside the unit gutter.
+                  LengthLimitingTextInputFormatter(12),
+                  FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+                ],
+                textAlign: TextAlign.center,
+                textAlignVertical: TextAlignVertical.center,
+                style: AppTypography.body.copyWith(color: mainText),
+                decoration: InputDecoration(
+                  hintText: '0',
+                  hintStyle: AppTypography.body.copyWith(color: subtitleText),
+                  // Explicitly clear every state: the global theme sets
+                  // underline borders that otherwise show through.
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  disabledBorder: InputBorder.none,
+                  errorBorder: InputBorder.none,
+                  focusedErrorBorder: InputBorder.none,
+                  // Keep the decorator's natural height so the field fills
+                  // the 44pt box instead of collapsing to a single text line.
+                  filled: false,
+                  contentPadding: EdgeInsets.symmetric(
+                    vertical: AppSpacing.space6,
+                  ),
+                ),
+                onChanged: _validate,
               ),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
-              ],
-              style: AppTypography.body.copyWith(color: mainText),
-              decoration: InputDecoration(
-                hintText: '0',
-                hintStyle: AppTypography.body.copyWith(color: subtitleText),
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: EdgeInsets.zero,
-              ),
-              onChanged: _validate,
             ),
           ),
-          Text(
-            'Gwei',
-            style: AppTypography.caption.copyWith(color: subtitleText),
+          SizedBox(
+            width: _thresholdUnitWidth,
+            child: Text(
+              'Gwei',
+              maxLines: 1,
+              textAlign: TextAlign.right,
+              style: AppTypography.caption.copyWith(color: subtitleText),
+            ),
           ),
         ],
       ),

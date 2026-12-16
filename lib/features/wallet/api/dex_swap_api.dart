@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:n42_wallet/core/config/app_config.dart';
 import 'package:n42_wallet/core/network/base_api.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
@@ -103,10 +104,27 @@ class DexSwapApi {
         params: {'user': uuid, 'page': page, 'size': size},
         header: _header,
       );
-      return MessageModel()..data = data['data']['list'];
+      // BaseHttp only validates HTTP status. The backend can answer 200 with
+      // code=400 / data=[] (e.g. missing uuid), so a blind
+      // data['data']['list'] throws and looks like a network failure.
+      return MessageModel()..data = extractHistoryList(data);
     } catch (e) {
       return MessageModel.error()..data = e.toString();
     }
+  }
+
+  /// Returns the history list from a raw response, or an empty list when the
+  /// payload is missing/malformed. Extracted so every shape can be tested.
+  @visibleForTesting
+  static List<dynamic> extractHistoryList(Object? raw) {
+    if (raw is! Map) return const [];
+    final code = raw['code'];
+    if (code != null && code != 200 && code != '200') return const [];
+    final payload = raw['data'];
+    if (payload is! Map) return const [];
+    final list = payload['list'];
+    if (list is! List) return const [];
+    return list;
   }
 
   // ── Limit orders ──────────────────────────────────────────────────────────

@@ -32,6 +32,10 @@ class SwapAstPayWidget extends ConsumerWidget {
   final void Function() onAddToken;
   final void Function() onCloseKeyboard;
 
+  /// When true, render only the inner content so this section can be embedded
+  /// in a shared pay/get card. The outer card chrome is skipped.
+  final bool embedded;
+
   const SwapAstPayWidget({
     super.key,
     required this.payController,
@@ -48,6 +52,7 @@ class SwapAstPayWidget extends ConsumerWidget {
     required this.onChainSelected,
     required this.onAddToken,
     required this.onCloseKeyboard,
+    this.embedded = false,
   });
 
   @override
@@ -58,6 +63,27 @@ class SwapAstPayWidget extends ConsumerWidget {
           ? AppThemeKeys.itemTextColor.name
           : AppThemeKeys.errorTextColor.name,
     );
+
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildHeader(context),
+        _buildInputRow(context),
+        if (payCoinModel == null && youPay != null)
+          _buildAddRow(
+            context,
+            ref,
+            label: S.of(context).g_swap_key_14(youPay?.payChain ?? ""),
+            coinName: youPay?.payChain ?? "",
+          ),
+        // Balance + optional "Add" chip live on one line: the previous
+        // layout printed the same warning twice ("Balance: 0.0" in red and
+        // "USDT Insufficient Balance.") which read as duplicate errors.
+        if (payCoinModel != null) _buildBalanceRow(context, ref, balanceColor),
+      ],
+    );
+
+    if (embedded) return content;
 
     return Container(
       margin: EdgeInsets.fromLTRB(
@@ -74,28 +100,7 @@ class SwapAstPayWidget extends ConsumerWidget {
         ),
         borderRadius: AppRadius.brSm,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildHeader(context),
-          _buildInputRow(context),
-          if (payCoinModel == null && youPay != null)
-            _buildAddRow(
-              context,
-              ref,
-              label: S.of(context).g_swap_key_14(youPay?.payChain ?? ""),
-              coinName: youPay?.payChain ?? "",
-            ),
-          if (payCoinModel != null) _buildBalanceRow(context, balanceColor),
-          if (payCoinModel != null && token == null)
-            _buildAddRow(
-              context,
-              ref,
-              label: S.of(context).g_swap_key_14(youPay?.payCoin ?? ""),
-              coinName: youPay?.payCoin ?? "",
-            ),
-        ],
-      ),
+      child: content,
     );
   }
 
@@ -152,9 +157,14 @@ class SwapAstPayWidget extends ConsumerWidget {
                     AppThemeKeys.textFieldHintColor.name,
                   ),
                 ),
+                // Clear every state: the global theme installs underline
+                // borders that otherwise leak into these borderless fields.
                 border: InputBorder.none,
-                errorBorder: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
+                errorBorder: InputBorder.none,
+                focusedErrorBorder: InputBorder.none,
                 isCollapsed: true,
                 contentPadding: EdgeInsets.symmetric(
                   vertical: AppSpacing.space2,
@@ -175,7 +185,10 @@ class SwapAstPayWidget extends ConsumerWidget {
   }
 
   Widget _buildChainSelector(BuildContext context) {
-    return InkWell(
+    final tokens = AppColorTokens.of(context);
+    return AppTapArea(
+      minSize: AppTouch.target,
+      borderRadius: AppRadius.brPill,
       onTap: () async {
         onCloseKeyboard();
         final rModel = await Navigator.push<SwapAstModel>(
@@ -185,40 +198,48 @@ class SwapAstPayWidget extends ConsumerWidget {
         if (rModel != null) onChainSelected(rModel);
       },
       child: Container(
-        width: ScreenUtil().setWidth(200),
-        constraints: BoxConstraints(minHeight: AppTouch.minTarget),
+        constraints: BoxConstraints(minHeight: AppTouch.target),
         margin: EdgeInsets.only(left: AppSpacing.space4),
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.space4,
+          vertical: AppSpacing.space2,
+        ),
+        decoration: BoxDecoration(
+          color: tokens.bgElevated,
+          borderRadius: AppRadius.brPill,
+          border: Border.all(color: tokens.border),
+        ),
         child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(
-              width: ScreenUtil().setWidth(52),
-              height: ScreenUtil().setWidth(52),
-              child: ImageNetWork(
-                imageUrl: youPay?.uri ?? "",
-                placeholder: "assets/img/list_default.png",
+            ClipOval(
+              child: SizedBox(
+                width: ScreenUtil().setWidth(48),
+                height: ScreenUtil().setWidth(48),
+                child: ImageNetWork(
+                  imageUrl: youPay?.uri ?? "",
+                  placeholder: "assets/img/list_default.png",
+                ),
               ),
             ),
-            Expanded(
+            SizedBox(width: AppSpacing.space2),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: ScreenUtil().setWidth(180)),
               child: Text(
                 youPay?.payCoin ?? "",
                 style: AppTypography.body.copyWith(
-                  color: AppColorTokens.of(context).textItem,
+                  color: tokens.textItem,
+                  fontWeight: FontWeight.w600,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
               ),
             ),
-            SizedBox(
-              width: ScreenUtil().setWidth(40),
-              child: Icon(
-                Icons.arrow_forward_ios,
-                color: AppThemeUtils.getColorByKey(
-                  context,
-                  AppThemeKeys.itemBorderColor.name,
-                ),
-                size: ScreenUtil().setWidth(40),
-              ),
+            SizedBox(width: AppSpacing.space2),
+            Icon(
+              Icons.keyboard_arrow_down,
+              color: tokens.textSubtitle,
+              size: ScreenUtil().setWidth(40),
             ),
           ],
         ),
@@ -226,7 +247,11 @@ class SwapAstPayWidget extends ConsumerWidget {
     );
   }
 
-  Widget _buildBalanceRow(BuildContext context, Color balanceColor) {
+  Widget _buildBalanceRow(
+    BuildContext context,
+    WidgetRef ref,
+    Color balanceColor,
+  ) {
     final double balance = youPay?.balance ?? 0;
     final String balanceText = regular
         .formartNumDouble(
@@ -236,12 +261,15 @@ class SwapAstPayWidget extends ConsumerWidget {
           isFill0: false,
         )
         .toString();
+    final bool showInsufficient =
+        payController.text.isNotEmpty && !hasValidInput;
+    final bool showAdd = token == null;
 
     return Row(
       children: [
         // 余额不足不只靠红色传达：补 error 图标（规范 §5 红线）。
         // 仅在已输入金额且无效（真·余额不足）时显示，避免空输入态误报。
-        if (payController.text.isNotEmpty && !hasValidInput) ...[
+        if (showInsufficient) ...[
           Icon(
             Icons.error_outline,
             size: ScreenUtil().setWidth(28),
@@ -251,7 +279,7 @@ class SwapAstPayWidget extends ConsumerWidget {
         ],
         Flexible(
           child: Text(
-            "${S.of(context).g_key_29}:$balanceText",
+            "${S.of(context).g_key_29}: $balanceText ${youPay?.payCoin ?? ""}",
             overflow: TextOverflow.ellipsis,
             style: AppTypography.bodySm.copyWith(color: balanceColor),
           ),
@@ -262,7 +290,54 @@ class SwapAstPayWidget extends ConsumerWidget {
             height: ScreenUtil().setWidth(26),
             child: const CircularProgressIndicator(),
           ),
+        // Missing wallet token: offer "Add" inline instead of repeating the
+        // whole "Insufficient Balance" warning on a second row.
+        if (showAdd) ...[
+          SizedBox(width: AppSpacing.space2),
+          _addTokenChip(context, ref, youPay?.payCoin ?? ""),
+        ],
       ],
+    );
+  }
+
+  /// Compact "Add" pill used inline on the balance row.
+  Widget _addTokenChip(BuildContext context, WidgetRef ref, String coinName) {
+    return AppTapArea(
+      borderRadius: AppRadius.brPill,
+      onTap: () async {
+        onCloseKeyboard();
+        final r =
+            await Navigator.push<bool>(
+              context,
+              MaterialPageRoute(builder: (_) => WalletCoinAddAll(coinName)),
+            ) ??
+            false;
+        if (!context.mounted) return;
+        if (r) {
+          await ref
+              .read(wapBridgeProvider)
+              .initWallet(shouldInitCoinInfo: true);
+          onAddToken();
+        }
+      },
+      child: Container(
+        height: ScreenUtil().setWidth(50),
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColorTokens.of(context).brandFill,
+          borderRadius: AppRadius.brPill,
+        ),
+        child: Text(
+          S.of(context).g_key_wallet_k47,
+          style: AppTypography.captionSm.copyWith(
+            color: AppThemeUtils.getColorByKey(
+              context,
+              AppThemeKeys.mainButtonTextColor.name,
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -284,43 +359,7 @@ class SwapAstPayWidget extends ConsumerWidget {
           ),
         ),
         // 44pt hit area around the small pill.
-        AppTapArea(
-          borderRadius: AppRadius.brPill,
-          onTap: () async {
-            onCloseKeyboard();
-            final r =
-                await Navigator.push<bool>(
-                  context,
-                  MaterialPageRoute(builder: (_) => WalletCoinAddAll(coinName)),
-                ) ??
-                false;
-            if (!context.mounted) return;
-            if (r) {
-              await ref
-                  .read(wapBridgeProvider)
-                  .initWallet(shouldInitCoinInfo: true);
-              onAddToken();
-            }
-          },
-          child: Container(
-            height: ScreenUtil().setWidth(50),
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColorTokens.of(context).brandFill,
-              borderRadius: AppRadius.brPill,
-            ),
-            child: Text(
-              S.of(context).g_key_wallet_k47,
-              style: AppTypography.captionSm.copyWith(
-                color: AppThemeUtils.getColorByKey(
-                  context,
-                  AppThemeKeys.mainButtonTextColor.name,
-                ),
-              ),
-            ),
-          ),
-        ),
+        _addTokenChip(context, ref, coinName),
       ],
     );
   }

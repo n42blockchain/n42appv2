@@ -8,6 +8,8 @@ import 'package:n42_wallet/features/wallet/pages/dex_swap/dex_quote_validity.dar
 import 'package:n42_wallet/features/wallet/pages/dex_swap/dex_approval_confirmation.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
@@ -827,41 +829,123 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
     _onAmountChanged();
   }
 
+  // ── Address display ───────────────────────────────────────────────────────
+
+  static String _shortAddress(String addr) {
+    if (addr.length <= 12) return addr;
+    return '${addr.substring(0, 6)}…${addr.substring(addr.length - 4)}';
+  }
+
+  Future<void> _copyAddress(String addr) async {
+    if (addr.isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: addr));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(S.of(context).g_key_hw_address_copied),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  // ── Exchange card (pay + get in one surface) ──────────────────────────────
+
+  /// Pay and get rows share a single card, separated by a divider with the
+  /// (real, interactive) direction-flip button centred on it.
+  Widget _buildExchangeCard(BuildContext context) {
+    final s = S.of(context);
+    final c = AppColorTokens.of(context);
+    return Container(
+      padding: EdgeInsets.all(AppSpacing.space6),
+      decoration: BoxDecoration(
+        color: c.bgElevated,
+        borderRadius: AppRadius.brMd,
+        border: Border.all(color: c.border.withValues(alpha: 0.5)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          DexTokenCard(
+            label: s.g_swap_key_3,
+            token: _tokenIn,
+            controller: _amountCtrl,
+            onTokenTap: _selectTokenIn,
+            embedded: true,
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Divider(height: 1, color: c.border, thickness: 0.5),
+                ),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
+                  child: DexSwapArrow(onTap: _swapTokenDirection),
+                ),
+                Expanded(
+                  child: Divider(height: 1, color: c.border, thickness: 0.5),
+                ),
+              ],
+            ),
+          ),
+          DexTokenCard(
+            label: s.g_swap_key_4,
+            token: _tokenOut,
+            amountReadOnly: _quote?.amountOut,
+            onTokenTap: _selectTokenOut,
+            embedded: true,
+          ),
+        ],
+      ),
+    );
+  }
+
   // ── Mode tab widget ────────────────────────────────────────────────────────
 
-  Widget _modeTab(String label, bool active, {required bool limit}) {
-    final blueColor = AppColorTokens.of(context).brand;
-    // 44pt hit area around the pill; the active pill uses the brand fill
-    // shade so its white label reaches 4.5:1.
-    return AppTapArea(
-      borderRadius: BorderRadius.circular(8),
-      onTap: () {
-        final newMode = limit;
-        if (newMode == _isLimitMode) return;
-        _clearQuote();
-        setState(() => _isLimitMode = newMode);
-      },
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space6,
-          vertical: AppSpacing.space2,
-        ),
-        decoration: BoxDecoration(
-          color: active
-              ? AppColorTokens.of(context).brandFill
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
-          border: active
-              ? null
-              : Border.all(color: blueColor.withValues(alpha: 0.3)),
-        ),
-        child: Text(
-          label,
-          style: AppTypography.body.copyWith(
-            fontWeight: FontWeight.w600,
-            color: active
+  // Market / Limit as one segmented control, matching the other pages.
+  Widget _modeSegmented(S s) {
+    final colors = AppColorTokens.of(context);
+    return SizedBox(
+      width: double.infinity,
+      height: AppTouch.target,
+      child: SegmentedButton<bool>(
+        showSelectedIcon: false,
+        segments: [
+          ButtonSegment<bool>(value: false, label: Text(s.g_ui3_market)),
+          ButtonSegment<bool>(value: true, label: Text(s.g_ui3_limit)),
+        ],
+        selected: {_isLimitMode},
+        onSelectionChanged: (values) {
+          if (values.isEmpty) return;
+          final newMode = values.first;
+          if (newMode == _isLimitMode) return;
+          _clearQuote();
+          setState(() => _isLimitMode = newMode);
+        },
+        style: ButtonStyle(
+          visualDensity: VisualDensity.compact,
+          // SegmentedButton ignores `minimumSize`: each segment is sized by
+          // its internal TextButton. With `shrinkWrap` inside a fixed-height
+          // SizedBox the border was drawn taller than the segment background,
+          // leaving a visible grey strip at the bottom. `padded` insets the
+          // border to the real segment height so the background fills it.
+          tapTargetSize: MaterialTapTargetSize.padded,
+          backgroundColor: WidgetStateProperty.resolveWith((states) {
+            return states.contains(WidgetState.selected)
+                ? colors.brandFill
+                : colors.bgSurface;
+          }),
+          foregroundColor: WidgetStateProperty.resolveWith((states) {
+            return states.contains(WidgetState.selected)
                 ? Colors.white
-                : AppColorTokens.of(context).brandOnTint,
+                : colors.textSubtitle;
+          }),
+          side: WidgetStateProperty.all(
+            BorderSide(color: colors.border.withAlpha(60), width: 0.5),
+          ),
+          shape: WidgetStateProperty.all(
+            RoundedRectangleBorder(borderRadius: AppRadius.brMd),
           ),
         ),
       ),
@@ -949,102 +1033,154 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
         ],
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(AppSpacing.space8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              DexChainChips(
-                selectedChain: _chain,
-                onChainChanged: _onChainChanged,
+        child: Column(
+          children: [
+            // Chain + mode tabs stay pinned while either form scrolls.
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.space8,
+                AppSpacing.space8,
+                AppSpacing.space8,
+                0,
               ),
-              SizedBox(height: AppSpacing.space4),
-              // Market / Limit mode toggle
-              Row(
+              child: Column(
                 children: [
-                  _modeTab(s.g_ui3_market, !_isLimitMode, limit: false),
-                  SizedBox(width: AppSpacing.space4),
-                  _modeTab(s.g_ui3_limit, _isLimitMode, limit: true),
+                  DexChainChips(
+                    selectedChain: _chain,
+                    onChainChanged: _onChainChanged,
+                  ),
+                  SizedBox(height: AppSpacing.space4),
+                  _modeSegmented(s),
                 ],
               ),
-              SizedBox(height: AppSpacing.space4),
-              if (_isLimitMode)
-                DexLimitOrderForm(chain: _chain, api: _dexApi)
-              else ...[
-                if (_showChart) ...[
-                  SizedBox(height: AppSpacing.space4),
-                  DexPriceChart(
-                    tokenInSymbol: _tokenIn?.symbol,
-                    chartPrices: _chartPrices,
-                    chartLoading: _chartLoading,
-                    selectedPeriodDays: _chartPeriodDays,
-                    onPeriodChanged: (days) {
-                      setState(() => _chartPeriodDays = days);
-                      _fetchPriceChart();
-                    },
-                  ),
-                ],
-                SizedBox(height: AppSpacing.space4),
-                DexSlippageRow(
-                  slippageOptions: _slippageOptions,
-                  selectedBps: _slippageBps,
-                  onChanged: _onSlippageChanged,
-                ),
-                if (_canUseSmartAccount) ...[
-                  SizedBox(height: AppSpacing.space4),
-                  _buildSmartAccountToggle(),
-                  if (_useSmartAccount)
-                    Text(
-                      s.g_dex_smart_account_fees,
-                      style: AppTypography.caption,
+            ),
+            SizedBox(height: AppSpacing.space4),
+            Expanded(
+              child: _isLimitMode
+                  ? DexLimitOrderForm(chain: _chain, api: _dexApi)
+                  : SingleChildScrollView(
+                      padding: EdgeInsets.all(AppSpacing.space8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (_showChart) ...[
+                            SizedBox(height: AppSpacing.space4),
+                            DexPriceChart(
+                              tokenInSymbol: _tokenIn?.symbol,
+                              chartPrices: _chartPrices,
+                              chartLoading: _chartLoading,
+                              selectedPeriodDays: _chartPeriodDays,
+                              onPeriodChanged: (days) {
+                                setState(() => _chartPeriodDays = days);
+                                _fetchPriceChart();
+                              },
+                            ),
+                          ],
+                          SizedBox(height: AppSpacing.space4),
+                          DexSlippageRow(
+                            slippageOptions: _slippageOptions,
+                            selectedBps: _slippageBps,
+                            onChanged: _onSlippageChanged,
+                          ),
+                          if (_canUseSmartAccount) ...[
+                            SizedBox(height: AppSpacing.space4),
+                            _buildSmartAccountToggle(),
+                            if (_useSmartAccount)
+                              Text(
+                                s.g_dex_smart_account_fees,
+                                style: AppTypography.caption,
+                              ),
+                          ],
+                          if (_userAddr.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: Row(
+                                children: [
+                                  Text(
+                                    '${s.g_dex_spending_account}:',
+                                    style: AppTypography.caption.copyWith(
+                                      color: AppColorTokens.of(context)
+                                          .textSubtitle,
+                                    ),
+                                  ),
+                                  SizedBox(width: AppSpacing.space2),
+                                  Flexible(
+                                    child: Text(
+                                      _shortAddress(_userAddr),
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTypography.caption.copyWith(
+                                        color: AppColorTokens.of(context)
+                                            .textPrimary,
+                                        fontFeatures: const [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  AppTapArea(
+                                    onTap: () => _copyAddress(_userAddr),
+                                    tooltip: s.g_key_119,
+                                    customBorder: const CircleBorder(),
+                                    child: Padding(
+                                      padding: EdgeInsets.all(
+                                        AppSpacing.space2,
+                                      ),
+                                      child: Icon(
+                                        Icons.copy_outlined,
+                                        size: ScreenUtil().setWidth(28),
+                                        color: AppColorTokens.of(context).brand,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          SizedBox(height: AppSpacing.space6),
+                          _buildExchangeCard(context),
+                          if (_errorMsg.isNotEmpty) ...[
+                            SizedBox(height: AppSpacing.space4),
+                            DexErrorBanner(message: _errorMsg),
+                          ],
+                          if (_quoteLoad == Load.loading) ...[
+                            SizedBox(height: AppSpacing.space6),
+                            const Center(child: CircularProgressIndicator()),
+                          ],
+                          if (_quote != null) ...[
+                            SizedBox(height: AppSpacing.space6),
+                            DexQuoteCard(
+                              quote: _quote!,
+                              secsLeft: _quoteSecsLeft,
+                              needsApproval: _needsApproval,
+                              exactApprove: _exactApprove,
+                              tokenInSymbol: _tokenIn?.symbol ?? '',
+                              onExactApproveChanged: (exact) =>
+                                  setState(() => _exactApprove = exact),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
-                ],
-                if (_userAddr.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Text(
-                      '${s.g_dex_spending_account}: $_userAddr',
-                      style: AppTypography.caption,
+            ),
+            // Fixed market action bar. Limit mode renders its own bottom bar
+            // inside DexLimitOrderForm.
+            if (!_isLimitMode)
+              Container(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.space8,
+                  AppSpacing.space4,
+                  AppSpacing.space8,
+                  AppSpacing.space4,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColorTokens.of(context).bgBase,
+                  border: Border(
+                    top: BorderSide(
+                      color: AppColorTokens.of(context).border.withAlpha(60),
+                      width: 0.5,
                     ),
                   ),
-                SizedBox(height: AppSpacing.space6),
-                DexTokenCard(
-                  label: s.g_swap_key_3,
-                  token: _tokenIn,
-                  controller: _amountCtrl,
-                  onTokenTap: _selectTokenIn,
                 ),
-                SizedBox(height: AppSpacing.space4),
-                DexSwapArrow(onTap: _swapTokenDirection),
-                SizedBox(height: AppSpacing.space4),
-                DexTokenCard(
-                  label: s.g_swap_key_4,
-                  token: _tokenOut,
-                  amountReadOnly: _quote?.amountOut,
-                  onTokenTap: _selectTokenOut,
-                ),
-                if (_errorMsg.isNotEmpty) ...[
-                  SizedBox(height: AppSpacing.space4),
-                  DexErrorBanner(message: _errorMsg),
-                ],
-                if (_quoteLoad == Load.loading) ...[
-                  SizedBox(height: AppSpacing.space6),
-                  const Center(child: CircularProgressIndicator()),
-                ],
-                if (_quote != null) ...[
-                  SizedBox(height: AppSpacing.space6),
-                  DexQuoteCard(
-                    quote: _quote!,
-                    secsLeft: _quoteSecsLeft,
-                    needsApproval: _needsApproval,
-                    exactApprove: _exactApprove,
-                    tokenInSymbol: _tokenIn?.symbol ?? '',
-                    onExactApproveChanged: (exact) =>
-                        setState(() => _exactApprove = exact),
-                  ),
-                ],
-                SizedBox(height: AppSpacing.space12),
-                DexActionButtons(
+                child: DexActionButtons(
                   quote: _quote,
                   needsApproval: _needsApproval,
                   approveLoad: _approveLoad,
@@ -1053,9 +1189,8 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
                   onApprove: _executeApprove,
                   onSwapConfirmed: _executeSwap,
                 ),
-              ], // end else (market mode)
-            ],
-          ),
+              ),
+          ],
         ),
       ),
     );

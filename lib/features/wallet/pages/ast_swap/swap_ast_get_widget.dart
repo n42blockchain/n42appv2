@@ -17,6 +17,10 @@ class SwapAstGetWidget extends StatelessWidget {
   final void Function(String value) onGetChanged;
   final void Function() onGetEditingComplete;
 
+  /// Render only the inner content so this section can share a card with the
+  /// pay section. The outer card chrome is skipped.
+  final bool embedded;
+
   const SwapAstGetWidget({
     super.key,
     required this.getController,
@@ -26,12 +30,73 @@ class SwapAstGetWidget extends StatelessWidget {
     required this.getLoad,
     required this.onGetChanged,
     required this.onGetEditingComplete,
+    this.embedded = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final su = ScreenUtil();
     final textColor = AppColorTokens.of(context).textItem;
+
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          S.of(context).g_swap_key_4,
+          style: AppTypography.body.copyWith(color: textColor),
+        ),
+        SizedBox(
+          height: su.setWidth(100),
+          width: double.infinity,
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  style: AppTypography.displayLg.copyWith(color: textColor),
+                  controller: getController,
+                  focusNode: getNode,
+                  textInputAction: TextInputAction.next,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: S.of(context).g_key_44,
+                    hintStyle: AppTypography.displayLg.copyWith(
+                      color: AppThemeUtils.getColorByKey(
+                        context,
+                        AppThemeKeys.textFieldHintColor.name,
+                      ),
+                    ),
+                    // Clear every state: the global theme installs underline
+                    // borders that otherwise leak into these borderless fields.
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    errorBorder: InputBorder.none,
+                    focusedErrorBorder: InputBorder.none,
+                    isCollapsed: true,
+                    contentPadding: EdgeInsets.symmetric(
+                      vertical: AppSpacing.space2,
+                    ),
+                  ),
+                  maxLines: 1,
+                  onChanged: onGetChanged,
+                  onEditingComplete: () {
+                    FocusScope.of(context).requestFocus(payNode);
+                    onGetEditingComplete();
+                  },
+                ),
+              ),
+              _buildTokenBadge(context, su, textColor),
+            ],
+          ),
+        ),
+        _buildBalanceRow(context, su, textColor),
+      ],
+    );
+
+    if (embedded) return content;
 
     return Container(
       margin: EdgeInsets.only(
@@ -48,58 +113,7 @@ class SwapAstGetWidget extends StatelessWidget {
         ),
         borderRadius: AppRadius.brSm,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            S.of(context).g_swap_key_4,
-            style: AppTypography.body.copyWith(color: textColor),
-          ),
-          SizedBox(
-            height: su.setWidth(100),
-            width: double.infinity,
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    style: AppTypography.displayLg.copyWith(color: textColor),
-                    controller: getController,
-                    focusNode: getNode,
-                    textInputAction: TextInputAction.next,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: S.of(context).g_key_44,
-                      hintStyle: AppTypography.displayLg.copyWith(
-                        color: AppThemeUtils.getColorByKey(
-                          context,
-                          AppThemeKeys.textFieldHintColor.name,
-                        ),
-                      ),
-                      border: InputBorder.none,
-                      errorBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      isCollapsed: true,
-                      contentPadding: EdgeInsets.symmetric(
-                        vertical: AppSpacing.space2,
-                      ),
-                    ),
-                    maxLines: 1,
-                    onChanged: onGetChanged,
-                    onEditingComplete: () {
-                      FocusScope.of(context).requestFocus(payNode);
-                      onGetEditingComplete();
-                    },
-                  ),
-                ),
-                _buildTokenBadge(context, su, textColor),
-              ],
-            ),
-          ),
-          _buildBalanceRow(context, su, textColor),
-        ],
-      ),
+      child: content,
     );
   }
 
@@ -108,36 +122,37 @@ class SwapAstGetWidget extends StatelessWidget {
     ScreenUtil su,
     Color textColor,
   ) {
-    final iconSize = su.setWidth(52);
+    final tokens = AppColorTokens.of(context);
+    // No chevron: the target token is fixed, so a ">" would promise a
+    // selector that does not exist.
     return Container(
-      width: su.setWidth(200),
+      constraints: BoxConstraints(minHeight: AppTouch.target),
       margin: EdgeInsets.only(left: AppSpacing.space4),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space4,
+        vertical: AppSpacing.space2,
+      ),
+      decoration: BoxDecoration(
+        color: tokens.bgElevated,
+        borderRadius: AppRadius.brPill,
+        border: Border.all(color: tokens.border),
+      ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
-            width: iconSize,
-            height: iconSize,
-            child: Image.asset('assets/img/ast.png'),
-          ),
-          Expanded(
-            child: Text(
-              CoinType.N.name,
-              style: AppTypography.body.copyWith(color: textColor),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
+          ClipOval(
+            child: SizedBox(
+              width: su.setWidth(48),
+              height: su.setWidth(48),
+              child: Image.asset('assets/img/ast.png'),
             ),
           ),
-          SizedBox(
-            width: su.setWidth(40),
-            child: Icon(
-              Icons.arrow_forward_ios,
-              color: AppThemeUtils.getColorByKey(
-                context,
-                AppThemeKeys.itemBorderColor.name,
-              ),
-              size: su.setWidth(40),
+          SizedBox(width: AppSpacing.space2),
+          Text(
+            CoinType.N.name,
+            style: AppTypography.body.copyWith(
+              color: textColor,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -154,7 +169,7 @@ class SwapAstGetWidget extends StatelessWidget {
       children: [
         Flexible(
           child: Text(
-            "${S.of(context).g_key_29}:${getCoinModel?.balanceDoubleAll()}",
+            "${S.of(context).g_key_29}: ${getCoinModel?.balanceDoubleAll()} ${CoinType.N.name}",
             overflow: TextOverflow.ellipsis,
             style: AppTypography.bodySm.copyWith(color: textColor),
           ),

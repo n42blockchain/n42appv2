@@ -9,6 +9,7 @@ import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/features/wallet/api/dex_swap_api.dart';
 import 'package:n42_wallet/features/wallet/models/dex/dex_token_model.dart';
 import 'package:n42_wallet/features/wallet/pages/dex_swap/dex_swap_form_widgets.dart';
+import 'package:n42_wallet/features/wallet/pages/dex_swap/dex_swap_token_card.dart';
 import 'package:n42_wallet/features/wallet/pages/dex_swap/dex_token_select.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -162,160 +163,165 @@ class _DexLimitOrderFormState extends State<_LimitOrderForm> {
         ),
       );
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() => _errorMsg = S.of(context).g_ui_order_create_failed);
+      }
     } finally {
-      if (mounted) setState(() => _submitLoad = Load.finish);
+      if (mounted) {
+        setState(() => _submitLoad = Load.finish);
+      }
     }
+  }
+
+  void _swapDirection() {
+    if (_submitLoad == Load.loading) return;
+    setState(() {
+      final previous = _tokenIn;
+      _tokenIn = _tokenOut;
+      _tokenOut = previous;
+      // The price unit flips with the pair; stale input would be misleading.
+      _priceCtrl.clear();
+    });
+  }
+
+  /// Estimated output at the user's limit price. Shown as `—` until both
+  /// amount and price are valid numbers.
+  String get _estimatedOut {
+    final amount = double.tryParse(_amountCtrl.text.trim());
+    final price = double.tryParse(_priceCtrl.text.trim());
+    if (amount == null || price == null || amount <= 0 || price <= 0) {
+      return '—';
+    }
+    final decimals = _tokenOut?.decimals ?? 6;
+    var text = (amount * price).toStringAsFixed(decimals > 6 ? 6 : decimals);
+    while (text.contains('.') && text.endsWith('0')) {
+      text = text.substring(0, text.length - 1);
+    }
+    if (text.endsWith('.')) text = text.substring(0, text.length - 1);
+    return text;
   }
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
+    final colors = AppColorTokens.of(context);
 
-    return SingleChildScrollView(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Token In
-          _buildTokenRow(
-            label: s.g_swap_key_3,
-            token: _tokenIn,
-            onTap: _selectTokenIn,
-          ),
-          SizedBox(height: AppSpacing.space4),
-
-          // Amount input
-          _buildInput(
-            controller: _amountCtrl,
-            label: S.of(context).g_key_44,
-            hint: '0.0',
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          ),
-          SizedBox(height: AppSpacing.space4),
-
-          // Token Out
-          _buildTokenRow(
-            label: s.g_swap_key_4,
-            token: _tokenOut,
-            onTap: _selectTokenOut,
-          ),
-          SizedBox(height: AppSpacing.space4),
-
-          // Limit price input
-          _buildInput(
-            controller: _priceCtrl,
-            label: S
-                .of(context)
-                .g_ui_limit_price_pair(
-                  _tokenOut?.symbol ?? '?',
-                  _tokenIn?.symbol ?? '?',
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(AppSpacing.space8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildExchangeCard(context),
+                SizedBox(height: AppSpacing.space4),
+                _buildInput(
+                  controller: _priceCtrl,
+                  label: _tokenIn != null && _tokenOut != null
+                      ? s.g_ui_limit_price_pair(
+                          _tokenOut!.symbol,
+                          _tokenIn!.symbol,
+                        )
+                      : s.g_ui_limit_price,
+                  hint: '0.0',
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                 ),
-            hint: '0.0',
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          ),
-          SizedBox(height: AppSpacing.space4),
-
-          // Expiry selector
-          _buildExpiryRow(),
-          SizedBox(height: AppSpacing.space6),
-
-          // Error
-          if (_errorMsg.isNotEmpty) ...[
-            DexErrorBanner(message: _errorMsg),
-            SizedBox(height: AppSpacing.space4),
-          ],
-
-          // Submit button
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: ElevatedButton(
-              onPressed: _canSubmit ? _submit : null,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColorTokens.of(context).brandFill,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: _submitLoad == Load.loading
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Text(
-                      S.of(context).g_ui_order_place,
-                      style: AppTypography.headline.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                SizedBox(height: AppSpacing.space4),
+                _buildExpiryRow(),
+                if (_errorMsg.isNotEmpty) ...[
+                  SizedBox(height: AppSpacing.space4),
+                  DexErrorBanner(message: _errorMsg),
+                ],
+              ],
             ),
           ),
-        ],
-      ),
+        ),
+        // Submit stays pinned like the market-mode action bar.
+        Container(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.space8,
+            AppSpacing.space4,
+            AppSpacing.space8,
+            AppSpacing.space4,
+          ),
+          decoration: BoxDecoration(
+            color: colors.bgBase,
+            border: Border(
+              top: BorderSide(color: colors.border.withAlpha(60), width: 0.5),
+            ),
+          ),
+          child: SizedBox(
+            height: AppTouch.target,
+            width: double.infinity,
+            child: AppButton(
+              label: s.g_ui_order_place,
+              variant: AppButtonVariant.primary,
+              loading: _submitLoad == Load.loading,
+              onPressed: _canSubmit ? _submit : null,
+            ),
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _buildTokenRow({
-    required String label,
-    required DexTokenModel? token,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: _submitLoad == Load.loading ? null : onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Ink(
-          // 12pt vertical padding: the row reaches the 44pt minimum.
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.space4,
-            vertical: AppSpacing.space6,
+  /// Pay/get share one card, matching the market swap form.
+  Widget _buildExchangeCard(BuildContext context) {
+    final s = S.of(context);
+    final colors = AppColorTokens.of(context);
+    return Container(
+      padding: EdgeInsets.all(AppSpacing.space6),
+      decoration: BoxDecoration(
+        color: colors.bgElevated,
+        borderRadius: AppRadius.brMd,
+        border: Border.all(color: colors.border.withValues(alpha: 0.5)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          DexTokenCard(
+            label: s.g_swap_key_3,
+            token: _tokenIn,
+            controller: _amountCtrl,
+            onTokenTap: _selectTokenIn,
+            embedded: true,
           ),
-          decoration: BoxDecoration(
-            color: AppColorTokens.of(context).bgSurface,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: AppTypography.caption.copyWith(
-                    color: AppColorTokens.of(context).textSubtitle,
-                    fontWeight: FontWeight.w400,
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Divider(
+                    height: 1,
+                    color: colors.border,
+                    thickness: 0.5,
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  token?.symbol ?? S.of(context).g_key_bridge_select,
-                  textAlign: TextAlign.end,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.headline.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppColorTokens.of(context).textPrimary,
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
+                  child: DexSwapArrow(onTap: _swapDirection),
+                ),
+                Expanded(
+                  child: Divider(
+                    height: 1,
+                    color: colors.border,
+                    thickness: 0.5,
                   ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              Icon(
-                Directionality.of(context) == TextDirection.rtl
-                    ? Icons.chevron_left
-                    : Icons.chevron_right,
-                size: 20,
-                color: AppColorTokens.of(context).textSubtitle,
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+          DexTokenCard(
+            label: s.g_swap_key_4,
+            token: _tokenOut,
+            amountReadOnly: _estimatedOut,
+            onTokenTap: _selectTokenOut,
+            embedded: true,
+          ),
+        ],
       ),
     );
   }

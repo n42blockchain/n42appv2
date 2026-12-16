@@ -19,11 +19,16 @@ class DexTokenCard extends StatelessWidget {
     required this.onTokenTap,
     this.controller,
     this.amountReadOnly,
+    this.embedded = false,
   });
 
   final String label;
   final DexTokenModel? token;
   final VoidCallback onTokenTap;
+
+  /// When true, render only the inner content so two cards can share one
+  /// outer container (pay/get in a single exchange card).
+  final bool embedded;
 
   /// Non-null → editable amount field.
   final TextEditingController? controller;
@@ -33,6 +38,25 @@ class DexTokenCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppTypography.bodySm.copyWith(
+            color: AppColorTokens.of(context).textSubtitle,
+          ),
+        ),
+        SizedBox(height: AppSpacing.space4),
+        Row(
+          children: [
+            Expanded(child: _amountWidget(context)),
+            _tokenButton(context),
+          ],
+        ),
+      ],
+    );
+    if (embedded) return content;
     return Container(
       padding: EdgeInsets.all(AppSpacing.space6),
       decoration: BoxDecoration(
@@ -42,24 +66,7 @@ class DexTokenCard extends StatelessWidget {
         ),
         borderRadius: AppRadius.brMd,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: AppTypography.bodySm.copyWith(
-              color: AppColorTokens.of(context).textSubtitle,
-            ),
-          ),
-          SizedBox(height: AppSpacing.space4),
-          Row(
-            children: [
-              Expanded(child: _amountWidget(context)),
-              _tokenButton(context),
-            ],
-          ),
-        ],
-      ),
+      child: content,
     );
   }
 
@@ -81,7 +88,13 @@ class DexTokenCard extends StatelessWidget {
             ),
             fontWeight: FontWeight.w400,
           ),
+          // Clear every state: the global theme injects underline borders.
           border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          disabledBorder: InputBorder.none,
+          errorBorder: InputBorder.none,
+          focusedErrorBorder: InputBorder.none,
           isCollapsed: true,
           contentPadding: EdgeInsets.zero,
         ),
@@ -97,47 +110,60 @@ class DexTokenCard extends StatelessWidget {
   }
 
   Widget _tokenButton(BuildContext context) {
-    // 44pt hit area with visible ink around the 38pt pill.
+    final c = AppColorTokens.of(context);
+    final hasToken = token != null;
+    // 44pt hit area with visible ink around the pill. Unselected state keeps
+    // the same shape (placeholder dot + label + chevron) so it reads as a
+    // tappable selector rather than a stray piece of blue text.
     return AppTapArea(
       onTap: onTokenTap,
-      borderRadius: AppRadius.brSm,
+      borderRadius: AppRadius.brPill,
       child: Container(
         padding: EdgeInsets.symmetric(
           horizontal: AppSpacing.space4,
           vertical: AppSpacing.space4,
         ),
         decoration: BoxDecoration(
-          color: AppColorTokens.of(context).bgSurface,
-          borderRadius: AppRadius.brSm,
+          color: c.bgElevated,
+          borderRadius: AppRadius.brPill,
+          border: Border.all(color: c.border.withValues(alpha: 0.6)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (token != null) ...[
-              SizedBox(
-                width: ScreenUtil().setWidth(36),
-                height: ScreenUtil().setWidth(36),
-                child: ImageNetWork(
-                  imageUrl: token!.logoUri,
-                  placeholder: 'assets/img/list_default.png',
-                ),
-              ),
-              SizedBox(width: AppSpacing.space2),
-            ],
-            Flexible(
+            SizedBox(
+              width: ScreenUtil().setWidth(36),
+              height: ScreenUtil().setWidth(36),
+              child: hasToken
+                  ? ImageNetWork(
+                      imageUrl: token!.logoUri,
+                      placeholder: 'assets/img/list_default.png',
+                    )
+                  : CircleAvatar(
+                      backgroundColor: c.brandFill,
+                      child: Icon(
+                        Icons.token_rounded,
+                        size: ScreenUtil().setWidth(20),
+                        color: c.brandOnTint,
+                      ),
+                    ),
+            ),
+            SizedBox(width: AppSpacing.space2),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: ScreenUtil().setWidth(180)),
               child: Text(
-                token?.symbol ?? S.of(context).g_key_dex_select_token,
+                hasToken ? token!.symbol : S.of(context).g_key_dex_select_token,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.body.copyWith(
-                  color: AppColorTokens.of(context).brandOnTint,
-                  fontWeight: FontWeight.w600,
+                  color: hasToken ? c.textPrimary : c.textSubtitle,
+                  fontWeight: hasToken ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
             ),
             SizedBox(width: AppSpacing.space2),
             Icon(
-              Icons.arrow_drop_down,
-              color: AppColorTokens.of(context).brand,
+              Icons.keyboard_arrow_down_rounded,
+              color: c.textSubtitle,
               size: ScreenUtil().setWidth(36),
             ),
           ],

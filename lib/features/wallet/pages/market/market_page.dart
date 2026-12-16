@@ -411,9 +411,16 @@ class _MarketPageState extends ConsumerState<MarketPage>
 
   void _navigateToDetail(Map<String, dynamic> coin, _CoinSource source) {
     final normalized = _normalize(coin, source);
+    final symbol = (normalized['coin'] ?? '').toString().toLowerCase();
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => MarketCoinInfo(normalized)),
+      MaterialPageRoute(
+        builder: (_) => MarketCoinInfo(
+          normalized,
+          initiallyInWatchlist: _watchlistSymbols.contains(symbol),
+          onToggleWatchlist: _toggleWatchlist,
+        ),
+      ),
     ).then((_) {
       if (!mounted) return;
       _loadAlerts();

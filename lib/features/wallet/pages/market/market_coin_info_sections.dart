@@ -3,8 +3,6 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:n42_wallet/features/utils/regular.dart';
 import 'package:n42_wallet/features/wallet/models/portfolio_trade.dart';
-import 'package:n42_wallet/features/wallet/services/coin_price_alert_service.dart';
-import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:n42_wallet/features/wallet/widgets/about_show_dialog.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
@@ -19,15 +17,49 @@ Color _tc(BuildContext context, String key) =>
 Widget buildCoinInfoHeader(
   BuildContext context, {
   required Map<String, dynamic> coin,
-  required CoinPriceAlertConfig? alertConfig,
+  required int rank,
+  String? updatedLabel,
+  required bool alertActive,
+  required bool inWatchlist,
   required VoidCallback onBack,
   required VoidCallback onAlertTap,
+  required VoidCallback onWatchlistTap,
 }) {
-  final alertActive = alertConfig != null && alertConfig.enabled;
+  final colors = AppColorTokens.of(context);
   final textColor = _tc(context, AppThemeKeys.mainTextColor.name);
+  final subColor = _tc(context, AppThemeKeys.itemSubtitleTextColor.name);
   final iconSize = ScreenUtil().setWidth(44);
   // >=88.w（44dp 触控红线）
   final touchSize = AppTouch.target;
+  // 头部次操作按钮：视觉略小，命中区仍由 AppTapArea 保证 >=44dp
+  final actionSize = AppTouch.scaled(64);
+  final symbol = (coin['coin'] ?? '').toString().toUpperCase();
+  final name = (coin['name'] ?? '').toString();
+  final subtitle = <String>[if (rank > 0) '#$rank', ?updatedLabel].join(' · ');
+
+  Widget circleButton({
+    required String tooltip,
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return AppTapArea(
+      onTap: onTap,
+      tooltip: tooltip,
+      minSize: actionSize,
+      customBorder: const CircleBorder(),
+      child: Container(
+        width: actionSize,
+        height: actionSize,
+        decoration: BoxDecoration(
+          color: colors.bgBase,
+          border: Border.all(color: colors.border.withAlpha(80), width: 0.5),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, size: iconSize * 0.8, color: color),
+      ),
+    );
+  }
 
   return SizedBox(
     height: AppTouch.scaled(100),
@@ -49,51 +81,71 @@ Widget buildCoinInfoHeader(
               ),
             ),
           ),
-          SizedBox(
-            width: touchSize,
-            height: touchSize,
-            child: Padding(
-              padding: EdgeInsets.all(AppSpacing.space2),
-              child: ImageNetWork(
-                imageUrl: coin['image']?.toString() ?? '',
-                placeholder: 'assets/img/list_default.png',
-              ),
-            ),
-          ),
-          Text(
-            (coin['coin'] ?? '').toString().toUpperCase(),
-            style: AppTypography.title.copyWith(
-              color: textColor,
-              fontWeight: FontWeight.w600,
-            ),
+          SizedBox(width: AppSpacing.space2),
+          CoinInfoAvatar(
+            imageUrl: coin['image']?.toString() ?? '',
+            symbol: symbol,
+            size: touchSize - AppSpacing.space8,
           ),
           SizedBox(width: AppSpacing.space2),
           Expanded(
-            child: Text(
-              '(${coin['name'] ?? ''})',
-              style: AppTypography.captionSm.copyWith(
-                color: _tc(context, AppThemeKeys.itemSubtitleTextColor.name),
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        symbol,
+                        style: AppTypography.title.copyWith(
+                          color: textColor,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (name.isNotEmpty) ...[
+                      SizedBox(width: AppSpacing.space2),
+                      Flexible(
+                        child: Text(
+                          name,
+                          style: AppTypography.captionSm.copyWith(
+                            color: subColor,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  subtitle,
+                  style: AppTypography.captionSm.copyWith(color: subColor),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
             ),
           ),
-          AppTapArea(
-            onTap: onAlertTap,
+          SizedBox(width: AppSpacing.space2),
+          circleButton(
             tooltip: S.of(context).g_alert_set,
-            borderRadius: BorderRadius.circular(20),
-            child: Padding(
-              padding: EdgeInsets.all(AppSpacing.space4),
-              child: Icon(
-                alertActive
-                    ? Icons.notifications_active_rounded
-                    : Icons.notifications_none_rounded,
-                color: alertActive
-                    ? _tc(context, AppThemeKeys.mainBlueColor.name)
-                    : textColor,
-                size: iconSize,
-              ),
-            ),
+            icon: alertActive
+                ? Icons.notifications_active_rounded
+                : Icons.notifications_none_rounded,
+            color: alertActive ? colors.brand : textColor,
+            onTap: onAlertTap,
+          ),
+          SizedBox(width: AppSpacing.space2),
+          circleButton(
+            tooltip: S.of(context).g_market_watchlist,
+            icon: inWatchlist ? Icons.star_rounded : Icons.star_outline_rounded,
+            color: inWatchlist ? AppColorTokens.highlight : textColor,
+            onTap: onWatchlistTap,
           ),
         ],
       ),
@@ -107,6 +159,8 @@ Widget buildCoinPriceSection(
   BuildContext context, {
   required Map<String, dynamic> coin,
   required double priceChange24h,
+  required double high24h,
+  required double low24h,
   required Regular regular,
 }) {
   final isUp = priceChange24h >= 0;
@@ -115,39 +169,100 @@ Widget buildCoinPriceSection(
       ? AppThemeKeys.rightTextColor.name
       : AppThemeKeys.errorTextColor.name;
   final pctColor = _tc(context, pctKey);
+  final textColor = _tc(context, AppThemeKeys.mainTextColor.name);
+  final subColor = _tc(context, AppThemeKeys.itemSubtitleTextColor.name);
+  final hasRange = high24h > 0 && low24h > 0 && high24h >= low24h;
+  final progress = hasRange
+      ? ((price - low24h) / (high24h - low24h)).clamp(0.0, 1.0)
+      : 0.0;
 
   return Padding(
     padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-    child: Row(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: Text(
-            '\$${fmtPrice(price)}',
-            style: AppTypography.displayLg.copyWith(
-              fontWeight: FontWeight.w600,
-              color: _tc(context, AppThemeKeys.mainTextColor.name),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                price > 0 ? '\$${fmtPrice(price)}' : '—',
+                style: AppTypography.displayLg.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: textColor,
+                ),
+                maxLines: 2,
+              ),
             ),
-            maxLines: 2,
-          ),
-        ),
-        SizedBox(width: AppSpacing.space4),
-        Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.space4,
-            vertical: AppSpacing.space2,
-          ),
-          decoration: BoxDecoration(
-            color: pctColor.withValues(alpha: 0.12),
-            borderRadius: AppRadius.brSm,
-          ),
-          child: Text(
-            '${isUp ? '+' : ''}${regular.formartNum(priceChange24h, 2, isCrop: true)}%',
-            style: AppTypography.bodySm.copyWith(
-              fontWeight: FontWeight.w600,
-              color: pctColor,
+            SizedBox(width: AppSpacing.space4),
+            Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.space4,
+                vertical: AppSpacing.space2,
+              ),
+              decoration: BoxDecoration(
+                color: pctColor.withValues(alpha: 0.12),
+                borderRadius: AppRadius.brSm,
+              ),
+              child: Text(
+                '${isUp ? '+' : ''}${regular.formartNum(priceChange24h, 2, isCrop: true)}%',
+                style: AppTypography.bodySm.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: pctColor,
+                ),
+              ),
             ),
-          ),
+          ],
         ),
+        if (hasRange) ...[
+          SizedBox(height: AppSpacing.space6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Low \$${fmtPrice(low24h)}',
+                style: AppTypography.captionSm.copyWith(color: subColor),
+              ),
+              Text(
+                'High \$${fmtPrice(high24h)}',
+                style: AppTypography.captionSm.copyWith(color: subColor),
+              ),
+            ],
+          ),
+          SizedBox(height: AppSpacing.space2),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final maxLeft = (constraints.maxWidth - 8).clamp(0.0, 1.0e9);
+              final left = (progress * maxLeft).toDouble();
+              return SizedBox(
+                height: 8.h,
+                child: Stack(
+                  alignment: Alignment.centerLeft,
+                  children: [
+                    Container(
+                      height: 3.h,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: AppColorTokens.of(context).border.withAlpha(70),
+                        borderRadius: BorderRadius.circular(2.r),
+                      ),
+                    ),
+                    Positioned(
+                      left: left,
+                      child: Container(
+                        width: 8.w,
+                        height: 8.w,
+                        decoration: BoxDecoration(
+                          color: pctColor,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ],
       ],
     ),
   );
@@ -247,46 +362,54 @@ Widget buildPeriodSelector(
   required int selectedIndex,
   required ValueChanged<int> onChanged,
 }) {
+  final colors = AppColorTokens.of(context);
+  final subColor = _tc(context, AppThemeKeys.itemSubtitleTextColor.name);
+
   return Padding(
     padding: EdgeInsets.symmetric(
       horizontal: AppSpacing.space8,
       vertical: AppSpacing.space4,
     ),
-    child: Row(
-      children: List.generate(periodLabels.length, (i) {
-        final selected = selectedIndex == i;
-        return Expanded(
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () => onChanged(i),
-              borderRadius: AppRadius.brSm,
-              child: Container(
-                margin: EdgeInsets.symmetric(horizontal: AppSpacing.space2),
-                // >=88.w 命中高（44dp 触控红线，高频交互）
-                constraints: BoxConstraints(minHeight: AppTouch.target),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: selected
-                      ? AppColorTokens.of(context).brandFill
-                      : _tc(context, AppThemeKeys.itemBgColor.name),
-                  borderRadius: AppRadius.brSm,
-                ),
-                child: Text(
-                  periodLabels[i],
-                  textAlign: TextAlign.center,
-                  style: AppTypography.caption.copyWith(
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                    color: selected
-                        ? Colors.white
-                        : _tc(context, AppThemeKeys.itemSubtitleTextColor.name),
-                  ),
-                ),
-              ),
-            ),
+    child: SegmentedButton<int>(
+      showSelectedIcon: false,
+      segments: List<ButtonSegment<int>>.generate(periodLabels.length, (i) {
+        return ButtonSegment<int>(
+          value: i,
+          label: Text(
+            periodLabels[i],
+            key: ValueKey<String>('coin_period_${periodLabels[i]}'),
           ),
         );
       }),
+      selected: {selectedIndex},
+      onSelectionChanged: (values) {
+        if (values.isEmpty) return;
+        onChanged(values.first);
+      },
+      style: ButtonStyle(
+        visualDensity: VisualDensity.compact,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        minimumSize: WidgetStateProperty.all(Size.fromHeight(AppTouch.target)),
+        padding: WidgetStateProperty.all(
+          EdgeInsets.symmetric(horizontal: AppSpacing.space2),
+        ),
+        backgroundColor: WidgetStateProperty.resolveWith((states) {
+          return states.contains(WidgetState.selected)
+              ? colors.brandFill
+              : colors.bgSurface;
+        }),
+        foregroundColor: WidgetStateProperty.resolveWith((states) {
+          return states.contains(WidgetState.selected)
+              ? Colors.white
+              : subColor;
+        }),
+        side: WidgetStateProperty.all(
+          BorderSide(color: colors.border.withAlpha(60), width: 0.5),
+        ),
+        shape: WidgetStateProperty.all(
+          RoundedRectangleBorder(borderRadius: AppRadius.brMd),
+        ),
+      ),
     ),
   );
 }
@@ -296,63 +419,87 @@ Widget buildPeriodSelector(
 Widget buildMarketStatsCard(
   BuildContext context, {
   required Map<String, dynamic> coin,
-  required double high24h,
-  required double low24h,
   required double fdv,
   required int rank,
+  required double pct7d,
+  required double pct30d,
   required Regular regular,
 }) {
+  final s = S.of(context);
   final symbol = (coin['coin'] ?? '').toString().toUpperCase();
   final marketCap = toDouble(coin['market_cap']);
   final volume24h = toDouble(coin['volume_24h']);
   final totalSup = toDouble(coin['total_supply']);
   final circSup = toDouble(coin['circulating_supply']);
 
+  final totalText = totalSup > 0
+      ? '${regular.getMoneyAbbreviation(totalSup)} $symbol'
+      : '—';
+  final circRatio = totalSup > 0 ? (circSup / totalSup).clamp(0.0, 1.0) : null;
+  final perf = <String>[
+    if (pct7d != 0) '7D ${fmtPct(pct7d)}',
+    if (pct30d != 0) '30D ${fmtPct(pct30d)}',
+  ];
+  final fdvCaption = <String>[if (rank > 0) '#$rank', ...perf].join(' · ');
+
   return coinInfoCard(
     context,
-    child: Column(
-      children: withDividers(context, [
-        coinInfoStatRow(
-          context,
-          S.of(context).g_key_m_2,
-          '\$${regular.getMoneyAbbreviation(marketCap)}',
-        ),
-        coinInfoStatRow(
-          context,
-          S.of(context).g_key_m_3,
-          '\$${regular.getMoneyAbbreviation(volume24h)}',
-        ),
-        coinInfoStatRow(
-          context,
-          S.of(context).g_key_m_4,
-          '${regular.getMoneyAbbreviation(totalSup)} $symbol',
-        ),
-        coinInfoStatRow(
-          context,
-          S.of(context).g_key_m_5,
-          '${regular.getMoneyAbbreviation(circSup)} $symbol',
-        ),
-        if (high24h > 0)
-          coinInfoStatRow(
-            context,
-            S.of(context).g_market_high_24h,
-            '\$${regular.formartNum(high24h, 6, isCrop: true)}',
+    child: Padding(
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: coinInfoMetricCard(
+                  context,
+                  label: s.g_key_m_2,
+                  value: marketCap > 0
+                      ? '\$${regular.getMoneyAbbreviation(marketCap)}'
+                      : '—',
+                ),
+              ),
+              SizedBox(width: AppSpacing.space4),
+              Expanded(
+                child: coinInfoMetricCard(
+                  context,
+                  label: s.g_key_m_3,
+                  value: volume24h > 0
+                      ? '\$${regular.getMoneyAbbreviation(volume24h)}'
+                      : '—',
+                ),
+              ),
+            ],
           ),
-        if (low24h > 0)
-          coinInfoStatRow(
-            context,
-            S.of(context).g_market_low_24h,
-            '\$${regular.formartNum(low24h, 6, isCrop: true)}',
+          SizedBox(height: AppSpacing.space4),
+          Row(
+            children: [
+              Expanded(
+                child: coinInfoMetricCard(
+                  context,
+                  label: s.g_key_m_5,
+                  value: circSup > 0
+                      ? '${regular.getMoneyAbbreviation(circSup)} $symbol'
+                      : '—',
+                  caption: circSup > 0 ? 'of $totalText' : null,
+                  progress: circSup > 0 ? circRatio : null,
+                ),
+              ),
+              SizedBox(width: AppSpacing.space4),
+              Expanded(
+                child: coinInfoMetricCard(
+                  context,
+                  label: s.g_market_fdv,
+                  value: fdv > 0
+                      ? '\$${regular.getMoneyAbbreviation(fdv)}'
+                      : '—',
+                  caption: fdvCaption.isEmpty ? null : fdvCaption,
+                ),
+              ),
+            ],
           ),
-        if (fdv > 0)
-          coinInfoStatRow(
-            context,
-            S.of(context).g_market_fdv,
-            '\$${regular.getMoneyAbbreviation(fdv)}',
-          ),
-        if (rank > 0)
-          coinInfoStatRow(context, S.of(context).g_market_rank, '#$rank'),
-      ]),
+        ],
+      ),
     ),
   );
 }
@@ -476,6 +623,50 @@ Widget buildAboutSection(
           ),
         ),
       ],
+    ),
+  );
+}
+
+// ─── bottom action bar ─────────────────────────────────────────────────────
+
+Widget buildCoinInfoActionBar(
+  BuildContext context, {
+  required bool canTrade,
+  required VoidCallback onTrade,
+}) {
+  final s = S.of(context);
+  final colors = AppColorTokens.of(context);
+
+  return Container(
+    decoration: BoxDecoration(
+      color: colors.bgSurface,
+      border: Border(
+        top: BorderSide(color: colors.border.withAlpha(60), width: 0.5),
+      ),
+    ),
+    padding: EdgeInsets.symmetric(
+      horizontal: AppSpacing.space8,
+      vertical: AppSpacing.space4,
+    ),
+    child: SizedBox(
+      width: double.infinity,
+      height: AppTouch.target,
+      child: FilledButton.icon(
+        onPressed: canTrade ? onTrade : null,
+        style: FilledButton.styleFrom(
+          backgroundColor: colors.brandFill,
+          foregroundColor: colors.onBrandFill,
+          shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
+        ),
+        icon: const Icon(Icons.add_rounded, size: 20),
+        label: Text(
+          s.g_pnl_add_trade,
+          style: AppTypography.body.copyWith(fontWeight: FontWeight.w600),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
     ),
   );
 }

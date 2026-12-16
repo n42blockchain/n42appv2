@@ -31,22 +31,34 @@ class DexChainChips extends StatelessWidget {
     final btnText = _dexColor(context, AppThemeKeys.mainButtonTextColor);
     final mainText = _dexColor(context, AppThemeKeys.mainTextColor);
 
-    return Wrap(
-      spacing: ScreenUtil().setWidth(12),
-      runSpacing: ScreenUtil().setWidth(8),
-      children: kDexSupportedChains.map((c) {
-        final selected = c['value'] == selectedChain;
-        return ChoiceChip(
-          label: Text(c['label']!),
-          selected: selected,
-          selectedColor: btnBg,
-          backgroundColor: itemBg,
-          labelStyle: AppTypography.caption.copyWith(
-            color: selected ? btnText : mainText,
-          ),
-          onSelected: (_) => onChainChanged(c['value']!),
-        );
-      }).toList(),
+    // Single scrollable row: the old Wrap dropped the last chain (BASE) onto
+    // a lonely second line. Horizontal scroll keeps every chain one-tap away.
+    return SizedBox(
+      height: AppTouch.target,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        itemCount: kDexSupportedChains.length,
+        separatorBuilder: (_, _) => SizedBox(width: ScreenUtil().setWidth(12)),
+        itemBuilder: (context, i) {
+          final c = kDexSupportedChains[i];
+          final selected = c['value'] == selectedChain;
+          return ChoiceChip(
+            label: Text(c['label']!),
+            selected: selected,
+            selectedColor: btnBg,
+            backgroundColor: itemBg,
+            showCheckmark: false,
+            labelStyle: AppTypography.caption.copyWith(
+              color: selected ? btnText : mainText,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
+            ),
+            onSelected: (_) {
+              if (!selected) onChainChanged(c['value']!);
+            },
+          );
+        },
+      ),
     );
   }
 }
@@ -158,18 +170,29 @@ class DexErrorBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final errorColor = _dexColor(context, AppThemeKeys.errorTextColor);
     return Container(
       padding: EdgeInsets.all(AppSpacing.space6),
       decoration: BoxDecoration(
         color: _dexColor(context, AppThemeKeys.errorBgColor),
         borderRadius: AppRadius.brSm,
       ),
-      child: Text(
-        message,
-        style: AppTypography.bodySm.copyWith(
-          color: _dexColor(context, AppThemeKeys.errorTextColor),
-        ),
-        textAlign: TextAlign.center,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: ScreenUtil().setWidth(32),
+            color: errorColor,
+          ),
+          SizedBox(width: AppSpacing.space4),
+          Expanded(
+            child: Text(
+              message,
+              style: AppTypography.bodySm.copyWith(color: errorColor),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -230,7 +253,7 @@ class DexPriceChart extends StatelessWidget {
                   ),
                 ),
               ),
-              const Spacer(),
+              SizedBox(width: AppSpacing.space2),
               ..._periods.map(
                 (p) => _periodChip(
                   context,

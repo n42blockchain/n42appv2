@@ -7,6 +7,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/pages/market/market_coin_info.dart';
 import 'package:n42_wallet/generated/l10n.dart';
+import 'package:n42_wallet/shared/domain/entities/ohlc_point.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _OfflineHttpOverrides extends HttpOverrides {
@@ -55,7 +56,14 @@ void main() {
 
   tearDown(() => HttpOverrides.global = originalOverrides);
 
-  Future<void> openInfo(WidgetTester tester, Map<String, dynamic> coin) async {
+  Future<void> openInfo(
+    WidgetTester tester,
+    Map<String, dynamic> coin, {
+    Future<dynamic> Function(String coinId)? infoLoader,
+    Future<List<dynamic>> Function(String coinId, int days)? chartLoader,
+    bool initiallyInWatchlist = false,
+    Future<void> Function(String symbol)? onToggleWatchlist,
+  }) async {
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -70,7 +78,13 @@ void main() {
           supportedLocales: S.delegate.supportedLocales,
           home: DefaultAssetBundle(
             bundle: _MarketAssetBundle(),
-            child: MarketCoinInfo(coin),
+            child: MarketCoinInfo(
+              coin,
+              loadCoinInfoForTesting: infoLoader,
+              loadChartForTesting: chartLoader,
+              initiallyInWatchlist: initiallyInWatchlist,
+              onToggleWatchlist: onToggleWatchlist,
+            ),
           ),
         ),
       ),
@@ -114,5 +128,116 @@ void main() {
     expect(period, findsOneWidget);
     expect(find.textContaining('-2.00%'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
+  testWidgets('chart failure is visible and retry restores the chart', (
+    tester,
+  ) async {
+    var shouldFail = true;
+    Future<List<dynamic>> chartLoader(String coinId, int days) async {
+      if (shouldFail) {
+        shouldFail = false;
+        throw StateError('chart offline');
+      }
+      return [
+        <OhlcPoint>[const OhlcPoint(open: 1, high: 2, low: 0.5, close: 1.5)],
+        <String, dynamic>{
+          'volumes': <double>[10],
+        },
+      ];
+    }
+
+    await openInfo(
+      tester,
+      {
+        'coin_gecko_id': 'chart-coin',
+        'coin': 'chart',
+        'name': 'Chart coin',
+        'price': 1,
+      },
+      infoLoader: (coinId) async => {'market_data': <String, dynamic>{}},
+      chartLoader: chartLoader,
+    );
+
+    expect(find.text(S.current.g_key_5), findsOneWidget);
+    expect(find.textContaining('chart offline'), findsOneWidget);
+    expect(find.text(S.current.g_key_retry), findsOneWidget);
+
+    await tester.tap(find.text(S.current.g_key_retry));
+    await tester.pumpAndSettle();
+
+    expect(find.text(S.current.g_key_5), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('info failure degrades to snapshot metrics without error card', (
+    tester,
+  ) async {
+    await openInfo(
+      tester,
+      {
+        'coin_gecko_id': 'degraded-coin',
+        'coin': 'deg',
+        'name': 'Degraded coin',
+        'price': 0.0002224,
+        'volume_24h': 1.31,
+        'total_supply': 100000000.0,
+      },
+      infoLoader: (coinId) async => null,
+      chartLoader: (coinId, days) async => <dynamic>[
+        <OhlcPoint>[const OhlcPoint(open: 1, high: 2, low: 0.5, close: 1.5)],
+        <String, dynamic>{
+          'volumes': <double>[10],
+        },
+      ],
+    );
+
+    expect(find.text(S.current.g_key_5), findsNothing);
+    expect(find.text(S.current.g_key_retry), findsNothing);
+    expect(find.text(S.current.g_key_m_3), findsOneWidget);
+    expect(find.text(S.current.g_market_fdv), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('header watchlist action toggles the symbol', (tester) async {
+    String? toggled;
+    await openInfo(
+      tester,
+      {
+        'coin_gecko_id': 'pengu',
+        'coin': 'pengu',
+        'name': 'Pinguiana',
+        'price': 0.0002224,
+      },
+      onToggleWatchlist: (symbol) async {
+        toggled = symbol;
+      },
+    );
+
+    final watchlist = find.byTooltip(S.current.g_market_watchlist);
+    expect(watchlist, findsOneWidget);
+    await tester.tap(watchlist);
+    await tester.pumpAndSettle();
+
+    expect(toggled, 'pengu');
+    expect(find.byIcon(Icons.star_rounded), findsOneWidget);
+  });
+
+  testWidgets('chart type toggle switches to line without errors', (
+    tester,
+  ) async {
+    await openInfo(tester, {
+      'coin': 'line',
+      'name': 'Line coin',
+      'price': 2,
+      'kline_default': [1.0, 1.5, 2.0, 1.8],
+    });
+
+    final line = find.text('Line');
+    await tester.ensureVisible(line);
+    await tester.tap(line);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
   });
 }
