@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_wallet/core/design_system/widgets/app_button.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart';
 import 'package:n42_wallet/features/wallet/api/dex_swap_api.dart';
 import 'package:n42_wallet/features/wallet/models/dex/dex_token_model.dart';
@@ -181,9 +182,11 @@ void main() {
     String? address,
     String chain = 'ETH',
   }) async {
+    // Token selectors now live inside the combined pay/get card and use the
+    // same pill as market mode (down-arrow, not the old chevron row).
     final row = find
         .ancestor(
-          of: find.byIcon(Icons.chevron_right).at(index),
+          of: find.byIcon(Icons.keyboard_arrow_down_rounded).at(index),
           matching: find.byType(GestureDetector),
         )
         .first;
@@ -222,8 +225,8 @@ void main() {
     await tester.pump();
   }
 
-  ElevatedButton submit(WidgetTester tester) =>
-      tester.widget<ElevatedButton>(find.byType(ElevatedButton));
+  AppButton submit(WidgetTester tester) =>
+      tester.widget<AppButton>(find.byType(AppButton));
   Future<void> tapText(WidgetTester tester, String text) async {
     await tester.ensureVisible(find.text(text));
     await tester.pump();

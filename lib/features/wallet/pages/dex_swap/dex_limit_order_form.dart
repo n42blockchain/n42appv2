@@ -288,6 +288,7 @@ class _DexLimitOrderFormState extends State<_LimitOrderForm> {
             controller: _amountCtrl,
             onTokenTap: _selectTokenIn,
             embedded: true,
+            enabled: _submitLoad != Load.loading,
           ),
           Padding(
             padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
@@ -320,6 +321,7 @@ class _DexLimitOrderFormState extends State<_LimitOrderForm> {
             amountReadOnly: _estimatedOut,
             onTokenTap: _selectTokenOut,
             embedded: true,
+            enabled: _submitLoad != Load.loading,
           ),
         ],
       ),

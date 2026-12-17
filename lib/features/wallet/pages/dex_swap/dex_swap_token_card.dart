@@ -20,6 +20,7 @@ class DexTokenCard extends StatelessWidget {
     this.controller,
     this.amountReadOnly,
     this.embedded = false,
+    this.enabled = true,
   });
 
   final String label;
@@ -35,6 +36,9 @@ class DexTokenCard extends StatelessWidget {
 
   /// Non-null → read-only amount text (used for tokenOut).
   final String? amountReadOnly;
+
+  /// Set false while a form submission is in flight.
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +78,7 @@ class DexTokenCard extends StatelessWidget {
     if (controller != null) {
       return TextField(
         controller: controller,
+        enabled: enabled,
         style: AppTypography.titleLg.copyWith(
           color: AppColorTokens.of(context).textItem,
           fontWeight: FontWeight.w400,
@@ -116,7 +121,7 @@ class DexTokenCard extends StatelessWidget {
     // the same shape (placeholder dot + label + chevron) so it reads as a
     // tappable selector rather than a stray piece of blue text.
     return AppTapArea(
-      onTap: onTokenTap,
+      onTap: enabled ? onTokenTap : null,
       borderRadius: AppRadius.brPill,
       child: Container(
         padding: EdgeInsets.symmetric(
