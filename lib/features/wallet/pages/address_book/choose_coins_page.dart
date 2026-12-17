@@ -102,7 +102,7 @@ class _ChooseCoinsPageState extends ConsumerState<ChooseCoinsPage> {
       placeholder: S.of(context).g_key_address_7,
       placeholderStyle: AppTypography.headline.copyWith(
         fontWeight: FontWeight.w400,
-        color: const Color(0xFFCCCCCC),
+        color: AppColorTokens.of(context).textTertiary,
       ),
       controller: controller,
       inputFormatters: [LengthLimitingTextInputFormatter(32)],

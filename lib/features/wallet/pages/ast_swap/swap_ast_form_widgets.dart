@@ -173,7 +173,7 @@ class SwapAstCheckWidget extends StatelessWidget {
                   readStatement
                       ? Icons.check_box_outlined
                       : Icons.check_box_outline_blank,
-                  color: AppThemeUtils.getColorByKey(
+                  color: AppColorTokens.resolve(
                     context,
                     // Unchecked outline needs 3:1 (separator is ~1.6:1).
                     readStatement

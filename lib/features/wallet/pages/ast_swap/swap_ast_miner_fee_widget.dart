@@ -52,7 +52,7 @@ class SwapAstMinerFeeWidget extends StatelessWidget {
         label: S.of(context).g_key_29,
         value:
             '${payCoinModel!.balanceStringAll()} ${payCoinModel!.coin['unit'] ?? ""}',
-        valueColor: AppThemeUtils.getColorByKey(
+        valueColor: AppColorTokens.resolve(
           context,
           AppThemeKeys.mainButtonBgColor.name,
         ),

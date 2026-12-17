@@ -94,7 +94,7 @@ class _WalletChainInfoXRPState extends ConsumerState<WalletChainInfoXRP>
   WalletActionProvider get _walletProvider => ref.read(wapBridgeProvider);
 
   /// Shorthand for theme color lookup.
-  Color _tc(String key) => AppThemeUtils.getColorByKey(context, key);
+  Color _tc(String key) => AppColorTokens.resolve(context, key);
 
   @override
   Future<bool> ensureWalletBackedUp() async {

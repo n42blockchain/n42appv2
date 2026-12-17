@@ -340,10 +340,7 @@ class _MiningImportState extends ConsumerState<MiningImport> {
       padding: EdgeInsets.all(AppSpacing.space4),
       width: double.infinity,
       decoration: BoxDecoration(
-        color: AppThemeUtils.getColorByKey(
-          context,
-          AppThemeKeys.errorBgColor2.name,
-        ),
+        color: AppColorTokens.resolve(context, AppThemeKeys.errorBgColor2.name),
         borderRadius: AppRadius.brMd,
       ),
       child: Text(

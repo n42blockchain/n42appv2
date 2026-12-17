@@ -171,7 +171,9 @@ class _SimulatingCard extends StatelessWidget {
             ),
             minHeight: ScreenUtil().setWidth(3),
             backgroundColor: Colors.transparent,
-            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF9E9E9E)),
+            valueColor: AlwaysStoppedAnimation<Color>(
+              AppColorTokens.of(context).textTertiary,
+            ),
           ),
           Padding(
             padding: EdgeInsets.symmetric(
@@ -183,10 +185,10 @@ class _SimulatingCard extends StatelessWidget {
                 SizedBox(
                   width: ScreenUtil().setWidth(26),
                   height: ScreenUtil().setWidth(26),
-                  child: const CircularProgressIndicator(
+                  child: CircularProgressIndicator(
                     strokeWidth: 2,
                     valueColor: AlwaysStoppedAnimation<Color>(
-                      Color(0xFF9E9E9E),
+                      AppColorTokens.of(context).textTertiary,
                     ),
                   ),
                 ),

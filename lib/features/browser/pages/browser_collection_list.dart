@@ -126,11 +126,11 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
       appBar: AppBarWidget(text: S.of(context).g_browser_key3),
       body: RefreshIndicator(
         onRefresh: refreshCollectionList,
-        backgroundColor: AppThemeUtils.getColorByKey(
+        backgroundColor: AppColorTokens.resolve(
           context,
           AppThemeKeys.mainButtonBgColor.name,
         ),
-        color: AppThemeUtils.getColorByKey(
+        color: AppColorTokens.resolve(
           context,
           AppThemeKeys.mainButtonTextColor.name,
         ),
@@ -274,7 +274,7 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
                             width: ScreenUtil().setWidth(40.0),
                             child: Icon(
                               Icons.delete,
-                              color: AppThemeUtils.getColorByKey(
+                              color: AppColorTokens.resolve(
                                 context,
                                 AppThemeKeys.mainButtonBgColor.name,
                               ),
@@ -289,7 +289,7 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
                             width: ScreenUtil().setWidth(40.0),
                             child: Icon(
                               Icons.edit_note,
-                              color: AppThemeUtils.getColorByKey(
+                              color: AppColorTokens.resolve(
                                 context,
                                 AppThemeKeys.mainButtonBgColor.name,
                               ),

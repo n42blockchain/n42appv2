@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:n42_wallet/core/constants/app_colors.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -30,22 +29,22 @@ final _themeOptions = [
     mode: ThemeMode.dark,
     icon: "assets/home/setting/dark_model.png",
     labelBuilder: (ctx) => S.of(ctx).g_key_129,
-    bgColor: AppColors.darkThemeBg,
-    textColor: AppColors.darkThemeText,
+    bgColor: AppColorTokens.themeOptionDarkBg,
+    textColor: AppColorTokens.themeOptionDarkFg,
   ),
   _ThemeOption(
     mode: ThemeMode.light,
     icon: "assets/home/setting/light_model.png",
     labelBuilder: (ctx) => S.of(ctx).g_key_128,
-    bgColor: AppColors.lightThemeBg,
-    textColor: AppColors.lightThemeText,
+    bgColor: AppColorTokens.themeOptionLightBg,
+    textColor: AppColorTokens.themeOptionLightFg,
   ),
   _ThemeOption(
     mode: ThemeMode.system,
     icon: "assets/home/setting/sys_m.png",
     labelBuilder: (ctx) => S.of(ctx).g_key_127,
-    bgColor: AppColors.systemThemeBg,
-    textColor: AppColors.systemThemeBgDark,
+    bgColor: AppColorTokens.themeOptionSystemBg,
+    textColor: AppColorTokens.themeOptionSystemFg,
   ),
 ];
 

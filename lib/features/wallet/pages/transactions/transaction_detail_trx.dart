@@ -369,10 +369,7 @@ class _TransactionDetailTrxState extends State<TransactionDetailTrx> {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         borderRadius: AppRadius.brMd,
-        color: AppThemeUtils.getColorByKey(
-          context,
-          AppThemeKeys.errorBgColor2.name,
-        ),
+        color: AppColorTokens.resolve(context, AppThemeKeys.errorBgColor2.name),
       ),
       child: Text(
         _txDisplayText(S.of(context), errorMessage),

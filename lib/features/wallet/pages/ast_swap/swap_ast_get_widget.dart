@@ -62,7 +62,7 @@ class SwapAstGetWidget extends StatelessWidget {
                   decoration: InputDecoration(
                     hintText: S.of(context).g_key_44,
                     hintStyle: AppTypography.displayLg.copyWith(
-                      color: AppThemeUtils.getColorByKey(
+                      color: AppColorTokens.resolve(
                         context,
                         AppThemeKeys.textFieldHintColor.name,
                       ),
@@ -107,10 +107,7 @@ class SwapAstGetWidget extends StatelessWidget {
       ),
       padding: EdgeInsets.all(AppSpacing.space8),
       decoration: BoxDecoration(
-        color: AppThemeUtils.getColorByKey(
-          context,
-          AppThemeKeys.itemBgColor5.name,
-        ),
+        color: AppColorTokens.resolve(context, AppThemeKeys.itemBgColor5.name),
         borderRadius: AppRadius.brSm,
       ),
       child: content,

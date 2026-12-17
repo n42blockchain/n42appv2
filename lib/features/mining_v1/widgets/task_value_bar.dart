@@ -37,7 +37,7 @@ class TaskValueBar extends StatelessWidget {
               child: Text(
                 S.current.g_key_wallet_k54,
                 style: AppTypography.body.copyWith(
-                  color: AppThemeUtils.getColorByKey(
+                  color: AppColorTokens.resolve(
                     context,
                     AppThemeKeys.mainWhiteColor.name,
                   ),
@@ -52,7 +52,7 @@ class TaskValueBar extends StatelessWidget {
               // "Reward",
               S.of(context).g_mining_key_48,
               style: AppTypography.body.copyWith(
-                color: AppThemeUtils.getColorByKey(
+                color: AppColorTokens.resolve(
                   context,
                   AppThemeKeys.mainWhiteColor.name,
                 ),
@@ -68,7 +68,7 @@ class TaskValueBar extends StatelessWidget {
                 // "Time",
                 S.of(context).g_key_wallet_k25,
                 style: AppTypography.body.copyWith(
-                  color: AppThemeUtils.getColorByKey(
+                  color: AppColorTokens.resolve(
                     context,
                     AppThemeKeys.mainWhiteColor.name,
                   ),

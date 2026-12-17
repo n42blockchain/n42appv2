@@ -324,7 +324,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                           color: subColor,
                         ),
                         filled: true,
-                        fillColor: AppThemeUtils.getColorByKey(
+                        fillColor: AppColorTokens.resolve(
                           context,
                           AppThemeKeys.itemBgColor2.name,
                         ),

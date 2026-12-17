@@ -12,7 +12,7 @@ import 'market_coin_info_widgets.dart';
 
 /// Shorthand for theme color lookup used across all section builders.
 Color _tc(BuildContext context, String key) =>
-    AppThemeUtils.getColorByKey(context, key);
+    AppColorTokens.resolve(context, key);
 
 Widget buildCoinInfoHeader(
   BuildContext context, {

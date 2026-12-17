@@ -2,6 +2,7 @@ import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:n42_wallet/core/app/app_globals.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
 
 class ToastUtils {
   static void show(String s) {
@@ -48,7 +49,7 @@ class ToastUtils {
           Text(
             title,
             style: TextStyle(
-              color: AppThemeUtils.getColorByKey(
+              color: AppColorTokens.resolve(
                 AppGlobals.navigatorKey.currentContext,
                 AppThemeKeys.mainTextColor.name,
               ),

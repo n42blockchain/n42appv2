@@ -162,7 +162,7 @@ class WalletChainInfoBoard extends StatelessWidget {
             child: Text(
               lable,
               style: AppTypography.bodySm.copyWith(
-                color: AppThemeUtils.getColorByKey(
+                color: AppColorTokens.resolve(
                   context,
                   AppThemeKeys.mainButtonTextColor.name,
                 ),

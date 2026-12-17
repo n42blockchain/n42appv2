@@ -245,7 +245,7 @@ class _GoogleAuthSetupPageState extends State<GoogleAuthSetupPage> {
                   child: Text(
                     S.of(context).g_key_78,
                     style: AppTypography.body.copyWith(
-                      color: AppThemeUtils.getColorByKey(
+                      color: AppColorTokens.resolve(
                         context,
                         AppThemeKeys.mainButtonTextColor.name,
                       ),

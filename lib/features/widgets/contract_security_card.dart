@@ -101,7 +101,7 @@ class ContractSecurityCard extends StatelessWidget {
         title = S.of(context).g_key_security_goplus_caution;
         break;
       case GoplusRiskLevel.danger:
-        color = const Color(0xFFEF5350);
+        color = AppColorTokens.of(context).danger;
         icon = Icons.dangerous_outlined;
         title = S.of(context).g_key_security_goplus_danger;
         break;
@@ -170,11 +170,11 @@ class ContractSecurityCard extends StatelessWidget {
   }
 
   Widget _buildRiskChip(BuildContext context, GoplusRisk risk) {
-    final color = risk.level == GoplusRiskLevel.danger
-        ? const Color(0xFFEF5350)
-        : const Color(0xFFF9A825);
-    // Chip label on its ~12% tint: shifted to 4.5:1.
     final tokens = AppColorTokens.of(context);
+    final color = risk.level == GoplusRiskLevel.danger
+        ? tokens.danger
+        : tokens.warning;
+    // Chip label on its ~12% tint: shifted to 4.5:1.
     final textColor = AppContrast.textOnTint(
       color,
       [tokens.bgBase, tokens.bgSurface, tokens.bgElevated],

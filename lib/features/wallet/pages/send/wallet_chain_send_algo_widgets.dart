@@ -5,7 +5,7 @@ part of 'wallet_chain_send_algo.dart';
 /// Depends on [_AlgoSendLogicMixin] for all shared state and business methods.
 mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
   /// Theme color shortcut
-  Color _tc(String key) => AppThemeUtils.getColorByKey(context, key);
+  Color _tc(String key) => AppColorTokens.resolve(context, key);
 
   /// Standard page margin
   EdgeInsets get _pageMargin => EdgeInsets.all(AppSpacing.space8);
@@ -325,10 +325,9 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
     // A freshly created / emptied account can be below the protocol reserve.
     // Never show a negative "available" balance.
     final double availableBalance =
-        (widget.coinModel.balanceDoubleAll() - minBalance).clamp(
-          0.0,
-          double.infinity,
-        ).toDouble();
+        (widget.coinModel.balanceDoubleAll() - minBalance)
+            .clamp(0.0, double.infinity)
+            .toDouble();
 
     if (widget.coinModel.config.isContract) {
       return _balanceText(
@@ -412,10 +411,9 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
       chainModel?.coin['decimals'] ?? 6,
     ).toDouble();
     final double availableBalance =
-        ((chainModel?.balanceDoubleAll() ?? 0) - minBalance).clamp(
-          0.0,
-          double.infinity,
-        ).toDouble();
+        ((chainModel?.balanceDoubleAll() ?? 0) - minBalance)
+            .clamp(0.0, double.infinity)
+            .toDouble();
 
     final labelStyle = AppTypography.body.copyWith(
       color: _tc(AppThemeKeys.itemSubtitleTextColor.name),

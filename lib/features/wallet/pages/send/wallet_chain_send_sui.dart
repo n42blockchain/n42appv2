@@ -137,10 +137,7 @@ class _WalletChainSendSuiState extends ConsumerState<WalletChainSendSui>
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: AppRadius.brMd,
-        color: AppThemeUtils.getColorByKey(
-          context,
-          AppThemeKeys.errorBgColor2.name,
-        ),
+        color: AppColorTokens.resolve(context, AppThemeKeys.errorBgColor2.name),
       ),
       child: Text(
         errorMessage,

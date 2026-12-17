@@ -432,7 +432,7 @@ mixin _MiningFullNodeV2WidgetsMixin
   Widget _buildRadioCircle(bool isSelected) {
     return _buildSelectionCircle(
       isSelected: isSelected,
-      fillColor: const Color(0xFF32D74B),
+      fillColor: AppColorTokens.of(context).success,
       borderColor: AppColorTokens.of(context).textSubtitle,
       checkColor: Colors.white,
     );

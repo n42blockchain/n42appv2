@@ -30,7 +30,7 @@ class _CreateThreeState extends State<CreateThree> {
   Load load = Load.finish;
 
   /// Theme color shortcut
-  Color _tc(String key) => AppThemeUtils.getColorByKey(context, key);
+  Color _tc(String key) => AppColorTokens.resolve(context, key);
 
   void initData() async {
     mnemonicWords = widget.wInfo.mnemonic ?? "";

@@ -170,7 +170,7 @@ class AdvancedMinerFeeWidget extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.end,
                     style: AppTypography.body.copyWith(
-                      color: AppThemeUtils.getColorByKey(
+                      color: AppColorTokens.resolve(
                         context,
                         AppThemeKeys.mainButtonBgColor.name,
                       ),
@@ -198,7 +198,7 @@ class AdvancedMinerFeeWidget extends StatelessWidget {
               vertical: AppSpacing.space2,
             ),
             decoration: BoxDecoration(
-              color: AppThemeUtils.getColorByKey(
+              color: AppColorTokens.resolve(
                 context,
                 AppThemeKeys.errorBgColor2.name,
               ),
@@ -250,10 +250,7 @@ class SendErrorWidget extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: AppRadius.brMd,
-        color: AppThemeUtils.getColorByKey(
-          context,
-          AppThemeKeys.errorBgColor2.name,
-        ),
+        color: AppColorTokens.resolve(context, AppThemeKeys.errorBgColor2.name),
       ),
       // Red body text on the red tint measured about 2.6:1; the icon carries
       // the error state and the message uses the primary label color.
@@ -309,7 +306,7 @@ class _ChainBalanceRow extends StatelessWidget {
             child: Text(
               '${chainModel?.balanceDoubleAll() ?? 0} ${(chainModel?.coin['unit'] ?? '').toString().toUpperCase()}',
               style: AppTypography.body.copyWith(
-                color: AppThemeUtils.getColorByKey(
+                color: AppColorTokens.resolve(
                   context,
                   AppThemeKeys.mainButtonBgColor.name,
                 ),

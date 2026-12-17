@@ -148,7 +148,7 @@ class _CreateTwoState extends State<CreateTwo> with _CreateTwoWidgetsMixin {
       width: AppTouch.target,
       decoration: BoxDecoration(
         borderRadius: AppRadius.brSm,
-        color: AppThemeUtils.getColorByKey(
+        color: AppColorTokens.resolve(
           context,
           active
               ? AppThemeKeys.mainBlueColor.name

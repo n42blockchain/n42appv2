@@ -8,7 +8,7 @@ part of 'wallet_coin_add_all.dart';
 /// _buildContractStateWidget.
 extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
   // ── 主题色快捷取色 ──────────────────────────────────────────
-  Color _formColor(String key) => AppThemeUtils.getColorByKey(context, key);
+  Color _formColor(String key) => AppColorTokens.resolve(context, key);
 
   // ── 通用组件 ────────────────────────────────────────────────
 

@@ -81,7 +81,7 @@ extension on _SecuritySettingState {
     bool enabled = true,
     Key? switchKey,
   }) {
-    final titleColor = AppThemeUtils.getColorByKey(
+    final titleColor = AppColorTokens.resolve(
       context,
       enabled
           ? AppThemeKeys.mainTextColor.name
@@ -103,7 +103,7 @@ extension on _SecuritySettingState {
             ),
             Switch.adaptive(
               key: switchKey,
-              activeTrackColor: AppThemeUtils.getColorByKey(
+              activeTrackColor: AppColorTokens.resolve(
                 context,
                 AppThemeKeys.mainButtonBgColor.name,
               ),

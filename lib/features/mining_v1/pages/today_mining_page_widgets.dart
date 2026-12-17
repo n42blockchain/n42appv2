@@ -106,7 +106,7 @@ mixin _WidgetsMixin on _LogicMixin {
                           child: miningStartLoad == Load.finish
                               ? Image.asset(
                                   "assets/mining/${isActive ? 'stop' : 'play'}.png",
-                                  color: AppThemeUtils.getColorByKey(
+                                  color: AppColorTokens.resolve(
                                     context,
                                     isActive
                                         ? AppThemeKeys.mainBlueColor.name
@@ -208,7 +208,7 @@ mixin _WidgetsMixin on _LogicMixin {
 
   Widget showTimeWidget(String hh, String mm, String ss) {
     final blueColor = AppColorTokens.of(context).brand;
-    final borderColor = AppThemeUtils.getColorByKey(
+    final borderColor = AppColorTokens.resolve(
       context,
       AppThemeKeys.timeBorderColor.name,
     );
@@ -276,7 +276,7 @@ mixin _WidgetsMixin on _LogicMixin {
                       titleText,
                       maxLines: 2,
                       style: AppTypography.caption.copyWith(
-                        color: AppThemeUtils.getColorByKey(
+                        color: AppColorTokens.resolve(
                           context,
                           AppThemeKeys.ff888888.name,
                         ),

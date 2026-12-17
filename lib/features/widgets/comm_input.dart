@@ -66,7 +66,7 @@ class _CommInputState extends State<CommInput> {
               hintText: widget.hintText ?? '',
               //文本框，提示文本颜色
               hintStyle: AppTypography.body.copyWith(
-                color: AppThemeUtils.getColorByKey(
+                color: AppColorTokens.resolve(
                   context,
                   AppThemeKeys.hintTextColor.name,
                 ),
@@ -94,8 +94,7 @@ class _CommInputState extends State<CommInput> {
                 ),
             controller: widget.controller,
             obscureText: obscure,
-            keyboardType:
-                widget.keyboardType == TextInputType.number
+            keyboardType: widget.keyboardType == TextInputType.number
                 ? const TextInputType.numberWithOptions(decimal: true)
                 : TextInputType.text,
             autofocus: widget.autofocus,

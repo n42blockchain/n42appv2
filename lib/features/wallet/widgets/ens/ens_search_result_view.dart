@@ -42,7 +42,7 @@ class EnsSearchResultView extends StatelessWidget {
 
   /// Shorthand for theme color lookup to reduce repetitive boilerplate.
   Color _themeColor(BuildContext context, String key) =>
-      AppThemeUtils.getColorByKey(context, key);
+      AppColorTokens.resolve(context, key);
 
   @override
   Widget build(BuildContext context) {

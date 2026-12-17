@@ -9,7 +9,7 @@ import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 // ── Shared theme helper ──────────────────────────────────────────────────
 
 Color _dexColor(BuildContext context, AppThemeKeys key) =>
-    AppThemeUtils.getColorByKey(context, key.name);
+    AppColorTokens.resolve(context, key.name);
 
 // ── Chain selector ─────────────────────────────────────────────────────────
 

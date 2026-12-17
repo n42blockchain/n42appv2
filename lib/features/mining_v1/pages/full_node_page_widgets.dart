@@ -119,7 +119,9 @@ mixin _FullNodePageWidgets on State<FullNodePage> {
       height: ScreenUtil().setWidth(36),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: isSelected ? const Color(0xFF32D74B) : Colors.transparent,
+        color: isSelected
+            ? AppColorTokens.of(context).success
+            : Colors.transparent,
         border: Border.all(
           color: isSelected
               ? Colors.transparent

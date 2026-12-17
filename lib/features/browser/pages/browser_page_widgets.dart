@@ -139,11 +139,11 @@ extension _BrowserPageWidgets on _BrowserPageState {
     if (!isLoading) return const SizedBox.shrink();
     return LinearProgressIndicator(
       value: info['progress'] ?? 0,
-      backgroundColor: AppThemeUtils.getColorByKey(
+      backgroundColor: AppColorTokens.resolve(
         context,
         AppThemeKeys.mainButtonBgColor3.name,
       ),
-      color: AppThemeUtils.getColorByKey(
+      color: AppColorTokens.resolve(
         context,
         AppThemeKeys.mainButtonBgColor.name,
       ),
@@ -165,96 +165,96 @@ extension _BrowserPageWidgets on _BrowserPageState {
       alignment: Alignment.center,
       height: AppTouch.scaled(100),
       child: _toolbarRow([
-          _toolbarAssetButton(
-            "close",
-            tooltip: S.of(context).g_a11y_close,
-            onTap: () => Navigator.pop(context),
-          ),
-          _toolbarAssetButton(
-            "refresh",
-            tooltip: S.of(context).g_key_bridge_refresh,
-            onTap: () async {
-              await bValue.wvcList[bValue.wListIndex].reload();
-            },
-          ),
-          _toolbarAssetButton(
-            "arrow-left",
-            tooltip: S.of(context).g_key_nft_220,
-            colorKey: bValue.canBack
-                ? AppThemeKeys.mainTextColor.name
-                : AppThemeKeys.itemBorderColor.name,
-            onTap: bValue.canBack
-                ? () async {
-                    final wv = bValue.wvcList[bValue.wListIndex];
-                    if (await wv.canGoBack()) {
-                      await wv.goBack();
-                    } else {
-                      if (!mounted) return;
-                      Navigator.pop(context);
-                    }
+        _toolbarAssetButton(
+          "close",
+          tooltip: S.of(context).g_a11y_close,
+          onTap: () => Navigator.pop(context),
+        ),
+        _toolbarAssetButton(
+          "refresh",
+          tooltip: S.of(context).g_key_bridge_refresh,
+          onTap: () async {
+            await bValue.wvcList[bValue.wListIndex].reload();
+          },
+        ),
+        _toolbarAssetButton(
+          "arrow-left",
+          tooltip: S.of(context).g_key_nft_220,
+          colorKey: bValue.canBack
+              ? AppThemeKeys.mainTextColor.name
+              : AppThemeKeys.itemBorderColor.name,
+          onTap: bValue.canBack
+              ? () async {
+                  final wv = bValue.wvcList[bValue.wListIndex];
+                  if (await wv.canGoBack()) {
+                    await wv.goBack();
+                  } else {
+                    if (!mounted) return;
+                    Navigator.pop(context);
                   }
-                : null,
-          ),
-          _toolbarAssetButton(
-            "arrow-right",
-            tooltip: S.of(context).g_a11y_forward,
-            colorKey: bValue.canForward
-                ? AppThemeKeys.mainTextColor.name
-                : AppThemeKeys.itemBorderColor.name,
-            onTap: bValue.canForward
-                ? () async {
-                    final wv = bValue.wvcList[bValue.wListIndex];
-                    if (await wv.canGoForward()) {
-                      await wv.goForward();
-                    }
+                }
+              : null,
+        ),
+        _toolbarAssetButton(
+          "arrow-right",
+          tooltip: S.of(context).g_a11y_forward,
+          colorKey: bValue.canForward
+              ? AppThemeKeys.mainTextColor.name
+              : AppThemeKeys.itemBorderColor.name,
+          onTap: bValue.canForward
+              ? () async {
+                  final wv = bValue.wvcList[bValue.wListIndex];
+                  if (await wv.canGoForward()) {
+                    await wv.goForward();
                   }
-                : null,
-          ),
-          _toolbarAssetButton(
-            bValue.collect ? "star" : "star_border",
-            tooltip: S.of(context).g_browser_key5,
-            onTap: () {
-              if (bValue.collect) {
-                bValue.deleteBrowserCollectionUrl();
-              } else {
-                bValue.addBrowserCollection(context);
-              }
-            },
-          ),
+                }
+              : null,
+        ),
+        _toolbarAssetButton(
+          bValue.collect ? "star" : "star_border",
+          tooltip: S.of(context).g_browser_key5,
+          onTap: () {
+            if (bValue.collect) {
+              bValue.deleteBrowserCollectionUrl();
+            } else {
+              bValue.addBrowserCollection(context);
+            }
+          },
+        ),
+        _toolbarIconButton(
+          Icons.history,
+          tooltip: S.of(context).g_browser_key18,
+          onTap: () => _navigateAndLoad(bValue, const BrowserHistoryPage()),
+        ),
+        _toolbarAssetButton(
+          "note",
+          tooltip: S.of(context).g_browser_key3,
+          onTap: () => _navigateAndLoad(bValue, BrowserCollectionList()),
+        ),
+        if (Platform.isAndroid)
           _toolbarIconButton(
-            Icons.history,
-            tooltip: S.of(context).g_browser_key18,
-            onTap: () => _navigateAndLoad(bValue, const BrowserHistoryPage()),
+            Icons.explore,
+            tooltip: S.of(context).g_browser_key24,
+            onTap: () => _navigateAndLoad(bValue, const DAppDirectoryPage()),
           ),
-          _toolbarAssetButton(
-            "note",
-            tooltip: S.of(context).g_browser_key3,
-            onTap: () => _navigateAndLoad(bValue, BrowserCollectionList()),
-          ),
-          if (Platform.isAndroid)
-            _toolbarIconButton(
-              Icons.explore,
-              tooltip: S.of(context).g_browser_key24,
-              onTap: () => _navigateAndLoad(bValue, const DAppDirectoryPage()),
-            ),
-          _toolbarAssetButton(
-            "setting",
-            tooltip: S.of(context).g_key_94,
-            onTap: () async {
-              final wv = bValue.wvcList[bValue.wListIndex];
-              await Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => BrowserSetting(webViewController: wv),
-                ),
-              );
-              if (!mounted) return;
-              bValue.getBrowserSetting();
-            },
-          ),
-          if (ref.watch(wcpBridgeProvider).walletConnectState ==
-              WalletConnectState.connect)
-            _buildWalletConnectButton(),
+        _toolbarAssetButton(
+          "setting",
+          tooltip: S.of(context).g_key_94,
+          onTap: () async {
+            final wv = bValue.wvcList[bValue.wListIndex];
+            await Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => BrowserSetting(webViewController: wv),
+              ),
+            );
+            if (!mounted) return;
+            bValue.getBrowserSetting();
+          },
+        ),
+        if (ref.watch(wcpBridgeProvider).walletConnectState ==
+            WalletConnectState.connect)
+          _buildWalletConnectButton(),
       ]),
     );
   }
@@ -369,7 +369,7 @@ extension _BrowserPageWidgets on _BrowserPageState {
     String? colorKey,
   }) {
     final sw = ScreenUtil().setWidth;
-    final color = AppThemeUtils.getColorByKey(
+    final color = AppColorTokens.resolve(
       context,
       colorKey ?? AppThemeKeys.mainTextColor.name,
     );

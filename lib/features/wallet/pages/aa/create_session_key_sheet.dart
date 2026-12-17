@@ -108,7 +108,7 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
     _ => S.of(context).g_key_aa_session_30d,
   };
 
-  Color _themeColor(String key) => AppThemeUtils.getColorByKey(context, key);
+  Color _themeColor(String key) => AppColorTokens.resolve(context, key);
 
   @override
   Widget build(BuildContext context) {

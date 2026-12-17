@@ -89,7 +89,7 @@ class _SelectMiningPlansState extends State<SelectMiningPlans> {
                             fit: BoxFit.cover,
                             color: currentPage > 0
                                 ? AppColorTokens.of(context).textPrimary
-                                : AppThemeUtils.getColorByKey(
+                                : AppColorTokens.resolve(
                                     context,
                                     AppThemeKeys.ff888888.name,
                                   ),
@@ -113,7 +113,7 @@ class _SelectMiningPlansState extends State<SelectMiningPlans> {
                             fit: BoxFit.cover,
                             color: currentPage < depositsList.length - 1
                                 ? AppColorTokens.of(context).textPrimary
-                                : AppThemeUtils.getColorByKey(
+                                : AppColorTokens.resolve(
                                     context,
                                     AppThemeKeys.ff888888.name,
                                   ),

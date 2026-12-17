@@ -89,7 +89,7 @@ class _MiningKeyListState extends ConsumerState<MiningKeyList> {
                                   ? S.of(context).g_key_193
                                   : S.of(context).g_mining_key_102,
                               style: AppTypography.body.copyWith(
-                                color: AppThemeUtils.getColorByKey(
+                                color: AppColorTokens.resolve(
                                   context,
                                   isMining
                                       ? AppThemeKeys.rightTextColor.name

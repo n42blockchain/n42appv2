@@ -155,7 +155,7 @@ mixin _SuiSendWidgetsMixin on _SuiSendLogicMixin {
                   focusNode: valueNode,
                   hintText: S.of(context).g_key_44,
                   hintStyle: AppTypography.displayLg.copyWith(
-                    color: AppThemeUtils.getColorByKey(
+                    color: AppColorTokens.resolve(
                       context,
                       AppThemeKeys.textFieldHintColor.name,
                     ),
@@ -203,7 +203,7 @@ mixin _SuiSendWidgetsMixin on _SuiSendLogicMixin {
                     child: Text(
                       S.of(context).g_key_197,
                       style: AppTypography.bodySm.copyWith(
-                        color: AppThemeUtils.getColorByKey(
+                        color: AppColorTokens.resolve(
                           context,
                           AppThemeKeys.mainWhiteColor.name,
                         ),
@@ -292,7 +292,7 @@ mixin _SuiSendWidgetsMixin on _SuiSendLogicMixin {
                 Text(
                   '${chainModel?.balanceDoubleAll() ?? 0} ${(chainModel?.coin['unit'] ?? '').toString().toUpperCase()}',
                   style: AppTypography.body.copyWith(
-                    color: AppThemeUtils.getColorByKey(
+                    color: AppColorTokens.resolve(
                       context,
                       AppThemeKeys.mainButtonBgColor.name,
                     ),

@@ -247,7 +247,7 @@ class _EnsAddressFieldState extends State<EnsAddressField> {
     widget.onEnsStatusChanged?.call(status, result);
   }
 
-  Color _themeColor(String key) => AppThemeUtils.getColorByKey(context, key);
+  Color _themeColor(String key) => AppColorTokens.resolve(context, key);
 
   @override
   Widget build(BuildContext context) {

@@ -88,7 +88,7 @@ class _BridgeSelectChainPageState extends State<BridgeSelectChainPage> {
                 decoration: InputDecoration(
                   hintText: S.of(context).g_key_bridge_search_chain,
                   hintStyle: TextStyle(
-                    color: AppThemeUtils.getColorByKey(
+                    color: AppColorTokens.resolve(
                       context,
                       AppThemeKeys.textFieldHintColor.name,
                     ),

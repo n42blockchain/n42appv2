@@ -57,7 +57,7 @@ class SwapAstPayWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final balanceColor = AppThemeUtils.getColorByKey(
+    final balanceColor = AppColorTokens.resolve(
       context,
       hasValidInput
           ? AppThemeKeys.itemTextColor.name
@@ -94,10 +94,7 @@ class SwapAstPayWidget extends ConsumerWidget {
       ),
       padding: EdgeInsets.all(AppSpacing.space8),
       decoration: BoxDecoration(
-        color: AppThemeUtils.getColorByKey(
-          context,
-          AppThemeKeys.itemBgColor4.name,
-        ),
+        color: AppColorTokens.resolve(context, AppThemeKeys.itemBgColor4.name),
         borderRadius: AppRadius.brSm,
       ),
       child: content,
@@ -152,7 +149,7 @@ class SwapAstPayWidget extends ConsumerWidget {
               decoration: InputDecoration(
                 hintText: S.of(context).g_key_44,
                 hintStyle: AppTypography.displayLg.copyWith(
-                  color: AppThemeUtils.getColorByKey(
+                  color: AppColorTokens.resolve(
                     context,
                     AppThemeKeys.textFieldHintColor.name,
                   ),
@@ -331,7 +328,7 @@ class SwapAstPayWidget extends ConsumerWidget {
         child: Text(
           S.of(context).g_key_wallet_k47,
           style: AppTypography.captionSm.copyWith(
-            color: AppThemeUtils.getColorByKey(
+            color: AppColorTokens.resolve(
               context,
               AppThemeKeys.mainButtonTextColor.name,
             ),

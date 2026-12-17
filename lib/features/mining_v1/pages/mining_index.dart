@@ -168,7 +168,7 @@ class _MiningIndexState extends State<MiningIndex>
                     tabs[i],
                     style: TextStyle(
                       color: isSelected
-                          ? AppThemeUtils.getColorByKey(
+                          ? AppColorTokens.resolve(
                               context,
                               AppThemeKeys.mainWhiteColor.name,
                             )

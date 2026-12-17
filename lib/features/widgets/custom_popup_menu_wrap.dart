@@ -1,5 +1,6 @@
 import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
 import 'package:flutter/material.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
 
 class CustomPopupMenuWrap extends StatelessWidget {
   final Widget? menuItemView;
@@ -30,7 +31,7 @@ class CustomPopupMenuWrap extends StatelessWidget {
       pressType: pressType ?? PressType.singleClick,
       verticalMargin: verticalMargin ?? 0,
       controller: controller,
-      arrowColor: arrowColor ?? const Color(0xFF444444),
+      arrowColor: arrowColor ?? AppColorTokens.of(context).textPrimary,
       child: defView,
     );
   }

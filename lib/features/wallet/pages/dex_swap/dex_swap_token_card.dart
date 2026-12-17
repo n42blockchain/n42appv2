@@ -64,10 +64,7 @@ class DexTokenCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(AppSpacing.space6),
       decoration: BoxDecoration(
-        color: AppThemeUtils.getColorByKey(
-          context,
-          AppThemeKeys.itemBgColor4.name,
-        ),
+        color: AppColorTokens.resolve(context, AppThemeKeys.itemBgColor4.name),
         borderRadius: AppRadius.brMd,
       ),
       child: content,
@@ -87,7 +84,7 @@ class DexTokenCard extends StatelessWidget {
         decoration: InputDecoration(
           hintText: '0.00',
           hintStyle: AppTypography.titleLg.copyWith(
-            color: AppThemeUtils.getColorByKey(
+            color: AppColorTokens.resolve(
               context,
               AppThemeKeys.textFieldHintColor.name,
             ),

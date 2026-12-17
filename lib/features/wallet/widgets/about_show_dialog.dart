@@ -31,7 +31,7 @@ void aboutShowDialog(BuildContext context, String aboutStr, String title) {
                 Text(
                   title,
                   style: AppTypography.body.copyWith(
-                    color: AppThemeUtils.getColorByKey(
+                    color: AppColorTokens.resolve(
                       context,
                       AppThemeKeys.mainButtonBgColor.name,
                     ),

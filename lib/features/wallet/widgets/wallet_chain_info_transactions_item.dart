@@ -178,7 +178,7 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
           width: ScreenUtil().setWidth(80.0),
           height: ScreenUtil().setWidth(80.0),
           decoration: BoxDecoration(
-            color: AppThemeUtils.getColorByKey(
+            color: AppColorTokens.resolve(
               context,
               AppThemeKeys.mainButtonBgColor3.name,
             ),
@@ -200,7 +200,7 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
                 style: AppTypography.bodyStrong.copyWith(
                   color: _readable(
                     context,
-                    AppThemeUtils.getColorByKey(
+                    AppColorTokens.resolve(
                       context,
                       isOut
                           ? AppThemeKeys.errorTextColor.name
@@ -465,7 +465,7 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
                   width: su.setWidth(80.0),
                   height: su.setWidth(80.0),
                   decoration: BoxDecoration(
-                    color: AppThemeUtils.getColorByKey(
+                    color: AppColorTokens.resolve(
                       context,
                       AppThemeKeys.mainButtonBgColor3.name,
                     ),
@@ -488,7 +488,7 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
                         style: AppTypography.bodyStrong.copyWith(
                           color: _readable(
                             context,
-                            AppThemeUtils.getColorByKey(
+                            AppColorTokens.resolve(
                               context,
                               isOut
                                   ? AppThemeKeys.errorTextColor.name

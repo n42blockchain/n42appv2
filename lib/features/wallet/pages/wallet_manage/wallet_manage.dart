@@ -126,11 +126,11 @@ class _WalletManageState extends ConsumerState<WalletManage> {
       context: context,
       builder: (ctx) {
         final s = S.of(ctx);
-        final mainText = AppThemeUtils.getColorByKey(
+        final mainText = AppColorTokens.resolve(
           ctx,
           AppThemeKeys.mainTextColor.name,
         );
-        final blueColor = AppThemeUtils.getColorByKey(
+        final blueColor = AppColorTokens.resolve(
           ctx,
           AppThemeKeys.mainBlueColor.name,
         );

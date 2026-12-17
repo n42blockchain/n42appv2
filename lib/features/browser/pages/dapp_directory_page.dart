@@ -173,7 +173,7 @@ class _DAppDirectoryPageState extends State<DAppDirectoryPage>
                     _singleLineText(
                       host,
                       style: AppTypography.caption.copyWith(
-                        color: AppThemeUtils.getColorByKey(
+                        color: AppColorTokens.resolve(
                           context,
                           AppThemeKeys.ff888888.name,
                         ),

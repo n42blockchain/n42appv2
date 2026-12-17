@@ -86,8 +86,7 @@ class _TokenDiscoveryPageState extends ConsumerState<TokenDiscoveryPage> {
     Navigator.of(context).pop(_anyAdded);
   }
 
-  Color _color(AppThemeKeys key) =>
-      AppThemeUtils.getColorByKey(context, key.name);
+  Color _color(AppThemeKeys key) => AppColorTokens.resolve(context, key.name);
 
   @override
   Widget build(BuildContext context) {

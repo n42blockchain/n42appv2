@@ -123,8 +123,7 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
     super.dispose();
   }
 
-  Color _color(AppThemeKeys key) =>
-      AppThemeUtils.getColorByKey(context, key.name);
+  Color _color(AppThemeKeys key) => AppColorTokens.resolve(context, key.name);
 
   void updateView([VoidCallback? action]) {
     if (!mounted) return;

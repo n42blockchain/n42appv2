@@ -62,7 +62,7 @@ Future<void> alertWidget(BuildContext context) async {
                         S.of(context).g_swap_key_18,
                         textAlign: TextAlign.center,
                         style: AppTypography.body.copyWith(
-                          color: AppThemeUtils.getColorByKey(
+                          color: AppColorTokens.resolve(
                             context,
                             AppThemeKeys.mainButtonTextColor.name,
                           ),

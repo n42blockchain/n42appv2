@@ -111,7 +111,7 @@ class BrowserCollectionState extends State<BrowserCollection> {
                   height: 20,
                   child: Icon(
                     Icons.list_alt,
-                    color: AppThemeUtils.getColorByKey(
+                    color: AppColorTokens.resolve(
                       context,
                       AppThemeKeys.mainButtonBgColor.name,
                     ),

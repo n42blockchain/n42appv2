@@ -106,7 +106,7 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
   }
 
   Color _themeColor(AppThemeKeys key) =>
-      AppThemeUtils.getColorByKey(context, key.name);
+      AppColorTokens.resolve(context, key.name);
 
   Widget _buildBody() {
     _resolveStateDisplay();

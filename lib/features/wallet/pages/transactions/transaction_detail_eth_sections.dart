@@ -2,8 +2,7 @@ part of 'transaction_detail_eth.dart';
 
 /// UI section widgets for [_TransactionDetailEthState].
 extension _TransactionDetailEthSections on _TransactionDetailEthState {
-  Color _color(AppThemeKeys key) =>
-      AppThemeUtils.getColorByKey(context, key.name);
+  Color _color(AppThemeKeys key) => AppColorTokens.resolve(context, key.name);
   Widget buildErrorWidget() {
     final su = ScreenUtil();
     return Column(

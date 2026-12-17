@@ -113,7 +113,7 @@ class DexQuoteCard extends StatelessWidget {
       style: AppTypography.caption.copyWith(
         color: secsLeft <= 10
             ? AppColorTokens.of(context).danger
-            : AppThemeUtils.getColorByKey(context, AppThemeKeys.ff888888.name),
+            : AppColorTokens.resolve(context, AppThemeKeys.ff888888.name),
       ),
     );
   }

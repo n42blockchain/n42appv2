@@ -82,7 +82,7 @@ class _EditWalletPasswordState extends ConsumerState<EditWalletPassword> {
         keyboardType: keyboardType,
         textInputAction: TextInputAction.done,
         hintStyle: AppTypography.body.copyWith(
-          color: AppThemeUtils.getColorByKey(
+          color: AppColorTokens.resolve(
             context,
             AppThemeKeys.hintTextColor.name,
           ),

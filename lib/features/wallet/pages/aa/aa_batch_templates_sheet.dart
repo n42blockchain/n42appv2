@@ -140,10 +140,7 @@ class _TemplateItem extends StatelessWidget {
       margin: EdgeInsets.only(bottom: ScreenUtil().setWidth(12)),
       padding: EdgeInsets.all(AppSpacing.space4),
       decoration: BoxDecoration(
-        color: AppThemeUtils.getColorByKey(
-          context,
-          AppThemeKeys.itemBgColor2.name,
-        ),
+        color: AppColorTokens.resolve(context, AppThemeKeys.itemBgColor2.name),
         borderRadius: AppRadius.brMd,
       ),
       child: Row(

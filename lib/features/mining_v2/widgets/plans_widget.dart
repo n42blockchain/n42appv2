@@ -64,7 +64,7 @@ class PlansWidget extends StatelessWidget {
                       child: Text(
                         title1,
                         style: AppTypography.body.copyWith(
-                          color: AppThemeUtils.getColorByKey(
+                          color: AppColorTokens.resolve(
                             context,
                             AppThemeKeys.mainWhiteColor.name,
                           ),
@@ -82,11 +82,11 @@ class PlansWidget extends StatelessWidget {
                         context,
                         null,
                         buttonTitle,
-                        AppThemeUtils.getColorByKey(
+                        AppColorTokens.resolve(
                           context,
                           AppThemeKeys.mainWhiteColor.name,
                         ),
-                        AppThemeUtils.getColorByKey(
+                        AppColorTokens.resolve(
                           context,
                           AppThemeKeys.mainButtonTextColor3.name,
                         ),

@@ -464,7 +464,7 @@ class CoinPercentageBadge extends StatelessWidget {
     // System green/red text on the list background is about 2:1 / 3.2:1;
     // shift the shade until the footnote reaches 4.5:1 in both themes.
     final color = AppContrast.ensure(
-      AppThemeUtils.getColorByKey(context, colorKey.name),
+      AppColorTokens.resolve(context, colorKey.name),
       [AppColorTokens.of(context).bgBase],
       darken: Theme.of(context).brightness != Brightness.dark,
     );

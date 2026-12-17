@@ -36,8 +36,7 @@ class _EnsRenewPageState extends State<EnsRenewPage> {
   final EnsRegistrationService _ensService =
       EnsRegistrationServiceProvider.instance;
 
-  Color _color(AppThemeKeys key) =>
-      AppThemeUtils.getColorByKey(context, key.name);
+  Color _color(AppThemeKeys key) => AppColorTokens.resolve(context, key.name);
 
   int _selectedYears = 1;
   EnsPrice? _priceInfo;

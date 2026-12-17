@@ -29,6 +29,14 @@ class AppColorTokens {
   factory AppColorTokens.of(BuildContext context) =>
       AppColorTokens(context, Theme.of(context).brightness == Brightness.dark);
 
+  /// 通用 key 解析入口（旧主题表 → 令牌层的过渡桥）。
+  ///
+  /// 供尚未语义化的调用点统一走令牌层；底层委托 [AppThemeUtils.getColorByKey]，
+  /// 完整保留其 mainBlueColor→自定义强调色、Apple 动态色与明暗切换逻辑，零视觉断层。
+  /// 新代码应优先使用下方语义 getter（textPrimary / danger / bgSurface …）。
+  static Color resolve(BuildContext? context, String key) =>
+      AppThemeUtils.getColorByKey(context, key);
+
   final BuildContext _context;
   final bool _isDark;
 
@@ -126,6 +134,13 @@ class AppColorTokens {
   /// 列表项副标题 / 说明文字（itemSubtitleTextColor）——全 app 高频（341 处）。
   Color get textSubtitle => _key(AppThemeKeys.itemSubtitleTextColor);
 
+  // ── 禁用态 ──
+  /// 禁用控件底色（iconTextDisableColor：light #EDEFF2 / dark #373739）。
+  Color get disabledBg => _key(AppThemeKeys.iconTextDisableColor);
+
+  /// 禁用控件前景文字（textColorGrey）。
+  Color get disabledText => _key(AppThemeKeys.textColorGrey);
+
   // ── 聊天专用（勿外溢到钱包 / 直播）──
   Color get chatBubbleSelf =>
       _apple ? brand : _tone(const Color(0xFF95EC69), const Color(0xFF3EB575));
@@ -158,4 +173,24 @@ class AppColorTokens {
 
   /// 「我的内容」强调金（持仓、自己的弹幕名）——功能性区分，非装饰。
   static const Color highlight = Color(0xFFFFD24D);
+
+  // ════════ 阴影色（固定，不随主题）════════
+
+  /// 卡片投影色（§1.6 elevCard：亮色 y2/blur8/black8%）。
+  /// 用于 `BoxShadow(color: AppColorTokens.shadow)`，再由调用方设置 alpha。
+  static const Color shadow = Color(0xFF101828);
+
+  // ════════ 主题模式选项的预览色（固定，不随当前主题变化）════════
+
+  /// 「深色」模式选项缩略图：深底 + 亮字。
+  static const Color themeOptionDarkBg = Color(0xFF1E1E1E);
+  static const Color themeOptionDarkFg = Color(0xFFFFFFFF);
+
+  /// 「浅色」模式选项缩略图：浅底 + 深字。
+  static const Color themeOptionLightBg = Color(0xFFFFFFFF);
+  static const Color themeOptionLightFg = Color(0xFF121212);
+
+  /// 「跟随系统」模式选项缩略图：中灰底 + 深灰字。
+  static const Color themeOptionSystemBg = Color(0xFFBEBEBE);
+  static const Color themeOptionSystemFg = Color(0xFF373739);
 }

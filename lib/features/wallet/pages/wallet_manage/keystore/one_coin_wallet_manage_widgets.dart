@@ -20,8 +20,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
 
   // ── Theme helpers ──────────────────────────────────────────────────────────
 
-  Color _color(AppThemeKeys key) =>
-      AppThemeUtils.getColorByKey(context, key.name);
+  Color _color(AppThemeKeys key) => AppColorTokens.resolve(context, key.name);
 
   BoxDecoration get _sectionDecoration => BoxDecoration(
     color: _color(AppThemeKeys.itemBgColor),

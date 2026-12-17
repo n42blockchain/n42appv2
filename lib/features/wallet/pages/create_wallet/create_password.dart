@@ -73,10 +73,7 @@ class _CreatePasswordState extends ConsumerState<CreatePassword> {
   Widget _stepGap() => SizedBox(width: AppSpacing.space4);
 
   TextStyle _hintStyle() => AppTypography.body.copyWith(
-    color: AppThemeUtils.getColorByKey(
-      context,
-      AppThemeKeys.hintTextColor.name,
-    ),
+    color: AppColorTokens.resolve(context, AppThemeKeys.hintTextColor.name),
   );
 
   Widget _buildPasswordToggle(bool obscure) {

@@ -30,8 +30,7 @@ class _SwapAstSummaryState extends State<SwapAstSummary> {
   /// Blocks a second confirm tap while the verification page is open.
   bool _verifying = false;
 
-  Color _color(AppThemeKeys key) =>
-      AppThemeUtils.getColorByKey(context, key.name);
+  Color _color(AppThemeKeys key) => AppColorTokens.resolve(context, key.name);
 
   Widget _summaryRow(String label, String value, {bool bottomPadding = true}) {
     return Padding(

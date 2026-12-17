@@ -91,7 +91,7 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
                   focusNode: valueNode,
                   hintText: S.of(context).g_key_44,
                   hintStyle: AppTypography.displayLg.copyWith(
-                    color: AppThemeUtils.getColorByKey(
+                    color: AppColorTokens.resolve(
                       context,
                       AppThemeKeys.textFieldHintColor.name,
                     ),
@@ -147,7 +147,7 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
                           child: Text(
                             S.of(context).g_key_197,
                             style: AppTypography.bodySm.copyWith(
-                              color: AppThemeUtils.getColorByKey(
+                              color: AppColorTokens.resolve(
                                 context,
                                 AppThemeKeys.mainWhiteColor.name,
                               ),
@@ -253,10 +253,7 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
     final double gasFees = gasFeesInt / 100000000;
     final Color textColor = widget.coinModel.balanceDoubleAll() < gasFees
         ? AppColorTokens.of(context).danger
-        : AppThemeUtils.getColorByKey(
-            context,
-            AppThemeKeys.mainButtonBgColor.name,
-          );
+        : AppColorTokens.resolve(context, AppThemeKeys.mainButtonBgColor.name);
 
     return Container(
       padding: EdgeInsets.all(AppSpacing.space2),
@@ -305,10 +302,7 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: AppRadius.brMd,
-        color: AppThemeUtils.getColorByKey(
-          context,
-          AppThemeKeys.errorBgColor2.name,
-        ),
+        color: AppColorTokens.resolve(context, AppThemeKeys.errorBgColor2.name),
       ),
       child: Text(
         errorMessage,

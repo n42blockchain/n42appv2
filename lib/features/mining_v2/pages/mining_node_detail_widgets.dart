@@ -5,7 +5,7 @@ part of 'mining_node_detail_page.dart';
 /// Extracted widget builders and helpers for [MiningNodeDetailPage].
 mixin _MiningNodeDetailWidgets on ConsumerState<MiningNodeDetailPage> {
   Color _themeColor(BuildContext context, AppThemeKeys key) {
-    return AppThemeUtils.getColorByKey(context, key.name);
+    return AppColorTokens.resolve(context, key.name);
   }
 
   Widget _buildTwoColumnCards(

@@ -103,7 +103,7 @@ class _ImportKeystoreState extends ConsumerState<ImportKeystore> {
                                   child: Text(
                                     S.of(context).g_key_166,
                                     style: AppTypography.bodySm.copyWith(
-                                      color: AppThemeUtils.getColorByKey(
+                                      color: AppColorTokens.resolve(
                                         context,
                                         AppThemeKeys.mainWhiteColor.name,
                                       ),

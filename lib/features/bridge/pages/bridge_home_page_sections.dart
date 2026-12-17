@@ -278,10 +278,7 @@ mixin BridgeHomeSectionsMixin
       margin: EdgeInsets.only(top: ScreenUtil().setWidth(20)),
       padding: EdgeInsets.all(AppSpacing.space4),
       decoration: BoxDecoration(
-        color: AppThemeUtils.getColorByKey(
-          context,
-          AppThemeKeys.errorBgColor2.name,
-        ),
+        color: AppColorTokens.resolve(context, AppThemeKeys.errorBgColor2.name),
         borderRadius: AppRadius.brMd,
       ),
       child: Row(

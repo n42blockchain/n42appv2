@@ -236,10 +236,9 @@ class ASTMiningBoard extends StatelessWidget {
   }
 
   Widget _buildTag(BuildContext context, String iconPath, String text) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF373739) : const Color(0xFFEDEFF2),
+        color: AppColorTokens.of(context).disabledBg,
         borderRadius: AppRadius.brXl,
       ),
       padding: EdgeInsets.symmetric(

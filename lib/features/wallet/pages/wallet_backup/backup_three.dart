@@ -74,7 +74,7 @@ class _BackupThreeState extends ConsumerState<BackupThree> {
         textInputAction: textInputAction,
         errorMessage: errorMessage,
         hintStyle: AppTypography.body.copyWith(
-          color: AppThemeUtils.getColorByKey(
+          color: AppColorTokens.resolve(
             context,
             AppThemeKeys.hintTextColor.name,
           ),

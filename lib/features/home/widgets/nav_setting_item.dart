@@ -50,7 +50,7 @@ class NavSettingItem extends StatelessWidget {
               Icon(
                 Icons.arrow_forward_ios_sharp,
                 size: ScreenUtil().setWidth(24),
-                color: AppThemeUtils.getColorByKey(
+                color: AppColorTokens.resolve(
                   context,
                   AppThemeKeys.ff888888.name,
                 ),

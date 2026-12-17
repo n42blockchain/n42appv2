@@ -2,6 +2,7 @@ import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
 
 ///@author zhc 2022/3/17 5:01 下午
 ///@description: 通用列表组件（可刷新 加载更多）
@@ -114,28 +115,22 @@ class BaseListState extends State<BaseList> {
   @override
   Widget build(BuildContext context) {
     final Header header = MaterialHeader(
-      backgroundColor: AppThemeUtils.getColorByKey(
+      backgroundColor: AppColorTokens.resolve(
         context,
         AppThemeKeys.refreshBGColor.name,
       ),
       valueColor: AlwaysStoppedAnimation(
-        AppThemeUtils.getColorByKey(
-          context,
-          AppThemeKeys.refreshValueColor.name,
-        ),
+        AppColorTokens.resolve(context, AppThemeKeys.refreshValueColor.name),
       ),
     );
 
     final Footer footer = MaterialFooter(
-      backgroundColor: AppThemeUtils.getColorByKey(
+      backgroundColor: AppColorTokens.resolve(
         context,
         AppThemeKeys.refreshBGColor.name,
       ),
       valueColor: AlwaysStoppedAnimation(
-        AppThemeUtils.getColorByKey(
-          context,
-          AppThemeKeys.refreshValueColor.name,
-        ),
+        AppColorTokens.resolve(context, AppThemeKeys.refreshValueColor.name),
       ),
     );
 

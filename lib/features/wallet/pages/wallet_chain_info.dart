@@ -275,7 +275,7 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
 
   // ── Theme helpers ────────────────────────────────────────────────────────
 
-  Color _themeColor(String key) => AppThemeUtils.getColorByKey(context, key);
+  Color _themeColor(String key) => AppColorTokens.resolve(context, key);
 
   // ── Build ─────────────────────────────────────────────────────────────────
 

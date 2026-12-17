@@ -10,7 +10,7 @@ mixin _CreateFinishContentMixin on ConsumerState<CreateFinish> {
   bool get _isImport =>
       widget.createMetod == "Import" || widget.createMetod == "PrivateKey";
 
-  Color _themeColor(String key) => AppThemeUtils.getColorByKey(context, key);
+  Color _themeColor(String key) => AppColorTokens.resolve(context, key);
   Widget _titleText(String text, {TextAlign? textAlign}) {
     return Container(
       alignment: Alignment.center,

@@ -102,7 +102,7 @@ mixin _MiningTodayV2LogicMixin on ConsumerState<MiningTodayV2> {
               itemBuilder: (context, int listIndex) {
                 final wInfo = walletList[listIndex];
                 final isSelected = wInfo.index == currentIndex;
-                final walletColor = AppThemeUtils.getColorByKey(
+                final walletColor = AppColorTokens.resolve(
                   context,
                   isSelected
                       ? AppThemeKeys.mainBlueColor.name

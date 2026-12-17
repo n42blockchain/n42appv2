@@ -193,7 +193,7 @@ class _AddressBookListState extends ConsumerState<AddressBookList>
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: TextButton.styleFrom(
-              foregroundColor: AppThemeUtils.getColorByKey(
+              foregroundColor: AppColorTokens.resolve(
                 ctx,
                 AppThemeKeys.errorTextColor.name,
               ),

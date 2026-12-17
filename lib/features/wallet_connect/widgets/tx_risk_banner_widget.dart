@@ -188,7 +188,7 @@ class _FieldRow extends StatelessWidget {
             child: Text(
               field.label,
               style: AppTypography.caption.copyWith(
-                color: AppThemeUtils.getColorByKey(
+                color: AppColorTokens.resolve(
                   context,
                   AppThemeKeys.ff888888.name,
                 ),

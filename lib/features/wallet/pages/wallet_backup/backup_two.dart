@@ -162,10 +162,7 @@ class _BackupTwoState extends State<BackupTwo> {
   Widget _emptySlot() {
     return Container(
       decoration: BoxDecoration(
-        color: AppThemeUtils.getColorByKey(
-          context,
-          AppThemeKeys.itemBgColor8.name,
-        ),
+        color: AppColorTokens.resolve(context, AppThemeKeys.itemBgColor8.name),
         borderRadius: AppRadius.brSm,
       ),
     );
@@ -187,7 +184,7 @@ class _BackupTwoState extends State<BackupTwo> {
               item.word,
               textAlign: TextAlign.center,
               style: AppTypography.body.copyWith(
-                color: AppThemeUtils.getColorByKey(
+                color: AppColorTokens.resolve(
                   context,
                   AppThemeKeys.mainButtonTextColor.name,
                 ),
@@ -255,7 +252,7 @@ class _BackupTwoState extends State<BackupTwo> {
               border: Border.all(
                 color: item.isSelected
                     ? AppColorTokens.of(context).brand
-                    : AppThemeUtils.getColorByKey(
+                    : AppColorTokens.resolve(
                         context,
                         AppThemeKeys.mainGreyColor.name,
                       ),
@@ -270,7 +267,7 @@ class _BackupTwoState extends State<BackupTwo> {
                 style: AppTypography.body.copyWith(
                   color: item.isSelected
                       ? AppColorTokens.of(context).brand
-                      : AppThemeUtils.getColorByKey(
+                      : AppColorTokens.resolve(
                           context,
                           AppThemeKeys.ff444444.name,
                         ),

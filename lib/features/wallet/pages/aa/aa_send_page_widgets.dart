@@ -8,7 +8,7 @@ part of 'aa_send_page.dart';
 mixin _AASendWidgetsMixin on _AASendLogicMixin {
   // ─── Theme helpers ──────────────────────────────────────────────────
 
-  Color _themeColor(String key) => AppThemeUtils.getColorByKey(context, key);
+  Color _themeColor(String key) => AppColorTokens.resolve(context, key);
 
   Color get _mainText => _themeColor(AppThemeKeys.mainTextColor.name);
   Color get _subText => _themeColor(AppThemeKeys.itemSubtitleTextColor.name);

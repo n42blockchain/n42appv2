@@ -104,7 +104,7 @@ Future<bool?> tipsDialog4(
                           child: Text(
                             S.of(context).g_key_78,
                             style: AppTypography.headline.copyWith(
-                              // color: AppThemeUtils.getColorByKey(context, AppThemeKeys.mainTextColor),
+                              // color: AppColorTokens.resolve(context, AppThemeKeys.mainTextColor),
                               color: AppColorTokens.of(context).brandOnTint,
                               fontWeight: FontWeight.w400,
                             ),

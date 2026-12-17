@@ -61,8 +61,7 @@ class _SettingShareState extends State<SettingShare> {
   double rewardTotal = 0;
   String? get _uuid => AppGlobals.userInfo?.uuid;
 
-  Color _color(AppThemeKeys key) =>
-      AppThemeUtils.getColorByKey(context, key.name);
+  Color _color(AppThemeKeys key) => AppColorTokens.resolve(context, key.name);
 
   @override
   void initState() {

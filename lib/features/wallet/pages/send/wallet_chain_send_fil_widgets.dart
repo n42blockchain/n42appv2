@@ -5,7 +5,7 @@ part of 'wallet_chain_send_fil.dart';
 /// Depends on [_FilSendLogicMixin] for all shared state and business methods.
 mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
   /// Theme color shortcut
-  Color _tc(String key) => AppThemeUtils.getColorByKey(context, key);
+  Color _tc(String key) => AppColorTokens.resolve(context, key);
 
   EdgeInsets get _pageMargin => EdgeInsets.all(AppSpacing.space8);
 

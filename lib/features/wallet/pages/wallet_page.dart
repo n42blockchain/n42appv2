@@ -447,11 +447,11 @@ class _WalletPageState extends ConsumerState<WalletPage> {
                               forcePrices: true,
                             );
                           },
-                          backgroundColor: AppThemeUtils.getColorByKey(
+                          backgroundColor: AppColorTokens.resolve(
                             context,
                             AppThemeKeys.mainButtonBgColor.name,
                           ),
-                          color: AppThemeUtils.getColorByKey(
+                          color: AppColorTokens.resolve(
                             context,
                             AppThemeKeys.mainButtonTextColor.name,
                           ),

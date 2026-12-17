@@ -18,6 +18,7 @@ Widget changeEmailCodeField({
   required Color fillColor,
   required Color accentColor,
   required Color subColor,
+  required Color dangerColor,
   String? errorText,
   required ValueChanged<String> onChanged,
   required ValueChanged<String> onSubmitted,
@@ -40,6 +41,7 @@ Widget changeEmailCodeField({
       fillColor: fillColor,
       accentColor: accentColor,
       subColor: subColor,
+      dangerColor: dangerColor,
       errorText: errorText,
       counterText: '',
     ),
@@ -134,6 +136,7 @@ InputDecoration changeEmailInputDeco({
   required Color fillColor,
   required Color accentColor,
   required Color subColor,
+  required Color dangerColor,
   String? errorText,
   String? counterText,
   Widget? suffixIcon,
@@ -157,11 +160,11 @@ InputDecoration changeEmailInputDeco({
     ),
     errorBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(10.r),
-      borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.5),
+      borderSide: BorderSide(color: dangerColor, width: 1.5),
     ),
     focusedErrorBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(10.r),
-      borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.5),
+      borderSide: BorderSide(color: dangerColor, width: 1.5),
     ),
   );
 }

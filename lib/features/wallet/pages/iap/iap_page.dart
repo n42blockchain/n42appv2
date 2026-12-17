@@ -173,7 +173,7 @@ class _IapPageState extends State<IapPage> {
               child: Text(
                 S.of(context).g_iap_restore,
                 style: AppTypography.bodySm.copyWith(
-                  color: AppThemeUtils.getColorByKey(
+                  color: AppColorTokens.resolve(
                     context,
                     AppThemeKeys.mainButtonBgColor.name,
                   ),
@@ -233,11 +233,11 @@ class _IapPageState extends State<IapPage> {
 
     return RefreshIndicator(
       onRefresh: _refresh,
-      backgroundColor: AppThemeUtils.getColorByKey(
+      backgroundColor: AppColorTokens.resolve(
         context,
         AppThemeKeys.mainButtonBgColor.name,
       ),
-      color: AppThemeUtils.getColorByKey(
+      color: AppColorTokens.resolve(
         context,
         AppThemeKeys.mainButtonTextColor.name,
       ),

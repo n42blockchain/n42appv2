@@ -53,7 +53,7 @@ class _AddAddressPageState extends ConsumerState<AddAddressPage> {
   bool _saving = false;
 
   Color _themeColor(AppThemeKeys key) =>
-      AppThemeUtils.getColorByKey(context, key.name);
+      AppColorTokens.resolve(context, key.name);
 
   @override
   void initState() {

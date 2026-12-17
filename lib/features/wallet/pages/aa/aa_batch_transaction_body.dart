@@ -55,7 +55,7 @@ class AABatchTransactionBody extends StatelessWidget {
 
   /// 主题色快捷访问
   Color _themeColor(BuildContext context, AppThemeKeys key) =>
-      AppThemeUtils.getColorByKey(context, key.name);
+      AppColorTokens.resolve(context, key.name);
 
   @override
   Widget build(BuildContext context) {

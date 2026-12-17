@@ -217,7 +217,7 @@ class SendAmountWidget extends StatelessWidget {
                   readOnly: isAmountLocked,
                   hintText: S.of(context).g_key_44,
                   hintStyle: AppTypography.displayLg.copyWith(
-                    color: AppThemeUtils.getColorByKey(
+                    color: AppColorTokens.resolve(
                       context,
                       AppThemeKeys.textFieldHintColor.name,
                     ),
@@ -303,7 +303,7 @@ class _MaxButton extends StatelessWidget {
           child: Text(
             S.of(context).g_key_197,
             style: AppTypography.bodySm.copyWith(
-              color: AppThemeUtils.getColorByKey(
+              color: AppColorTokens.resolve(
                 context,
                 AppThemeKeys.mainWhiteColor.name,
               ),

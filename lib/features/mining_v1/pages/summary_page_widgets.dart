@@ -102,7 +102,7 @@ mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTypography.bodySm.copyWith(
-              color: AppThemeUtils.getColorByKey(
+              color: AppColorTokens.resolve(
                 context,
                 AppThemeKeys.ff888888.name,
               ),
@@ -135,7 +135,7 @@ mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
             S.current.g_mining_key_7,
             overflow: TextOverflow.ellipsis,
             style: AppTypography.bodySm.copyWith(
-              color: AppThemeUtils.getColorByKey(
+              color: AppColorTokens.resolve(
                 context,
                 AppThemeKeys.ff888888.name,
               ),
@@ -148,7 +148,10 @@ mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
             onTap: unLockAstMining,
             child: Container(
               decoration: BoxDecoration(
-                color: const Color(0xFFD1E4FE),
+                color: AppColorTokens.resolve(
+                  context,
+                  AppThemeKeys.mainButtonBgColor3.name,
+                ),
                 borderRadius: BorderRadius.circular(ScreenUtil().setWidth(86)),
               ),
               padding: EdgeInsets.symmetric(
@@ -229,10 +232,7 @@ mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
 
   Widget _buildRewardHistoryHeader(BuildContext context) {
     final headerStyle = AppTypography.body.copyWith(
-      color: AppThemeUtils.getColorByKey(
-        context,
-        AppThemeKeys.mainWhiteColor.name,
-      ),
+      color: AppColorTokens.resolve(context, AppThemeKeys.mainWhiteColor.name),
     );
 
     return Container(

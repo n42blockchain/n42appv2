@@ -54,7 +54,7 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
   final _maxFeeController = TextEditingController();
 
   Color _themeColor(BuildContext context, AppThemeKeys key) =>
-      AppThemeUtils.getColorByKey(context, key.name);
+      AppColorTokens.resolve(context, key.name);
 
   @override
   void initState() {

@@ -167,11 +167,11 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
       ),
       body: RefreshIndicator(
         onRefresh: refreshHistoryList,
-        backgroundColor: AppThemeUtils.getColorByKey(
+        backgroundColor: AppColorTokens.resolve(
           context,
           AppThemeKeys.mainButtonBgColor.name,
         ),
-        color: AppThemeUtils.getColorByKey(
+        color: AppColorTokens.resolve(
           context,
           AppThemeKeys.mainButtonTextColor.name,
         ),

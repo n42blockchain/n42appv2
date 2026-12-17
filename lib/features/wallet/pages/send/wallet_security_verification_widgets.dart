@@ -68,7 +68,7 @@ class _PillButton extends StatelessWidget {
         child: Text(
           label,
           style: AppTypography.caption.copyWith(
-            color: AppThemeUtils.getColorByKey(
+            color: AppColorTokens.resolve(
               context,
               AppThemeKeys.mainButtonTextColor.name,
             ),
@@ -168,7 +168,7 @@ extension _SecurityVerificationBuild on _WalletSecurityVerificationState {
     final h88 = AppTouch.target;
     final pad30 = su.setWidth(30.0);
 
-    Color themeColor(String key) => AppThemeUtils.getColorByKey(context, key);
+    Color themeColor(String key) => AppColorTokens.resolve(context, key);
 
     return Column(
       children: [

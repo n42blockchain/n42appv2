@@ -94,10 +94,7 @@ class _WalletChainSendTrxState extends ConsumerState<WalletChainSendTrx>
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.all(Radius.circular(sw(16.0))),
-        color: AppThemeUtils.getColorByKey(
-          context,
-          AppThemeKeys.errorBgColor2.name,
-        ),
+        color: AppColorTokens.resolve(context, AppThemeKeys.errorBgColor2.name),
       ),
       child: Text(
         errorMessage,

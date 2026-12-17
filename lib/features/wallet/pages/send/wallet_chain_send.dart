@@ -290,7 +290,7 @@ class _WalletChainSendState extends ConsumerState<WalletChainSend>
   }
 
   Color _themeColor(AppThemeKeys key) =>
-      AppThemeUtils.getColorByKey(context, key.name);
+      AppColorTokens.resolve(context, key.name);
 
   bool get _isEvm =>
       widget.coinModel.config.blockchainType == BlockchainType.Ethereum.name;

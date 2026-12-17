@@ -317,6 +317,7 @@ class _ChangeEmailPageState extends ConsumerState<ChangeEmailPage> {
             fillColor: colors.bgElevated,
             accentColor: colors.brand,
             subColor: colors.textSubtitle,
+            dangerColor: colors.danger,
             errorText: _emailError,
             suffixIcon: Icon(Icons.mail_outline, color: colors.textSubtitle),
           ),
@@ -354,6 +355,7 @@ class _ChangeEmailPageState extends ConsumerState<ChangeEmailPage> {
           fillColor: colors.bgElevated,
           accentColor: colors.brand,
           subColor: colors.textSubtitle,
+          dangerColor: colors.danger,
           errorText: _codeError,
           onChanged: (_) {
             if (_codeError != null) {

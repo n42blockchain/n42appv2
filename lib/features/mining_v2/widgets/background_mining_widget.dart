@@ -108,12 +108,9 @@ class BackgroundMiningWidget extends StatelessWidget {
   }
 
   Widget _buildLaunchButton(BuildContext context, bool isEnabled, bool isDark) {
-    final disabledBgColor = isDark
-        ? const Color(0xFF3A4A5C)
-        : const Color(0xFFD9D9D9);
-    final disabledTextColor = isDark
-        ? const Color(0xFF8A9AAC)
-        : const Color(0xFF9E9E9E);
+    final tokens = AppColorTokens.of(context);
+    final disabledBgColor = tokens.disabledBg;
+    final disabledTextColor = tokens.disabledText;
 
     return Material(
       color: Colors.transparent,

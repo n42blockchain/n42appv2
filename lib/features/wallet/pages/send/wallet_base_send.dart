@@ -45,7 +45,7 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
   TxSimulationResult _simResult = TxSimulationResult.simulating();
 
   Color _themeColor(AppThemeKeys key) =>
-      AppThemeUtils.getColorByKey(context, key.name);
+      AppColorTokens.resolve(context, key.name);
 
   GoplusSecurityResult? _goplResult;
   bool _goplLoading = false;

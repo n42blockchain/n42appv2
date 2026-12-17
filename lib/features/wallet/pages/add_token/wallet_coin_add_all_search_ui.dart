@@ -32,11 +32,11 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
       onRefresh: () async {
         if (load == Load.finish) await getChainList();
       },
-      backgroundColor: AppThemeUtils.getColorByKey(
+      backgroundColor: AppColorTokens.resolve(
         context,
         AppThemeKeys.mainButtonBgColor.name,
       ),
-      color: AppThemeUtils.getColorByKey(
+      color: AppColorTokens.resolve(
         context,
         AppThemeKeys.mainButtonTextColor.name,
       ),
@@ -181,7 +181,7 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
             border: Border.all(
               color: isAdded
                   ? blueColor.withValues(alpha: 0.3)
-                  : AppThemeUtils.getColorByKey(
+                  : AppColorTokens.resolve(
                       context,
                       AppThemeKeys.itemBorderColor.name,
                     ),
@@ -247,7 +247,7 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
     return Icon(
       Icons.add,
       size: su.setWidth(28),
-      color: AppThemeUtils.getColorByKey(
+      color: AppColorTokens.resolve(
         context,
         AppThemeKeys.mainButtonBgColor.name,
       ),
@@ -260,7 +260,7 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
         (rowValue['fullname'] ?? rowValue['coin_name'] ?? '--').toString();
     final String symbol = (rowValue['coin_name'] ?? '').toString();
     final Color mainText = AppColorTokens.of(context).textPrimary;
-    final Color buttonBg = AppThemeUtils.getColorByKey(
+    final Color buttonBg = AppColorTokens.resolve(
       context,
       AppThemeKeys.mainButtonBgColor.name,
     );

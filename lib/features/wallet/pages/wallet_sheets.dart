@@ -134,7 +134,7 @@ class _WalletAddressList extends StatelessWidget {
         itemBuilder: (context, index) {
           final wInfo = walletValue.walletInfoLsit[index];
           final isSelected = index == walletValue.walletIndex;
-          final walletColor = AppThemeUtils.getColorByKey(
+          final walletColor = AppColorTokens.resolve(
             context,
             isSelected
                 ? AppThemeKeys.mainButtonBgColor.name
@@ -198,7 +198,7 @@ class _WalletAddressList extends StatelessWidget {
                   if (isLocked)
                     Icon(
                       Icons.lock,
-                      color: AppThemeUtils.getColorByKey(
+                      color: AppColorTokens.resolve(
                         context,
                         AppThemeKeys.mainGreyColor.name,
                       ),

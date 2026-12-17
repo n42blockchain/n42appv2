@@ -87,7 +87,7 @@ mixin WalletChainInfoXrpActionsMixin<T extends ConsumerStatefulWidget>
     }
 
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
-    final activeColor = AppThemeUtils.getColorByKey(
+    final activeColor = AppColorTokens.resolve(
       context,
       AppThemeKeys.mainButtonBgColor.name,
     );

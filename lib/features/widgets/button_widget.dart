@@ -61,7 +61,7 @@ Widget buttonStyle2(BuildContext context, VoidCallback? onTap, String title) {
       child: Text(
         title,
         style: AppTypography.headline.copyWith(
-          color: AppThemeUtils.getColorByKey(
+          color: AppColorTokens.resolve(
             context,
             AppThemeKeys.mainButtonTextColor.name,
           ),

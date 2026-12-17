@@ -49,7 +49,7 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
   // ── Theme helpers ─────────────────────────────────────────────────────────
 
   Color _themeColor(AppThemeKeys key) =>
-      AppThemeUtils.getColorByKey(context, key.name);
+      AppColorTokens.resolve(context, key.name);
 
   @override
   void initState() {

@@ -17,7 +17,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
   final defaultBorder =
       borderColorOverride ??
-      AppThemeUtils.getColorByKey(context, AppThemeKeys.itemBorderColor.name);
+      AppColorTokens.resolve(context, AppThemeKeys.itemBorderColor.name);
   final textColor = AppColorTokens.of(context).textItem;
 
   if (focusNode != null && focusNode.hasFocus) {
@@ -182,14 +182,11 @@ Widget textFieldStyle2(
           borderRadius: borderRadius ?? AppRadius.brMd,
           color:
               bgColor ??
-              AppThemeUtils.getColorByKey(
-                context,
-                AppThemeKeys.itemBgColor2.name,
-              ),
+              AppColorTokens.resolve(context, AppThemeKeys.itemBgColor2.name),
           boxShadow: [
             boxShadow ??
                 BoxShadow(
-                  color: Color(0xFF101828).withAlpha((0.05 * 255).round()),
+                  color: AppColorTokens.shadow.withAlpha((0.05 * 255).round()),
                   offset: Offset(0, 1),
                   blurRadius: ScreenUtil().setWidth(4.0),
                   spreadRadius: 0,
@@ -304,10 +301,7 @@ Widget textFieldStyle3(
           borderRadius: borderRadius ?? AppRadius.brMd,
           color:
               bgColor ??
-              AppThemeUtils.getColorByKey(
-                context,
-                AppThemeKeys.itemBgColor2.name,
-              ),
+              AppColorTokens.resolve(context, AppThemeKeys.itemBgColor2.name),
           border: borderWidth == 0
               ? null
               : Border.all(width: borderWidth, color: colors.borderColor),

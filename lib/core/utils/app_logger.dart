@@ -24,7 +24,7 @@ import 'package:flutter/foundation.dart';
 /// - 只有 `w(report: true)` 和 `e` 会作为 non-fatal 上报，让事件
 ///   产生独立的 Crashlytics issue 而不仅是 crash 上下文
 ///
-/// 与 [safeCatch] 互补：被动捕获走 safeCatch，主动埋点走 AppLogger。
+/// 与被动异常捕获互补：被动捕获兜底，主动埋点走 AppLogger。
 class AppLogger {
   AppLogger._();
 

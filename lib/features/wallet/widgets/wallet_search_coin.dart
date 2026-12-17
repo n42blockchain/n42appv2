@@ -443,7 +443,7 @@ class _WalletSearchCoinState extends ConsumerState<WalletSearchCoin> {
                         child: Text(
                           S.of(context).search,
                           style: AppTypography.bodySm.copyWith(
-                            color: AppThemeUtils.getColorByKey(
+                            color: AppColorTokens.resolve(
                               context,
                               AppThemeKeys.mainButtonTextColor.name,
                             ),

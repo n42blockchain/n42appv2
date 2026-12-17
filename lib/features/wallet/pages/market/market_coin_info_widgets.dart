@@ -99,10 +99,7 @@ Widget coinInfoCard(
 Widget coinInfoSectionTitle(BuildContext context, String title) => Text(
   title,
   style: AppTypography.body.copyWith(
-    color: AppThemeUtils.getColorByKey(
-      context,
-      AppThemeKeys.mainButtonBgColor.name,
-    ),
+    color: AppColorTokens.resolve(context, AppThemeKeys.mainButtonBgColor.name),
     fontWeight: FontWeight.w600,
   ),
 );

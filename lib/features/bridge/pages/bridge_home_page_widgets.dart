@@ -76,7 +76,7 @@ mixin BridgeHomeWidgetsMixin
                         decoration: InputDecoration(
                           hintText: '0.0',
                           hintStyle: AppTypography.titleLg.copyWith(
-                            color: AppThemeUtils.getColorByKey(
+                            color: AppColorTokens.resolve(
                               context,
                               AppThemeKeys.textFieldHintColor.name,
                             ),
@@ -369,7 +369,7 @@ mixin BridgeHomeWidgetsMixin
                             ? FontWeight.w600
                             : FontWeight.normal,
                         color: selected
-                            ? AppThemeUtils.getColorByKey(
+                            ? AppColorTokens.resolve(
                                 context,
                                 AppThemeKeys.mainButtonTextColor.name,
                               )

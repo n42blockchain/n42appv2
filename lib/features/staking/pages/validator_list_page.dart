@@ -153,7 +153,7 @@ class _ValidatorListPageState extends State<ValidatorListPage> {
         decoration: InputDecoration(
           hintText: S.of(context).g_key_stake_search_validator,
           hintStyle: TextStyle(
-            color: AppThemeUtils.getColorByKey(
+            color: AppColorTokens.resolve(
               context,
               AppThemeKeys.textFieldHintColor.name,
             ),
@@ -326,8 +326,12 @@ class _ValidatorListPageState extends State<ValidatorListPage> {
                         width: logoSize,
                         height: logoSize,
                         // Decode at display size, not the full-resolution logo.
-                        cacheWidth: (logoSize * MediaQuery.devicePixelRatioOf(context)).round(),
-                        cacheHeight: (logoSize * MediaQuery.devicePixelRatioOf(context)).round(),
+                        cacheWidth:
+                            (logoSize * MediaQuery.devicePixelRatioOf(context))
+                                .round(),
+                        cacheHeight:
+                            (logoSize * MediaQuery.devicePixelRatioOf(context))
+                                .round(),
                         errorBuilder: (_, _, _) =>
                             _buildDefaultValidatorLogo(context, validator),
                       )

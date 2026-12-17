@@ -67,7 +67,7 @@ class _NFTSheet extends StatelessWidget {
                         border: Border(
                           bottom: BorderSide(
                             width: ScreenUtil().setWidth(1.0),
-                            color: AppThemeUtils.getColorByKey(
+                            color: AppColorTokens.resolve(
                               context,
                               AppThemeKeys.itemBorderColor.name,
                             ),

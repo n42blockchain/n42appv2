@@ -427,6 +427,6 @@ extension _HardwareWalletPageWidgets on _HardwareWalletPageState {
   // ==================== Theme helper ====================
 
   Color _themeColor(BuildContext context, AppThemeKeys key) {
-    return AppThemeUtils.getColorByKey(context, key.name);
+    return AppColorTokens.resolve(context, key.name);
   }
 }

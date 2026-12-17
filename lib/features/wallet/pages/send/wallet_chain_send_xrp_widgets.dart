@@ -5,7 +5,7 @@ part of 'wallet_chain_send_xrp.dart';
 /// Depends on [_XrpSendLogicMixin] for all shared state and business methods.
 mixin _XrpSendWidgetsMixin on _XrpSendLogicMixin {
   /// Shorthand for theme color lookup to reduce repetitive boilerplate.
-  Color _themeColor(String key) => AppThemeUtils.getColorByKey(context, key);
+  Color _themeColor(String key) => AppColorTokens.resolve(context, key);
 
   Widget destinationTagWidget() {
     final mainText = _themeColor(AppThemeKeys.mainTextColor.name);

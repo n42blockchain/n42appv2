@@ -25,7 +25,7 @@ Future<bool?> showPhishingWarningDialog(
   final navigator = Navigator.of(context, rootNavigator: true);
 
   Color themeColor(AppThemeKeys key) =>
-      AppThemeUtils.getColorByKey(context, key.name);
+      AppColorTokens.resolve(context, key.name);
 
   final result = await tipsDialog3(
     context,

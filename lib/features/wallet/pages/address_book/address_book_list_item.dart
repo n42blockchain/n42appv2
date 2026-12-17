@@ -54,7 +54,7 @@ mixin _AddressBookListItemMixin on State<AddressBookList> {
     final mainText = AppColorTokens.of(context).textPrimary;
     final subtitleText = AppColorTokens.of(context).textSubtitle;
     final itemBg = AppColorTokens.of(context).bgSurface;
-    final mutedText = AppThemeUtils.getColorByKey(
+    final mutedText = AppColorTokens.resolve(
       context,
       AppThemeKeys.ff888888.name,
     );

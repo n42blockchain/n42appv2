@@ -87,7 +87,7 @@ mixin _SolSendWidgetsMixin on _SolSendLogicMixin {
                   focusNode: valueNode,
                   hintText: S.of(context).g_key_44,
                   hintStyle: AppTypography.displayLg.copyWith(
-                    color: AppThemeUtils.getColorByKey(
+                    color: AppColorTokens.resolve(
                       context,
                       AppThemeKeys.textFieldHintColor.name,
                     ),
@@ -128,7 +128,7 @@ mixin _SolSendWidgetsMixin on _SolSendLogicMixin {
                     child: Text(
                       S.of(context).g_key_197,
                       style: AppTypography.bodySm.copyWith(
-                        color: AppThemeUtils.getColorByKey(
+                        color: AppColorTokens.resolve(
                           context,
                           AppThemeKeys.mainWhiteColor.name,
                         ),
@@ -222,7 +222,7 @@ mixin _SolSendWidgetsMixin on _SolSendLogicMixin {
                 Text(
                   '${chainModel?.balanceDoubleAll() ?? 0} ${(chainModel?.coin['unit'] ?? '').toString().toUpperCase()}',
                   style: AppTypography.body.copyWith(
-                    color: AppThemeUtils.getColorByKey(
+                    color: AppColorTokens.resolve(
                       context,
                       AppThemeKeys.mainButtonBgColor.name,
                     ),
@@ -248,10 +248,7 @@ mixin _SolSendWidgetsMixin on _SolSendLogicMixin {
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: AppRadius.brMd,
-        color: AppThemeUtils.getColorByKey(
-          context,
-          AppThemeKeys.errorBgColor2.name,
-        ),
+        color: AppColorTokens.resolve(context, AppThemeKeys.errorBgColor2.name),
       ),
       child: Text(
         errorMessage,

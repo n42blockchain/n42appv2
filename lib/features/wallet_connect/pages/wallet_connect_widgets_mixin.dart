@@ -25,7 +25,7 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
   // ── Theme helper ──────────────────────────────────────────────────────────
 
   Color _themeColor(AppThemeKeys key) =>
-      AppThemeUtils.getColorByKey(context, key.name);
+      AppColorTokens.resolve(context, key.name);
 
   // ── State-specific content widgets ────────────────────────────────────────
 

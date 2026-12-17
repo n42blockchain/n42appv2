@@ -265,7 +265,7 @@ mixin _MiningBeaconMixin on _MiningStateMixin {
       return;
     }
 
-    final whiteColor = AppThemeUtils.getColorByKey(
+    final whiteColor = AppColorTokens.resolve(
       AppGlobals.appContext,
       AppThemeKeys.mainWhiteColor.name,
     );

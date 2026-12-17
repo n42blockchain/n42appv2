@@ -65,11 +65,11 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
                     await init();
                   }
                 },
-                backgroundColor: AppThemeUtils.getColorByKey(
+                backgroundColor: AppColorTokens.resolve(
                   context,
                   AppThemeKeys.mainButtonBgColor.name,
                 ),
-                color: AppThemeUtils.getColorByKey(
+                color: AppColorTokens.resolve(
                   context,
                   AppThemeKeys.mainButtonTextColor.name,
                 ),
@@ -126,10 +126,7 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
         vertical: AppSpacing.space4,
       ),
       decoration: BoxDecoration(
-        color: AppThemeUtils.getColorByKey(
-          context,
-          AppThemeKeys.itemBgColor4.name,
-        ),
+        color: AppColorTokens.resolve(context, AppThemeKeys.itemBgColor4.name),
         borderRadius: AppRadius.brLg,
         border: Border.all(color: tokens.border),
       ),

@@ -125,8 +125,7 @@ class AstLevel extends StatelessWidget {
   }
 
   Widget _buildTag(BuildContext context, String iconAsset, String label) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final tagBg = isDark ? const Color(0xFF373739) : const Color(0xFFEDEFF2);
+    final tagBg = AppColorTokens.of(context).disabledBg;
     final textColor = AppColorTokens.of(context).textPrimary;
 
     return Container(

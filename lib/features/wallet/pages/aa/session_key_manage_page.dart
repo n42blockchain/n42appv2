@@ -185,7 +185,7 @@ class _SessionKeyManagePageState extends State<SessionKeyManagePage>
   }
 
   Color _themeColor(AppThemeKeys key) =>
-      AppThemeUtils.getColorByKey(context, key.name);
+      AppColorTokens.resolve(context, key.name);
 
   Widget _buildInfoHeader(
     S s,

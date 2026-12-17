@@ -61,7 +61,7 @@ class AATransactionPreview extends StatelessWidget {
   // ─── Theme helpers ──────────────────────────────────────────────────────
 
   Color _color(BuildContext context, AppThemeKeys key) =>
-      AppThemeUtils.getColorByKey(context, key.name);
+      AppColorTokens.resolve(context, key.name);
 
   @override
   Widget build(BuildContext context) {

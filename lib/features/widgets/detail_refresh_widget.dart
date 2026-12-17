@@ -1,6 +1,7 @@
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
 
 typedef GetData = Future<void> Function();
 
@@ -52,12 +53,12 @@ class _DetailRefreshWidgetState extends State<DetailRefreshWidget> {
       //enableControlFinishLoad: true,
       //enableControlFinishRefresh: true,
       header: MaterialHeader(
-        backgroundColor: AppThemeUtils.getColorByKey(
+        backgroundColor: AppColorTokens.resolve(
           context,
           AppThemeKeys.mainButtonBgColor.name,
         ),
         valueColor: AlwaysStoppedAnimation(
-          AppThemeUtils.getColorByKey(
+          AppColorTokens.resolve(
             context,
             AppThemeKeys.mainButtonTextColor.name,
           ),

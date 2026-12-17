@@ -73,7 +73,7 @@ extension _WalletCoinAddAllImportUI on _WalletCoinAddAllState {
                 height: AppTouch.scaled(80),
                 child: Icon(
                   Icons.remove,
-                  color: AppThemeUtils.getColorByKey(
+                  color: AppColorTokens.resolve(
                     context,
                     AppThemeKeys.mainButtonBgColor.name,
                   ),
@@ -95,7 +95,7 @@ extension _WalletCoinAddAllImportUI on _WalletCoinAddAllState {
                 Container(
                   padding: EdgeInsets.all(AppSpacing.space8),
                   decoration: BoxDecoration(
-                    color: AppThemeUtils.getColorByKey(
+                    color: AppColorTokens.resolve(
                       context,
                       AppThemeKeys.errorBgColor2.name,
                     ),

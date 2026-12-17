@@ -55,7 +55,7 @@ class ItemMiningNode extends StatelessWidget {
                   Text(
                     nodeAddress,
                     style: AppTypography.body.copyWith(
-                      color: AppThemeUtils.getColorByKey(
+                      color: AppColorTokens.resolve(
                         context,
                         AppThemeKeys.mainGreyColor.name,
                       ),
@@ -65,7 +65,7 @@ class ItemMiningNode extends StatelessWidget {
                   Text(
                     socketUrl,
                     style: AppTypography.body.copyWith(
-                      color: AppThemeUtils.getColorByKey(
+                      color: AppColorTokens.resolve(
                         context,
                         AppThemeKeys.mainGreyColor.name,
                       ),

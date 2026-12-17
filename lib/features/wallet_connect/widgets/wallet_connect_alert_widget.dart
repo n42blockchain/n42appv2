@@ -370,7 +370,7 @@ class _WalletConnectAlertWidgetState
           Text(
             title,
             style: AppTypography.body.copyWith(
-              color: AppThemeUtils.getColorByKey(
+              color: AppColorTokens.resolve(
                 context,
                 AppThemeKeys.ff888888.name,
               ),

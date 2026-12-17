@@ -13,7 +13,7 @@ Widget successViewV1(String title) {
     decoration: BoxDecoration(
       borderRadius: AppRadius.brLg,
       // color: Colors.white,
-      color: AppThemeUtils.getColorByKey(
+      color: AppColorTokens.resolve(
         AppGlobals.navigatorKey.currentContext,
         AppThemeKeys.alertBgColor.name,
       ),
@@ -30,7 +30,7 @@ Widget successViewV1(String title) {
         Text(
           title,
           style: AppTypography.body.copyWith(
-            color: AppThemeUtils.getColorByKey(
+            color: AppColorTokens.resolve(
               AppGlobals.navigatorKey.currentContext,
               AppThemeKeys.mainTextColor5.name,
             ),

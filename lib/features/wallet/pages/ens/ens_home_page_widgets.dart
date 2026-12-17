@@ -5,7 +5,7 @@ part of 'ens_home_page.dart';
 /// Depends on [_EnsHomeLogicMixin] for all shared state and business methods.
 mixin _EnsHomeWidgetsMixin on _EnsHomeLogicMixin {
   /// Shorthand for theme color lookup to reduce repetitive boilerplate.
-  Color _themeColor(String key) => AppThemeUtils.getColorByKey(context, key);
+  Color _themeColor(String key) => AppColorTokens.resolve(context, key);
 
   Widget buildHeaderCard() {
     final blueColor = _themeColor(AppThemeKeys.mainBlueColor.name);

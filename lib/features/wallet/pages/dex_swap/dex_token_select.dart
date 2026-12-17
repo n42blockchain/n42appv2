@@ -209,7 +209,7 @@ class _DexTokenSelectState extends State<DexTokenSelect> {
               decoration: InputDecoration(
                 hintText: S.of(context).g_key_dex_search_hint,
                 hintStyle: AppTypography.body.copyWith(
-                  color: AppThemeUtils.getColorByKey(
+                  color: AppColorTokens.resolve(
                     context,
                     AppThemeKeys.textFieldHintColor.name,
                   ),

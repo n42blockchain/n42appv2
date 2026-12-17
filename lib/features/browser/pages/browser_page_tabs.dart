@@ -59,7 +59,7 @@ extension _BrowserPageTabs on _BrowserPageState {
                 width: isActive
                     ? ScreenUtil().setWidth(3.0)
                     : ScreenUtil().setWidth(1.5),
-                color: AppThemeUtils.getColorByKey(
+                color: AppColorTokens.resolve(
                   context,
                   isActive
                       ? AppThemeKeys.mainBlueColor.name
@@ -73,7 +73,7 @@ extension _BrowserPageTabs on _BrowserPageState {
                 Positioned.fill(child: _buildTabPreview(bValue, index)),
                 Positioned.fill(
                   child: Container(
-                    color: AppThemeUtils.getColorByKey(
+                    color: AppColorTokens.resolve(
                       context,
                       AppThemeKeys.transparentBgColor.name,
                     ),

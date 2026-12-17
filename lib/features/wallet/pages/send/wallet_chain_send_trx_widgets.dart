@@ -5,7 +5,7 @@ part of 'wallet_chain_send_trx.dart';
 /// Depends on [_TrxSendLogicMixin] for all shared state and business methods.
 mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
   Color _themeColor(AppThemeKeys key) =>
-      AppThemeUtils.getColorByKey(context, key.name);
+      AppColorTokens.resolve(context, key.name);
 
   Widget toWidget() {
     final sw = ScreenUtil().setWidth;

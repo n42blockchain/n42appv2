@@ -179,7 +179,7 @@ class _OneCoinWalletManageState extends ConsumerState<OneCoinWalletManage>
         .toList();
     final children = keyList.map((key) {
       final isSelected = widget.model.addrType == key;
-      final textColor = AppThemeUtils.getColorByKey(
+      final textColor = AppColorTokens.resolve(
         context,
         isSelected
             ? AppThemeKeys.mainButtonBgColor.name

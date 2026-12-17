@@ -315,13 +315,13 @@ mixin WalletChainInfoActionsMixin<T extends ConsumerStatefulWidget>
 
   Widget _buildNetworkSwitchRow() {
     final bool isTest = coinModel.isTest;
-    final mainColor = AppThemeUtils.getColorByKey(
+    final mainColor = AppColorTokens.resolve(
       context,
       isTest
           ? AppThemeKeys.itemSubtitleTextColor.name
           : AppThemeKeys.mainButtonBgColor.name,
     );
-    final testColor = AppThemeUtils.getColorByKey(
+    final testColor = AppColorTokens.resolve(
       context,
       isTest
           ? AppThemeKeys.mainBlueColor.name

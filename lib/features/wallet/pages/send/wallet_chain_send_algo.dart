@@ -106,10 +106,7 @@ class _WalletChainSendAlgoState extends ConsumerState<WalletChainSendAlgo>
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: AppRadius.brSm,
-        color: AppThemeUtils.getColorByKey(
-          context,
-          AppThemeKeys.errorBgColor2.name,
-        ),
+        color: AppColorTokens.resolve(context, AppThemeKeys.errorBgColor2.name),
       ),
       child: Text(
         errorMessage,

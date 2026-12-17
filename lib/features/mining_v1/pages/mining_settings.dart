@@ -255,7 +255,7 @@ class _MiningSettingsState extends State<MiningSettings> {
         decoration: BoxDecoration(
           borderRadius: AppRadius.brMd,
           border: Border.all(
-            color: AppThemeUtils.getColorByKey(
+            color: AppColorTokens.resolve(
               context,
               AppThemeKeys.itemBorderColor.name,
             ),

@@ -216,16 +216,13 @@ class _NftDetailPageState extends State<NftDetailPage> {
   Widget _buildVideoPlaceholder() {
     return Builder(
       builder: (ctx) => Container(
-        color: AppThemeUtils.getColorByKey(
+        color: AppColorTokens.resolve(
           ctx,
           AppThemeKeys.backGroundColor.name,
         ).withAlpha(200),
         child: Center(
           child: CircularProgressIndicator(
-            color: AppThemeUtils.getColorByKey(
-              ctx,
-              AppThemeKeys.mainBlueColor.name,
-            ),
+            color: AppColorTokens.resolve(ctx, AppThemeKeys.mainBlueColor.name),
           ),
         ),
       ),
@@ -256,7 +253,7 @@ class _NftDetailPageState extends State<NftDetailPage> {
             builder: (ctx) => Text(
               S.of(ctx).g_key_nft_no_video_support,
               style: AppTypography.caption.copyWith(
-                color: AppThemeUtils.getColorByKey(
+                color: AppColorTokens.resolve(
                   ctx,
                   AppThemeKeys.itemSubtitleTextColor.name,
                 ),
