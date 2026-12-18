@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/services/ens_registration_service.dart';
@@ -48,7 +48,7 @@ class EnsSearchBar extends StatelessWidget {
           _buildInputRow(context),
           if (searchQuery.isNotEmpty && !ensService.isValidEnsName(searchQuery))
             Padding(
-              padding: EdgeInsets.only(top: ScreenUtil().setWidth(8)),
+              padding: EdgeInsets.only(top: AppSpacing.space2),
               child: Text(
                 S.of(context).g_key_ens_invalid_name,
                 style: AppTypography.caption.copyWith(
@@ -73,7 +73,7 @@ class EnsSearchBar extends StatelessWidget {
           Icon(
             Icons.search,
             color: AppColorTokens.of(context).textSubtitle,
-            size: ScreenUtil().setWidth(28),
+            size: 14.0,
           ),
           SizedBox(width: AppSpacing.space4),
           Expanded(

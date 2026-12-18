@@ -13,7 +13,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
@@ -51,7 +50,7 @@ const _worstRecord = CoinRecord(
   percentage: -98.76,
 );
 
-/// 在窄屏 [width] + 指定主题下渲染 [child]（模拟 portfolio 页 32.w 水平内距），
+/// 在窄屏 [width] + 指定主题下渲染 [child]（模拟 portfolio 页 16pt 水平内距），
 /// 落盘 PNG，并返回 pump 过程中捕获的首个异常（溢出会在此暴露）。
 Future<Object?> _renderRow(
   WidgetTester tester,
@@ -73,10 +72,8 @@ Future<Object?> _renderRow(
   final repaintKey = GlobalKey();
 
   await tester.pumpWidget(
-    ScreenUtilInit(
-      designSize: const Size(750, 1334),
-      minTextAdapt: true,
-      builder: (context, _) => MaterialApp(
+    Builder(
+      builder: (context) => MaterialApp(
         debugShowCheckedModeBanner: false,
         locale: const Locale('zh'),
         localizationsDelegates: const [
@@ -96,7 +93,7 @@ Future<Object?> _renderRow(
                 child: DefaultTextStyle.merge(
                   style: const TextStyle(fontFamily: _fontFamily),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 32.w),
+                    padding: EdgeInsets.symmetric(horizontal: 16),
                     child: child,
                   ),
                 ),
@@ -158,7 +155,7 @@ void main() {
           icon: Icons.trending_down,
         ),
       ),
-      SizedBox(width: 24.w),
+      SizedBox(width: 12),
       Expanded(
         child: SummaryCard(
           label: '总成本',

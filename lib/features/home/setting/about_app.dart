@@ -9,7 +9,7 @@ import 'package:n42_wallet/features/home/widgets/nav_setting_item.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -191,7 +191,7 @@ class _AboutAppState extends State<AboutApp> {
         children: [
           Image.asset(
             "assets/home/about/about_logo.png",
-            width: ScreenUtil().setWidth(102.0),
+            width: 51.0,
             fit: BoxFit.cover,
           ),
           SizedBox(width: AppSpacing.space4),

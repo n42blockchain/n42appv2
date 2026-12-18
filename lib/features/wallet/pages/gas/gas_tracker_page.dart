@@ -10,7 +10,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:http/http.dart' as http;
 import 'package:n42_wallet/core/config/rpc_config.dart';
 import 'package:n42_wallet/features/wallet/pages/gas/gas_alert_sheet_utils.dart';
@@ -372,7 +372,7 @@ class _GasTrackerPageState extends State<GasTrackerPage> {
             icon: Icon(
               Icons.notifications_outlined,
               color: AppColorTokens.of(context).textPrimary,
-              size: ScreenUtil().setWidth(44),
+              size: 22.0,
             ),
             tooltip: S.of(context).g_key_gas_alert,
             onPressed: _showAlertsOverview,
@@ -391,7 +391,7 @@ class _GasTrackerPageState extends State<GasTrackerPage> {
   }
 
   Widget _buildContent() {
-    final spacing = ScreenUtil().setWidth(24);
+    final spacing = AppSpacing.space6;
     return ListView(
       padding: EdgeInsets.all(spacing),
       children: [

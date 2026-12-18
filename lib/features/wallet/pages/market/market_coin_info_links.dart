@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
@@ -48,9 +48,9 @@ Widget buildLinksSection(
 
   return Container(
     margin: EdgeInsets.only(
-      top: ScreenUtil().setWidth(24),
-      left: ScreenUtil().setWidth(30),
-      right: ScreenUtil().setWidth(30),
+      top: AppSpacing.space6,
+      left: AppSpacing.space8,
+      right: AppSpacing.space8,
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,7 +93,7 @@ Widget _buildLinkRow(
         children: [
           Image.asset(
             item.icon,
-            width: ScreenUtil().setWidth(40),
+            width: 20.0,
             color: AppColorTokens.of(context).textSubtitle,
           ),
           SizedBox(width: AppSpacing.space8),
@@ -107,7 +107,7 @@ Widget _buildLinkRow(
           ),
           Icon(
             Icons.arrow_forward_ios_sharp,
-            size: ScreenUtil().setWidth(30),
+            size: AppSpacing.space8,
             color: AppColorTokens.of(context).textSubtitle,
           ),
         ],
@@ -125,12 +125,12 @@ Widget _buildBrowserRows(
   return Column(
     children: [
       SizedBox(
-        height: ScreenUtil().setWidth(96),
+        height: 48.0,
         child: Row(
           children: [
             Image.asset(
               'assets/img/website.png',
-              width: ScreenUtil().setWidth(40),
+              width: 20.0,
               color: AppColorTokens.of(context).textSubtitle,
             ),
             SizedBox(width: AppSpacing.space8),
@@ -152,7 +152,7 @@ Widget _buildBrowserRows(
             height: AppTouch.scaled(96),
             child: Row(
               children: [
-                SizedBox(width: ScreenUtil().setWidth(70)),
+                SizedBox(width: 35.0),
                 Expanded(
                   child: Text(
                     url,
@@ -165,7 +165,7 @@ Widget _buildBrowserRows(
                 ),
                 Icon(
                   Icons.arrow_forward_ios_sharp,
-                  size: ScreenUtil().setWidth(30),
+                  size: AppSpacing.space8,
                   color: AppColorTokens.of(context).textSubtitle,
                 ),
               ],

@@ -208,8 +208,7 @@ extension TransactionRecordDao on AppDatabase {
       {'memoDispatchPhase': memoPhaseDismissed},
       // A 'reserved' row never reached the broadcast API and is replaced by
       // the next tracked reservation; it is left to that path.
-      where:
-          "userUuid=? AND coinMiniName=? AND from1=? AND isTest=? AND state=0 AND (memoDispatchPhase IS NULL OR memoDispatchPhase='dispatching')",
+      where: "userUuid=? AND coinMiniName=? AND from1=? AND isTest=? AND state=0 AND (memoDispatchPhase IS NULL OR memoDispatchPhase='dispatching')",
       whereArgs: [userUuid, coinMiniName, from, isTest],
     );
   }

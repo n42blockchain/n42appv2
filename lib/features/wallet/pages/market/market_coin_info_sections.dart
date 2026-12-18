@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/utils/regular.dart';
 import 'package:n42_wallet/features/wallet/models/portfolio_trade.dart';
 import 'package:n42_wallet/features/wallet/widgets/about_show_dialog.dart';
@@ -28,8 +28,8 @@ Widget buildCoinInfoHeader(
   final colors = AppColorTokens.of(context);
   final textColor = _tc(context, AppThemeKeys.mainTextColor.name);
   final subColor = _tc(context, AppThemeKeys.itemSubtitleTextColor.name);
-  final iconSize = ScreenUtil().setWidth(44);
-  // >=88.w（44dp 触控红线）
+  final iconSize = 22.0;
+  // >=44.0（44dp 触控红线）
   final touchSize = AppTouch.target;
   // 头部次操作按钮：视觉略小，命中区仍由 AppTapArea 保证 >=44dp
   final actionSize = AppTouch.scaled(64);
@@ -121,7 +121,7 @@ Widget buildCoinInfoHeader(
                     ],
                   ],
                 ),
-                SizedBox(height: 2.h),
+                SizedBox(height: 1.0),
                 Text(
                   subtitle,
                   style: AppTypography.captionSm.copyWith(color: subColor),
@@ -234,23 +234,23 @@ Widget buildCoinPriceSection(
               final maxLeft = (constraints.maxWidth - 8).clamp(0.0, 1.0e9);
               final left = (progress * maxLeft).toDouble();
               return SizedBox(
-                height: 8.h,
+                height: AppSpacing.space2,
                 child: Stack(
                   alignment: Alignment.centerLeft,
                   children: [
                     Container(
-                      height: 3.h,
+                      height: 1.5,
                       width: double.infinity,
                       decoration: BoxDecoration(
                         color: AppColorTokens.of(context).border.withAlpha(70),
-                        borderRadius: BorderRadius.circular(2.r),
+                        borderRadius: BorderRadius.circular(1.0),
                       ),
                     ),
                     Positioned(
                       left: left,
                       child: Container(
-                        width: 8.w,
-                        height: 8.w,
+                        width: AppSpacing.space2,
+                        height: AppSpacing.space2,
                         decoration: BoxDecoration(
                           color: pctColor,
                           shape: BoxShape.circle,
@@ -318,7 +318,7 @@ Widget buildPnlCard(
                 icon: Icon(
                   Icons.add_circle_outline,
                   color: accentColor,
-                  size: ScreenUtil().setSp(32),
+                  size: 16.0,
                 ),
               ),
             ],
@@ -565,15 +565,11 @@ Widget buildAboutSection(
   if (desc.isEmpty) return const SizedBox.shrink();
 
   final s = S.of(context);
-  final hPad = ScreenUtil().setWidth(30);
-  final radius = ScreenUtil().setWidth(16);
+  final hPad = AppSpacing.space8;
+  final radius = AppSpacing.space4;
 
   return Container(
-    margin: EdgeInsets.only(
-      top: ScreenUtil().setWidth(24),
-      left: hPad,
-      right: hPad,
-    ),
+    margin: EdgeInsets.only(top: AppSpacing.space6, left: hPad, right: hPad),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -583,7 +579,7 @@ Widget buildAboutSection(
           padding: EdgeInsets.only(
             left: hPad,
             right: hPad,
-            top: ScreenUtil().setWidth(24),
+            top: AppSpacing.space6,
           ),
           decoration: BoxDecoration(
             color: _tc(context, AppThemeKeys.itemBgColor.name),
@@ -605,7 +601,7 @@ Widget buildAboutSection(
                   onTap: () => aboutShowDialog(context, desc, s.g_key_m_6),
                   child: Container(
                     padding: EdgeInsets.symmetric(
-                      vertical: ScreenUtil().setWidth(15),
+                      vertical: AppSpacing.space4,
                       horizontal: hPad,
                     ),
                     margin: EdgeInsets.symmetric(vertical: AppSpacing.space2),

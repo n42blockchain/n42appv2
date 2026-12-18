@@ -10,7 +10,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -255,9 +255,7 @@ class _AddressBookListState extends ConsumerState<AddressBookList>
               child: _filteredItems.isEmpty
                   ? const Center(child: EmptyView())
                   : ListView.builder(
-                      padding: EdgeInsets.only(
-                        bottom: ScreenUtil().setWidth(20),
-                      ),
+                      padding: EdgeInsets.only(bottom: AppSpacing.space4),
                       itemCount: _filteredItems.length,
                       itemBuilder: (ctx, idx) => buildItem(ctx, idx),
                     ),
@@ -269,7 +267,7 @@ class _AddressBookListState extends ConsumerState<AddressBookList>
   }
 
   Widget _buildSearchBar(Color mainText, Color blueColor, Color itemBg) {
-    final radius = BorderRadius.circular(ScreenUtil().setWidth(50));
+    final radius = BorderRadius.circular(AppSpacing.space12);
     final defaultSide = BorderSide(color: mainText.withValues(alpha: 0.15));
 
     return Padding(
@@ -283,7 +281,7 @@ class _AddressBookListState extends ConsumerState<AddressBookList>
         decoration: InputDecoration(
           prefixIcon: Icon(
             Icons.search,
-            size: ScreenUtil().setWidth(44),
+            size: 22.0,
             color: mainText.withValues(alpha: 0.4),
           ),
           hintText: S.of(context).search,
@@ -294,7 +292,7 @@ class _AddressBookListState extends ConsumerState<AddressBookList>
               ? IconButton(
                   icon: Icon(
                     Icons.clear,
-                    size: ScreenUtil().setWidth(36),
+                    size: 18.0,
                     color: mainText.withValues(alpha: 0.4),
                   ),
                   onPressed: _searchCtrl.clear,

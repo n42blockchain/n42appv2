@@ -10,7 +10,7 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 
 part 'create_finish_content.dart';
@@ -131,8 +131,8 @@ class _CreateFinishState extends ConsumerState<CreateFinish>
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: AppColorTokens.of(context).bgBase,
-          actions: [SizedBox(width: ScreenUtil().setWidth(130.0))],
-          leadingWidth: ScreenUtil().setWidth(130.0),
+          actions: [SizedBox(width: 65.0)],
+          leadingWidth: 65.0,
           leading: const SizedBox(),
           title: _buildProgressIndicator(),
         ),

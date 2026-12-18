@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
@@ -391,18 +390,18 @@ class _WalletChainSendState extends ConsumerState<WalletChainSend>
 
   Widget _buildSendButton() {
     final isLoading = load == Load.loading;
-    final sw = ScreenUtil().setWidth;
+
     return Positioned(
       left: 0,
       right: 0,
       bottom: 0,
       child: Column(
         children: [
-          Divider(height: sw(1), indent: 0, endIndent: 0),
+          Divider(height: 0.5, indent: 0, endIndent: 0),
           Container(
             padding: EdgeInsets.all(AppSpacing.space8),
             // Grows past the design height so the 44pt button is never clipped.
-            constraints: BoxConstraints(minHeight: sw(148.0)),
+            constraints: BoxConstraints(minHeight: 74.0),
             color: _themeColor(AppThemeKeys.backGroundColor),
             child: AppButton(
               label: S.of(context).g_key_48,

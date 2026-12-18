@@ -15,14 +15,12 @@ mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
     return AppTapArea(
       onTap: onTap,
       child: Container(
-        margin: EdgeInsets.only(left: ScreenUtil().setWidth(10.0)),
-        height: ScreenUtil().setWidth(60.0),
+        margin: EdgeInsets.only(left: AppSpacing.space2),
+        height: 30.0,
         padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
         decoration: BoxDecoration(
           color: AppColorTokens.of(context).brandFill,
-          borderRadius: BorderRadius.all(
-            Radius.circular(ScreenUtil().setWidth(60.0)),
-          ),
+          borderRadius: BorderRadius.all(Radius.circular(AppSpacing.space16)),
         ),
         alignment: Alignment.center,
         child: Text(
@@ -65,10 +63,10 @@ mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
           Container(
             alignment: Alignment.center,
             padding: EdgeInsets.only(
-              left: ScreenUtil().setWidth(30.0),
-              right: ScreenUtil().setWidth(10.0),
+              left: AppSpacing.space8,
+              right: AppSpacing.space2,
             ),
-            margin: EdgeInsets.only(top: ScreenUtil().setWidth(20.0)),
+            margin: EdgeInsets.only(top: 10.0),
             decoration: BoxDecoration(
               borderRadius: AppRadius.brSm,
               color: itemBg,
@@ -123,8 +121,8 @@ mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
                   onTap: scanQR,
                   tooltip: S.of(context).g_key_4,
                   child: Container(
-                    width: ScreenUtil().setWidth(60.0),
-                    height: ScreenUtil().setWidth(60.0),
+                    width: 30.0,
+                    height: 30.0,
                     padding: EdgeInsets.all(AppSpacing.space2),
                     child: Image.asset(
                       "assets/wallet/scan.png",
@@ -165,9 +163,7 @@ mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
           Row(
             children: [
               ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: ScreenUtil().setWidth(200),
-                ),
+                constraints: BoxConstraints(maxWidth: 100.0),
                 child: Text(
                   S.of(context).g_key_44,
                   style: AppTypography.body.copyWith(color: mainText),
@@ -181,8 +177,8 @@ mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
           Container(
             alignment: Alignment.center,
             padding: EdgeInsets.only(
-              left: ScreenUtil().setWidth(30.0),
-              right: ScreenUtil().setWidth(10.0),
+              left: AppSpacing.space8,
+              right: AppSpacing.space2,
             ),
             margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
             decoration: BoxDecoration(
@@ -235,11 +231,7 @@ mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
                   ],
                 ),
                 _errorText(amountErrorMessage),
-                Divider(
-                  height: ScreenUtil().setWidth(1.0),
-                  indent: 0,
-                  endIndent: ScreenUtil().setWidth(20.0),
-                ),
+                Divider(height: 0.5, indent: 0, endIndent: AppSpacing.space4),
                 ownerAddress(),
               ],
             ),
@@ -263,7 +255,7 @@ mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
   }
 
   Widget ownerAddress() {
-    final vPad = ScreenUtil().setWidth(20.0);
+    final vPad = 10.0;
     return Padding(
       padding: EdgeInsets.only(top: vPad, bottom: vPad, right: vPad),
       child: Text(
@@ -290,9 +282,9 @@ mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
     if (errorMessage.isEmpty) return const SizedBox.shrink();
     return Container(
       margin: EdgeInsets.only(
-        top: ScreenUtil().setWidth(20.0),
-        left: ScreenUtil().setWidth(30),
-        right: ScreenUtil().setWidth(30),
+        top: 10.0,
+        left: AppSpacing.space8,
+        right: AppSpacing.space8,
       ),
       padding: EdgeInsets.all(AppSpacing.space8),
       width: double.infinity,
@@ -317,13 +309,11 @@ mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
       bottom: 0,
       child: Column(
         children: [
-          Divider(height: ScreenUtil().setWidth(1), indent: 0, endIndent: 0),
+          Divider(height: 0.5, indent: 0, endIndent: 0),
           Container(
             padding: EdgeInsets.all(AppSpacing.space8),
             // Grows past the design height so the 44pt button is never clipped.
-            constraints: BoxConstraints(
-              minHeight: ScreenUtil().setWidth(148.0),
-            ),
+            constraints: BoxConstraints(minHeight: 74.0),
             color: _tc(AppThemeKeys.backGroundColor.name),
             child: AppButton(
               label: S.of(context).g_key_48,

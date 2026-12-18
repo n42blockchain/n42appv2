@@ -12,10 +12,10 @@ extension on _PersonalSettingState {
   // ── Avatar (只读) ──────────────────────────────────────────────────────────
 
   Widget buildAvatar() {
-    final size = ScreenUtil().setWidth(132.0);
+    final size = 66.0;
     return Container(
       alignment: Alignment.center,
-      padding: EdgeInsets.only(top: ScreenUtil().setWidth(60.0)),
+      padding: EdgeInsets.only(top: 30.0),
       child: Container(
         width: size,
         height: size,
@@ -63,18 +63,10 @@ extension on _PersonalSettingState {
                   );
                   ToastUtils.showSuccess(S.of(context).copy);
                 },
-                icon: Icon(
-                  Icons.copy,
-                  color: _blueColor,
-                  size: ScreenUtil().setSp(32.0),
-                ),
+                icon: Icon(Icons.copy, color: _blueColor, size: 16.0),
               ),
               SizedBox(width: AppSpacing.space2),
-              Icon(
-                Icons.chevron_right,
-                color: _subtitleColor,
-                size: ScreenUtil().setSp(36.0),
-              ),
+              Icon(Icons.chevron_right, color: _subtitleColor, size: 18.0),
             ],
           ),
         ),
@@ -92,8 +84,8 @@ extension on _PersonalSettingState {
     return _buildInfoRowContainer(
       child: _ensLoading
           ? SizedBox(
-              width: ScreenUtil().setSp(32.0),
-              height: ScreenUtil().setSp(32.0),
+              width: 16.0,
+              height: 16.0,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
                 color: _blueColor,

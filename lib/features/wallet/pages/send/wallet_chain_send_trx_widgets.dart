@@ -8,9 +8,8 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
       AppColorTokens.resolve(context, key.name);
 
   Widget toWidget() {
-    final sw = ScreenUtil().setWidth;
     return Container(
-      margin: EdgeInsets.all(sw(30.0)),
+      margin: EdgeInsets.all(AppSpacing.space8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -20,7 +19,7 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
               color: _themeColor(AppThemeKeys.mainTextColor),
             ),
           ),
-          SizedBox(height: sw(20.0)),
+          SizedBox(height: AppSpacing.space4),
           textFieldStyle2(
             context,
             controller: toTextEditingController,
@@ -31,18 +30,18 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
               toAddressCheck(toTextEditingController.text.trim());
             },
             maxLines: 3,
-            height: sw(170.0),
+            height: 85.0,
             errorMessage: toErrorMessage,
             // Icon-only field action: the tooltip doubles as its spoken label.
             rightWidget1: Tooltip(
               message: S.of(context).g_key_108,
               child: Container(
-                width: sw(60.0),
-                height: sw(60.0),
-                padding: EdgeInsets.all(sw(5.0)),
+                width: AppSpacing.space16,
+                height: AppSpacing.space16,
+                padding: EdgeInsets.all(AppSpacing.space2),
                 child: Icon(
                   Icons.add,
-                  size: sw(50.0),
+                  size: AppSpacing.space12,
                   color: _themeColor(AppThemeKeys.mainBlueColor),
                 ),
               ),
@@ -62,9 +61,8 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
         widget.coinModel.coin['isContract'] == false;
     if (!isEthNonContract) return const SizedBox();
 
-    final sw = ScreenUtil().setWidth;
     return Container(
-      margin: EdgeInsets.all(sw(30.0)),
+      margin: EdgeInsets.all(AppSpacing.space8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -74,7 +72,7 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
               color: _themeColor(AppThemeKeys.mainTextColor),
             ),
           ),
-          SizedBox(height: sw(20.0)),
+          SizedBox(height: AppSpacing.space4),
           textFieldStyle2(
             context,
             controller: noteTextEditingController,
@@ -97,7 +95,7 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
               setState(() {});
             },
             maxLines: 2,
-            height: sw(108.0),
+            height: 54.0,
             bgColor: _themeColor(AppThemeKeys.itemBgColor),
           ),
         ],
@@ -106,18 +104,15 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
   }
 
   Widget amountWidget() {
-    final sw = ScreenUtil().setWidth;
-    final radius16 = Radius.circular(sw(16.0));
+    final radius16 = Radius.circular(AppSpacing.space4);
     return Container(
-      margin: EdgeInsets.all(sw(30.0)),
+      margin: EdgeInsets.all(AppSpacing.space8),
       child: Column(
         children: [
           Row(
             children: [
               ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: ScreenUtil().setWidth(200),
-                ),
+                constraints: BoxConstraints(maxWidth: 100.0),
                 child: Text(
                   S.of(context).g_key_44,
                   style: AppTypography.body.copyWith(
@@ -126,12 +121,12 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              SizedBox(width: sw(20.0)),
+              SizedBox(width: AppSpacing.space4),
               Expanded(child: amountBalanceWidget()),
             ],
           ),
           Container(
-            margin: EdgeInsets.only(top: sw(20.0)),
+            margin: EdgeInsets.only(top: AppSpacing.space4),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.all(radius16),
               color: _themeColor(AppThemeKeys.itemBgColor),
@@ -139,7 +134,7 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
                 BoxShadow(
                   color: const Color(0xFF101828).withAlpha(13),
                   offset: const Offset(0, 1),
-                  blurRadius: sw(4.0),
+                  blurRadius: AppSpacing.space2,
                 ),
               ],
             ),
@@ -163,7 +158,7 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
                     FocusScope.of(context).requestFocus(toNode);
                   },
                   fontSize: AppTypography.displayXl.fontSize,
-                  height: sw(120.0),
+                  height: 60.0,
                   boxShadow: const BoxShadow(color: Color(0x00000000)),
                   borderRadius: BorderRadius.only(
                     topLeft: radius16,
@@ -171,15 +166,21 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
                   ),
                   bgColor: _themeColor(AppThemeKeys.itemBgColor),
                   errorMessage: amountErrorMessage,
-                  messageMargin: EdgeInsets.symmetric(horizontal: sw(30.0)),
+                  messageMargin: EdgeInsets.symmetric(
+                    horizontal: AppSpacing.space8,
+                  ),
                   rightWidget1: Container(
-                    margin: EdgeInsets.only(left: sw(10.0)),
-                    height: sw(60.0),
-                    padding: EdgeInsets.symmetric(horizontal: sw(20.0)),
+                    margin: EdgeInsets.only(left: AppSpacing.space2),
+                    height: AppSpacing.space16,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.space4,
+                    ),
                     decoration: BoxDecoration(
                       // Text-safe brand fill (white on plain brand ~4.0:1).
                       color: AppColorTokens.of(context).brandFill,
-                      borderRadius: BorderRadius.all(Radius.circular(sw(60.0))),
+                      borderRadius: BorderRadius.all(
+                        Radius.circular(AppSpacing.space16),
+                      ),
                     ),
                     alignment: Alignment.center,
                     child: Text(
@@ -191,7 +192,11 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
                   ),
                   rightOnTap1: maxTag,
                 ),
-                Divider(height: sw(1.0), indent: sw(20.0), endIndent: sw(20.0)),
+                Divider(
+                  height: 0.5,
+                  indent: AppSpacing.space4,
+                  endIndent: AppSpacing.space4,
+                ),
                 ownerAddress(),
               ],
             ),
@@ -216,9 +221,12 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
 
   Widget ownerAddress() {
     final addr = dataUtils.addressFarmat(widget.coinModel.address.toString());
-    final sw = ScreenUtil().setWidth;
+
     return Container(
-      padding: EdgeInsets.symmetric(vertical: sw(20.0), horizontal: sw(30.0)),
+      padding: EdgeInsets.symmetric(
+        vertical: AppSpacing.space4,
+        horizontal: AppSpacing.space8,
+      ),
       child: Text(
         addr,
         style: AppTypography.body.copyWith(
@@ -237,7 +245,6 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
         : widget.coinModel.coin['decimals'] as int;
     final coinType = widget.coinModel.config.coinType;
     final feeText = '${toEther(totalGasPrice.toString(), decimals)} $coinType';
-    final sw = ScreenUtil().setWidth;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -245,8 +252,8 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
         if (isContract)
           Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: sw(30.0),
-              vertical: sw(8.0),
+              horizontal: AppSpacing.space8,
+              vertical: AppSpacing.space2,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,

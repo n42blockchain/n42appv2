@@ -5,7 +5,7 @@
 
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/api/gas_tracker_api.dart';
@@ -87,7 +87,7 @@ class NonEvmFeeCompact extends StatelessWidget {
                     children: [
                       Icon(
                         Icons.local_gas_station,
-                        size: ScreenUtil().setWidth(40),
+                        size: 20.0,
                         color: blueColor,
                       ),
                       SizedBox(width: AppSpacing.space4),
@@ -151,7 +151,7 @@ class NonEvmFeeCompact extends StatelessWidget {
                         SizedBox(width: AppSpacing.space2),
                         Icon(
                           Icons.edit_outlined,
-                          size: ScreenUtil().setWidth(32),
+                          size: AppSpacing.space8,
                           color: blueColor,
                         ),
                       ],
@@ -255,11 +255,7 @@ class _NonEvmFeeSelectorState extends State<NonEvmFeeSelector> {
           Expanded(
             child: Row(
               children: [
-                Icon(
-                  Icons.local_gas_station,
-                  size: ScreenUtil().setWidth(40),
-                  color: blueColor,
-                ),
+                Icon(Icons.local_gas_station, size: 20.0, color: blueColor),
                 SizedBox(width: AppSpacing.space4),
                 Flexible(
                   child: Text(
@@ -365,7 +361,7 @@ class _NonEvmFeeSelectorState extends State<NonEvmFeeSelector> {
               children: [
                 Icon(
                   icon,
-                  size: ScreenUtil().setWidth(36),
+                  size: 18.0,
                   color: isSelected
                       ? AppColorTokens.of(context).brandOnTint
                       : subtitleText,

@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -43,7 +43,7 @@ class _BatchTemplatesSheetState extends State<BatchTemplatesSheet> {
           decoration: BoxDecoration(
             color: AppColorTokens.of(context).bgSurface,
             borderRadius: BorderRadius.vertical(
-              top: Radius.circular(ScreenUtil().setWidth(24)),
+              top: Radius.circular(AppSpacing.space6),
             ),
           ),
           child: Column(
@@ -79,7 +79,7 @@ class _BatchTemplatesSheetState extends State<BatchTemplatesSheet> {
                     children: [
                       Icon(
                         Icons.bookmarks_outlined,
-                        size: ScreenUtil().setWidth(48),
+                        size: AppSpacing.space12,
                         color: AppColorTokens.of(context).textSubtitle
                             .withAlpha(80),
                       ),
@@ -137,7 +137,7 @@ class _TemplateItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(bottom: ScreenUtil().setWidth(12)),
+      margin: EdgeInsets.only(bottom: 6.0),
       padding: EdgeInsets.all(AppSpacing.space4),
       decoration: BoxDecoration(
         color: AppColorTokens.resolve(context, AppThemeKeys.itemBgColor2.name),

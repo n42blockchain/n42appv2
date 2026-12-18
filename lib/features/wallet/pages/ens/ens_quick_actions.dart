@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/pages/ens/ens_chain_config.dart';
@@ -101,7 +101,7 @@ class _ActionButton extends StatelessWidget {
             children: [
               Icon(
                 icon,
-                size: ScreenUtil().setWidth(28),
+                size: 14.0,
                 color: isDisabled ? c.textTertiary : color,
               ),
               SizedBox(height: AppSpacing.space2),

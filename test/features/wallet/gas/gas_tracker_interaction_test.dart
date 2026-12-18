@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/pages/gas/gas_tracker_page.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -44,14 +43,11 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
-      ScreenUtilInit(
-        designSize: const Size(360, 800),
-        child: MaterialApp(
-          theme: ThemeData.light(),
-          localizationsDelegates: const [S.delegate],
-          supportedLocales: S.delegate.supportedLocales,
-          home: const GasTrackerPage(),
-        ),
+      MaterialApp(
+        theme: ThemeData.light(),
+        localizationsDelegates: const [S.delegate],
+        supportedLocales: S.delegate.supportedLocales,
+        home: const GasTrackerPage(),
       ),
     );
     // Initial RPC/API calls fail immediately through the offline override.

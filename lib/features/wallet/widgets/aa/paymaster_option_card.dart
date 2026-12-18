@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
@@ -153,7 +153,7 @@ class PaymasterOptionCard extends StatelessWidget {
                 if (isSelected)
                   Icon(
                     Icons.check_circle,
-                    size: ScreenUtil().setWidth(28),
+                    size: 14.0,
                     color: _getOptionColor(context),
                   ),
               ],
@@ -184,13 +184,13 @@ class PaymasterOptionCard extends StatelessWidget {
     }
 
     return Container(
-      width: ScreenUtil().setWidth(48),
-      height: ScreenUtil().setWidth(48),
+      width: AppSpacing.space12,
+      height: AppSpacing.space12,
       decoration: BoxDecoration(
         color: color.withAlpha(20),
         borderRadius: AppRadius.brMd,
       ),
-      child: Icon(icon, size: ScreenUtil().setWidth(28), color: color),
+      child: Icon(icon, size: 14.0, color: color),
     );
   }
 

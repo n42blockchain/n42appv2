@@ -10,7 +10,6 @@ import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/widgets/empty.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class BrowserCollectionList extends StatefulWidget {
   final int type; //0点击列表项，立刻返回上一页，并带回地址；1点击列表项，跳转收藏详情页
@@ -134,7 +133,7 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
           context,
           AppThemeKeys.mainButtonTextColor.name,
         ),
-        displacement: ScreenUtil().setWidth(72.0),
+        displacement: 36.0,
         child: collectionList.isEmpty ? noDataWidget() : listWidget(),
       ),
     );
@@ -161,7 +160,7 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
                 loading == Load.loading && collectionList.isNotEmpty;
             return Container(
               alignment: Alignment.center,
-              height: ScreenUtil().setWidth(50.0),
+              height: AppSpacing.space12,
               child: lastPage
                   ? Text(
                       S.of(context).g_key_105,
@@ -174,11 +173,9 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
                       children: [
                         if (isLoadingMore)
                           Container(
-                            margin: EdgeInsets.only(
-                              right: ScreenUtil().setWidth(10.0),
-                            ),
-                            height: ScreenUtil().setWidth(40.0),
-                            width: ScreenUtil().setWidth(40.0),
+                            margin: EdgeInsets.only(right: AppSpacing.space2),
+                            height: 20.0,
+                            width: 20.0,
                             child: const CircularProgressIndicator(),
                           ),
                         Text(
@@ -270,8 +267,8 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
                           onTap: () => deleteCollection(index),
                           tooltip: S.of(context).g_key_113,
                           child: SizedBox(
-                            height: ScreenUtil().setWidth(40.0),
-                            width: ScreenUtil().setWidth(40.0),
+                            height: 20.0,
+                            width: 20.0,
                             child: Icon(
                               Icons.delete,
                               color: AppColorTokens.resolve(
@@ -285,8 +282,8 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
                           onTap: () => _navigateToInfo(bcm, index),
                           tooltip: S.of(context).Edit,
                           child: SizedBox(
-                            height: ScreenUtil().setWidth(40.0),
-                            width: ScreenUtil().setWidth(40.0),
+                            height: 20.0,
+                            width: 20.0,
                             child: Icon(
                               Icons.edit_note,
                               color: AppColorTokens.resolve(

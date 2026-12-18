@@ -14,9 +14,7 @@ extension _WalletCoinAddAllNetworkDialog on _WalletCoinAddAllState {
       Column(
         children: [
           Container(
-            constraints: BoxConstraints(
-              maxHeight: ScreenUtil().setWidth(600.0),
-            ),
+            constraints: BoxConstraints(maxHeight: 300.0),
             child: ListView.separated(
               itemCount: itemCount,
               separatorBuilder: (context, index) => Divider(
@@ -107,11 +105,7 @@ extension _WalletCoinAddAllNetworkDialog on _WalletCoinAddAllState {
       },
       child: Row(
         children: [
-          SizedBox(
-            width: ScreenUtil().setWidth(52.0),
-            height: ScreenUtil().setWidth(52.0),
-            child: image,
-          ),
+          SizedBox(width: 26.0, height: 26.0, child: image),
           SizedBox(width: AppSpacing.space2),
           Expanded(
             child: Column(
@@ -154,7 +148,7 @@ extension _WalletCoinAddAllNetworkDialog on _WalletCoinAddAllState {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              width: ScreenUtil().setWidth(1.0),
+              width: 0.5,
               color: AppColorTokens.of(context).border,
             ),
           ),
@@ -167,7 +161,7 @@ extension _WalletCoinAddAllNetworkDialog on _WalletCoinAddAllState {
   Widget _checkIcon() {
     return Icon(
       Icons.check,
-      size: ScreenUtil().setWidth(40.0),
+      size: 20.0,
       color: AppColorTokens.of(context).brand,
     );
   }

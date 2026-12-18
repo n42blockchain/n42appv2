@@ -91,7 +91,9 @@ void main() {
     expect(state.transferValue, BigInt.one);
   });
 
-  testWidgets('XRP refuses zero and overflowing tags before confirmation', (tester) async {
+  testWidgets('XRP refuses zero and overflowing tags before confirmation', (
+    tester,
+  ) async {
     final state = await mount(tester);
     for (final text in ['0', '4294967296', '9999999999999999999999']) {
       state.destTagCtrl.text = text;

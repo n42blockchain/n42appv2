@@ -159,23 +159,22 @@ extension _SecurityVerificationBuild on _WalletSecurityVerificationState {
         onVerify: googleAuthVerify,
         onSetup: pushSetting,
       ),
-      SizedBox(height: ScreenUtil().setWidth(50.0)),
+      SizedBox(height: AppSpacing.space12),
     ];
   }
 
   Widget _buildBottomBar(bool anyEnabled) {
-    final su = ScreenUtil();
     final h88 = AppTouch.target;
-    final pad30 = su.setWidth(30.0);
+    final pad30 = AppSpacing.space8;
 
     Color themeColor(String key) => AppColorTokens.resolve(context, key);
 
     return Column(
       children: [
-        Divider(height: su.setWidth(1), indent: 0, endIndent: 0),
+        Divider(height: 0.5, indent: 0, endIndent: 0),
         Container(
           // Grows past the design height so the 44pt button is never clipped.
-          constraints: BoxConstraints(minHeight: su.setWidth(148.0)),
+          constraints: BoxConstraints(minHeight: 74.0),
           padding: EdgeInsets.all(pad30),
           color: themeColor(AppThemeKeys.backGroundColor.name),
           child: Row(

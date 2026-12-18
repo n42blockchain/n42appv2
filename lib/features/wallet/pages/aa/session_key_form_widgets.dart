@@ -1,6 +1,6 @@
 // Copyright 2021-2026 N42 Inc. All rights reserved.
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
@@ -91,7 +91,7 @@ class _TokenChips extends StatelessWidget {
           onTap: () => onChanged(t),
           borderRadius: AppRadius.brSm,
           child: Container(
-            margin: EdgeInsets.only(left: ScreenUtil().setWidth(6)),
+            margin: EdgeInsets.only(left: AppSpacing.space2),
             padding: EdgeInsets.symmetric(
               horizontal: AppSpacing.space4,
               vertical: AppSpacing.space2,
@@ -166,11 +166,7 @@ class SessionKeyRiskSummary extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.shield_outlined,
-                size: ScreenUtil().setWidth(20),
-                color: riskColor,
-              ),
+              Icon(Icons.shield_outlined, size: 10.0, color: riskColor),
               SizedBox(width: AppSpacing.space2),
               Expanded(
                 child: Text(
@@ -212,7 +208,7 @@ class SessionKeyRiskSummary extends StatelessWidget {
               children: [
                 Icon(
                   Icons.warning_amber,
-                  size: ScreenUtil().setWidth(18),
+                  size: AppSpacing.space4,
                   color: AppColorTokens.of(context).danger,
                 ),
                 SizedBox(width: AppSpacing.space2),
@@ -235,7 +231,7 @@ class SessionKeyRiskSummary extends StatelessWidget {
 
   Widget _row(BuildContext context, String icon, String text) {
     return Padding(
-      padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(6)),
+      padding: EdgeInsets.only(bottom: AppSpacing.space2),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -291,7 +287,7 @@ class SessionKeyConfirmCheckbox extends StatelessWidget {
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: AppTouch.minTarget),
               child: Padding(
-                padding: EdgeInsets.only(top: ScreenUtil().setWidth(12)),
+                padding: EdgeInsets.only(top: 6.0),
                 child: Text(
                   S.of(context).g_key_aa_session_confirm_risk,
                   style: AppTypography.caption.copyWith(

@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/pages/create_wallet/create_mpc_wallet.dart';
@@ -40,15 +40,15 @@ class _CreateWalletButtonState extends State<CreateWalletButton> {
     final s = S.of(context);
 
     final fullDivider = Divider(
-      height: ScreenUtil().setWidth(1),
+      height: 0.5,
       indent: 0,
       endIndent: 0,
       color: dividerColor,
     );
     final indentedDivider = Divider(
-      height: ScreenUtil().setWidth(1),
-      indent: ScreenUtil().setWidth(30),
-      endIndent: ScreenUtil().setWidth(30),
+      height: 0.5,
+      indent: AppSpacing.space8,
+      endIndent: AppSpacing.space8,
       color: dividerColor,
     );
 
@@ -57,7 +57,7 @@ class _CreateWalletButtonState extends State<CreateWalletButton> {
       children: [
         // 标题
         Container(
-          height: ScreenUtil().setWidth(80),
+          height: 40.0,
           width: double.infinity,
           alignment: Alignment.centerLeft,
           child: Text(
@@ -186,7 +186,7 @@ class _CreateWalletButtonState extends State<CreateWalletButton> {
         ),
         child: Row(
           children: [
-            Icon(icon, color: blueColor, size: ScreenUtil().setWidth(50)),
+            Icon(icon, color: blueColor, size: AppSpacing.space12),
             SizedBox(width: AppSpacing.space4),
             Expanded(
               child: Column(

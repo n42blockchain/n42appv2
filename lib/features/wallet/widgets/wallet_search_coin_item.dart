@@ -6,7 +6,6 @@ part of 'wallet_search_coin.dart';
 /// preserving all public API and logic unchanged.
 extension _CoinItemWidgets on _WalletSearchCoinState {
   Widget coinItemWidget(CoinModel coinInfo, WalletActionProvider waValue) {
-    final su = ScreenUtil();
     final mainColor = AppColorTokens.of(context).textPrimary;
     final subColor = AppColorTokens.of(context).textSubtitle;
     final lineColor = AppColorTokens.of(context).border;
@@ -38,9 +37,9 @@ extension _CoinItemWidgets on _WalletSearchCoinState {
 
     final Widget errorBadge = shouldShowBalanceLoadWarning(coinInfo)
         ? Container(
-            height: su.setWidth(30.0),
-            width: su.setWidth(30.0),
-            margin: EdgeInsets.only(right: su.setWidth(6.0)),
+            height: AppSpacing.space8,
+            width: AppSpacing.space8,
+            margin: EdgeInsets.only(right: AppSpacing.space2),
             child: Image.asset(
               "assets/img/error.png",
               color: AppColorTokens.of(context).warning,
@@ -60,27 +59,25 @@ extension _CoinItemWidgets on _WalletSearchCoinState {
       },
       child: Container(
         padding: EdgeInsets.symmetric(
-          vertical: su.setWidth(30.0),
-          horizontal: su.setWidth(20.0),
+          vertical: AppSpacing.space8,
+          horizontal: 10.0,
         ),
         decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(width: su.setWidth(1.0), color: lineColor),
-          ),
+          border: Border(bottom: BorderSide(width: 0.5, color: lineColor)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             errorBadge,
             Container(
-              width: su.setWidth(52.0),
-              height: su.setWidth(72.0),
-              margin: EdgeInsets.only(right: su.setWidth(10.0)),
+              width: 26.0,
+              height: 36.0,
+              margin: EdgeInsets.only(right: AppSpacing.space2),
               child: Stack(
                 children: [
                   Positioned(
-                    top: su.setWidth(10.0),
-                    bottom: su.setWidth(10.0),
+                    top: AppSpacing.space2,
+                    bottom: AppSpacing.space2,
                     left: 0,
                     right: 0,
                     child: image,
@@ -89,8 +86,8 @@ extension _CoinItemWidgets on _WalletSearchCoinState {
                     Positioned(
                       top: 0,
                       left: 0,
-                      height: su.setWidth(22.0),
-                      width: su.setWidth(22.0),
+                      height: AppSpacing.space6,
+                      width: AppSpacing.space6,
                       child: mainImage,
                     ),
                 ],
@@ -147,14 +144,13 @@ extension _CoinItemWidgets on _WalletSearchCoinState {
   }
 
   Widget buildHistorySection(WalletActionProvider waValue) {
-    final su = ScreenUtil();
     final subColor = AppColorTokens.of(context).textSubtitle;
 
     return Padding(
       padding: EdgeInsets.only(
-        left: su.setWidth(20.0),
-        right: su.setWidth(10.0),
-        bottom: su.setWidth(8.0),
+        left: 10.0,
+        right: AppSpacing.space2,
+        bottom: AppSpacing.space2,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -176,8 +172,8 @@ extension _CoinItemWidgets on _WalletSearchCoinState {
                 onPressed: _clearHistory,
                 style: TextButton.styleFrom(
                   padding: EdgeInsets.symmetric(
-                    horizontal: su.setWidth(16.0),
-                    vertical: su.setWidth(6.0),
+                    horizontal: AppSpacing.space4,
+                    vertical: AppSpacing.space2,
                   ),
                   minimumSize: const Size(
                     AppTouch.minTarget,
@@ -192,29 +188,27 @@ extension _CoinItemWidgets on _WalletSearchCoinState {
               ),
             ],
           ),
-          SizedBox(height: su.setWidth(8.0)),
+          SizedBox(height: AppSpacing.space2),
           Wrap(
-            spacing: su.setWidth(12.0),
-            runSpacing: su.setWidth(10.0),
+            spacing: 6.0,
+            runSpacing: AppSpacing.space2,
             children: _history.map((kw) => _historyChip(kw, waValue)).toList(),
           ),
-          SizedBox(height: su.setWidth(16.0)),
+          SizedBox(height: AppSpacing.space4),
           Divider(height: 1, color: AppColorTokens.of(context).border),
-          SizedBox(height: su.setWidth(4.0)),
+          SizedBox(height: 2.0),
         ],
       ),
     );
   }
 
   Widget _historyChip(String keyword, WalletActionProvider waValue) {
-    final su = ScreenUtil();
     final mainColor = AppColorTokens.of(context).textPrimary;
     final subColor = AppColorTokens.of(context).textSubtitle;
     final caption = AppTypography.caption;
     // The pill keeps its compact look; the keyword and the X each get a
     // full-height hit area of at least 44pt drawn over it.
-    final pillHeight =
-        caption.fontSize! * (caption.height ?? 1) + su.setWidth(20.0);
+    final pillHeight = caption.fontSize! * (caption.height ?? 1) + 10.0;
     final pillInset = pillHeight >= AppTouch.minTarget
         ? 0.0
         : (AppTouch.minTarget - pillHeight) / 2;
@@ -229,7 +223,7 @@ extension _CoinItemWidgets on _WalletSearchCoinState {
             bottom: pillInset,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(su.setWidth(30.0)),
+                borderRadius: BorderRadius.circular(AppSpacing.space8),
                 color: AppColorTokens.of(context).bgSurface,
                 border: Border.all(color: AppColorTokens.of(context).border),
               ),
@@ -240,11 +234,11 @@ extension _CoinItemWidgets on _WalletSearchCoinState {
             children: [
               AppTapArea(
                 onTap: () => _applyHistoryKeyword(keyword, waValue),
-                borderRadius: BorderRadius.circular(su.setWidth(30.0)),
+                borderRadius: BorderRadius.circular(AppSpacing.space8),
                 child: Padding(
                   padding: EdgeInsets.only(
-                    left: su.setWidth(20.0),
-                    right: su.setWidth(8.0),
+                    left: 10.0,
+                    right: AppSpacing.space2,
                   ),
                   child: Text(
                     keyword,
@@ -259,7 +253,7 @@ extension _CoinItemWidgets on _WalletSearchCoinState {
                 customBorder: const CircleBorder(),
                 child: Icon(
                   Icons.close,
-                  size: su.setWidth(24.0),
+                  size: AppSpacing.space6,
                   color: subColor,
                 ),
               ),

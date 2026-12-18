@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'dart:async';
@@ -75,31 +74,27 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
-      ScreenUtilInit(
-        // AppSpacing and AppTypography use the app's 750px design baseline.
-        designSize: const Size(750, 1334),
-        child: MaterialApp(
-          localizationsDelegates: const [S.delegate],
-          supportedLocales: S.delegate.supportedLocales,
-          home: Scaffold(
-            body: Builder(
-              builder: (context) => TextButton(
-                onPressed: () {
-                  final route = Navigator.of(context).push<Validator>(
-                    MaterialPageRoute(
-                      builder: (_) => ValidatorListPage(
-                        protocol: _protocol,
-                        validators: validators ?? _validators,
-                        selectedValidator: selectedValidator,
-                      ),
+      MaterialApp(
+        localizationsDelegates: const [S.delegate],
+        supportedLocales: S.delegate.supportedLocales,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () {
+                final route = Navigator.of(context).push<Validator>(
+                  MaterialPageRoute(
+                    builder: (_) => ValidatorListPage(
+                      protocol: _protocol,
+                      validators: validators ?? _validators,
+                      selectedValidator: selectedValidator,
                     ),
-                  );
-                  if (selection != null) {
-                    route.then(selection.complete);
-                  }
-                },
-                child: const Text('open'),
-              ),
+                  ),
+                );
+                if (selection != null) {
+                  route.then(selection.complete);
+                }
+              },
+              child: const Text('open'),
             ),
           ),
         ),

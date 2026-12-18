@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -85,7 +85,7 @@ Widget changeEmailPrimaryButton({
   required Color accentColor,
 }) {
   return ConstrainedBox(
-    // 48pt at 375, never below 44pt at 320 (96.h was 41pt there); minHeight
+    // 48pt at 375, never below 44pt at 320 (48.0 was 41pt there); minHeight
     // instead of a fixed height so 130% text is not clipped.
     constraints: BoxConstraints(
       minWidth: double.infinity,
@@ -100,8 +100,8 @@ Widget changeEmailPrimaryButton({
       ),
       child: loading
           ? SizedBox(
-              width: 20.w,
-              height: 20.h,
+              width: AppSpacing.space4,
+              height: AppSpacing.space4,
               child: const CircularProgressIndicator(
                 color: Colors.white,
                 strokeWidth: 2,
@@ -149,21 +149,24 @@ InputDecoration changeEmailInputDeco({
     suffixIcon: suffixIcon,
     filled: true,
     fillColor: fillColor,
-    contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
+    contentPadding: EdgeInsets.symmetric(
+      horizontal: AppSpacing.space4,
+      vertical: AppSpacing.space4,
+    ),
     border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10.r),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
       borderSide: BorderSide.none,
     ),
     focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10.r),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
       borderSide: BorderSide(color: accentColor, width: 1.5),
     ),
     errorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10.r),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
       borderSide: BorderSide(color: dangerColor, width: 1.5),
     ),
     focusedErrorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10.r),
+      borderRadius: BorderRadius.circular(AppRadius.sm),
       borderSide: BorderSide(color: dangerColor, width: 1.5),
     ),
   );

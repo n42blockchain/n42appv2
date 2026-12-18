@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/mining_v2/pages/key_management/mining_output_pk.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -31,8 +31,8 @@ class MiningOutputTip extends StatelessWidget {
               children: [
                 Center(
                   child: Container(
-                    width: ScreenUtil().setWidth(120),
-                    height: ScreenUtil().setWidth(120),
+                    width: 60.0,
+                    height: 60.0,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
@@ -49,7 +49,7 @@ class MiningOutputTip extends StatelessWidget {
                     child: Center(
                       child: Icon(
                         Icons.shield_outlined,
-                        size: ScreenUtil().setWidth(56),
+                        size: 28.0,
                         color: AppColorTokens.of(context).warning,
                       ),
                     ),
@@ -64,7 +64,7 @@ class MiningOutputTip extends StatelessWidget {
                     height: 1.3,
                   ),
                 ),
-                SizedBox(height: ScreenUtil().setWidth(36)),
+                SizedBox(height: 18.0),
                 Container(
                   width: double.infinity,
                   padding: EdgeInsets.all(AppSpacing.space6),
@@ -151,14 +151,14 @@ class MiningOutputTip extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          width: ScreenUtil().setWidth(44),
-          height: ScreenUtil().setWidth(44),
+          width: 22.0,
+          height: 22.0,
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.12),
             borderRadius: AppRadius.brSm,
           ),
           child: Center(
-            child: Icon(icon, size: ScreenUtil().setWidth(24), color: color),
+            child: Icon(icon, size: AppSpacing.space6, color: color),
           ),
         ),
         SizedBox(width: AppSpacing.space4),

@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/api/sender/btc_sender.dart';
@@ -151,7 +151,7 @@ class _BtcReplaceActionsState extends State<BtcReplaceActions> {
               child: Text(s.g_key_79),
             ),
           ),
-          SizedBox(width: ScreenUtil().setWidth(20)),
+          SizedBox(width: 10.0),
           Expanded(
             child: FilledButton(
               onPressed: _busy || !tx.canSpeedUp
@@ -159,8 +159,8 @@ class _BtcReplaceActionsState extends State<BtcReplaceActions> {
                   : () => _replace(cancel: false),
               child: _busy
                   ? SizedBox(
-                      width: ScreenUtil().setWidth(32),
-                      height: ScreenUtil().setWidth(32),
+                      width: AppSpacing.space8,
+                      height: AppSpacing.space8,
                       child: const CircularProgressIndicator(strokeWidth: 2),
                     )
                   : Text(s.g_key_wallet_tx_speedup),

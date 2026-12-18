@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -152,10 +152,10 @@ mixin BridgeHomeWidgetsMixin
                   borderRadius: AppRadius.brMd,
                   child: Image.network(
                     chain!.logoUri,
-                    width: ScreenUtil().setWidth(32),
-                    height: ScreenUtil().setWidth(32),
+                    width: AppSpacing.space8,
+                    height: AppSpacing.space8,
                     errorBuilder: (ctx, err, stack) =>
-                        Icon(Icons.circle, size: ScreenUtil().setWidth(32)),
+                        Icon(Icons.circle, size: AppSpacing.space8),
                   ),
                 ),
               SizedBox(width: AppSpacing.space2),
@@ -172,7 +172,7 @@ mixin BridgeHomeWidgetsMixin
               SizedBox(width: AppSpacing.space2),
               Icon(
                 Icons.keyboard_arrow_down,
-                size: ScreenUtil().setWidth(32),
+                size: AppSpacing.space8,
                 color: AppColorTokens.of(context).textPrimary,
               ),
             ],
@@ -248,10 +248,10 @@ mixin BridgeHomeWidgetsMixin
                   borderRadius: AppRadius.brMd,
                   child: Image.network(
                     token!.logoUri,
-                    width: ScreenUtil().setWidth(40),
-                    height: ScreenUtil().setWidth(40),
+                    width: 20.0,
+                    height: 20.0,
                     errorBuilder: (ctx, err, stack) =>
-                        Icon(Icons.token, size: ScreenUtil().setWidth(40)),
+                        Icon(Icons.token, size: 20.0),
                   ),
                 ),
               SizedBox(width: AppSpacing.space2),
@@ -269,8 +269,8 @@ mixin BridgeHomeWidgetsMixin
               ),
               if (loadStatus == BridgeTokenLoadStatus.loading)
                 SizedBox(
-                  width: ScreenUtil().setWidth(28),
-                  height: ScreenUtil().setWidth(28),
+                  width: 14.0,
+                  height: 14.0,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     color: AppColorTokens.of(context).brand,
@@ -281,7 +281,7 @@ mixin BridgeHomeWidgetsMixin
                   loadStatus == BridgeTokenLoadStatus.error
                       ? Icons.refresh
                       : Icons.keyboard_arrow_down,
-                  size: ScreenUtil().setWidth(28),
+                  size: 14.0,
                   color: loadStatus == BridgeTokenLoadStatus.error
                       ? AppColorTokens.of(context).danger
                       : AppColorTokens.of(context).textPrimary,
@@ -313,11 +313,7 @@ mixin BridgeHomeWidgetsMixin
               color: AppColorTokens.of(context).brandFill,
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              Icons.swap_vert,
-              color: Colors.white,
-              size: ScreenUtil().setWidth(40),
-            ),
+            child: Icon(Icons.swap_vert, color: Colors.white, size: 20.0),
           ),
         ),
       ),
@@ -342,7 +338,7 @@ mixin BridgeHomeWidgetsMixin
             final selected = (provider.slippage - pct).abs() < 0.001;
             return Expanded(
               child: Padding(
-                padding: EdgeInsets.only(right: ScreenUtil().setWidth(10)),
+                padding: EdgeInsets.only(right: AppSpacing.space2),
                 child: InkWell(
                   onTap: () => provider.setSlippage(pct),
                   borderRadius: AppRadius.brSm,

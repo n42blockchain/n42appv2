@@ -2,14 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/core/platform/adaptive_viewport.dart';
 
 Widget _wrap(double width, Widget child) => MediaQuery(
   data: MediaQueryData(size: Size(width, 640)),
-  child: AdaptiveScreenUtil(
-    builder: (context, _) => MaterialApp(
-      home: Scaffold(body: Center(child: child)),
-    ),
+  child: MaterialApp(
+    home: Scaffold(body: Center(child: child)),
   ),
 );
 

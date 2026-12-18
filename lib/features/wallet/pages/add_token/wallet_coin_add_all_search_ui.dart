@@ -40,7 +40,7 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
         context,
         AppThemeKeys.mainButtonTextColor.name,
       ),
-      displacement: ScreenUtil().setWidth(72.0),
+      displacement: 36.0,
       child: CustomScrollView(
         slivers: [
           if (_popularTokens.isNotEmpty)
@@ -62,7 +62,6 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
   /// ("unauthorized"), leaving a blank page with no way forward. Show a
   /// localized explanation and a retry instead; Custom Token remains usable.
   Widget _buildCatalogError() {
-    final su = ScreenUtil();
     return Center(
       child: Padding(
         padding: EdgeInsets.all(AppSpacing.space8),
@@ -71,7 +70,7 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
           children: [
             Icon(
               Icons.cloud_off_outlined,
-              size: su.setWidth(96),
+              size: 48.0,
               color: AppColorTokens.of(context).textSubtitle,
             ),
             SizedBox(height: AppSpacing.space4),
@@ -99,7 +98,6 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
   }
 
   Widget _buildPopularSection() {
-    final su = ScreenUtil();
     final Color subtitleColor = AppColorTokens.of(context).textSubtitle;
     final TextStyle sectionTitle = AppTypography.bodySm.copyWith(
       fontWeight: FontWeight.w600,
@@ -111,10 +109,10 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
       children: [
         Padding(
           padding: EdgeInsets.fromLTRB(
-            su.setWidth(4),
-            su.setWidth(16),
+            2.0,
+            AppSpacing.space4,
             0,
-            su.setWidth(8),
+            AppSpacing.space2,
           ),
           child: Text(S.of(context).g_ui_popular_tokens, style: sectionTitle),
         ),
@@ -130,14 +128,11 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
           ),
         ),
         Divider(
-          height: su.setWidth(32),
+          height: AppSpacing.space8,
           color: AppColorTokens.of(context).border,
         ),
         Padding(
-          padding: EdgeInsets.only(
-            left: su.setWidth(4),
-            bottom: su.setWidth(8),
-          ),
+          padding: EdgeInsets.only(left: 2.0, bottom: AppSpacing.space2),
           child: Text(S.of(context).g_key_9, style: sectionTitle),
         ),
       ],
@@ -145,7 +140,6 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
   }
 
   Widget _popularChip(Map<String, dynamic> item) {
-    final su = ScreenUtil();
     final bool isAdded = item['isAdd'] == true;
     final String sym = item['coin_name']?.toString() ?? '';
     final String chainName = item['chain_name']?.toString() ?? '';
@@ -159,7 +153,7 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
 
     // InkWell + Ink: visible pressed state on the filled chip.
     return Padding(
-      padding: EdgeInsets.only(right: su.setWidth(16)),
+      padding: EdgeInsets.only(right: AppSpacing.space4),
       child: InkWell(
         onTap: isAdded
             ? null
@@ -167,17 +161,17 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
                 if (item['edit'] == true) return;
                 addCoinToken(item);
               },
-        borderRadius: BorderRadius.circular(su.setWidth(40)),
+        borderRadius: BorderRadius.circular(20.0),
         child: Ink(
           padding: EdgeInsets.symmetric(
-            horizontal: su.setWidth(20),
-            vertical: su.setWidth(10),
+            horizontal: 10.0,
+            vertical: AppSpacing.space2,
           ),
           decoration: BoxDecoration(
             color: isAdded
                 ? blueColor.withValues(alpha: 0.08)
                 : AppColorTokens.of(context).bgSurface,
-            borderRadius: BorderRadius.circular(su.setWidth(40)),
+            borderRadius: BorderRadius.circular(20.0),
             border: Border.all(
               color: isAdded
                   ? blueColor.withValues(alpha: 0.3)
@@ -191,14 +185,14 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
             mainAxisSize: MainAxisSize.min,
             children: [
               SizedBox(
-                width: su.setWidth(40),
-                height: su.setWidth(40),
+                width: 20.0,
+                height: 20.0,
                 child: ImageNetWork(
                   imageUrl: iconUrl,
                   placeholder: 'assets/img/list_default.png',
                 ),
               ),
-              SizedBox(width: su.setWidth(10)),
+              SizedBox(width: AppSpacing.space2),
               Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -219,8 +213,8 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
                   ),
                 ],
               ),
-              SizedBox(width: su.setWidth(8)),
-              _popularChipTrailingIcon(item, isAdded, su, blueColor),
+              SizedBox(width: AppSpacing.space2),
+              _popularChipTrailingIcon(item, isAdded, blueColor),
             ],
           ),
         ),
@@ -231,22 +225,21 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
   Widget _popularChipTrailingIcon(
     Map<String, dynamic> item,
     bool isAdded,
-    ScreenUtil su,
     Color blueColor,
   ) {
     if (item['edit'] == true) {
       return SizedBox(
-        width: su.setWidth(20),
-        height: su.setWidth(20),
+        width: 10.0,
+        height: 10.0,
         child: const CircularProgressIndicator(strokeWidth: 2),
       );
     }
     if (isAdded) {
-      return Icon(Icons.check, size: su.setWidth(28), color: blueColor);
+      return Icon(Icons.check, size: 14.0, color: blueColor);
     }
     return Icon(
       Icons.add,
-      size: su.setWidth(28),
+      size: 14.0,
       color: AppColorTokens.resolve(
         context,
         AppThemeKeys.mainButtonBgColor.name,
@@ -255,7 +248,6 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
   }
 
   Widget coinItem(Map<String, dynamic> rowValue) {
-    final su = ScreenUtil();
     final String fullname =
         (rowValue['fullname'] ?? rowValue['coin_name'] ?? '--').toString();
     final String symbol = (rowValue['coin_name'] ?? '').toString();
@@ -276,23 +268,19 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
-            width: su.setWidth(1.0),
+            width: 0.5,
             color: AppColorTokens.of(context).border,
           ),
         ),
       ),
-      padding: EdgeInsets.only(
-        left: su.setWidth(20.0),
-        top: su.setWidth(20.0),
-        bottom: su.setWidth(20.0),
-      ),
+      padding: EdgeInsets.only(left: 10.0, top: 10.0, bottom: 10.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
           Container(
-            width: su.setWidth(50.0),
-            height: su.setWidth(50.0),
-            margin: EdgeInsets.only(right: su.setWidth(30.0)),
+            width: AppSpacing.space12,
+            height: AppSpacing.space12,
+            margin: EdgeInsets.only(right: AppSpacing.space8),
             child: ImageNetWork(
               imageUrl: icon,
               placeholder: "assets/img/list_default.png",
@@ -334,7 +322,7 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
               ],
             ),
           ),
-          _coinItemTrailingAction(rowValue, su, buttonBg),
+          _coinItemTrailingAction(rowValue, buttonBg),
         ],
       ),
     );
@@ -342,12 +330,11 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
 
   Widget _coinItemTrailingAction(
     Map<String, dynamic> rowValue,
-    ScreenUtil su,
     Color buttonBg,
   ) {
     if (rowValue['edit'] == true) {
       return Container(
-        padding: EdgeInsets.all(su.setWidth(19.0)),
+        padding: EdgeInsets.all(AppSpacing.space4),
         width: AppTouch.scaled(78),
         height: AppTouch.scaled(78),
         child: CircularProgressIndicator(),
@@ -371,7 +358,7 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
         }
       },
       child: Container(
-        padding: EdgeInsets.all(su.setWidth(19.0)),
+        padding: EdgeInsets.all(AppSpacing.space4),
         width: AppTouch.scaled(78),
         height: AppTouch.scaled(78),
         child: Icon(isAdded ? Icons.remove : Icons.add, color: buttonBg),

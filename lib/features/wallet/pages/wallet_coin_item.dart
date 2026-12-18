@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:intl/intl.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
@@ -288,7 +288,7 @@ class _CoinIcon extends StatelessWidget {
                 message: warningText ?? S.of(context).g_wallet_balance_warning,
                 child: Icon(
                   Icons.error_rounded,
-                  size: ScreenUtil().setWidth(28),
+                  size: 14.0,
                   // Plain system orange is about 2:1 on the row; keep the
                   // status glyph at the 3:1 minimum for meaningful icons.
                   color: AppContrast.ensure(
@@ -304,8 +304,8 @@ class _CoinIcon extends StatelessWidget {
             Positioned(
               top: -2,
               left: -2,
-              height: ScreenUtil().setWidth(20),
-              width: ScreenUtil().setWidth(20),
+              height: 10.0,
+              width: 10.0,
               child: Container(
                 decoration: BoxDecoration(
                   borderRadius: AppRadius.brSm,

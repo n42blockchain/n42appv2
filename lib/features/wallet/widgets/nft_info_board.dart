@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -77,7 +77,7 @@ class NftInfoBoard extends StatelessWidget {
               borderRadius: AppRadius.brMd,
               child: SizedBox(
                 width: double.infinity,
-                height: ScreenUtil().setWidth(320),
+                height: 160.0,
                 child: mediaWidget!,
               ),
             ),
@@ -160,8 +160,8 @@ class NftInfoBoard extends StatelessWidget {
           child: imageUrl != null && imageUrl!.isNotEmpty
               ? Image.network(
                   imageUrl!,
-                  width: ScreenUtil().setWidth(120),
-                  height: ScreenUtil().setWidth(120),
+                  width: 60.0,
+                  height: 60.0,
                   fit: BoxFit.cover,
                   errorBuilder: (ctx, error, stackTrace) =>
                       _buildPlaceholderImage(context),
@@ -208,7 +208,7 @@ class NftInfoBoard extends StatelessWidget {
                 SizedBox(width: AppSpacing.space2),
                 Icon(
                   Icons.copy,
-                  size: ScreenUtil().setWidth(24),
+                  size: AppSpacing.space6,
                   color: _blueColor(context),
                 ),
               ],
@@ -220,17 +220,13 @@ class NftInfoBoard extends StatelessWidget {
 
   Widget _buildPlaceholderImage(BuildContext context) {
     return Container(
-      width: ScreenUtil().setWidth(120),
-      height: ScreenUtil().setWidth(120),
+      width: 60.0,
+      height: 60.0,
       decoration: BoxDecoration(
         color: _blueColor(context).withAlpha(30),
         borderRadius: AppRadius.brMd,
       ),
-      child: Icon(
-        Icons.image,
-        size: ScreenUtil().setWidth(60),
-        color: _blueColor(context),
-      ),
+      child: Icon(Icons.image, size: 30.0, color: _blueColor(context)),
     );
   }
 
@@ -247,7 +243,7 @@ class NftInfoBoard extends StatelessWidget {
 
   Widget _buildInfoRow(BuildContext context, String label, String value) {
     return Padding(
-      padding: EdgeInsets.only(top: ScreenUtil().setWidth(8)),
+      padding: EdgeInsets.only(top: AppSpacing.space2),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -274,7 +270,7 @@ class NftInfoBoard extends StatelessWidget {
   Widget _buildFloorPriceRow(BuildContext context) {
     final blueColor = _blueColor(context);
     return Container(
-      margin: EdgeInsets.only(top: ScreenUtil().setWidth(8)),
+      margin: EdgeInsets.only(top: AppSpacing.space2),
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.space4,
         vertical: AppSpacing.space2,
@@ -288,7 +284,7 @@ class NftInfoBoard extends StatelessWidget {
         children: [
           Icon(
             Icons.trending_down_rounded,
-            size: ScreenUtil().setWidth(22),
+            size: AppSpacing.space6,
             color: blueColor,
           ),
           SizedBox(width: AppSpacing.space2),
@@ -388,7 +384,7 @@ class NftInfoBoard extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Icon(icon, color: color, size: ScreenUtil().setWidth(36)),
+            Icon(icon, color: color, size: 18.0),
             SizedBox(height: AppSpacing.space2),
             Text(
               label,
@@ -425,7 +421,7 @@ class NftInfoBoard extends StatelessWidget {
             Icon(
               Icons.local_fire_department,
               color: dangerColor,
-              size: ScreenUtil().setWidth(32),
+              size: AppSpacing.space8,
             ),
             SizedBox(width: AppSpacing.space2),
             Flexible(

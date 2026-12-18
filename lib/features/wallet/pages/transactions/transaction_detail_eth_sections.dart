@@ -4,7 +4,6 @@ part of 'transaction_detail_eth.dart';
 extension _TransactionDetailEthSections on _TransactionDetailEthState {
   Color _color(AppThemeKeys key) => AppColorTokens.resolve(context, key.name);
   Widget buildErrorWidget() {
-    final su = ScreenUtil();
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -13,7 +12,7 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
           child: Container(
             height: AppTouch.scaled(80),
             width: AppTouch.scaled(80),
-            padding: EdgeInsets.all(su.setWidth(10)),
+            padding: EdgeInsets.all(AppSpacing.space2),
             child: Icon(
               Icons.refresh,
               color: _color(AppThemeKeys.mainBlueColor),
@@ -30,7 +29,7 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
       return const IntrinsicHeight(child: Center(child: EmptyView()));
     }
     final s = S.of(context);
-    final divider = Divider(height: ScreenUtil().setWidth(1));
+    final divider = Divider(height: 0.5);
 
     return SingleChildScrollView(
       child: Column(
@@ -65,7 +64,7 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
           divider,
           buildErrorMessageWidget(),
           if (_canReplace) buildReplaceActions(),
-          SizedBox(height: ScreenUtil().setWidth(140)),
+          SizedBox(height: 70.0),
         ],
       ),
     );
@@ -77,8 +76,8 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
     final s = S.of(context);
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: ScreenUtil().setWidth(30),
-        vertical: ScreenUtil().setWidth(20),
+        horizontal: AppSpacing.space8,
+        vertical: 10.0,
       ),
       child: Row(
         children: [
@@ -88,14 +87,14 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
               child: Text(s.g_key_79),
             ),
           ),
-          SizedBox(width: ScreenUtil().setWidth(20)),
+          SizedBox(width: 10.0),
           Expanded(
             child: FilledButton(
               onPressed: _replacing ? null : () => _confirmReplace(false),
               child: _replacing
                   ? SizedBox(
-                      width: ScreenUtil().setWidth(32),
-                      height: ScreenUtil().setWidth(32),
+                      width: AppSpacing.space8,
+                      height: AppSpacing.space8,
                       child: const CircularProgressIndicator(strokeWidth: 2),
                     )
                   : Text(s.g_key_wallet_tx_speedup),
@@ -130,23 +129,19 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
   }
 
   Widget buildSearchWidget() {
-    final su = ScreenUtil();
     void searchAction() {
       closeKeyboard();
       init();
     }
 
     return Container(
-      margin: EdgeInsets.all(su.setWidth(30)),
-      padding: EdgeInsets.only(left: su.setWidth(20)),
+      margin: EdgeInsets.all(AppSpacing.space8),
+      padding: EdgeInsets.only(left: 10.0),
       decoration: BoxDecoration(
         color: _color(AppThemeKeys.itemBgColor),
-        borderRadius: BorderRadius.circular(su.setWidth(8.0)),
+        borderRadius: BorderRadius.circular(AppSpacing.space2),
       ),
-      constraints: BoxConstraints(
-        maxHeight: su.setWidth(72.0),
-        minHeight: su.setWidth(72.0),
-      ),
+      constraints: BoxConstraints(maxHeight: 36.0, minHeight: 36.0),
       child: Row(
         children: [
           Expanded(
@@ -159,7 +154,7 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
               keyboardType: TextInputType.text,
               decoration: InputDecoration(
                 contentPadding: EdgeInsets.symmetric(
-                  vertical: su.setWidth(10.0),
+                  vertical: AppSpacing.space2,
                 ),
                 hintText: S.of(context).search,
                 border: InputBorder.none,
@@ -175,13 +170,13 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
             onTap: searchAction,
             tooltip: S.of(context).search,
             child: Container(
-              width: su.setWidth(60.0),
-              height: su.setWidth(60.0),
+              width: 30.0,
+              height: 30.0,
               alignment: Alignment.center,
               child: Icon(
                 Icons.search,
                 color: _color(AppThemeKeys.mainBlueColor),
-                size: su.setWidth(30.0),
+                size: AppSpacing.space8,
               ),
             ),
           ),
@@ -192,18 +187,18 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
 
   Widget buildErrorMessageWidget() {
     if (errorMessage.isEmpty) return const SizedBox.shrink();
-    final su = ScreenUtil();
+
     return Container(
       margin: EdgeInsets.only(
-        top: su.setWidth(20.0),
-        left: su.setWidth(30),
-        right: su.setWidth(30),
+        top: 10.0,
+        left: AppSpacing.space8,
+        right: AppSpacing.space8,
       ),
-      padding: EdgeInsets.all(su.setWidth(30.0)),
+      padding: EdgeInsets.all(AppSpacing.space8),
       width: double.infinity,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(su.setWidth(20.0)),
+        borderRadius: BorderRadius.circular(10.0),
         color: _color(AppThemeKeys.errorBgColor2),
       ),
       child: Text(
@@ -217,11 +212,9 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
   }
 
   Widget buildItemWidget(String title, String value, {bool copy = false}) {
-    final su = ScreenUtil();
     final Color accent = _color(AppThemeKeys.mainBlueColor);
 
     return _itemContainer(
-      su,
       title: title,
       child: Row(
         children: [
@@ -246,9 +239,9 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
                 );
               },
               child: Container(
-                height: su.setWidth(50),
-                width: su.setWidth(50),
-                padding: EdgeInsets.all(su.setWidth(5)),
+                height: AppSpacing.space12,
+                width: AppSpacing.space12,
+                padding: EdgeInsets.all(AppSpacing.space2),
                 child: Icon(Icons.copy, color: accent),
               ),
             ),
@@ -259,9 +252,8 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
 
   Widget buildAddressItemWidget(String title, String address) {
     if (address.isEmpty) return const SizedBox.shrink();
-    final su = ScreenUtil();
+
     return _itemContainer(
-      su,
       title: title,
       child: EnsAddressDisplay(
         address: address,
@@ -274,14 +266,10 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
     );
   }
 
-  Widget _itemContainer(
-    ScreenUtil su, {
-    required String title,
-    required Widget child,
-  }) {
+  Widget _itemContainer({required String title, required Widget child}) {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: su.setWidth(30)),
-      padding: EdgeInsets.symmetric(vertical: su.setWidth(10)),
+      margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
       alignment: Alignment.centerLeft,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -292,7 +280,7 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
               color: _color(AppThemeKeys.mainTextColor),
             ),
           ),
-          SizedBox(height: su.setWidth(20)),
+          SizedBox(height: 10.0),
           child,
         ],
       ),

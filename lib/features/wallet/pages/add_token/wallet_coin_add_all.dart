@@ -22,7 +22,7 @@ import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 
 part 'wallet_coin_add_all_data.dart';
@@ -147,7 +147,6 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
 
   @override
   Widget build(BuildContext context) {
-    final su = ScreenUtil();
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
@@ -184,7 +183,7 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
                       ),
                       Icon(
                         Icons.arrow_drop_down_sharp,
-                        size: su.setWidth(40.0),
+                        size: 20.0,
                         color: _color(AppThemeKeys.mainBlueColor),
                       ),
                     ],
@@ -197,10 +196,10 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
           actions: [
             Container(
               alignment: Alignment.center,
-              margin: EdgeInsets.only(right: su.setWidth(30.0)),
+              margin: EdgeInsets.only(right: AppSpacing.space8),
               child: SizedBox(
-                height: su.setWidth(40.0),
-                width: su.setWidth(40.0),
+                height: 20.0,
+                width: 20.0,
                 child: load == Load.loading
                     ? CircularProgressIndicator()
                     : SizedBox(),
@@ -222,17 +221,15 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
                     children: [
                       _buildTabContent(
                         visible: importType == 0,
-                        su: su,
                         child: Column(
                           children: [
-                            _buildSearchBar(su),
+                            _buildSearchBar(),
                             Expanded(child: coinListWidget()),
                           ],
                         ),
                       ),
                       _buildTabContent(
                         visible: importType == 1,
-                        su: su,
                         child: coinListTokenWidget(),
                       ),
                     ],
@@ -246,31 +243,27 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
     );
   }
 
-  Widget _buildTabContent({
-    required bool visible,
-    required ScreenUtil su,
-    required Widget child,
-  }) {
+  Widget _buildTabContent({required bool visible, required Widget child}) {
     return Positioned(
-      top: su.setWidth(10.0),
-      left: su.setWidth(30.0),
-      right: su.setWidth(30.0),
-      bottom: su.setWidth(36.0),
+      top: AppSpacing.space2,
+      left: AppSpacing.space8,
+      right: AppSpacing.space8,
+      bottom: 18.0,
       child: Visibility(visible: visible, child: child),
     );
   }
 
-  Widget _buildSearchBar(ScreenUtil su) {
+  Widget _buildSearchBar() {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: su.setWidth(20.0)),
-      margin: EdgeInsets.symmetric(vertical: su.setWidth(20.0)),
+      padding: EdgeInsets.symmetric(horizontal: 10.0),
+      margin: EdgeInsets.symmetric(vertical: 10.0),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(su.setWidth(20.0)),
+        borderRadius: BorderRadius.circular(10.0),
         color: _color(AppThemeKeys.itemBgColor),
       ),
       // No max height: the field grows with Dynamic Type instead of clipping.
-      constraints: BoxConstraints(minHeight: su.setWidth(100.0)),
+      constraints: BoxConstraints(minHeight: 50.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -285,7 +278,7 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
               keyboardType: TextInputType.text,
               decoration: InputDecoration(
                 contentPadding: EdgeInsets.symmetric(
-                  vertical: su.setWidth(26.0),
+                  vertical: AppSpacing.space6,
                 ),
                 isCollapsed: true,
                 hintText: S.of(context).g_key_163,
@@ -316,7 +309,7 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
                 closeKeyboard();
                 seachCoin();
               },
-              borderRadius: BorderRadius.circular(su.setWidth(60.0)),
+              borderRadius: BorderRadius.circular(30.0),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
                   minHeight: AppTouch.minTarget,
@@ -325,13 +318,11 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
                   widthFactor: 1,
                   heightFactor: 1,
                   child: Ink(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: su.setWidth(20.0),
-                    ),
-                    height: su.setWidth(60.0),
+                    padding: EdgeInsets.symmetric(horizontal: 10.0),
+                    height: 30.0,
                     decoration: BoxDecoration(
                       color: AppColorTokens.of(context).brandFill,
-                      borderRadius: BorderRadius.circular(su.setWidth(60.0)),
+                      borderRadius: BorderRadius.circular(30.0),
                     ),
                     child: Center(
                       widthFactor: 1,
@@ -353,7 +344,6 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
   }
 
   Widget tagWidget() {
-    final su = ScreenUtil();
     return Container(
       // 50pt at 375pt, never below 44pt at narrower widths.
       height: AppTouch.scaled(100.0),
@@ -361,7 +351,7 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
-            width: su.setWidth(1.0),
+            width: 0.5,
             color: _color(AppThemeKeys.itemBorderColor),
           ),
         ),
@@ -377,7 +367,7 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
 
   Widget _buildTab({required int index, required String label}) {
     final bool selected = importType == index;
-    final su = ScreenUtil();
+
     return Expanded(
       child: InkWell(
         onTap: selected ? null : () => setState(() => importType = index),
@@ -386,7 +376,7 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
-                width: su.setWidth(2.0),
+                width: 1.0,
                 color: _color(
                   selected
                       ? AppThemeKeys.mainBlueColor

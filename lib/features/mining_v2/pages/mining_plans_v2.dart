@@ -9,7 +9,7 @@ import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 import 'package:n42_wallet/core/utils/event_bus.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
 class MiningPlansV2 extends StatefulWidget {
@@ -71,7 +71,7 @@ class _MiningPlansV2State extends State<MiningPlansV2> {
                   children: [
                     MiningBoardWidget(nNum: 32, cReward: cReward),
                     const Spacer(),
-                    SizedBox(height: ScreenUtil().setWidth(148)),
+                    SizedBox(height: 74.0),
                   ],
                 ),
               ),
@@ -82,18 +82,12 @@ class _MiningPlansV2State extends State<MiningPlansV2> {
               right: 0,
               child: Column(
                 children: [
-                  Divider(
-                    height: ScreenUtil().setWidth(1),
-                    indent: 0,
-                    endIndent: 0,
-                  ),
+                  Divider(height: 0.5, indent: 0, endIndent: 0),
                   Container(
                     width: double.infinity,
                     // minHeight: a fixed box squeezed the button
                     // to 42pt@375 / 31pt@320.
-                    constraints: BoxConstraints(
-                      minHeight: ScreenUtil().setWidth(148),
-                    ),
+                    constraints: BoxConstraints(minHeight: 74.0),
                     padding: EdgeInsets.all(AppSpacing.space8),
                     child: AppButton(
                       label: S.of(context).g_key_78,

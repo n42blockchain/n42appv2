@@ -38,7 +38,7 @@ class _NewsTab extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: ListView.builder(
-        padding: EdgeInsets.only(top: AppSpacing.space2, bottom: 116.w),
+        padding: EdgeInsets.only(top: AppSpacing.space2, bottom: 58.0),
         itemCount: articles.length,
         itemBuilder: (_, i) => _NewsCard(article: articles[i]),
       ),
@@ -54,8 +54,8 @@ class _NewsCard extends StatelessWidget {
     final tokens = AppColorTokens.of(context);
     const size = 64.0;
     final fallback = Container(
-      width: size.w,
-      height: size.h,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
         color: tokens.brand.withValues(alpha: 0.10),
         borderRadius: AppRadius.brMd,
@@ -64,7 +64,7 @@ class _NewsCard extends StatelessWidget {
       child: Icon(
         Icons.article_outlined,
         color: tokens.brandOnTint,
-        size: 28.sp,
+        size: 14.0,
       ),
     );
     final url = article.imageUrl;
@@ -73,13 +73,13 @@ class _NewsCard extends StatelessWidget {
       borderRadius: AppRadius.brMd,
       child: ImageNetWork(
         imageUrl: url,
-        width: size.w,
-        height: size.h,
+        width: size,
+        height: size,
         fit: BoxFit.cover,
         builder: (context, imageUrl, placeholder) => CachedNetworkImage(
           imageUrl: imageUrl,
-          width: size.w,
-          height: size.h,
+          width: size,
+          height: size,
           fit: BoxFit.cover,
           placeholder: (_, _) => fallback,
           errorWidget: (_, _, _) => fallback,
@@ -149,7 +149,7 @@ class _NewsCard extends StatelessWidget {
                             child: Container(
                               padding: EdgeInsets.symmetric(
                                 horizontal: AppSpacing.space4,
-                                vertical: 2.h,
+                                vertical: 1.0,
                               ),
                               decoration: BoxDecoration(
                                 color: tokens.brand.withValues(alpha: 0.10),
@@ -181,15 +181,15 @@ class _NewsCard extends StatelessWidget {
                 ),
                 SizedBox(width: AppSpacing.space4),
                 Container(
-                  width: 28.w,
-                  height: 28.h,
+                  width: AppSpacing.space6,
+                  height: AppSpacing.space6,
                   decoration: BoxDecoration(
                     color: tokens.bgBase,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     Icons.arrow_forward_ios,
-                    size: 14.sp,
+                    size: 7.0,
                     color: subColor,
                   ),
                 ),
@@ -225,8 +225,8 @@ class _NewsCardSkeleton extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 64.w,
-              height: 64.h,
+              width: AppSpacing.space16,
+              height: AppSpacing.space16,
               decoration: BoxDecoration(
                 color: fill,
                 borderRadius: AppRadius.brMd,
@@ -239,16 +239,16 @@ class _NewsCardSkeleton extends StatelessWidget {
                 children: [
                   Container(
                     width: double.infinity,
-                    height: 12.h,
+                    height: AppSpacing.space2,
                     decoration: BoxDecoration(
                       color: fill,
                       borderRadius: AppRadius.brSm,
                     ),
                   ),
-                  SizedBox(height: 6.h),
+                  SizedBox(height: AppSpacing.space2),
                   Container(
-                    width: 160.w,
-                    height: 12.h,
+                    width: 80.0,
+                    height: AppSpacing.space2,
                     decoration: BoxDecoration(
                       color: fill,
                       borderRadius: AppRadius.brSm,
@@ -256,8 +256,8 @@ class _NewsCardSkeleton extends StatelessWidget {
                   ),
                   SizedBox(height: AppSpacing.space4),
                   Container(
-                    width: 72.w,
-                    height: 10.h,
+                    width: 36.0,
+                    height: AppSpacing.space2,
                     decoration: BoxDecoration(
                       color: fill,
                       borderRadius: AppRadius.brSm,

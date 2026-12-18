@@ -21,7 +21,7 @@ import 'package:n42_wallet/features/widgets/prompt_widget.dart';
 import 'package:n42_wallet/features/wallet/widgets/ens_address_display.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 
 class TransactionDetailTrx extends StatefulWidget {
@@ -268,8 +268,7 @@ class _TransactionDetailTrxState extends State<TransactionDetailTrx> {
     );
   }
 
-  Widget _divider() =>
-      Divider(height: ScreenUtil().setWidth(1), indent: 0, endIndent: 0);
+  Widget _divider() => Divider(height: 0.5, indent: 0, endIndent: 0);
 
   Widget txDataWidget() {
     if (transactionInfo == null) {
@@ -294,7 +293,7 @@ class _TransactionDetailTrxState extends State<TransactionDetailTrx> {
           _divider(),
           itemWidget(s.g_key_t_15, gasPrice),
           errorMessageWidget(),
-          SizedBox(height: ScreenUtil().setWidth(140)),
+          SizedBox(height: 70.0),
         ],
       ),
     );
@@ -308,12 +307,12 @@ class _TransactionDetailTrxState extends State<TransactionDetailTrx> {
   Widget searchWidget() {
     return Container(
       margin: EdgeInsets.all(AppSpacing.space8),
-      padding: EdgeInsets.only(left: ScreenUtil().setWidth(20)),
+      padding: EdgeInsets.only(left: 10.0),
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgSurface,
         borderRadius: AppRadius.brSm,
       ),
-      height: ScreenUtil().setWidth(72.0),
+      height: 36.0,
       child: Row(
         children: [
           Expanded(
@@ -342,12 +341,12 @@ class _TransactionDetailTrxState extends State<TransactionDetailTrx> {
             onTap: _searchAndReload,
             tooltip: S.of(context).search,
             child: SizedBox(
-              width: ScreenUtil().setWidth(60.0),
-              height: ScreenUtil().setWidth(60.0),
+              width: 30.0,
+              height: 30.0,
               child: Icon(
                 Icons.search,
                 color: AppColorTokens.of(context).brand,
-                size: ScreenUtil().setWidth(30.0),
+                size: AppSpacing.space8,
               ),
             ),
           ),
@@ -360,9 +359,9 @@ class _TransactionDetailTrxState extends State<TransactionDetailTrx> {
     if (errorMessage.isEmpty) return const SizedBox.shrink();
     return Container(
       margin: EdgeInsets.only(
-        top: ScreenUtil().setWidth(20.0),
-        left: ScreenUtil().setWidth(30),
-        right: ScreenUtil().setWidth(30),
+        top: 10.0,
+        left: AppSpacing.space8,
+        right: AppSpacing.space8,
       ),
       padding: EdgeInsets.all(AppSpacing.space8),
       width: double.infinity,
@@ -420,8 +419,8 @@ class _TransactionDetailTrxState extends State<TransactionDetailTrx> {
                     );
                   },
                   child: SizedBox(
-                    height: ScreenUtil().setWidth(50),
-                    width: ScreenUtil().setWidth(50),
+                    height: AppSpacing.space12,
+                    width: AppSpacing.space12,
                     child: Icon(Icons.copy, color: blueColor),
                   ),
                 ),

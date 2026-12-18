@@ -30,16 +30,14 @@ class _AlertsOverviewSheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(ScreenUtil().setWidth(24)),
+          top: Radius.circular(AppSpacing.space6),
         ),
       ),
       padding: EdgeInsets.only(
-        left: ScreenUtil().setWidth(30),
-        right: ScreenUtil().setWidth(30),
-        top: ScreenUtil().setWidth(24),
-        bottom:
-            ScreenUtil().setWidth(40) +
-            MediaQuery.of(context).viewInsets.bottom,
+        left: AppSpacing.space8,
+        right: AppSpacing.space8,
+        top: AppSpacing.space6,
+        bottom: 20.0 + MediaQuery.of(context).viewInsets.bottom,
       ),
       child: SafeArea(
         top: false,
@@ -102,7 +100,7 @@ class _AlertsOverviewSheet extends StatelessWidget {
         trailing: Icon(
           hasAlert ? Icons.notifications_active : Icons.notifications_none,
           color: hasAlert ? n.color : subtitleText,
-          size: ScreenUtil().setWidth(36),
+          size: 18.0,
         ),
         onTap: () => onNetworkTap(n),
       ),
@@ -244,16 +242,14 @@ class _AlertConfigSheetState extends State<_AlertConfigSheet> {
         decoration: BoxDecoration(
           color: bgColor,
           borderRadius: BorderRadius.vertical(
-            top: Radius.circular(ScreenUtil().setWidth(24)),
+            top: Radius.circular(AppSpacing.space6),
           ),
         ),
         padding: EdgeInsets.only(
-          left: ScreenUtil().setWidth(30),
-          right: ScreenUtil().setWidth(30),
-          top: ScreenUtil().setWidth(24),
-          bottom:
-              ScreenUtil().setWidth(40) +
-              MediaQuery.of(context).viewInsets.bottom,
+          left: AppSpacing.space8,
+          right: AppSpacing.space8,
+          top: AppSpacing.space6,
+          bottom: 20.0 + MediaQuery.of(context).viewInsets.bottom,
         ),
         child: SafeArea(
           top: false,
@@ -498,8 +494,8 @@ class _AlertConfigSheetState extends State<_AlertConfigSheet> {
         ),
         child: _saving
             ? SizedBox(
-                width: ScreenUtil().setWidth(36),
-                height: ScreenUtil().setWidth(36),
+                width: 18.0,
+                height: 18.0,
                 child: const CircularProgressIndicator(
                   color: Colors.white,
                   strokeWidth: 2,
@@ -578,11 +574,7 @@ class _DirectionButton extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                icon,
-                size: ScreenUtil().setWidth(28),
-                color: selected ? color : idleColor,
-              ),
+              Icon(icon, size: 14.0, color: selected ? color : idleColor),
               SizedBox(width: AppSpacing.space2),
               Flexible(
                 child: Text(
@@ -613,8 +605,8 @@ class _SheetDragHandle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Container(
-        width: ScreenUtil().setWidth(80),
-        height: ScreenUtil().setWidth(6),
+        width: 40.0,
+        height: AppSpacing.space2,
         decoration: BoxDecoration(
           color: subtitleText.withAlpha(60),
           borderRadius: AppRadius.brSm,
@@ -638,17 +630,14 @@ class _NetworkIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: ScreenUtil().setWidth(size),
-      height: ScreenUtil().setWidth(size),
+      width: (size) * 0.5,
+      height: (size) * 0.5,
       decoration: BoxDecoration(
         color: network.color.withAlpha(30),
-        borderRadius: BorderRadius.circular(ScreenUtil().setWidth(size * 0.25)),
+        borderRadius: BorderRadius.circular((size * 0.25) * 0.5),
       ),
       child: Center(
-        child: Text(
-          network.icon,
-          style: TextStyle(fontSize: ScreenUtil().setSp(iconSize)),
-        ),
+        child: Text(network.icon, style: TextStyle(fontSize: (iconSize) * 0.5)),
       ),
     );
   }

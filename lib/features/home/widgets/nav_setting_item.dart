@@ -1,7 +1,6 @@
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class NavSettingItem extends StatelessWidget {
   final String path;
@@ -31,8 +30,8 @@ class NavSettingItem extends StatelessWidget {
             children: [
               Image.asset(
                 path,
-                width: ScreenUtil().setWidth(44),
-                height: ScreenUtil().setWidth(44),
+                width: 22.0,
+                height: 22.0,
                 fit: BoxFit.contain,
                 color: imgColor,
               ),
@@ -49,7 +48,7 @@ class NavSettingItem extends StatelessWidget {
               ),
               Icon(
                 Icons.arrow_forward_ios_sharp,
-                size: ScreenUtil().setWidth(24),
+                size: AppSpacing.space6,
                 color: AppColorTokens.resolve(
                   context,
                   AppThemeKeys.ff888888.name,

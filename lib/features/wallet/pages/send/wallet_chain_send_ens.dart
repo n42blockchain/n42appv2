@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/services/ens_service.dart';
 import 'package:n42_wallet/features/wallet/utils/validation/address_validator.dart';
 import 'package:n42_wallet/features/wallet/widgets/ens_address_field.dart';
@@ -137,9 +137,8 @@ class _ResolvingBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final su = ScreenUtil();
-    final w8 = su.setWidth(8);
-    final w20 = su.setWidth(20);
+    final w8 = AppSpacing.space2;
+    final w20 = AppSpacing.space4;
 
     return Padding(
       padding: EdgeInsets.only(top: w8),
@@ -175,19 +174,14 @@ class _FailedBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final su = ScreenUtil();
-    final w6 = su.setWidth(6);
+    final w6 = AppSpacing.space2;
     final warningColor = AppColorTokens.of(context).warning;
 
     return Padding(
-      padding: EdgeInsets.only(top: w6, left: su.setWidth(4)),
+      padding: EdgeInsets.only(top: w6, left: 2.0),
       child: Row(
         children: [
-          Icon(
-            Icons.warning_amber_rounded,
-            color: warningColor,
-            size: su.setWidth(20),
-          ),
+          Icon(Icons.warning_amber_rounded, color: warningColor, size: 10.0),
           SizedBox(width: w6),
           Expanded(
             child: Text(
@@ -219,8 +213,7 @@ class _ResolvedBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final su = ScreenUtil();
-    final w8 = su.setWidth(8);
+    final w8 = AppSpacing.space2;
     final resolvedAddr = result.address!;
     final shortAddr = AddressValidator.getAddressPreview(
       resolvedAddr,
@@ -245,10 +238,7 @@ class _ResolvedBanner extends StatelessWidget {
         margin: EdgeInsets.only(top: w8),
         // Full-width copy row, at least 44pt tall (was ~37pt).
         constraints: BoxConstraints(minHeight: AppTouch.target),
-        padding: EdgeInsets.symmetric(
-          horizontal: su.setWidth(12),
-          vertical: w8,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 6.0, vertical: w8),
         decoration: BoxDecoration(
           color: successColor.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(w8),
@@ -256,11 +246,7 @@ class _ResolvedBanner extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(
-              Icons.check_circle_outline,
-              color: successColor,
-              size: su.setWidth(20),
-            ),
+            Icon(Icons.check_circle_outline, color: successColor, size: 10.0),
             SizedBox(width: w8),
             Expanded(
               child: Column(
@@ -287,12 +273,12 @@ class _ResolvedBanner extends StatelessWidget {
             if (result.sourceChain != null)
               Container(
                 padding: EdgeInsets.symmetric(
-                  horizontal: su.setWidth(6),
-                  vertical: su.setWidth(3),
+                  horizontal: AppSpacing.space2,
+                  vertical: 1.5,
                 ),
                 decoration: BoxDecoration(
                   color: blueColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(su.setWidth(5)),
+                  borderRadius: BorderRadius.circular(AppSpacing.space2),
                 ),
                 child: Text(
                   result.sourceChain!,
@@ -302,11 +288,11 @@ class _ResolvedBanner extends StatelessWidget {
                   ),
                 ),
               ),
-            SizedBox(width: su.setWidth(4)),
+            SizedBox(width: 2.0),
             Icon(
               Icons.copy_rounded,
               color: subtitleColor,
-              size: su.setWidth(18),
+              size: AppSpacing.space4,
             ),
           ],
         ),

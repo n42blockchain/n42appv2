@@ -4,7 +4,6 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:n42_chat/l10n/app_localizations.dart';
@@ -41,9 +40,8 @@ void main() {
 
     var settings = const LiveBeautySettings();
     await tester.pumpWidget(
-      ScreenUtilInit(
-        designSize: const Size(390, 844),
-        builder: (_, _) => MaterialApp(
+      Builder(
+        builder: (_) => MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: ThemeData.dark(),
           home: Scaffold(

@@ -26,7 +26,7 @@ import 'package:n42_wallet/features/widgets/container_widget.dart';
 import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/transaction_providers.dart';
@@ -78,9 +78,9 @@ class _WalletChainSendXrpState extends ConsumerState<WalletChainSendXrp>
     if (errorMessage.isEmpty) return const SizedBox.shrink();
     return Container(
       margin: EdgeInsets.only(
-        top: ScreenUtil().setWidth(20.0),
-        left: ScreenUtil().setWidth(30),
-        right: ScreenUtil().setWidth(30),
+        top: 10.0,
+        left: AppSpacing.space8,
+        right: AppSpacing.space8,
       ),
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.space8,
@@ -123,18 +123,18 @@ class _WalletChainSendXrpState extends ConsumerState<WalletChainSendXrp>
 
   Widget sendButtonWidget() {
     final isLoading = load == Load.loading;
-    final sw = ScreenUtil().setWidth;
+
     return Positioned(
       left: 0,
       right: 0,
       bottom: 0,
       child: Column(
         children: [
-          Divider(height: sw(1), indent: 0, endIndent: 0),
+          Divider(height: 0.5, indent: 0, endIndent: 0),
           Container(
-            padding: EdgeInsets.all(sw(30.0)),
+            padding: EdgeInsets.all(AppSpacing.space8),
             // Grows past the design height so the 44pt button is never clipped.
-            constraints: BoxConstraints(minHeight: sw(148.0)),
+            constraints: BoxConstraints(minHeight: 74.0),
             color: AppColorTokens.of(context).bgBase,
             child: AppButton(
               label: S.of(context).g_key_48,
@@ -170,12 +170,9 @@ class _WalletChainSendXrpState extends ConsumerState<WalletChainSendXrp>
               }
             },
             child: Container(
-              width: ScreenUtil().setWidth(40.0),
-              height: ScreenUtil().setWidth(40.0),
-              margin: EdgeInsets.only(
-                right: ScreenUtil().setWidth(30.0),
-                left: ScreenUtil().setWidth(20.0),
-              ),
+              width: 20.0,
+              height: 20.0,
+              margin: EdgeInsets.only(right: AppSpacing.space8, left: 10.0),
               child: Image.asset(
                 'assets/wallet/addressBook.png',
                 color: AppColorTokens.of(context).brand,

@@ -5,7 +5,6 @@ import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// 兑换页"您获得"区域，包含输入框和 N 代币余额显示。
 class SwapAstGetWidget extends StatelessWidget {
@@ -35,7 +34,6 @@ class SwapAstGetWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final su = ScreenUtil();
     final textColor = AppColorTokens.of(context).textItem;
 
     final content = Column(
@@ -46,7 +44,7 @@ class SwapAstGetWidget extends StatelessWidget {
           style: AppTypography.body.copyWith(color: textColor),
         ),
         SizedBox(
-          height: su.setWidth(100),
+          height: 50.0,
           width: double.infinity,
           child: Row(
             children: [
@@ -88,11 +86,11 @@ class SwapAstGetWidget extends StatelessWidget {
                   },
                 ),
               ),
-              _buildTokenBadge(context, su, textColor),
+              _buildTokenBadge(context, textColor),
             ],
           ),
         ),
-        _buildBalanceRow(context, su, textColor),
+        _buildBalanceRow(context, textColor),
       ],
     );
 
@@ -114,11 +112,7 @@ class SwapAstGetWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildTokenBadge(
-    BuildContext context,
-    ScreenUtil su,
-    Color textColor,
-  ) {
+  Widget _buildTokenBadge(BuildContext context, Color textColor) {
     final tokens = AppColorTokens.of(context);
     // No chevron: the target token is fixed, so a ">" would promise a
     // selector that does not exist.
@@ -139,8 +133,8 @@ class SwapAstGetWidget extends StatelessWidget {
         children: [
           ClipOval(
             child: SizedBox(
-              width: su.setWidth(48),
-              height: su.setWidth(48),
+              width: AppSpacing.space12,
+              height: AppSpacing.space12,
               child: Image.asset('assets/img/ast.png'),
             ),
           ),
@@ -157,11 +151,7 @@ class SwapAstGetWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildBalanceRow(
-    BuildContext context,
-    ScreenUtil su,
-    Color textColor,
-  ) {
+  Widget _buildBalanceRow(BuildContext context, Color textColor) {
     return Row(
       children: [
         Flexible(
@@ -173,8 +163,8 @@ class SwapAstGetWidget extends StatelessWidget {
         ),
         if (getLoad == Load.loading)
           SizedBox(
-            width: su.setWidth(26),
-            height: su.setWidth(26),
+            width: AppSpacing.space6,
+            height: AppSpacing.space6,
             child: const CircularProgressIndicator(),
           ),
       ],

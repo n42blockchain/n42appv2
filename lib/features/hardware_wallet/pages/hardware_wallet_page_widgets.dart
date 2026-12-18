@@ -42,8 +42,8 @@ extension _HardwareWalletPageWidgets on _HardwareWalletPageState {
               // Status icon in a tinted round badge — reads as a state, not a
               // bare glyph floating next to text.
               Container(
-                width: ScreenUtil().setWidth(64),
-                height: ScreenUtil().setWidth(64),
+                width: AppSpacing.space16,
+                height: AppSpacing.space16,
                 decoration: BoxDecoration(
                   color: isConnected ? Colors.white24 : c.brandSubtle,
                   shape: BoxShape.circle,
@@ -52,7 +52,7 @@ extension _HardwareWalletPageWidgets on _HardwareWalletPageState {
                   child: Icon(
                     _statusIcon(isConnected, device),
                     color: isConnected ? Colors.white : c.brand,
-                    size: ScreenUtil().setWidth(34),
+                    size: AppSpacing.space8,
                   ),
                 ),
               ),
@@ -161,7 +161,7 @@ extension _HardwareWalletPageWidgets on _HardwareWalletPageState {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: Colors.white, size: ScreenUtil().setWidth(28)),
+            Icon(icon, color: Colors.white, size: 14.0),
             SizedBox(width: AppSpacing.space2),
             Flexible(
               child: Text(
@@ -195,7 +195,7 @@ extension _HardwareWalletPageWidgets on _HardwareWalletPageState {
     );
 
     return Container(
-      margin: EdgeInsets.only(bottom: ScreenUtil().setWidth(12)),
+      margin: EdgeInsets.only(bottom: 6.0),
       padding: EdgeInsets.all(AppSpacing.space4),
       decoration: BoxDecoration(
         color: _themeColor(context, AppThemeKeys.itemBgColor),
@@ -208,8 +208,8 @@ extension _HardwareWalletPageWidgets on _HardwareWalletPageState {
         children: [
           // 设备图标
           Container(
-            width: ScreenUtil().setWidth(56),
-            height: ScreenUtil().setWidth(56),
+            width: 28.0,
+            height: 28.0,
             decoration: BoxDecoration(
               color: blueColor.withAlpha(30),
               borderRadius: AppRadius.brMd,
@@ -218,7 +218,7 @@ extension _HardwareWalletPageWidgets on _HardwareWalletPageState {
               child: Icon(
                 _deviceIcon(device.type),
                 color: blueColor,
-                size: ScreenUtil().setWidth(32),
+                size: AppSpacing.space8,
               ),
             ),
           ),
@@ -389,18 +389,14 @@ extension _HardwareWalletPageWidgets on _HardwareWalletPageState {
               // Tinted square badge gives each connection method its own
               // visual anchor instead of a thin outlined form row.
               Container(
-                width: ScreenUtil().setWidth(48),
-                height: ScreenUtil().setWidth(48),
+                width: AppSpacing.space12,
+                height: AppSpacing.space12,
                 decoration: BoxDecoration(
                   color: c.brandSubtle,
                   borderRadius: AppRadius.brMd,
                 ),
                 child: Center(
-                  child: Icon(
-                    icon,
-                    color: c.brand,
-                    size: ScreenUtil().setWidth(26),
-                  ),
+                  child: Icon(icon, color: c.brand, size: AppSpacing.space6),
                 ),
               ),
               SizedBox(width: AppSpacing.space4),
@@ -412,11 +408,7 @@ extension _HardwareWalletPageWidgets on _HardwareWalletPageState {
                   ),
                 ),
               ),
-              Icon(
-                Icons.chevron_right,
-                color: c.textTertiary,
-                size: ScreenUtil().setWidth(28),
-              ),
+              Icon(Icons.chevron_right, color: c.textTertiary, size: 14.0),
             ],
           ),
         ),

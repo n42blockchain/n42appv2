@@ -15,7 +15,7 @@ import 'package:n42_wallet/features/wallet/pages/transactions/transaction_detail
 import 'package:n42_wallet/features/wallet/pages/transactions/transaction_detail_trx.dart';
 import 'package:n42_wallet/features/wallet/widgets/ens_address_display.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 
 class WalletChainInfoTransactionsItem extends StatelessWidget {
@@ -164,7 +164,7 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
         const Spacer(),
         Icon(
           Icons.arrow_forward_ios_sharp,
-          size: ScreenUtil().setWidth(30.0),
+          size: AppSpacing.space8,
           color: AppColorTokens.of(context).textPrimary,
         ),
       ],
@@ -175,14 +175,14 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: ScreenUtil().setWidth(80.0),
-          height: ScreenUtil().setWidth(80.0),
+          width: 40.0,
+          height: 40.0,
           decoration: BoxDecoration(
             color: AppColorTokens.resolve(
               context,
               AppThemeKeys.mainButtonBgColor3.name,
             ),
-            borderRadius: BorderRadius.circular(ScreenUtil().setWidth(80.0)),
+            borderRadius: BorderRadius.circular(40.0),
           ),
           margin: EdgeInsets.only(right: AppSpacing.space4),
           child: Icon(
@@ -259,7 +259,7 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Divider(height: ScreenUtil().setWidth(20.0), indent: 0, endIndent: 0),
+          Divider(height: 10.0, indent: 0, endIndent: 0),
           Container(
             padding: EdgeInsets.all(AppSpacing.space4),
             alignment: Alignment.centerLeft,
@@ -272,8 +272,8 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
               children: [
                 Image.asset(
                   _errorIcon(),
-                  width: ScreenUtil().setWidth(30.0),
-                  height: ScreenUtil().setWidth(32.0),
+                  width: AppSpacing.space8,
+                  height: AppSpacing.space8,
                 ),
                 SizedBox(width: AppSpacing.space2),
                 Expanded(
@@ -378,7 +378,7 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
     }
 
     return Padding(
-      padding: EdgeInsets.only(top: ScreenUtil().setWidth(4)),
+      padding: EdgeInsets.only(top: 2.0),
       child: Container(
         padding: EdgeInsets.symmetric(
           horizontal: AppSpacing.space2,
@@ -402,7 +402,7 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
 
   Widget _buildMempoolTxCard(BuildContext context) {
     final tx = transactionModel as MempoolTxItem;
-    final su = ScreenUtil();
+
     final warn = AppColorTokens.of(context).warning;
     final myAddr = coinModel?.address?.toString().toLowerCase() ?? '';
     final isOut = tx.from.toLowerCase() == myAddr;
@@ -462,14 +462,14 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  width: su.setWidth(80.0),
-                  height: su.setWidth(80.0),
+                  width: 40.0,
+                  height: 40.0,
                   decoration: BoxDecoration(
                     color: AppColorTokens.resolve(
                       context,
                       AppThemeKeys.mainButtonBgColor3.name,
                     ),
-                    borderRadius: BorderRadius.circular(su.setWidth(80.0)),
+                    borderRadius: BorderRadius.circular(40.0),
                   ),
                   margin: EdgeInsets.only(right: AppSpacing.space4),
                   child: Icon(

@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 
 /// Gas 代付标识
@@ -45,11 +45,7 @@ class GasSponsorshipBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.card_giftcard,
-            size: ScreenUtil().setWidth(22),
-            color: success,
-          ),
+          Icon(Icons.card_giftcard, size: AppSpacing.space6, color: success),
           SizedBox(width: AppSpacing.space2),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,11 +97,7 @@ class GasSponsoredIcon extends StatelessWidget {
         color: success.withAlpha(30),
         shape: BoxShape.circle,
       ),
-      child: Icon(
-        Icons.card_giftcard,
-        size: ScreenUtil().setWidth(size),
-        color: success,
-      ),
+      child: Icon(Icons.card_giftcard, size: (size) * 0.5, color: success),
     );
   }
 }

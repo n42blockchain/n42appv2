@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:gesture_password_widget/gesture_password_widget.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -152,8 +152,8 @@ class _GesturePasswordPageState extends State<GesturePasswordPage> {
 
   @override
   Widget build(BuildContext context) {
-    final double gridSize = ScreenUtil().setWidth(540.0);
-    final double identifySize = ScreenUtil().setWidth(180.0);
+    final double gridSize = 270.0;
+    final double identifySize = 90.0;
     final double bigWidth = identifySize / 2;
     final double miniWidth = identifySize / 4;
 
@@ -172,7 +172,7 @@ class _GesturePasswordPageState extends State<GesturePasswordPage> {
       body: SafeArea(
         child: Column(
           children: [
-            SizedBox(height: ScreenUtil().setWidth(80.0)),
+            SizedBox(height: 40.0),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: AppSpacing.space16),
               child: Column(

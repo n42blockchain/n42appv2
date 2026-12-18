@@ -15,7 +15,7 @@ import 'package:n42_wallet/features/widgets/sheet_bottom.dart';
 import 'package:n42_wallet/shared/utils/in_app_browser.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
@@ -139,7 +139,6 @@ mixin WalletChainInfoActionsMixin<T extends ConsumerStatefulWidget>
   }
 
   void showActionButtonListWidget() {
-    final sw = ScreenUtil().setWidth;
     final l10n = S.of(context);
     final navigator = Navigator.of(context);
     final List<Widget> childs = [];
@@ -180,7 +179,7 @@ mixin WalletChainInfoActionsMixin<T extends ConsumerStatefulWidget>
       childs.add(_divider());
       childs.add(
         _buildSheetItem(
-          icon: Icon(Icons.groups, color: _blue, size: sw(40.0)),
+          icon: Icon(Icons.groups, color: _blue, size: 20.0),
           label: S.of(context).g_key_batch_title,
           onTap: () async {
             await handleBatchTransfer();
@@ -188,13 +187,16 @@ mixin WalletChainInfoActionsMixin<T extends ConsumerStatefulWidget>
             navigator.pop();
           },
           trailing: Container(
-            padding: EdgeInsets.symmetric(horizontal: sw(8), vertical: sw(2)),
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.space2,
+              vertical: 1.0,
+            ),
             decoration: BoxDecoration(
               // White on plain system green is about 2.2:1.
               color: AppContrast.fillForWhiteText(
                 AppColorTokens.of(context).success,
               ),
-              borderRadius: BorderRadius.circular(sw(6)),
+              borderRadius: BorderRadius.circular(AppSpacing.space2),
             ),
             child: Text(
               'NEW',
@@ -212,7 +214,7 @@ mixin WalletChainInfoActionsMixin<T extends ConsumerStatefulWidget>
     if (coinModel.config.blockchainType == BlockchainType.Ethereum.name &&
         coinModel.coin['isContract'] != true) {
       addItem(
-        icon: Icon(Icons.verified_user_outlined, color: _blue, size: sw(40.0)),
+        icon: Icon(Icons.verified_user_outlined, color: _blue, size: 20.0),
         label: l10n.g_ui3_approvals_title,
         onTap: () => pushAndClose(
           TokenApprovalsPage(chain: coinModel, tokens: _approvalTokens()),
@@ -226,7 +228,7 @@ mixin WalletChainInfoActionsMixin<T extends ConsumerStatefulWidget>
           coinModel.config.coinType.toUpperCase(),
         )) {
       addItem(
-        icon: Icon(Icons.collections_outlined, color: _blue, size: sw(40.0)),
+        icon: Icon(Icons.collections_outlined, color: _blue, size: 20.0),
         label: l10n.g_key_nft_gallery,
         onTap: () => pushAndClose(NftListPage(coinModel)),
       );
@@ -269,7 +271,7 @@ mixin WalletChainInfoActionsMixin<T extends ConsumerStatefulWidget>
       childs.add(_divider());
       childs.add(
         _buildSheetItem(
-          icon: Icon(Icons.delete_outline, color: danger, size: sw(40.0)),
+          icon: Icon(Icons.delete_outline, color: danger, size: 20.0),
           label: S.of(context).g_key_remove_network,
           onTap: () async {
             final confirmed = await tipsDialog2(
@@ -334,21 +336,20 @@ mixin WalletChainInfoActionsMixin<T extends ConsumerStatefulWidget>
       Color color,
       VoidCallback onTap,
     ) {
-      final sw = ScreenUtil().setWidth;
       return Expanded(
         child: InkWell(
           onTap: onTap,
           child: Container(
-            padding: EdgeInsets.all(sw(30)),
+            padding: EdgeInsets.all(AppSpacing.space8),
             alignment: Alignment.centerLeft,
             child: Row(
               children: [
                 SizedBox(
-                  width: sw(40.0),
-                  height: sw(40.0),
+                  width: 20.0,
+                  height: 20.0,
                   child: Image.asset(asset, color: color),
                 ),
-                SizedBox(width: sw(20.0)),
+                SizedBox(width: AppSpacing.space4),
                 Text(label, style: AppTypography.body.copyWith(color: color)),
               ],
             ),
@@ -383,8 +384,7 @@ mixin WalletChainInfoActionsMixin<T extends ConsumerStatefulWidget>
 
   Color get _blue => AppColorTokens.of(context).brand;
 
-  Divider _divider() =>
-      Divider(height: ScreenUtil().setWidth(1), indent: 0, endIndent: 0);
+  Divider _divider() => Divider(height: 0.5, indent: 0, endIndent: 0);
 
   Widget _buildSheetItem({
     required Widget icon,
@@ -392,18 +392,20 @@ mixin WalletChainInfoActionsMixin<T extends ConsumerStatefulWidget>
     required VoidCallback onTap,
     Widget? trailing,
   }) {
-    final sw = ScreenUtil().setWidth;
     return InkWell(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.all(sw(30)),
+        padding: EdgeInsets.all(AppSpacing.space8),
         alignment: Alignment.centerLeft,
         child: Row(
           children: [
-            SizedBox(width: sw(40.0), height: sw(40.0), child: icon),
-            SizedBox(width: sw(20.0)),
+            SizedBox(width: 20.0, height: 20.0, child: icon),
+            SizedBox(width: AppSpacing.space4),
             Text(label, style: AppTypography.body.copyWith(color: _blue)),
-            if (trailing != null) ...[SizedBox(width: sw(10.0)), trailing],
+            if (trailing != null) ...[
+              SizedBox(width: AppSpacing.space2),
+              trailing,
+            ],
           ],
         ),
       ),

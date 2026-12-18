@@ -54,7 +54,7 @@ mixin _CreateFinishContentMixin on ConsumerState<CreateFinish> {
       child: Container(
         width: double.infinity,
         alignment: Alignment.center,
-        margin: EdgeInsets.only(bottom: ScreenUtil().setWidth(60.0)),
+        margin: EdgeInsets.only(bottom: 30.0),
         child: Text(
           label,
           style: AppTypography.body.copyWith(
@@ -95,11 +95,11 @@ mixin _CreateFinishContentMixin on ConsumerState<CreateFinish> {
   }
 
   Widget _centeredImage(String asset, double size) {
-    final w = ScreenUtil().setWidth(size);
+    final w = (size) * 0.5;
     return Container(
       height: w,
       width: w,
-      margin: EdgeInsets.only(bottom: ScreenUtil().setWidth(50.0)),
+      margin: EdgeInsets.only(bottom: AppSpacing.space12),
       child: Image.asset(
         asset,
         height: double.infinity,
@@ -130,8 +130,8 @@ mixin _CreateFinishContentMixin on ConsumerState<CreateFinish> {
 
   Widget _progressDot({required double width}) {
     return Container(
-      height: ScreenUtil().setWidth(10.0),
-      width: ScreenUtil().setWidth(width),
+      height: AppSpacing.space2,
+      width: (width) * 0.5,
       decoration: BoxDecoration(
         borderRadius: AppRadius.brSm,
         color: _themeColor(AppThemeKeys.mainBlueColor.name),
@@ -209,7 +209,7 @@ mixin _CreateFinishContentMixin on ConsumerState<CreateFinish> {
                 _centeredImage("assets/home/create_successful.png", 320.0),
                 _titleText(S.of(context).g_key_wallet_c22),
                 _subtitleText(S.of(context).g_key_wallet_c23),
-                SizedBox(height: ScreenUtil().setWidth(248)),
+                SizedBox(height: 124.0),
               ],
             ),
           ),
@@ -229,17 +229,17 @@ mixin _CreateFinishContentMixin on ConsumerState<CreateFinish> {
   }
 
   Widget _buildLoadingSpinner() {
-    final spinnerSize = ScreenUtil().setWidth(100.0);
+    final spinnerSize = 50.0;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Container(
-          height: ScreenUtil().setWidth(160.0),
-          width: ScreenUtil().setWidth(160.0),
+          height: 80.0,
+          width: 80.0,
           padding: EdgeInsets.all(AppSpacing.space8),
           decoration: BoxDecoration(
             color: _themeColor(AppThemeKeys.mainButtonBgColor3.name),
-            borderRadius: BorderRadius.circular(ScreenUtil().setWidth(80.0)),
+            borderRadius: BorderRadius.circular(40.0),
           ),
           alignment: Alignment.center,
           child: Stack(
@@ -257,8 +257,8 @@ mixin _CreateFinishContentMixin on ConsumerState<CreateFinish> {
                   width: spinnerSize,
                   alignment: Alignment.center,
                   child: Container(
-                    height: ScreenUtil().setWidth(48.0),
-                    width: ScreenUtil().setWidth(48.0),
+                    height: AppSpacing.space12,
+                    width: AppSpacing.space12,
                     decoration: BoxDecoration(
                       color: _themeColor(AppThemeKeys.backGroundColor.name),
                       borderRadius: AppRadius.brLg,
@@ -266,8 +266,8 @@ mixin _CreateFinishContentMixin on ConsumerState<CreateFinish> {
                     alignment: Alignment.center,
                     child: Image.asset(
                       "assets/home/money.png",
-                      width: ScreenUtil().setWidth(28.0),
-                      height: ScreenUtil().setWidth(28.0),
+                      width: 14.0,
+                      height: 14.0,
                     ),
                   ),
                 ),
@@ -281,7 +281,7 @@ mixin _CreateFinishContentMixin on ConsumerState<CreateFinish> {
 
   Widget _buildImportFinishImage() {
     return SizedBox(
-      height: ScreenUtil().setWidth(560.0),
+      height: 280.0,
       width: double.infinity,
       child: Stack(
         children: [
@@ -296,14 +296,14 @@ mixin _CreateFinishContentMixin on ConsumerState<CreateFinish> {
           Positioned(
             left: 0,
             right: 0,
-            bottom: ScreenUtil().setWidth(50.0),
+            bottom: AppSpacing.space12,
             child: Container(
-              height: ScreenUtil().setWidth(200.0),
+              height: 100.0,
               alignment: Alignment.center,
               child: Image.asset(
                 "assets/home/ast_big.png",
-                height: ScreenUtil().setWidth(200.0),
-                width: ScreenUtil().setWidth(200.0),
+                height: 100.0,
+                width: 100.0,
                 fit: BoxFit.cover,
               ),
             ),
@@ -354,7 +354,7 @@ mixin _CreateFinishContentMixin on ConsumerState<CreateFinish> {
                           .toList(),
                 ),
               ),
-              SizedBox(height: ScreenUtil().setWidth(248)),
+              SizedBox(height: 124.0),
             ],
           ),
         ),

@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/features/wallet/pages/perps/perp_market_details_sheet.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/pages/perps/hyperliquid_service.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -212,7 +212,7 @@ class _PerpsPageState extends State<PerpsPage>
               ),
               child: Icon(
                 Icons.visibility_outlined,
-                size: ScreenUtil().setWidth(28),
+                size: 14.0,
                 color: c.warning,
               ),
             ),
@@ -346,8 +346,8 @@ class _PerpsPageState extends State<PerpsPage>
                   children: [
                     // Brand-tinted circular badge with the coin initial.
                     Container(
-                      width: ScreenUtil().setWidth(44),
-                      height: ScreenUtil().setWidth(44),
+                      width: 22.0,
+                      height: 22.0,
                       decoration: BoxDecoration(
                         color: c.brand.withValues(alpha: 0.12),
                         shape: BoxShape.circle,
@@ -451,7 +451,7 @@ class _PerpsPageState extends State<PerpsPage>
             ? S.of(context).g_ui3_long
             : S.of(context).g_ui3_short;
         return Container(
-          margin: EdgeInsets.only(bottom: ScreenUtil().setWidth(8)),
+          margin: EdgeInsets.only(bottom: AppSpacing.space2),
           padding: EdgeInsets.all(AppSpacing.space4),
           decoration: BoxDecoration(
             color: AppColorTokens.of(context).bgSurface,
@@ -595,7 +595,7 @@ class _PerpsPageState extends State<PerpsPage>
                   child: Icon(
                     o.isBuy ? Icons.arrow_upward : Icons.arrow_downward,
                     color: sideColor,
-                    size: ScreenUtil().setWidth(22),
+                    size: AppSpacing.space6,
                   ),
                 ),
                 SizedBox(width: AppSpacing.space4),
@@ -655,11 +655,7 @@ class _PerpsPageState extends State<PerpsPage>
               color: c.brand.withValues(alpha: 0.08),
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              icon,
-              size: ScreenUtil().setWidth(48),
-              color: c.textSubtitle,
-            ),
+            child: Icon(icon, size: AppSpacing.space12, color: c.textSubtitle),
           ),
           SizedBox(height: AppSpacing.space4),
           Text(

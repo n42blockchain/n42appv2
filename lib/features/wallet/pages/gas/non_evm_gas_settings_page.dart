@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/models/non_evm_fee_model.dart';
 import 'package:n42_wallet/features/wallet/widgets/non_evm_fee_selector.dart';
@@ -176,11 +176,7 @@ class _NonEvmGasSettingsPageState extends State<NonEvmGasSettingsPage> {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.tune,
-                size: ScreenUtil().setWidth(36),
-                color: blueColor,
-              ),
+              Icon(Icons.tune, size: AppSpacing.space8, color: blueColor),
               SizedBox(width: AppSpacing.space4),
               Flexible(
                 child: Text(

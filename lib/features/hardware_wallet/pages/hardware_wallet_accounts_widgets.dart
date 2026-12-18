@@ -24,17 +24,13 @@ class _HWNotConnectedView extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final subtitle = _hwSubtitleColor(context);
-    final su = ScreenUtil();
+
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.bluetooth_disabled,
-            size: su.setWidth(80),
-            color: subtitle,
-          ),
-          SizedBox(height: su.setWidth(20)),
+          Icon(Icons.bluetooth_disabled, size: 40.0, color: subtitle),
+          SizedBox(height: AppSpacing.space4),
           Text(
             s.g_key_hw_not_connected,
             style: AppTypography.headline.copyWith(
@@ -42,7 +38,7 @@ class _HWNotConnectedView extends StatelessWidget {
               color: subtitle,
             ),
           ),
-          SizedBox(height: su.setWidth(20)),
+          SizedBox(height: 10.0),
           ElevatedButton(onPressed: onGoBack, child: Text(s.g_key_hw_go_back)),
         ],
       ),
@@ -58,30 +54,29 @@ class _HWDeviceInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final su = ScreenUtil();
     return Container(
-      margin: EdgeInsets.all(su.setWidth(30)),
-      padding: EdgeInsets.all(su.setWidth(20)),
+      margin: EdgeInsets.all(AppSpacing.space8),
+      padding: EdgeInsets.all(10.0),
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgSurface,
-        borderRadius: BorderRadius.circular(su.setWidth(12)),
+        borderRadius: BorderRadius.circular(6.0),
       ),
       child: Row(
         children: [
           Container(
-            width: su.setWidth(48),
-            height: su.setWidth(48),
+            width: AppSpacing.space12,
+            height: AppSpacing.space12,
             decoration: BoxDecoration(
               color: AppColorTokens.of(context).success.withAlpha(30),
-              borderRadius: BorderRadius.circular(su.setWidth(12)),
+              borderRadius: BorderRadius.circular(6.0),
             ),
             child: Icon(
               Icons.check_circle,
               color: AppColorTokens.of(context).success,
-              size: su.setWidth(28),
+              size: 14.0,
             ),
           ),
-          SizedBox(width: su.setWidth(16)),
+          SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -124,11 +119,10 @@ class _HWCoinSelector extends StatelessWidget {
     final blueColor = _hwBlueColor(context);
     final textColor = _hwTextColor(context);
     final subtitle = _hwSubtitleColor(context);
-    final su = ScreenUtil();
 
     return Container(
       height: AppTouch.scaled(80),
-      margin: EdgeInsets.symmetric(horizontal: su.setWidth(30)),
+      margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         itemCount: coins.length,
@@ -139,16 +133,13 @@ class _HWCoinSelector extends StatelessWidget {
           return GestureDetector(
             onTap: () => onCoinSelected(coin['symbol']!),
             child: Container(
-              margin: EdgeInsets.only(right: su.setWidth(12)),
-              padding: EdgeInsets.symmetric(
-                horizontal: su.setWidth(20),
-                vertical: su.setWidth(12),
-              ),
+              margin: EdgeInsets.only(right: 6.0),
+              padding: EdgeInsets.symmetric(horizontal: 10.0, vertical: 6.0),
               decoration: BoxDecoration(
                 color: isSelected
                     ? blueColor
                     : AppColorTokens.of(context).bgSurface,
-                borderRadius: BorderRadius.circular(su.setWidth(20)),
+                borderRadius: BorderRadius.circular(10.0),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -160,7 +151,7 @@ class _HWCoinSelector extends StatelessWidget {
                       color: isSelected ? Colors.white : textColor,
                     ),
                   ),
-                  SizedBox(width: su.setWidth(8)),
+                  SizedBox(width: AppSpacing.space2),
                   Text(
                     coin['name']!,
                     style: AppTypography.caption.copyWith(
@@ -185,19 +176,19 @@ class _HWLoadingView extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = S.of(context);
     final subtitle = _hwSubtitleColor(context);
-    final su = ScreenUtil();
+
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const CircularProgressIndicator(),
-          SizedBox(height: su.setWidth(20)),
+          SizedBox(height: 10.0),
           Text(
             s.g_key_hw_loading_accounts,
             textAlign: TextAlign.center,
             style: AppTypography.bodySm.copyWith(color: subtitle),
           ),
-          SizedBox(height: su.setWidth(8)),
+          SizedBox(height: AppSpacing.space2),
           Text(
             s.g_key_hw_loading_hint,
             textAlign: TextAlign.center,
@@ -219,28 +210,28 @@ class _HWEmptyAccountsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final subtitle = _hwSubtitleColor(context);
-    final su = ScreenUtil();
+
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
             Icons.account_balance_wallet_outlined,
-            size: su.setWidth(60),
+            size: 30.0,
             color: subtitle,
           ),
-          SizedBox(height: su.setWidth(16)),
+          SizedBox(height: AppSpacing.space4),
           Text(
             S.of(context).g_key_hw_no_accounts_found,
             style: AppTypography.body.copyWith(color: subtitle),
           ),
-          SizedBox(height: su.setWidth(8)),
+          SizedBox(height: AppSpacing.space2),
           Text(
             S.of(context).g_key_hw_open_ledger_app_hint(appName),
             textAlign: TextAlign.center,
             style: AppTypography.caption.copyWith(color: subtitle),
           ),
-          SizedBox(height: su.setWidth(20)),
+          SizedBox(height: 10.0),
           ElevatedButton(
             onPressed: onRetry,
             child: Text(S.of(context).g_key_aa_retry),
@@ -260,9 +251,8 @@ class _HWLoadMoreButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final su = ScreenUtil();
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: su.setWidth(16)),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
       child: isLoading
           ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
           : TextButton(
@@ -294,14 +284,13 @@ class _HWAccountItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final blueColor = _hwBlueColor(context);
     final textColor = _hwTextColor(context);
-    final su = ScreenUtil();
 
     return Container(
-      margin: EdgeInsets.only(bottom: su.setWidth(12)),
-      padding: EdgeInsets.all(su.setWidth(20)),
+      margin: EdgeInsets.only(bottom: 6.0),
+      padding: EdgeInsets.all(10.0),
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgSurface,
-        borderRadius: BorderRadius.circular(su.setWidth(12)),
+        borderRadius: BorderRadius.circular(6.0),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -309,8 +298,8 @@ class _HWAccountItem extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: su.setWidth(40),
-                height: su.setWidth(40),
+                width: 20.0,
+                height: 20.0,
                 decoration: BoxDecoration(
                   color: blueColor.withAlpha(30),
                   shape: BoxShape.circle,
@@ -325,7 +314,7 @@ class _HWAccountItem extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(width: su.setWidth(12)),
+              SizedBox(width: 6.0),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -336,7 +325,7 @@ class _HWAccountItem extends StatelessWidget {
                         color: textColor,
                       ),
                     ),
-                    SizedBox(height: su.setWidth(4)),
+                    SizedBox(height: 2.0),
                     Text(
                       account.derivationPath,
                       style: AppTypography.caption.copyWith(
@@ -349,7 +338,11 @@ class _HWAccountItem extends StatelessWidget {
               IconButton(
                 tooltip: S.of(context).g_key_119,
                 onPressed: () => onCopy(account.address),
-                icon: Icon(Icons.copy, color: blueColor, size: su.setWidth(28)),
+                icon: Icon(
+                  Icons.copy,
+                  color: blueColor,
+                  size: AppSpacing.space6,
+                ),
               ),
               IconButton(
                 tooltip: S.of(context).g_key_hw_add,
@@ -357,18 +350,18 @@ class _HWAccountItem extends StatelessWidget {
                 icon: Icon(
                   Icons.add_circle_outline,
                   color: AppColorTokens.of(context).success,
-                  size: su.setWidth(28),
+                  size: 14.0,
                 ),
               ),
             ],
           ),
-          SizedBox(height: su.setWidth(12)),
+          SizedBox(height: 6.0),
           Container(
             width: double.infinity,
-            padding: EdgeInsets.all(su.setWidth(12)),
+            padding: EdgeInsets.all(6.0),
             decoration: BoxDecoration(
               color: blueColor.withAlpha(10),
-              borderRadius: BorderRadius.circular(su.setWidth(8)),
+              borderRadius: BorderRadius.circular(AppSpacing.space2),
             ),
             child: Text(
               account.address,

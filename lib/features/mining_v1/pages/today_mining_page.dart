@@ -32,7 +32,7 @@ import 'package:n42_wallet/features/widgets/loading.dart';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:intl/intl.dart';
 import 'package:web3dart/web3dart.dart';
 import 'package:n42_wallet/generated/l10n.dart';

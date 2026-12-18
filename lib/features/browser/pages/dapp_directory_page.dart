@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -130,7 +130,7 @@ class _DAppDirectoryPageState extends State<DAppDirectoryPage>
     final host = Uri.tryParse(dapp.url)?.host ?? dapp.url;
     final letter = dapp.name.isNotEmpty ? dapp.name[0].toUpperCase() : '?';
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
-    final radius = ScreenUtil().setWidth(20);
+    final radius = 10.0;
 
     return Padding(
       padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
@@ -182,11 +182,7 @@ class _DAppDirectoryPageState extends State<DAppDirectoryPage>
                   ],
                 ),
               ),
-              Icon(
-                Icons.chevron_right,
-                color: subtitleColor,
-                size: ScreenUtil().setWidth(40),
-              ),
+              Icon(Icons.chevron_right, color: subtitleColor, size: 20.0),
             ],
           ),
         ),
@@ -196,8 +192,8 @@ class _DAppDirectoryPageState extends State<DAppDirectoryPage>
 
   Widget _buildAvatar(String letter) {
     return Container(
-      width: ScreenUtil().setWidth(80),
-      height: ScreenUtil().setWidth(80),
+      width: 40.0,
+      height: 40.0,
       decoration: BoxDecoration(
         color: _colorForLetter(letter),
         borderRadius: AppRadius.brMd,

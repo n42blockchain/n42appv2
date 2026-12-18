@@ -31,12 +31,8 @@ mixin _AddressBookListItemMixin on State<AddressBookList> {
       background: Container(
         alignment: Alignment.centerRight,
         color: AppColorTokens.of(context).danger,
-        padding: EdgeInsets.only(right: ScreenUtil().setWidth(48)),
-        child: Icon(
-          Icons.delete_outline,
-          color: Colors.white,
-          size: ScreenUtil().setWidth(52),
-        ),
+        padding: EdgeInsets.only(right: AppSpacing.space12),
+        child: Icon(Icons.delete_outline, color: Colors.white, size: 26.0),
       ),
       child: _buildItemContent(
         context,
@@ -143,11 +139,7 @@ mixin _AddressBookListItemMixin on State<AddressBookList> {
                 ),
 
                 if (!isPickerMode)
-                  Icon(
-                    Icons.chevron_right,
-                    size: ScreenUtil().setWidth(40),
-                    color: subtitleText,
-                  ),
+                  Icon(Icons.chevron_right, size: 20.0, color: subtitleText),
               ],
             ),
           ),
@@ -160,8 +152,8 @@ mixin _AddressBookListItemMixin on State<AddressBookList> {
     final name = info.name ?? '';
     final initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
     final bgColor = _avatarColor(name);
-    final avatarSize = ScreenUtil().setWidth(72);
-    final badgeSize = ScreenUtil().setWidth(26);
+    final avatarSize = 36.0;
+    final badgeSize = AppSpacing.space6;
 
     return Stack(
       clipBehavior: Clip.none,
@@ -180,8 +172,8 @@ mixin _AddressBookListItemMixin on State<AddressBookList> {
           ),
         ),
         Positioned(
-          right: -ScreenUtil().setWidth(4),
-          bottom: -ScreenUtil().setWidth(4),
+          right: -2.0,
+          bottom: -2.0,
           child: Container(
             width: badgeSize,
             height: badgeSize,

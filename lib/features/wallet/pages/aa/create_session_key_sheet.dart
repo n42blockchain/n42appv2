@@ -3,7 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet/aa/models/smart_account.dart';
@@ -120,7 +120,7 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
         decoration: BoxDecoration(
           color: _themeColor(AppThemeKeys.itemBgColor.name),
           borderRadius: BorderRadius.vertical(
-            top: Radius.circular(ScreenUtil().setWidth(24)),
+            top: Radius.circular(AppSpacing.space6),
           ),
         ),
         child: Column(
@@ -206,11 +206,11 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
 
   Widget _buildDragHandle() {
     return Padding(
-      padding: EdgeInsets.only(top: ScreenUtil().setWidth(12)),
+      padding: EdgeInsets.only(top: 6.0),
       child: Center(
         child: Container(
-          width: ScreenUtil().setWidth(40),
-          height: ScreenUtil().setWidth(4),
+          width: 20.0,
+          height: 2.0,
           decoration: BoxDecoration(
             color: AppColorTokens.of(context).textTertiary.withAlpha(50),
             borderRadius: BorderRadius.circular(2),
@@ -280,7 +280,7 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
     final c = AppColorTokens.of(context);
 
     return Wrap(
-      spacing: ScreenUtil().setWidth(10),
+      spacing: AppSpacing.space2,
       children: _expiryOptions.map((opt) {
         final isSelected = _expiry == opt.duration;
         return AppTapArea(
@@ -335,8 +335,8 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
             ),
             child: _isSaving
                 ? SizedBox(
-                    height: ScreenUtil().setWidth(24),
-                    width: ScreenUtil().setWidth(24),
+                    height: AppSpacing.space6,
+                    width: AppSpacing.space6,
                     child: const CircularProgressIndicator(
                       color: Colors.white,
                       strokeWidth: 2,

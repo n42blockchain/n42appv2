@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
@@ -249,7 +249,7 @@ class _NftBatchSendPageState extends State<NftBatchSendPage> {
         Expanded(
           child: LinearProgressIndicator(
             value: total == 0 ? 0 : _successCount / total,
-            minHeight: ScreenUtil().setWidth(6),
+            minHeight: AppSpacing.space2,
             color: tokens.brand,
             backgroundColor: tokens.textSubtitle.withAlpha(35),
           ),
@@ -298,8 +298,8 @@ class _NftBatchSendPageState extends State<NftBatchSendPage> {
       leading: ClipRRect(
         borderRadius: AppRadius.brSm,
         child: SizedBox(
-          width: ScreenUtil().setWidth(48),
-          height: ScreenUtil().setWidth(48),
+          width: AppSpacing.space12,
+          height: AppSpacing.space12,
           child: item.nft.imageUrl?.isNotEmpty == true
               ? Image.network(
                   item.nft.imageUrl!,

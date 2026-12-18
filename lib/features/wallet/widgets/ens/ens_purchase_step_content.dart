@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/services/ens_registration_service.dart';
@@ -110,7 +110,7 @@ class EnsPurchaseStepContent extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: ScreenUtil().setWidth(24), color: _blue(context)),
+          Icon(icon, size: AppSpacing.space6, color: _blue(context)),
           SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Text(
@@ -170,8 +170,8 @@ class EnsPurchaseStepContent extends StatelessWidget {
       child: Column(
         children: [
           SizedBox(
-            width: ScreenUtil().setWidth(120),
-            height: ScreenUtil().setWidth(120),
+            width: 60.0,
+            height: 60.0,
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -225,7 +225,7 @@ class EnsPurchaseStepContent extends StatelessWidget {
         children: [
           Icon(
             Icons.check_circle,
-            size: ScreenUtil().setWidth(80),
+            size: 40.0,
             color: AppColorTokens.of(context).success,
           ),
           SizedBox(height: AppSpacing.space4),
@@ -283,7 +283,7 @@ class EnsPurchaseStepContent extends StatelessWidget {
         children: [
           Icon(
             Icons.error,
-            size: ScreenUtil().setWidth(64),
+            size: AppSpacing.space16,
             color: AppColorTokens.of(context).danger,
           ),
           SizedBox(height: AppSpacing.space4),

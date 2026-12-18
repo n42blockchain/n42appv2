@@ -61,9 +61,7 @@ extension on _HomeDrawPageState {
                     width: AppTouch.target,
                     height: AppTouch.target,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(
-                        ScreenUtil().setWidth(36),
-                      ),
+                      borderRadius: BorderRadius.circular(AppSpacing.space8),
                       boxShadow: [
                         BoxShadow(
                           color: AppColorTokens.of(context).brand
@@ -162,7 +160,7 @@ extension on _HomeDrawPageState {
               onTap: _openChat,
               borderRadius: AppRadius.brXl,
               child: Container(
-                // >=88.w（44dp 触控红线，§2.1 按钮标准）
+                // >=44.0（44dp 触控红线，§2.1 按钮标准）
                 constraints: BoxConstraints(minHeight: AppTouch.target),
                 alignment: Alignment.center,
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
@@ -171,7 +169,7 @@ extension on _HomeDrawPageState {
                   children: [
                     Icon(
                       Icons.person_add_rounded,
-                      size: ScreenUtil().setWidth(20),
+                      size: 10.0,
                       color: Colors.white,
                     ),
                     SizedBox(width: AppSpacing.space2),
@@ -261,7 +259,7 @@ extension on _HomeDrawPageState {
               children: [
                 Icon(
                   showWalletLogout ? Icons.logout_rounded : Icons.chat_rounded,
-                  size: ScreenUtil().setWidth(24),
+                  size: AppSpacing.space6,
                   color: showWalletLogout
                       ? dangerOnTint
                       : AppColorTokens.of(context).brand,

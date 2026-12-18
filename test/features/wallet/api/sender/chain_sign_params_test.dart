@@ -8,23 +8,39 @@ import 'package:n42_wallet/features/wallet/api/sender/vet_sender.dart';
 import 'package:n42_wallet/features/wallet/api/sender/xrp_sender.dart';
 
 void main() {
-  test('Cosmos rejects unsupported token and testnet signing before RPC', () async {
-    for (final testnet in [true, false]) {
-      final result = await CosmosSender().send(SendParams(
-        coinType: 'ATOM', fromAddress: '', toAddress: '', amount: 1,
-        decimals: 6, path: '', isTest: testnet,
-        contractAddress: testnet ? '' : 'token',
-      ));
-      expect(result.success, isFalse);
-      expect(result.error, contains(testnet ? 'testnet' : 'token'));
-    }
-  });
+  test(
+    'Cosmos rejects unsupported token and testnet signing before RPC',
+    () async {
+      for (final testnet in [true, false]) {
+        final result = await CosmosSender().send(
+          SendParams(
+            coinType: 'ATOM',
+            fromAddress: '',
+            toAddress: '',
+            amount: 1,
+            decimals: 6,
+            path: '',
+            isTest: testnet,
+            contractAddress: testnet ? '' : 'token',
+          ),
+        );
+        expect(result.success, isFalse);
+        expect(result.error, contains(testnet ? 'testnet' : 'token'));
+      }
+    },
+  );
 
-  test('Cosmos review quotes use the native denom of the selected chain', () async {
-    expect(await CosmosSender.quoteFee('ATOM', ''), BigInt.from(2000));
-    expect(await CosmosSender.quoteFee('INJ', ''), BigInt.parse('100000000000000'));
-    expect(await CosmosSender.quoteFee('unknown', ''), isNull);
-  });
+  test(
+    'Cosmos review quotes use the native denom of the selected chain',
+    () async {
+      expect(await CosmosSender.quoteFee('ATOM', ''), BigInt.from(2000));
+      expect(
+        await CosmosSender.quoteFee('INJ', ''),
+        BigInt.parse('100000000000000'),
+      );
+      expect(await CosmosSender.quoteFee('unknown', ''), isNull);
+    },
+  );
 
   group('cosmosFee', () {
     test('gas limit × floor price, rounded up', () {
@@ -105,10 +121,24 @@ void main() {
   });
 
   test('tonBounceable follows the address flag', () {
-    expect(tonBounceable('UQBm--PFwDv1yCeS-QTJ-L8oiUpqo9IT1BwgVptlSq3ts4DV'), isFalse);
-    expect(tonBounceable('0QBm--PFwDv1yCeS-QTJ-L8oiUpqo9IT1BwgVptlSq3ts4DV'), isFalse);
-    expect(tonBounceable('EQBm--PFwDv1yCeS-QTJ-L8oiUpqo9IT1BwgVptlSq3ts90Q'), isTrue);
-    expect(tonBounceable('0:66fbe3c5c03bf5c82792f904c9f8bf28894a6aa3d213d41c20569b654aaded'), isTrue);
+    expect(
+      tonBounceable('UQBm--PFwDv1yCeS-QTJ-L8oiUpqo9IT1BwgVptlSq3ts4DV'),
+      isFalse,
+    );
+    expect(
+      tonBounceable('0QBm--PFwDv1yCeS-QTJ-L8oiUpqo9IT1BwgVptlSq3ts4DV'),
+      isFalse,
+    );
+    expect(
+      tonBounceable('EQBm--PFwDv1yCeS-QTJ-L8oiUpqo9IT1BwgVptlSq3ts90Q'),
+      isTrue,
+    );
+    expect(
+      tonBounceable(
+        '0:66fbe3c5c03bf5c82792f904c9f8bf28894a6aa3d213d41c20569b654aaded',
+      ),
+      isTrue,
+    );
   });
 
   test('vetBlockRef is the first 8 bytes of the block ID', () {
@@ -191,11 +221,26 @@ void main() {
     });
     test('incomplete state and skipped transfers cannot confirm a send', () {
       expect(tonTxState(tx({})), -1);
-      expect(tonTxState({'transactions': [null]}), -1);
-      expect(tonTxState(tx({
-        'aborted': false, 'compute_ph': {'success': true},
-        'action': {'success': true, 'msgs_created': 0, 'skipped_actions': 1},
-      })), 2);
+      expect(
+        tonTxState({
+          'transactions': [null],
+        }),
+        -1,
+      );
+      expect(
+        tonTxState(
+          tx({
+            'aborted': false,
+            'compute_ph': {'success': true},
+            'action': {
+              'success': true,
+              'msgs_created': 0,
+              'skipped_actions': 1,
+            },
+          }),
+        ),
+        2,
+      );
     });
     test('malformed', () {
       expect(tonTxState({'error': 'x'}), -1);

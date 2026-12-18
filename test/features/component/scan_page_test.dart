@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:n42_wallet/features/component/pages/scan_page.dart';
@@ -95,30 +94,27 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpWidget(
-      ScreenUtilInit(
-        designSize: const Size(360, 690),
-        child: MaterialApp(
-          localizationsDelegates: [S.delegate],
-          supportedLocales: S.delegate.supportedLocales,
-          home: Builder(
-            builder: (context) => Scaffold(
-              body: Column(
-                children: [
-                  TextButton(
-                    key: const ValueKey('open_scanner'),
-                    onPressed: () async {
-                      final result = await Navigator.of(context).push<String>(
-                        MaterialPageRoute<String>(
-                          builder: (_) => const ScanPage(),
-                        ),
-                      );
-                      onResult(result);
-                    },
-                    child: const Text('Scan'),
-                  ),
-                  const Text('scanner host'),
-                ],
-              ),
+      MaterialApp(
+        localizationsDelegates: [S.delegate],
+        supportedLocales: S.delegate.supportedLocales,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Column(
+              children: [
+                TextButton(
+                  key: const ValueKey('open_scanner'),
+                  onPressed: () async {
+                    final result = await Navigator.of(context).push<String>(
+                      MaterialPageRoute<String>(
+                        builder: (_) => const ScanPage(),
+                      ),
+                    );
+                    onResult(result);
+                  },
+                  child: const Text('Scan'),
+                ),
+                const Text('scanner host'),
+              ],
             ),
           ),
         ),

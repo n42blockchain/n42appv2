@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/bridge/models/bridge_models.dart';
@@ -89,7 +89,7 @@ mixin BridgeHomeSectionsMixin
     final minutes = (route.estimatedSeconds / 60).ceil();
 
     return Padding(
-      padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(12)),
+      padding: EdgeInsets.only(bottom: 6.0),
       child: Material(
         // Card fill lives on the Material so the ripple stays visible.
         color: AppColorTokens.of(context).bgSurface,
@@ -118,14 +118,14 @@ mixin BridgeHomeSectionsMixin
                         borderRadius: AppRadius.brSm,
                         child: Image.network(
                           route.steps.first.toolLogoUri,
-                          width: ScreenUtil().setWidth(32),
-                          height: ScreenUtil().setWidth(32),
+                          width: AppSpacing.space8,
+                          height: AppSpacing.space8,
                           errorBuilder: (ctx, err, stack) =>
-                              Icon(Icons.link, size: ScreenUtil().setWidth(32)),
+                              Icon(Icons.link, size: AppSpacing.space8),
                         ),
                       )
                     else
-                      Icon(Icons.link, size: ScreenUtil().setWidth(32)),
+                      Icon(Icons.link, size: AppSpacing.space8),
                     SizedBox(width: AppSpacing.space2),
                     Expanded(
                       child: Text(
@@ -159,13 +159,11 @@ mixin BridgeHomeSectionsMixin
                       ),
                     if (isSelected)
                       Padding(
-                        padding: EdgeInsets.only(
-                          left: ScreenUtil().setWidth(8),
-                        ),
+                        padding: EdgeInsets.only(left: AppSpacing.space2),
                         child: Icon(
                           Icons.check_circle,
                           color: selectedColor,
-                          size: ScreenUtil().setWidth(32),
+                          size: AppSpacing.space8,
                         ),
                       ),
                   ],
@@ -221,8 +219,8 @@ mixin BridgeHomeSectionsMixin
                 if (route.steps.length > 1) ...[
                   SizedBox(height: AppSpacing.space4),
                   Wrap(
-                    spacing: ScreenUtil().setWidth(8),
-                    runSpacing: ScreenUtil().setWidth(4),
+                    spacing: AppSpacing.space2,
+                    runSpacing: 2.0,
                     children: route.steps.map((step) {
                       return Container(
                         padding: EdgeInsets.symmetric(
@@ -257,7 +255,7 @@ mixin BridgeHomeSectionsMixin
       children: [
         Icon(
           icon,
-          size: ScreenUtil().setWidth(26),
+          size: AppSpacing.space6,
           color: AppColorTokens.of(context).textSubtitle,
         ),
         SizedBox(width: AppSpacing.space2),
@@ -275,7 +273,7 @@ mixin BridgeHomeSectionsMixin
 
   Widget buildErrorMessage(BuildContext context, BridgeProvider provider) {
     return Container(
-      margin: EdgeInsets.only(top: ScreenUtil().setWidth(20)),
+      margin: EdgeInsets.only(top: 10.0),
       padding: EdgeInsets.all(AppSpacing.space4),
       decoration: BoxDecoration(
         color: AppColorTokens.resolve(context, AppThemeKeys.errorBgColor2.name),
@@ -286,7 +284,7 @@ mixin BridgeHomeSectionsMixin
           Icon(
             Icons.error_outline,
             color: AppColorTokens.of(context).danger,
-            size: ScreenUtil().setWidth(40),
+            size: 20.0,
           ),
           SizedBox(width: AppSpacing.space4),
           Expanded(

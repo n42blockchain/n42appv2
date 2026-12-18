@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/bridge/models/bridge_models.dart';
@@ -270,9 +270,7 @@ mixin BridgeHomeLogicMixin on ConsumerState<BridgeHomePage> {
       isScrollControlled: true,
       backgroundColor: AppColorTokens.of(context).bgBase,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(ScreenUtil().setWidth(20)),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(10.0)),
       ),
       builder: (context) {
         return DraggableScrollableSheet(
@@ -306,8 +304,8 @@ mixin BridgeHomeLogicMixin on ConsumerState<BridgeHomePage> {
                                 borderRadius: AppRadius.brMd,
                                 child: Image.network(
                                   token.logoUri,
-                                  width: ScreenUtil().setWidth(48),
-                                  height: ScreenUtil().setWidth(48),
+                                  width: AppSpacing.space12,
+                                  height: AppSpacing.space12,
                                   errorBuilder: (ctx, err, stack) =>
                                       const Icon(Icons.token),
                                 ),

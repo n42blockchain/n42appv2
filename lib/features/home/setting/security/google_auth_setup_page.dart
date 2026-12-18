@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/app/app_globals.dart';
 import 'package:n42_wallet/core/security/totp_util.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
@@ -93,7 +93,7 @@ class _GoogleAuthSetupPageState extends State<GoogleAuthSetupPage> {
                   child: QrImageView(
                     data: _otpAuthUri,
                     version: QrVersions.auto,
-                    size: ScreenUtil().setWidth(400.0),
+                    size: 200.0,
                     backgroundColor: Colors.white,
                   ),
                 ),
@@ -123,7 +123,7 @@ class _GoogleAuthSetupPageState extends State<GoogleAuthSetupPage> {
                               ? Icons.keyboard_arrow_up
                               : Icons.keyboard_arrow_down,
                           color: mainBlue,
-                          size: ScreenUtil().setWidth(32.0),
+                          size: AppSpacing.space8,
                         ),
                       ],
                     ),
@@ -166,11 +166,7 @@ class _GoogleAuthSetupPageState extends State<GoogleAuthSetupPage> {
                               ),
                             ),
                           ),
-                          Icon(
-                            Icons.copy,
-                            color: subtitleColor,
-                            size: ScreenUtil().setWidth(36.0),
-                          ),
+                          Icon(Icons.copy, color: subtitleColor, size: 18.0),
                         ],
                       ),
                     ),
@@ -237,9 +233,7 @@ class _GoogleAuthSetupPageState extends State<GoogleAuthSetupPage> {
                     // White label needs the 4.5:1 brand fill shade.
                     backgroundColor: AppColorTokens.of(context).brandFill,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        ScreenUtil().setWidth(44.0),
-                      ),
+                      borderRadius: BorderRadius.circular(AppSpacing.space12),
                     ),
                   ),
                   child: Text(

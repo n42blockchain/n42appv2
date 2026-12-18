@@ -2,7 +2,6 @@ import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class TaskValueBar extends StatelessWidget {
   const TaskValueBar({super.key});
@@ -10,7 +9,7 @@ class TaskValueBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: ScreenUtil().setWidth(72),
+      height: 36.0,
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -23,8 +22,8 @@ class TaskValueBar extends StatelessWidget {
           ],
         ),
         borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(ScreenUtil().setWidth(30)),
-          topRight: Radius.circular(ScreenUtil().setWidth(30)),
+          topLeft: Radius.circular(AppSpacing.space8),
+          topRight: Radius.circular(AppSpacing.space8),
         ),
       ),
       child: Row(
@@ -33,7 +32,7 @@ class TaskValueBar extends StatelessWidget {
           Expanded(
             flex: 1,
             child: Padding(
-              padding: EdgeInsets.only(left: ScreenUtil().setWidth(48)),
+              padding: EdgeInsets.only(left: AppSpacing.space12),
               child: Text(
                 S.current.g_key_wallet_k54,
                 style: AppTypography.body.copyWith(
@@ -63,7 +62,7 @@ class TaskValueBar extends StatelessWidget {
           Expanded(
             flex: 1,
             child: Padding(
-              padding: EdgeInsets.only(right: ScreenUtil().setWidth(48)),
+              padding: EdgeInsets.only(right: AppSpacing.space12),
               child: Text(
                 // "Time",
                 S.of(context).g_key_wallet_k25,

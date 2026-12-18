@@ -26,25 +26,21 @@ void main() {
       'title': 'Transaction Failed',
       'status': 400,
       'extras': {
-        'result_codes': {
-          'transaction': 'tx_bad_seq',
-        },
+        'result_codes': {'transaction': 'tx_bad_seq'},
       },
     };
 
     test('Horizon transaction_failed is an explicit rejection', () async {
-      final result = await api(
-        HttpStatusResult(400, horizonFailed),
-      ).sendTransaction('AAAA');
+      final result = await api(HttpStatusResult(400, horizonFailed))
+          .sendTransaction('AAAA');
       expect(result.error, isTrue);
       expect(result.data, isA<BroadcastRejected>());
       expect(result.data.toString(), contains('tx_bad_seq'));
     });
 
     test('Horizon problem body as text is still recognised', () async {
-      final result = await api(
-        HttpStatusResult(400, jsonEncode(horizonFailed)),
-      ).sendTransaction('AAAA');
+      final result = await api(HttpStatusResult(400, jsonEncode(horizonFailed)))
+          .sendTransaction('AAAA');
       expect(result.data, isA<BroadcastRejected>());
     });
 
@@ -109,18 +105,17 @@ void main() {
     }
 
     test('accepted hash is still success', () async {
-      final result = await api(
-        HttpStatusResult(200, 'ab' * 32),
-      ).sendTransaction('00ff');
+      final result = await api(HttpStatusResult(200, 'ab' * 32))
+          .sendTransaction('00ff');
       expect(result.error, isFalse);
       expect(result.data, 'ab' * 32);
     });
   });
 
   group('NEAR submission', () {
-    final fixture =
-        jsonDecode(File('test/native/near_reference.json').readAsStringSync())
-            as Map;
+    final fixture = jsonDecode(
+      File('test/native/near_reference.json').readAsStringSync(),
+    ) as Map;
     final hex = fixture['transactionHashHex'] as String;
     final hash = Base58Encode(
       List.generate(
@@ -135,10 +130,7 @@ void main() {
         request: (_, _) async => {
           'error': {
             'name': 'HANDLER_ERROR',
-            'cause': {
-              'name': 'INVALID_TRANSACTION',
-              'info': {},
-            },
+            'cause': {'name': 'INVALID_TRANSACTION', 'info': {}},
           },
         },
       );
@@ -151,11 +143,16 @@ void main() {
         request: (_, _) async => {
           'result': {
             'transaction': {'hash': hash},
-            'status': {'Failure': {'ActionError': {}}},
+            'status': {
+              'Failure': {'ActionError': {}},
+            },
           },
         },
       );
-      expect((await api.sendTransaction(signed)).data, isA<BroadcastRejected>());
+      expect(
+        (await api.sendTransaction(signed)).data,
+        isA<BroadcastRejected>(),
+      );
     });
 
     for (final response in [

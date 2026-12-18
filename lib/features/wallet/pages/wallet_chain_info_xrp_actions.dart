@@ -12,7 +12,7 @@ import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dar
 import 'package:n42_wallet/features/widgets/sheet_bottom.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:intl/intl.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
@@ -35,7 +35,6 @@ mixin WalletChainInfoXrpActionsMixin<T extends ConsumerStatefulWidget>
   CoinModel get coinModel;
 
   void showActionButtonListWidget() {
-    final su = ScreenUtil();
     final s = S.of(context);
     final bool isTest = coinModel.isTest;
 
@@ -105,16 +104,16 @@ mixin WalletChainInfoXrpActionsMixin<T extends ConsumerStatefulWidget>
         child: InkWell(
           onTap: onTap,
           child: Container(
-            padding: EdgeInsets.all(su.setWidth(30)),
+            padding: EdgeInsets.all(AppSpacing.space8),
             alignment: Alignment.centerLeft,
             child: Row(
               children: [
                 SizedBox(
-                  width: su.setWidth(40.0),
-                  height: su.setWidth(40.0),
+                  width: 20.0,
+                  height: 20.0,
                   child: Image.asset(asset, color: color),
                 ),
-                SizedBox(width: su.setWidth(20.0)),
+                SizedBox(width: 10.0),
                 Text(
                   label,
                   style: AppTypography.headline.copyWith(
@@ -226,8 +225,7 @@ mixin WalletChainInfoXrpActionsMixin<T extends ConsumerStatefulWidget>
 
   Color get _blue => AppColorTokens.of(context).brand;
 
-  Divider _divider() =>
-      Divider(height: ScreenUtil().setWidth(1), indent: 0, endIndent: 0);
+  Divider _divider() => Divider(height: 0.5, indent: 0, endIndent: 0);
 
   Widget _buildSheetItem({
     required Widget icon,
@@ -241,11 +239,7 @@ mixin WalletChainInfoXrpActionsMixin<T extends ConsumerStatefulWidget>
         alignment: Alignment.centerLeft,
         child: Row(
           children: [
-            SizedBox(
-              width: ScreenUtil().setWidth(40.0),
-              height: ScreenUtil().setWidth(40.0),
-              child: icon,
-            ),
+            SizedBox(width: 20.0, height: 20.0, child: icon),
             SizedBox(width: AppSpacing.space4),
             Text(label, style: AppTypography.body.copyWith(color: _blue)),
           ],

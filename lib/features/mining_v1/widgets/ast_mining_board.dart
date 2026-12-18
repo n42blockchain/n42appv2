@@ -1,7 +1,7 @@
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 
 class ASTMiningBoard extends StatelessWidget {
@@ -22,7 +22,7 @@ class ASTMiningBoard extends StatelessWidget {
         children: [
           SizedBox(height: AppSpacing.space12),
           _buildBoard(context),
-          SizedBox(height: ScreenUtil().setWidth(72)),
+          SizedBox(height: 36.0),
           _buildItems(context),
           SizedBox(height: AppSpacing.space4),
         ],
@@ -46,12 +46,8 @@ class ASTMiningBoard extends StatelessWidget {
       children: [
         Row(
           children: [
-            Image.asset(
-              bigImage,
-              width: ScreenUtil().setWidth(216),
-              fit: BoxFit.cover,
-            ),
-            SizedBox(width: ScreenUtil().setWidth(34)),
+            Image.asset(bigImage, width: 108.0, fit: BoxFit.cover),
+            SizedBox(width: AppSpacing.space8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,7 +89,7 @@ class ASTMiningBoard extends StatelessWidget {
                         padding: EdgeInsets.all(AppSpacing.space2),
                         child: Image.asset(
                           "assets/mining/lock.png",
-                          width: ScreenUtil().setWidth(20),
+                          width: 10.0,
                         ),
                       ),
                       SizedBox(width: AppSpacing.space4),
@@ -112,7 +108,7 @@ class ASTMiningBoard extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(height: ScreenUtil().setWidth(36)),
+        SizedBox(height: 18.0),
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -211,13 +207,13 @@ class ASTMiningBoard extends StatelessWidget {
               color: AppColorTokens.of(context).brand,
               borderRadius: AppRadius.brSm,
             ),
-            width: ScreenUtil().setWidth(44),
-            height: ScreenUtil().setWidth(44),
+            width: 22.0,
+            height: 22.0,
             child: Center(
               child: Image.asset(
                 iconPath,
-                width: ScreenUtil().setWidth(24),
-                height: ScreenUtil().setWidth(24),
+                width: AppSpacing.space6,
+                height: AppSpacing.space6,
                 fit: BoxFit.cover,
               ),
             ),
@@ -227,7 +223,7 @@ class ASTMiningBoard extends StatelessWidget {
           Expanded(child: Text(desc, style: textStyle, maxLines: 2)),
           Image.asset(
             "assets/mining/duihao.png",
-            width: ScreenUtil().setWidth(20),
+            width: 10.0,
             fit: BoxFit.cover,
           ),
         ],
@@ -250,7 +246,7 @@ class ASTMiningBoard extends StatelessWidget {
         children: [
           Image.asset(
             iconPath,
-            width: ScreenUtil().setWidth(24),
+            width: AppSpacing.space6,
             fit: BoxFit.cover,
             color: AppColorTokens.of(context).textPrimary,
           ),

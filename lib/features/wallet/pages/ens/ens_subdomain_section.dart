@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/pages/ens/ens_chain_config.dart';
@@ -85,15 +85,13 @@ class EnsSubdomainSection extends StatelessWidget {
   }
 
   Widget _buildBody(BuildContext context) {
-    final scr = ScreenUtil();
-
     if (isLoading) {
       return Padding(
-        padding: EdgeInsets.symmetric(vertical: scr.setWidth(24)),
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.space6),
         child: const Center(child: CircularProgressIndicator()),
       );
     }
-    if (subdomains.isEmpty) return _buildEmptyState(context, scr);
+    if (subdomains.isEmpty) return _buildEmptyState(context);
     return ListView.separated(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -108,19 +106,19 @@ class EnsSubdomainSection extends StatelessWidget {
     );
   }
 
-  Widget _buildEmptyState(BuildContext context, ScreenUtil scr) {
+  Widget _buildEmptyState(BuildContext context) {
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: scr.setWidth(20)),
+      padding: EdgeInsets.symmetric(vertical: 10.0),
       child: Center(
         child: Column(
           children: [
             Icon(
               Icons.subdirectory_arrow_right,
-              size: scr.setWidth(48),
+              size: AppSpacing.space12,
               color: subtitleColor.withAlpha(100),
             ),
-            SizedBox(height: scr.setWidth(8)),
+            SizedBox(height: AppSpacing.space2),
             Text(
               S.of(context).g_key_ens_subdomain_empty,
               style: AppTypography.caption.copyWith(color: subtitleColor),
@@ -134,11 +132,7 @@ class EnsSubdomainSection extends StatelessWidget {
   Widget _buildCreateButton(BuildContext context) {
     return OutlinedButton.icon(
       onPressed: onCreate,
-      icon: Icon(
-        Icons.add,
-        size: ScreenUtil().setWidth(20),
-        color: domainChain.color,
-      ),
+      icon: Icon(Icons.add, size: AppSpacing.space4, color: domainChain.color),
       label: Text(
         S.of(context).g_key_ens_subdomain_create,
         style: TextStyle(color: domainChain.color),
@@ -146,7 +140,7 @@ class EnsSubdomainSection extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         side: BorderSide(color: domainChain.color.withAlpha(80)),
         shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-        minimumSize: Size(double.infinity, ScreenUtil().setWidth(80)),
+        minimumSize: Size(double.infinity, 40.0),
       ),
     );
   }
@@ -167,13 +161,12 @@ class _SubdomainItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scr = ScreenUtil();
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
     final mainTextColor = AppColorTokens.of(context).textPrimary;
-    final iconSize = scr.setWidth(40);
+    final iconSize = 20.0;
 
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: scr.setWidth(12)),
+      padding: EdgeInsets.symmetric(vertical: 6.0),
       child: Row(
         children: [
           Container(
@@ -181,15 +174,15 @@ class _SubdomainItem extends StatelessWidget {
             height: iconSize,
             decoration: BoxDecoration(
               color: domainChain.color.withAlpha(20),
-              borderRadius: BorderRadius.circular(scr.setWidth(20)),
+              borderRadius: BorderRadius.circular(10.0),
             ),
             child: Icon(
               Icons.subdirectory_arrow_right,
-              size: scr.setWidth(20),
+              size: 10.0,
               color: domainChain.color,
             ),
           ),
-          SizedBox(width: scr.setWidth(12)),
+          SizedBox(width: 6.0),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -24,7 +24,7 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/widgets/empty.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -359,7 +359,7 @@ class _WalletManageState extends ConsumerState<WalletManage> {
           SizedBox(width: AppSpacing.space4),
           Icon(
             Icons.arrow_forward_ios_sharp,
-            size: ScreenUtil().setWidth(30.0),
+            size: AppSpacing.space8,
             color: mainText,
           ),
         ],
@@ -383,7 +383,7 @@ class _WalletManageState extends ConsumerState<WalletManage> {
           SizedBox(width: AppSpacing.space2),
           Icon(
             Icons.arrow_forward_ios_sharp,
-            size: ScreenUtil().setWidth(30.0),
+            size: AppSpacing.space8,
             color: mainText,
           ),
         ],

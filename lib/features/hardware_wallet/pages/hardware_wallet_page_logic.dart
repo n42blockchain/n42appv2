@@ -201,7 +201,7 @@ extension _HardwareWalletPageLogic on _HardwareWalletPageState {
               Icon(
                 Icons.devices_other,
                 color: c.brand,
-                size: ScreenUtil().setWidth(32),
+                size: AppSpacing.space8,
               ),
               SizedBox(width: AppSpacing.space4),
               Text(
@@ -254,11 +254,7 @@ extension _HardwareWalletPageLogic on _HardwareWalletPageState {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.info_outline,
-                  color: c.brand,
-                  size: ScreenUtil().setWidth(28),
-                ),
+                Icon(Icons.info_outline, color: c.brand, size: 14.0),
                 SizedBox(width: AppSpacing.space4),
                 Expanded(
                   child: Text(
@@ -288,7 +284,7 @@ extension _HardwareWalletPageLogic on _HardwareWalletPageState {
       children: [
         Row(
           children: [
-            Icon(icon, color: c.brand, size: ScreenUtil().setWidth(28)),
+            Icon(icon, color: c.brand, size: 14.0),
             SizedBox(width: AppSpacing.space2),
             Text(
               brand,
@@ -317,11 +313,7 @@ extension _HardwareWalletPageLogic on _HardwareWalletPageState {
       padding: EdgeInsets.only(bottom: AppSpacing.space2),
       child: Row(
         children: [
-          Icon(
-            Icons.check_circle,
-            color: c.success,
-            size: ScreenUtil().setWidth(24),
-          ),
+          Icon(Icons.check_circle, color: c.success, size: AppSpacing.space6),
           SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Text(

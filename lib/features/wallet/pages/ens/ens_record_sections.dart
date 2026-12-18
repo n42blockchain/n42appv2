@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
@@ -109,7 +109,7 @@ class _RecordField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(16)),
+      padding: EdgeInsets.only(bottom: AppSpacing.space4),
       child: TextField(
         controller: controller,
         decoration: InputDecoration(

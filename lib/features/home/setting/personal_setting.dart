@@ -10,7 +10,6 @@ import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 part 'personal_setting_fields.dart';
 
@@ -52,16 +51,13 @@ class _PersonalSettingState extends State<PersonalSetting> {
 
   BoxDecoration get _bottomBorder => BoxDecoration(
     border: Border(
-      bottom: BorderSide(
-        width: ScreenUtil().setWidth(1.0),
-        color: AppColorTokens.of(context).border,
-      ),
+      bottom: BorderSide(width: 0.5, color: AppColorTokens.of(context).border),
     ),
   );
 
   Widget _buildFieldLabel(String text) {
     return Padding(
-      padding: EdgeInsets.only(top: ScreenUtil().setWidth(40.0)),
+      padding: EdgeInsets.only(top: 20.0),
       child: Text(
         text,
         style: AppTypography.body.copyWith(

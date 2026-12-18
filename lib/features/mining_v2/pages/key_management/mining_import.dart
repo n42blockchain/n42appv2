@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/features/mining_v2/api/mining_api.dart';
@@ -210,14 +210,14 @@ class _MiningImportState extends ConsumerState<MiningImport> {
                 S.of(context).g_mining_key_110,
                 rightWidget: _buildActionButtons(),
               ),
-              SizedBox(height: ScreenUtil().setWidth(_fieldSpacing)),
+              SizedBox(height: (_fieldSpacing) * 0.5),
               _buildEncryptedDataField(),
-              SizedBox(height: ScreenUtil().setWidth(_fieldSpacing)),
+              SizedBox(height: (_fieldSpacing) * 0.5),
               _buildTitleWidget(S.of(context).login_password),
-              SizedBox(height: ScreenUtil().setWidth(_fieldSpacing)),
+              SizedBox(height: (_fieldSpacing) * 0.5),
               _buildPasswordField(),
               if (_errorMessage.isNotEmpty) _buildErrorMessage(),
-              SizedBox(height: ScreenUtil().setWidth(_fieldSpacing)),
+              SizedBox(height: (_fieldSpacing) * 0.5),
             ],
           ),
         ),
@@ -296,7 +296,7 @@ class _MiningImportState extends ConsumerState<MiningImport> {
         FocusScope.of(context).requestFocus(_passwordFocusNode);
       },
       maxLines: 20,
-      height: ScreenUtil().setWidth(500),
+      height: 250.0,
       errorMessage: _encryptedDataErrorMessage,
       hintText: S.of(context).g_mining_key_112,
     );
@@ -318,12 +318,12 @@ class _MiningImportState extends ConsumerState<MiningImport> {
       hintText: S.of(context).g_mining_key_98(_passwordLength),
       obscure: obscure,
       rightWidget1: Container(
-        width: ScreenUtil().setWidth(50.0),
-        height: ScreenUtil().setWidth(50.0),
+        width: AppSpacing.space12,
+        height: AppSpacing.space12,
         alignment: Alignment.center,
         child: Image.asset(
           'assets/login/${obscure ? "icon_denglu_yincang" : "icon_denglu_xianshi"}.png',
-          width: ScreenUtil().setWidth(34.0),
+          width: AppSpacing.space8,
           color: AppColorTokens.of(context).brand,
         ),
       ),
@@ -334,9 +334,7 @@ class _MiningImportState extends ConsumerState<MiningImport> {
   /// 构建错误信息显示
   Widget _buildErrorMessage() {
     return Container(
-      margin: EdgeInsets.symmetric(
-        vertical: ScreenUtil().setWidth(_fieldSpacing),
-      ),
+      margin: EdgeInsets.symmetric(vertical: (_fieldSpacing) * 0.5),
       padding: EdgeInsets.all(AppSpacing.space4),
       width: double.infinity,
       decoration: BoxDecoration(

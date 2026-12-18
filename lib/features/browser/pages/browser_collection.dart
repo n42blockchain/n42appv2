@@ -5,7 +5,6 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/browser/api/browser_api.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class BrowserCollection extends StatefulWidget {
   final String title;
@@ -133,7 +132,7 @@ class BrowserCollectionState extends State<BrowserCollection> {
                     titleWidget(),
                     urlWidget(),
                     descWidget(),
-                    SizedBox(height: ScreenUtil().setWidth(120.0)),
+                    SizedBox(height: 60.0),
                   ],
                 ),
               ),
@@ -164,7 +163,7 @@ class BrowserCollectionState extends State<BrowserCollection> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            height: ScreenUtil().setWidth(40.0),
+            height: 20.0,
             child: Text(
               label,
               style: AppTypography.body.copyWith(
@@ -174,8 +173,8 @@ class BrowserCollectionState extends State<BrowserCollection> {
           ),
           Container(
             alignment: Alignment.center,
-            padding: EdgeInsets.only(left: ScreenUtil().setWidth(32.0)),
-            margin: EdgeInsets.only(top: ScreenUtil().setWidth(20.0)),
+            padding: EdgeInsets.only(left: AppSpacing.space8),
+            margin: EdgeInsets.only(top: 10.0),
             decoration: BoxDecoration(
               borderRadius: AppRadius.brMd,
               color: AppColorTokens.of(context).bgSurface,
@@ -242,7 +241,7 @@ class BrowserCollectionState extends State<BrowserCollection> {
     return Container(
       // minHeight, not height: a fixed 74px box squeezed the 44pt button
       // to 42pt@375 / 31pt@320.
-      constraints: BoxConstraints(minHeight: ScreenUtil().setWidth(148.0)),
+      constraints: BoxConstraints(minHeight: 74.0),
       width: double.infinity,
       color: AppColorTokens.of(context).bgBase,
       padding: EdgeInsets.all(AppSpacing.space8),

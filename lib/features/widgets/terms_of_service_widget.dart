@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -156,7 +156,7 @@ class _TermsOfServiceWidgetState extends State<TermsOfServiceWidget> {
                   Positioned.fill(child: _buildFailed(context)),
                 if (loaded)
                   Positioned(
-                    right: ScreenUtil().setWidth(30),
+                    right: AppSpacing.space8,
                     bottom: AppSpacing.space8,
                     child: Column(
                       children: [
@@ -164,7 +164,7 @@ class _TermsOfServiceWidgetState extends State<TermsOfServiceWidget> {
                           isDark,
                           Icons.keyboard_arrow_up,
                           _scrollToTop,
-                        
+
                           S.of(context).g_a11y_scroll_to_top,
                         ),
                         SizedBox(height: AppSpacing.space4),
@@ -172,7 +172,7 @@ class _TermsOfServiceWidgetState extends State<TermsOfServiceWidget> {
                           isDark,
                           Icons.keyboard_arrow_down,
                           _scrollToBottom,
-                        
+
                           S.of(context).g_a11y_scroll_to_bottom,
                         ),
                       ],
@@ -263,8 +263,8 @@ class _TermsOfServiceWidgetState extends State<TermsOfServiceWidget> {
     return Tooltip(
       message: label,
       child: Container(
-        width: ScreenUtil().setWidth(120),
-        height: ScreenUtil().setWidth(120),
+        width: 60.0,
+        height: 60.0,
         decoration: BoxDecoration(
           color: isDark
               ? AppColorTokens.of(context).textTertiary
@@ -285,7 +285,7 @@ class _TermsOfServiceWidgetState extends State<TermsOfServiceWidget> {
             customBorder: const CircleBorder(),
             child: Icon(
               icon,
-              size: ScreenUtil().setWidth(64),
+              size: AppSpacing.space16,
               color: AppColorTokens.of(context).brand,
             ),
           ),

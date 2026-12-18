@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/security/goplus_security_result.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -59,8 +59,8 @@ class ContractSecurityCard extends StatelessWidget {
       child: Row(
         children: [
           SizedBox(
-            width: ScreenUtil().setWidth(18),
-            height: ScreenUtil().setWidth(18),
+            width: AppSpacing.space4,
+            height: AppSpacing.space4,
             child: CircularProgressIndicator(
               strokeWidth: 2,
               color: AppColorTokens.of(context).textSubtitle,
@@ -130,7 +130,7 @@ class ContractSecurityCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: ScreenUtil().setWidth(20), color: color),
+              Icon(icon, size: 10.0, color: color),
               SizedBox(width: AppSpacing.space2),
               Flexible(
                 child: Text(
@@ -156,8 +156,8 @@ class ContractSecurityCard extends StatelessWidget {
           if (result.risks.isNotEmpty) ...[
             SizedBox(height: AppSpacing.space2),
             Wrap(
-              spacing: ScreenUtil().setWidth(6),
-              runSpacing: ScreenUtil().setWidth(4),
+              spacing: AppSpacing.space2,
+              runSpacing: 2.0,
               children: result.risks
                   .take(5)
                   .map((r) => _buildRiskChip(context, r))
@@ -184,7 +184,7 @@ class ContractSecurityCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.space2,
-        vertical: ScreenUtil().setWidth(3),
+        vertical: 1.5,
       ),
       decoration: BoxDecoration(
         color: color.withAlpha(30),

@@ -41,9 +41,9 @@ mixin _WalletListTilesMixin on _WalletListActionsMixin {
 
   Widget _groupHeader(String label) => Padding(
     padding: EdgeInsets.only(
-      left: ScreenUtil().setWidth(30),
-      top: ScreenUtil().setWidth(10),
-      bottom: ScreenUtil().setWidth(8),
+      left: AppSpacing.space8,
+      top: AppSpacing.space2,
+      bottom: AppSpacing.space2,
     ),
     child: Text(
       label,
@@ -75,8 +75,8 @@ mixin _WalletListTilesMixin on _WalletListActionsMixin {
               icon: Icons.edit_outlined,
               label: S.of(context).g_key_wallet_manage,
               borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(ScreenUtil().setWidth(12)),
-                bottomLeft: Radius.circular(ScreenUtil().setWidth(12)),
+                topLeft: Radius.circular(6.0),
+                bottomLeft: Radius.circular(6.0),
               ),
             ),
             if (!isActive && info.mainWallet != true)
@@ -87,8 +87,8 @@ mixin _WalletListTilesMixin on _WalletListActionsMixin {
                 icon: Icons.delete_outline,
                 label: S.of(context).g_key_113,
                 borderRadius: BorderRadius.only(
-                  topRight: Radius.circular(ScreenUtil().setWidth(12)),
-                  bottomRight: Radius.circular(ScreenUtil().setWidth(12)),
+                  topRight: Radius.circular(6.0),
+                  bottomRight: Radius.circular(6.0),
                 ),
               ),
           ],
@@ -135,7 +135,7 @@ mixin _WalletListTilesMixin on _WalletListActionsMixin {
               children: [
                 Image.asset(
                   'assets/img/${isActive ? "ast" : "ast_h"}.png',
-                  width: ScreenUtil().setWidth(56),
+                  width: 28.0,
                 ),
                 SizedBox(width: AppSpacing.space4),
 
@@ -198,13 +198,13 @@ mixin _WalletListTilesMixin on _WalletListActionsMixin {
                   Icon(
                     Icons.check_circle,
                     color: AppColorTokens.of(context).brand,
-                    size: ScreenUtil().setWidth(40),
+                    size: 20.0,
                   )
                 else
                   Icon(
                     Icons.radio_button_unchecked,
                     color: AppColorTokens.of(context).textSubtitle,
-                    size: ScreenUtil().setWidth(36),
+                    size: 18.0,
                   ),
               ],
             ),

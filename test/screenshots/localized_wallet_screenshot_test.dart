@@ -15,7 +15,6 @@ import '../helpers/test_current_user.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:n42_wallet/core/app/app_globals.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 
@@ -109,10 +108,8 @@ Widget _captureApp(
   final base = ThemeAdapter.buildLight(ThemeAdapter.defaultAccent);
   return ProviderScope(
     overrides: overrides,
-    child: ScreenUtilInit(
-      designSize: const Size(750, 1334),
-      minTextAdapt: true,
-      builder: (_, _) => MaterialApp(
+    child: Builder(
+      builder: (_) => MaterialApp(
         navigatorKey: AppGlobals.navigatorKey,
         debugShowCheckedModeBanner: false,
         locale: locale,

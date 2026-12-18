@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/earn/provider/earn_provider.dart';
@@ -25,7 +25,7 @@ mixin EarnPageWidgetsMixin on ConsumerState<EarnPage> {
 
     return Container(
       margin: EdgeInsets.all(AppSpacing.space6),
-      padding: EdgeInsets.all(ScreenUtil().setWidth(26)),
+      padding: EdgeInsets.all(AppSpacing.space6),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [Color(0xFF1565C0), Color(0xFF6A0DAD)],
@@ -33,7 +33,7 @@ mixin EarnPageWidgetsMixin on ConsumerState<EarnPage> {
           end: Alignment.bottomRight,
           stops: [0.0, 1.0],
         ),
-        borderRadius: BorderRadius.circular(ScreenUtil().setWidth(28)),
+        borderRadius: BorderRadius.circular(14.0),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF1565C0).withAlpha(70),
@@ -69,8 +69,8 @@ mixin EarnPageWidgetsMixin on ConsumerState<EarnPage> {
                 ),
                 child: earnState.apyLoading
                     ? SizedBox(
-                        width: ScreenUtil().setWidth(60),
-                        height: ScreenUtil().setWidth(22),
+                        width: 30.0,
+                        height: AppSpacing.space6,
                         child: const LinearProgressIndicator(
                           backgroundColor: Colors.transparent,
                           color: Colors.white54,
@@ -82,7 +82,7 @@ mixin EarnPageWidgetsMixin on ConsumerState<EarnPage> {
                           Icon(
                             Icons.trending_up,
                             color: Colors.greenAccent,
-                            size: ScreenUtil().setWidth(20),
+                            size: 10.0,
                           ),
                           SizedBox(width: AppSpacing.space2),
                           Text(
@@ -136,11 +136,7 @@ mixin EarnPageWidgetsMixin on ConsumerState<EarnPage> {
     return Expanded(
       child: Row(
         children: [
-          Icon(
-            icon,
-            color: Colors.white.withAlpha(180),
-            size: ScreenUtil().setWidth(28),
-          ),
+          Icon(icon, color: Colors.white.withAlpha(180), size: 14.0),
           SizedBox(width: AppSpacing.space2),
           Flexible(
             child: Column(
@@ -191,7 +187,7 @@ mixin EarnPageWidgetsMixin on ConsumerState<EarnPage> {
         borderRadius: AppRadius.brMd,
         // Ink paints the gradient on the Material so the ripple shows.
         child: Ink(
-          width: ScreenUtil().setWidth(230),
+          width: 115.0,
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: gradientColors,
@@ -213,11 +209,11 @@ mixin EarnPageWidgetsMixin on ConsumerState<EarnPage> {
               children: [
                 // 右上装饰圆
                 Positioned(
-                  right: -ScreenUtil().setWidth(20),
-                  top: -ScreenUtil().setWidth(20),
+                  right: -10.0,
+                  top: -10.0,
                   child: Container(
-                    width: ScreenUtil().setWidth(100),
-                    height: ScreenUtil().setWidth(100),
+                    width: 50.0,
+                    height: 50.0,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: Colors.white.withAlpha(18),
@@ -226,11 +222,11 @@ mixin EarnPageWidgetsMixin on ConsumerState<EarnPage> {
                 ),
                 // 左下装饰圆
                 Positioned(
-                  left: -ScreenUtil().setWidth(12),
-                  bottom: -ScreenUtil().setWidth(12),
+                  left: -6.0,
+                  bottom: -6.0,
                   child: Container(
-                    width: ScreenUtil().setWidth(64),
-                    height: ScreenUtil().setWidth(64),
+                    width: AppSpacing.space16,
+                    height: AppSpacing.space16,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: Colors.white.withAlpha(10),
@@ -248,17 +244,13 @@ mixin EarnPageWidgetsMixin on ConsumerState<EarnPage> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Container(
-                            width: ScreenUtil().setWidth(48),
-                            height: ScreenUtil().setWidth(48),
+                            width: AppSpacing.space12,
+                            height: AppSpacing.space12,
                             decoration: BoxDecoration(
                               color: Colors.white.withAlpha(50),
                               borderRadius: AppRadius.brMd,
                             ),
-                            child: Icon(
-                              icon,
-                              color: Colors.white,
-                              size: ScreenUtil().setWidth(28),
-                            ),
+                            child: Icon(icon, color: Colors.white, size: 14.0),
                           ),
                           if (badge != null)
                             Container(
@@ -333,14 +325,14 @@ mixin EarnPageWidgetsMixin on ConsumerState<EarnPage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: ScreenUtil().setWidth(72),
-              height: ScreenUtil().setWidth(72),
+              width: 36.0,
+              height: 36.0,
               decoration: BoxDecoration(
                 color: color.withAlpha(20),
                 borderRadius: AppRadius.brMd,
                 border: Border.all(color: color.withAlpha(40), width: 1),
               ),
-              child: Icon(icon, color: color, size: ScreenUtil().setWidth(34)),
+              child: Icon(icon, color: color, size: AppSpacing.space8),
             ),
             SizedBox(height: AppSpacing.space2),
             Text(

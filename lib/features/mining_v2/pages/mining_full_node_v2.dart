@@ -17,7 +17,7 @@ import 'package:n42_wallet/core/providers/service_providers.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:n42_wallet/features/mining/presentation/providers/mining_providers.dart';
@@ -89,7 +89,7 @@ class _MiningFullNodeV2State extends ConsumerState<MiningFullNodeV2>
                           child: ListView(
                             children: [
                               NLevelWidget(nNum: widget.nNum),
-                              SizedBox(height: ScreenUtil().setWidth(90)),
+                              SizedBox(height: 45.0),
                               // 支付方式标题
                               buildSectionTitle(
                                 context,
@@ -110,7 +110,7 @@ class _MiningFullNodeV2State extends ConsumerState<MiningFullNodeV2>
                               SizedBox(height: AppSpacing.space4),
                               // 提示文字
                               buildInfoTip(context),
-                              SizedBox(height: ScreenUtil().setWidth(50)),
+                              SizedBox(height: AppSpacing.space12),
                               // 支付方式标题
                               buildSectionTitle(
                                 context,
@@ -123,7 +123,7 @@ class _MiningFullNodeV2State extends ConsumerState<MiningFullNodeV2>
                             ],
                           ),
                         ),
-                        SizedBox(height: ScreenUtil().setWidth(148)),
+                        SizedBox(height: 74.0),
                       ],
                     ),
                   ),

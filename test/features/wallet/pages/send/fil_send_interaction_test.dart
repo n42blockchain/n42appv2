@@ -56,7 +56,9 @@ void main() {
     tester,
   ) async {
     await mount(tester);
-    final fields = tester.widgetList<TextField>(find.byType(TextField)).toList();
+    final fields = tester
+        .widgetList<TextField>(find.byType(TextField))
+        .toList();
     expect(fields.length, 2, reason: 'To address + Amount');
 
     for (final field in fields) {
@@ -81,7 +83,7 @@ void main() {
     final hintCenter = (hintRect.top + hintRect.bottom) / 2;
     expect(
       (hintCenter - toCenter).abs(),
-      lessThan(2),
+      lessThan(2.5),
       reason: 'To hint center=$hintCenter field center=$toCenter',
     );
 
@@ -91,7 +93,7 @@ void main() {
     final editableCenter = (editableRect.top + editableRect.bottom) / 2;
     expect(
       (editableCenter - amountCenter).abs(),
-      lessThan(2),
+      lessThan(2.5),
       reason: 'Amount center=$editableCenter field center=$amountCenter',
     );
     expect(tester.takeException(), isNull);

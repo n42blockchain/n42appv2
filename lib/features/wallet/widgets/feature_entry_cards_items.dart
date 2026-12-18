@@ -98,10 +98,10 @@ class EnsEntryCard extends StatelessWidget {
     final hasEns = ensName != null && ensName!.isNotEmpty;
     const ensBlue = Color(0xFF5E97F6);
     const ensPurple = Color(0xFF8B5CF6);
-    final su = ScreenUtil();
+
     final mainText = AppColorTokens.of(context).textPrimary;
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
-    final circleSize = su.setWidth(80);
+    final circleSize = 40.0;
 
     return InkWell(
       onTap: hasEns ? onTap : onRegisterTap,
@@ -156,10 +156,10 @@ class EnsEntryCard extends StatelessWidget {
               ),
             ),
             _trailingAction(
-              size: su.setWidth(56),
+              size: 28.0,
               color: ensBlue,
               icon: hasEns ? Icons.settings_outlined : Icons.add_rounded,
-              iconSize: su.setWidth(32),
+              iconSize: AppSpacing.space8,
             ),
           ],
         ),
@@ -208,10 +208,10 @@ class SmartAccountEntryCard extends StatelessWidget {
     final statusColor = isDeployed
         ? AppColorTokens.of(context).success
         : AppColorTokens.of(context).warning;
-    final su = ScreenUtil();
+
     final mainText = AppColorTokens.of(context).textPrimary;
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
-    final circleSize = su.setWidth(80);
+    final circleSize = 40.0;
 
     return InkWell(
       onTap: hasSmartAccount ? onTap : onCreateTap,
@@ -235,24 +235,26 @@ class SmartAccountEntryCard extends StatelessWidget {
                   Icon(
                     Icons.account_balance_wallet_rounded,
                     color: Colors.white,
-                    size: su.setWidth(40),
+                    size: 20.0,
                   ),
                   if (hasSmartAccount)
                     Positioned(
-                      right: su.setWidth(4),
-                      bottom: su.setWidth(4),
+                      right: 2.0,
+                      bottom: 2.0,
                       child: Container(
-                        width: su.setWidth(24),
-                        height: su.setWidth(24),
+                        width: AppSpacing.space6,
+                        height: AppSpacing.space6,
                         decoration: BoxDecoration(
                           color: statusColor,
-                          borderRadius: BorderRadius.circular(su.setWidth(12)),
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.space2,
+                          ),
                           border: Border.all(color: Colors.white, width: 2),
                         ),
                         child: Icon(
                           isDeployed ? Icons.check : Icons.hourglass_empty,
                           color: Colors.white,
-                          size: su.setWidth(14),
+                          size: AppSpacing.space4,
                         ),
                       ),
                     ),
@@ -284,7 +286,7 @@ class SmartAccountEntryCard extends StatelessWidget {
                         Container(
                           padding: EdgeInsets.symmetric(
                             horizontal: AppSpacing.space2,
-                            vertical: su.setWidth(4),
+                            vertical: 2.0,
                           ),
                           decoration: BoxDecoration(
                             color: statusColor.withValues(alpha: 0.2),
@@ -316,12 +318,12 @@ class SmartAccountEntryCard extends StatelessWidget {
               ),
             ),
             _trailingAction(
-              size: su.setWidth(56),
+              size: 28.0,
               color: cardRed,
               icon: hasSmartAccount
                   ? Icons.arrow_forward_ios_rounded
                   : Icons.add_rounded,
-              iconSize: su.setWidth(28),
+              iconSize: 14.0,
             ),
           ],
         ),

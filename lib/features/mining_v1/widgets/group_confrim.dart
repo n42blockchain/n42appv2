@@ -1,6 +1,6 @@
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 
 Future<bool?> showGroupConfirmDialog(
@@ -49,21 +49,21 @@ class GroupConfirm extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(height: ScreenUtil().setWidth(80)),
+            SizedBox(height: 40.0),
             Image.asset(
               'assets/img/ast_nft.png',
-              width: ScreenUtil().setWidth(160),
+              width: 80.0,
               fit: BoxFit.cover,
               color: AppColorTokens.of(context).textPrimary,
             ),
-            SizedBox(height: ScreenUtil().setWidth(80)),
+            SizedBox(height: 40.0),
             Text(
               S.of(context).g_mining_key_114,
               style: AppTypography.titleLg.copyWith(
                 color: AppColorTokens.of(context).textPrimary,
               ),
             ),
-            SizedBox(height: ScreenUtil().setWidth(54)),
+            SizedBox(height: 27.0),
             Text(
               // "Are you sure you want to lock $num AsT until $lockDate to run a node?",
               S.of(context).g_mining_key76(num.toString(), lockDate),
@@ -72,7 +72,7 @@ class GroupConfirm extends StatelessWidget {
                 color: AppColorTokens.of(context).textPrimary,
               ),
             ),
-            SizedBox(height: ScreenUtil().setWidth(90)),
+            SizedBox(height: 45.0),
             SizedBox(
               height: AppTouch.target,
               child: Row(
@@ -129,7 +129,7 @@ class GroupConfirm extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(height: ScreenUtil().setWidth(54)),
+            SizedBox(height: 27.0),
           ],
         ),
       ),

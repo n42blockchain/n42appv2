@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/home/home_draw_page.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
@@ -20,9 +19,8 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [wapBridgeProvider.overrideWith((ref) => wallet)],
-        child: ScreenUtilInit(
-          designSize: const Size(750, 1334),
-          builder: (context, child) => MaterialApp(
+        child: Builder(
+          builder: (context) => MaterialApp(
             localizationsDelegates: const [
               GlobalMaterialLocalizations.delegate,
               GlobalWidgetsLocalizations.delegate,

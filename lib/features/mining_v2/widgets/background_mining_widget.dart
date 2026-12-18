@@ -1,7 +1,7 @@
 // Copyright 2021-2026 N42 Inc. All rights reserved.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/mining_v2/pages/mining_background.dart';
@@ -27,7 +27,7 @@ class BackgroundMiningWidget extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.all(AppSpacing.space4),
-      margin: EdgeInsets.only(bottom: ScreenUtil().setWidth(20)),
+      margin: EdgeInsets.only(bottom: 10.0),
       decoration: BoxDecoration(
         gradient: isEnabled
             ? LinearGradient(
@@ -63,8 +63,8 @@ class BackgroundMiningWidget extends StatelessWidget {
 
   Widget _buildIcon(BuildContext context) {
     return Container(
-      width: ScreenUtil().setWidth(72),
-      height: ScreenUtil().setWidth(72),
+      width: 36.0,
+      height: 36.0,
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).brand.withValues(alpha: 0.12),
         borderRadius: AppRadius.brMd,
@@ -72,8 +72,8 @@ class BackgroundMiningWidget extends StatelessWidget {
       child: Center(
         child: Image.asset(
           'assets/mining/backgroundmining.png',
-          height: ScreenUtil().setWidth(44),
-          width: ScreenUtil().setWidth(44),
+          height: 22.0,
+          width: 22.0,
         ),
       ),
     );

@@ -21,7 +21,7 @@ import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:fast_base58/fast_base58.dart' as fast;
@@ -212,7 +212,7 @@ class _ImportPrivatekeyState extends ConsumerState<ImportPrivatekey> {
                                 padding: EdgeInsets.symmetric(
                                   horizontal: AppSpacing.space4,
                                 ),
-                                height: ScreenUtil().setWidth(60.0),
+                                height: 30.0,
                                 decoration: BoxDecoration(
                                   color: AppColorTokens.of(context).brandFill,
                                   borderRadius: AppRadius.brMd,
@@ -237,7 +237,7 @@ class _ImportPrivatekeyState extends ConsumerState<ImportPrivatekey> {
                     ),
                     containerStyle1(
                       context,
-                      height: ScreenUtil().setWidth(440),
+                      height: 220.0,
                       padding: EdgeInsets.all(AppSpacing.space6),
                       margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
                       child: CommInput(
@@ -264,11 +264,9 @@ class _ImportPrivatekeyState extends ConsumerState<ImportPrivatekey> {
                       child: Row(
                         children: [
                           Container(
-                            width: ScreenUtil().setWidth(60),
-                            height: ScreenUtil().setWidth(60),
-                            margin: EdgeInsets.only(
-                              right: ScreenUtil().setWidth(20),
-                            ),
+                            width: AppSpacing.space16,
+                            height: AppSpacing.space16,
+                            margin: EdgeInsets.only(right: AppSpacing.space4),
                             child: ImageNetWork(
                               imageUrl: selectChain['baseInfo']['icon'],
                             ),
@@ -293,15 +291,13 @@ class _ImportPrivatekeyState extends ConsumerState<ImportPrivatekey> {
                             ),
                           ),
                           Container(
-                            width: ScreenUtil().setWidth(30),
-                            height: ScreenUtil().setWidth(30),
-                            margin: EdgeInsets.only(
-                              left: ScreenUtil().setWidth(20),
-                            ),
+                            width: AppSpacing.space8,
+                            height: AppSpacing.space8,
+                            margin: EdgeInsets.only(left: AppSpacing.space4),
                             child: Icon(
                               Icons.arrow_forward_ios,
                               color: AppColorTokens.of(context).textSubtitle,
-                              size: ScreenUtil().setWidth(30),
+                              size: AppSpacing.space8,
                             ),
                           ),
                         ],
@@ -323,7 +319,7 @@ class _ImportPrivatekeyState extends ConsumerState<ImportPrivatekey> {
                       Container(
                         alignment: Alignment.center,
                         padding: EdgeInsets.all(AppSpacing.space8),
-                        margin: EdgeInsets.only(top: ScreenUtil().setWidth(30)),
+                        margin: EdgeInsets.only(top: AppSpacing.space8),
                         decoration: BoxDecoration(
                           color: AppColorTokens.of(context).dangerBg,
                           borderRadius: AppRadius.brSm,
@@ -350,11 +346,7 @@ class _ImportPrivatekeyState extends ConsumerState<ImportPrivatekey> {
               right: 0,
               child: Column(
                 children: [
-                  Divider(
-                    height: ScreenUtil().setWidth(1),
-                    indent: 0,
-                    endIndent: 0,
-                  ),
+                  Divider(height: 0.5, indent: 0, endIndent: 0),
                   // No fixed height: a 148px box clamped the button to
                   // 42pt (32pt at 320pt width).
                   Container(

@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -41,9 +41,9 @@ class _ChartHistogramState extends State<ChartHistogram> {
         children: [
           Padding(
             padding: EdgeInsets.only(
-              left: ScreenUtil().setWidth(32),
-              right: ScreenUtil().setWidth(32),
-              top: ScreenUtil().setWidth(20),
+              left: AppSpacing.space8,
+              right: AppSpacing.space8,
+              top: 10.0,
             ),
             child: Text(
               S.of(context).g_mining_key_86,
@@ -60,8 +60,8 @@ class _ChartHistogramState extends State<ChartHistogram> {
               children: <Widget>[
                 Padding(
                   padding: EdgeInsets.only(
-                    top: ScreenUtil().setWidth(32),
-                    bottom: ScreenUtil().setWidth(24),
+                    top: AppSpacing.space8,
+                    bottom: AppSpacing.space6,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -91,12 +91,10 @@ class _ChartHistogramState extends State<ChartHistogram> {
                 if (widget.isLoading)
                   Center(
                     child: Padding(
-                      padding: EdgeInsets.only(
-                        bottom: ScreenUtil().setWidth(24),
-                      ),
+                      padding: EdgeInsets.only(bottom: AppSpacing.space6),
                       child: CupertinoActivityIndicator(
                         animating: true,
-                        radius: ScreenUtil().setWidth(24),
+                        radius: AppSpacing.space6,
                       ),
                     ),
                   ),

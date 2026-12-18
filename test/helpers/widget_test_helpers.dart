@@ -10,7 +10,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/platform/adaptive_viewport.dart';
@@ -22,13 +21,11 @@ import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 /// - Riverpod
 /// - Material Theme (Light/Dark)
 /// - Localization
-/// - ScreenUtil
 class WidgetTestWrapper extends StatelessWidget {
   final Widget child;
   final ThemeMode themeMode;
   final Locale locale;
   final List<Override>? providerOverrides;
-  final Size designSize;
   final bool adaptiveViewport;
   final TextScaler? textScaler;
 
@@ -38,7 +35,6 @@ class WidgetTestWrapper extends StatelessWidget {
     this.themeMode = ThemeMode.light,
     this.locale = const Locale('en'),
     this.providerOverrides,
-    this.designSize = const Size(750, 1334),
     this.adaptiveViewport = false,
     this.textScaler,
   });
@@ -78,14 +74,10 @@ class WidgetTestWrapper extends StatelessWidget {
           ? Directionality(
               textDirection: TextDirection.ltr,
               child: AdaptiveViewport(
-                child: AdaptiveScreenUtil(builder: buildApp),
+                child: Builder(builder: (context) => buildApp(context, null)),
               ),
             )
-          : ScreenUtilInit(
-              designSize: designSize,
-              minTextAdapt: true,
-              builder: buildApp,
-            ),
+          : Builder(builder: (context) => buildApp(context, null)),
     );
   }
 }

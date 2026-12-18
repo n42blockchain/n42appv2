@@ -3,7 +3,7 @@ import 'dart:math' show max;
 import 'package:n42_wallet/generated/l10n.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
 class WalletSliverAppBarDelegate extends SliverPersistentHeaderDelegate {
@@ -72,7 +72,7 @@ class WalletPinIconButton extends StatelessWidget {
             ),
             child: Icon(
               isPinned ? Icons.push_pin : Icons.push_pin_outlined,
-              size: ScreenUtil().setWidth(32),
+              size: AppSpacing.space8,
               // Unpinned uses the secondary label: the tertiary label is
               // below the 3:1 minimum for a control's glyph in both themes.
               color: isPinned
@@ -145,8 +145,8 @@ class WalletSkeletonCoinRow extends StatelessWidget {
   final Color shimmerColor;
 
   Widget _shimmerBox(double w, double h) => Container(
-    width: ScreenUtil().setWidth(w),
-    height: ScreenUtil().setWidth(h),
+    width: (w) * 0.5,
+    height: (h) * 0.5,
     decoration: BoxDecoration(
       color: shimmerColor,
       borderRadius: AppRadius.brSm,

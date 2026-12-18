@@ -2,7 +2,7 @@ import 'package:n42_wallet/core/storage/sp_util.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -48,7 +48,7 @@ class _BrowserSettingState extends State<BrowserSetting> {
           child: Column(
             children: [
               SizedBox(
-                height: ScreenUtil().setWidth(100),
+                height: 50.0,
                 width: double.infinity,
                 child: Row(
                   children: [
@@ -73,7 +73,7 @@ class _BrowserSettingState extends State<BrowserSetting> {
                 ),
               ),
               Divider(
-                height: ScreenUtil().setWidth(1),
+                height: 0.5,
                 indent: 0,
                 endIndent: 0,
                 color: AppColorTokens.of(context).border,
@@ -106,11 +106,9 @@ class _BrowserSettingState extends State<BrowserSetting> {
                           ),
                         ),
                         Container(
-                          height: ScreenUtil().setWidth(50),
-                          width: ScreenUtil().setWidth(50),
-                          margin: EdgeInsets.only(
-                            right: ScreenUtil().setWidth(30),
-                          ),
+                          height: AppSpacing.space12,
+                          width: AppSpacing.space12,
+                          margin: EdgeInsets.only(right: AppSpacing.space8),
                           child: Icon(
                             Icons.cleaning_services_sharp,
                             color: AppColorTokens.of(context).textPrimary,

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/pages/add_token/wallet_chain_add.dart';
 import 'package:n42_wallet/features/wallet/pages/add_token/wallet_coin_add_all.dart';
 import 'package:n42_wallet/features/wallet/pages/ast_swap/swap_ast_home.dart';
@@ -32,10 +32,7 @@ void showAddressSheet(
     Column(
       children: [
         _AddressSheetHeader(),
-        Divider(
-          height: ScreenUtil().setWidth(1),
-          color: AppColorTokens.of(context).border,
-        ),
+        Divider(height: 0.5, color: AppColorTokens.of(context).border),
         _WalletAddressList(walletValue: walletValue, ref: ref),
         Padding(
           padding: EdgeInsets.only(
@@ -80,7 +77,7 @@ class _AddressSheetHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: ScreenUtil().setWidth(80),
+      height: 40.0,
       width: double.infinity,
       alignment: Alignment.centerLeft,
       child: Row(
@@ -122,15 +119,12 @@ class _WalletAddressList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: BoxConstraints(maxHeight: ScreenUtil().setWidth(500.0)),
+      constraints: BoxConstraints(maxHeight: 250.0),
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
       child: ListView.separated(
         itemCount: walletValue.walletInfoLsit.length,
-        separatorBuilder: (context, index) => Divider(
-          endIndent: 0,
-          indent: 0,
-          height: ScreenUtil().setWidth(1.0),
-        ),
+        separatorBuilder: (context, index) =>
+            Divider(endIndent: 0, indent: 0, height: 0.5),
         itemBuilder: (context, index) {
           final wInfo = walletValue.walletInfoLsit[index];
           final isSelected = index == walletValue.walletIndex;
@@ -162,16 +156,16 @@ class _WalletAddressList extends StatelessWidget {
                       child: Icon(
                         Icons.check_circle,
                         color: AppColorTokens.of(context).brand,
-                        size: ScreenUtil().setWidth(36),
+                        size: 18.0,
                       ),
                     ),
                   if (wInfo.watchOnly)
                     Padding(
-                      padding: EdgeInsets.only(right: ScreenUtil().setWidth(8)),
+                      padding: EdgeInsets.only(right: AppSpacing.space2),
                       child: Icon(
                         Icons.visibility_outlined,
                         color: walletColor,
-                        size: ScreenUtil().setWidth(32),
+                        size: AppSpacing.space8,
                       ),
                     )
                   else
@@ -265,7 +259,7 @@ class _AddTokenMenu extends StatelessWidget {
             onTap: () =>
                 _pushAndRefresh(context, WalletCoinAddAll("", coinType: cType)),
           ),
-          Divider(height: ScreenUtil().setWidth(1)),
+          Divider(height: 0.5),
           _AddTokenMenuItem(
             label: S.of(context).g_token_m_key_19,
             onTap: () => _pushAndRefresh(context, WalletChainAdd()),
@@ -346,16 +340,7 @@ class BackupReminderBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        vertical: AppSpacing.space4,
-        horizontal: AppSpacing.space8,
-      ),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-      ),
+    return AppCard(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -397,7 +382,7 @@ class BackupReminderBanner extends StatelessWidget {
               );
             },
             child: Container(
-              // ≥88.w 命中区（44dp 触控红线）
+              // ≥44.0 命中区（44dp 触控红线）
               constraints: BoxConstraints(minHeight: AppTouch.target),
               alignment: Alignment.centerRight,
               child: Text(
@@ -419,7 +404,7 @@ class BackupReminderBanner extends StatelessWidget {
 class AddTokenFloatingIcon extends StatelessWidget {
   const AddTokenFloatingIcon({super.key, this.onTap});
 
-  /// 点击回调。自带 InkWell 按压态与 ≥88.w（44dp）命中区（§5 触控红线）。
+  /// 点击回调。自带 InkWell 按压态与 ≥44.0（44dp）命中区（§5 触控红线）。
   final VoidCallback? onTap;
 
   @override
@@ -439,20 +424,14 @@ class AddTokenFloatingIcon extends StatelessWidget {
             // Ink paints the opaque disc on the Material, so the ripple
             // stays visible on top of it.
             child: Ink(
-              width: ScreenUtil().setWidth(56.0),
-              height: ScreenUtil().setWidth(56.0),
+              width: 28.0,
+              height: 28.0,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: AppColorTokens.of(context).bgElevated,
                 border: Border.all(color: brand),
               ),
-              child: Center(
-                child: Icon(
-                  Icons.add,
-                  color: brand,
-                  size: ScreenUtil().setWidth(40.0),
-                ),
-              ),
+              child: Center(child: Icon(Icons.add, color: brand, size: 20.0)),
             ),
           ),
         ),

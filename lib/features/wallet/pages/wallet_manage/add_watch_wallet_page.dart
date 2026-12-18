@@ -5,7 +5,6 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// 添加观察钱包页面
 /// 用户只需输入 EVM 地址，无需私钥或助记词
@@ -148,11 +147,7 @@ class _AddWatchWalletPageState extends ConsumerState<AddWatchWalletPage> {
               ),
               child: Row(
                 children: [
-                  Icon(
-                    Icons.visibility_outlined,
-                    color: blueColor,
-                    size: ScreenUtil().setWidth(40),
-                  ),
+                  Icon(Icons.visibility_outlined, color: blueColor, size: 20.0),
                   SizedBox(width: AppSpacing.space4),
                   Expanded(
                     child: Text(
@@ -196,8 +191,8 @@ class _AddWatchWalletPageState extends ConsumerState<AddWatchWalletPage> {
                 ),
                 child: _loading
                     ? SizedBox(
-                        width: ScreenUtil().setWidth(40),
-                        height: ScreenUtil().setWidth(40),
+                        width: 20.0,
+                        height: 20.0,
                         child: const CircularProgressIndicator(
                           strokeWidth: 2,
                           color: Colors.white,

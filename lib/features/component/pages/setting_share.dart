@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/app/app_globals.dart';
 import 'package:n42_wallet/core/config/app_config.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
@@ -142,7 +142,7 @@ class _SettingShareState extends State<SettingShare> {
                 child: Column(
                   children: [
                     Container(
-                      height: ScreenUtil().setWidth(100.0),
+                      height: 50.0,
                       alignment: Alignment.center,
                       child: Text(
                         S.of(context).g_share_v3_key_2,
@@ -153,7 +153,7 @@ class _SettingShareState extends State<SettingShare> {
                     ),
                     _buildStatsRow(context),
                     _buildShareContent(),
-                    SizedBox(height: ScreenUtil().setWidth(148.0)),
+                    SizedBox(height: 74.0),
                   ],
                 ),
               ),
@@ -175,14 +175,12 @@ class _SettingShareState extends State<SettingShare> {
               right: 0,
               child: Column(
                 children: [
-                  Divider(height: ScreenUtil().setWidth(1)),
+                  Divider(height: 0.5),
                   Container(
                     padding: EdgeInsets.all(AppSpacing.space8),
                     // minHeight: the fixed 148px left the button 42pt tall at
                     // 375 and 31pt at 320.
-                    constraints: BoxConstraints(
-                      minHeight: ScreenUtil().setWidth(148.0),
-                    ),
+                    constraints: BoxConstraints(minHeight: 74.0),
                     child: AppButton(
                       label: S.of(context).g_share_v2_key_5,
                       onPressed: _share,
@@ -296,7 +294,7 @@ class _SettingShareState extends State<SettingShare> {
                 Icon(
                   Icons.copy,
                   color: _color(AppThemeKeys.mainBlueColor),
-                  size: ScreenUtil().setWidth(32.0),
+                  size: AppSpacing.space8,
                   semanticLabel: S.of(context).g_key_119,
                 ),
               ],
@@ -318,11 +316,7 @@ class _SettingShareState extends State<SettingShare> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image.asset(
-                  "assets/img/ast.png",
-                  width: ScreenUtil().setWidth(60),
-                  height: ScreenUtil().setWidth(60),
-                ),
+                Image.asset("assets/img/ast.png", width: 30.0, height: 30.0),
                 SizedBox(width: AppSpacing.space6),
                 Text(
                   AppConfig.apiUrl['n42Browser'],

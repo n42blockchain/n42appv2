@@ -26,7 +26,7 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/transaction_providers.dart';
@@ -109,12 +109,9 @@ class _WalletChainSendFilState extends ConsumerState<WalletChainSendFil>
               if (value != null) toTextEditingController.text = value;
             },
             child: Container(
-              width: ScreenUtil().setWidth(40.0),
-              height: ScreenUtil().setWidth(40.0),
-              margin: EdgeInsets.only(
-                right: ScreenUtil().setWidth(30.0),
-                left: ScreenUtil().setWidth(20.0),
-              ),
+              width: 20.0,
+              height: 20.0,
+              margin: EdgeInsets.only(right: AppSpacing.space8, left: 10.0),
               child: Image.asset(
                 'assets/wallet/addressBook.png',
                 color: AppColorTokens.of(context).brand,

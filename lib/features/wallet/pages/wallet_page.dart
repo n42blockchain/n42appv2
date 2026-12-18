@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart';
 import 'package:n42_wallet/core/storage/sp_util.dart';
@@ -636,9 +636,7 @@ class _WalletPageState extends ConsumerState<WalletPage> {
                                     ),
                               ),
                               SliverToBoxAdapter(
-                                child: SizedBox(
-                                  height: ScreenUtil().setWidth(300.0),
-                                ),
+                                child: SizedBox(height: 150.0),
                               ),
                             ],
                           ),
@@ -648,9 +646,9 @@ class _WalletPageState extends ConsumerState<WalletPage> {
                   ),
                 ),
                 // 悬浮添加代币按钮（滚动到底部时显示）——
-                // AddTokenFloatingIcon 自带按压态与 ≥88.w 命中区（§5 红线）。
+                // AddTokenFloatingIcon 自带按压态与 ≥44.0 命中区（§5 红线）。
                 Positioned(
-                  bottom: ScreenUtil().setWidth(180.0),
+                  bottom: 90.0,
                   left: 0,
                   right: 0,
                   height: AppTouch.target,

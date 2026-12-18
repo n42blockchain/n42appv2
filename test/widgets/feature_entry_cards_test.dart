@@ -209,8 +209,11 @@ void main() {
       // Should show ENS icon
       expect(find.byIcon(Icons.alternate_email_rounded), findsOneWidget);
 
-      // Should show wallet icon
-      expect(find.byIcon(Icons.account_balance_wallet_rounded), findsOneWidget);
+      // Should show wallet icon (outlined to match the V3 design system)
+      expect(
+        find.byIcon(Icons.account_balance_wallet_outlined),
+        findsOneWidget,
+      );
     });
 
     testWidgets('should display ENS name when provided', (

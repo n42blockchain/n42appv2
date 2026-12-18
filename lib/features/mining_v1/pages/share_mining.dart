@@ -5,7 +5,7 @@ import 'package:n42_wallet/core/utils/event_bus.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:share_plus/share_plus.dart';
 
 class ShareMining extends StatefulWidget {
@@ -72,16 +72,15 @@ class _ShareMiningState extends State<ShareMining> {
               children: [
                 SizedBox(
                   height:
-                      ScreenUtil().setWidth(60) +
-                      MediaQuery.of(context).padding.top,
+                      AppSpacing.space16 + MediaQuery.of(context).padding.top,
                 ),
                 Image.asset(
                   "assets/mining/medal_star.png",
-                  width: ScreenUtil().setWidth(170),
+                  width: 85.0,
                   fit: BoxFit.cover,
                   color: AppColorTokens.of(context).textPrimary,
                 ),
-                SizedBox(height: ScreenUtil().setWidth(100)),
+                SizedBox(height: 50.0),
                 Text(
                   "Congratulations!",
                   style: AppTypography.body.copyWith(
@@ -131,11 +130,7 @@ class _ShareMiningState extends State<ShareMining> {
                     ),
                   ),
                 ),
-                Divider(
-                  height: ScreenUtil().setWidth(1),
-                  indent: 0,
-                  endIndent: 0,
-                ),
+                Divider(height: 0.5, indent: 0, endIndent: 0),
                 SafeArea(
                   child: Container(
                     height: AppTouch.target,

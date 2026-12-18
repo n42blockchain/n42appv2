@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/provider/batch_transfer_provider.dart';
@@ -216,7 +216,7 @@ class BatchButtonContent extends StatelessWidget {
       BatchTransferState.success => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.check_circle, size: ScreenUtil().setWidth(24)),
+          Icon(Icons.check_circle, size: AppSpacing.space6),
           SizedBox(width: AppSpacing.space2),
           Text(s.g_key_batch_done),
         ],
@@ -230,8 +230,8 @@ class BatchButtonContent extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
-          width: ScreenUtil().setWidth(24),
-          height: ScreenUtil().setWidth(24),
+          width: AppSpacing.space6,
+          height: AppSpacing.space6,
           child: const CircularProgressIndicator(
             strokeWidth: 2,
             color: Colors.white,

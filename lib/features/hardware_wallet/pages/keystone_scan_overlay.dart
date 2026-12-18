@@ -14,7 +14,7 @@ class _ScanOverlayPainter extends CustomPainter {
 
   /// 便捷构建方法：返回带遮罩的全屏 Widget
   static Widget buildOverlay(BuildContext context) {
-    final scanBoxSize = ScreenUtil().setWidth(260);
+    final scanBoxSize = 130.0;
     return CustomPaint(
       painter: _ScanOverlayPainter(
         scanBoxSize: scanBoxSize,
@@ -117,11 +117,7 @@ class _KeystoneInfoCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(
-            icon,
-            color: AppColorTokens.of(context).brand,
-            size: ScreenUtil().setWidth(36),
-          ),
+          Icon(icon, color: AppColorTokens.of(context).brand, size: 18.0),
           SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Text(

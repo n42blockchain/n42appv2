@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/pages/dex_swap/dex_swap_constants.dart';
 import 'package:n42_wallet/features/widgets/line_chart.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -39,7 +39,7 @@ class DexChainChips extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
         itemCount: kDexSupportedChains.length,
-        separatorBuilder: (_, _) => SizedBox(width: ScreenUtil().setWidth(12)),
+        separatorBuilder: (_, _) => SizedBox(width: 6.0),
         itemBuilder: (context, i) {
           final c = kDexSupportedChains[i];
           final selected = c['value'] == selectedChain;
@@ -103,7 +103,7 @@ class DexSlippageRow extends StatelessWidget {
             onTap: () => onChanged(bps),
             borderRadius: AppRadius.brSm,
             child: Container(
-              margin: EdgeInsets.only(right: ScreenUtil().setWidth(8)),
+              margin: EdgeInsets.only(right: AppSpacing.space2),
               padding: EdgeInsets.symmetric(
                 horizontal: AppSpacing.space4,
                 vertical: AppSpacing.space2,
@@ -152,7 +152,7 @@ class DexSwapArrow extends StatelessWidget {
           child: Icon(
             Icons.swap_vert,
             color: _dexColor(context, AppThemeKeys.mainButtonTextColor),
-            size: ScreenUtil().setWidth(36),
+            size: 18.0,
           ),
         ),
       ),
@@ -180,11 +180,7 @@ class DexErrorBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.error_outline,
-            size: ScreenUtil().setWidth(32),
-            color: errorColor,
-          ),
+          Icon(Icons.error_outline, size: AppSpacing.space8, color: errorColor),
           SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Text(
@@ -286,7 +282,7 @@ class DexPriceChart extends StatelessWidget {
       },
       borderRadius: AppRadius.brMd,
       child: Container(
-        margin: EdgeInsets.only(left: ScreenUtil().setWidth(8)),
+        margin: EdgeInsets.only(left: AppSpacing.space2),
         padding: EdgeInsets.symmetric(
           horizontal: AppSpacing.space4,
           vertical: AppSpacing.space2,
@@ -313,13 +309,13 @@ class DexPriceChart extends StatelessWidget {
   Widget _chartBody(BuildContext context, S s, Color subText) {
     if (chartLoading) {
       return SizedBox(
-        height: ScreenUtil().setWidth(160),
+        height: 80.0,
         child: const Center(child: CircularProgressIndicator()),
       );
     }
     if (chartPrices.isEmpty) {
       return SizedBox(
-        height: ScreenUtil().setWidth(100),
+        height: 50.0,
         child: Center(
           child: Text(
             tokenInSymbol == null ? s.g_key_dex_select_token : s.g_key_132,
@@ -330,12 +326,7 @@ class DexPriceChart extends StatelessWidget {
     }
     return Column(
       children: [
-        LineChart(
-          chartPrices,
-          chartPrices.last >= chartPrices.first,
-          ScreenUtil().setWidth(160),
-          0,
-        ),
+        LineChart(chartPrices, chartPrices.last >= chartPrices.first, 80.0, 0),
         SizedBox(height: AppSpacing.space2),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -374,7 +365,7 @@ class DexAppBarActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final blue = _dexColor(context, AppThemeKeys.mainBlueColor);
     final sub = _dexColor(context, AppThemeKeys.itemSubtitleTextColor);
-    final iconSize = ScreenUtil().setWidth(48);
+    final iconSize = AppSpacing.space12;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -383,7 +374,7 @@ class DexAppBarActions extends StatelessWidget {
           onTap: onToggleChart,
           tooltip: S.of(context).g_key_dex_price_chart,
           child: Container(
-            margin: EdgeInsets.only(right: ScreenUtil().setWidth(16)),
+            margin: EdgeInsets.only(right: AppSpacing.space4),
             child: Icon(
               Icons.show_chart_rounded,
               color: showChart ? blue : sub,
@@ -395,7 +386,7 @@ class DexAppBarActions extends StatelessWidget {
           onTap: onOpenHistory,
           tooltip: S.of(context).g_browser_key18,
           child: Container(
-            margin: EdgeInsets.only(right: ScreenUtil().setWidth(30)),
+            margin: EdgeInsets.only(right: AppSpacing.space8),
             child: Icon(Icons.history, color: blue, size: iconSize),
           ),
         ),

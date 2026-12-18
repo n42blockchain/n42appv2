@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/shared/domain/entities/device_login_info.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/shared/widgets/tips_dialog_3.dart';
@@ -31,7 +31,7 @@ Future<bool?> deviceLoginDialog(
                   // 设备图标
                   Icon(
                     Icons.phone_android,
-                    size: ScreenUtil().setWidth(60),
+                    size: 30.0,
                     color: AppColorTokens.of(context).brand,
                   ),
                   SizedBox(height: AppSpacing.space4),
@@ -46,10 +46,10 @@ Future<bool?> deviceLoginDialog(
                   // 消息内容
                   Container(
                     padding: EdgeInsets.only(
-                      top: ScreenUtil().setWidth(20),
-                      bottom: ScreenUtil().setWidth(40),
-                      left: ScreenUtil().setWidth(30),
-                      right: ScreenUtil().setWidth(30),
+                      top: 10.0,
+                      bottom: 20.0,
+                      left: AppSpacing.space8,
+                      right: AppSpacing.space8,
                     ),
                     child: Text(
                       S
@@ -68,7 +68,7 @@ Future<bool?> deviceLoginDialog(
               ),
             ),
           ),
-          Divider(height: ScreenUtil().setWidth(1), indent: 0, endIndent: 0),
+          Divider(height: 0.5, indent: 0, endIndent: 0),
           // 双按钮: "知道了" + "修改密码"
           // Transparent Material above the card fill so the buttons' ink is
           // visible (it was painted under the opaque Container before).

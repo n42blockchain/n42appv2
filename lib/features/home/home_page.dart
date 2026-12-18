@@ -22,7 +22,7 @@ import 'package:n42_wallet/features/wallet/pages/wallet_page.dart';
 import 'package:n42_wallet/features/wallet/pages/market/market_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_chat/n42_chat.dart';
 import 'package:n42_wallet/features/widgets/terms_of_service_widget.dart';
@@ -213,7 +213,7 @@ class _HomePageState extends ConsumerState<HomePage>
           ),
         ),
         // 默认20 不容易触发 这里调整到60
-        drawerEdgeDragWidth: ScreenUtil().setWidth(120),
+        drawerEdgeDragWidth: 60.0,
         drawer: const Drawer(
           backgroundColor: Colors.transparent,
           child: HomeDrawPage(),

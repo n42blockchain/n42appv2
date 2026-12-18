@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/pages/ens/ens_chain_config.dart';
 import 'package:n42_wallet/features/wallet/pages/ens/ens_subdomain_sheet_utils.dart';
@@ -46,7 +46,7 @@ class EnsCreateSubdomainSheet extends StatefulWidget {
       isScrollControlled: true,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(ScreenUtil().setWidth(24)),
+          top: Radius.circular(AppSpacing.space6),
         ),
       ),
       builder: (_) => EnsCreateSubdomainSheet(
@@ -212,16 +212,16 @@ class _EnsCreateSubdomainSheetState extends State<EnsCreateSubdomainSheet> {
   Widget _buildPreview(BuildContext context) {
     final label = _labelController.text.trim();
     if (label.isEmpty) return const SizedBox.shrink();
-    final su = ScreenUtil();
+
     return Container(
-      margin: EdgeInsets.only(bottom: su.setWidth(12)),
+      margin: EdgeInsets.only(bottom: 6.0),
       padding: EdgeInsets.symmetric(
-        horizontal: su.setWidth(16),
-        vertical: su.setWidth(10),
+        horizontal: AppSpacing.space4,
+        vertical: AppSpacing.space2,
       ),
       decoration: BoxDecoration(
         color: widget.domainChain.color.withAlpha(20),
-        borderRadius: BorderRadius.circular(su.setWidth(10)),
+        borderRadius: BorderRadius.circular(AppSpacing.space2),
       ),
       child: Text(
         '$label.${widget.parentName}',

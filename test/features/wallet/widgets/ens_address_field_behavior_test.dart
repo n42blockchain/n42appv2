@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/widgets/ens_address_field.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -7,15 +6,13 @@ import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 
 const _recipient = '0x1234567890abcdef1234567890abcdef12345678';
 
-Widget _app(Widget child) => ScreenUtilInit(
-  designSize: const Size(360, 800),
-  builder: (context, child) => MaterialApp(
+Widget _app(Widget child) => Builder(
+  builder: (context) => MaterialApp(
     theme: ThemeAdapter.buildLight(ThemeAdapter.defaultAccent),
     localizationsDelegates: const [S.delegate],
     supportedLocales: S.delegate.supportedLocales,
     home: Scaffold(body: child),
   ),
-  child: child,
 );
 
 void main() {

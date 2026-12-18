@@ -19,19 +19,18 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
     final itemBg = AppColorTokens.of(context).bgSurface;
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
     final mainText = AppColorTokens.of(context).textPrimary;
-    final su = ScreenUtil();
 
     return Material(
       // Card fill on the Material so the ripple is not hidden under it.
       color: itemBg,
-      borderRadius: BorderRadius.circular(su.setWidth(12)),
+      borderRadius: BorderRadius.circular(6.0),
       child: InkWell(
         onTap: () => _navigateToValidatorList(context, provider),
-        borderRadius: BorderRadius.circular(su.setWidth(12)),
+        borderRadius: BorderRadius.circular(6.0),
         child: Container(
-          padding: EdgeInsets.all(su.setWidth(20)),
+          padding: EdgeInsets.all(10.0),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(su.setWidth(12)),
+            borderRadius: BorderRadius.circular(6.0),
             border: Border.all(color: itemBg),
           ),
           child: Row(
@@ -47,7 +46,7 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
                           color: mainText,
                         ),
                       ),
-                      SizedBox(height: su.setWidth(4)),
+                      SizedBox(height: 2.0),
                       Text(
                         '${S.of(context).g_key_stake_commission}: ${provider.selectedValidator!.commission.toStringAsFixed(1)}% | ${S.of(context).g_key_stake_apy}: ${provider.selectedValidator!.apy.toStringAsFixed(1)}%',
                         style: AppTypography.caption.copyWith(
@@ -58,12 +57,8 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
                   ),
                 ),
               ] else ...[
-                Icon(
-                  Icons.account_balance,
-                  color: subtitleColor,
-                  size: su.setWidth(36),
-                ),
-                SizedBox(width: su.setWidth(12)),
+                Icon(Icons.account_balance, color: subtitleColor, size: 18.0),
+                SizedBox(width: 6.0),
                 Expanded(
                   child: Text(
                     S.of(context).g_key_stake_select_a_validator,
@@ -84,7 +79,6 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
   Widget _buildAmountInput(BuildContext context) {
     final c = AppColorTokens.of(context);
     final mainText = c.textPrimary;
-    final su = ScreenUtil();
 
     // Large amount entry on a single hairline instead of a boxed field: the
     // box used to read as a disabled control because the theme leaked an
@@ -113,9 +107,9 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
             ),
           ],
         ),
-        SizedBox(height: su.setWidth(12)),
+        SizedBox(height: 6.0),
         Container(
-          padding: EdgeInsets.symmetric(vertical: su.setWidth(4)),
+          padding: EdgeInsets.symmetric(vertical: 2.0),
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: c.border, width: 1)),
           ),
@@ -143,7 +137,7 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
                   },
                 ),
               ),
-              SizedBox(width: su.setWidth(12)),
+              SizedBox(width: 6.0),
               Text(
                 widget.protocol.chainSymbol,
                 style: AppTypography.title.copyWith(color: mainText),
@@ -156,15 +150,14 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
   }
 
   Widget _buildQuickAmountButtons(BuildContext context) {
-    final su = ScreenUtil();
     return Row(
       children: [
         _buildQuickAmountButton(context, '25%', 0.25),
-        SizedBox(width: su.setWidth(12)),
+        SizedBox(width: 6.0),
         _buildQuickAmountButton(context, '50%', 0.5),
-        SizedBox(width: su.setWidth(12)),
+        SizedBox(width: 6.0),
         _buildQuickAmountButton(context, '75%', 0.75),
-        SizedBox(width: su.setWidth(12)),
+        SizedBox(width: 6.0),
         _buildQuickAmountButton(context, 'MAX', 1.0),
       ],
     );

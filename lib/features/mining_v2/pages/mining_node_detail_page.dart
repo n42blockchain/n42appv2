@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:intl/intl.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
@@ -102,8 +102,8 @@ class _MiningNodeDetailPageState extends ConsumerState<MiningNodeDetailPage>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      width: ScreenUtil().setWidth(10),
-                      height: ScreenUtil().setWidth(10),
+                      width: AppSpacing.space2,
+                      height: AppSpacing.space2,
                       decoration: BoxDecoration(
                         color: badgeColor,
                         shape: BoxShape.circle,
@@ -161,10 +161,10 @@ class _MiningNodeDetailPageState extends ConsumerState<MiningNodeDetailPage>
                   ToastUtils.show(S.of(context).copy);
                 },
                 child: Padding(
-                  padding: EdgeInsets.only(left: ScreenUtil().setWidth(8)),
+                  padding: EdgeInsets.only(left: AppSpacing.space2),
                   child: Icon(
                     Icons.copy_outlined,
-                    size: ScreenUtil().setWidth(32),
+                    size: AppSpacing.space8,
                     color: AppColorTokens.of(context).brand,
                   ),
                 ),
@@ -179,21 +179,21 @@ class _MiningNodeDetailPageState extends ConsumerState<MiningNodeDetailPage>
   Widget _buildEmpty(BuildContext context) {
     final subColor = AppColorTokens.of(context).textSubtitle;
     return SizedBox(
-      height: ScreenUtil().setWidth(400),
+      height: 200.0,
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: ScreenUtil().setWidth(96),
-              height: ScreenUtil().setWidth(96),
+              width: 48.0,
+              height: 48.0,
               decoration: BoxDecoration(
                 color: subColor.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.hub_outlined,
-                size: ScreenUtil().setWidth(48),
+                size: AppSpacing.space12,
                 color: subColor.withValues(alpha: 0.5),
               ),
             ),

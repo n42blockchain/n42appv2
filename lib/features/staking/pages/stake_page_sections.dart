@@ -40,7 +40,7 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
           children: [
             Icon(
               Icons.swap_horiz,
-              size: ScreenUtil().setWidth(80),
+              size: 40.0,
               color: AppColorTokens.of(context).brand,
             ),
             SizedBox(height: AppSpacing.space4),
@@ -105,11 +105,7 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
       ),
       child: Row(
         children: [
-          Icon(
-            Icons.info_outline,
-            color: c.warning,
-            size: ScreenUtil().setWidth(36),
-          ),
+          Icon(Icons.info_outline, color: c.warning, size: AppSpacing.space8),
           SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Text(
@@ -164,7 +160,7 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
       children: _activePositions.map((pos) {
         final isSelected = _selectedPosition?.id == pos.id;
         return Padding(
-          padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(12)),
+          padding: EdgeInsets.only(bottom: 6.0),
           child: Material(
             // Card fill on the Material so the ripple is not hidden.
             color: AppColorTokens.of(context).bgSurface,
@@ -226,7 +222,7 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
                       Icon(
                         Icons.check_circle,
                         color: AppColorTokens.of(context).warning,
-                        size: ScreenUtil().setWidth(36),
+                        size: 18.0,
                       ),
                   ],
                 ),

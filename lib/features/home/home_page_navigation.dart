@@ -178,7 +178,7 @@ extension on _HomePageState {
     final barHeight = 38 + MediaQuery.textScalerOf(context).scale(11) * 26 / 11;
     const iconSize = 22.0;
     const fontSize = 11.0;
-    final borderWidth = isWide ? 0.5 : ScreenUtil().setWidth(0.8);
+    final borderWidth = isWide ? 0.5 : 0.4;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     List<Widget> bottomItems = [];
     if (Platform.isAndroid) {
@@ -352,7 +352,7 @@ extension on _HomePageState {
                 color: unselectedColor,
               ),
             ),
-            SizedBox(height: ScreenUtil().setWidth(1)),
+            SizedBox(height: 0.5),
             Text(
               title,
               maxLines: 2,
@@ -427,7 +427,7 @@ extension on _HomePageState {
                 color: isSelected ? selectedColor : unselectedColor,
               ),
             ),
-            SizedBox(height: ScreenUtil().setWidth(1)),
+            SizedBox(height: 0.5),
             Text(
               title,
               maxLines: 2,

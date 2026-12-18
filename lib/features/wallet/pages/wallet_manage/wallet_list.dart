@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -152,9 +152,9 @@ class _WalletListState extends ConsumerState<WalletList>
                     if (_cachedTags.isNotEmpty) _buildTagFilter(),
                     Padding(
                       padding: EdgeInsets.only(
-                        top: ScreenUtil().setWidth(20.0),
-                        bottom: ScreenUtil().setWidth(10.0),
-                        left: ScreenUtil().setWidth(30.0),
+                        top: 10.0,
+                        bottom: AppSpacing.space2,
+                        left: AppSpacing.space8,
                       ),
                       child: Text(
                         S.of(context).g_key_ex_keystore_13,

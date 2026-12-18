@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/utils/validation/address_validator.dart';
@@ -74,7 +74,7 @@ class EnsConfirmDialog extends StatelessWidget {
             child: Icon(
               Icons.verified_user_rounded,
               color: blueColor,
-              size: ScreenUtil().setWidth(32),
+              size: AppSpacing.space8,
             ),
           ),
           SizedBox(width: AppSpacing.space4),
@@ -107,7 +107,7 @@ class EnsConfirmDialog extends StatelessWidget {
                   Icon(
                     Icons.check_circle_outline,
                     color: successGreen,
-                    size: ScreenUtil().setWidth(28),
+                    size: 14.0,
                   ),
                   SizedBox(width: AppSpacing.space2),
                   Expanded(
@@ -142,7 +142,7 @@ class EnsConfirmDialog extends StatelessWidget {
               child: Icon(
                 Icons.arrow_downward_rounded,
                 color: subtitleColor,
-                size: ScreenUtil().setWidth(32),
+                size: AppSpacing.space8,
               ),
             ),
             SizedBox(height: AppSpacing.space4),
@@ -180,7 +180,7 @@ class EnsConfirmDialog extends StatelessWidget {
                   Icon(
                     Icons.warning_amber_rounded,
                     color: warningColor,
-                    size: ScreenUtil().setWidth(28),
+                    size: 14.0,
                   ),
                   SizedBox(width: AppSpacing.space2),
                   Expanded(
@@ -259,7 +259,7 @@ class EnsConfirmDialog extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, color: iconColor, size: ScreenUtil().setWidth(24)),
+              Icon(icon, color: iconColor, size: AppSpacing.space6),
               SizedBox(width: AppSpacing.space2),
               // Flexible label leaves room for the 44pt copy target.
               Expanded(
@@ -274,7 +274,7 @@ class EnsConfirmDialog extends StatelessWidget {
                 child: Icon(
                   Icons.copy_rounded,
                   color: subtitleColor,
-                  size: ScreenUtil().setWidth(22),
+                  size: AppSpacing.space6,
                 ),
               ),
             ],
@@ -353,8 +353,8 @@ class EnsResolvingDialog extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               SizedBox(
-                width: ScreenUtil().setWidth(60),
-                height: ScreenUtil().setWidth(60),
+                width: 30.0,
+                height: 30.0,
                 child: CircularProgressIndicator(
                   strokeWidth: 3,
                   valueColor: AlwaysStoppedAnimation<Color>(blueColor),

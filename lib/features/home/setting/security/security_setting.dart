@@ -10,7 +10,7 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:permission_handler/permission_handler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -168,9 +168,7 @@ class _SecuritySettingState extends ConsumerState<SecuritySetting> {
               // ── 转账验证区块 ──────────────────────────────────────
               Container(
                 // minHeight keeps the label from clipping at large text sizes.
-                constraints: BoxConstraints(
-                  minHeight: ScreenUtil().setWidth(60.0),
-                ),
+                constraints: BoxConstraints(minHeight: AppSpacing.space16),
                 alignment: Alignment.centerLeft,
                 child: Text(
                   S.of(context).g_lock_key26,
@@ -180,10 +178,7 @@ class _SecuritySettingState extends ConsumerState<SecuritySetting> {
                 ),
               ),
               Container(
-                margin: EdgeInsets.only(
-                  top: ScreenUtil().setWidth(12.0),
-                  bottom: ScreenUtil().setWidth(20.0),
-                ),
+                margin: EdgeInsets.only(top: 6.0, bottom: 10.0),
                 decoration: BoxDecoration(
                   color: AppColorTokens.of(context).bgSurface,
                   borderRadius: AppRadius.brMd,
@@ -210,9 +205,9 @@ class _SecuritySettingState extends ConsumerState<SecuritySetting> {
                     ),
                     Padding(
                       padding: EdgeInsets.only(
-                        left: ScreenUtil().setWidth(30.0),
-                        right: ScreenUtil().setWidth(30.0),
-                        bottom: ScreenUtil().setWidth(20.0),
+                        left: AppSpacing.space8,
+                        right: AppSpacing.space8,
+                        bottom: 10.0,
                       ),
                       child: Text(
                         S.of(context).g_lock_key27,
@@ -224,9 +219,9 @@ class _SecuritySettingState extends ConsumerState<SecuritySetting> {
                     if (checkBiometrics == false)
                       Padding(
                         padding: EdgeInsets.only(
-                          left: ScreenUtil().setWidth(30.0),
-                          right: ScreenUtil().setWidth(10.0),
-                          bottom: ScreenUtil().setWidth(16.0),
+                          left: AppSpacing.space8,
+                          right: AppSpacing.space2,
+                          bottom: AppSpacing.space4,
                         ),
                         child: Row(
                           children: [
@@ -259,8 +254,8 @@ class _SecuritySettingState extends ConsumerState<SecuritySetting> {
                       ),
                     Divider(
                       height: 1,
-                      indent: ScreenUtil().setWidth(30.0),
-                      endIndent: ScreenUtil().setWidth(30.0),
+                      indent: AppSpacing.space8,
+                      endIndent: AppSpacing.space8,
                     ),
                     buildOpenWidget(
                       S.of(context).g_lock_key16,
@@ -290,9 +285,9 @@ class _SecuritySettingState extends ConsumerState<SecuritySetting> {
                     ),
                     Padding(
                       padding: EdgeInsets.only(
-                        left: ScreenUtil().setWidth(30.0),
-                        right: ScreenUtil().setWidth(30.0),
-                        bottom: ScreenUtil().setWidth(20.0),
+                        left: AppSpacing.space8,
+                        right: AppSpacing.space8,
+                        bottom: 10.0,
                       ),
                       child: Text(
                         S.of(context).g_lock_key29,
@@ -304,9 +299,9 @@ class _SecuritySettingState extends ConsumerState<SecuritySetting> {
                     if (securityMap['gesture'] == true)
                       Padding(
                         padding: EdgeInsets.only(
-                          left: ScreenUtil().setWidth(30.0),
-                          right: ScreenUtil().setWidth(10.0),
-                          bottom: ScreenUtil().setWidth(16.0),
+                          left: AppSpacing.space8,
+                          right: AppSpacing.space2,
+                          bottom: AppSpacing.space4,
                         ),
                         child: Align(
                           alignment: Alignment.centerRight,
@@ -340,8 +335,8 @@ class _SecuritySettingState extends ConsumerState<SecuritySetting> {
                       ),
                     Divider(
                       height: 1,
-                      indent: ScreenUtil().setWidth(30.0),
-                      endIndent: ScreenUtil().setWidth(30.0),
+                      indent: AppSpacing.space8,
+                      endIndent: AppSpacing.space8,
                     ),
                     buildOpenWidget(
                       S.of(context).g_google_auth_key1,
@@ -371,9 +366,9 @@ class _SecuritySettingState extends ConsumerState<SecuritySetting> {
                     ),
                     Padding(
                       padding: EdgeInsets.only(
-                        left: ScreenUtil().setWidth(30.0),
-                        right: ScreenUtil().setWidth(30.0),
-                        bottom: ScreenUtil().setWidth(20.0),
+                        left: AppSpacing.space8,
+                        right: AppSpacing.space8,
+                        bottom: 10.0,
                       ),
                       child: Text(
                         S.of(context).g_google_auth_key5,
@@ -385,7 +380,7 @@ class _SecuritySettingState extends ConsumerState<SecuritySetting> {
                   ],
                 ),
               ),
-              SizedBox(height: ScreenUtil().setWidth(100)),
+              SizedBox(height: 50.0),
             ],
           ),
         ),

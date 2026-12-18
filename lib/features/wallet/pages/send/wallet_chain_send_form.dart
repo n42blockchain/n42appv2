@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/pages/send/wallet_chain_send_ens.dart';
@@ -45,7 +45,6 @@ class SendToWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final su = ScreenUtil();
     return Container(
       margin: _sectionMargin(),
       child: Column(
@@ -66,18 +65,18 @@ class SendToWidget extends StatelessWidget {
               onAddressValidate(controller.text.trim());
             },
             maxLines: 3,
-            height: su.setWidth(170.0),
+            height: 85.0,
             errorMessage: toErrorMessage,
             // Icon-only action: the tooltip doubles as its spoken label.
             rightWidget1: Tooltip(
               message: S.of(context).g_key_108,
               child: Container(
-                width: su.setWidth(60.0),
-                height: su.setWidth(60.0),
-                padding: EdgeInsets.all(su.setWidth(5.0)),
+                width: 30.0,
+                height: 30.0,
+                padding: EdgeInsets.all(AppSpacing.space2),
                 child: Icon(
                   Icons.add,
-                  size: su.setWidth(50.0),
+                  size: AppSpacing.space12,
                   color: AppColorTokens.of(context).brand,
                 ),
               ),
@@ -134,7 +133,7 @@ class SendNoteWidget extends StatelessWidget {
             },
             onChanged: onChanged,
             maxLines: 2,
-            height: ScreenUtil().setWidth(108.0),
+            height: 54.0,
             bgColor: _itemBg(context),
           ),
         ],
@@ -169,7 +168,6 @@ class SendAmountWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final su = ScreenUtil();
     final r16 = Radius.circular(AppRadius.md);
 
     return containerStyle1(
@@ -231,7 +229,7 @@ class SendAmountWidget extends StatelessWidget {
                     FocusScope.of(context).requestFocus(nextFocusNode);
                   },
                   fontSize: AppTypography.displayLg.fontSize,
-                  height: su.setWidth(120.0),
+                  height: 60.0,
                   boxShadow: const BoxShadow(color: Colors.transparent),
                   borderRadius: BorderRadius.only(topLeft: r16, topRight: r16),
                   bgColor: _itemBg(context),
@@ -243,13 +241,13 @@ class SendAmountWidget extends StatelessWidget {
                       ? Icon(
                           Icons.lock_outline_rounded,
                           color: AppColorTokens.of(context).textSubtitle,
-                          size: su.setWidth(32),
+                          size: AppSpacing.space8,
                         )
                       : const _MaxButton(),
                   rightOnTap1: isAmountLocked ? null : onMaxTap,
                 ),
                 Divider(
-                  height: su.setWidth(1.0),
+                  height: 0.5,
                   indent: AppSpacing.space8,
                   endIndent: AppSpacing.space8,
                 ),
@@ -286,13 +284,12 @@ class _MaxButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final su = ScreenUtil();
     // Ink (not a Container decoration) so the pill is painted on the
     // field action's Material and the press ripple shows on top of it.
     return Padding(
       padding: EdgeInsets.only(left: AppSpacing.space2),
       child: Ink(
-        height: su.setWidth(60.0),
+        height: 30.0,
         padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
         decoration: BoxDecoration(
           color: AppColorTokens.of(context).brandFill,

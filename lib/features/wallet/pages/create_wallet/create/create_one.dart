@@ -6,7 +6,7 @@ import 'package:n42_wallet/features/wallet/pages/create_wallet/create/create_two
 import 'package:n42_wallet/features/wallet/pages/create_wallet/create_finish.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:roundcheckbox/roundcheckbox.dart';
 
@@ -27,7 +27,7 @@ class _CreateOneState extends ConsumerState<CreateOne> {
 
   Widget _stepIndicator(Color color) {
     return Container(
-      height: ScreenUtil().setWidth(10.0),
+      height: AppSpacing.space2,
       width: AppTouch.target,
       decoration: BoxDecoration(borderRadius: AppRadius.brSm, color: color),
     );
@@ -78,8 +78,8 @@ class _CreateOneState extends ConsumerState<CreateOne> {
             _stepIndicator(inactiveColor),
           ],
         ),
-        actions: [SizedBox(width: ScreenUtil().setWidth(130.0))],
-        leadingWidth: ScreenUtil().setWidth(130.0),
+        actions: [SizedBox(width: 65.0)],
+        leadingWidth: 65.0,
       ),
       body: ResponsiveContainer(
         child: SafeArea(
@@ -103,13 +103,13 @@ class _CreateOneState extends ConsumerState<CreateOne> {
                         ),
                       ),
                       Container(
-                        height: ScreenUtil().setWidth(450),
+                        height: 225.0,
                         width: double.infinity,
                         alignment: Alignment.center,
                         child: Image.asset(
                           "assets/home/splash_2.png",
-                          width: ScreenUtil().setWidth(350),
-                          height: ScreenUtil().setWidth(350),
+                          width: 175.0,
+                          height: 175.0,
                           fit: BoxFit.contain,
                         ),
                       ),
@@ -127,7 +127,7 @@ class _CreateOneState extends ConsumerState<CreateOne> {
                           textAlign: TextAlign.center,
                         ),
                       ),
-                      SizedBox(height: ScreenUtil().setWidth(100)),
+                      SizedBox(height: 50.0),
                       _checkWidget(
                         S.of(context).w_item_1,
                         checkOne,
@@ -143,7 +143,7 @@ class _CreateOneState extends ConsumerState<CreateOne> {
                         checkThree,
                         (selected) => setState(() => checkThree = selected!),
                       ),
-                      SizedBox(height: ScreenUtil().setWidth(180.0)),
+                      SizedBox(height: 90.0),
                     ],
                   ),
                 ),
@@ -160,9 +160,9 @@ class _CreateOneState extends ConsumerState<CreateOne> {
                         Expanded(
                           child: Container(
                             padding: EdgeInsets.only(
-                              left: ScreenUtil().setWidth(30.0),
-                              top: ScreenUtil().setWidth(30.0),
-                              bottom: ScreenUtil().setWidth(30.0),
+                              left: AppSpacing.space8,
+                              top: AppSpacing.space8,
+                              bottom: AppSpacing.space8,
                             ),
                             color: AppColorTokens.of(context).bgBase,
                             child: AppButton(
@@ -175,9 +175,9 @@ class _CreateOneState extends ConsumerState<CreateOne> {
                         Expanded(
                           child: Container(
                             padding: EdgeInsets.only(
-                              right: ScreenUtil().setWidth(30.0),
-                              top: ScreenUtil().setWidth(30.0),
-                              bottom: ScreenUtil().setWidth(30.0),
+                              right: AppSpacing.space8,
+                              top: AppSpacing.space8,
+                              bottom: AppSpacing.space8,
                             ),
                             color: AppColorTokens.of(context).bgBase,
                             child: AppButton(
@@ -214,12 +214,12 @@ class _CreateOneState extends ConsumerState<CreateOne> {
               children: [
                 RoundCheckBox(
                   isChecked: check,
-                  size: ScreenUtil().setWidth(50),
+                  size: AppSpacing.space12,
                   onTap: onTap,
                   checkedWidget: Center(
                     child: Icon(
                       Icons.check,
-                      size: ScreenUtil().setWidth(32),
+                      size: AppSpacing.space8,
                       color: Colors.white,
                     ),
                   ),

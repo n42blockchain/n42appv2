@@ -5,7 +5,7 @@ import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/widgets/empty.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 
 class ChooseImportCoin extends StatefulWidget {
@@ -99,8 +99,8 @@ class _ChooseImportCoinState extends State<ChooseImportCoin> {
             Row(
               children: [
                 SizedBox(
-                  width: ScreenUtil().setWidth(56),
-                  height: ScreenUtil().setWidth(56),
+                  width: 28.0,
+                  height: 28.0,
                   child: l == CoinType.N.name
                       ? Image.asset('assets/img/ast.png')
                       : ImageNetWork(
@@ -133,7 +133,7 @@ class _ChooseImportCoinState extends State<ChooseImportCoin> {
                 isSelected
                     ? Icon(
                         Icons.check,
-                        size: ScreenUtil().setWidth(48),
+                        size: AppSpacing.space12,
                         color: AppColorTokens.of(context).brand,
                       )
                     : SizedBox(width: AppSpacing.space8),

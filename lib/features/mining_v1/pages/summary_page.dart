@@ -20,7 +20,7 @@ import 'package:n42_wallet/features/widgets/chart_histogram.dart';
 import 'package:n42_wallet/features/widgets/detail_refresh_widget.dart';
 import 'package:n42_wallet/features/widgets/empty.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:intl/intl.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:web3dart/web3dart.dart';
@@ -66,9 +66,9 @@ class _SummaryPageState extends State<SummaryPage>
           },
           childWidget: SingleChildScrollView(
             padding: EdgeInsets.only(
-              left: ScreenUtil().setWidth(30),
-              right: ScreenUtil().setWidth(30),
-              bottom: ScreenUtil().setWidth(30),
+              left: AppSpacing.space8,
+              right: AppSpacing.space8,
+              bottom: AppSpacing.space8,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,7 +106,7 @@ class _SummaryPageState extends State<SummaryPage>
                 ),
                 SizedBox(height: AppSpacing.space12),
                 buildRewardHistory(context),
-                SizedBox(height: ScreenUtil().setWidth(120)),
+                SizedBox(height: 60.0),
               ],
             ),
           ),

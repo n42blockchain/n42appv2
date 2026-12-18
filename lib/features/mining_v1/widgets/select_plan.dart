@@ -4,7 +4,6 @@ import 'package:n42_wallet/features/widgets/button_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SelectPlan extends StatelessWidget {
   final VoidCallback? onTap;
@@ -23,7 +22,7 @@ class SelectPlan extends StatelessWidget {
         );
       },
       child: Container(
-        height: ScreenUtil().setWidth(246),
+        height: 123.0,
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: <Color>[
@@ -39,22 +38,22 @@ class SelectPlan extends StatelessWidget {
         child: Stack(
           children: [
             Positioned(
-              top: ScreenUtil().setWidth(48),
-              bottom: ScreenUtil().setWidth(18),
-              right: ScreenUtil().setWidth(26),
+              top: AppSpacing.space12,
+              bottom: AppSpacing.space4,
+              right: AppSpacing.space6,
               child: Image.asset('assets/mining/miningv3_coin.png'),
             ),
             Positioned(
-              top: ScreenUtil().setWidth(26),
-              bottom: ScreenUtil().setWidth(26),
-              left: ScreenUtil().setWidth(20),
+              top: AppSpacing.space6,
+              bottom: AppSpacing.space6,
+              left: 10.0,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    width: ScreenUtil().setWidth(400),
-                    margin: EdgeInsets.only(bottom: ScreenUtil().setWidth(4)),
+                    width: 200.0,
+                    margin: EdgeInsets.only(bottom: 2.0),
                     child: Text(
                       title1,
                       overflow: TextOverflow.ellipsis,
@@ -70,7 +69,7 @@ class SelectPlan extends StatelessWidget {
                   ),
                   Spacer(),
                   SizedBox(
-                    height: ScreenUtil().setWidth(56),
+                    height: 28.0,
                     child: buttonStyle3(
                       context,
                       null,
@@ -84,10 +83,10 @@ class SelectPlan extends StatelessWidget {
                         AppThemeKeys.mainButtonTextColor3.name,
                       ),
                       fontSize: AppTypography.captionSm.fontSize!,
-                      borderRadius: ScreenUtil().setWidth(56),
-                      height: ScreenUtil().setWidth(56),
-                      paddingV: ScreenUtil().setWidth(12.0),
-                      paddingH: ScreenUtil().setWidth(32.0),
+                      borderRadius: 28.0,
+                      height: 28.0,
+                      paddingV: 6.0,
+                      paddingH: AppSpacing.space8,
                     ),
                   ),
                 ],

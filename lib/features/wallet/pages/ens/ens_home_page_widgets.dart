@@ -22,8 +22,8 @@ mixin _EnsHomeWidgetsMixin on _EnsHomeLogicMixin {
       child: Row(
         children: [
           Container(
-            width: ScreenUtil().setWidth(56),
-            height: ScreenUtil().setWidth(56),
+            width: 28.0,
+            height: 28.0,
             decoration: BoxDecoration(
               color: blueColor.withAlpha(30),
               borderRadius: AppRadius.brMd,
@@ -121,17 +121,13 @@ mixin _EnsHomeWidgetsMixin on _EnsHomeLogicMixin {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: ScreenUtil().setWidth(44),
-                height: ScreenUtil().setWidth(44),
+                width: 22.0,
+                height: 22.0,
                 decoration: BoxDecoration(
                   color: color.withAlpha(25),
                   borderRadius: AppRadius.brMd,
                 ),
-                child: Icon(
-                  icon,
-                  size: ScreenUtil().setWidth(24),
-                  color: color,
-                ),
+                child: Icon(icon, size: AppSpacing.space6, color: color),
               ),
               SizedBox(height: AppSpacing.space4),
               Text(
@@ -215,7 +211,7 @@ mixin _EnsHomeWidgetsMixin on _EnsHomeLogicMixin {
         children: [
           Icon(
             Icons.error_outline,
-            size: ScreenUtil().setWidth(48),
+            size: AppSpacing.space12,
             color: AppColorTokens.of(context).danger,
           ),
           SizedBox(height: AppSpacing.space4),
@@ -251,7 +247,7 @@ mixin _EnsHomeWidgetsMixin on _EnsHomeLogicMixin {
         children: [
           Icon(
             Icons.domain_rounded,
-            size: ScreenUtil().setWidth(64),
+            size: AppSpacing.space16,
             color: subtitleColor.withAlpha(100),
           ),
           SizedBox(height: AppSpacing.space4),
@@ -294,7 +290,7 @@ mixin _EnsHomeWidgetsMixin on _EnsHomeLogicMixin {
     return Column(
       children: ownedNames.map((ens) {
         return Padding(
-          padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(12)),
+          padding: EdgeInsets.only(bottom: 6.0),
           child: EnsOwnedListItem(
             ownedEns: ens,
             onTap: () => navigateToManagement(ens),

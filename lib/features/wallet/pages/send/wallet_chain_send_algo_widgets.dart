@@ -16,14 +16,12 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
     return AppTapArea(
       onTap: onTap,
       child: Container(
-        margin: EdgeInsets.only(left: ScreenUtil().setWidth(10.0)),
-        height: ScreenUtil().setWidth(60.0),
+        margin: EdgeInsets.only(left: AppSpacing.space2),
+        height: 30.0,
         padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
         decoration: BoxDecoration(
           color: AppColorTokens.of(context).brandFill,
-          borderRadius: BorderRadius.all(
-            Radius.circular(ScreenUtil().setWidth(60.0)),
-          ),
+          borderRadius: BorderRadius.all(Radius.circular(AppSpacing.space16)),
         ),
         alignment: Alignment.center,
         child: Text(
@@ -107,10 +105,10 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
           Container(
             alignment: Alignment.center,
             padding: EdgeInsets.only(
-              left: ScreenUtil().setWidth(30.0),
-              right: ScreenUtil().setWidth(10.0),
+              left: AppSpacing.space8,
+              right: AppSpacing.space2,
             ),
-            margin: EdgeInsets.only(top: ScreenUtil().setWidth(20.0)),
+            margin: EdgeInsets.only(top: 10.0),
             decoration: BoxDecoration(
               borderRadius: AppRadius.brSm,
               color: itemBg,
@@ -173,8 +171,8 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
                   onTap: scanQR,
                   tooltip: S.of(context).g_key_4,
                   child: Container(
-                    width: ScreenUtil().setWidth(60.0),
-                    height: ScreenUtil().setWidth(60.0),
+                    width: 30.0,
+                    height: 30.0,
                     padding: EdgeInsets.all(AppSpacing.space2),
                     child: Image.asset(
                       "assets/wallet/scan.png",
@@ -215,9 +213,7 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
           Row(
             children: [
               ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: ScreenUtil().setWidth(200),
-                ),
+                constraints: BoxConstraints(maxWidth: 100.0),
                 child: Text(
                   S.of(context).g_key_44,
                   style: AppTypography.body.copyWith(color: mainText),
@@ -231,8 +227,8 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
           Container(
             alignment: Alignment.center,
             padding: EdgeInsets.only(
-              left: ScreenUtil().setWidth(30.0),
-              right: ScreenUtil().setWidth(10.0),
+              left: AppSpacing.space8,
+              right: AppSpacing.space2,
             ),
             margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
             decoration: BoxDecoration(
@@ -288,11 +284,7 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
                   ],
                 ),
                 _errorText(amountErrorMessage),
-                Divider(
-                  height: ScreenUtil().setWidth(1.0),
-                  indent: 0,
-                  endIndent: ScreenUtil().setWidth(20.0),
-                ),
+                Divider(height: 0.5, indent: 0, endIndent: AppSpacing.space4),
                 ownerAddress(),
               ],
             ),
@@ -367,7 +359,7 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
   }
 
   Widget ownerAddress() {
-    final vPad = ScreenUtil().setWidth(20.0);
+    final vPad = 10.0;
     return Padding(
       padding: EdgeInsets.only(top: vPad, bottom: vPad, right: vPad),
       child: Text(
@@ -432,7 +424,7 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
 
     return Container(
       alignment: Alignment.center,
-      margin: EdgeInsets.only(bottom: ScreenUtil().setWidth(32.0)),
+      margin: EdgeInsets.only(bottom: AppSpacing.space8),
       child: Column(
         children: [
           balanceRow(

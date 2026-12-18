@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/pages/portfolio/portfolio_models.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart'
@@ -42,7 +42,7 @@ class HoldingRow extends StatelessWidget {
         : AppColorTokens.of(context).danger;
 
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 20.h),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final availableWidth = constraints.maxWidth.isFinite
@@ -58,8 +58,8 @@ class HoldingRow extends StatelessWidget {
           return Row(
             children: [
               Container(
-                width: 64.w,
-                height: 64.w,
+                width: AppSpacing.space16,
+                height: AppSpacing.space16,
                 decoration: BoxDecoration(
                   color: sliceColor.withAlpha(30),
                   shape: BoxShape.circle,
@@ -74,22 +74,22 @@ class HoldingRow extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(width: 16.w),
+              SizedBox(width: AppSpacing.space4),
               ClipRRect(
-                borderRadius: BorderRadius.circular(28.r),
+                borderRadius: BorderRadius.circular(AppRadius.lg),
                 child: record.icon.isNotEmpty
                     ? ImageNetWork(
                         imageUrl: record.icon,
-                        width: 56.w,
-                        height: 56.w,
+                        width: 28.0,
+                        height: 28.0,
                       )
                     : Container(
-                        width: 56.w,
-                        height: 56.w,
+                        width: 28.0,
+                        height: 28.0,
                         color: textColor.withAlpha(20),
                       ),
               ),
-              SizedBox(width: 16.w),
+              SizedBox(width: AppSpacing.space4),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -102,15 +102,15 @@ class HoldingRow extends StatelessWidget {
                         color: textColor,
                       ),
                     ),
-                    SizedBox(height: 6.h),
+                    SizedBox(height: AppSpacing.space2),
                     Row(
                       children: [
                         Expanded(
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(4.r),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                             child: LinearProgressIndicator(
                               value: (pct / 100).clamp(0.0, 1.0),
-                              minHeight: 6.h,
+                              minHeight: AppSpacing.space2,
                               backgroundColor: textColor.withAlpha(20),
                               valueColor: AlwaysStoppedAnimation<Color>(
                                 sliceColor,
@@ -118,7 +118,7 @@ class HoldingRow extends StatelessWidget {
                             ),
                           ),
                         ),
-                        SizedBox(width: 12.w),
+                        SizedBox(width: AppSpacing.space2),
                         Text(
                           '${pct.toStringAsFixed(1)}%',
                           maxLines: 1,
@@ -133,7 +133,7 @@ class HoldingRow extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(width: 16.w),
+              SizedBox(width: AppSpacing.space4),
               SizedBox(
                 width: rightColumnWidth,
                 child: Column(
@@ -149,7 +149,7 @@ class HoldingRow extends StatelessWidget {
                         color: textColor,
                       ),
                     ),
-                    SizedBox(height: 4.h),
+                    SizedBox(height: AppSpacing.space2),
                     Text(
                       changeText,
                       maxLines: 1,

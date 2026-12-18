@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/mining_v2/pages/mining_plans_v2.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/widgets/button_widget.dart';
@@ -29,7 +29,7 @@ class PlansWidget extends StatelessWidget {
         borderRadius: AppRadius.brMd,
         // Ink paints the gradient on the Material so the ripple shows.
         child: Ink(
-          height: ScreenUtil().setWidth(290),
+          height: 145.0,
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: <Color>[
@@ -45,22 +45,22 @@ class PlansWidget extends StatelessWidget {
           child: Stack(
             children: [
               Positioned(
-                top: ScreenUtil().setWidth(48),
-                bottom: ScreenUtil().setWidth(18),
-                right: ScreenUtil().setWidth(26),
+                top: AppSpacing.space12,
+                bottom: AppSpacing.space4,
+                right: AppSpacing.space6,
                 child: Image.asset('assets/mining/miningv3_coin.png'),
               ),
               Positioned(
-                top: ScreenUtil().setWidth(20),
-                bottom: ScreenUtil().setWidth(18),
-                left: ScreenUtil().setWidth(20),
+                top: 10.0,
+                bottom: AppSpacing.space4,
+                left: 10.0,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
-                      width: ScreenUtil().setWidth(400),
-                      margin: EdgeInsets.only(bottom: ScreenUtil().setWidth(4)),
+                      width: 200.0,
+                      margin: EdgeInsets.only(bottom: 2.0),
                       child: Text(
                         title1,
                         style: AppTypography.body.copyWith(
@@ -76,8 +76,8 @@ class PlansWidget extends StatelessWidget {
                     ),
                     Spacer(),
                     SizedBox(
-                      //margin: EdgeInsets.only(top: scr.setWidth(16)),
-                      height: ScreenUtil().setWidth(56),
+                      //margin: EdgeInsets.only(top: AppSpacing.space4),
+                      height: 28.0,
                       child: buttonStyle3(
                         context,
                         null,
@@ -91,10 +91,10 @@ class PlansWidget extends StatelessWidget {
                           AppThemeKeys.mainButtonTextColor3.name,
                         ),
                         fontSize: AppTypography.captionSm.fontSize!,
-                        borderRadius: ScreenUtil().setWidth(56),
-                        height: ScreenUtil().setWidth(56),
-                        paddingV: ScreenUtil().setWidth(12.0),
-                        paddingH: ScreenUtil().setWidth(32.0),
+                        borderRadius: 28.0,
+                        height: 28.0,
+                        paddingV: 6.0,
+                        paddingH: AppSpacing.space8,
                       ),
                     ),
                   ],

@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/hardware_wallet/pages/hardware_wallet_page.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_manage/wallet_list.dart';
@@ -58,9 +58,7 @@ class ProfileHomePage extends ConsumerWidget {
             SliverToBoxAdapter(child: _buildAboutSection(context)),
 
             // 底部间距
-            SliverToBoxAdapter(
-              child: SizedBox(height: ScreenUtil().setWidth(100)),
-            ),
+            SliverToBoxAdapter(child: SizedBox(height: 50.0)),
           ],
         ),
       ),
@@ -74,8 +72,8 @@ class ProfileHomePage extends ConsumerWidget {
         children: [
           // 用户头像
           Container(
-            width: ScreenUtil().setWidth(80),
-            height: ScreenUtil().setWidth(80),
+            width: 40.0,
+            height: 40.0,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -90,7 +88,7 @@ class ProfileHomePage extends ConsumerWidget {
             child: Icon(
               Icons.person,
               color: Colors.white,
-              size: ScreenUtil().setWidth(48),
+              size: AppSpacing.space12,
             ),
           ),
           SizedBox(width: AppSpacing.space4),

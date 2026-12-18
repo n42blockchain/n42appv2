@@ -5,7 +5,7 @@ import 'package:n42_wallet/features/widgets/app_home_top_bar.dart';
 import 'package:n42_wallet/features/widgets/base_list.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 
 class NewsPage extends StatefulWidget {
@@ -61,7 +61,7 @@ class _NewsPageState extends State<NewsPage> {
               firstRefresh: true,
               pageIndex: 0,
               pageSize: 20,
-              mainAxisSpacing: ScreenUtil().setWidth(30.0),
+              mainAxisSpacing: AppSpacing.space8,
             ),
           ),
         ],
@@ -83,7 +83,7 @@ class _NewsPageState extends State<NewsPage> {
     String time, {
     GestureTapCallback? onTap,
   }) {
-    final gap = ScreenUtil().setWidth(30.0);
+    final gap = AppSpacing.space8;
     final radius = AppRadius.brMd;
 
     // Card fill on the Material so the InkWell press is visible (the bare
@@ -126,8 +126,8 @@ class _NewsPageState extends State<NewsPage> {
                 SizedBox(width: gap),
                 if (imageUrl.isNotEmpty)
                   Container(
-                    height: ScreenUtil().setWidth(108.0),
-                    width: ScreenUtil().setWidth(160.0),
+                    height: 54.0,
+                    width: 80.0,
                     clipBehavior: Clip.hardEdge,
                     decoration: BoxDecoration(borderRadius: radius),
                     child: ImageNetWork(

@@ -7,7 +7,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -261,7 +261,7 @@ class _KeystoneSignPageState extends State<KeystoneSignPage> {
       child: QrImageView(
         data: _currentQrFrame,
         version: QrVersions.auto,
-        size: ScreenUtil().setWidth(280),
+        size: 140.0,
         backgroundColor: Colors.white,
         eyeStyle: const QrEyeStyle(
           eyeShape: QrEyeShape.square,
@@ -328,9 +328,9 @@ class _KeystoneSignPageState extends State<KeystoneSignPage> {
                 ),
               if (_scanError != null)
                 Positioned(
-                  bottom: ScreenUtil().setWidth(120),
-                  left: ScreenUtil().setWidth(30),
-                  right: ScreenUtil().setWidth(30),
+                  bottom: 60.0,
+                  left: AppSpacing.space8,
+                  right: AppSpacing.space8,
                   child: _KeystoneScanErrorCard(
                     error: _scanError!,
                     onRetry: _retryScanning,

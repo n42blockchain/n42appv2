@@ -1,6 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
@@ -208,7 +208,7 @@ class AdvancedMinerFeeWidget extends StatelessWidget {
               children: [
                 Icon(
                   Icons.warning_amber,
-                  size: ScreenUtil().setWidth(32.0),
+                  size: AppSpacing.space8,
                   color: AppColorTokens.of(context).danger,
                 ),
                 SizedBox(width: AppSpacing.space2),

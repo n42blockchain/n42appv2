@@ -5,7 +5,7 @@ import '../../models/wallet_info.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:gesture_password_widget/gesture_password_widget.dart';
 import 'package:n42_wallet/core/security/totp_util.dart';
 import 'package:local_auth/local_auth.dart';
@@ -308,8 +308,8 @@ class _WalletSecurityVerificationState
                 child: Image.asset(
                   'assets/img/Setting.png',
                   color: AppColorTokens.of(context).textPrimary,
-                  width: ScreenUtil().setWidth(40.0),
-                  height: ScreenUtil().setWidth(40.0),
+                  width: 20.0,
+                  height: 20.0,
                 ),
               ),
             ),

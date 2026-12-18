@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/api_hub/datasources/debank_datasource.dart';
 import 'package:n42_wallet/features/wallet/pages/portfolio/portfolio_models.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -198,8 +198,8 @@ class _DeFiPositionsSectionState extends State<DeFiPositionsSection> {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
       child: Wrap(
-        spacing: ScreenUtil().setWidth(12),
-        runSpacing: ScreenUtil().setWidth(8),
+        spacing: 6.0,
+        runSpacing: AppSpacing.space2,
         children: categories.map((c) {
           // Category hues on their own tint need a 4.5:1 text shade.
           final textColor = AppContrast.textOnTint(
@@ -252,12 +252,10 @@ class _DeFiPositionsSectionState extends State<DeFiPositionsSection> {
                   borderRadius: AppRadius.brSm,
                   child: Image.network(
                     protocol.logoUrl!,
-                    width: ScreenUtil().setWidth(36),
-                    height: ScreenUtil().setWidth(36),
-                    errorBuilder: (context2, error2, stack2) => Icon(
-                      Icons.account_balance,
-                      size: ScreenUtil().setWidth(36),
-                    ),
+                    width: AppSpacing.space8,
+                    height: AppSpacing.space8,
+                    errorBuilder: (context2, error2, stack2) =>
+                        Icon(Icons.account_balance, size: AppSpacing.space8),
                   ),
                 ),
               SizedBox(width: AppSpacing.space4),
@@ -300,7 +298,7 @@ class _DeFiPositionsSectionState extends State<DeFiPositionsSection> {
 
   Widget _buildPositionRow(Position position) {
     return Padding(
-      padding: EdgeInsets.only(top: ScreenUtil().setWidth(12)),
+      padding: EdgeInsets.only(top: 6.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -319,10 +317,7 @@ class _DeFiPositionsSectionState extends State<DeFiPositionsSection> {
 
   Widget _buildTokenRow(PositionToken token, String prefix) {
     return Padding(
-      padding: EdgeInsets.only(
-        left: ScreenUtil().setWidth(48),
-        top: ScreenUtil().setWidth(4),
-      ),
+      padding: EdgeInsets.only(left: AppSpacing.space12, top: 2.0),
       child: Row(
         children: [
           Expanded(
@@ -353,8 +348,8 @@ class _DeFiPositionsSectionState extends State<DeFiPositionsSection> {
         child: Column(
           children: [
             SizedBox(
-              width: ScreenUtil().setWidth(40),
-              height: ScreenUtil().setWidth(40),
+              width: 20.0,
+              height: 20.0,
               child: const CircularProgressIndicator(strokeWidth: 2),
             ),
             SizedBox(height: AppSpacing.space4),

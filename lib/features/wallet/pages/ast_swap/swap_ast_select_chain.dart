@@ -4,7 +4,6 @@ import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SwapAstSelectChain extends StatefulWidget {
   final List<SwapAstModel> swapAsts;
@@ -33,14 +32,14 @@ class _SwapAstSelectChainState extends State<SwapAstSelectChain> {
             Navigator.pop(context, sm);
           },
           child: Container(
-            height: ScreenUtil().setWidth(126),
+            height: 63.0,
             width: double.infinity,
             alignment: Alignment.centerLeft,
             child: Row(
               children: [
                 Container(
-                  height: ScreenUtil().setWidth(52),
-                  width: ScreenUtil().setWidth(52),
+                  height: 26.0,
+                  width: 26.0,
                   margin: EdgeInsets.only(right: AppSpacing.space2),
                   child: ImageNetWork(
                     imageUrl: sm.uri ?? "",
@@ -70,7 +69,7 @@ class _SwapAstSelectChainState extends State<SwapAstSelectChain> {
       },
       separatorBuilder: (context, int index) {
         return Divider(
-          height: ScreenUtil().setWidth(1),
+          height: 0.5,
           indent: 0,
           endIndent: 0,
           color: AppColorTokens.of(context).border,

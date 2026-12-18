@@ -5,7 +5,6 @@ import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ExportKeystoreDesc extends StatefulWidget {
   final String keystoreJson;
@@ -72,7 +71,7 @@ class _ExportKeystoreDescState extends State<ExportKeystoreDesc> {
                     ),
                     SizedBox(height: AppSpacing.space6),
 
-                    Divider(height: ScreenUtil().setWidth(1)),
+                    Divider(height: 0.5),
                     SizedBox(height: AppSpacing.space6),
 
                     _descItem('1. ${s.g_key_ex_keystore_3}', subtitleColor),
@@ -103,7 +102,7 @@ class _ExportKeystoreDescState extends State<ExportKeystoreDesc> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Divider(height: ScreenUtil().setWidth(1)),
+                  Divider(height: 0.5),
                   // No fixed height: a 148px box clamped the button to
                   // 42pt (32pt at 320pt width).
                   Container(
@@ -156,8 +155,8 @@ class _RiskCheckbox extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              width: ScreenUtil().setWidth(44),
-              height: ScreenUtil().setWidth(44),
+              width: 22.0,
+              height: 22.0,
               child: Checkbox(
                 value: value,
                 onChanged: onChanged,
@@ -171,7 +170,7 @@ class _RiskCheckbox extends StatelessWidget {
             SizedBox(width: AppSpacing.space4),
             Expanded(
               child: Padding(
-                padding: EdgeInsets.only(top: ScreenUtil().setWidth(4)),
+                padding: EdgeInsets.only(top: 2.0),
                 child: Text(
                   label,
                   style: AppTypography.body.copyWith(

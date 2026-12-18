@@ -9,7 +9,7 @@ import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/widgets/base_list.dart';
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:date_format/date_format.dart' as dformat;
 
@@ -188,7 +188,7 @@ class _SwapAstTransactionsState extends State<SwapAstTransactions> {
                 icon: Icons.cloud_off_outlined,
                 title: S.of(context).g_audit_activity_error,
                 action: SizedBox(
-                  width: ScreenUtil().setWidth(260),
+                  width: 130.0,
                   child: AppButton(
                     label: S.of(context).g_key_retry,
                     variant: AppButtonVariant.secondary,
@@ -240,8 +240,8 @@ class _SwapAstTransactionsState extends State<SwapAstTransactions> {
             Row(
               children: [
                 Container(
-                  width: ScreenUtil().setWidth(72),
-                  height: ScreenUtil().setWidth(72),
+                  width: 36.0,
+                  height: 36.0,
                   decoration: BoxDecoration(
                     color: tokens.brand.withValues(alpha: 0.12),
                     borderRadius: AppRadius.brMd,
@@ -249,7 +249,7 @@ class _SwapAstTransactionsState extends State<SwapAstTransactions> {
                   child: Icon(
                     Icons.swap_horiz,
                     color: tokens.brandOnTint,
-                    size: ScreenUtil().setWidth(40),
+                    size: 20.0,
                   ),
                 ),
                 SizedBox(width: AppSpacing.space4),
@@ -328,13 +328,13 @@ class _SkeletonList extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(
-                      height: ScreenUtil().setWidth(28),
+                      height: 14.0,
                       width: 140,
                       child: DecoratedBox(decoration: bar),
                     ),
                     SizedBox(height: AppSpacing.space4),
                     SizedBox(
-                      height: ScreenUtil().setWidth(24),
+                      height: AppSpacing.space6,
                       child: DecoratedBox(decoration: bar),
                     ),
                   ],

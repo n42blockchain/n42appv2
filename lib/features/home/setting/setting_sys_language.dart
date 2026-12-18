@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/constants/language_constants.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -83,12 +83,12 @@ class _LanguageItem extends StatelessWidget {
                   borderRadius: AppRadius.brSm,
                   child: Image.asset(
                     lang.icon,
-                    width: ScreenUtil().setWidth(48),
-                    height: ScreenUtil().setWidth(34),
+                    width: AppSpacing.space12,
+                    height: AppSpacing.space8,
                     fit: BoxFit.cover,
                     errorBuilder: (_, _, _) => Container(
-                      width: ScreenUtil().setWidth(48),
-                      height: ScreenUtil().setWidth(34),
+                      width: AppSpacing.space12,
+                      height: AppSpacing.space8,
                       decoration: BoxDecoration(
                         color: subTextColor.withAlpha(40),
                         borderRadius: AppRadius.brSm,
@@ -126,11 +126,7 @@ class _LanguageItem extends StatelessWidget {
                   ),
                 ),
                 if (isSelected)
-                  Icon(
-                    Icons.check_circle,
-                    color: accentColor,
-                    size: ScreenUtil().setWidth(42),
-                  ),
+                  Icon(Icons.check_circle, color: accentColor, size: 21.0),
               ],
             ),
           ),

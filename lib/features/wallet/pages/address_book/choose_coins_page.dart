@@ -10,7 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ChooseCoinsPage extends ConsumerStatefulWidget {
   const ChooseCoinsPage({super.key});
@@ -47,11 +46,10 @@ class _ChooseCoinsPageState extends ConsumerState<ChooseCoinsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final scr = ScreenUtil();
     return Scaffold(
       appBar: AppBar(
         title: isSearch
-            ? _buildSearchField(scr)
+            ? _buildSearchField()
             : Text(
                 S.of(context).g_key_address_6,
                 style: AppTypography.headline.copyWith(
@@ -69,7 +67,7 @@ class _ChooseCoinsPageState extends ConsumerState<ChooseCoinsPage> {
                 setState(() => isSearch = true);
               }
             },
-            icon: Icon(Icons.search, size: scr.setWidth(48.0)),
+            icon: Icon(Icons.search, size: AppSpacing.space12),
             tooltip: S.of(context).search,
           ),
         ],
@@ -85,15 +83,15 @@ class _ChooseCoinsPageState extends ConsumerState<ChooseCoinsPage> {
     );
   }
 
-  Widget _buildSearchField(ScreenUtil scr) {
+  Widget _buildSearchField() {
     return CupertinoTextField(
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgSurface,
-        borderRadius: BorderRadius.circular(scr.setWidth(30.0)),
+        borderRadius: BorderRadius.circular(AppSpacing.space8),
       ),
       padding: EdgeInsets.symmetric(
-        vertical: scr.setWidth(16.0),
-        horizontal: scr.setWidth(24.0),
+        vertical: AppSpacing.space4,
+        horizontal: AppSpacing.space6,
       ),
       style: AppTypography.headline.copyWith(
         fontWeight: FontWeight.w400,
@@ -113,7 +111,7 @@ class _ChooseCoinsPageState extends ConsumerState<ChooseCoinsPage> {
     final model = mList[index];
     final config = model.config;
     final miniName = config.miniName;
-    final scr = ScreenUtil();
+
     final isSelected = index == selectIndex;
 
     // InkWell (not GestureDetector) so the row shows press feedback.
@@ -126,13 +124,13 @@ class _ChooseCoinsPageState extends ConsumerState<ChooseCoinsPage> {
         color: Colors.transparent,
         child: Column(
           children: [
-            SizedBox(height: scr.setWidth(26.0)),
+            SizedBox(height: AppSpacing.space6),
             Row(
               children: [
-                SizedBox(width: scr.setWidth(36.0)),
+                SizedBox(width: 18.0),
                 SizedBox(
-                  width: scr.setWidth(56.0),
-                  height: scr.setWidth(56.0),
+                  width: 28.0,
+                  height: 28.0,
                   child: miniName == CoinType.N.name
                       ? Image.asset('assets/img/ast.png')
                       : ImageNetWork(
@@ -140,7 +138,7 @@ class _ChooseCoinsPageState extends ConsumerState<ChooseCoinsPage> {
                           placeholder: "assets/img/list_default.png",
                         ),
                 ),
-                SizedBox(width: scr.setWidth(30.0)),
+                SizedBox(width: AppSpacing.space8),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -151,7 +149,7 @@ class _ChooseCoinsPageState extends ConsumerState<ChooseCoinsPage> {
                         color: AppColorTokens.of(context).textPrimary,
                       ),
                     ),
-                    SizedBox(height: scr.setWidth(20.0)),
+                    SizedBox(height: 10.0),
                     Text(
                       miniName,
                       style: AppTypography.headline.copyWith(
@@ -165,19 +163,16 @@ class _ChooseCoinsPageState extends ConsumerState<ChooseCoinsPage> {
                 if (isSelected)
                   Icon(
                     Icons.check,
-                    size: scr.setWidth(48.0),
+                    size: AppSpacing.space12,
                     color: AppColorTokens.of(context).brand,
                   )
                 else
-                  SizedBox(width: scr.setWidth(48.0)),
-                SizedBox(width: scr.setWidth(40.0)),
+                  SizedBox(width: AppSpacing.space12),
+                SizedBox(width: 20.0),
               ],
             ),
-            SizedBox(height: scr.setWidth(26.0)),
-            Divider(
-              height: scr.setWidth(1.0),
-              color: AppColorTokens.of(context).border,
-            ),
+            SizedBox(height: AppSpacing.space6),
+            Divider(height: 0.5, color: AppColorTokens.of(context).border),
           ],
         ),
       ),

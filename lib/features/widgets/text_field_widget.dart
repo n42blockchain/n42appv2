@@ -1,7 +1,6 @@
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Resolves border and text colors based on error state and focus.
 ({Color borderColor, Color textColor}) _resolveColors(
@@ -188,7 +187,7 @@ Widget textFieldStyle2(
                 BoxShadow(
                   color: AppColorTokens.shadow.withAlpha((0.05 * 255).round()),
                   offset: Offset(0, 1),
-                  blurRadius: ScreenUtil().setWidth(4.0),
+                  blurRadius: 2.0,
                   spreadRadius: 0,
                 ),
           ],
@@ -365,8 +364,8 @@ Widget textFieldStyle3(
             children: [
               Image.asset(
                 "assets/img/details.png",
-                width: ScreenUtil().setWidth(30.0),
-                height: ScreenUtil().setWidth(30.0),
+                width: AppSpacing.space8,
+                height: AppSpacing.space8,
                 color: AppColorTokens.of(context).danger,
               ),
               SizedBox(width: 5),

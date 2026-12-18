@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/bridge/models/bridge_models.dart';
 import 'package:n42_wallet/features/bridge/provider/bridge_provider.dart';
@@ -80,11 +80,7 @@ class _BridgeHistoryPageState extends State<BridgeHistoryPage> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.history,
-                  size: ScreenUtil().setWidth(80),
-                  color: subtitleColor,
-                ),
+                Icon(Icons.history, size: 40.0, color: subtitleColor),
                 SizedBox(height: AppSpacing.space4),
                 Text(
                   S.of(context).g_key_132,
@@ -107,7 +103,7 @@ class _BridgeHistoryPageState extends State<BridgeHistoryPage> {
         tx.status == BridgeTransactionStatus.inProgress;
 
     return Container(
-      margin: EdgeInsets.only(bottom: ScreenUtil().setWidth(20)),
+      margin: EdgeInsets.only(bottom: 10.0),
       padding: EdgeInsets.all(AppSpacing.space4),
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgSurface,
@@ -141,11 +137,7 @@ class _BridgeHistoryPageState extends State<BridgeHistoryPage> {
           if (hasBridgeTool) ...[
             Row(
               children: [
-                Icon(
-                  Icons.link,
-                  size: ScreenUtil().setWidth(28),
-                  color: subtitleColor,
-                ),
+                Icon(Icons.link, size: AppSpacing.space6, color: subtitleColor),
                 SizedBox(width: AppSpacing.space2),
                 Text(
                   tx.bridgeTool!,
@@ -226,7 +218,7 @@ class _BridgeHistoryPageState extends State<BridgeHistoryPage> {
           child: Icon(
             Icons.arrow_forward,
             color: AppColorTokens.of(context).brand,
-            size: ScreenUtil().setWidth(32),
+            size: AppSpacing.space8,
           ),
         ),
 
@@ -302,11 +294,7 @@ class _BridgeHistoryPageState extends State<BridgeHistoryPage> {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            Icon(
-              Icons.open_in_new,
-              size: ScreenUtil().setWidth(26),
-              color: blueColor,
-            ),
+            Icon(Icons.open_in_new, size: AppSpacing.space6, color: blueColor),
           ],
         ),
       ),

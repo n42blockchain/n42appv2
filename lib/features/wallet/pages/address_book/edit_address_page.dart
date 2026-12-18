@@ -21,7 +21,6 @@ import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class EditAddressPage extends ConsumerStatefulWidget {
   final AddressBookModel info;
@@ -172,16 +171,16 @@ class _EditAddressPageState extends ConsumerState<EditAddressPage> {
   Widget buildContentList(BuildContext context) {
     return Container(
       margin: EdgeInsets.only(
-        left: ScreenUtil().setWidth(30.0),
-        right: ScreenUtil().setWidth(30.0),
-        top: ScreenUtil().setWidth(30.0),
-        bottom: ScreenUtil().setWidth(36.0),
+        left: AppSpacing.space8,
+        right: AppSpacing.space8,
+        top: AppSpacing.space8,
+        bottom: 18.0,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildSelectItem(),
-          SizedBox(height: ScreenUtil().setWidth(36.0)),
+          SizedBox(height: 18.0),
           Text(
             S.of(context).address_Information,
             style: AppTypography.body.copyWith(
@@ -225,19 +224,19 @@ class _EditAddressPageState extends ConsumerState<EditAddressPage> {
         child: Row(
           children: [
             SizedBox(
-              width: ScreenUtil().setWidth(50.0),
-              height: ScreenUtil().setWidth(50.0),
+              width: AppSpacing.space12,
+              height: AppSpacing.space12,
               child: (coinName == CoinType.N.name)
                   ? Image.asset(
                       'assets/img/ast.png',
-                      width: ScreenUtil().setWidth(50.0),
-                      height: ScreenUtil().setWidth(50.0),
+                      width: AppSpacing.space12,
+                      height: AppSpacing.space12,
                       fit: BoxFit.cover,
                     )
                   : ImageNetWork(
                       imageUrl: coinIcon,
-                      width: ScreenUtil().setWidth(50.0),
-                      height: ScreenUtil().setWidth(50.0),
+                      width: AppSpacing.space12,
+                      height: AppSpacing.space12,
                       placeholder: "assets/img/list_default.png",
                     ),
             ),
@@ -251,7 +250,7 @@ class _EditAddressPageState extends ConsumerState<EditAddressPage> {
             const Spacer(),
             Icon(
               Icons.arrow_forward_ios,
-              size: ScreenUtil().setWidth(40.0),
+              size: 20.0,
               color: AppColorTokens.of(context).textSubtitle,
             ),
           ],
@@ -267,17 +266,9 @@ class _EditAddressPageState extends ConsumerState<EditAddressPage> {
       child: Column(
         children: [
           scanItem(),
-          Divider(
-            height: ScreenUtil().setWidth(6.0),
-            indent: ScreenUtil().setWidth(20.0),
-            endIndent: ScreenUtil().setWidth(20.0),
-          ),
+          Divider(height: AppSpacing.space2, indent: 10.0, endIndent: 10.0),
           name(),
-          Divider(
-            height: ScreenUtil().setWidth(6.0),
-            indent: ScreenUtil().setWidth(20.0),
-            endIndent: ScreenUtil().setWidth(20.0),
-          ),
+          Divider(height: AppSpacing.space2, indent: 10.0, endIndent: 10.0),
           desc(),
         ],
       ),
@@ -302,8 +293,8 @@ class _EditAddressPageState extends ConsumerState<EditAddressPage> {
         child: Image.asset(
           "assets/wallet/scan.png",
           color: AppColorTokens.of(context).textPrimary,
-          width: ScreenUtil().setWidth(50.0),
-          height: ScreenUtil().setWidth(50.0),
+          width: AppSpacing.space12,
+          height: AppSpacing.space12,
         ),
       ),
       rightOnTap1: () async {
@@ -321,7 +312,7 @@ class _EditAddressPageState extends ConsumerState<EditAddressPage> {
       rightWidget2: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         margin: EdgeInsets.only(left: 10),
-        height: ScreenUtil().setWidth(60.0),
+        height: 30.0,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: AppColorTokens.of(context).brandFill,

@@ -46,7 +46,9 @@ void main() {
       var blockfrostCalls = 0;
       final api = AdaApi(
         projectId: 'fixture',
-        koios: koiosWith((url, method, data) async => HttpStatusResult(500, 'err')),
+        koios: koiosWith(
+          (url, method, data) async => HttpStatusResult(500, 'err'),
+        ),
         lookup: (url, method) async {
           blockfrostCalls++;
           return HttpStatusResult(200, {
@@ -66,7 +68,9 @@ void main() {
     test('both sources fail surfaces an error, never a zero balance', () async {
       final api = AdaApi(
         projectId: 'fixture',
-        koios: koiosWith((url, method, data) async => HttpStatusResult(500, 'err')),
+        koios: koiosWith(
+          (url, method, data) async => HttpStatusResult(500, 'err'),
+        ),
         lookup: (url, method) async => HttpStatusResult(500, 'err'),
       );
       final mm = await api.getBalance(addr);
@@ -79,7 +83,9 @@ void main() {
       var pagerCalls = 0;
       final api = AdaApi(
         projectId: 'fixture',
-        koios: koiosWith((url, method, data) async => HttpStatusResult(500, 'err')),
+        koios: koiosWith(
+          (url, method, data) async => HttpStatusResult(500, 'err'),
+        ),
         readChainTip: (url, method) async => tip(),
         readUtxoPage: (url, method, data) async {
           pagerCalls++;
@@ -104,13 +110,17 @@ void main() {
     test('latest block falls back to Blockfrost when Koios fails', () async {
       final api = AdaApi(
         projectId: 'fixture',
-        koios: koiosWith((url, method, data) async => HttpStatusResult(500, 'err')),
+        koios: koiosWith(
+          (url, method, data) async => HttpStatusResult(500, 'err'),
+        ),
       );
       // No Blockfrost transport stub -> uses real network. Instead assert the
       // Koios-only error path with no key: both unavailable -> error.
       final noKey = AdaApi(
         projectId: '',
-        koios: koiosWith((url, method, data) async => HttpStatusResult(500, 'err')),
+        koios: koiosWith(
+          (url, method, data) async => HttpStatusResult(500, 'err'),
+        ),
       );
       expect((await noKey.getLatestBlock()).error, isTrue);
       // Avoid touching real network for `api`; just verify construction.
@@ -145,40 +155,48 @@ void main() {
       expect(submitted, [0, 1, 127, 128, 255]);
     });
 
-    test('Koios lost response does NOT fall back to Blockfrost (no double push)',
-        () async {
-      var blockfrostSubmits = 0;
-      final api = AdaApi(
-        projectId: 'fixture',
-        koios: koiosWith(
-          (url, method, data) async => HttpStatusResult(null, null),
-        ),
-        submit: (url, bytes, {required header, required enableRetry}) async {
-          blockfrostSubmits++;
-          return txHash;
-        },
-      );
-      final mm = await api.sendTransaction('00');
-      expect(mm.error, isTrue);
-      expect(blockfrostSubmits, 0, reason: 'Unknown outcome must never be retried');
-    });
+    test(
+      'Koios lost response does NOT fall back to Blockfrost (no double push)',
+      () async {
+        var blockfrostSubmits = 0;
+        final api = AdaApi(
+          projectId: 'fixture',
+          koios: koiosWith(
+            (url, method, data) async => HttpStatusResult(null, null),
+          ),
+          submit: (url, bytes, {required header, required enableRetry}) async {
+            blockfrostSubmits++;
+            return txHash;
+          },
+        );
+        final mm = await api.sendTransaction('00');
+        expect(mm.error, isTrue);
+        expect(
+          blockfrostSubmits,
+          0,
+          reason: 'Unknown outcome must never be retried',
+        );
+      },
+    );
 
-    test('Koios 2xx malformed body does NOT fall back (bytes may be on chain)',
-        () async {
-      var blockfrostSubmits = 0;
-      final api = AdaApi(
-        projectId: 'fixture',
-        koios: koiosWith(
-          (url, method, data) async => HttpStatusResult(200, 'garbage'),
-        ),
-        submit: (url, bytes, {required header, required enableRetry}) async {
-          blockfrostSubmits++;
-          return txHash;
-        },
-      );
-      expect((await api.sendTransaction('00')).error, isTrue);
-      expect(blockfrostSubmits, 0);
-    });
+    test(
+      'Koios 2xx malformed body does NOT fall back (bytes may be on chain)',
+      () async {
+        var blockfrostSubmits = 0;
+        final api = AdaApi(
+          projectId: 'fixture',
+          koios: koiosWith(
+            (url, method, data) async => HttpStatusResult(200, 'garbage'),
+          ),
+          submit: (url, bytes, {required header, required enableRetry}) async {
+            blockfrostSubmits++;
+            return txHash;
+          },
+        );
+        expect((await api.sendTransaction('00')).error, isTrue);
+        expect(blockfrostSubmits, 0);
+      },
+    );
 
     test('Koios definitive rejection is reported, no fallback', () async {
       var blockfrostSubmits = 0;

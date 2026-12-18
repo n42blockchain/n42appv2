@@ -1,7 +1,6 @@
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ItemMiningNode extends StatelessWidget {
   final String icon;
@@ -77,7 +76,7 @@ class ItemMiningNode extends StatelessWidget {
             isSelected
                 ? Icon(
                     Icons.check,
-                    size: ScreenUtil().setWidth(48),
+                    size: AppSpacing.space12,
                     color: AppColorTokens.of(context).brand,
                   )
                 : SizedBox(width: AppSpacing.space12),

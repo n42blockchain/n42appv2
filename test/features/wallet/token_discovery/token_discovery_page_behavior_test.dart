@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_secure_storage/test/test_flutter_secure_storage_platform.dart';
@@ -40,9 +39,8 @@ DiscoveredToken _token({
   rawBalance: balance ?? BigInt.from(1250000),
 );
 
-Widget _app(Widget child, _WalletStore store) => ScreenUtilInit(
-  designSize: const Size(360, 800),
-  builder: (context, child) => ProviderScope(
+Widget _app(Widget child, _WalletStore store) => Builder(
+  builder: (context) => ProviderScope(
     overrides: [wapBridgeProvider.overrideWith((ref) => store)],
     child: MaterialApp(
       theme: ThemeData.light(),
@@ -51,7 +49,6 @@ Widget _app(Widget child, _WalletStore store) => ScreenUtilInit(
       home: child,
     ),
   ),
-  child: child,
 );
 
 void _setPhoneViewport(WidgetTester tester) {

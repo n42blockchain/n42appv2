@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:date_format/date_format.dart' as dformat;
 
@@ -167,7 +167,7 @@ class _DexSwapHistoryState extends State<DexSwapHistory> {
                 icon: Icons.cloud_off_outlined,
                 title: S.of(context).g_audit_activity_error,
                 action: SizedBox(
-                  width: ScreenUtil().setWidth(260),
+                  width: 130.0,
                   child: AppButton(
                     label: S.of(context).g_key_retry,
                     variant: AppButtonVariant.secondary,
@@ -271,7 +271,7 @@ class _DexSwapHistoryState extends State<DexSwapHistory> {
                       padding: EdgeInsets.all(AppSpacing.space2),
                       child: Icon(
                         Icons.copy_outlined,
-                        size: ScreenUtil().setWidth(28),
+                        size: 14.0,
                         color: tokens.brand,
                       ),
                     ),
@@ -341,12 +341,12 @@ class _HistorySkeleton extends StatelessWidget {
                   children: [
                     SizedBox(
                       width: 140,
-                      height: ScreenUtil().setWidth(28),
+                      height: 14.0,
                       child: DecoratedBox(decoration: bar),
                     ),
                     SizedBox(height: AppSpacing.space4),
                     SizedBox(
-                      height: ScreenUtil().setWidth(24),
+                      height: AppSpacing.space6,
                       child: DecoratedBox(decoration: bar),
                     ),
                   ],

@@ -5,7 +5,6 @@ import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class BrowserCollectionInfo extends StatefulWidget {
   final BrowserCollectionModel collectionModel;
@@ -117,11 +116,11 @@ class _BrowserCollectionInfoState extends State<BrowserCollectionInfo> {
             tooltip: S.of(context).g_key_113,
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-              height: ScreenUtil().setWidth(40.0),
+              height: 20.0,
               child: _deleting
                   ? SizedBox(
-                      height: ScreenUtil().setWidth(24.0),
-                      width: ScreenUtil().setWidth(24.0),
+                      height: AppSpacing.space6,
+                      width: AppSpacing.space6,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         color: AppColorTokens.of(context).brand,
@@ -143,7 +142,7 @@ class _BrowserCollectionInfoState extends State<BrowserCollectionInfo> {
                     titleWidget(),
                     urlWidget(),
                     descWidget(),
-                    SizedBox(height: ScreenUtil().setWidth(120.0)),
+                    SizedBox(height: 60.0),
                   ],
                 ),
               ),
@@ -174,7 +173,7 @@ class _BrowserCollectionInfoState extends State<BrowserCollectionInfo> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            height: ScreenUtil().setWidth(40.0),
+            height: 20.0,
             child: Text(
               label,
               style: AppTypography.body.copyWith(
@@ -184,8 +183,8 @@ class _BrowserCollectionInfoState extends State<BrowserCollectionInfo> {
           ),
           Container(
             alignment: Alignment.center,
-            padding: EdgeInsets.only(left: ScreenUtil().setWidth(32.0)),
-            margin: EdgeInsets.only(top: ScreenUtil().setWidth(20.0)),
+            padding: EdgeInsets.only(left: AppSpacing.space8),
+            margin: EdgeInsets.only(top: 10.0),
             decoration: BoxDecoration(
               borderRadius: AppRadius.brMd,
               color: AppColorTokens.of(context).bgSurface,
@@ -251,7 +250,7 @@ class _BrowserCollectionInfoState extends State<BrowserCollectionInfo> {
     return Container(
       // minHeight, not height: a fixed 74px box squeezed the 44pt button
       // to 42pt@375 / 31pt@320.
-      constraints: BoxConstraints(minHeight: ScreenUtil().setWidth(148.0)),
+      constraints: BoxConstraints(minHeight: 74.0),
       width: double.infinity,
       color: AppColorTokens.of(context).bgBase,
       padding: EdgeInsets.all(AppSpacing.space8),

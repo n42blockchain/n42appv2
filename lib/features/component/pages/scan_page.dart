@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -240,11 +240,9 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
                   decoration: BoxDecoration(
                     border: Border.all(
                       color: AppColorTokens.of(context).brand,
-                      width: ScreenUtil().setWidth(2),
+                      width: 1.0,
                     ),
-                    borderRadius: BorderRadius.circular(
-                      ScreenUtil().setWidth(16),
-                    ),
+                    borderRadius: BorderRadius.circular(AppSpacing.space4),
                   ),
                 ),
               ),
@@ -266,7 +264,7 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
               color: AppColorTokens.of(context).textPrimary,
             ),
           ),
-          SizedBox(height: ScreenUtil().setWidth(24)),
+          SizedBox(height: AppSpacing.space6),
           TextButton(
             onPressed: _checkCameraPermission,
             child: Text(S.of(context).g_key_retry),

@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/earn/provider/earn_provider.dart';
@@ -99,8 +99,8 @@ mixin EarnPageLogicMixin on ConsumerState<EarnPage> {
   }) {
     return ListTile(
       leading: Container(
-        width: ScreenUtil().setWidth(48),
-        height: ScreenUtil().setWidth(48),
+        width: AppSpacing.space12,
+        height: AppSpacing.space12,
         decoration: BoxDecoration(
           color: AppColorTokens.of(context).brand.withAlpha(25),
           borderRadius: AppRadius.brMd,
@@ -108,7 +108,7 @@ mixin EarnPageLogicMixin on ConsumerState<EarnPage> {
         child: Icon(
           icon,
           color: AppColorTokens.of(context).brand,
-          size: ScreenUtil().setWidth(26),
+          size: AppSpacing.space6,
         ),
       ),
       title: Text(

@@ -19,13 +19,13 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
               },
               customBorder: const CircleBorder(),
               child: Container(
-                // 88.w≈44dp 命中区（触控红线），图标视觉 44.w 不变
+                // 44.0≈44dp 命中区（触控红线），图标视觉 AppSpacing.space12 不变
                 height: AppTouch.target,
                 width: AppTouch.target,
                 alignment: Alignment.center,
                 child: SizedBox(
-                  height: ScreenUtil().setWidth(44),
-                  width: ScreenUtil().setWidth(44),
+                  height: 22.0,
+                  width: 22.0,
                   child: Image.asset(
                     'assets/wallet/swap/record.png',
                     color: AppColorTokens.of(context).brand,
@@ -46,7 +46,7 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
                 child: Image.asset(
                   'assets/wallet/swap/doubt.png',
                   color: AppColorTokens.of(context).brand,
-                  width: ScreenUtil().setWidth(44),
+                  width: 22.0,
                 ),
               ),
             ),
@@ -73,7 +73,7 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
                   context,
                   AppThemeKeys.mainButtonTextColor.name,
                 ),
-                displacement: ScreenUtil().setWidth(72.0),
+                displacement: 36.0,
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   child: Column(
@@ -174,11 +174,7 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
           Expanded(child: Divider(color: tokens.border, height: 1)),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-            child: Icon(
-              Icons.south,
-              size: ScreenUtil().setWidth(40),
-              color: tokens.brand,
-            ),
+            child: Icon(Icons.south, size: 20.0, color: tokens.brand),
           ),
           Expanded(child: Divider(color: tokens.border, height: 1)),
         ],
@@ -206,7 +202,7 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
         children: [
           Icon(
             Icons.error_outline,
-            size: ScreenUtil().setWidth(32),
+            size: AppSpacing.space8,
             color: tokens.danger,
           ),
           SizedBox(width: AppSpacing.space4),
@@ -230,7 +226,7 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
       context,
       "",
       Container(
-        height: ScreenUtil().setWidth(200),
+        height: 100.0,
         width: double.infinity,
         alignment: Alignment.center,
         child: Text(

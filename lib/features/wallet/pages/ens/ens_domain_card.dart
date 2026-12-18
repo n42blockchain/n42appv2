@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/pages/ens/ens_chain_config.dart';
@@ -92,16 +92,13 @@ class _EnsAvatar extends StatelessWidget {
     );
     if (ownedEns.avatar == null) return defaultAvatar;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(ScreenUtil().setWidth(40)),
+      borderRadius: BorderRadius.circular(20.0),
       child: Image.network(
         ownedEns.avatar!,
-        width: ScreenUtil().setWidth(80),
-        height: ScreenUtil().setWidth(80),
+        width: 40.0,
+        height: 40.0,
         // Decode at display width, not full source resolution.
-        cacheWidth:
-            (ScreenUtil().setWidth(80) *
-                    MediaQuery.devicePixelRatioOf(context))
-                .round(),
+        cacheWidth: (40.0 * MediaQuery.devicePixelRatioOf(context)).round(),
         fit: BoxFit.cover,
         errorBuilder: (_, _, _) => defaultAvatar,
       ),
@@ -118,11 +115,11 @@ class _DefaultAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: ScreenUtil().setWidth(80),
-      height: ScreenUtil().setWidth(80),
+      width: 40.0,
+      height: 40.0,
       decoration: BoxDecoration(
         color: domainChain.color.withAlpha(30),
-        borderRadius: BorderRadius.circular(ScreenUtil().setWidth(40)),
+        borderRadius: BorderRadius.circular(20.0),
       ),
       child: Center(
         child: Text(
@@ -220,7 +217,7 @@ class _ExpiryRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(icon, size: ScreenUtil().setWidth(20), color: color),
+        Icon(icon, size: 10.0, color: color),
         SizedBox(width: AppSpacing.space2),
         Text(label, style: AppTypography.caption.copyWith(color: color)),
       ],

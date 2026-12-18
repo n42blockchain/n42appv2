@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class LoadingPage extends StatelessWidget {
   const LoadingPage({super.key});
@@ -8,11 +7,11 @@ class LoadingPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Container(
-        width: ScreenUtil().setWidth(200.0),
+        width: 100.0,
         alignment: Alignment.center,
         child: SizedBox(
-          width: ScreenUtil().setWidth(60.0),
-          height: ScreenUtil().setWidth(60.0),
+          width: 30.0,
+          height: 30.0,
           child: CircularProgressIndicator(),
         ),
       ),

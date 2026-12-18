@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/platform/adaptive_viewport.dart';
 import 'package:n42_wallet/features/home/widgets/adaptive_home_layout.dart';
@@ -58,9 +57,7 @@ void main() {
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
-        child: AdaptiveViewport(
-          child: AdaptiveScreenUtil(builder: (_, _) => MaterialApp(home: home)),
-        ),
+        child: AdaptiveViewport(child: MaterialApp(home: home)),
       ),
     );
     await tester.pump();
@@ -165,7 +162,7 @@ void main() {
   );
 
   testWidgets(
-    'control scale stays continuous at 600 and does not inflate in landscape',
+    'fixed-size controls survive resize and landscape without clipping',
     (tester) async {
       await host(
         tester,
@@ -173,8 +170,8 @@ void main() {
           builder: (_) => Scaffold(
             body: SizedBox(
               key: const ValueKey('control'),
-              width: 96.w,
-              height: 96.h,
+              width: 48,
+              height: 48,
             ),
           ),
         ),

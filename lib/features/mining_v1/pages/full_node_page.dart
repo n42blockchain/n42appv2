@@ -26,7 +26,7 @@ import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/widgets/dialog_widget/tips_dialog_7.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:web3dart/web3dart.dart';
 
@@ -87,7 +87,7 @@ class _FullNodePageState extends State<FullNodePage>
                       child: ListView(
                         children: [
                           AstLevel(astNum: widget.astNum),
-                          SizedBox(height: ScreenUtil().setWidth(90)),
+                          SizedBox(height: 45.0),
                           Text(
                             S.current.g_mining_key_38,
                             style: AppTypography.body.copyWith(
@@ -115,7 +115,7 @@ class _FullNodePageState extends State<FullNodePage>
                               color: AppColorTokens.of(context).textPrimary,
                             ),
                           ),
-                          SizedBox(height: ScreenUtil().setWidth(90)),
+                          SizedBox(height: 45.0),
                           Text(
                             S.current.g_mining_key_39,
                             style: AppTypography.body.copyWith(
@@ -127,7 +127,7 @@ class _FullNodePageState extends State<FullNodePage>
                         ],
                       ),
                     ),
-                    SizedBox(height: ScreenUtil().setWidth(148)),
+                    SizedBox(height: 74.0),
                   ],
                 ),
               ),
@@ -138,18 +138,12 @@ class _FullNodePageState extends State<FullNodePage>
               right: 0,
               child: Column(
                 children: [
-                  Divider(
-                    height: ScreenUtil().setWidth(1),
-                    indent: 0,
-                    endIndent: 0,
-                  ),
+                  Divider(height: 0.5, indent: 0, endIndent: 0),
                   Container(
                     width: double.infinity,
                     // minHeight: a fixed box squeezed the button
                     // to 42pt@375 / 31pt@320.
-                    constraints: BoxConstraints(
-                      minHeight: ScreenUtil().setWidth(148),
-                    ),
+                    constraints: BoxConstraints(minHeight: 74.0),
                     padding: EdgeInsets.all(AppSpacing.space8),
                     child: AppButton(
                       label: S.of(context).g_key_78,

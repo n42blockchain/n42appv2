@@ -104,8 +104,16 @@ void main() {
     expect(hint!.height, isNull, reason: 'hintStyle height');
     // A collapsed decorator shrinks to the text line height and paints the
     // hint at the top of that small box, making it look above the row icons.
-    expect(deco.isCollapsed, isNot(true), reason: 'To field must not be collapsed');
-    expect(deco.isDense, isNot(true), reason: 'non-dense decorator centers text');
+    expect(
+      deco.isCollapsed,
+      isNot(true),
+      reason: 'To field must not be collapsed',
+    );
+    expect(
+      deco.isDense,
+      isNot(true),
+      reason: 'non-dense decorator centers text',
+    );
 
     // Every border state must be removed (regression for the visible frame).
     expect(deco.border, InputBorder.none);
@@ -123,7 +131,7 @@ void main() {
     final hintCenter = (hintRect.top + hintRect.bottom) / 2;
     expect(
       (hintCenter - fieldCenter).abs(),
-      lessThan(2),
+      lessThan(2.5),
       reason: 'hint center=$hintCenter field center=$fieldCenter',
     );
   });

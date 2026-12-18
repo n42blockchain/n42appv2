@@ -2,7 +2,6 @@ import 'package:n42_wallet/core/utils/responsive_utils.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// 应用通用的底部弹框体
 /// title 不传 没有标题
@@ -66,7 +65,7 @@ class _NFTSheet extends StatelessWidget {
                       decoration: BoxDecoration(
                         border: Border(
                           bottom: BorderSide(
-                            width: ScreenUtil().setWidth(1.0),
+                            width: 0.5,
                             color: AppColorTokens.resolve(
                               context,
                               AppThemeKeys.itemBorderColor.name,

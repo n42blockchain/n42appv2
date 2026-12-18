@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:intl/intl.dart';
 import 'package:n42_wallet/core/config/app_config.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
@@ -80,8 +80,8 @@ class _MiningTodayV2State extends ConsumerState<MiningTodayV2>
                 },
                 childWidget: SingleChildScrollView(
                   padding: EdgeInsets.only(
-                    left: ScreenUtil().setWidth(30),
-                    right: ScreenUtil().setWidth(30),
+                    left: AppSpacing.space8,
+                    right: AppSpacing.space8,
                   ),
                   child: Builder(
                     builder: (context) {
@@ -110,7 +110,7 @@ class _MiningTodayV2State extends ConsumerState<MiningTodayV2>
                           BackgroundMiningWidget(mpValue: mpValue),
                           buildDataBroadRows(context, mpValue),
                           buildRedemptionSection(context, mpValue),
-                          SizedBox(height: ScreenUtil().setWidth(140)),
+                          SizedBox(height: 70.0),
                         ],
                       );
                     },

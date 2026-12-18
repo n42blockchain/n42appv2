@@ -1,7 +1,7 @@
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 
@@ -52,8 +52,8 @@ class MiningBoardWidget extends StatelessWidget {
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(ScreenUtil().setWidth(20)),
-                topRight: Radius.circular(ScreenUtil().setWidth(20)),
+                topLeft: Radius.circular(10.0),
+                topRight: Radius.circular(10.0),
               ),
             ),
             child: Text(
@@ -85,8 +85,8 @@ class MiningBoardWidget extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: ScreenUtil().setWidth(180),
-          height: ScreenUtil().setWidth(180),
+          width: 90.0,
+          height: 90.0,
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
@@ -144,8 +144,8 @@ class MiningBoardWidget extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      width: ScreenUtil().setWidth(28),
-                      height: ScreenUtil().setWidth(28),
+                      width: 14.0,
+                      height: 14.0,
                       decoration: BoxDecoration(
                         color: AppColorTokens.of(context).brandFill,
                         borderRadius: AppRadius.brSm,
@@ -153,7 +153,7 @@ class MiningBoardWidget extends StatelessWidget {
                       child: Center(
                         child: Image.asset(
                           "assets/mining/lock.png",
-                          width: ScreenUtil().setWidth(16),
+                          width: AppSpacing.space4,
                           color: Colors.white,
                         ),
                       ),
@@ -233,8 +233,8 @@ class MiningBoardWidget extends StatelessWidget {
     return Divider(
       color: AppColorTokens.of(context).border.withValues(alpha: 0.5),
       height: 1,
-      indent: ScreenUtil().setWidth(70),
-      endIndent: ScreenUtil().setWidth(16),
+      indent: 35.0,
+      endIndent: AppSpacing.space4,
     );
   }
 
@@ -253,8 +253,8 @@ class MiningBoardWidget extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: ScreenUtil().setWidth(48),
-            height: ScreenUtil().setWidth(48),
+            width: AppSpacing.space12,
+            height: AppSpacing.space12,
             decoration: BoxDecoration(
               color: iconBgColor.withValues(alpha: 0.15),
               borderRadius: AppRadius.brMd,
@@ -262,8 +262,8 @@ class MiningBoardWidget extends StatelessWidget {
             child: Center(
               child: Image.asset(
                 iconPath,
-                width: ScreenUtil().setWidth(24),
-                height: ScreenUtil().setWidth(24),
+                width: AppSpacing.space6,
+                height: AppSpacing.space6,
                 fit: BoxFit.contain,
                 color: iconBgColor,
               ),
@@ -297,8 +297,8 @@ class MiningBoardWidget extends StatelessWidget {
                 ),
                 SizedBox(width: AppSpacing.space2),
                 Container(
-                  width: ScreenUtil().setWidth(24),
-                  height: ScreenUtil().setWidth(24),
+                  width: AppSpacing.space6,
+                  height: AppSpacing.space6,
                   decoration: BoxDecoration(
                     color: AppColorTokens.of(context).success
                         .withValues(alpha: 0.15),
@@ -306,7 +306,7 @@ class MiningBoardWidget extends StatelessWidget {
                   ),
                   child: Icon(
                     Icons.check,
-                    size: ScreenUtil().setWidth(16),
+                    size: AppSpacing.space4,
                     color: AppColorTokens.of(context).success,
                   ),
                 ),

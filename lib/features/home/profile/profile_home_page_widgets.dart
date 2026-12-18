@@ -60,13 +60,13 @@ extension _ProfileHomePageWidgets on ProfileHomePage {
           children: [
             // 图标
             Container(
-              width: ScreenUtil().setWidth(48),
-              height: ScreenUtil().setWidth(48),
+              width: AppSpacing.space12,
+              height: AppSpacing.space12,
               decoration: BoxDecoration(
                 color: color.withAlpha(30),
                 borderRadius: AppRadius.brMd,
               ),
-              child: Icon(icon, color: color, size: ScreenUtil().setWidth(28)),
+              child: Icon(icon, color: color, size: 14.0),
             ),
             SizedBox(width: AppSpacing.space4),
 
@@ -129,7 +129,7 @@ extension _ProfileHomePageWidgets on ProfileHomePage {
             Icon(
               Icons.chevron_right,
               color: AppColorTokens.of(context).textSubtitle,
-              size: ScreenUtil().setWidth(28),
+              size: 14.0,
             ),
           ],
         ),

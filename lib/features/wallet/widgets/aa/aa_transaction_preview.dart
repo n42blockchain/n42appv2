@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
@@ -66,10 +66,12 @@ class AATransactionPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(24.w),
+      padding: EdgeInsets.all(AppSpacing.space6),
       decoration: BoxDecoration(
         color: _color(context, AppThemeKeys.itemBgColor),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24.w)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppSpacing.space6),
+        ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -93,15 +95,15 @@ class AATransactionPreview extends StatelessWidget {
                 const GasSponsoredIcon(isSponsored: true),
             ],
           ),
-          SizedBox(height: 24.w),
+          SizedBox(height: AppSpacing.space6),
 
           // 转账金额
           _buildAmountSection(context),
-          SizedBox(height: 20.w),
+          SizedBox(height: AppSpacing.space4),
 
           // 地址信息
           _buildAddressSection(context),
-          SizedBox(height: 20.w),
+          SizedBox(height: AppSpacing.space4),
 
           // Gas 信息
           _buildGasSection(context),
@@ -109,10 +111,10 @@ class AATransactionPreview extends StatelessWidget {
           // 批量操作列表
           if (data.batchOperations != null &&
               data.batchOperations!.isNotEmpty) ...[
-            SizedBox(height: 20.w),
+            SizedBox(height: AppSpacing.space4),
             _buildBatchOperationsSection(context),
           ],
-          SizedBox(height: 24.w),
+          SizedBox(height: AppSpacing.space6),
 
           // 操作按钮
           _buildActionButtons(context),
@@ -124,14 +126,14 @@ class AATransactionPreview extends StatelessWidget {
   Widget _buildAmountSection(BuildContext context) {
     final blueColor = _color(context, AppThemeKeys.mainBlueColor);
     return Container(
-      padding: EdgeInsets.all(20.w),
+      padding: EdgeInsets.all(AppSpacing.space4),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [blueColor.withAlpha(20), blueColor.withAlpha(5)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(16.w),
+        borderRadius: BorderRadius.circular(AppSpacing.space4),
       ),
       child: Column(
         children: [
@@ -142,7 +144,7 @@ class AATransactionPreview extends StatelessWidget {
               color: _color(context, AppThemeKeys.itemSubtitleTextColor),
             ),
           ),
-          SizedBox(height: 8.w),
+          SizedBox(height: AppSpacing.space2),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -154,9 +156,9 @@ class AATransactionPreview extends StatelessWidget {
                   color: _color(context, AppThemeKeys.mainTextColor),
                 ),
               ),
-              SizedBox(width: 8.w),
+              SizedBox(width: AppSpacing.space2),
               Padding(
-                padding: EdgeInsets.only(bottom: 6.w),
+                padding: EdgeInsets.only(bottom: AppSpacing.space2),
                 child: Text(
                   data.tokenSymbol,
                   style: AppTypography.bodyStrong.copyWith(color: blueColor),
@@ -171,10 +173,10 @@ class AATransactionPreview extends StatelessWidget {
 
   Widget _buildAddressSection(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(AppSpacing.space4),
       decoration: BoxDecoration(
         color: _color(context, AppThemeKeys.backGroundColor).withAlpha(100),
-        borderRadius: BorderRadius.circular(12.w),
+        borderRadius: BorderRadius.circular(AppSpacing.space2),
       ),
       child: Column(
         children: [
@@ -185,10 +187,10 @@ class AATransactionPreview extends StatelessWidget {
             Icons.account_balance_wallet,
           ),
           Padding(
-            padding: EdgeInsets.symmetric(vertical: 8.w),
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
             child: Icon(
               Icons.arrow_downward,
-              size: 24.w,
+              size: AppSpacing.space6,
               color: _color(context, AppThemeKeys.mainBlueColor),
             ),
           ),
@@ -212,8 +214,8 @@ class AATransactionPreview extends StatelessWidget {
     final subtitleColor = _color(context, AppThemeKeys.itemSubtitleTextColor);
     return Row(
       children: [
-        Icon(icon, size: 22.w, color: subtitleColor),
-        SizedBox(width: 10.w),
+        Icon(icon, size: AppSpacing.space6, color: subtitleColor),
+        SizedBox(width: AppSpacing.space2),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -248,10 +250,10 @@ class AATransactionPreview extends StatelessWidget {
     ).withAlpha(100);
 
     return Container(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(AppSpacing.space4),
       decoration: BoxDecoration(
         color: sponsored ? success.withAlpha(20) : bgFallback,
-        borderRadius: BorderRadius.circular(12.w),
+        borderRadius: BorderRadius.circular(AppSpacing.space2),
         border: sponsored ? Border.all(color: success.withAlpha(40)) : null,
       ),
       child: Row(
@@ -262,10 +264,10 @@ class AATransactionPreview extends StatelessWidget {
               children: [
                 Icon(
                   Icons.local_gas_station,
-                  size: 22.w,
+                  size: AppSpacing.space6,
                   color: sponsored ? success : subtitleColor,
                 ),
-                SizedBox(width: 8.w),
+                SizedBox(width: AppSpacing.space2),
                 Expanded(
                   child: Text(
                     S.of(context).g_key_t_17,
@@ -294,7 +296,7 @@ class AATransactionPreview extends StatelessWidget {
                       ),
                     ),
                   ),
-                  SizedBox(width: 8.w),
+                  SizedBox(width: AppSpacing.space2),
                   Flexible(
                     child: Text(
                       S.of(context).g_key_aa_free,
@@ -330,10 +332,10 @@ class AATransactionPreview extends StatelessWidget {
     final ops = data.batchOperations!;
 
     return Container(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(AppSpacing.space4),
       decoration: BoxDecoration(
         color: _color(context, AppThemeKeys.backGroundColor).withAlpha(100),
-        borderRadius: BorderRadius.circular(12.w),
+        borderRadius: BorderRadius.circular(AppSpacing.space2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -345,18 +347,18 @@ class AATransactionPreview extends StatelessWidget {
               color: _color(context, AppThemeKeys.mainTextColor),
             ),
           ),
-          SizedBox(height: 8.w),
+          SizedBox(height: AppSpacing.space2),
           for (final (i, op) in ops.indexed)
             Padding(
-              padding: EdgeInsets.only(top: 6.w),
+              padding: EdgeInsets.only(top: AppSpacing.space2),
               child: Row(
                 children: [
                   Container(
-                    width: 24.w,
-                    height: 24.w,
+                    width: AppSpacing.space6,
+                    height: AppSpacing.space6,
                     decoration: BoxDecoration(
                       color: blueColor.withAlpha(20),
-                      borderRadius: BorderRadius.circular(6.w),
+                      borderRadius: BorderRadius.circular(AppSpacing.space2),
                     ),
                     child: Center(
                       child: Text(
@@ -368,7 +370,7 @@ class AATransactionPreview extends StatelessWidget {
                       ),
                     ),
                   ),
-                  SizedBox(width: 10.w),
+                  SizedBox(width: AppSpacing.space2),
                   Expanded(
                     child: Text(
                       op,
@@ -391,8 +393,8 @@ class AATransactionPreview extends StatelessWidget {
   }
 
   Widget _buildActionButtons(BuildContext context) {
-    final buttonRadius = BorderRadius.circular(14.w);
-    final buttonPadding = EdgeInsets.symmetric(vertical: 16.w);
+    final buttonRadius = BorderRadius.circular(AppSpacing.space4);
+    final buttonPadding = EdgeInsets.symmetric(vertical: AppSpacing.space4);
     final buttonTextStyle = AppTypography.bodyStrong;
 
     return Row(
@@ -407,7 +409,7 @@ class AATransactionPreview extends StatelessWidget {
             child: Text(S.of(context).g_key_79, style: buttonTextStyle),
           ),
         ),
-        SizedBox(width: 16.w),
+        SizedBox(width: AppSpacing.space4),
         Expanded(
           flex: 2,
           child: ElevatedButton(
@@ -420,8 +422,8 @@ class AATransactionPreview extends StatelessWidget {
             ),
             child: isLoading
                 ? SizedBox(
-                    width: 24.w,
-                    height: 24.w,
+                    width: AppSpacing.space6,
+                    height: AppSpacing.space6,
                     child: const CircularProgressIndicator(
                       strokeWidth: 2,
                       valueColor: AlwaysStoppedAnimation(Colors.white),

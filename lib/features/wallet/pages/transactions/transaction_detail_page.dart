@@ -7,7 +7,7 @@ import 'package:n42_wallet/features/wallet/widgets/ens_address_display.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/pages/transactions/btc_replace_actions.dart';
 
@@ -70,8 +70,7 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
     horizontal: AppSpacing.space6,
   );
 
-  Widget _divider() =>
-      Divider(height: ScreenUtil().setWidth(1), endIndent: 0, indent: 0);
+  Widget _divider() => Divider(height: 0.5, endIndent: 0, indent: 0);
 
   @override
   Widget build(BuildContext context) {
@@ -187,9 +186,9 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
                     ToastUtils.show(S.of(context).copy);
                   },
                   child: Container(
-                    margin: EdgeInsets.only(left: ScreenUtil().setWidth(20)),
-                    width: ScreenUtil().setWidth(50),
-                    height: ScreenUtil().setWidth(50),
+                    margin: EdgeInsets.only(left: 10.0),
+                    width: AppSpacing.space12,
+                    height: AppSpacing.space12,
                     child: Icon(
                       Icons.copy,
                       color: AppColorTokens.of(context).brand,

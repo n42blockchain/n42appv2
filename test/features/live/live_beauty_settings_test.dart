@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/live/domain/live_beauty_settings.dart';
 import 'package:n42_wallet/features/live/presentation/widgets/live_beauty_sheet.dart';
@@ -38,9 +37,8 @@ void main() {
   ) async {
     var latest = const LiveBeautySettings();
     await tester.pumpWidget(
-      ScreenUtilInit(
-        designSize: const Size(390, 844),
-        builder: (_, _) => MaterialApp(
+      Builder(
+        builder: (_) => MaterialApp(
           locale: const Locale('en'),
           localizationsDelegates: const [
             S.delegate,

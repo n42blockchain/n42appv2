@@ -107,22 +107,23 @@ void main() {
     },
   );
 
-  testWidgets('ALGO Max leaves the reserve, subtracts the fee, clamps at zero', (
-    tester,
-  ) async {
-    final state = await mount(tester, balance: BigInt.from(10000000));
-    state.totalGasPrice = BigInt.from(1000);
-    await state.maxTag();
-    expect(state.transferValue, BigInt.from(9899000));
-    expect(state.valueTextEditingController.text, '9.899');
-    expect(state.amountErrorMessage, isEmpty);
+  testWidgets(
+    'ALGO Max leaves the reserve, subtracts the fee, clamps at zero',
+    (tester) async {
+      final state = await mount(tester, balance: BigInt.from(10000000));
+      state.totalGasPrice = BigInt.from(1000);
+      await state.maxTag();
+      expect(state.transferValue, BigInt.from(9899000));
+      expect(state.valueTextEditingController.text, '9.899');
+      expect(state.amountErrorMessage, isEmpty);
 
-    state.widget.coinModel.balance = BigInt.from(1000);
-    state.totalGasPrice = BigInt.from(1000);
-    await state.maxTag();
-    expect(state.transferValue, BigInt.zero);
-    expect(state.valueTextEditingController.text, '0');
-  });
+      state.widget.coinModel.balance = BigInt.from(1000);
+      state.totalGasPrice = BigInt.from(1000);
+      await state.maxTag();
+      expect(state.transferValue, BigInt.zero);
+      expect(state.valueTextEditingController.text, '0');
+    },
+  );
 
   testWidgets(
     'ALGO token Max uses the token balance without native fee subtraction',

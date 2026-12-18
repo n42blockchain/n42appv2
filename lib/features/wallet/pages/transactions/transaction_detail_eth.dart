@@ -28,7 +28,7 @@ import 'package:flutter/material.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:flutter/services.dart';
 import 'package:web3dart/web3dart.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 
 part 'transaction_detail_eth_sections.dart';

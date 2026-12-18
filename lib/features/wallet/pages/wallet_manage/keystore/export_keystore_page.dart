@@ -8,7 +8,6 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Keystore JSON 展示页。
 ///
@@ -77,8 +76,8 @@ class _ExportKeystorePageState extends State<ExportKeystorePage> {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    final scr = ScreenUtil();
-    final pad30 = scr.setWidth(30);
+
+    final pad30 = AppSpacing.space8;
     // 48pt button + padding; a 148px bar clamped the button to 38pt at
     // 320pt width.
     final bottomBarHeight = kMinInteractiveDimension + pad30 * 2;
@@ -97,10 +96,10 @@ class _ExportKeystorePageState extends State<ExportKeystorePage> {
                     _buildItem(s.g_key_ex_keystore_5, s.g_key_ex_keystore_6),
                     _buildItem(s.g_key_ex_keystore_7, s.g_key_ex_keystore_8),
                     _buildItem(s.g_key_ex_keystore_9, s.g_key_ex_keystore_10),
-                    SizedBox(height: scr.setWidth(40)),
+                    SizedBox(height: 20.0),
                     _buildKeystoreBox(),
                     if (_isCopied) ...[
-                      SizedBox(height: scr.setWidth(8)),
+                      SizedBox(height: AppSpacing.space2),
                       _ClipboardCountdownHint(
                         seconds: _countdown,
                         textColor: AppColorTokens.of(context).textSecondary,
@@ -118,7 +117,7 @@ class _ExportKeystorePageState extends State<ExportKeystorePage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Divider(height: scr.setWidth(1)),
+                  Divider(height: 0.5),
                   Container(
                     height: bottomBarHeight,
                     width: double.infinity,
@@ -144,17 +143,16 @@ class _ExportKeystorePageState extends State<ExportKeystorePage> {
   }
 
   Widget _buildKeystoreBox() {
-    final scr = ScreenUtil();
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(scr.setWidth(16)),
+        borderRadius: BorderRadius.circular(AppSpacing.space4),
         color: AppColorTokens.of(context).bgSurface,
       ),
       padding: EdgeInsets.symmetric(
-        horizontal: scr.setWidth(30),
-        vertical: scr.setWidth(24),
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space6,
       ),
-      margin: EdgeInsets.symmetric(vertical: scr.setWidth(24)),
+      margin: EdgeInsets.symmetric(vertical: AppSpacing.space6),
       child: Text(
         widget.keystoreJson,
         style: AppTypography.body.copyWith(
@@ -166,10 +164,9 @@ class _ExportKeystorePageState extends State<ExportKeystorePage> {
 
   Widget _buildItem(String title, String action) {
     final mainTextColor = AppColorTokens.of(context).textPrimary;
-    final scr = ScreenUtil();
 
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: scr.setWidth(20)),
+      padding: EdgeInsets.symmetric(vertical: 10.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -180,7 +177,7 @@ class _ExportKeystorePageState extends State<ExportKeystorePage> {
               fontWeight: FontWeight.w600,
             ),
           ),
-          SizedBox(height: scr.setWidth(12)),
+          SizedBox(height: 6.0),
           Text(
             action,
             style: AppTypography.body.copyWith(color: mainTextColor),
@@ -205,11 +202,7 @@ class _ClipboardCountdownHint extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(
-          Icons.timer_outlined,
-          size: ScreenUtil().setWidth(32),
-          color: textColor,
-        ),
+        Icon(Icons.timer_outlined, size: AppSpacing.space8, color: textColor),
         SizedBox(width: AppSpacing.space2),
         Expanded(
           child: Text(

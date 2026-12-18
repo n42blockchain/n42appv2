@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -304,13 +304,11 @@ class _NftSendPageState extends State<NftSendPage> {
             child: nft.imageUrl != null && nft.imageUrl!.isNotEmpty
                 ? Image.network(
                     nft.imageUrl!,
-                    width: ScreenUtil().setWidth(80),
-                    height: ScreenUtil().setWidth(80),
+                    width: 40.0,
+                    height: 40.0,
                     // Decode at display size, not the full-resolution image.
-                    cacheWidth:
-                        (ScreenUtil().setWidth(80) *
-                                MediaQuery.devicePixelRatioOf(context))
-                            .round(),
+                    cacheWidth: (40.0 * MediaQuery.devicePixelRatioOf(context))
+                        .round(),
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stack) =>
                         _imgPlaceholder(blueColor),
@@ -349,14 +347,10 @@ class _NftSendPageState extends State<NftSendPage> {
 
   Widget _imgPlaceholder(Color blueColor) {
     return Container(
-      width: ScreenUtil().setWidth(80),
-      height: ScreenUtil().setWidth(80),
+      width: 40.0,
+      height: 40.0,
       color: blueColor.withAlpha(30),
-      child: Icon(
-        Icons.image_outlined,
-        size: ScreenUtil().setWidth(40),
-        color: blueColor,
-      ),
+      child: Icon(Icons.image_outlined, size: 20.0, color: blueColor),
     );
   }
 }

@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/aa/models/smart_account.dart';
@@ -235,7 +235,7 @@ class _AAAccountListPageState extends State<AAAccountListPage> {
       onTap: onTap,
       borderRadius: AppRadius.brMd,
       child: Container(
-        margin: EdgeInsets.only(right: ScreenUtil().setWidth(10)),
+        margin: EdgeInsets.only(right: AppSpacing.space2),
         padding: EdgeInsets.symmetric(
           horizontal: AppSpacing.space4,
           vertical: AppSpacing.space2,
@@ -265,7 +265,7 @@ class _AAAccountListPageState extends State<AAAccountListPage> {
         children: [
           Icon(
             Icons.account_balance_wallet_outlined,
-            size: ScreenUtil().setWidth(80),
+            size: 40.0,
             color: AppColorTokens.of(context).textSubtitle.withAlpha(100),
           ),
           SizedBox(height: AppSpacing.space4),
@@ -287,7 +287,7 @@ class _AAAccountListPageState extends State<AAAccountListPage> {
       itemBuilder: (context, index) {
         final account = _filteredAccounts[index];
         return Padding(
-          padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(12)),
+          padding: EdgeInsets.only(bottom: 6.0),
           child: SmartAccountCard(
             account: account,
             showDetails: true,

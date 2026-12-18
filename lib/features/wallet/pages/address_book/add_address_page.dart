@@ -21,7 +21,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AddAddressPage extends ConsumerStatefulWidget {
   final String? initialAddress;
@@ -205,14 +204,14 @@ class _AddAddressPageState extends ConsumerState<AddAddressPage> {
             (coinType == CoinType.N.name)
                 ? Image.asset(
                     'assets/img/ast.png',
-                    width: ScreenUtil().setWidth(50.0),
-                    height: ScreenUtil().setWidth(50.0),
+                    width: AppSpacing.space12,
+                    height: AppSpacing.space12,
                     fit: BoxFit.cover,
                   )
                 : ImageNetWork(
                     imageUrl: coinIcon,
-                    width: ScreenUtil().setWidth(50.0),
-                    height: ScreenUtil().setWidth(50.0),
+                    width: AppSpacing.space12,
+                    height: AppSpacing.space12,
                     placeholder: "assets/img/list_default.png",
                   ),
             SizedBox(width: AppSpacing.space6),
@@ -231,7 +230,7 @@ class _AddAddressPageState extends ConsumerState<AddAddressPage> {
             ),
             Icon(
               Icons.arrow_forward_ios,
-              size: ScreenUtil().setWidth(40.0),
+              size: 20.0,
               color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
             ),
           ],
@@ -247,17 +246,9 @@ class _AddAddressPageState extends ConsumerState<AddAddressPage> {
       child: Column(
         children: [
           scanItem(),
-          Divider(
-            height: ScreenUtil().setWidth(6.0),
-            endIndent: ScreenUtil().setWidth(20.0),
-            indent: ScreenUtil().setWidth(20.0),
-          ),
+          Divider(height: AppSpacing.space2, endIndent: 10.0, indent: 10.0),
           name(),
-          Divider(
-            height: ScreenUtil().setWidth(6.0),
-            endIndent: ScreenUtil().setWidth(20.0),
-            indent: ScreenUtil().setWidth(20.0),
-          ),
+          Divider(height: AppSpacing.space2, endIndent: 10.0, indent: 10.0),
           desc(),
         ],
       ),
@@ -289,14 +280,14 @@ class _AddAddressPageState extends ConsumerState<AddAddressPage> {
       rightWidget1: Tooltip(
         message: S.of(context).g_key_4,
         child: Container(
-          width: ScreenUtil().setWidth(60.0),
-          height: ScreenUtil().setWidth(60.0),
-          padding: EdgeInsets.all(ScreenUtil().setWidth(5.0)),
+          width: 30.0,
+          height: 30.0,
+          padding: EdgeInsets.all(AppSpacing.space2),
           child: Image.asset(
             "assets/wallet/scan.png",
             color: _themeColor(AppThemeKeys.mainBlueColor),
-            width: ScreenUtil().setWidth(50.0),
-            height: ScreenUtil().setWidth(50.0),
+            width: AppSpacing.space12,
+            height: AppSpacing.space12,
           ),
         ),
       ),
@@ -312,7 +303,7 @@ class _AddAddressPageState extends ConsumerState<AddAddressPage> {
       },
       rightWidget2: Container(
         padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-        height: ScreenUtil().setWidth(60.0),
+        height: 30.0,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           // Text-safe brand fill (white on plain brand is ~4.0:1).

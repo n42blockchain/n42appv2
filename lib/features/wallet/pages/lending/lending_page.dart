@@ -5,7 +5,7 @@ import 'package:n42_wallet/generated/l10n.dart';
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/pages/lending/aave_action_page.dart';
 import 'package:n42_wallet/features/wallet/pages/lending/aave_service.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -139,7 +139,7 @@ class _LendingPageState extends State<LendingPage>
         : AppColorTokens.of(context).warning; // orange for borrow
 
     return Container(
-      margin: EdgeInsets.only(bottom: ScreenUtil().setWidth(12)),
+      margin: EdgeInsets.only(bottom: 6.0),
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgSurface,
         borderRadius: AppRadius.brMd,

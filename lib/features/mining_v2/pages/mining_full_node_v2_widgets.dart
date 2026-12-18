@@ -9,8 +9,8 @@ mixin _MiningFullNodeV2WidgetsMixin
     return Row(
       children: [
         Container(
-          width: ScreenUtil().setWidth(6),
-          height: ScreenUtil().setWidth(28),
+          width: AppSpacing.space2,
+          height: 14.0,
           decoration: BoxDecoration(
             color: AppColorTokens.of(context).brand,
             borderRadius: AppRadius.brSm,
@@ -64,8 +64,8 @@ mixin _MiningFullNodeV2WidgetsMixin
           child: Row(
             children: [
               Container(
-                width: ScreenUtil().setWidth(60),
-                height: ScreenUtil().setWidth(60),
+                width: 30.0,
+                height: 30.0,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
@@ -78,11 +78,7 @@ mixin _MiningFullNodeV2WidgetsMixin
                   borderRadius: AppRadius.brMd,
                 ),
                 child: Center(
-                  child: Image.asset(
-                    icon,
-                    width: ScreenUtil().setWidth(36),
-                    fit: BoxFit.contain,
-                  ),
+                  child: Image.asset(icon, width: 18.0, fit: BoxFit.contain),
                 ),
               ),
               SizedBox(width: AppSpacing.space4),
@@ -119,11 +115,7 @@ mixin _MiningFullNodeV2WidgetsMixin
       ),
       child: Row(
         children: [
-          Icon(
-            Icons.info_outline,
-            size: ScreenUtil().setWidth(32),
-            color: blueColor,
-          ),
+          Icon(Icons.info_outline, size: AppSpacing.space8, color: blueColor),
           SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Text(
@@ -195,8 +187,8 @@ mixin _MiningFullNodeV2WidgetsMixin
           child: Row(
             children: [
               Container(
-                width: ScreenUtil().setWidth(52),
-                height: ScreenUtil().setWidth(52),
+                width: 26.0,
+                height: 26.0,
                 decoration: BoxDecoration(
                   color: blueColor.withValues(alpha: 0.1),
                   borderRadius: AppRadius.brMd,
@@ -204,7 +196,7 @@ mixin _MiningFullNodeV2WidgetsMixin
                 child: Center(
                   child: Image.asset(
                     icon,
-                    width: ScreenUtil().setWidth(28),
+                    width: 14.0,
                     fit: BoxFit.contain,
                     color: blueColor,
                   ),
@@ -225,12 +217,12 @@ mixin _MiningFullNodeV2WidgetsMixin
                     ),
                     if (!isEnough)
                       Padding(
-                        padding: EdgeInsets.only(top: ScreenUtil().setWidth(6)),
+                        padding: EdgeInsets.only(top: AppSpacing.space2),
                         child: Row(
                           children: [
                             Icon(
                               Icons.warning_amber_rounded,
-                              size: ScreenUtil().setWidth(20),
+                              size: 10.0,
                               color: AppColorTokens.of(context).danger,
                             ),
                             SizedBox(width: AppSpacing.space2),
@@ -260,7 +252,7 @@ mixin _MiningFullNodeV2WidgetsMixin
   Widget buildPrivateKeyCard(BuildContext context) {
     return Container(
       width: double.infinity,
-      margin: EdgeInsets.only(top: ScreenUtil().setWidth(30)),
+      margin: EdgeInsets.only(top: AppSpacing.space8),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [Color(0xFFFF6B35), Color(0xFFFF8E53)],
@@ -285,8 +277,8 @@ mixin _MiningFullNodeV2WidgetsMixin
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  width: ScreenUtil().setWidth(44),
-                  height: ScreenUtil().setWidth(44),
+                  width: 22.0,
+                  height: 22.0,
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: AppRadius.brMd,
@@ -294,7 +286,7 @@ mixin _MiningFullNodeV2WidgetsMixin
                   child: Icon(
                     Icons.vpn_key_outlined,
                     color: Colors.white,
-                    size: ScreenUtil().setWidth(24),
+                    size: AppSpacing.space6,
                   ),
                 ),
                 SizedBox(width: AppSpacing.space4),
@@ -316,10 +308,10 @@ mixin _MiningFullNodeV2WidgetsMixin
           Container(
             width: double.infinity,
             margin: EdgeInsets.fromLTRB(
-              ScreenUtil().setWidth(24),
+              AppSpacing.space6,
               0,
-              ScreenUtil().setWidth(24),
-              ScreenUtil().setWidth(24),
+              AppSpacing.space6,
+              AppSpacing.space6,
             ),
             child: ElevatedButton(
               onPressed: () async {
@@ -364,12 +356,12 @@ mixin _MiningFullNodeV2WidgetsMixin
       right: 0,
       child: Column(
         children: [
-          Divider(height: ScreenUtil().setWidth(1), indent: 0, endIndent: 0),
+          Divider(height: 0.5, indent: 0, endIndent: 0),
           Container(
             width: double.infinity,
             // minHeight: a fixed box squeezed the button
             // to 42pt@375 / 31pt@320.
-            constraints: BoxConstraints(minHeight: ScreenUtil().setWidth(148)),
+            constraints: BoxConstraints(minHeight: 74.0),
             padding: EdgeInsets.all(AppSpacing.space8),
             child: AppButton(
               label: S.of(context).g_key_78,
@@ -408,8 +400,8 @@ mixin _MiningFullNodeV2WidgetsMixin
     required Color checkColor,
   }) {
     return Container(
-      width: ScreenUtil().setWidth(36),
-      height: ScreenUtil().setWidth(36),
+      width: 18.0,
+      height: 18.0,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: isSelected ? fillColor : Colors.transparent,
@@ -419,11 +411,7 @@ mixin _MiningFullNodeV2WidgetsMixin
         ),
       ),
       child: isSelected
-          ? Icon(
-              Icons.check,
-              size: ScreenUtil().setWidth(22),
-              color: checkColor,
-            )
+          ? Icon(Icons.check, size: AppSpacing.space6, color: checkColor)
           : null,
     );
   }

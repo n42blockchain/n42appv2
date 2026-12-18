@@ -36,15 +36,15 @@ mixin _AASendWidgetsMixin on _AASendLogicMixin {
           Row(
             children: [
               Container(
-                width: ScreenUtil().setWidth(44),
-                height: ScreenUtil().setWidth(44),
+                width: 22.0,
+                height: 22.0,
                 decoration: BoxDecoration(
                   color: const Color(0xFF5E97F6).withAlpha(25),
                   borderRadius: AppRadius.brMd,
                 ),
                 child: Icon(
                   Icons.account_balance_wallet,
-                  size: ScreenUtil().setWidth(24),
+                  size: AppSpacing.space6,
                   color: const Color(0xFF5E97F6),
                 ),
               ),
@@ -298,7 +298,7 @@ mixin _AASendWidgetsMixin on _AASendLogicMixin {
                   children: [
                     Icon(
                       Icons.local_gas_station,
-                      size: ScreenUtil().setWidth(22),
+                      size: AppSpacing.space6,
                       color: _subText,
                     ),
                     SizedBox(width: AppSpacing.space2),
@@ -330,8 +330,8 @@ mixin _AASendWidgetsMixin on _AASendLogicMixin {
   Widget _buildGasValue(bool isSponsored) {
     if (isEstimating) {
       return SizedBox(
-        width: ScreenUtil().setWidth(20),
-        height: ScreenUtil().setWidth(20),
+        width: 10.0,
+        height: 10.0,
         child: const CircularProgressIndicator(strokeWidth: 2),
       );
     }

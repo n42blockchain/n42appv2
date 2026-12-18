@@ -12,7 +12,6 @@ import 'package:n42_wallet/features/widgets/keep_state_widget.dart';
 import 'package:n42_wallet/features/widgets/sheet_bottom.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class MiningIndex extends StatefulWidget {
   const MiningIndex({super.key});
@@ -89,7 +88,7 @@ class _MiningIndexState extends State<MiningIndex>
                       Icon(
                         Icons.arrow_drop_down,
                         color: AppColorTokens.of(context).brand,
-                        size: ScreenUtil().setWidth(40),
+                        size: 20.0,
                       ),
                     ],
                   ),
@@ -108,7 +107,7 @@ class _MiningIndexState extends State<MiningIndex>
                   },
                   child: Image.asset(
                     "assets/mining/set.png",
-                    width: ScreenUtil().setWidth(40),
+                    width: 20.0,
                     color: AppColorTokens.of(context).brand,
                   ),
                 ),
@@ -118,7 +117,7 @@ class _MiningIndexState extends State<MiningIndex>
               Container(
                 alignment: Alignment.center,
                 padding: EdgeInsets.all(AppSpacing.space8),
-                margin: EdgeInsets.only(top: ScreenUtil().setWidth(30)),
+                margin: EdgeInsets.only(top: AppSpacing.space8),
                 decoration: BoxDecoration(
                   color: AppColorTokens.of(context).dangerBg,
                   borderRadius: AppRadius.brSm,
@@ -138,9 +137,7 @@ class _MiningIndexState extends State<MiningIndex>
               indicatorSize: TabBarIndicatorSize.label,
               labelPadding: EdgeInsets.zero,
               tabAlignment: TabAlignment.start,
-              padding: EdgeInsets.symmetric(
-                horizontal: ScreenUtil().setWidth(15),
-              ),
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
               labelStyle: AppTypography.bodySm.copyWith(
                 fontWeight: FontWeight.w500,
               ),
@@ -152,7 +149,7 @@ class _MiningIndexState extends State<MiningIndex>
                 return Container(
                   margin: EdgeInsets.symmetric(
                     vertical: AppSpacing.space6,
-                    horizontal: ScreenUtil().setWidth(15),
+                    horizontal: AppSpacing.space4,
                   ),
                   padding: EdgeInsets.symmetric(
                     horizontal: AppSpacing.space6,
@@ -197,7 +194,7 @@ class _MiningIndexState extends State<MiningIndex>
       Column(
         children: [
           Container(
-            height: ScreenUtil().setWidth(80),
+            height: 40.0,
             width: double.infinity,
             alignment: Alignment.centerLeft,
             child: Text(
@@ -208,14 +205,9 @@ class _MiningIndexState extends State<MiningIndex>
               ),
             ),
           ),
-          Divider(
-            height: ScreenUtil().setWidth(1),
-            color: AppColorTokens.of(context).border,
-          ),
+          Divider(height: 0.5, color: AppColorTokens.of(context).border),
           Container(
-            constraints: BoxConstraints(
-              maxHeight: ScreenUtil().setWidth(500.0),
-            ),
+            constraints: BoxConstraints(maxHeight: 250.0),
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
             child: ListView.builder(
               itemCount: walletValue.walletInfoLsit.length,
@@ -265,7 +257,7 @@ class _MiningIndexState extends State<MiningIndex>
                         ),
                       ),
                     ),
-                    Divider(height: ScreenUtil().setWidth(1)),
+                    Divider(height: 0.5),
                   ],
                 );
               },

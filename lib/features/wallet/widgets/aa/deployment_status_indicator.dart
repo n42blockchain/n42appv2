@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/aa/models/smart_account.dart';
 
@@ -56,13 +56,13 @@ class DeploymentStatusIndicator extends StatelessWidget {
       case SmartAccountState.notDeployed:
         return Icon(
           Icons.radio_button_unchecked,
-          size: ScreenUtil().setWidth(18),
+          size: AppSpacing.space4,
           color: _getStatusColor(context),
         );
       case SmartAccountState.deploying:
         return SizedBox(
-          width: ScreenUtil().setWidth(18),
-          height: ScreenUtil().setWidth(18),
+          width: AppSpacing.space4,
+          height: AppSpacing.space4,
           child: CircularProgressIndicator(
             strokeWidth: 2,
             valueColor: AlwaysStoppedAnimation(_getStatusColor(context)),
@@ -71,13 +71,13 @@ class DeploymentStatusIndicator extends StatelessWidget {
       case SmartAccountState.deployed:
         return Icon(
           Icons.check_circle,
-          size: ScreenUtil().setWidth(18),
+          size: AppSpacing.space4,
           color: _getStatusColor(context),
         );
       case SmartAccountState.error:
         return Icon(
           Icons.error,
-          size: ScreenUtil().setWidth(18),
+          size: AppSpacing.space4,
           color: _getStatusColor(context),
         );
     }

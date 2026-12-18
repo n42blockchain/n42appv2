@@ -26,10 +26,10 @@ void main() {
       final calls = <String>[];
       final provider = AlgoNodeProvider(
         fetch: scriptedFetch({
-          'algonode.cloud': const HttpStatusResult(
-            200,
-            {'amount': 42, 'min-balance': 10},
-          ),
+          'algonode.cloud': const HttpStatusResult(200, {
+            'amount': 42,
+            'min-balance': 10,
+          }),
         }, calls),
       );
       final r = await provider.get('v2/accounts/X', isTest: false);
@@ -54,26 +54,33 @@ void main() {
       expect(calls[1], contains('nodely.dev'));
     });
 
-    test('200 with HTML body is treated as a dead node (legacy parked domain)',
-        () async {
-      final calls = <String>[];
-      final provider = AlgoNodeProvider(
-        fetch: scriptedFetch({
-          'algonode.cloud': const HttpStatusResult(200, '<html>parked</html>'),
-          'nodely.dev': const HttpStatusResult(200, {'amount': 9}),
-        }, calls),
-      );
-      final r = await provider.get('v2/accounts/X', isTest: false);
-      expect(r.statusCode, 200);
-      expect(r.jsonObject!['amount'], 9);
-      expect(calls.length, 2);
-    });
+    test(
+      '200 with HTML body is treated as a dead node (legacy parked domain)',
+      () async {
+        final calls = <String>[];
+        final provider = AlgoNodeProvider(
+          fetch: scriptedFetch({
+            'algonode.cloud': const HttpStatusResult(
+              200,
+              '<html>parked</html>',
+            ),
+            'nodely.dev': const HttpStatusResult(200, {'amount': 9}),
+          }, calls),
+        );
+        final r = await provider.get('v2/accounts/X', isTest: false);
+        expect(r.statusCode, 200);
+        expect(r.jsonObject!['amount'], 9);
+        expect(calls.length, 2);
+      },
+    );
 
     test('definite 404 is returned untouched (no failover)', () async {
       final calls = <String>[];
       final provider = AlgoNodeProvider(
         fetch: scriptedFetch({
-          'algonode.cloud': const HttpStatusResult(404, {'message': 'no asset'}),
+          'algonode.cloud': const HttpStatusResult(404, {
+            'message': 'no asset',
+          }),
         }, calls),
       );
       final r = await provider.get('v2/accounts/X/assets/1', isTest: false);
@@ -84,9 +91,7 @@ void main() {
     test('throws when all nodes fail', () async {
       AlgoNodeProvider.resetBreakerForTest();
       final calls = <String>[];
-      final provider = AlgoNodeProvider(
-        fetch: scriptedFetch({}, calls),
-      );
+      final provider = AlgoNodeProvider(fetch: scriptedFetch({}, calls));
       expect(
         () => provider.get('v2/accounts/X', isTest: false),
         throwsA(isA<AlgoNodeException>()),
@@ -166,11 +171,7 @@ void main() {
       }
       calls.clear();
       expect(
-        () => provider.post(
-          'v2/transactions',
-          isTest: false,
-          data: [1],
-        ),
+        () => provider.post('v2/transactions', isTest: false, data: [1]),
         throwsA(isA<AlgoNodeException>()),
       );
       expect(calls, isEmpty);

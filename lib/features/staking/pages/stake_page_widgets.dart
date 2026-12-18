@@ -43,12 +43,12 @@ mixin _StakeViewsMixin
             children: [
               // Logo
               ClipRRect(
-                borderRadius: BorderRadius.circular(ScreenUtil().setWidth(28)),
+                borderRadius: BorderRadius.circular(14.0),
                 child: widget.protocol.logoUri.isNotEmpty
                     ? Image.network(
                         widget.protocol.logoUri,
-                        width: ScreenUtil().setWidth(56),
-                        height: ScreenUtil().setWidth(56),
+                        width: 28.0,
+                        height: 28.0,
                         errorBuilder: (context, error, stackTrace) =>
                             _buildDefaultLogo(),
                       )
@@ -153,8 +153,8 @@ mixin _StakeViewsMixin
 
   Widget _buildDefaultLogo() {
     return Container(
-      width: ScreenUtil().setWidth(56),
-      height: ScreenUtil().setWidth(56),
+      width: 28.0,
+      height: 28.0,
       decoration: const BoxDecoration(
         color: Colors.white24,
         shape: BoxShape.circle,
@@ -350,11 +350,7 @@ mixin _StakeViewsMixin
       ),
       child: Row(
         children: [
-          Icon(
-            Icons.error_outline,
-            color: c.danger,
-            size: ScreenUtil().setWidth(32),
-          ),
+          Icon(Icons.error_outline, color: c.danger, size: AppSpacing.space8),
           SizedBox(width: AppSpacing.space2),
           Expanded(
             child: Text(

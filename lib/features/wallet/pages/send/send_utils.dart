@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/component/pages/scan_page.dart';
@@ -33,14 +33,10 @@ BigInt maxTransferableAmount({
 /// Small icon button for the address input field (scan / paste / address book).
 Widget buildSendIconBtn(BuildContext context, IconData icon) {
   final button = Container(
-    width: ScreenUtil().setWidth(50.0),
-    height: ScreenUtil().setWidth(50.0),
+    width: AppSpacing.space12,
+    height: AppSpacing.space12,
     padding: EdgeInsets.all(AppSpacing.space2),
-    child: Icon(
-      icon,
-      size: ScreenUtil().setWidth(38.0),
-      color: AppColorTokens.of(context).brand,
-    ),
+    child: Icon(icon, size: 19.0, color: AppColorTokens.of(context).brand),
   );
   // Icon-only field action: the tooltip doubles as its spoken label.
   final String? label;
@@ -70,10 +66,7 @@ Widget buildUsdEquivalent(
   final usd = amount * coinPrice;
   final usdStr = usd < 0.01 ? '< \$0.01' : '\$${usd.toStringAsFixed(2)}';
   return Padding(
-    padding: EdgeInsets.only(
-      left: ScreenUtil().setWidth(30),
-      bottom: ScreenUtil().setWidth(12),
-    ),
+    padding: EdgeInsets.only(left: AppSpacing.space8, bottom: 6.0),
     child: Text(
       '≈ $usdStr',
       style: AppTypography.caption.copyWith(
@@ -143,12 +136,8 @@ Future<void> showAddressPickerSheet(
 
   final scanAction = onScanQR ?? defaultScanQR;
   final blueColor = AppColorTokens.of(context).brand;
-  final divider = Divider(
-    height: ScreenUtil().setWidth(1),
-    indent: 0,
-    endIndent: 0,
-  );
-  final iconSize = ScreenUtil().setWidth(48);
+  final divider = Divider(height: 0.5, indent: 0, endIndent: 0);
+  final iconSize = AppSpacing.space12;
 
   Widget buildSheetRow(
     BuildContext ctx, {
@@ -166,7 +155,7 @@ Future<void> showAddressPickerSheet(
             Container(
               height: iconSize,
               width: iconSize,
-              margin: EdgeInsets.only(right: ScreenUtil().setWidth(20)),
+              margin: EdgeInsets.only(right: 10.0),
               child: iconWidget,
             ),
             Expanded(
@@ -331,9 +320,9 @@ class _RecentAddressBarState extends State<RecentAddressBar> {
 
     return Padding(
       padding: EdgeInsets.only(
-        bottom: ScreenUtil().setWidth(8),
-        left: ScreenUtil().setWidth(30),
-        right: ScreenUtil().setWidth(30),
+        bottom: AppSpacing.space2,
+        left: AppSpacing.space8,
+        right: AppSpacing.space8,
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -341,14 +330,12 @@ class _RecentAddressBarState extends State<RecentAddressBar> {
           children: _entries.map((entry) {
             final name = entry.name?.trim() ?? '';
             return Padding(
-              padding: EdgeInsets.only(right: ScreenUtil().setWidth(8)),
+              padding: EdgeInsets.only(right: AppSpacing.space2),
               child: Tooltip(
                 message: entry.address,
                 child: ActionChip(
                   label: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: ScreenUtil().setWidth(520),
-                    ),
+                    constraints: BoxConstraints(maxWidth: 260.0),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,

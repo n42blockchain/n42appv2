@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/earn/provider/earn_provider.dart';
@@ -29,7 +29,6 @@ mixin EarnPageProductsMixin on ConsumerState<EarnPage>, EarnPageLogicMixin {
   // ──────────────────────────────────────────────────────────────────────────
 
   Widget buildActiveProducts(BuildContext context, EarnState earnState) {
-    final su = ScreenUtil();
     final mainText = AppColorTokens.of(context).textPrimary;
     final subtitle = AppColorTokens.of(context).textSubtitle;
     final blue = AppColorTokens.of(context).brand;
@@ -38,7 +37,7 @@ mixin EarnPageProductsMixin on ConsumerState<EarnPage>, EarnPageLogicMixin {
     final unbonding = earnState.unbondingPositions;
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: su.setWidth(24)),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -61,7 +60,7 @@ mixin EarnPageProductsMixin on ConsumerState<EarnPage>, EarnPageLogicMixin {
               ),
             ],
           ),
-          SizedBox(height: su.setWidth(12)),
+          SizedBox(height: 6.0),
           if (loading)
             _buildPositionsLoading()
           else if (active.isEmpty && unbonding.isEmpty)
@@ -71,7 +70,7 @@ mixin EarnPageProductsMixin on ConsumerState<EarnPage>, EarnPageLogicMixin {
               (p) => _buildActivePositionItem(context, earnState, p),
             ),
             if (unbonding.isNotEmpty) ...[
-              SizedBox(height: su.setWidth(8)),
+              SizedBox(height: AppSpacing.space2),
               Text(
                 S.of(context).g_key_stake_unstake,
                 style: AppTypography.bodySm.copyWith(
@@ -79,7 +78,7 @@ mixin EarnPageProductsMixin on ConsumerState<EarnPage>, EarnPageLogicMixin {
                   color: subtitle,
                 ),
               ),
-              SizedBox(height: su.setWidth(8)),
+              SizedBox(height: AppSpacing.space2),
               ...unbonding.map(
                 (p) => _buildActivePositionItem(context, earnState, p),
               ),
@@ -91,40 +90,38 @@ mixin EarnPageProductsMixin on ConsumerState<EarnPage>, EarnPageLogicMixin {
   }
 
   Widget _buildPositionsLoading() {
-    final su = ScreenUtil();
     return Container(
-      height: su.setWidth(80),
+      height: 40.0,
       alignment: Alignment.center,
       child: SizedBox(
-        width: su.setWidth(24),
-        height: su.setWidth(24),
+        width: AppSpacing.space6,
+        height: AppSpacing.space6,
         child: const CircularProgressIndicator(strokeWidth: 2),
       ),
     );
   }
 
   Widget _buildNoPositions(BuildContext context) {
-    final su = ScreenUtil();
     final subtitle = AppColorTokens.of(context).textSubtitle;
     final blue = AppColorTokens.of(context).brand;
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(vertical: su.setWidth(24)),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space6),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
             Icons.account_balance_wallet_outlined,
-            size: su.setWidth(48),
+            size: AppSpacing.space12,
             color: subtitle.withAlpha(100),
           ),
-          SizedBox(height: su.setWidth(12)),
+          SizedBox(height: 6.0),
           Text(
             S.of(context).g_key_earn_no_positions,
             style: AppTypography.bodySm.copyWith(color: subtitle),
           ),
-          SizedBox(height: su.setWidth(12)),
+          SizedBox(height: 6.0),
           TextButton(
             onPressed: () => _pushStaking(context),
             child: Text(
@@ -142,7 +139,6 @@ mixin EarnPageProductsMixin on ConsumerState<EarnPage>, EarnPageLogicMixin {
     EarnState earnState,
     StakingPosition position,
   ) {
-    final su = ScreenUtil();
     final mainText = AppColorTokens.of(context).textPrimary;
     final subtitle = AppColorTokens.of(context).textSubtitle;
     final itemBg = AppColorTokens.of(context).bgSurface;
@@ -157,11 +153,11 @@ mixin EarnPageProductsMixin on ConsumerState<EarnPage>, EarnPageLogicMixin {
     final borderColor = isUnbonding ? AppColorTokens.of(context).warning : blue;
 
     return Container(
-      margin: EdgeInsets.only(bottom: su.setWidth(12)),
-      padding: EdgeInsets.all(su.setWidth(16)),
+      margin: EdgeInsets.only(bottom: 6.0),
+      padding: EdgeInsets.all(AppSpacing.space4),
       decoration: BoxDecoration(
         color: itemBg,
-        borderRadius: BorderRadius.circular(su.setWidth(16)),
+        borderRadius: BorderRadius.circular(AppSpacing.space4),
         border: Border.all(color: borderColor.withAlpha(50)),
         boxShadow: [
           BoxShadow(
@@ -175,11 +171,11 @@ mixin EarnPageProductsMixin on ConsumerState<EarnPage>, EarnPageLogicMixin {
       child: Row(
         children: [
           Container(
-            width: su.setWidth(48),
-            height: su.setWidth(48),
+            width: AppSpacing.space12,
+            height: AppSpacing.space12,
             decoration: BoxDecoration(
               color: color.withAlpha(30),
-              borderRadius: BorderRadius.circular(su.setWidth(12)),
+              borderRadius: BorderRadius.circular(6.0),
             ),
             child: Center(
               child: Text(
@@ -191,7 +187,7 @@ mixin EarnPageProductsMixin on ConsumerState<EarnPage>, EarnPageLogicMixin {
               ),
             ),
           ),
-          SizedBox(width: su.setWidth(12)),
+          SizedBox(width: 6.0),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -209,16 +205,18 @@ mixin EarnPageProductsMixin on ConsumerState<EarnPage>, EarnPageLogicMixin {
                       ),
                     ),
                     if (isUnbonding) ...[
-                      SizedBox(width: su.setWidth(6)),
+                      SizedBox(width: AppSpacing.space2),
                       Container(
                         padding: EdgeInsets.symmetric(
-                          horizontal: su.setWidth(8),
-                          vertical: su.setWidth(2),
+                          horizontal: AppSpacing.space2,
+                          vertical: 1.0,
                         ),
                         decoration: BoxDecoration(
                           color: AppColorTokens.of(context).warning
                               .withAlpha(30),
-                          borderRadius: BorderRadius.circular(su.setWidth(8)),
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.space2,
+                          ),
                         ),
                         child: Text(
                           S.of(context).g_key_stake_unbonding,
@@ -275,7 +273,6 @@ mixin EarnPageProductsMixin on ConsumerState<EarnPage>, EarnPageLogicMixin {
   // ──────────────────────────────────────────────────────────────────────────
 
   Widget buildRecommendedProducts(BuildContext context, EarnState earnState) {
-    final su = ScreenUtil();
     final mainText = AppColorTokens.of(context).textPrimary;
     final s = S.of(context);
 
@@ -284,7 +281,7 @@ mixin EarnPageProductsMixin on ConsumerState<EarnPage>, EarnPageLogicMixin {
         : '~${value.toStringAsFixed(1)}% ${s.g_key_stake_apy}';
 
     return Padding(
-      padding: EdgeInsets.all(su.setWidth(24)),
+      padding: EdgeInsets.all(AppSpacing.space6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -292,7 +289,7 @@ mixin EarnPageProductsMixin on ConsumerState<EarnPage>, EarnPageLogicMixin {
             s.g_key_earn_recommended,
             style: AppTypography.headline.copyWith(color: mainText),
           ),
-          SizedBox(height: su.setWidth(16)),
+          SizedBox(height: AppSpacing.space4),
           _buildRecommendedItem(
             context,
             name: s.g_key_earn_stablecoin_title,
@@ -307,7 +304,7 @@ mixin EarnPageProductsMixin on ConsumerState<EarnPage>, EarnPageLogicMixin {
               ),
             ),
           ),
-          SizedBox(height: su.setWidth(12)),
+          SizedBox(height: 6.0),
           _buildRecommendedItem(
             context,
             name: 'ETH ${s.g_key_stake_title}',
@@ -316,7 +313,7 @@ mixin EarnPageProductsMixin on ConsumerState<EarnPage>, EarnPageLogicMixin {
             color: const Color(0xFF627EEA),
             onTap: () => _pushStaking(context),
           ),
-          SizedBox(height: su.setWidth(12)),
+          SizedBox(height: 6.0),
           _buildRecommendedItem(
             context,
             name: 'SOL ${s.g_key_stake_title}',
@@ -338,7 +335,6 @@ mixin EarnPageProductsMixin on ConsumerState<EarnPage>, EarnPageLogicMixin {
     required Color color,
     VoidCallback? onTap,
   }) {
-    final su = ScreenUtil();
     final mainText = AppColorTokens.of(context).textPrimary;
     final subtitle = AppColorTokens.of(context).textSubtitle;
     final itemBg = AppColorTokens.of(context).bgSurface;
@@ -346,28 +342,24 @@ mixin EarnPageProductsMixin on ConsumerState<EarnPage>, EarnPageLogicMixin {
     return Material(
       // Card fill on the Material so the ripple is not hidden under it.
       color: itemBg,
-      borderRadius: BorderRadius.circular(su.setWidth(16)),
+      borderRadius: BorderRadius.circular(AppSpacing.space4),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(su.setWidth(16)),
+        borderRadius: BorderRadius.circular(AppSpacing.space4),
         child: Container(
-          padding: EdgeInsets.all(su.setWidth(16)),
+          padding: EdgeInsets.all(AppSpacing.space4),
           child: Row(
             children: [
               Container(
-                width: su.setWidth(52),
-                height: su.setWidth(52),
+                width: 26.0,
+                height: 26.0,
                 decoration: BoxDecoration(
                   color: color.withAlpha(30),
-                  borderRadius: BorderRadius.circular(su.setWidth(14)),
+                  borderRadius: BorderRadius.circular(AppSpacing.space4),
                 ),
-                child: Icon(
-                  Icons.account_balance,
-                  color: color,
-                  size: su.setWidth(28),
-                ),
+                child: Icon(Icons.account_balance, color: color, size: 14.0),
               ),
-              SizedBox(width: su.setWidth(12)),
+              SizedBox(width: 6.0),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -389,12 +381,12 @@ mixin EarnPageProductsMixin on ConsumerState<EarnPage>, EarnPageLogicMixin {
               ),
               Container(
                 padding: EdgeInsets.symmetric(
-                  horizontal: su.setWidth(12),
-                  vertical: su.setWidth(6),
+                  horizontal: 6.0,
+                  vertical: AppSpacing.space2,
                 ),
                 decoration: BoxDecoration(
                   color: AppColorTokens.of(context).success.withAlpha(20),
-                  borderRadius: BorderRadius.circular(su.setWidth(8)),
+                  borderRadius: BorderRadius.circular(AppSpacing.space2),
                 ),
                 child: Text(
                   apy,
@@ -404,7 +396,7 @@ mixin EarnPageProductsMixin on ConsumerState<EarnPage>, EarnPageLogicMixin {
                   ),
                 ),
               ),
-              SizedBox(width: su.setWidth(8)),
+              SizedBox(width: AppSpacing.space2),
               Icon(Icons.chevron_right, color: subtitle),
             ],
           ),

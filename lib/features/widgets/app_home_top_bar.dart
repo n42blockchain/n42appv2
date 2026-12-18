@@ -3,7 +3,6 @@ import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Home Top Bar - Migrated to Riverpod
 ///
@@ -59,8 +58,8 @@ class _AppHomeTopBarState extends ConsumerState<AppHomeTopBar> {
                         )
                       : Image.asset(
                           'assets/images/ast_nft.png',
-                          width: ScreenUtil().setWidth(64.0),
-                          height: ScreenUtil().setWidth(64.0),
+                          width: AppSpacing.space16,
+                          height: AppSpacing.space16,
                           fit: BoxFit.cover,
                           color: AppColorTokens.of(context).textPrimary,
                         )),
@@ -110,7 +109,7 @@ class _AppHomeTopBarState extends ConsumerState<AppHomeTopBar> {
         alignment: Alignment.center,
         child: Image.asset(
           widget.onLeftImageUri ?? "",
-          width: ScreenUtil().setWidth(44),
+          width: 22.0,
           color: AppColorTokens.of(context).brand,
         ),
       ),

@@ -43,12 +43,12 @@ mixin _MiningTodayV2WidgetsMixin
                     ],
                   ),
                   SizedBox(
-                    height: ScreenUtil().setWidth(40),
-                    width: ScreenUtil().setWidth(40),
+                    height: 20.0,
+                    width: 20.0,
                     child: Icon(
                       Icons.arrow_drop_down,
                       color: blueColor,
-                      size: ScreenUtil().setWidth(40),
+                      size: 20.0,
                     ),
                   ),
                 ],
@@ -71,7 +71,7 @@ mixin _MiningTodayV2WidgetsMixin
           },
           child: Image.asset(
             "assets/mining/set.png",
-            width: ScreenUtil().setWidth(40),
+            width: 20.0,
             color: AppColorTokens.of(context).brand,
           ),
         ),
@@ -84,7 +84,7 @@ mixin _MiningTodayV2WidgetsMixin
     return Container(
       alignment: Alignment.center,
       padding: EdgeInsets.all(AppSpacing.space8),
-      margin: EdgeInsets.only(top: ScreenUtil().setWidth(30)),
+      margin: EdgeInsets.only(top: AppSpacing.space8),
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).dangerBg,
         borderRadius: AppRadius.brSm,
@@ -135,8 +135,8 @@ mixin _MiningTodayV2WidgetsMixin
       child: Row(
         children: [
           Container(
-            width: ScreenUtil().setWidth(72),
-            height: ScreenUtil().setWidth(72),
+            width: 36.0,
+            height: 36.0,
             decoration: BoxDecoration(
               color: Colors.white.withAlpha(18),
               borderRadius: AppRadius.brMd,
@@ -144,7 +144,7 @@ mixin _MiningTodayV2WidgetsMixin
             child: Icon(
               Icons.developer_board_rounded,
               color: Colors.white.withAlpha(220),
-              size: ScreenUtil().setWidth(38),
+              size: 19.0,
             ),
           ),
           SizedBox(width: AppSpacing.space4),
@@ -163,9 +163,9 @@ mixin _MiningTodayV2WidgetsMixin
                 Row(
                   children: [
                     Container(
-                      width: ScreenUtil().setWidth(10),
-                      height: ScreenUtil().setWidth(10),
-                      margin: EdgeInsets.only(right: ScreenUtil().setWidth(8)),
+                      width: AppSpacing.space2,
+                      height: AppSpacing.space2,
+                      margin: EdgeInsets.only(right: AppSpacing.space2),
                       decoration: BoxDecoration(
                         color: statusColor,
                         shape: BoxShape.circle,
@@ -232,7 +232,7 @@ mixin _MiningTodayV2WidgetsMixin
               fgColor: const Color.fromRGBO(25, 118, 249, 0.22),
               fgColorMax: const Color.fromRGBO(25, 118, 249, 0.22),
               touchColor: const Color.fromRGBO(25, 118, 249, 0.3),
-              width: ScreenUtil().setWidth(20),
+              width: 10.0,
               values: [10, 10, 10, 10, 10, 10, 10],
             )
           : BarChartModel(
@@ -240,7 +240,7 @@ mixin _MiningTodayV2WidgetsMixin
               fgColor: const Color.fromRGBO(25, 118, 249, 1),
               fgColorMax: const Color.fromRGBO(50, 215, 75, 1),
               touchColor: Colors.yellowAccent,
-              width: ScreenUtil().setWidth(20),
+              width: 10.0,
               values: mpValue.barChartValues,
             ),
       bottomTitle: BottomTitle(
@@ -254,7 +254,7 @@ mixin _MiningTodayV2WidgetsMixin
           color: AppColorTokens.of(context).textItem,
           fontWeight: FontWeight.w600,
         ),
-        space: ScreenUtil().setWidth(30),
+        space: AppSpacing.space8,
       ),
       alertMessageGroups: mpValue.barChartAlertMessageList,
     );

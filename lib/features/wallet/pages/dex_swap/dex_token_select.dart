@@ -6,7 +6,7 @@ import 'package:n42_wallet/features/wallet/models/dex/dex_token_model.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 
 class DexTokenSelect extends StatefulWidget {
@@ -322,10 +322,8 @@ class _DexTokenSelectState extends State<DexTokenSelect> {
     return ListView.separated(
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
       itemCount: tokens.length,
-      separatorBuilder: (_, _) => Divider(
-        height: ScreenUtil().setWidth(1),
-        color: AppColorTokens.of(context).border,
-      ),
+      separatorBuilder: (_, _) =>
+          Divider(height: 0.5, color: AppColorTokens.of(context).border),
       itemBuilder: (context, index) {
         final token = tokens[index];
         return InkWell(
@@ -336,8 +334,8 @@ class _DexTokenSelectState extends State<DexTokenSelect> {
             child: Row(
               children: [
                 SizedBox(
-                  width: ScreenUtil().setWidth(52),
-                  height: ScreenUtil().setWidth(52),
+                  width: 26.0,
+                  height: 26.0,
                   child: ImageNetWork(
                     imageUrl: token.logoUri,
                     placeholder: 'assets/img/list_default.png',

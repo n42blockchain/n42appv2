@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:intl/intl.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -192,7 +192,9 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
       child: Container(
         decoration: BoxDecoration(
           color: bgColor,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.md),
+          ),
         ),
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -204,19 +206,24 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
               // Drag handle
               Center(
                 child: Container(
-                  margin: EdgeInsets.symmetric(vertical: 10.h),
-                  width: 36.w,
-                  height: 4.h,
+                  margin: EdgeInsets.symmetric(vertical: AppSpacing.space2),
+                  width: AppSpacing.space8,
+                  height: AppSpacing.space2,
                   decoration: BoxDecoration(
                     color: subColor.withAlpha(80),
-                    borderRadius: BorderRadius.circular(2.r),
+                    borderRadius: BorderRadius.circular(1.0),
                   ),
                 ),
               ),
 
               // Title
               Padding(
-                padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 16.h),
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.space4,
+                  AppSpacing.space2,
+                  AppSpacing.space4,
+                  AppSpacing.space4,
+                ),
                 child: Row(
                   children: [
                     Expanded(
@@ -234,7 +241,7 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
                       onPressed: _loading
                           ? null
                           : () => Navigator.pop(context, _changed),
-                      icon: Icon(Icons.close, color: subColor, size: 28.sp),
+                      icon: Icon(Icons.close, color: subColor, size: 14.0),
                     ),
                   ],
                 ),
@@ -242,7 +249,7 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
 
               // Form
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
                 child: Form(
                   key: _formKey,
                   child: Row(
@@ -259,7 +266,7 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
                           validator: _positiveNumberValidator,
                         ),
                       ),
-                      SizedBox(width: 12.w),
+                      SizedBox(width: AppSpacing.space2),
                       // Buy price
                       Expanded(
                         child: _NumField(
@@ -275,7 +282,7 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
                               : s.g_alert_invalid_price,
                         ),
                       ),
-                      SizedBox(width: 12.w),
+                      SizedBox(width: AppSpacing.space2),
                       // Save button
                       ElevatedButton(
                         onPressed: _loading ? null : _save,
@@ -284,8 +291,8 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
                             accentColor,
                           ),
                           foregroundColor: Colors.white,
-                          // 96.h≈48dp（44dp 触控红线）
-                          minimumSize: Size(160.w, AppTouch.scaled(96)),
+                          // 48.0≈48dp（44dp 触控红线）
+                          minimumSize: Size(80.0, AppTouch.scaled(96)),
                           shape: RoundedRectangleBorder(
                             borderRadius: AppRadius.brXl,
                           ),
@@ -293,8 +300,8 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
                         ),
                         child: _loading
                             ? SizedBox(
-                                width: 18.w,
-                                height: 18.w,
+                                width: AppSpacing.space4,
+                                height: AppSpacing.space4,
                                 child: const CircularProgressIndicator(
                                   strokeWidth: 2,
                                   color: Colors.white,
@@ -312,14 +319,14 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
 
               // Existing trades list
               if (_trades.isNotEmpty) ...[
-                SizedBox(height: 16.h),
+                SizedBox(height: AppSpacing.space4),
                 Divider(
                   height: 1,
                   thickness: 0.5,
                   color: subColor.withAlpha(40),
                 ),
                 ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: 220.h),
+                  constraints: BoxConstraints(maxHeight: 110.0),
                   child: ListView.builder(
                     shrinkWrap: true,
                     itemCount: _trades.length,
@@ -330,7 +337,7 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
                       return ListTile(
                         dense: true,
                         contentPadding: EdgeInsets.symmetric(
-                          horizontal: 20.w,
+                          horizontal: AppSpacing.space4,
                           vertical: 0,
                         ),
                         title: Text(
@@ -353,7 +360,7 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
                           icon: Icon(
                             Icons.delete_outline,
                             color: AppColorTokens.of(context).danger,
-                            size: 24.sp,
+                            size: 12.0,
                           ),
                           // Deleting a trade cannot be undone: confirm.
                           onPressed: () async {
@@ -372,7 +379,7 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
                 ),
               ],
 
-              SizedBox(height: 16.h),
+              SizedBox(height: AppSpacing.space4),
             ],
           ),
         ),
@@ -440,9 +447,12 @@ class _NumField extends StatelessWidget {
         ),
         filled: true,
         fillColor: subColor.withAlpha(20),
-        contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.space2,
+          vertical: AppSpacing.space2,
+        ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10.r),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
           borderSide: BorderSide.none,
         ),
         errorStyle: AppTypography.captionSm.copyWith(

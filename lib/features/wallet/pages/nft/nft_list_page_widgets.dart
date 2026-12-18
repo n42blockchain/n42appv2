@@ -4,33 +4,28 @@ part of 'nft_list_page.dart';
 
 extension _NftListPageWidgets on _NftListPageState {
   Widget buildSearchBar(BuildContext context) {
-    final su = ScreenUtil();
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
-    final borderRadius = BorderRadius.circular(su.setWidth(12));
+    final borderRadius = BorderRadius.circular(6.0);
     final borderSide = BorderSide(color: subtitleColor.withAlpha(60));
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        su.setWidth(16),
-        su.setWidth(12),
-        su.setWidth(16),
-        su.setWidth(4),
+        AppSpacing.space4,
+        6.0,
+        AppSpacing.space4,
+        2.0,
       ),
       child: TextField(
         controller: _searchController,
         decoration: InputDecoration(
           hintText: S.of(context).g_key_nft_search_hint,
           hintStyle: AppTypography.bodySm.copyWith(color: subtitleColor),
-          prefixIcon: Icon(
-            Icons.search,
-            size: su.setWidth(28),
-            color: subtitleColor,
-          ),
+          prefixIcon: Icon(Icons.search, size: 14.0, color: subtitleColor),
           suffixIcon: _query.isNotEmpty
               ? IconButton(
                   tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
                   icon: const Icon(Icons.clear),
-                  iconSize: su.setWidth(24),
+                  iconSize: AppSpacing.space6,
                   onPressed: () {
                     _searchController.clear();
                     _updateView(() => _query = '');
@@ -38,8 +33,8 @@ extension _NftListPageWidgets on _NftListPageState {
                 )
               : null,
           contentPadding: EdgeInsets.symmetric(
-            vertical: su.setWidth(12),
-            horizontal: su.setWidth(16),
+            vertical: 6.0,
+            horizontal: AppSpacing.space4,
           ),
           border: OutlineInputBorder(
             borderRadius: borderRadius,
@@ -157,7 +152,7 @@ extension _NftListPageWidgets on _NftListPageState {
         ),
         child: Icon(
           active ? Icons.dashboard : Icons.dashboard_outlined,
-          size: ScreenUtil().setWidth(16),
+          size: AppSpacing.space4,
           color: color,
         ),
       ),
@@ -187,7 +182,7 @@ extension _NftListPageWidgets on _NftListPageState {
           children: [
             Icon(
               active ? Icons.shield : Icons.shield_outlined,
-              size: ScreenUtil().setWidth(16),
+              size: AppSpacing.space4,
               color: color,
             ),
             SizedBox(width: AppSpacing.space2),
@@ -204,7 +199,6 @@ extension _NftListPageWidgets on _NftListPageState {
   }
 
   Widget buildError(BuildContext context) {
-    final su = ScreenUtil();
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
     return Center(
       child: Material(
@@ -216,10 +210,10 @@ extension _NftListPageWidgets on _NftListPageState {
             children: [
               Icon(
                 Icons.refresh,
-                size: su.setWidth(60),
+                size: 30.0,
                 color: AppColorTokens.of(context).brand,
               ),
-              SizedBox(height: su.setWidth(16)),
+              SizedBox(height: AppSpacing.space4),
               Text(
                 _loadErrorMessage?.isNotEmpty == true
                     ? _loadErrorMessage!
@@ -235,18 +229,13 @@ extension _NftListPageWidgets on _NftListPageState {
   }
 
   Widget buildEmpty(BuildContext context) {
-    final su = ScreenUtil();
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.collections_outlined,
-            size: su.setWidth(80),
-            color: subtitleColor,
-          ),
-          SizedBox(height: su.setWidth(20)),
+          Icon(Icons.collections_outlined, size: 40.0, color: subtitleColor),
+          SizedBox(height: AppSpacing.space4),
           Text(
             S.of(context).g_key_nft_no_items,
             style: AppTypography.headline.copyWith(
@@ -264,8 +253,8 @@ extension _NftListPageWidgets on _NftListPageState {
       padding: EdgeInsets.all(AppSpacing.space4),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        crossAxisSpacing: ScreenUtil().setWidth(12),
-        mainAxisSpacing: ScreenUtil().setWidth(12),
+        crossAxisSpacing: 6.0,
+        mainAxisSpacing: 6.0,
         childAspectRatio: 0.75,
       ),
       itemCount: nfts.length,
@@ -276,7 +265,7 @@ extension _NftListPageWidgets on _NftListPageState {
   /// S4 v2: 按系列分组渲染（每组系列标题 + 2 列网格）。
   Widget buildGroupedView(BuildContext context, List<NftModel> nfts) {
     final groups = NftGalleryUtils.groupByCollection(nfts);
-    final su = ScreenUtil();
+
     return CustomScrollView(
       slivers: [
         for (final g in groups) ...[
@@ -317,8 +306,8 @@ extension _NftListPageWidgets on _NftListPageState {
             sliver: SliverGrid(
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                crossAxisSpacing: su.setWidth(12),
-                mainAxisSpacing: su.setWidth(12),
+                crossAxisSpacing: 6.0,
+                mainAxisSpacing: 6.0,
                 childAspectRatio: 0.75,
               ),
               delegate: SliverChildBuilderDelegate(
@@ -334,8 +323,7 @@ extension _NftListPageWidgets on _NftListPageState {
   }
 
   Widget _buildNftCard(BuildContext context, NftModel nft) {
-    final su = ScreenUtil();
-    final radius = BorderRadius.circular(su.setWidth(12));
+    final radius = BorderRadius.circular(AppSpacing.space2);
     final selected = _isSelected(nft);
     final selectable = NftBatchTransferUtils.isBatchTransferable(nft);
     return GestureDetector(
@@ -374,8 +362,8 @@ extension _NftListPageWidgets on _NftListPageState {
             ),
             if (_selectionMode)
               Positioned(
-                top: su.setWidth(8),
-                right: su.setWidth(8),
+                top: AppSpacing.space2,
+                right: AppSpacing.space2,
                 child: _buildSelectionBadge(
                   context,
                   selected: selected,
@@ -393,7 +381,6 @@ extension _NftListPageWidgets on _NftListPageState {
     required bool selected,
     required bool enabled,
   }) {
-    final su = ScreenUtil();
     final tokens = AppColorTokens.of(context);
     final color = selected
         ? tokens.brand
@@ -401,38 +388,37 @@ extension _NftListPageWidgets on _NftListPageState {
         ? Colors.black.withAlpha(130)
         : tokens.textSubtitle.withAlpha(130);
     return Container(
-      width: su.setWidth(28),
-      height: su.setWidth(28),
+      width: 14.0,
+      height: 14.0,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: color,
         border: Border.all(color: Colors.white, width: 1.5),
       ),
       child: selected
-          ? Icon(Icons.check, color: Colors.white, size: su.setWidth(18))
+          ? Icon(Icons.check, color: Colors.white, size: AppSpacing.space4)
           : null,
     );
   }
 
   Widget _buildImageSection(NftModel nft) {
-    final su = ScreenUtil();
-    final badgeRadius = BorderRadius.circular(su.setWidth(6));
+    final badgeRadius = BorderRadius.circular(AppSpacing.space2);
     return Stack(
       fit: StackFit.expand,
       children: [
         ClipRRect(
           borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(su.setWidth(12)),
-            topRight: Radius.circular(su.setWidth(12)),
+            topLeft: Radius.circular(6.0),
+            topRight: Radius.circular(6.0),
           ),
           child: _buildThumbnail(nft),
         ),
         if (nft.hasVideo)
           Positioned(
-            top: su.setWidth(8),
-            right: su.setWidth(8),
+            top: AppSpacing.space2,
+            right: AppSpacing.space2,
             child: Container(
-              padding: EdgeInsets.all(su.setWidth(4)),
+              padding: EdgeInsets.all(2.0),
               decoration: BoxDecoration(
                 color: Colors.black.withAlpha(140),
                 borderRadius: badgeRadius,
@@ -440,18 +426,18 @@ extension _NftListPageWidgets on _NftListPageState {
               child: Icon(
                 Icons.play_circle_outline,
                 color: Colors.white,
-                size: su.setWidth(22),
+                size: AppSpacing.space6,
               ),
             ),
           ),
         if (nft.isOrdinal)
           Positioned(
-            top: su.setWidth(8),
-            left: su.setWidth(8),
+            top: AppSpacing.space2,
+            left: AppSpacing.space2,
             child: Container(
               padding: EdgeInsets.symmetric(
-                horizontal: su.setWidth(6),
-                vertical: su.setWidth(3),
+                horizontal: AppSpacing.space2,
+                vertical: 1.5,
               ),
               decoration: BoxDecoration(
                 color: const Color(0xFFF7931A).withAlpha(220),
@@ -471,11 +457,10 @@ extension _NftListPageWidgets on _NftListPageState {
   }
 
   Widget _buildInfoSection(BuildContext context, NftModel nft) {
-    final su = ScreenUtil();
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: su.setWidth(10),
-        vertical: su.setWidth(8),
+        horizontal: AppSpacing.space2,
+        vertical: AppSpacing.space2,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -490,7 +475,7 @@ extension _NftListPageWidgets on _NftListPageState {
             overflow: TextOverflow.ellipsis,
           ),
           if (nft.floorPriceDisplay != null) ...[
-            SizedBox(height: su.setWidth(4)),
+            SizedBox(height: 2.0),
             Row(
               children: [
                 Flexible(
@@ -544,7 +529,7 @@ extension _NftListPageWidgets on _NftListPageState {
       child: Center(
         child: Icon(
           nft.isOrdinal ? Icons.currency_bitcoin : Icons.image_outlined,
-          size: ScreenUtil().setWidth(50),
+          size: AppSpacing.space12,
           color: nft.isOrdinal ? const Color(0xFFF7931A) : blueColor,
         ),
       ),

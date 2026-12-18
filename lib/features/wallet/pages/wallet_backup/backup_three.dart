@@ -9,7 +9,7 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -55,18 +55,15 @@ class _BackupThreeState extends ConsumerState<BackupThree> {
     EdgeInsetsGeometry? margin,
   }) {
     return Container(
-      constraints: BoxConstraints(minHeight: ScreenUtil().setWidth(108.0)),
+      constraints: BoxConstraints(minHeight: 54.0),
       margin:
           margin ??
-          EdgeInsets.only(
-            top: ScreenUtil().setWidth(10),
-            bottom: ScreenUtil().setWidth(20),
-          ),
+          EdgeInsets.only(top: AppSpacing.space2, bottom: AppSpacing.space4),
       width: double.infinity,
       child: textFieldStyle3(
         context,
         onEditingComplete: onEditingComplete,
-        height: ScreenUtil().setWidth(108.0),
+        height: 54.0,
         controller: controller,
         focusNode: focusNode,
         hintText: hintText,
@@ -86,12 +83,12 @@ class _BackupThreeState extends ConsumerState<BackupThree> {
               ? S.of(context).g_a11y_show_password
               : S.of(context).g_a11y_hide_password,
           child: Container(
-            width: ScreenUtil().setWidth(50.0),
-            height: ScreenUtil().setWidth(50.0),
+            width: AppSpacing.space12,
+            height: AppSpacing.space12,
             alignment: Alignment.center,
             child: Image.asset(
               'assets/login/${obscure ? "icon_denglu_yincang" : "icon_denglu_xianshi"}.png',
-              width: ScreenUtil().setWidth(34.0),
+              width: AppSpacing.space8,
               color: AppColorTokens.of(context).brand,
             ),
           ),
@@ -197,7 +194,7 @@ class _BackupThreeState extends ConsumerState<BackupThree> {
                       onToggleObscure: () =>
                           setState(() => showPwd2 = !showPwd2),
                       onEditingComplete: () => FocusScope.of(context).unfocus(),
-                      margin: EdgeInsets.only(top: ScreenUtil().setWidth(10)),
+                      margin: EdgeInsets.only(top: AppSpacing.space2),
                     ),
                     // Room for the bottom bar: 48pt button + padding.
                     SizedBox(

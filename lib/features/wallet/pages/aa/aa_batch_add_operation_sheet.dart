@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/utils/feature_address_utils.dart';
@@ -140,7 +140,7 @@ class _AddOperationSheetState extends State<AddOperationSheet> {
         decoration: BoxDecoration(
           color: AppColorTokens.of(context).bgSurface,
           borderRadius: BorderRadius.vertical(
-            top: Radius.circular(ScreenUtil().setWidth(24)),
+            top: Radius.circular(AppSpacing.space6),
           ),
         ),
         child: SingleChildScrollView(
@@ -245,7 +245,7 @@ class _AddOperationSheetState extends State<AddOperationSheet> {
         ),
         SizedBox(height: AppSpacing.space2),
         Wrap(
-          spacing: ScreenUtil().setWidth(8),
+          spacing: AppSpacing.space2,
           children: BatchOperationType.values.map((type) {
             final isSelected = _selectedType == type;
             return ChoiceChip(

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -18,13 +17,10 @@ void main() {
       binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
 
       await tester.pumpWidget(
-        ScreenUtilInit(
-          designSize: const Size(360, 690),
-          child: MaterialApp(
-            localizationsDelegates: [S.delegate],
-            supportedLocales: S.delegate.supportedLocales,
-            home: const ScanPage(),
-          ),
+        MaterialApp(
+          localizationsDelegates: [S.delegate],
+          supportedLocales: S.delegate.supportedLocales,
+          home: const ScanPage(),
         ),
       );
 

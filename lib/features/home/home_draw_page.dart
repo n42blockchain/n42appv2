@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_chat/n42_chat.dart';
 import 'package:n42_wallet/core/app/app_globals.dart';
 import 'package:n42_wallet/core/config/app_config.dart';
@@ -67,8 +67,8 @@ class _HomeDrawPageState extends ConsumerState<HomeDrawPage>
 
     return ClipRRect(
       borderRadius: BorderRadius.only(
-        topRight: Radius.circular(ScreenUtil().setWidth(24)),
-        bottomRight: Radius.circular(ScreenUtil().setWidth(24)),
+        topRight: Radius.circular(AppSpacing.space6),
+        bottomRight: Radius.circular(AppSpacing.space6),
       ),
       child: Container(
         color: AppColorTokens.of(context).bgBase,
@@ -86,7 +86,7 @@ class _HomeDrawPageState extends ConsumerState<HomeDrawPage>
                   children: [
                     const Spacer(),
                     Container(
-                      // 88.w≈44dp（触控红线；此前 44.w 仅 22dp）
+                      // 44.0≈44dp（触控红线；此前 AppSpacing.space12 仅 22dp）
                       width: AppTouch.target,
                       height: AppTouch.target,
                       decoration: BoxDecoration(
@@ -102,7 +102,7 @@ class _HomeDrawPageState extends ConsumerState<HomeDrawPage>
                         },
                         icon: Icon(
                           Icons.close_rounded,
-                          size: ScreenUtil().setWidth(24),
+                          size: AppSpacing.space6,
                           color: AppColorTokens.of(context).textSubtitle,
                         ),
                       ),
@@ -115,7 +115,7 @@ class _HomeDrawPageState extends ConsumerState<HomeDrawPage>
               SizedBox(height: AppSpacing.space4),
               Expanded(
                 child: ListView(
-                  padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(20)),
+                  padding: EdgeInsets.only(bottom: 10.0),
                   children: [
                     // 账户管理分组
                     _sectionTitle(S.of(context).g_home_key1),
@@ -283,8 +283,8 @@ class _HomeDrawPageState extends ConsumerState<HomeDrawPage>
           child: Row(
             children: [
               Container(
-                width: ScreenUtil().setWidth(44),
-                height: ScreenUtil().setWidth(44),
+                width: 22.0,
+                height: 22.0,
                 decoration: BoxDecoration(
                   color: AppColorTokens.of(context).brand
                       .withValues(alpha: 0.1),
@@ -293,8 +293,8 @@ class _HomeDrawPageState extends ConsumerState<HomeDrawPage>
                 alignment: Alignment.center,
                 child: Image.asset(
                   iconPath,
-                  width: ScreenUtil().setWidth(24),
-                  height: ScreenUtil().setWidth(24),
+                  width: AppSpacing.space6,
+                  height: AppSpacing.space6,
                   fit: BoxFit.contain,
                   color: AppColorTokens.of(context).brand,
                 ),
@@ -314,7 +314,7 @@ class _HomeDrawPageState extends ConsumerState<HomeDrawPage>
               else
                 Icon(
                   Icons.chevron_right_rounded,
-                  size: ScreenUtil().setWidth(24),
+                  size: AppSpacing.space6,
                   color: AppColorTokens.of(context).textSubtitle,
                 ),
             ],
@@ -328,9 +328,9 @@ class _HomeDrawPageState extends ConsumerState<HomeDrawPage>
   Widget _sectionTitle(String title) {
     return Padding(
       padding: EdgeInsets.only(
-        left: ScreenUtil().setWidth(32),
-        top: ScreenUtil().setWidth(8),
-        bottom: ScreenUtil().setWidth(8),
+        left: AppSpacing.space8,
+        top: AppSpacing.space2,
+        bottom: AppSpacing.space2,
       ),
       child: Text(
         title.toUpperCase(),

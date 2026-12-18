@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -86,11 +86,7 @@ class BatchTransferSelectPage extends ConsumerWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.send_rounded,
-              size: ScreenUtil().setWidth(80),
-              color: subtitleText,
-            ),
+            Icon(Icons.send_rounded, size: 40.0, color: subtitleText),
             SizedBox(height: AppSpacing.space4),
             Text(
               S.of(context).g_key_batch_no_supported,
@@ -127,7 +123,7 @@ class BatchTransferSelectPage extends ConsumerWidget {
         children: [
           Icon(
             Icons.send_rounded,
-            size: ScreenUtil().setWidth(48),
+            size: AppSpacing.space12,
             color: const Color(0xFF00BCD4),
           ),
           SizedBox(width: AppSpacing.space4),
@@ -168,7 +164,7 @@ class BatchTransferSelectPage extends ConsumerWidget {
 
     // Card color on a Material so the row shows press feedback.
     return Padding(
-      padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(12)),
+      padding: EdgeInsets.only(bottom: 6.0),
       child: Material(
         color: AppColorTokens.of(context).bgSurface,
         borderRadius: AppRadius.brMd,
@@ -180,8 +176,8 @@ class BatchTransferSelectPage extends ConsumerWidget {
             child: Row(
               children: [
                 Container(
-                  width: ScreenUtil().setWidth(48),
-                  height: ScreenUtil().setWidth(48),
+                  width: AppSpacing.space12,
+                  height: AppSpacing.space12,
                   decoration: BoxDecoration(
                     color: chainColor.withAlpha(30),
                     borderRadius: AppRadius.brLg,

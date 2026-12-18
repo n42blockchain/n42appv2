@@ -6,7 +6,7 @@ import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/shared/widgets/tips_dialog_3.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/pages/wallet_backup/backup_flow_utils.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -88,8 +88,8 @@ class _CreateTwoState extends State<CreateTwo> with _CreateTwoWidgetsMixin {
             _buildProgressDot(active: false),
           ],
         ),
-        actions: [SizedBox(width: ScreenUtil().setWidth(130.0))],
-        leadingWidth: ScreenUtil().setWidth(130.0),
+        actions: [SizedBox(width: 65.0)],
+        leadingWidth: 65.0,
       ),
       // The bottom bar sizes to its content (it grows with Dynamic Type), so
       // it sits below the scroll view instead of floating over it.
@@ -106,7 +106,7 @@ class _CreateTwoState extends State<CreateTwo> with _CreateTwoWidgetsMixin {
                     _buildTitle(),
                     _buildSubtitle(),
                     _buildWordCountSelector(),
-                    SizedBox(height: ScreenUtil().setWidth(50.0)),
+                    SizedBox(height: AppSpacing.space12),
                     if (_generating)
                       const Center(child: CircularProgressIndicator())
                     else if (!mnemonicReady)
@@ -125,7 +125,7 @@ class _CreateTwoState extends State<CreateTwo> with _CreateTwoWidgetsMixin {
                       buildGridView(),
                     _buildWarningRow(
                       S.of(context).g_key_wallet_c41,
-                      topMargin: ScreenUtil().setWidth(40),
+                      topMargin: 20.0,
                     ),
                     _buildWarningRow(S.of(context).g_key_wallet_c42),
                     SizedBox(height: AppSpacing.space8),
@@ -144,7 +144,7 @@ class _CreateTwoState extends State<CreateTwo> with _CreateTwoWidgetsMixin {
 
   Widget _buildProgressDot({required bool active}) {
     return Container(
-      height: ScreenUtil().setWidth(10.0),
+      height: AppSpacing.space2,
       width: AppTouch.target,
       decoration: BoxDecoration(
         borderRadius: AppRadius.brSm,
@@ -173,7 +173,7 @@ class _CreateTwoState extends State<CreateTwo> with _CreateTwoWidgetsMixin {
 
   Widget _buildSubtitle() {
     return Padding(
-      padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(60)),
+      padding: EdgeInsets.only(bottom: 30.0),
       child: Text(
         S.of(context).g_key_wallet_c40,
         style: AppTypography.body.copyWith(
@@ -200,7 +200,7 @@ class _CreateTwoState extends State<CreateTwo> with _CreateTwoWidgetsMixin {
     // No fixed height: AppButton enforces its own 44pt minimum, and a smaller
     // box clips the label.
     return SizedBox(
-      width: ScreenUtil().setWidth(164.0),
+      width: 82.0,
       child: AppButton(
         label: "$count",
         variant: isSelected
@@ -222,7 +222,7 @@ class _CreateTwoState extends State<CreateTwo> with _CreateTwoWidgetsMixin {
           Icon(
             Icons.warning_amber,
             color: AppColorTokens.of(context).textPrimary,
-            size: ScreenUtil().setWidth(40),
+            size: 20.0,
           ),
           SizedBox(width: AppSpacing.space2),
           Expanded(

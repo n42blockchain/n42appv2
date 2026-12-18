@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/pages/market/market_coin_info.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -69,19 +68,16 @@ void main() {
     }
 
     Widget build(String coinId, String name) => ProviderScope(
-      child: ScreenUtilInit(
-        designSize: const Size(750, 1334),
-        child: MaterialApp(
-          locale: const Locale('en'),
-          localizationsDelegates: const [S.delegate],
-          supportedLocales: S.delegate.supportedLocales,
-          home: MarketCoinInfo({
-            'coin_gecko_id': coinId,
-            'coin': '',
-            'name': name,
-            'price': 1,
-          }, loadCoinInfoForTesting: loadCoinInfo),
-        ),
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: const [S.delegate],
+        supportedLocales: S.delegate.supportedLocales,
+        home: MarketCoinInfo({
+          'coin_gecko_id': coinId,
+          'coin': '',
+          'name': name,
+          'price': 1,
+        }, loadCoinInfoForTesting: loadCoinInfo),
       ),
     );
 

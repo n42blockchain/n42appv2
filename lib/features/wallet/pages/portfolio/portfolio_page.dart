@@ -6,7 +6,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/api_hub/datasources/debank_datasource.dart';
 import 'package:n42_wallet/features/wallet/pages/portfolio/defi_positions_section.dart';
 import 'package:n42_wallet/features/wallet/pages/portfolio/portfolio_holdings.dart';
@@ -79,7 +79,7 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
           icon: Icon(
             Icons.arrow_back_ios_rounded,
             color: textColor,
-            size: 40.sp,
+            size: 20.0,
           ),
           onPressed: () => Navigator.pop(context),
         ),
@@ -96,7 +96,10 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
         child: records.isEmpty
             ? _buildEmpty(context, textColor)
             : SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 24.h),
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.space8,
+                  vertical: AppSpacing.space6,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -109,7 +112,7 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
                       textColor,
                       accentColor,
                     ),
-                    SizedBox(height: 32.h),
+                    SizedBox(height: AppSpacing.space8),
                     _buildPieSection(
                       context,
                       valuedRecords,
@@ -118,7 +121,7 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
                       textColor,
                       accentColor,
                     ),
-                    SizedBox(height: 32.h),
+                    SizedBox(height: AppSpacing.space8),
                     _buildMoversSection(
                       context,
                       valuedRecords,
@@ -126,10 +129,10 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
                       textColor,
                     ),
                     if (DeBankDatasource.hasApiKey && evmAddress != null) ...[
-                      SizedBox(height: 32.h),
+                      SizedBox(height: AppSpacing.space8),
                       DeFiPositionsSection(walletAddress: evmAddress),
                     ],
-                    SizedBox(height: 32.h),
+                    SizedBox(height: AppSpacing.space8),
                     _buildHoldingsList(
                       context,
                       records,
@@ -138,7 +141,7 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
                       textColor,
                       accentColor,
                     ),
-                    SizedBox(height: 64.h),
+                    SizedBox(height: AppSpacing.space16),
                   ],
                 ),
               ),
@@ -153,10 +156,10 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
         children: [
           Icon(
             Icons.donut_large_outlined,
-            size: 128.sp,
+            size: 64.0,
             color: textColor.withAlpha(80),
           ),
-          SizedBox(height: 24.h),
+          SizedBox(height: AppSpacing.space6),
           Text(
             S.of(context).g_portfolio_no_assets,
             style: AppTypography.headline.copyWith(
@@ -193,7 +196,7 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
             icon: Icons.account_balance_wallet_outlined,
           ),
         ),
-        SizedBox(width: 24.w),
+        SizedBox(width: AppSpacing.space6),
         Expanded(
           child: SummaryCard(
             label: S.of(context).g_portfolio_24h,
@@ -230,7 +233,7 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _sectionTitle(S.of(context).g_portfolio_allocation, textColor),
-            SizedBox(height: 32.h),
+            SizedBox(height: AppSpacing.space8),
             Text(
               S.of(context).g_portfolio_no_assets,
               style: AppTypography.bodySm.copyWith(
@@ -253,7 +256,7 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
       return PieChartSectionData(
         value: pct,
         color: color,
-        radius: isTouched ? 140.r : 112.r,
+        radius: isTouched ? 70.0 : 56.0,
         title: isTouched ? '${pct.toStringAsFixed(1)}%' : '',
         titleStyle: AppTypography.caption.copyWith(
           fontWeight: FontWeight.w600,
@@ -291,9 +294,9 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _sectionTitle(S.of(context).g_portfolio_allocation, textColor),
-          SizedBox(height: 32.h),
+          SizedBox(height: AppSpacing.space8),
           SizedBox(
-            height: 440.h,
+            height: 220.0,
             child: Row(
               children: [
                 // Donut chart
@@ -305,7 +308,7 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
                       PieChart(
                         PieChartData(
                           sections: sections,
-                          centerSpaceRadius: 104.r,
+                          centerSpaceRadius: 52.0,
                           sectionsSpace: 2,
                           pieTouchData: PieTouchData(
                             touchCallback:
@@ -339,7 +342,7 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
                     ],
                   ),
                 ),
-                SizedBox(width: 24.w),
+                SizedBox(width: AppSpacing.space6),
                 // Legend
                 Expanded(
                   flex: 4,
@@ -434,9 +437,9 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
     return Container(
       decoration: BoxDecoration(
         color: itemBg,
-        borderRadius: BorderRadius.circular(32.r),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
-      padding: EdgeInsets.all(32.w),
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: child,
     );
   }
@@ -488,7 +491,7 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _sectionTitle(S.of(context).g_portfolio_movers, textColor),
-          SizedBox(height: 24.h),
+          SizedBox(height: AppSpacing.space6),
           if (gainers.isNotEmpty)
             MoverRow(
               label: S.of(context).g_portfolio_gainers,
@@ -498,7 +501,7 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
               textColor: textColor,
             ),
           if (losers.isNotEmpty) ...[
-            SizedBox(height: 20.h),
+            SizedBox(height: AppSpacing.space4),
             MoverRow(
               label: S.of(context).g_portfolio_losers,
               records: losers,
@@ -528,7 +531,7 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _sectionTitle(S.of(context).g_portfolio_all_holdings, textColor),
-          SizedBox(height: 16.h),
+          SizedBox(height: AppSpacing.space4),
           for (var i = 0; i < records.length; i++) ...[
             HoldingRow(
               record: records[i],
@@ -549,7 +552,7 @@ class _PortfolioPageState extends ConsumerState<PortfolioPage> {
                 height: 1,
                 thickness: 0.5,
                 color: textColor.withAlpha(20),
-                indent: 96.w,
+                indent: 48.0,
               ),
           ],
         ],

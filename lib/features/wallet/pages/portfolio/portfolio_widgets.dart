@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
 // ─── Summary card ─────────────────────────────────────────────────────────────
@@ -32,18 +32,21 @@ class SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 28.w, vertical: 28.h),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space6,
+        vertical: AppSpacing.space6,
+      ),
       decoration: BoxDecoration(
         color: itemBg,
-        borderRadius: BorderRadius.circular(32.r),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, size: 30.sp, color: valueColor),
-              SizedBox(width: 10.w),
+              Icon(icon, size: 15.0, color: valueColor),
+              SizedBox(width: AppSpacing.space2),
               Expanded(
                 child: Text(
                   label,
@@ -56,7 +59,7 @@ class SummaryCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: AppSpacing.space2),
           Text(
             value,
             style: AppTypography.title.copyWith(
@@ -100,15 +103,15 @@ class LegendItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 6.h),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
       child: Row(
         children: [
           Container(
-            width: 20.w,
-            height: 20.h,
+            width: AppSpacing.space4,
+            height: AppSpacing.space4,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
-          SizedBox(width: 12.w),
+          SizedBox(width: AppSpacing.space2),
           Expanded(
             child: Text(
               symbol,

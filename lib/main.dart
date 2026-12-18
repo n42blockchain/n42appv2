@@ -422,8 +422,8 @@ class _N42AppV2State extends ConsumerState<N42AppV2>
       child: Builder(
         builder: (themed) => AdaptiveViewport(
           backgroundColor: AppColorTokens.of(themed).bgBase,
-          child: AdaptiveScreenUtil(
-            builder: (screenContext, child) {
+          child: Builder(
+            builder: (screenContext) {
               final locale = ref.watch(localeProvider);
               final themeMode = ref.watch(themeModeProvider);
               final accentColor = ref.watch(accentColorProvider);

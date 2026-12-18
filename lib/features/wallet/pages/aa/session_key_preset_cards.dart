@@ -1,6 +1,6 @@
 // Copyright 2021-2026 N42 Inc. All rights reserved.
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
@@ -159,15 +159,15 @@ class _PresetCard extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: ScreenUtil().setWidth(40),
-          height: ScreenUtil().setWidth(40),
+          width: 20.0,
+          height: 20.0,
           decoration: BoxDecoration(
             color: cardColor.withAlpha(25),
             borderRadius: AppRadius.brSm,
           ),
           child: Icon(
             sessionKeyPermissionIcon(preset),
-            size: ScreenUtil().setWidth(22),
+            size: AppSpacing.space6,
             color: cardColor,
           ),
         ),
@@ -184,7 +184,7 @@ class _PresetCard extends StatelessWidget {
         Container(
           padding: EdgeInsets.symmetric(
             horizontal: AppSpacing.space2,
-            vertical: ScreenUtil().setWidth(3),
+            vertical: 1.5,
           ),
           decoration: BoxDecoration(
             color: presetInfo.riskColor.withAlpha(20),
@@ -200,11 +200,7 @@ class _PresetCard extends StatelessWidget {
         ),
         SizedBox(width: AppSpacing.space2),
         if (isSelected)
-          Icon(
-            Icons.check_circle,
-            size: ScreenUtil().setWidth(22),
-            color: cardColor,
-          ),
+          Icon(Icons.check_circle, size: AppSpacing.space6, color: cardColor),
       ],
     );
   }
@@ -212,7 +208,7 @@ class _PresetCard extends StatelessWidget {
   Widget _buildHighRiskWarning(BuildContext context) {
     final danger = AppColorTokens.of(context).danger;
     return Padding(
-      padding: EdgeInsets.only(top: ScreenUtil().setWidth(8)),
+      padding: EdgeInsets.only(top: AppSpacing.space2),
       child: Container(
         padding: EdgeInsets.all(AppSpacing.space2),
         decoration: BoxDecoration(
@@ -221,11 +217,7 @@ class _PresetCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(
-              Icons.warning_amber,
-              size: ScreenUtil().setWidth(18),
-              color: danger,
-            ),
+            Icon(Icons.warning_amber, size: AppSpacing.space4, color: danger),
             SizedBox(width: AppSpacing.space2),
             Expanded(
               child: Text(
@@ -246,11 +238,11 @@ class _PresetCard extends StatelessWidget {
     Color color,
   ) {
     return Padding(
-      padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(6)),
+      padding: EdgeInsets.only(bottom: AppSpacing.space2),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: ScreenUtil().setWidth(16), color: color),
+          Icon(icon, size: AppSpacing.space4, color: color),
           SizedBox(width: AppSpacing.space2),
           Expanded(
             child: Text(

@@ -524,6 +524,7 @@ class BatchTransferProvider extends ChangeNotifier {
 
   /// RFC-4180 CSV 字段转义：含逗号、双引号、换行时加引号包裹
   static final _csvSpecialChars = RegExp(r'[,"\r\n]');
+
   /// Formula-neutralized first, so memos and errors cannot inject spreadsheet formulas.
   static String _escapeCsvField(String field) {
     final value = csvNeutralizeFormula(field);

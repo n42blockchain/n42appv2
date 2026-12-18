@@ -11,7 +11,6 @@ import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/widgets/base_list.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class MiningTaskList extends StatefulWidget {
   final String address;
@@ -33,15 +32,15 @@ class _MiningTaskListState extends State<MiningTaskList> {
       appBar: AppBarWidget(text: S.of(context).g_mining_key31),
       body: Container(
         margin: EdgeInsets.only(
-          left: ScreenUtil().setWidth(30),
-          right: ScreenUtil().setWidth(30),
-          bottom: ScreenUtil().setWidth(30),
-          top: ScreenUtil().setWidth(30),
+          left: AppSpacing.space8,
+          right: AppSpacing.space8,
+          bottom: AppSpacing.space8,
+          top: AppSpacing.space8,
         ),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(ScreenUtil().setWidth(16)),
-            topRight: Radius.circular(ScreenUtil().setWidth(16)),
+            topLeft: Radius.circular(AppSpacing.space4),
+            topRight: Radius.circular(AppSpacing.space4),
           ),
           color: AppColorTokens.of(context).bgSurface,
         ),

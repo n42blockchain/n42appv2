@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/pages/aa/paymaster_select_page.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/paymaster_option_card.dart';
@@ -64,14 +63,11 @@ void main() {
     }
 
     await tester.pumpWidget(
-      ScreenUtilInit(
-        designSize: const Size(750, 1334),
-        child: MaterialApp(
-          locale: const Locale('en'),
-          localizationsDelegates: const [S.delegate],
-          supportedLocales: S.delegate.supportedLocales,
-          home: _PaymasterHost(loadOptions: loadOptions),
-        ),
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: const [S.delegate],
+        supportedLocales: S.delegate.supportedLocales,
+        home: _PaymasterHost(loadOptions: loadOptions),
       ),
     );
     expect(requests, [(1, 'ETH')]);
@@ -117,15 +113,12 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
-      ScreenUtilInit(
-        designSize: const Size(750, 1334),
-        child: MaterialApp(
-          navigatorKey: navigatorKey,
-          locale: const Locale('en'),
-          localizationsDelegates: const [S.delegate],
-          supportedLocales: S.delegate.supportedLocales,
-          home: const Scaffold(body: Center(child: Text('Wallet'))),
-        ),
+      MaterialApp(
+        navigatorKey: navigatorKey,
+        locale: const Locale('en'),
+        localizationsDelegates: const [S.delegate],
+        supportedLocales: S.delegate.supportedLocales,
+        home: const Scaffold(body: Center(child: Text('Wallet'))),
       ),
     );
 
@@ -199,18 +192,15 @@ void main() {
     }
 
     await tester.pumpWidget(
-      ScreenUtilInit(
-        designSize: const Size(750, 1334),
-        child: MaterialApp(
-          locale: const Locale('en'),
-          localizationsDelegates: const [S.delegate],
-          supportedLocales: S.delegate.supportedLocales,
-          home: PaymasterSelectPage(
-            currentOption: PaymasterOption.none,
-            chainId: 1,
-            chainSymbol: 'ETH',
-            loadOptionsForTesting: loadOptions,
-          ),
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: const [S.delegate],
+        supportedLocales: S.delegate.supportedLocales,
+        home: PaymasterSelectPage(
+          currentOption: PaymasterOption.none,
+          chainId: 1,
+          chainSymbol: 'ETH',
+          loadOptionsForTesting: loadOptions,
         ),
       ),
     );

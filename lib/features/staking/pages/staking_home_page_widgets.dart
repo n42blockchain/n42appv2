@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/staking/models/staking_models.dart';
 import 'package:n42_wallet/features/staking/pages/staking_home_page.dart';
 import 'package:n42_wallet/features/staking/pages/staking_home_page_logic.dart';
@@ -127,8 +127,8 @@ mixin StakingHomePageWidgetsMixin
                   child: protocol.logoUri.isNotEmpty
                       ? Image.network(
                           protocol.logoUri,
-                          width: ScreenUtil().setWidth(56),
-                          height: ScreenUtil().setWidth(56),
+                          width: 28.0,
+                          height: 28.0,
                           errorBuilder: (ctx, error, stackTrace) =>
                               stakingDefaultLogo(context, protocol),
                         )
@@ -173,8 +173,8 @@ mixin StakingHomePageWidgetsMixin
 
   Widget _buildProtocolTags(BuildContext context, StakingProtocol protocol) {
     return Wrap(
-      spacing: ScreenUtil().setWidth(8),
-      runSpacing: ScreenUtil().setWidth(4),
+      spacing: AppSpacing.space2,
+      runSpacing: 2.0,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(
@@ -209,8 +209,8 @@ mixin StakingHomePageWidgetsMixin
       children: [
         isApyLoading
             ? SizedBox(
-                width: ScreenUtil().setWidth(20),
-                height: ScreenUtil().setWidth(20),
+                width: 10.0,
+                height: 10.0,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
                   valueColor: AlwaysStoppedAnimation<Color>(c.success),
@@ -307,7 +307,7 @@ mixin StakingHomePageWidgetsMixin
     final isUnbonding = position.status == StakingPositionStatus.unbonding;
 
     return Container(
-      margin: EdgeInsets.only(bottom: ScreenUtil().setWidth(12)),
+      margin: EdgeInsets.only(bottom: 6.0),
       padding: EdgeInsets.all(AppSpacing.space4),
       decoration: BoxDecoration(
         color: _themeColor(AppThemeKeys.itemBgColor),
@@ -446,11 +446,7 @@ mixin StakingHomePageWidgetsMixin
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.hourglass_bottom,
-            size: ScreenUtil().setWidth(28),
-            color: c.warning,
-          ),
+          Icon(Icons.hourglass_bottom, size: 14.0, color: c.warning),
           SizedBox(width: AppSpacing.space2),
           Flexible(
             child: Text(

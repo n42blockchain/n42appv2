@@ -5,7 +5,6 @@ import 'package:n42_wallet/features/wallet/pages/send/wallet_security_verificati
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SwapAstSummary extends StatefulWidget {
   final String send;
@@ -117,7 +116,7 @@ class _SwapAstSummaryState extends State<SwapAstSummary> {
                       ],
                     ),
                   ),
-                  SizedBox(height: ScreenUtil().setHeight(102)),
+                  SizedBox(height: 51.0),
                   Text(s.g_swap_key_31(CoinType.N.name), style: noteStyle),
                   SizedBox(height: AppSpacing.space4),
                   Text(s.g_swap_key_32, style: noteStyle),

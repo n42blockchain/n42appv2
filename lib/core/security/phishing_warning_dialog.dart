@@ -1,7 +1,7 @@
 // Copyright 2021-2026 N42 Inc. All rights reserved.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
@@ -57,7 +57,7 @@ Future<bool?> showPhishingWarningDialog(
                   Icon(
                     Icons.warning_amber_rounded,
                     color: themeColor(AppThemeKeys.errorTextColor),
-                    size: ScreenUtil().setWidth(44),
+                    size: 22.0,
                   ),
                   SizedBox(width: AppSpacing.space2),
                   Expanded(
@@ -119,7 +119,7 @@ Future<bool?> showPhishingWarningDialog(
               ),
             ),
 
-            Divider(height: ScreenUtil().setWidth(1)),
+            Divider(height: 0.5),
 
             // ── Action buttons ───────────────────────────────────────────────
             // Transparent Material above the dialog fill so the InkWell
@@ -156,10 +156,7 @@ Future<bool?> showPhishingWarningDialog(
                       ),
                     ),
 
-                    VerticalDivider(
-                      width: ScreenUtil().setWidth(1),
-                      thickness: 1,
-                    ),
+                    VerticalDivider(width: 0.5, thickness: 1),
 
                     // "Proceed Anyway" — danger / secondary action
                     Expanded(

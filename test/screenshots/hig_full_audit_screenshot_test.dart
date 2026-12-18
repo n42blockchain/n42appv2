@@ -17,7 +17,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/app/app_globals.dart';
@@ -206,10 +205,8 @@ void main() {
                   wapBridgeProvider.overrideWith((ref) => store),
                   wcpBridgeProvider.overrideWith((ref) => walletConnect),
                 ],
-                child: ScreenUtilInit(
-                  designSize: const Size(750, 1334),
-                  minTextAdapt: true,
-                  builder: (_, _) => MaterialApp(
+                child: Builder(
+                  builder: (_) => MaterialApp(
                     debugShowCheckedModeBanner: false,
                     navigatorKey: AppGlobals.navigatorKey,
                     locale: const Locale('en'),

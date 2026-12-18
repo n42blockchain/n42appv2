@@ -119,9 +119,9 @@ class _KeystonePairPageState extends State<KeystonePairPage> {
                     ),
                   if (_error != null)
                     Positioned(
-                      bottom: ScreenUtil().setWidth(40),
-                      left: ScreenUtil().setWidth(30),
-                      right: ScreenUtil().setWidth(30),
+                      bottom: 20.0,
+                      left: AppSpacing.space8,
+                      right: AppSpacing.space8,
                       child: Container(
                         padding: EdgeInsets.all(AppSpacing.space4),
                         decoration: BoxDecoration(

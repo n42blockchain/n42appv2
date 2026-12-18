@@ -9,7 +9,6 @@ import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/widgets/empty.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class BrowserHistoryPage extends StatefulWidget {
   const BrowserHistoryPage({super.key});
@@ -175,7 +174,7 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
           context,
           AppThemeKeys.mainButtonTextColor.name,
         ),
-        displacement: ScreenUtil().setWidth(72.0),
+        displacement: 36.0,
         child: historyList.isEmpty ? _noDataWidget() : _listWidget(),
       ),
     );
@@ -183,7 +182,7 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
 
   Widget _listWidget() {
     final s = S.of(context);
-    final su = ScreenUtil();
+
     final mainText = AppColorTokens.of(context).textPrimary;
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
     final itemBg = AppColorTokens.of(context).bgSurface;
@@ -200,11 +199,11 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
         return false;
       },
       child: ListView.builder(
-        padding: EdgeInsets.symmetric(horizontal: su.setWidth(30.0)),
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
         itemCount: historyList.length + 1,
         itemBuilder: (context, int index) {
           if (index == historyList.length) {
-            return _buildFooter(s, su, subtitleColor);
+            return _buildFooter(s, subtitleColor);
           }
 
           final item = historyList[index];
@@ -218,8 +217,8 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
               if (showHeader)
                 Padding(
                   padding: EdgeInsets.only(
-                    top: su.setWidth(20.0),
-                    bottom: su.setWidth(10.0),
+                    top: 10.0,
+                    bottom: AppSpacing.space2,
                   ),
                   child: Text(
                     _dateLabel(item),
@@ -234,24 +233,24 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
                 direction: DismissDirection.endToStart,
                 background: Container(
                   alignment: Alignment.centerRight,
-                  padding: EdgeInsets.only(right: su.setWidth(30.0)),
+                  padding: EdgeInsets.only(right: AppSpacing.space8),
                   color: AppColorTokens.of(context).danger,
                   child: const Icon(Icons.delete, color: Colors.white),
                 ),
                 onDismissed: (_) => deleteHistory(item),
                 child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: su.setWidth(6.0)),
+                  padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
                   child: InkWell(
                     onTap: () => Navigator.pop(context, item.url),
-                    borderRadius: BorderRadius.circular(su.setWidth(16.0)),
+                    borderRadius: BorderRadius.circular(AppSpacing.space4),
                     // Ink paints the fill on the Material so the ripple shows.
                     child: Ink(
                       padding: EdgeInsets.symmetric(
-                        vertical: su.setWidth(16.0),
-                        horizontal: su.setWidth(20.0),
+                        vertical: AppSpacing.space4,
+                        horizontal: 10.0,
                       ),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(su.setWidth(16.0)),
+                        borderRadius: BorderRadius.circular(AppSpacing.space4),
                         color: itemBg,
                       ),
                       child: Row(
@@ -270,7 +269,7 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
-                                SizedBox(height: su.setWidth(6.0)),
+                                SizedBox(height: AppSpacing.space2),
                                 Text(
                                   item.url ?? '',
                                   style: AppTypography.caption.copyWith(
@@ -282,7 +281,7 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
                               ],
                             ),
                           ),
-                          SizedBox(width: su.setWidth(10.0)),
+                          SizedBox(width: AppSpacing.space2),
                           Text(
                             _timeLabel(item),
                             style: AppTypography.caption.copyWith(
@@ -302,7 +301,7 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
     );
   }
 
-  Widget _buildFooter(S s, ScreenUtil su, Color subtitleColor) {
+  Widget _buildFooter(S s, Color subtitleColor) {
     final Widget child;
     if (lastPage) {
       child = Text(
@@ -316,9 +315,9 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
         children: [
           if (isLoadingMore)
             Container(
-              margin: EdgeInsets.only(right: su.setWidth(10.0)),
-              height: su.setWidth(40.0),
-              width: su.setWidth(40.0),
+              margin: EdgeInsets.only(right: AppSpacing.space2),
+              height: 20.0,
+              width: 20.0,
               child: const CircularProgressIndicator(),
             ),
           Text(
@@ -330,7 +329,7 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
     }
     return Container(
       alignment: Alignment.center,
-      height: su.setWidth(50.0),
+      height: AppSpacing.space12,
       child: child,
     );
   }

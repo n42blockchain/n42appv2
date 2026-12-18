@@ -11,7 +11,7 @@ import 'package:n42_wallet/features/wallet/pages/create_wallet/create_finish.dar
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 
 class CreatePassword extends ConsumerStatefulWidget {
@@ -61,7 +61,7 @@ class _CreatePasswordState extends ConsumerState<CreatePassword> {
 
   Widget _stepIndicator() {
     return Container(
-      height: ScreenUtil().setWidth(10.0),
+      height: AppSpacing.space2,
       width: AppTouch.target,
       decoration: BoxDecoration(
         borderRadius: AppRadius.brSm,
@@ -83,12 +83,12 @@ class _CreatePasswordState extends ConsumerState<CreatePassword> {
           ? S.of(context).g_a11y_show_password
           : S.of(context).g_a11y_hide_password,
       child: Container(
-        width: ScreenUtil().setWidth(50.0),
-        height: ScreenUtil().setWidth(50.0),
+        width: AppSpacing.space12,
+        height: AppSpacing.space12,
         alignment: Alignment.center,
         child: Image.asset(
           'assets/login/${obscure ? "icon_denglu_yincang" : "icon_denglu_xianshi"}.png',
-          width: ScreenUtil().setWidth(34.0),
+          width: AppSpacing.space8,
           color: AppColorTokens.of(context).brand,
         ),
       ),
@@ -100,10 +100,10 @@ class _CreatePasswordState extends ConsumerState<CreatePassword> {
     double bottomMargin = 20,
   }) {
     return Container(
-      constraints: BoxConstraints(minHeight: ScreenUtil().setWidth(108.0)),
+      constraints: BoxConstraints(minHeight: 54.0),
       margin: EdgeInsets.only(
-        top: ScreenUtil().setWidth(10),
-        bottom: ScreenUtil().setWidth(bottomMargin),
+        top: AppSpacing.space2,
+        bottom: (bottomMargin) * 0.5,
       ),
       width: double.infinity,
       child: child,
@@ -128,8 +128,8 @@ class _CreatePasswordState extends ConsumerState<CreatePassword> {
             children: titleChild,
           ),
         ),
-        actions: [SizedBox(width: ScreenUtil().setWidth(130.0))],
-        leadingWidth: ScreenUtil().setWidth(130.0),
+        actions: [SizedBox(width: 65.0)],
+        leadingWidth: 65.0,
       ),
       body: ResponsiveContainer(
         child: SafeArea(
@@ -164,7 +164,7 @@ class _CreatePasswordState extends ConsumerState<CreatePassword> {
                             FocusScope.of(context)
                                 .requestFocus(_uPasswordFocusNode);
                           },
-                          height: ScreenUtil().setWidth(108.0),
+                          height: 54.0,
                           maxLengths: AppConfig.walletNameMaxLength,
                           controller: _titleController,
                           focusNode: _titleFocusNode,
@@ -187,7 +187,7 @@ class _CreatePasswordState extends ConsumerState<CreatePassword> {
                             FocusScope.of(context)
                                 .requestFocus(_uPasswordConfirmFocusNode);
                           },
-                          height: ScreenUtil().setWidth(108.0),
+                          height: 54.0,
                           controller: _uPasswordController,
                           focusNode: _uPasswordFocusNode,
                           hintText: S.of(context).rest_Choose_password,
@@ -216,7 +216,7 @@ class _CreatePasswordState extends ConsumerState<CreatePassword> {
                           onEditingComplete: () {
                             FocusScope.of(context).unfocus();
                           },
-                          height: ScreenUtil().setWidth(108.0),
+                          height: 54.0,
                           controller: _uPasswordConfirmController,
                           focusNode: _uPasswordConfirmFocusNode,
                           hintText: S.of(context).repeatPassword,

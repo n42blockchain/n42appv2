@@ -6,7 +6,7 @@ import 'package:n42_wallet/features/wallet/pages/send/wallet_security_verificati
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 
 class BackupOne extends StatefulWidget {
@@ -68,8 +68,8 @@ class _BackupOneState extends State<BackupOne> {
                   children: [
                     Padding(
                       padding: EdgeInsets.only(
-                        top: ScreenUtil().setWidth(30),
-                        bottom: ScreenUtil().setWidth(30),
+                        top: AppSpacing.space8,
+                        bottom: AppSpacing.space8,
                       ),
                       child: Text(
                         S.of(context).g_key_wallet_c39,
@@ -80,9 +80,7 @@ class _BackupOneState extends State<BackupOne> {
                       ),
                     ),
                     Padding(
-                      padding: EdgeInsets.only(
-                        bottom: ScreenUtil().setWidth(60),
-                      ),
+                      padding: EdgeInsets.only(bottom: AppSpacing.space16),
                       child: Text(
                         S.of(context).g_key_wallet_c40,
                         style: AppTypography.body.copyWith(
@@ -95,7 +93,7 @@ class _BackupOneState extends State<BackupOne> {
                     _buildWarningRow(
                       context,
                       S.of(context).g_key_wallet_c41,
-                      topMargin: ScreenUtil().setWidth(40),
+                      topMargin: 20.0,
                     ),
                     _buildWarningRow(context, S.of(context).g_key_wallet_c42),
                     // Room for the bottom bar: 48pt button + padding.
@@ -149,7 +147,7 @@ class _BackupOneState extends State<BackupOne> {
     String text, {
     double topMargin = 0,
   }) {
-    final verticalPad = ScreenUtil().setWidth(20);
+    final verticalPad = 10.0;
     return Padding(
       padding: EdgeInsets.only(
         top: topMargin + verticalPad,
@@ -161,7 +159,7 @@ class _BackupOneState extends State<BackupOne> {
           Icon(
             Icons.warning_amber,
             color: AppColorTokens.of(context).textPrimary,
-            size: ScreenUtil().setWidth(40),
+            size: 20.0,
           ),
           SizedBox(width: AppSpacing.space2),
           Expanded(
@@ -187,8 +185,8 @@ class _BackupOneState extends State<BackupOne> {
         physics: const NeverScrollableScrollPhysics(),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 3,
-          mainAxisSpacing: ScreenUtil().setWidth(20.0),
-          crossAxisSpacing: ScreenUtil().setWidth(20.0),
+          mainAxisSpacing: 10.0,
+          crossAxisSpacing: 10.0,
           childAspectRatio: 2.4,
         ),
         itemBuilder: (context, index) {
@@ -223,20 +221,20 @@ class _BackupOneState extends State<BackupOne> {
         ),
         child: Container(
           width: double.infinity,
-          constraints: BoxConstraints(minHeight: ScreenUtil().setWidth(400)),
+          constraints: BoxConstraints(minHeight: 200.0),
           padding: EdgeInsets.all(AppSpacing.space8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Padding(
-                padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(30.0)),
+                padding: EdgeInsets.only(bottom: AppSpacing.space8),
                 child: Icon(
                   mnemonicWordsList.isEmpty
                       ? Icons.key_off_outlined
                       : Icons.visibility_off_outlined,
                   color: itemTextColor,
-                  size: ScreenUtil().setWidth(80.0),
+                  size: 40.0,
                 ),
               ),
               Text(

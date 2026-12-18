@@ -18,6 +18,7 @@ import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dar
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 
 import 'package:n42_wallet/features/wallet/utils/chain/memo_expiry_proof.dart';
+
 import 'chain_sender.dart';
 
 /// MultiversX (EGLD) sender.
@@ -74,13 +75,9 @@ class EgldSender implements ChainSender {
     header: _header,
   );
 
-  static Future<dynamic> _submit(String url, String signed) =>
-      BaseApi.requestEmptyH.requestWithStatus(
-        url,
-        method: 'POST',
-        data: signed,
-        header: _header,
-      );
+  static Future<dynamic> _submit(String url, String signed) => BaseApi
+      .requestEmptyH
+      .requestWithStatus(url, method: 'POST', data: signed, header: _header);
 
   static const _mainnetUrl = 'https://api.multiversx.com';
   static const _testnetUrl = 'https://testnet-api.multiversx.com';

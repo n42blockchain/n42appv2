@@ -58,7 +58,7 @@ mixin _MiningNodeDetailWidgets on ConsumerState<MiningNodeDetailPage> {
             children: [
               Icon(
                 icon,
-                size: ScreenUtil().setWidth(28),
+                size: 14.0,
                 color: _themeColor(context, AppThemeKeys.mainBlueColor),
               ),
               SizedBox(width: AppSpacing.space2),
@@ -198,8 +198,8 @@ mixin _MiningNodeDetailWidgets on ConsumerState<MiningNodeDetailPage> {
           dot: true,
         ),
         WebSocketState.connecting => SizedBox(
-          width: ScreenUtil().setWidth(20),
-          height: ScreenUtil().setWidth(20),
+          width: 10.0,
+          height: 10.0,
           child: CircularProgressIndicator(
             strokeWidth: 2,
             color: _themeColor(context, AppThemeKeys.mainBlueColor),
@@ -215,8 +215,8 @@ mixin _MiningNodeDetailWidgets on ConsumerState<MiningNodeDetailPage> {
   Widget _divider(BuildContext context) {
     return Divider(
       height: 1,
-      indent: ScreenUtil().setWidth(20),
-      endIndent: ScreenUtil().setWidth(20),
+      indent: 10.0,
+      endIndent: 10.0,
       color: _themeColor(context, AppThemeKeys.dividerColor),
     );
   }

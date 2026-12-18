@@ -25,7 +25,7 @@ import 'package:n42_wallet/features/widgets/empty.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:intl/intl.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -318,7 +318,7 @@ class _WalletSearchCoinState extends ConsumerState<WalletSearchCoin> {
   Widget build(BuildContext context) {
     final waValue = ref.watch(wapBridgeProvider);
     return SizedBox(
-      height: ScreenUtil().setWidth(800.0),
+      height: 400.0,
       width: double.infinity,
       child: Column(
         children: [
@@ -335,7 +335,7 @@ class _WalletSearchCoinState extends ConsumerState<WalletSearchCoin> {
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
       margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
       // No max height: the field grows with Dynamic Type instead of clipping.
-      constraints: BoxConstraints(minHeight: ScreenUtil().setWidth(100.0)),
+      constraints: BoxConstraints(minHeight: 50.0),
       decoration: BoxDecoration(
         borderRadius: AppRadius.brMd,
         color: AppColorTokens.of(context).bgSurface,
@@ -344,7 +344,7 @@ class _WalletSearchCoinState extends ConsumerState<WalletSearchCoin> {
         children: [
           Icon(
             Icons.search,
-            size: ScreenUtil().setWidth(36.0),
+            size: 18.0,
             color: AppColorTokens.of(context).textSubtitle,
           ),
           SizedBox(width: AppSpacing.space2),
@@ -360,7 +360,7 @@ class _WalletSearchCoinState extends ConsumerState<WalletSearchCoin> {
               keyboardType: TextInputType.text,
               decoration: InputDecoration(
                 contentPadding: EdgeInsets.symmetric(
-                  vertical: ScreenUtil().setWidth(26.0),
+                  vertical: AppSpacing.space6,
                 ),
                 isCollapsed: true,
                 hintText: S.of(context).g_key_163,
@@ -401,7 +401,7 @@ class _WalletSearchCoinState extends ConsumerState<WalletSearchCoin> {
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.space2),
                 child: Icon(
                   Icons.cancel,
-                  size: ScreenUtil().setWidth(36.0),
+                  size: 18.0,
                   color: AppColorTokens.of(context).textSubtitle,
                 ),
               ),
@@ -417,9 +417,7 @@ class _WalletSearchCoinState extends ConsumerState<WalletSearchCoin> {
                   _closeKeyboard();
                   _runSearch(waValue);
                 },
-                borderRadius: BorderRadius.all(
-                  Radius.circular(ScreenUtil().setWidth(60.0)),
-                ),
+                borderRadius: BorderRadius.all(Radius.circular(30.0)),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
                     minHeight: AppTouch.minTarget,
@@ -431,12 +429,10 @@ class _WalletSearchCoinState extends ConsumerState<WalletSearchCoin> {
                       padding: EdgeInsets.symmetric(
                         horizontal: AppSpacing.space4,
                       ),
-                      height: ScreenUtil().setWidth(60.0),
+                      height: 30.0,
                       decoration: BoxDecoration(
                         color: AppColorTokens.of(context).brandFill,
-                        borderRadius: BorderRadius.all(
-                          Radius.circular(ScreenUtil().setWidth(60.0)),
-                        ),
+                        borderRadius: BorderRadius.all(Radius.circular(30.0)),
                       ),
                       child: Center(
                         widthFactor: 1,

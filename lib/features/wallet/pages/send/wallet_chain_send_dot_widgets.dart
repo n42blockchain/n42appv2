@@ -27,18 +27,18 @@ mixin _DotSendWidgetsMixin on _DotSendLogicMixin {
               toAddressCheck(toTextEditingController.text.trim());
             },
             maxLines: 3,
-            height: ScreenUtil().setWidth(170.0),
+            height: 85.0,
             errorMessage: toErrorMessage,
             // Icon-only field action: the tooltip doubles as its spoken label.
             rightWidget1: Tooltip(
               message: S.of(context).g_key_108,
               child: Container(
-                width: ScreenUtil().setWidth(60.0),
-                height: ScreenUtil().setWidth(60.0),
-                padding: EdgeInsets.all(ScreenUtil().setWidth(5.0)),
+                width: 30.0,
+                height: 30.0,
+                padding: EdgeInsets.all(AppSpacing.space2),
                 child: Icon(
                   Icons.add,
-                  size: ScreenUtil().setWidth(50.0),
+                  size: AppSpacing.space12,
                   color: AppColorTokens.of(context).brand,
                 ),
               ),
@@ -91,7 +91,7 @@ mixin _DotSendWidgetsMixin on _DotSendLogicMixin {
                 setState(() {});
               },
               maxLines: 2,
-              height: ScreenUtil().setWidth(108.0),
+              height: 54.0,
               bgColor: AppColorTokens.of(context).bgSurface,
             ),
           ],
@@ -102,26 +102,23 @@ mixin _DotSendWidgetsMixin on _DotSendLogicMixin {
   }
 
   Widget amountWidget() {
-    final su = ScreenUtil();
     final itemBg = AppColorTokens.of(context).bgSurface;
 
     return containerStyle1(
       context,
-      margin: EdgeInsets.all(su.setWidth(30.0)),
+      margin: EdgeInsets.all(AppSpacing.space8),
       child: Column(
         children: [
           Padding(
             padding: EdgeInsets.only(
-              left: su.setWidth(30.0),
-              right: su.setWidth(30.0),
-              top: su.setWidth(30.0),
+              left: AppSpacing.space8,
+              right: AppSpacing.space8,
+              top: AppSpacing.space8,
             ),
             child: Row(
               children: [
                 ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: ScreenUtil().setWidth(200),
-                  ),
+                  constraints: BoxConstraints(maxWidth: 100.0),
                   child: Text(
                     S.of(context).g_key_44,
                     style: AppTypography.body.copyWith(
@@ -130,16 +127,16 @@ mixin _DotSendWidgetsMixin on _DotSendLogicMixin {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                SizedBox(width: su.setWidth(20.0)),
+                SizedBox(width: 10.0),
                 Expanded(child: amountBalanceWidget()),
               ],
             ),
           ),
           Container(
-            margin: EdgeInsets.only(top: su.setWidth(20.0)),
+            margin: EdgeInsets.only(top: 10.0),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.all(
-                Radius.circular(su.setWidth(16.0)),
+                Radius.circular(AppSpacing.space4),
               ),
               color: itemBg,
             ),
@@ -166,28 +163,24 @@ mixin _DotSendWidgetsMixin on _DotSendLogicMixin {
                     FocusScope.of(context).requestFocus(toNode);
                   },
                   fontSize: AppTypography.displayXl.fontSize,
-                  height: su.setWidth(120.0),
+                  height: 60.0,
                   boxShadow: const BoxShadow(color: Colors.transparent),
                   borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(su.setWidth(16.0)),
-                    topRight: Radius.circular(su.setWidth(16.0)),
+                    topLeft: Radius.circular(AppSpacing.space4),
+                    topRight: Radius.circular(AppSpacing.space4),
                   ),
                   bgColor: itemBg,
                   errorMessage: amountErrorMessage,
                   messageMargin: EdgeInsets.symmetric(
-                    horizontal: su.setWidth(30.0),
+                    horizontal: AppSpacing.space8,
                   ),
                   rightWidget1: Container(
-                    margin: EdgeInsets.only(left: su.setWidth(10.0)),
-                    height: su.setWidth(60.0),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: su.setWidth(20.0),
-                    ),
+                    margin: EdgeInsets.only(left: AppSpacing.space2),
+                    height: 30.0,
+                    padding: EdgeInsets.symmetric(horizontal: 10.0),
                     decoration: BoxDecoration(
                       color: AppColorTokens.of(context).brandFill,
-                      borderRadius: BorderRadius.all(
-                        Radius.circular(su.setWidth(60.0)),
-                      ),
+                      borderRadius: BorderRadius.all(Radius.circular(30.0)),
                     ),
                     alignment: Alignment.center,
                     child: Text(
@@ -203,9 +196,9 @@ mixin _DotSendWidgetsMixin on _DotSendLogicMixin {
                   rightOnTap1: maxTag,
                 ),
                 Divider(
-                  height: su.setWidth(1.0),
-                  indent: su.setWidth(30.0),
-                  endIndent: su.setWidth(30.0),
+                  height: 0.5,
+                  indent: AppSpacing.space8,
+                  endIndent: AppSpacing.space8,
                 ),
                 ownerAddress(),
               ],
@@ -230,12 +223,11 @@ mixin _DotSendWidgetsMixin on _DotSendLogicMixin {
   }
 
   Widget ownerAddress() {
-    final su = ScreenUtil();
     final addr = dataUtils.addressFarmat(widget.coinModel.address.toString());
     return Padding(
       padding: EdgeInsets.symmetric(
-        vertical: su.setWidth(20.0),
-        horizontal: su.setWidth(30.0),
+        vertical: 10.0,
+        horizontal: AppSpacing.space8,
       ),
       child: Text(
         addr,

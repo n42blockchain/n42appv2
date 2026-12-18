@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
@@ -195,11 +195,10 @@ class _SessionKeyManagePageState extends State<SessionKeyManagePage>
   ) {
     final mainText = _themeColor(AppThemeKeys.mainTextColor);
     final subtitleText = _themeColor(AppThemeKeys.itemSubtitleTextColor);
-    final su = ScreenUtil();
 
     return Container(
       margin: EdgeInsets.all(AppSpacing.space6),
-      padding: EdgeInsets.all(su.setWidth(20)),
+      padding: EdgeInsets.all(10.0),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [_accentColor.withAlpha(25), _accentColor.withAlpha(10)],
@@ -214,19 +213,15 @@ class _SessionKeyManagePageState extends State<SessionKeyManagePage>
           Row(
             children: [
               Container(
-                width: su.setWidth(48),
-                height: su.setWidth(48),
+                width: AppSpacing.space12,
+                height: AppSpacing.space12,
                 decoration: BoxDecoration(
                   color: _accentColor.withAlpha(25),
                   borderRadius: AppRadius.brMd,
                 ),
-                child: Icon(
-                  Icons.key,
-                  size: su.setWidth(28),
-                  color: _accentColor,
-                ),
+                child: Icon(Icons.key, size: 14.0, color: _accentColor),
               ),
-              SizedBox(width: su.setWidth(14)),
+              SizedBox(width: AppSpacing.space4),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -277,12 +272,11 @@ class _SessionKeyManagePageState extends State<SessionKeyManagePage>
   }
 
   Widget _buildStatItem(String value, String label, Color color) {
-    final su = ScreenUtil();
     return Expanded(
       child: Container(
         padding: EdgeInsets.symmetric(
-          horizontal: su.setWidth(12),
-          vertical: su.setWidth(10),
+          horizontal: 6.0,
+          vertical: AppSpacing.space2,
         ),
         decoration: BoxDecoration(
           color: color.withAlpha(20),
@@ -373,14 +367,14 @@ class _SessionKeyManagePageState extends State<SessionKeyManagePage>
 
   Widget _buildEmptyState() {
     final subtitleColor = _themeColor(AppThemeKeys.itemSubtitleTextColor);
-    final su = ScreenUtil();
+
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
             Icons.key_off,
-            size: su.setWidth(64),
+            size: AppSpacing.space16,
             color: subtitleColor.withAlpha(100),
           ),
           SizedBox(height: AppSpacing.space4),

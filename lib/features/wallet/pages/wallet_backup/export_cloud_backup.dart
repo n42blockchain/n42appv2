@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/core/enums/load.dart';
@@ -247,7 +247,7 @@ class _ExportCloudBackupState extends ConsumerState<ExportCloudBackup> {
     final isSelected = _selectedIndexes.contains(index);
     return containerStyle1(
       context,
-      margin: EdgeInsets.only(bottom: ScreenUtil().setWidth(16)),
+      margin: EdgeInsets.only(bottom: AppSpacing.space4),
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.space4,
         vertical: AppSpacing.space4,
@@ -256,15 +256,15 @@ class _ExportCloudBackupState extends ConsumerState<ExportCloudBackup> {
         children: [
           // 备份类型图标
           Container(
-            width: ScreenUtil().setWidth(48),
-            height: ScreenUtil().setWidth(48),
+            width: AppSpacing.space12,
+            height: AppSpacing.space12,
             decoration: BoxDecoration(
               color: AppColorTokens.of(context).brand.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(
               wallet.hasMnemonic ? Icons.vpn_key : Icons.key,
-              size: ScreenUtil().setWidth(24),
+              size: AppSpacing.space6,
               color: AppColorTokens.of(context).brand,
             ),
           ),
@@ -308,7 +308,7 @@ class _ExportCloudBackupState extends ConsumerState<ExportCloudBackup> {
     required String hintText,
   }) => containerStyle1(
     context,
-    height: ScreenUtil().setWidth(120),
+    height: 60.0,
     padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
     margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
     child: CommInput(
@@ -333,7 +333,7 @@ class _ExportCloudBackupState extends ConsumerState<ExportCloudBackup> {
   Widget _buildBottomBar() => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Divider(height: ScreenUtil().setWidth(1)),
+      Divider(height: 0.5),
       // No fixed height: a 148px box clamped the button to 42pt (32pt at
       // 320pt width).
       Container(

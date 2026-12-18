@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart';
@@ -91,7 +91,7 @@ class _TransactionHistoryListState extends State<_TransactionHistoryView>
                 ? SizedBox(
                     width: 48,
                     child: Center(
-                      child: CupertinoActivityIndicator(radius: 10.r),
+                      child: CupertinoActivityIndicator(radius: AppRadius.sm),
                     ),
                   )
                 : IconButton(

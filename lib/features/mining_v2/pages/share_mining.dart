@@ -3,7 +3,7 @@ import 'package:n42_wallet/core/utils/event_bus.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:share_plus/share_plus.dart';
 
 class ShareMining extends StatefulWidget {
@@ -114,8 +114,8 @@ class _ShareMiningState extends State<ShareMining>
                                 child: Opacity(
                                   opacity: _fadeAnimation.value,
                                   child: Container(
-                                    width: ScreenUtil().setWidth(200),
-                                    height: ScreenUtil().setWidth(200),
+                                    width: 100.0,
+                                    height: 100.0,
                                     decoration: BoxDecoration(
                                       gradient: LinearGradient(
                                         colors: [
@@ -140,7 +140,7 @@ class _ShareMiningState extends State<ShareMining>
                                     child: Center(
                                       child: Image.asset(
                                         "assets/mining/medal_star.png",
-                                        width: ScreenUtil().setWidth(120),
+                                        width: 60.0,
                                         fit: BoxFit.contain,
                                         color: isDark
                                             ? Colors.white
@@ -153,7 +153,7 @@ class _ShareMiningState extends State<ShareMining>
                               );
                             },
                           ),
-                          SizedBox(height: ScreenUtil().setWidth(50)),
+                          SizedBox(height: AppSpacing.space12),
                           FadeTransition(
                             opacity: _fadeAnimation,
                             child: Text(
@@ -223,7 +223,7 @@ class _ShareMiningState extends State<ShareMining>
                                     Icon(
                                       Icons.share_outlined,
                                       color: AppColorTokens.of(context).brand,
-                                      size: ScreenUtil().setWidth(36),
+                                      size: 18.0,
                                     ),
                                     SizedBox(width: AppSpacing.space4),
                                     Flexible(

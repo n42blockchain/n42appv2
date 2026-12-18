@@ -21,7 +21,7 @@ import 'package:n42_wallet/features/widgets/sheet_bottom.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/widgets/ens_address_display.dart';
@@ -246,11 +246,7 @@ class _OneCoinWalletManageState extends ConsumerState<OneCoinWalletManage>
               right: 0,
               child: Column(
                 children: [
-                  Divider(
-                    height: ScreenUtil().setWidth(1),
-                    indent: 0,
-                    endIndent: 0,
-                  ),
+                  Divider(height: 0.5, indent: 0, endIndent: 0),
                   // No fixed height: a 148px box clamped the button to
                   // 42pt (32pt at 320pt width).
                   Container(

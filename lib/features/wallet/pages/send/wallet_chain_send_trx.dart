@@ -22,7 +22,7 @@ import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/transaction_providers.dart';
@@ -87,13 +87,20 @@ class _WalletChainSendTrxState extends ConsumerState<WalletChainSendTrx>
 
   Widget errorMessageWidget() {
     if (errorMessage.isEmpty) return const SizedBox.shrink();
-    final sw = ScreenUtil().setWidth;
+
     return Container(
-      margin: EdgeInsets.only(top: sw(20.0), left: sw(30), right: sw(30)),
-      padding: EdgeInsets.symmetric(horizontal: sw(30.0), vertical: sw(30.0)),
+      margin: EdgeInsets.only(
+        top: AppSpacing.space4,
+        left: AppSpacing.space8,
+        right: AppSpacing.space8,
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space8,
+      ),
       width: double.infinity,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.all(Radius.circular(sw(16.0))),
+        borderRadius: BorderRadius.all(Radius.circular(AppSpacing.space4)),
         color: AppColorTokens.resolve(context, AppThemeKeys.errorBgColor2.name),
       ),
       child: Text(
@@ -107,18 +114,18 @@ class _WalletChainSendTrxState extends ConsumerState<WalletChainSendTrx>
 
   Widget sendButtonWidget() {
     final isLoading = load == Load.loading;
-    final sw = ScreenUtil().setWidth;
+
     return Positioned(
       left: 0,
       right: 0,
       bottom: 0,
       child: Column(
         children: [
-          Divider(height: sw(1), indent: 0, endIndent: 0),
+          Divider(height: 0.5, indent: 0, endIndent: 0),
           Container(
-            padding: EdgeInsets.all(sw(30.0)),
+            padding: EdgeInsets.all(AppSpacing.space8),
             // Grows past the design height so the 44pt button is never clipped.
-            constraints: BoxConstraints(minHeight: sw(148.0)),
+            constraints: BoxConstraints(minHeight: 74.0),
             color: AppColorTokens.of(context).bgBase,
             child: AppButton(
               label: S.of(context).g_key_48,

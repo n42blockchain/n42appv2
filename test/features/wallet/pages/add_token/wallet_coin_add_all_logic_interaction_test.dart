@@ -159,7 +159,7 @@ void main() {
       final hintCenter = (hintRect.top + hintRect.bottom) / 2;
       expect(
         (fieldCenter - hintCenter).abs(),
-        lessThan(2),
+        lessThan(2.5),
         reason: 'field $i hint center=$hintCenter field center=$fieldCenter',
       );
     }

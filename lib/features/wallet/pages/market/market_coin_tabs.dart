@@ -58,7 +58,7 @@ class _TrendingTab extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: ListView.builder(
-        padding: EdgeInsets.only(bottom: 116.w),
+        padding: EdgeInsets.only(bottom: 58.0),
         itemCount: coins.length + (updatedLabel == null ? 0 : 1),
         itemBuilder: (_, i) {
           if (updatedLabel != null && i == 0) {
@@ -169,12 +169,12 @@ class _SearchTab extends StatelessWidget {
                 color: subColor,
                 fontWeight: FontWeight.w400,
               ),
-              prefixIcon: Icon(Icons.search, color: subColor, size: 24.sp),
+              prefixIcon: Icon(Icons.search, color: subColor, size: 12.0),
               suffixIcon: controller.text.isNotEmpty
                   ? IconButton(
                       tooltip: MaterialLocalizations.of(context)
                           .clearButtonTooltip,
-                      icon: Icon(Icons.clear, color: subColor, size: 22.sp),
+                      icon: Icon(Icons.clear, color: subColor, size: 11.0),
                       onPressed: () {
                         controller.clear();
                         onChanged('');
@@ -230,7 +230,7 @@ class _SearchTab extends StatelessWidget {
       );
     }
     return ListView.builder(
-      padding: EdgeInsets.only(bottom: 116.w),
+      padding: EdgeInsets.only(bottom: 58.0),
       itemCount: results.length,
       itemBuilder: (_, i) {
         final coin = results[i];
@@ -303,7 +303,7 @@ class _WatchlistTab extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: ListView.builder(
-        padding: EdgeInsets.only(bottom: 116.w),
+        padding: EdgeInsets.only(bottom: 58.0),
         itemCount: coins.length + (updatedLabel == null ? 0 : 1),
         itemBuilder: (_, i) {
           if (updatedLabel != null && i == 0) {

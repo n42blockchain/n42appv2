@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
@@ -252,11 +252,7 @@ class _IapPageState extends State<IapPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.store_outlined,
-              size: ScreenUtil().setWidth(120),
-              color: textSecondary,
-            ),
+            Icon(Icons.store_outlined, size: 60.0, color: textSecondary),
             SizedBox(height: AppSpacing.space6),
             Text(
               S.of(context).g_iap_store_unavailable,
@@ -285,11 +281,7 @@ class _IapPageState extends State<IapPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.inventory_2_outlined,
-              size: ScreenUtil().setWidth(120),
-              color: textSecondary,
-            ),
+            Icon(Icons.inventory_2_outlined, size: 60.0, color: textSecondary),
             SizedBox(height: AppSpacing.space6),
             Text(
               S.of(context).g_iap_no_products,
@@ -333,8 +325,8 @@ class _IapPageState extends State<IapPage> {
         children: [
           // 商品图标
           Container(
-            width: ScreenUtil().setWidth(80),
-            height: ScreenUtil().setWidth(80),
+            width: 40.0,
+            height: 40.0,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 colors: [Color(0xFF1565C0), Color(0xFF7B1FA2)],
@@ -346,7 +338,7 @@ class _IapPageState extends State<IapPage> {
             child: Icon(
               Icons.diamond_outlined,
               color: Colors.white,
-              size: ScreenUtil().setWidth(44),
+              size: 22.0,
             ),
           ),
           SizedBox(width: AppSpacing.space6),
@@ -406,8 +398,8 @@ class _IapPageState extends State<IapPage> {
                 ),
                 child: isPending
                     ? SizedBox(
-                        width: ScreenUtil().setWidth(36),
-                        height: ScreenUtil().setWidth(36),
+                        width: 18.0,
+                        height: 18.0,
                         child: const CircularProgressIndicator(
                           strokeWidth: 2,
                           color: Colors.white,
@@ -456,7 +448,7 @@ class _RetryButton extends StatelessWidget {
         child: Ink(
           padding: EdgeInsets.symmetric(
             horizontal: AppSpacing.space16,
-            vertical: ScreenUtil().setWidth(22),
+            vertical: AppSpacing.space6,
           ),
           decoration: BoxDecoration(
             gradient: const LinearGradient(

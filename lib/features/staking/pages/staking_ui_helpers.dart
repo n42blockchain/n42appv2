@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/staking/models/staking_models.dart';
 import 'package:n42_wallet/features/staking/provider/staking_provider.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -14,8 +14,8 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 
 Widget stakingDefaultLogo(BuildContext context, StakingProtocol protocol) {
   return Container(
-    width: ScreenUtil().setWidth(56),
-    height: ScreenUtil().setWidth(56),
+    width: 28.0,
+    height: 28.0,
     decoration: BoxDecoration(
       color: AppColorTokens.of(context).brandFill,
       shape: BoxShape.circle,
@@ -118,7 +118,7 @@ Widget stakingEmptyPositions(
       children: [
         Icon(
           Icons.savings_outlined,
-          size: ScreenUtil().setWidth(80),
+          size: 40.0,
           color: AppColorTokens.of(context).textSubtitle,
         ),
         SizedBox(height: AppSpacing.space4),
@@ -141,7 +141,7 @@ Widget stakingEmptyPositions(
 
 Widget stakingSectionHeader(BuildContext context, String title) {
   return Padding(
-    padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(12)),
+    padding: EdgeInsets.only(bottom: 6.0),
     child: Text(
       title,
       style: AppTypography.body.copyWith(

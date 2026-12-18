@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
@@ -125,7 +125,7 @@ class BatchOperationItem extends StatelessWidget {
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
 
     return Container(
-      margin: EdgeInsets.only(bottom: ScreenUtil().setWidth(12)),
+      margin: EdgeInsets.only(bottom: 6.0),
       padding: EdgeInsets.all(AppSpacing.space4),
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgSurface,
@@ -136,8 +136,8 @@ class BatchOperationItem extends StatelessWidget {
         children: [
           // 序号
           Container(
-            width: ScreenUtil().setWidth(32),
-            height: ScreenUtil().setWidth(32),
+            width: AppSpacing.space8,
+            height: AppSpacing.space8,
             decoration: BoxDecoration(
               color: opColor.withAlpha(20),
               borderRadius: AppRadius.brSm,
@@ -242,17 +242,13 @@ class BatchOperationItem extends StatelessWidget {
 
   Widget _buildOperationIcon(Color opColor) {
     return Container(
-      width: ScreenUtil().setWidth(40),
-      height: ScreenUtil().setWidth(40),
+      width: 20.0,
+      height: 20.0,
       decoration: BoxDecoration(
         color: opColor.withAlpha(20),
         borderRadius: AppRadius.brSm,
       ),
-      child: Icon(
-        _getOperationIcon(),
-        size: ScreenUtil().setWidth(22),
-        color: opColor,
-      ),
+      child: Icon(_getOperationIcon(), size: AppSpacing.space6, color: opColor),
     );
   }
 
@@ -265,7 +261,7 @@ class BatchOperationItem extends StatelessWidget {
     return IconButton(
       onPressed: onPressed,
       tooltip: tooltip,
-      icon: Icon(icon, size: ScreenUtil().setWidth(22), color: color),
+      icon: Icon(icon, size: AppSpacing.space6, color: color),
       constraints: BoxConstraints(
         minWidth: AppTouch.target,
         minHeight: AppTouch.target,

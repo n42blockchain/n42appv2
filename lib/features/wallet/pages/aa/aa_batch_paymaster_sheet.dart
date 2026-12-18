@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/paymaster_option_card.dart';
@@ -31,7 +31,7 @@ class PaymasterSelectionSheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgSurface,
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(ScreenUtil().setWidth(24)),
+          top: Radius.circular(AppSpacing.space6),
         ),
       ),
       child: SafeArea(
@@ -51,7 +51,7 @@ class PaymasterSelectionSheet extends StatelessWidget {
               final isSelected = option.type == selected.type;
               // The card owns the tap so its ink stays visible.
               return Container(
-                margin: EdgeInsets.only(bottom: ScreenUtil().setWidth(12)),
+                margin: EdgeInsets.only(bottom: 6.0),
                 decoration: isSelected
                     ? BoxDecoration(
                         borderRadius: AppRadius.brMd,

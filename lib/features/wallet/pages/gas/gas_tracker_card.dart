@@ -28,7 +28,7 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
         children: [
           Icon(
             Icons.local_gas_station_rounded,
-            size: ScreenUtil().setWidth(48),
+            size: AppSpacing.space12,
             color: blueColor,
           ),
           SizedBox(width: AppSpacing.space4),
@@ -65,7 +65,7 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
 
     return Container(
-      margin: EdgeInsets.only(bottom: ScreenUtil().setWidth(16)),
+      margin: EdgeInsets.only(bottom: AppSpacing.space4),
       padding: EdgeInsets.all(AppSpacing.space4),
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgSurface,
@@ -106,7 +106,7 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
                   hasAlert
                       ? Icons.notifications_active
                       : Icons.notifications_none,
-                  size: ScreenUtil().setWidth(36),
+                  size: 18.0,
                   color: hasAlert ? network.color : subtitleColor,
                 ),
               ),
@@ -166,11 +166,7 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
       children: [
         Row(
           children: [
-            Icon(
-              Icons.show_chart,
-              size: ScreenUtil().setWidth(28),
-              color: subtitleColor,
-            ),
+            Icon(Icons.show_chart, size: 14.0, color: subtitleColor),
             SizedBox(width: AppSpacing.space2),
             Flexible(
               child: Text(
@@ -191,7 +187,7 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
         ),
         SizedBox(height: AppSpacing.space2),
         SizedBox(
-          height: ScreenUtil().setWidth(80),
+          height: 40.0,
           child: LineChart(
             LineChartData(
               minY: minY - padding,
@@ -227,7 +223,7 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
 
   Widget buildGasRow(String label, String value, Color color) {
     return Padding(
-      padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(8)),
+      padding: EdgeInsets.only(bottom: AppSpacing.space2),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -269,7 +265,7 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
     };
 
     return Container(
-      constraints: BoxConstraints(maxWidth: ScreenUtil().setWidth(140)),
+      constraints: BoxConstraints(maxWidth: 70.0),
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.space4,
         vertical: AppSpacing.space2,
@@ -294,15 +290,14 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
   // ── Gas Prediction Card ──────────────────────────────────
 
   Widget buildGasPredictionCard() {
-    final su = ScreenUtil();
     final c = AppColorTokens.of(context);
     final textColor = c.textPrimary;
 
     return Container(
-      padding: EdgeInsets.all(su.setWidth(20)),
+      padding: EdgeInsets.all(10.0),
       decoration: BoxDecoration(
         color: c.bgSurface,
-        borderRadius: BorderRadius.circular(su.setWidth(16)),
+        borderRadius: BorderRadius.circular(AppSpacing.space4),
         border: Border.all(color: c.warning.withAlpha(50), width: 1),
       ),
       child: Column(
@@ -310,20 +305,20 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
         children: [
           Row(
             children: [
-              Icon(Icons.auto_graph, size: su.setWidth(36), color: c.warning),
-              SizedBox(width: su.setWidth(8)),
+              Icon(Icons.auto_graph, size: 18.0, color: c.warning),
+              SizedBox(width: AppSpacing.space2),
               Text(
                 S.of(context).g_ui_gas_prediction,
                 style: AppTypography.bodyStrong.copyWith(color: textColor),
               ),
             ],
           ),
-          SizedBox(height: su.setWidth(12)),
+          SizedBox(height: 6.0),
           ..._gasPredictions.entries.map((entry) {
             final symbol = entry.key;
             final pred = entry.value;
             return Padding(
-              padding: EdgeInsets.only(bottom: su.setWidth(8)),
+              padding: EdgeInsets.only(bottom: AppSpacing.space2),
               child: Row(
                 children: [
                   Text(
@@ -333,29 +328,26 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
                       color: textColor,
                     ),
                   ),
-                  SizedBox(width: su.setWidth(12)),
+                  SizedBox(width: 6.0),
                   if (pred.low != null)
                     _predBadge(
                       S.of(context).g_key_gas_slow,
                       pred.low!,
                       c.success,
-                      su,
                     ),
-                  SizedBox(width: su.setWidth(8)),
+                  SizedBox(width: AppSpacing.space2),
                   if (pred.medium != null)
                     _predBadge(
                       S.of(context).g_key_gas_standard,
                       pred.medium!,
                       c.warning,
-                      su,
                     ),
-                  SizedBox(width: su.setWidth(8)),
+                  SizedBox(width: AppSpacing.space2),
                   if (pred.high != null)
                     _predBadge(
                       S.of(context).g_key_gas_fast,
                       pred.high!,
                       c.danger,
-                      su,
                     ),
                 ],
               ),
@@ -366,15 +358,15 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
     );
   }
 
-  Widget _predBadge(String label, double value, Color color, ScreenUtil su) {
+  Widget _predBadge(String label, double value, Color color) {
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: su.setWidth(10),
-        vertical: su.setWidth(4),
+        horizontal: AppSpacing.space2,
+        vertical: 2.0,
       ),
       decoration: BoxDecoration(
         color: color.withAlpha(20),
-        borderRadius: BorderRadius.circular(su.setWidth(6)),
+        borderRadius: BorderRadius.circular(AppSpacing.space2),
       ),
       child: Text(
         '$label: ${value.toStringAsFixed(1)}',
@@ -392,26 +384,21 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
     final data = _mempoolData[symbol];
     if (data == null) return const SizedBox.shrink();
 
-    final su = ScreenUtil();
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
 
     return Padding(
-      padding: EdgeInsets.only(top: su.setWidth(8)),
+      padding: EdgeInsets.only(top: AppSpacing.space2),
       child: Row(
         children: [
-          Icon(
-            Icons.pending_actions,
-            size: su.setWidth(28),
-            color: subtitleColor,
-          ),
-          SizedBox(width: su.setWidth(6)),
+          Icon(Icons.pending_actions, size: 14.0, color: subtitleColor),
+          SizedBox(width: AppSpacing.space2),
           Text(
             data.nodeOnly
                 ? '${S.of(context).g_ui_mempool} · ${S.of(context).g_mining_key83}'
                 : S.of(context).g_ui_mempool,
             style: AppTypography.caption.copyWith(color: subtitleColor),
           ),
-          SizedBox(width: su.setWidth(8)),
+          SizedBox(width: AppSpacing.space2),
           if (data.pendingCount != null)
             Text(
               '${_formatCount(data.pendingCount!)} ${S.of(context).g_key_t_2}',
@@ -422,11 +409,11 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
           const Spacer(),
           if (!data.nodeOnly)
             Container(
-              width: su.setWidth(60),
-              height: su.setWidth(8),
+              width: 30.0,
+              height: AppSpacing.space2,
               decoration: BoxDecoration(
                 color: data.congestionColor.withAlpha(40),
-                borderRadius: BorderRadius.circular(su.setWidth(4)),
+                borderRadius: BorderRadius.circular(2.0),
               ),
               child: FractionallySizedBox(
                 alignment: Alignment.centerLeft,
@@ -434,7 +421,7 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
                 child: Container(
                   decoration: BoxDecoration(
                     color: data.congestionColor,
-                    borderRadius: BorderRadius.circular(su.setWidth(4)),
+                    borderRadius: BorderRadius.circular(2.0),
                   ),
                 ),
               ),

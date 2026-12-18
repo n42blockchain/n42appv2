@@ -9,7 +9,7 @@ mixin _TransactionHistoryWidgetsMixin on _TransactionHistoryLogicMixin {
       useSafeArea: true,
       isScrollControlled: true,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.md)),
       ),
       builder: (sheetCtx) {
         return StatefulBuilder(
@@ -17,10 +17,11 @@ mixin _TransactionHistoryWidgetsMixin on _TransactionHistoryLogicMixin {
             return SafeArea(
               child: SingleChildScrollView(
                 padding: EdgeInsets.only(
-                  left: 16.w,
-                  right: 16.w,
-                  top: 16.h,
-                  bottom: MediaQuery.of(ctx).viewInsets.bottom + 16.h,
+                  left: AppSpacing.space4,
+                  right: AppSpacing.space4,
+                  top: AppSpacing.space4,
+                  bottom:
+                      MediaQuery.of(ctx).viewInsets.bottom + AppSpacing.space4,
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -32,13 +33,13 @@ mixin _TransactionHistoryWidgetsMixin on _TransactionHistoryLogicMixin {
                       () => temp = temp.clear(),
                       (t) => temp = t,
                     ),
-                    SizedBox(height: 12.h),
+                    SizedBox(height: AppSpacing.space2),
                     _buildDirectionSection(ctx, setSS, temp, (t) => temp = t),
-                    SizedBox(height: 12.h),
+                    SizedBox(height: AppSpacing.space2),
                     _buildStatusSection(ctx, setSS, temp, (t) => temp = t),
-                    SizedBox(height: 12.h),
+                    SizedBox(height: AppSpacing.space2),
                     _buildDateRangeSection(ctx, setSS, temp, (t) => temp = t),
-                    SizedBox(height: 16.h),
+                    SizedBox(height: AppSpacing.space4),
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
@@ -98,9 +99,9 @@ mixin _TransactionHistoryWidgetsMixin on _TransactionHistoryLogicMixin {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _sectionLabel(S.of(ctx).g_key_tx_filter_direction),
-        SizedBox(height: 8.h),
+        SizedBox(height: AppSpacing.space2),
         Wrap(
-          spacing: 8.w,
+          spacing: AppSpacing.space2,
           children: [
             ChoiceChip(
               label: Text(S.of(ctx).g_audit_all),
@@ -136,9 +137,9 @@ mixin _TransactionHistoryWidgetsMixin on _TransactionHistoryLogicMixin {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _sectionLabel(S.of(ctx).g_key_wallet_k33),
-        SizedBox(height: 8.h),
+        SizedBox(height: AppSpacing.space2),
         Wrap(
-          spacing: 8.w,
+          spacing: AppSpacing.space2,
           children: [
             ChoiceChip(
               label: Text(S.of(ctx).g_audit_all),
@@ -187,7 +188,7 @@ mixin _TransactionHistoryWidgetsMixin on _TransactionHistoryLogicMixin {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _sectionLabel(S.of(ctx).g_key_tx_filter_date_range),
-        SizedBox(height: 4.h),
+        SizedBox(height: AppSpacing.space2),
         ListTile(
           contentPadding: EdgeInsets.zero,
           title: Text(
@@ -196,7 +197,7 @@ mixin _TransactionHistoryWidgetsMixin on _TransactionHistoryLogicMixin {
               fontWeight: FontWeight.w400,
             ),
           ),
-          trailing: Icon(Icons.calendar_today_outlined, size: 20.r),
+          trailing: Icon(Icons.calendar_today_outlined, size: AppRadius.md),
           onTap: () async {
             final range = await showDateRangePicker(
               context: ctx,

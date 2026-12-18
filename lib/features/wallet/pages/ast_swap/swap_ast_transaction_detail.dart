@@ -9,7 +9,6 @@ import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:date_format/date_format.dart' as dformat;
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SwapAstTransactionDetail extends StatefulWidget {
   final SwapAstOrderModel orderModel;
@@ -118,7 +117,6 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
   }
 
   Widget processingWidget() {
-    final su = ScreenUtil();
     final Color mainText = _themeColor(AppThemeKeys.mainTextColor);
     final Color subtitle = _themeColor(AppThemeKeys.itemSubtitleTextColor);
     final Color divider = _themeColor(AppThemeKeys.dividerColor);
@@ -131,7 +129,7 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
       child: Column(
         children: [
           Container(
-            constraints: BoxConstraints(minHeight: su.setWidth(80)),
+            constraints: BoxConstraints(minHeight: 40.0),
             width: double.infinity,
             margin: EdgeInsets.only(bottom: AppSpacing.space12),
             child: Column(
@@ -156,7 +154,7 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
                 Wrap(
                   alignment: WrapAlignment.spaceBetween,
                   crossAxisAlignment: WrapCrossAlignment.center,
-                  runSpacing: su.setWidth(4),
+                  runSpacing: 2.0,
                   children: [
                     Text(
                       createStr,
@@ -166,11 +164,11 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Padding(
-                          padding: EdgeInsets.only(right: su.setWidth(4)),
+                          padding: EdgeInsets.only(right: 2.0),
                           child: Icon(
                             iconData,
                             color: stateColor,
-                            size: su.setWidth(30),
+                            size: AppSpacing.space8,
                             fill: 0,
                           ),
                         ),
@@ -189,21 +187,21 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
             ),
           ),
           SizedBox(
-            height: su.setWidth(300),
+            height: 150.0,
             width: double.infinity,
             child: Row(
               children: [
                 SizedBox(
-                  width: su.setWidth(40),
+                  width: 20.0,
                   child: Column(
                     children: [
-                      _stepIcon(state >= 3, su, divider),
-                      _stepDivider(su, divider),
-                      _stepIcon(state == 3 || state == 4, su, divider),
-                      _stepDivider(su, divider),
+                      _stepIcon(state >= 3, divider),
+                      _stepDivider(divider),
+                      _stepIcon(state == 3 || state == 4, divider),
+                      _stepDivider(divider),
                       Padding(
                         padding: EdgeInsets.only(bottom: AppSpacing.space4),
-                        child: _stepIconRaw(state == 5, su, divider),
+                        child: _stepIconRaw(state == 5, divider),
                       ),
                     ],
                   ),
@@ -229,28 +227,28 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
     );
   }
 
-  Widget _stepIcon(bool completed, ScreenUtil su, Color dividerColor) {
+  Widget _stepIcon(bool completed, Color dividerColor) {
     return SizedBox(
-      height: su.setWidth(40),
-      width: su.setWidth(40),
-      child: _stepIconRaw(completed, su, dividerColor),
+      height: 20.0,
+      width: 20.0,
+      child: _stepIconRaw(completed, dividerColor),
     );
   }
 
-  Widget _stepIconRaw(bool completed, ScreenUtil su, Color dividerColor) {
+  Widget _stepIconRaw(bool completed, Color dividerColor) {
     return Icon(
       completed ? Icons.check_circle : Icons.radio_button_unchecked,
       color: completed
           ? _themeColor(AppThemeKeys.rightTextColor)
           : dividerColor,
-      size: su.setWidth(40),
+      size: 20.0,
     );
   }
 
-  Expanded _stepDivider(ScreenUtil su, Color color) {
+  Expanded _stepDivider(Color color) {
     return Expanded(
       child: VerticalDivider(
-        width: su.setWidth(40),
+        width: 20.0,
         indent: 0,
         endIndent: 0,
         color: color,
@@ -273,14 +271,13 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
   }
 
   Widget successWidget() {
-    final su = ScreenUtil();
     final Color mainText = _themeColor(AppThemeKeys.mainTextColor);
     final s = S.of(context);
 
     return Column(
       children: [
         Container(
-          height: su.setWidth(300),
+          height: 150.0,
           alignment: Alignment.bottomCenter,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -307,11 +304,7 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
                   children: [
                     Padding(
                       padding: EdgeInsets.only(right: AppSpacing.space2),
-                      child: Icon(
-                        iconData,
-                        color: stateColor,
-                        size: su.setWidth(40),
-                      ),
+                      child: Icon(iconData, color: stateColor, size: 20.0),
                     ),
                     Text(
                       stateStr,
@@ -323,7 +316,7 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
               Padding(
                 padding: EdgeInsets.symmetric(
                   vertical: AppSpacing.space2,
-                  horizontal: su.setWidth(200),
+                  horizontal: 100.0,
                 ),
                 child: Text(
                   s.g_key_tran_6,

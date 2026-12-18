@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet_connect/presentation/providers/wallet_connect_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -154,7 +154,7 @@ class _WcSessionListPageState extends ConsumerState<WcSessionListPage> {
                   icon: Icon(
                     Icons.link_off,
                     color: AppColorTokens.of(context).danger,
-                    size: ScreenUtil().setWidth(44),
+                    size: 22.0,
                   ),
                   tooltip: S.of(context).g_wc_disconnect_all,
                 ),
@@ -178,7 +178,7 @@ class _WcSessionListPageState extends ConsumerState<WcSessionListPage> {
         children: [
           Icon(
             Icons.link_off,
-            size: ScreenUtil().setWidth(120),
+            size: 60.0,
             color: AppColorTokens.of(context).textSubtitle,
           ),
           SizedBox(height: AppSpacing.space6),
@@ -246,9 +246,9 @@ class _WcSessionListPageState extends ConsumerState<WcSessionListPage> {
           children: [
             // DApp icon
             Container(
-              width: ScreenUtil().setWidth(72),
-              height: ScreenUtil().setWidth(72),
-              margin: EdgeInsets.only(right: ScreenUtil().setWidth(20)),
+              width: 36.0,
+              height: 36.0,
+              margin: EdgeInsets.only(right: 10.0),
               child: ClipRRect(
                 borderRadius: AppRadius.brMd,
                 child: iconUrl.isNotEmpty
@@ -289,8 +289,8 @@ class _WcSessionListPageState extends ConsumerState<WcSessionListPage> {
                   // Chain tags
                   if (chains.isNotEmpty)
                     Wrap(
-                      spacing: ScreenUtil().setWidth(8),
-                      runSpacing: ScreenUtil().setWidth(6),
+                      spacing: AppSpacing.space2,
+                      runSpacing: AppSpacing.space2,
                       children: chains.map((chain) {
                         return Container(
                           padding: EdgeInsets.symmetric(
@@ -321,8 +321,8 @@ class _WcSessionListPageState extends ConsumerState<WcSessionListPage> {
                       if (methods.isEmpty) return const SizedBox.shrink();
                       return Padding(
                         padding: EdgeInsets.only(
-                          top: ScreenUtil().setWidth(6),
-                          bottom: ScreenUtil().setWidth(2),
+                          top: AppSpacing.space2,
+                          bottom: 1.0,
                         ),
                         child: DAppMethodChips(methods: methods),
                       );
@@ -353,7 +353,7 @@ class _WcSessionListPageState extends ConsumerState<WcSessionListPage> {
               icon: Icon(
                 Icons.link_off,
                 color: AppColorTokens.of(context).danger,
-                size: ScreenUtil().setWidth(40),
+                size: 20.0,
               ),
               tooltip: S.of(context).g_connect_key2,
             ),

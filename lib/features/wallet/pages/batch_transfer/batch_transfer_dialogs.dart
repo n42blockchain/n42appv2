@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/provider/batch_transfer_provider.dart';
@@ -134,19 +134,15 @@ class BatchResultSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: ScreenUtil().setWidth(60),
-              height: ScreenUtil().setWidth(5),
-              margin: EdgeInsets.only(bottom: ScreenUtil().setWidth(20)),
+              width: 30.0,
+              height: AppSpacing.space2,
+              margin: EdgeInsets.only(bottom: 10.0),
               decoration: BoxDecoration(
                 color: subText.withValues(alpha: 0.3),
                 borderRadius: AppRadius.brSm,
               ),
             ),
-            Icon(
-              Icons.check_circle_rounded,
-              color: success,
-              size: ScreenUtil().setWidth(72),
-            ),
+            Icon(Icons.check_circle_rounded, color: success, size: 36.0),
             SizedBox(height: AppSpacing.space4),
             Text(
               S.of(context).g_key_140,
@@ -190,7 +186,7 @@ class BatchResultSheet extends StatelessWidget {
                         tooltip: S.of(context).g_key_119,
                         icon: Icon(
                           Icons.copy_outlined,
-                          size: ScreenUtil().setWidth(32),
+                          size: AppSpacing.space8,
                           color: blue,
                         ),
                         onPressed: () {
@@ -215,10 +211,7 @@ class BatchResultSheet extends StatelessWidget {
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: () => onExport(context),
-                icon: Icon(
-                  Icons.file_download_outlined,
-                  size: ScreenUtil().setWidth(36),
-                ),
+                icon: Icon(Icons.file_download_outlined, size: 18.0),
                 label: Text(S.of(context).g_key_batch_export_csv),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColorTokens.of(context).brandFill,

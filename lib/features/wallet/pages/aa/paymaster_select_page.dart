@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
@@ -140,7 +140,7 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
           IconButton(
             icon: Icon(
               Icons.refresh,
-              size: ScreenUtil().setWidth(28),
+              size: 14.0,
               color: _themeColor(AppThemeKeys.mainTextColor),
             ),
             onPressed: _loadPaymasterOptions,
@@ -189,11 +189,7 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.local_gas_station,
-                size: ScreenUtil().setWidth(28),
-                color: blueColor,
-              ),
+              Icon(Icons.local_gas_station, size: 14.0, color: blueColor),
               SizedBox(width: AppSpacing.space4),
               Flexible(
                 child: Text(
@@ -220,7 +216,7 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
             children: [
               Icon(
                 isCurrentChainSupported ? Icons.check_circle : Icons.cancel,
-                size: ScreenUtil().setWidth(20),
+                size: 10.0,
                 color: isCurrentChainSupported
                     ? AppColorTokens.of(context).success
                     : AppColorTokens.of(context).danger,
@@ -253,7 +249,7 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
       children: chains.take(5).map((sym) {
         final isCurrent = sym.toUpperCase() == currentSymbol;
         return Container(
-          margin: EdgeInsets.only(left: ScreenUtil().setWidth(4)),
+          margin: EdgeInsets.only(left: 2.0),
           padding: EdgeInsets.symmetric(
             horizontal: AppSpacing.space2,
             vertical: AppSpacing.space2,
@@ -310,7 +306,7 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
           children: [
             Icon(
               Icons.error_outline,
-              size: ScreenUtil().setWidth(64),
+              size: AppSpacing.space16,
               color: AppColorTokens.of(context).danger,
             ),
             SizedBox(height: AppSpacing.space4),
@@ -341,7 +337,7 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
         final option = _availableOptions[index];
         final isSelected = _optionsMatch(option, _selectedOption);
         return Padding(
-          padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(12)),
+          padding: EdgeInsets.only(bottom: 6.0),
           child: PaymasterOptionCard(
             option: option,
             isSelected: isSelected,
@@ -407,11 +403,7 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
       ),
       child: Row(
         children: [
-          Icon(
-            _getSelectedIcon(),
-            size: ScreenUtil().setWidth(28),
-            color: color,
-          ),
+          Icon(_getSelectedIcon(), size: AppSpacing.space6, color: color),
           SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Column(

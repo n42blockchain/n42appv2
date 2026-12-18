@@ -99,7 +99,7 @@ mixin _AAAccountDetailWidgetsMixin on State<AAAccountDetailPage> {
                   onPressed: copyAddress,
                   icon: Icon(
                     Icons.copy,
-                    size: ScreenUtil().setWidth(24),
+                    size: AppSpacing.space6,
                     color: _themeColor(AppThemeKeys.mainBlueColor.name),
                   ),
                 ),
@@ -115,18 +115,14 @@ mixin _AAAccountDetailWidgetsMixin on State<AAAccountDetailPage> {
     final typeColor = _getAccountTypeColor();
 
     return Container(
-      width: ScreenUtil().setWidth(64),
-      height: ScreenUtil().setWidth(64),
+      width: AppSpacing.space16,
+      height: AppSpacing.space16,
       decoration: BoxDecoration(
         color: typeColor.withAlpha(30),
         borderRadius: AppRadius.brMd,
       ),
       child: Center(
-        child: Icon(
-          _getAccountTypeIcon(),
-          size: ScreenUtil().setWidth(36),
-          color: typeColor,
-        ),
+        child: Icon(_getAccountTypeIcon(), size: 18.0, color: typeColor),
       ),
     );
   }
@@ -202,19 +198,15 @@ mixin _AAAccountDetailWidgetsMixin on State<AAAccountDetailPage> {
             children: [
               if (isLoading)
                 SizedBox(
-                  width: ScreenUtil().setWidth(28),
-                  height: ScreenUtil().setWidth(28),
+                  width: 14.0,
+                  height: 14.0,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     valueColor: AlwaysStoppedAnimation(color),
                   ),
                 )
               else
-                Icon(
-                  icon,
-                  size: ScreenUtil().setWidth(28),
-                  color: effectiveColor,
-                ),
+                Icon(icon, size: AppSpacing.space6, color: effectiveColor),
               SizedBox(height: AppSpacing.space2),
               Text(
                 label,
@@ -277,7 +269,7 @@ mixin _AAAccountDetailWidgetsMixin on State<AAAccountDetailPage> {
 
   Widget _buildDetailRow(String label, String value) {
     return Padding(
-      padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(12)),
+      padding: EdgeInsets.only(bottom: 6.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -336,7 +328,7 @@ mixin _AAAccountDetailWidgetsMixin on State<AAAccountDetailPage> {
                 children: [
                   Icon(
                     Icons.history,
-                    size: ScreenUtil().setWidth(48),
+                    size: AppSpacing.space12,
                     color: _subText.withAlpha(100),
                   ),
                   SizedBox(height: AppSpacing.space4),

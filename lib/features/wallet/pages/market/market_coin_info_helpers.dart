@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/pages/market/market_price_format_utils.dart';
 import 'package:n42_wallet/shared/domain/entities/ohlc_point.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -111,7 +111,7 @@ List<Widget> withDividers(BuildContext context, List<Widget> items) {
 }
 
 Widget coinInfoDivider(BuildContext context) => Divider(
-  height: ScreenUtil().setWidth(1),
+  height: 0.5,
   thickness: 0.5,
   color: AppColorTokens.of(context).textSubtitle.withValues(alpha: 0.15),
 );

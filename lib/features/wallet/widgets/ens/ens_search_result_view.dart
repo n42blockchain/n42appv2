@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet/services/ens_registration_service.dart';
@@ -76,7 +76,7 @@ class EnsSearchResultView extends StatelessWidget {
           SizedBox(height: AppSpacing.space16),
           Icon(
             Icons.search_rounded,
-            size: ScreenUtil().setWidth(80),
+            size: 40.0,
             color: subtitleColor.withAlpha(80),
           ),
           SizedBox(height: AppSpacing.space6),
@@ -123,8 +123,8 @@ class EnsSearchResultView extends StatelessWidget {
         ),
         SizedBox(height: AppSpacing.space4),
         Wrap(
-          spacing: ScreenUtil().setWidth(12),
-          runSpacing: ScreenUtil().setWidth(12),
+          spacing: 6.0,
+          runSpacing: 6.0,
           children: suggestions.map((name) {
             return AppTapArea(
               onTap: () => onSuggestionTap(name),
@@ -179,7 +179,7 @@ class EnsSearchResultView extends StatelessWidget {
         children: [
           Icon(
             Icons.error_outline,
-            size: ScreenUtil().setWidth(64),
+            size: AppSpacing.space16,
             color: AppColorTokens.of(context).danger,
           ),
           SizedBox(height: AppSpacing.space4),
@@ -286,7 +286,7 @@ class EnsSearchResultView extends StatelessWidget {
         children: [
           Icon(
             isAvailable ? Icons.check_circle : Icons.cancel,
-            size: ScreenUtil().setWidth(48),
+            size: AppSpacing.space12,
             color: statusColor,
           ),
           SizedBox(width: AppSpacing.space4),
@@ -339,7 +339,7 @@ class EnsSearchResultView extends StatelessWidget {
             ),
           if (availabilityResult!.expiresAt != null) ...[
             if (availabilityResult!.ownerAddress != null)
-              Divider(height: ScreenUtil().setWidth(24)),
+              Divider(height: AppSpacing.space6),
             _buildDetailRow(
               context,
               S.of(context).g_key_ens_expires,
@@ -428,7 +428,7 @@ class EnsSearchResultView extends StatelessWidget {
     // 44pt minimum height and visible ink.
     final selectedFill = AppColorTokens.of(context).brandFill;
     return Padding(
-      padding: EdgeInsets.only(right: isLast ? 0 : ScreenUtil().setWidth(12)),
+      padding: EdgeInsets.only(right: isLast ? 0 : 6.0),
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(

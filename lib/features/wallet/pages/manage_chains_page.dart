@@ -5,7 +5,7 @@ import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 
 /// 链管理页面 — 支持拖拽重排链顺序 & 切换链显示/隐藏
@@ -44,21 +44,21 @@ class ManageChainsPage extends ConsumerWidget {
           if (coinType == 'N') {
             image = Image.asset(
               'assets/img/ast.png',
-              width: ScreenUtil().setWidth(40),
-              height: ScreenUtil().setWidth(40),
+              width: 20.0,
+              height: 20.0,
             );
           } else if (icon.isEmpty) {
             image = Image.asset(
               'assets/img/list_default.png',
-              width: ScreenUtil().setWidth(40),
-              height: ScreenUtil().setWidth(40),
+              width: 20.0,
+              height: 20.0,
             );
           } else {
             image = ImageNetWork(
               imageUrl: icon,
               placeholder: 'assets/img/list_default.png',
-              width: ScreenUtil().setWidth(40),
-              height: ScreenUtil().setWidth(40),
+              width: 20.0,
+              height: 20.0,
             );
           }
 
@@ -74,10 +74,10 @@ class ManageChainsPage extends ConsumerWidget {
                 ReorderableDragStartListener(
                   index: i,
                   child: Padding(
-                    padding: EdgeInsets.only(right: ScreenUtil().setWidth(12)),
+                    padding: EdgeInsets.only(right: 6.0),
                     child: Icon(
                       Icons.drag_handle_rounded,
-                      size: ScreenUtil().setWidth(36),
+                      size: 18.0,
                       color: AppColorTokens.of(context).textSubtitle,
                     ),
                   ),

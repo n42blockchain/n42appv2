@@ -1,7 +1,6 @@
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 typedef ShareType = void Function(int shareType);
 
@@ -33,7 +32,7 @@ class ShareList extends StatelessWidget {
               },
               icon: Icon(
                 Icons.close,
-                size: ScreenUtil().setWidth(44),
+                size: 22.0,
                 color: AppColorTokens.of(context).brand,
               ),
             ),

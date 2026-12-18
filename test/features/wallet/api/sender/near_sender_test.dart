@@ -163,38 +163,41 @@ void main() {
     expect((await result).success, isTrue);
     expect(events, ['prepare', 'dispatch', 'send']);
   });
-  test('expiry proof comes from the signed nonce and reference block', () async {
-    for (final (height, expected) in <(Object?, bool)>[
-      (77, true),
-      (null, false),
-      ('77', false),
-    ]) {
-      final api = Api()..height = height;
+  test(
+    'expiry proof comes from the signed nonce and reference block',
+    () async {
+      for (final (height, expected) in <(Object?, bool)>[
+        (77, true),
+        (null, false),
+        ('77', false),
+      ]) {
+        final api = Api()..height = height;
+        final proofs = <String>[];
+        final result = await NearSender(
+          trustdart: Signer(),
+          apiFactory: (_) => api,
+        ).send(params(onExpiryProof: proofs.add));
+        expect(result.success, isTrue);
+        expect(proofs.length, expected ? 1 : 0);
+        if (expected) {
+          final proof = MemoExpiryProof.decode(proofs.single, 'NEAR')!;
+          expect(proof['nonce'], '4');
+          expect(proof['height'], '77');
+          expect(proof['publicKey'], api.queriedKey);
+        }
+      }
+      // A signed nonce that differs from the access-key read yields no proof.
+      final api = Api()
+        ..height = 77
+        ..nonce = 5;
       final proofs = <String>[];
-      final result = await NearSender(
+      await NearSender(
         trustdart: Signer(),
         apiFactory: (_) => api,
       ).send(params(onExpiryProof: proofs.add));
-      expect(result.success, isTrue);
-      expect(proofs.length, expected ? 1 : 0);
-      if (expected) {
-        final proof = MemoExpiryProof.decode(proofs.single, 'NEAR')!;
-        expect(proof['nonce'], '4');
-        expect(proof['height'], '77');
-        expect(proof['publicKey'], api.queriedKey);
-      }
-    }
-    // A signed nonce that differs from the access-key read yields no proof.
-    final api = Api()
-      ..height = 77
-      ..nonce = 5;
-    final proofs = <String>[];
-    await NearSender(
-      trustdart: Signer(),
-      apiFactory: (_) => api,
-    ).send(params(onExpiryProof: proofs.add));
-    expect(proofs, isEmpty);
-  });
+      expect(proofs, isEmpty);
+    },
+  );
   for (final stage in ['prepare', 'dispatch']) {
     for (final changeOwner in [false, true]) {
       test(

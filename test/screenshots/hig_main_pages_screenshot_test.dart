@@ -19,7 +19,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -124,10 +123,8 @@ Widget _app(
     key: _rootKey,
     child: ProviderScope(
       overrides: overrides,
-      child: ScreenUtilInit(
-        designSize: const Size(750, 1334),
-        minTextAdapt: true,
-        builder: (_, _) => MaterialApp(
+      child: Builder(
+        builder: (_) => MaterialApp(
           debugShowCheckedModeBanner: false,
           locale: const Locale('en'),
           localizationsDelegates: const [

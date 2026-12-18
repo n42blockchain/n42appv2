@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/widgets/candlestick_chart.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -21,13 +21,13 @@ Widget buildChartSection(
   required ValueChanged<CoinChartType> onChartTypeChanged,
   required Future<void> Function() onRetry,
 }) {
-  final chartH = ScreenUtil().setWidth(360);
+  final chartH = 180.0;
   final colors = AppColorTokens.of(context);
 
   return Padding(
     padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
     child: Container(
-      height: chartH + 48.h,
+      height: chartH + AppSpacing.space12,
       decoration: BoxDecoration(
         color: colors.bgSurface,
         borderRadius: AppRadius.brMd,
@@ -174,7 +174,7 @@ Widget _chartSkeleton({required double height}) {
               right: AppSpacing.space8,
             ),
             child: Container(
-              height: (height - AppSpacing.space12) / 5,
+              height: (height - AppSpacing.space12) / 5 - AppSpacing.space4,
               decoration: BoxDecoration(
                 color: color,
                 borderRadius: AppRadius.brSm,
@@ -203,7 +203,7 @@ Widget _chartError({
             children: [
               Icon(
                 Icons.show_chart_rounded,
-                size: 32.sp,
+                size: 16.0,
                 color: colors.textSecondary,
               ),
               SizedBox(height: AppSpacing.space4),

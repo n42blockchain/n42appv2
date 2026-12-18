@@ -38,7 +38,7 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
             enabled: toTextFieldEnabel,
             errorMessage: toErrorMessage,
             maxLines: 3,
-            height: ScreenUtil().setWidth(170.0),
+            height: 85.0,
             rightWidget3: buildSendIconBtn(context, Icons.qr_code_scanner),
             rightOnTap3: scanQR,
             rightWidget1: buildSendIconBtn(context, Icons.paste_outlined),
@@ -64,9 +64,7 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
           Row(
             children: [
               ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: ScreenUtil().setWidth(200),
-                ),
+                constraints: BoxConstraints(maxWidth: 100.0),
                 child: Text(
                   S.of(context).g_key_44,
                   style: AppTypography.body.copyWith(
@@ -81,7 +79,7 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
           ),
           containerStyle1(
             context,
-            margin: EdgeInsets.only(top: ScreenUtil().setWidth(20.0)),
+            margin: EdgeInsets.only(top: 10.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -112,16 +110,16 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
                     FocusScope.of(context).requestFocus(toNode);
                   },
                   fontSize: AppTypography.displayXl.fontSize,
-                  height: ScreenUtil().setWidth(120.0),
+                  height: 60.0,
                   boxShadow: BoxShadow(
                     color: const Color(0xFF101828).withAlpha(0),
                     offset: const Offset(0, 0),
-                    blurRadius: ScreenUtil().setWidth(0),
+                    blurRadius: 0.0,
                     spreadRadius: 0,
                   ),
                   borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(ScreenUtil().setWidth(16.0)),
-                    topRight: Radius.circular(ScreenUtil().setWidth(16.0)),
+                    topLeft: Radius.circular(AppSpacing.space4),
+                    topRight: Radius.circular(AppSpacing.space4),
                   ),
                   bgColor: AppColorTokens.of(context).bgSurface,
                   errorMessage: amountErrorMessage,
@@ -130,17 +128,15 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
                   ),
                   rightWidget1: toTextFieldEnabel
                       ? Container(
-                          margin: EdgeInsets.only(
-                            left: ScreenUtil().setWidth(10.0),
-                          ),
-                          height: ScreenUtil().setWidth(60.0),
+                          margin: EdgeInsets.only(left: AppSpacing.space2),
+                          height: AppSpacing.space16,
                           padding: EdgeInsets.symmetric(
                             horizontal: AppSpacing.space4,
                           ),
                           decoration: BoxDecoration(
                             color: AppColorTokens.of(context).brandFill,
                             borderRadius: BorderRadius.all(
-                              Radius.circular(ScreenUtil().setWidth(60.0)),
+                              Radius.circular(30.0),
                             ),
                           ),
                           alignment: Alignment.center,
@@ -166,11 +162,7 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
                   valueTextEditingController.text,
                   widget.coinModel.coinPrice,
                 ),
-                Divider(
-                  height: ScreenUtil().setWidth(1.0),
-                  indent: ScreenUtil().setWidth(20.0),
-                  endIndent: ScreenUtil().setWidth(20.0),
-                ),
+                Divider(height: 0.5, indent: 10.0, endIndent: 10.0),
                 ownerAddress(),
               ],
             ),
@@ -277,9 +269,9 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
           ),
           if (utxoLoad == Load.loading)
             Container(
-              height: ScreenUtil().setWidth(36.0),
-              width: ScreenUtil().setWidth(36.0),
-              margin: EdgeInsets.only(right: ScreenUtil().setWidth(20.0)),
+              height: 18.0,
+              width: 18.0,
+              margin: EdgeInsets.only(right: 10.0),
               child: const CircularProgressIndicator(),
             ),
         ],
@@ -291,9 +283,9 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
     if (errorMessage.isEmpty) return const SizedBox.shrink();
     return Container(
       margin: EdgeInsets.only(
-        top: ScreenUtil().setWidth(20.0),
-        left: ScreenUtil().setWidth(30.0),
-        right: ScreenUtil().setWidth(30.0),
+        top: 10.0,
+        left: AppSpacing.space8,
+        right: AppSpacing.space8,
       ),
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.space8,
@@ -320,13 +312,11 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
       bottom: 0,
       child: Column(
         children: [
-          Divider(height: ScreenUtil().setWidth(1), indent: 0, endIndent: 0),
+          Divider(height: 0.5, indent: 0, endIndent: 0),
           Container(
             padding: EdgeInsets.all(AppSpacing.space8),
             // Grows past the design height so the 44pt button is never clipped.
-            constraints: BoxConstraints(
-              minHeight: ScreenUtil().setWidth(148.0),
-            ),
+            constraints: BoxConstraints(minHeight: 74.0),
             color: AppColorTokens.of(context).bgBase,
             child: AppButton(
               label: S.of(context).g_key_48,

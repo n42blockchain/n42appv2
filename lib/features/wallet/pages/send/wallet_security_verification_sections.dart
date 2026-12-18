@@ -91,8 +91,8 @@ class _WalletPasswordSection extends StatelessWidget {
                 ? S.of(context).g_a11y_show_password
                 : S.of(context).g_a11y_hide_password,
             child: SizedBox(
-              height: ScreenUtil().setWidth(40.0),
-              width: ScreenUtil().setWidth(40.0),
+              height: 20.0,
+              width: 20.0,
               child: Image.asset(
                 'assets/login/${obscure ? 'icon_denglu_yincang' : 'icon_denglu_xianshi'}.png',
                 color: _hintTextStyle(context).color,
@@ -242,11 +242,7 @@ class _GoogleAuthSectionState extends State<_GoogleAuthSection> {
             child: widget.verified
                 ? Row(
                     children: [
-                      Icon(
-                        Icons.check_circle,
-                        color: mainBlue,
-                        size: ScreenUtil().setWidth(36.0),
-                      ),
+                      Icon(Icons.check_circle, color: mainBlue, size: 18.0),
                       SizedBox(width: AppSpacing.space2),
                       Text(
                         S.of(context).g_lock_key5,
@@ -331,8 +327,8 @@ class _GestureSection extends StatelessWidget {
   }
 
   Widget _buildGestureArea(BuildContext context) {
-    final double gridSize = ScreenUtil().setWidth(480.0);
-    final double identifySize = ScreenUtil().setWidth(160.0);
+    final double gridSize = 240.0;
+    final double identifySize = 80.0;
     final double bigWidth = identifySize / 2;
     final double miniWidth = identifySize / 4;
 
@@ -354,14 +350,10 @@ class _GestureSection extends StatelessWidget {
         children: [
           if (gestureCheck == 1)
             SizedBox(
-              height: ScreenUtil().setWidth(60.0),
+              height: 30.0,
               child: Row(
                 children: [
-                  Icon(
-                    Icons.check_circle,
-                    color: mainBlue,
-                    size: ScreenUtil().setWidth(40.0),
-                  ),
+                  Icon(Icons.check_circle, color: mainBlue, size: 20.0),
                   SizedBox(width: AppSpacing.space2),
                   Text(
                     S.of(context).g_lock_key5,

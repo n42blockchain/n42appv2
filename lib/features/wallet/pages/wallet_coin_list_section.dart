@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/token_discovery/discovered_token.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
@@ -86,7 +86,6 @@ class _CoinListBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final su = ScreenUtil();
     final bgColor = AppColorTokens.of(context).bgBase;
     final visibleCoins = waValue.coinList
         .where(
@@ -191,7 +190,7 @@ class _CoinListBody extends StatelessWidget {
           if (showSkeleton) const WalletCoinListSkeleton(),
           if (!showSkeleton && displayList.isEmpty)
             Container(
-              height: su.setWidth(300.0),
+              height: 150.0,
               color: bgColor,
               child:
                   smallAssetsThreshold > 0 &&
@@ -231,11 +230,7 @@ class _NoSearchResults extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.search_off_rounded,
-            color: color,
-            size: ScreenUtil().setWidth(56),
-          ),
+          Icon(Icons.search_off_rounded, color: color, size: 28.0),
           SizedBox(height: AppSpacing.space4),
           Text(
             S.of(context).g_market_no_results,
@@ -293,7 +288,7 @@ class _DiscoveryBanner extends StatelessWidget {
                 Icon(
                   Icons.manage_search_rounded,
                   color: AppColorTokens.of(context).brandOnTint,
-                  size: ScreenUtil().setWidth(36),
+                  size: 18.0,
                 ),
                 SizedBox(width: AppSpacing.space4),
                 Expanded(
@@ -314,7 +309,7 @@ class _DiscoveryBanner extends StatelessWidget {
                     // 70% brand on the tint was about 2.3:1; the on-tint
                     // brand shade keeps the glyph above 3:1.
                     color: AppColorTokens.of(context).brandOnTint,
-                    size: ScreenUtil().setWidth(32),
+                    size: AppSpacing.space8,
                   ),
                 ),
               ],
@@ -406,7 +401,7 @@ class _AllHiddenHint extends StatelessWidget {
         children: [
           Icon(
             Icons.visibility_off_outlined,
-            size: ScreenUtil().setWidth(60),
+            size: 30.0,
             color: AppColorTokens.of(context).textSubtitle,
           ),
           SizedBox(height: AppSpacing.space4),

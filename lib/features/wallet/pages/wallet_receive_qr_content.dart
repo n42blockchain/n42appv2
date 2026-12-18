@@ -33,7 +33,7 @@ extension _WalletReceiveQrContent on _WalletReceiveQrState {
             child: Center(
               child: AnimatedContainer(
                 duration: AppMotion.fast,
-                height: ScreenUtil().setWidth(72),
+                height: 36.0,
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
                 decoration: BoxDecoration(
                   color: isSelected
@@ -52,8 +52,8 @@ extension _WalletReceiveQrContent on _WalletReceiveQrState {
                   children: [
                     ImageNetWork(
                       imageUrl: cm.config.icon,
-                      width: ScreenUtil().setWidth(32),
-                      height: ScreenUtil().setWidth(32),
+                      width: AppSpacing.space8,
+                      height: AppSpacing.space8,
                       placeholder: 'assets/img/list_default.png',
                     ),
                     SizedBox(width: AppSpacing.space2),
@@ -100,8 +100,8 @@ extension _WalletReceiveQrContent on _WalletReceiveQrState {
             children: [
               ImageNetWork(
                 imageUrl: logoUrl,
-                width: ScreenUtil().setWidth(60.0),
-                height: ScreenUtil().setWidth(60.0),
+                width: 30.0,
+                height: 30.0,
                 placeholder: 'assets/img/list_default.png',
               ),
               SizedBox(width: AppSpacing.space4),
@@ -118,8 +118,8 @@ extension _WalletReceiveQrContent on _WalletReceiveQrState {
           SizedBox(height: AppSpacing.space12),
 
           Container(
-            width: ScreenUtil().setWidth(360.0),
-            height: ScreenUtil().setWidth(360.0),
+            width: 180.0,
+            height: 180.0,
             decoration: BoxDecoration(
               color: Colors.white,
               border: Border.all(
@@ -166,7 +166,7 @@ extension _WalletReceiveQrContent on _WalletReceiveQrState {
     final btnRadius = AppRadius.brMd;
     final btnPadding = EdgeInsets.symmetric(vertical: AppSpacing.space8);
     final btnTextStyle = AppTypography.headline;
-    final iconSize = ScreenUtil().setWidth(36);
+    final iconSize = 18.0;
 
     return Padding(
       padding: EdgeInsets.symmetric(
@@ -245,7 +245,7 @@ extension _WalletReceiveQrContent on _WalletReceiveQrState {
                 tooltip: S.of(context).g_a11y_clear,
                 icon: Icon(
                   Icons.clear,
-                  size: ScreenUtil().setWidth(36),
+                  size: 18.0,
                   color: mainText.withValues(alpha: 0.5),
                 ),
                 onPressed: amountCtrl.clear,

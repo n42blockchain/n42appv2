@@ -15,7 +15,6 @@ import 'package:n42_wallet/features/widgets/sheet_bottom.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class MiningSettings extends StatefulWidget {
   const MiningSettings({super.key});
@@ -259,7 +258,7 @@ class _MiningSettingsState extends State<MiningSettings> {
               context,
               AppThemeKeys.itemBorderColor.name,
             ),
-            width: ScreenUtil().setWidth(1),
+            width: 0.5,
           ),
         ),
         child: Row(
@@ -286,7 +285,7 @@ class _MiningSettingsState extends State<MiningSettings> {
             if (isSelected)
               Icon(
                 Icons.check,
-                size: ScreenUtil().setWidth(48),
+                size: AppSpacing.space12,
                 color: AppColorTokens.of(context).brand,
               ),
           ],

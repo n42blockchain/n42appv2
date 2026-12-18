@@ -12,53 +12,46 @@ mixin _CsvFormatSectionMixin on _CsvValidationMixin {
     final itemBg = AppColorTokens.of(context).bgSurface;
     final subText = AppColorTokens.of(context).textSubtitle;
     final mainText = AppColorTokens.of(context).textPrimary;
-    final scr = ScreenUtil();
-    final pad16 = scr.setWidth(16);
+
+    final pad16 = AppSpacing.space4;
 
     return Container(
       margin: EdgeInsets.all(pad16),
       decoration: BoxDecoration(
         color: blue.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(scr.setWidth(12)),
+        borderRadius: BorderRadius.circular(6.0),
         border: Border.all(color: blue.withValues(alpha: 0.25)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildToggleHeader(blueText, scr, pad16),
+          _buildToggleHeader(blueText, pad16),
           if (_docExpanded) ...[
             Padding(
               padding: EdgeInsets.symmetric(horizontal: pad16),
               child: Divider(height: 1, color: blue.withValues(alpha: 0.2)),
             ),
-            _buildExpandedContent(mainText, subText, itemBg, scr, pad16),
+            _buildExpandedContent(mainText, subText, itemBg, pad16),
           ],
-          _buildActionRow(blueText, scr, pad16),
+          _buildActionRow(blueText, pad16),
         ],
       ),
     );
   }
 
-  Widget _buildToggleHeader(Color blue, ScreenUtil scr, double pad16) {
+  Widget _buildToggleHeader(Color blue, double pad16) {
     return InkWell(
-      borderRadius: BorderRadius.circular(scr.setWidth(12)),
+      borderRadius: BorderRadius.circular(6.0),
       onTap: () => setState(() => _docExpanded = !_docExpanded),
       // Full-width toggle row, at least 44pt tall.
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: AppTouch.target),
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: pad16,
-            vertical: scr.setWidth(12),
-          ),
+          padding: EdgeInsets.symmetric(horizontal: pad16, vertical: 6.0),
           child: Row(
             children: [
-              Icon(
-                Icons.description_outlined,
-                color: blue,
-                size: scr.setWidth(28),
-              ),
-              SizedBox(width: scr.setWidth(8)),
+              Icon(Icons.description_outlined, color: blue, size: 14.0),
+              SizedBox(width: AppSpacing.space2),
               Expanded(
                 child: Text(
                   S.of(context).g_key_batch_csv_format,
@@ -83,11 +76,10 @@ mixin _CsvFormatSectionMixin on _CsvValidationMixin {
     Color mainText,
     Color subText,
     Color itemBg,
-    ScreenUtil scr,
     double pad16,
   ) {
-    final gap6 = SizedBox(height: scr.setWidth(6));
-    final gap12 = SizedBox(height: scr.setWidth(12));
+    final gap6 = SizedBox(height: AppSpacing.space2);
+    final gap12 = SizedBox(height: 6.0);
     final bodyStyle = AppTypography.caption.copyWith(color: subText);
     final fieldStyle = bodyStyle.copyWith(
       fontFamily: 'monospace',
@@ -99,50 +91,43 @@ mixin _CsvFormatSectionMixin on _CsvValidationMixin {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _docSectionTitle(S.of(context).g_ui3_csv_columns, mainText, scr),
+          _docSectionTitle(S.of(context).g_ui3_csv_columns, mainText),
           gap6,
           _docRow(
             'address',
             S.of(context).g_ui3_csv_address_desc,
             fieldStyle,
             bodyStyle,
-            scr,
           ),
           _docRow(
             'amount',
             S.of(context).g_ui3_csv_amount_desc,
             fieldStyle,
             bodyStyle,
-            scr,
           ),
           _docRow(
             'memo',
             S.of(context).g_ui3_csv_memo_desc,
             fieldStyle,
             bodyStyle,
-            scr,
           ),
           gap12,
-          _docSectionTitle(S.of(context).g_ui3_csv_rules, mainText, scr),
+          _docSectionTitle(S.of(context).g_ui3_csv_rules, mainText),
           gap6,
-          _docBullet(S.of(context).g_ui3_csv_rule_header, bodyStyle, scr),
-          _docBullet(S.of(context).g_ui3_csv_rule_comments, bodyStyle, scr),
-          _docBullet(S.of(context).g_ui3_csv_rule_blank, bodyStyle, scr),
-          _docBullet(S.of(context).g_ui3_csv_rule_duplicates, bodyStyle, scr),
-          _docBullet(
-            S.of(context).g_key_batch_max_recipients(200),
-            bodyStyle,
-            scr,
-          ),
+          _docBullet(S.of(context).g_ui3_csv_rule_header, bodyStyle),
+          _docBullet(S.of(context).g_ui3_csv_rule_comments, bodyStyle),
+          _docBullet(S.of(context).g_ui3_csv_rule_blank, bodyStyle),
+          _docBullet(S.of(context).g_ui3_csv_rule_duplicates, bodyStyle),
+          _docBullet(S.of(context).g_key_batch_max_recipients(200), bodyStyle),
           gap12,
-          _docSectionTitle(S.of(context).g_ui3_csv_example, mainText, scr),
+          _docSectionTitle(S.of(context).g_ui3_csv_example, mainText),
           gap6,
           Container(
             width: double.infinity,
-            padding: EdgeInsets.all(scr.setWidth(12)),
+            padding: EdgeInsets.all(6.0),
             decoration: BoxDecoration(
               color: itemBg,
-              borderRadius: BorderRadius.circular(scr.setWidth(8)),
+              borderRadius: BorderRadius.circular(AppSpacing.space2),
             ),
             child: Text(
               '# Batch payment 2026-02-20\n'
@@ -163,9 +148,9 @@ mixin _CsvFormatSectionMixin on _CsvValidationMixin {
     );
   }
 
-  Widget _buildActionRow(Color blue, ScreenUtil scr, double pad16) {
+  Widget _buildActionRow(Color blue, double pad16) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(pad16, 0, pad16, scr.setWidth(12)),
+      padding: EdgeInsets.fromLTRB(pad16, 0, pad16, 6.0),
       child: Row(
         children: [
           Expanded(
@@ -174,27 +159,24 @@ mixin _CsvFormatSectionMixin on _CsvValidationMixin {
               S.of(context).g_ui3_copy_template,
               _copyTemplate,
               blue,
-              scr,
             ),
           ),
-          SizedBox(width: scr.setWidth(8)),
+          SizedBox(width: AppSpacing.space2),
           Expanded(
             child: _actionBtn(
               Icons.paste,
               S.of(context).g_key_166,
               _pasteFromClipboard,
               blue,
-              scr,
             ),
           ),
-          SizedBox(width: scr.setWidth(8)),
+          SizedBox(width: AppSpacing.space2),
           Expanded(
             child: _actionBtn(
               Icons.folder_open,
               S.of(context).g_ui3_pick_file,
               _pickFile,
               blue,
-              scr,
             ),
           ),
         ],
@@ -202,7 +184,7 @@ mixin _CsvFormatSectionMixin on _CsvValidationMixin {
     );
   }
 
-  Widget _docSectionTitle(String title, Color color, ScreenUtil scr) {
+  Widget _docSectionTitle(String title, Color color) {
     return Text(
       title,
       style: AppTypography.caption.copyWith(
@@ -217,26 +199,22 @@ mixin _CsvFormatSectionMixin on _CsvValidationMixin {
     String desc,
     TextStyle fieldStyle,
     TextStyle descStyle,
-    ScreenUtil scr,
   ) {
     return Padding(
-      padding: EdgeInsets.only(bottom: scr.setWidth(4)),
+      padding: EdgeInsets.only(bottom: 2.0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: scr.setWidth(130),
-            child: Text(field, style: fieldStyle),
-          ),
+          SizedBox(width: 65.0, child: Text(field, style: fieldStyle)),
           Expanded(child: Text(desc, style: descStyle)),
         ],
       ),
     );
   }
 
-  Widget _docBullet(String text, TextStyle style, ScreenUtil scr) {
+  Widget _docBullet(String text, TextStyle style) {
     return Padding(
-      padding: EdgeInsets.only(bottom: scr.setWidth(4)),
+      padding: EdgeInsets.only(bottom: 2.0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -252,11 +230,10 @@ mixin _CsvFormatSectionMixin on _CsvValidationMixin {
     String label,
     VoidCallback onTap,
     Color blue,
-    ScreenUtil scr,
   ) {
     return OutlinedButton.icon(
       onPressed: onTap,
-      icon: Icon(icon, size: scr.setWidth(20)),
+      icon: Icon(icon, size: 10.0),
       label: Text(
         label,
         style: AppTypography.captionSm.copyWith(fontWeight: FontWeight.w400),
@@ -264,7 +241,7 @@ mixin _CsvFormatSectionMixin on _CsvValidationMixin {
       style: OutlinedButton.styleFrom(
         foregroundColor: blue,
         side: BorderSide(color: blue.withValues(alpha: 0.4)),
-        padding: EdgeInsets.symmetric(vertical: scr.setWidth(8)),
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
       ),
     );
   }

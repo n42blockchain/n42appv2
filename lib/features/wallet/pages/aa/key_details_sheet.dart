@@ -1,6 +1,6 @@
 // Copyright 2021-2026 N42 Inc. All rights reserved.
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
@@ -19,7 +19,7 @@ class KeyDetailsSheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgSurface,
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(ScreenUtil().setWidth(24)),
+          top: Radius.circular(AppSpacing.space6),
         ),
       ),
       child: Column(
@@ -28,8 +28,8 @@ class KeyDetailsSheet extends StatelessWidget {
         children: [
           Center(
             child: Container(
-              width: ScreenUtil().setWidth(40),
-              height: ScreenUtil().setWidth(4),
+              width: 20.0,
+              height: 2.0,
               decoration: BoxDecoration(
                 color: AppColorTokens.of(context).textTertiary.withAlpha(50),
                 borderRadius: BorderRadius.circular(2),

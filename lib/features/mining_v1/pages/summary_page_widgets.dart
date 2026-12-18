@@ -5,7 +5,7 @@ part of 'summary_page.dart';
 mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
   Widget buildBarChart(BuildContext context) {
     const defaultBlue = Color.fromRGBO(25, 118, 249, 0.1);
-    final barWidth = ScreenUtil().setWidth(20);
+    final barWidth = 10.0;
 
     return ChartHistogram(
       isLoading: isLoading7DayData,
@@ -36,7 +36,7 @@ mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
           color: AppColorTokens.of(context).textItem,
           fontWeight: FontWeight.w600,
         ),
-        space: ScreenUtil().setWidth(36),
+        space: 18.0,
       ),
       alertMessageGroups: alertMessageList,
     );
@@ -152,7 +152,7 @@ mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
                   context,
                   AppThemeKeys.mainButtonBgColor3.name,
                 ),
-                borderRadius: BorderRadius.circular(ScreenUtil().setWidth(86)),
+                borderRadius: BorderRadius.circular(43.0),
               ),
               padding: EdgeInsets.symmetric(
                 horizontal: AppSpacing.space4,
@@ -193,9 +193,9 @@ mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
               if (rewardsList.isEmpty)
                 Column(
                   children: [
-                    SizedBox(height: ScreenUtil().setWidth(180)),
+                    SizedBox(height: 90.0),
                     EmptyView(),
-                    SizedBox(height: ScreenUtil().setWidth(180)),
+                    SizedBox(height: 90.0),
                   ],
                 ),
               ListView.builder(
@@ -236,7 +236,7 @@ mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
     );
 
     return Container(
-      height: ScreenUtil().setWidth(72),
+      height: 36.0,
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
@@ -249,15 +249,15 @@ mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
           ],
         ),
         borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(ScreenUtil().setWidth(16)),
-          topRight: Radius.circular(ScreenUtil().setWidth(16)),
+          topLeft: Radius.circular(AppSpacing.space4),
+          topRight: Radius.circular(AppSpacing.space4),
         ),
       ),
       child: Row(
         children: [
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(left: ScreenUtil().setWidth(48)),
+              padding: EdgeInsets.only(left: AppSpacing.space12),
               child: Text(
                 S.of(context).g_key_wallet_k54,
                 style: headerStyle,
@@ -274,7 +274,7 @@ mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
           ),
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(right: ScreenUtil().setWidth(48)),
+              padding: EdgeInsets.only(right: AppSpacing.space12),
               child: Text(
                 S.of(context).g_key_wallet_k25,
                 style: headerStyle,

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/features/mining_v2/api/mining_api.dart';
 import 'package:n42_wallet/features/mining_v2/pages/key_management/data_encryption.dart';
@@ -102,12 +102,12 @@ class _MiningOutputPkState extends State<MiningOutputPk> {
 
   Widget _buildObscureToggle() {
     return Container(
-      width: ScreenUtil().setWidth(50.0),
-      height: ScreenUtil().setWidth(50.0),
+      width: AppSpacing.space12,
+      height: AppSpacing.space12,
       alignment: Alignment.center,
       child: Image.asset(
         'assets/login/${obscure ? "icon_denglu_yincang" : "icon_denglu_xianshi"}.png',
-        width: ScreenUtil().setWidth(34.0),
+        width: AppSpacing.space8,
         color: AppColorTokens.of(context).brand,
       ),
     );

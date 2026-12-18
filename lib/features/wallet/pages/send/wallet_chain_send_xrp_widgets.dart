@@ -81,17 +81,17 @@ mixin _XrpSendWidgetsMixin on _XrpSendLogicMixin {
             },
             maxLines: 3,
             errorMessage: toErrorMessage,
-            height: ScreenUtil().setWidth(170.0),
+            height: 85.0,
             // Icon-only field action: the tooltip doubles as its spoken label.
             rightWidget1: Tooltip(
               message: S.of(context).g_key_108,
               child: Container(
-                width: ScreenUtil().setWidth(60.0),
-                height: ScreenUtil().setWidth(60.0),
-                padding: EdgeInsets.all(ScreenUtil().setWidth(5.0)),
+                width: 30.0,
+                height: 30.0,
+                padding: EdgeInsets.all(AppSpacing.space2),
                 child: Icon(
                   Icons.add,
-                  size: ScreenUtil().setWidth(50.0),
+                  size: AppSpacing.space12,
                   color: _themeColor(AppThemeKeys.mainBlueColor.name),
                 ),
               ),
@@ -113,16 +113,14 @@ mixin _XrpSendWidgetsMixin on _XrpSendLogicMixin {
         children: [
           Padding(
             padding: EdgeInsets.only(
-              left: ScreenUtil().setWidth(30.0),
-              right: ScreenUtil().setWidth(30.0),
-              top: ScreenUtil().setWidth(30.0),
+              left: AppSpacing.space8,
+              right: AppSpacing.space8,
+              top: AppSpacing.space8,
             ),
             child: Row(
               children: [
                 ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: ScreenUtil().setWidth(200),
-                  ),
+                  constraints: BoxConstraints(maxWidth: 100.0),
                   child: Text(
                     S.of(context).g_key_44,
                     style: AppTypography.body.copyWith(
@@ -137,7 +135,7 @@ mixin _XrpSendWidgetsMixin on _XrpSendLogicMixin {
             ),
           ),
           Container(
-            margin: EdgeInsets.only(top: ScreenUtil().setWidth(20.0)),
+            margin: EdgeInsets.only(top: 10.0),
             decoration: BoxDecoration(
               borderRadius: AppRadius.brMd,
               color: itemBgColor,
@@ -162,11 +160,11 @@ mixin _XrpSendWidgetsMixin on _XrpSendLogicMixin {
                     FocusScope.of(context).requestFocus(toNode);
                   },
                   fontSize: AppTypography.displayXl.fontSize,
-                  height: ScreenUtil().setWidth(120.0),
+                  height: 60.0,
                   boxShadow: const BoxShadow(color: Colors.transparent),
                   borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(ScreenUtil().setWidth(16.0)),
-                    topRight: Radius.circular(ScreenUtil().setWidth(16.0)),
+                    topLeft: Radius.circular(AppSpacing.space4),
+                    topRight: Radius.circular(AppSpacing.space4),
                   ),
                   bgColor: itemBgColor,
                   errorMessage: amountErrorMessage,
@@ -174,17 +172,15 @@ mixin _XrpSendWidgetsMixin on _XrpSendLogicMixin {
                     horizontal: AppSpacing.space8,
                   ),
                   rightWidget1: Container(
-                    margin: EdgeInsets.only(left: ScreenUtil().setWidth(10.0)),
-                    height: ScreenUtil().setWidth(60.0),
+                    margin: EdgeInsets.only(left: AppSpacing.space2),
+                    height: 30.0,
                     padding: EdgeInsets.symmetric(
                       horizontal: AppSpacing.space4,
                     ),
                     decoration: BoxDecoration(
                       // Text-safe brand fill (white on plain brand ~4.0:1).
                       color: AppColorTokens.of(context).brandFill,
-                      borderRadius: BorderRadius.all(
-                        Radius.circular(ScreenUtil().setWidth(60.0)),
-                      ),
+                      borderRadius: BorderRadius.all(Radius.circular(30.0)),
                     ),
                     alignment: Alignment.center,
                     child: Text(
@@ -196,11 +192,7 @@ mixin _XrpSendWidgetsMixin on _XrpSendLogicMixin {
                   ),
                   rightOnTap1: maxTag,
                 ),
-                Divider(
-                  height: ScreenUtil().setWidth(1.0),
-                  indent: ScreenUtil().setWidth(20.0),
-                  endIndent: ScreenUtil().setWidth(20.0),
-                ),
+                Divider(height: 0.5, indent: 10.0, endIndent: 10.0),
                 ownerAddress(),
               ],
             ),
@@ -332,9 +324,9 @@ mixin _XrpSendWidgetsMixin on _XrpSendLogicMixin {
     return Container(
       alignment: Alignment.center,
       margin: EdgeInsets.only(
-        top: ScreenUtil().setWidth(30.0),
-        left: ScreenUtil().setWidth(30.0),
-        right: ScreenUtil().setWidth(30.0),
+        top: AppSpacing.space8,
+        left: AppSpacing.space8,
+        right: AppSpacing.space8,
       ),
       padding: EdgeInsets.all(AppSpacing.space8),
       decoration: BoxDecoration(
@@ -378,8 +370,8 @@ mixin _XrpSendWidgetsMixin on _XrpSendLogicMixin {
                       children: [
                         if (accountXrp['load'] == Load.loading)
                           SizedBox(
-                            height: ScreenUtil().setWidth(30.0),
-                            width: ScreenUtil().setWidth(30.0),
+                            height: AppSpacing.space8,
+                            width: AppSpacing.space8,
                             child: CircularProgressIndicator(color: whiteColor),
                           ),
                         Flexible(

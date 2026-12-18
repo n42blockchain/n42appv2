@@ -12,7 +12,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 import 'package:n42_wallet/features/wallet/pages/wallet_manage/edit_wallet_password_utils.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class EditWalletPassword extends ConsumerStatefulWidget {
   final WalletInfo walletInfo;
@@ -64,18 +63,15 @@ class _EditWalletPasswordState extends ConsumerState<EditWalletPassword> {
     EdgeInsets? margin,
   }) {
     return Container(
-      constraints: BoxConstraints(minHeight: ScreenUtil().setWidth(108.0)),
+      constraints: BoxConstraints(minHeight: 54.0),
       margin:
           margin ??
-          EdgeInsets.only(
-            top: ScreenUtil().setWidth(10),
-            bottom: ScreenUtil().setWidth(20),
-          ),
+          EdgeInsets.only(top: AppSpacing.space2, bottom: AppSpacing.space4),
       width: double.infinity,
       child: textFieldStyle3(
         context,
         onEditingComplete: onEditingComplete,
-        height: ScreenUtil().setWidth(108.0),
+        height: 54.0,
         controller: controller,
         focusNode: focusNode,
         hintText: hintText,
@@ -95,12 +91,12 @@ class _EditWalletPasswordState extends ConsumerState<EditWalletPassword> {
               ? S.of(context).g_a11y_show_password
               : S.of(context).g_a11y_hide_password,
           child: Container(
-            width: ScreenUtil().setWidth(50.0),
-            height: ScreenUtil().setWidth(50.0),
+            width: AppSpacing.space12,
+            height: AppSpacing.space12,
             alignment: Alignment.center,
             child: Image.asset(
               'assets/login/${obscure ? "icon_denglu_yincang" : "icon_denglu_xianshi"}.png',
-              width: ScreenUtil().setWidth(34.0),
+              width: AppSpacing.space8,
               color: AppColorTokens.of(context).brand,
             ),
           ),
@@ -247,7 +243,7 @@ class _EditWalletPasswordState extends ConsumerState<EditWalletPassword> {
                             setState(() => showPwd2 = !showPwd2),
                         onEditingComplete: () =>
                             FocusScope.of(context).unfocus(),
-                        margin: EdgeInsets.only(top: ScreenUtil().setWidth(10)),
+                        margin: EdgeInsets.only(top: AppSpacing.space2),
                       ),
                       // Room for the bottom bar: 48pt button + padding.
                       SizedBox(

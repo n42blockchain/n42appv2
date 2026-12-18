@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/pages/market/market_price_format_utils.dart';
@@ -169,12 +169,19 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
         margin: EdgeInsets.only(top: MediaQuery.of(context).size.height * 0.35),
         decoration: BoxDecoration(
           color: bgColor,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.md),
+          ),
         ),
-        padding: EdgeInsets.fromLTRB(24.w, 16.h, 24.w, 24.h + bottomPad),
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.space6,
+          AppSpacing.space4,
+          AppSpacing.space6,
+          AppSpacing.space6 + bottomPad,
+        ),
         child: _loading
             ? SizedBox(
-                height: 160.h,
+                height: 80.0,
                 child: const Center(child: CircularProgressIndicator()),
               )
             // Scrolls so the save button stays reachable above the keyboard.
@@ -185,23 +192,23 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                   children: [
                     Center(
                       child: Container(
-                        width: 40.w,
-                        height: 4.h,
+                        width: 20.0,
+                        height: AppSpacing.space2,
                         decoration: BoxDecoration(
                           color: dividerColor,
-                          borderRadius: BorderRadius.circular(2.r),
+                          borderRadius: BorderRadius.circular(1.0),
                         ),
                       ),
                     ),
-                    SizedBox(height: 16.h),
+                    SizedBox(height: AppSpacing.space4),
                     Row(
                       children: [
                         Icon(
                           Icons.notifications_outlined,
                           color: accentColor,
-                          size: 22.sp,
+                          size: 11.0,
                         ),
-                        SizedBox(width: 8.w),
+                        SizedBox(width: AppSpacing.space2),
                         Expanded(
                           child: Text(
                             S
@@ -240,7 +247,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                     ),
 
                     if (widget.currentPrice > 0) ...[
-                      SizedBox(height: 4.h),
+                      SizedBox(height: AppSpacing.space2),
                       Text(
                         S
                             .of(context)
@@ -253,7 +260,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                         ),
                       ),
                     ],
-                    SizedBox(height: 20.h),
+                    SizedBox(height: AppSpacing.space4),
 
                     Text(
                       S.of(context).g_alert_direction,
@@ -262,7 +269,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                         color: subColor,
                       ),
                     ),
-                    SizedBox(height: 8.h),
+                    SizedBox(height: AppSpacing.space2),
                     Row(
                       children: [
                         Expanded(
@@ -275,7 +282,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                             dividerColor: dividerColor,
                           ),
                         ),
-                        SizedBox(width: 10.w),
+                        SizedBox(width: AppSpacing.space2),
                         Expanded(
                           child: _DirectionChip(
                             label: S.of(context).g_alert_below,
@@ -288,7 +295,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                         ),
                       ],
                     ),
-                    SizedBox(height: 20.h),
+                    SizedBox(height: AppSpacing.space4),
 
                     Text(
                       S.of(context).g_alert_target_price,
@@ -297,7 +304,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                         color: subColor,
                       ),
                     ),
-                    SizedBox(height: 8.h),
+                    SizedBox(height: AppSpacing.space2),
                     TextField(
                       controller: _priceCtrl,
                       keyboardType: const TextInputType.numberWithOptions(
@@ -329,15 +336,15 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                           AppThemeKeys.itemBgColor2.name,
                         ),
                         contentPadding: EdgeInsets.symmetric(
-                          horizontal: 14.w,
-                          vertical: 14.h,
+                          horizontal: AppSpacing.space4,
+                          vertical: AppSpacing.space4,
                         ),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10.r),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                           borderSide: BorderSide.none,
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10.r),
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
                           borderSide: BorderSide(
                             color: accentColor,
                             width: 1.5,
@@ -345,7 +352,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                         ),
                       ),
                     ),
-                    SizedBox(height: 20.h),
+                    SizedBox(height: AppSpacing.space4),
 
                     Row(
                       children: [
@@ -368,11 +375,11 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                         ),
                       ],
                     ),
-                    SizedBox(height: 24.h),
+                    SizedBox(height: AppSpacing.space6),
 
                     SizedBox(
                       width: double.infinity,
-                      // 96.h≈48dp（§2.1 Primary 标准高，44dp 触控红线）; clamped
+                      // 48.0≈48dp（§2.1 Primary 标准高，44dp 触控红线）; clamped
                       // so it stays >= 44pt on 320pt screens.
                       height: AppTouch.scaled(96),
                       child: ElevatedButton(
@@ -388,8 +395,8 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                         ),
                         child: _saving
                             ? SizedBox(
-                                width: 20.w,
-                                height: 20.h,
+                                width: AppSpacing.space4,
+                                height: AppSpacing.space4,
                                 child: const CircularProgressIndicator(
                                   color: Colors.white,
                                   strokeWidth: 2,
@@ -437,7 +444,7 @@ class _DirectionChip extends StatelessWidget {
         borderRadius: AppRadius.brSm,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          // >=88.h（44dp 触控红线）
+          // >=44.0（44dp 触控红线）
           constraints: BoxConstraints(minHeight: AppTouch.target),
           alignment: Alignment.center,
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
@@ -456,7 +463,7 @@ class _DirectionChip extends StatelessWidget {
             children: [
               if (selected) ...[
                 // 选中态配图标——不靠颜色单独传达（§2.6）
-                Icon(Icons.check, size: 28.sp, color: accentColor),
+                Icon(Icons.check, size: 14.0, color: accentColor),
                 SizedBox(width: AppSpacing.space2),
               ],
               Flexible(

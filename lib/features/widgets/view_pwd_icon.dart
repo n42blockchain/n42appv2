@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -16,7 +16,7 @@ class _ViewPwdIconState extends State<ViewPwdIcon> {
 
   final Widget yincang = Image.asset(
     'assets/login/icon_denglu_yincang.png',
-    width: ScreenUtil().setWidth(34),
+    width: AppSpacing.space8,
   );
 
   @override
@@ -27,7 +27,7 @@ class _ViewPwdIconState extends State<ViewPwdIcon> {
       color: Theme.of(context).brightness == Brightness.light
           ? AppColorTokens.of(context).textSecondary
           : Colors.white,
-      width: ScreenUtil().setWidth(34),
+      width: AppSpacing.space8,
     );
     // AppTapArea: visible press feedback plus a state-aware label for the
     // icon-only toggle (isPressed == password shown).

@@ -46,12 +46,7 @@ void main() {
   }
 
   Future<String> sign(String name, String coin, String path, Map data) async {
-    final out = await t.signTransaction(
-      coin,
-      path,
-      data,
-      mnemonic: _mnemonic,
-    );
+    final out = await t.signTransaction(coin, path, data, mnemonic: _mnemonic);
     debugPrint('VECTOR $name $out');
     expect(out, isNotEmpty, reason: '$name signing failed');
     return out;
@@ -75,7 +70,10 @@ void main() {
     // DestinationTag = UInt32 field 14 → header 0x2E, then the tag.
     expect(tagged.toLowerCase(), contains('2e075bcd15'));
     // WalletCore 4.10 omits a zero tag. Refuse that payment before signing.
-    expect(await t.signTransaction('XRP', path, data(0), mnemonic: _mnemonic), isEmpty);
+    expect(
+      await t.signTransaction('XRP', path, data(0), mnemonic: _mnemonic),
+      isEmpty,
+    );
     final plain = await sign('xrp_notag', 'XRP', path, data(null));
     expect(plain.toLowerCase(), isNot(contains('2e075bcd15')));
   });

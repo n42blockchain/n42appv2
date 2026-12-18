@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/security/dapp_security_service.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -54,13 +54,13 @@ class DAppSecurityIcon extends StatelessWidget {
       return Icon(
         Icons.search,
         color: AppColorTokens.of(context).brand,
-        size: size.sp,
+        size: size,
       );
     }
     return Icon(
       _levelIcon(info!.level),
       color: Color(info!.level.colorValue),
-      size: size.sp,
+      size: size,
       // The level is shown only by icon and color; name it for screen readers.
       semanticLabel: _levelLabel(context, info!.level),
     );
@@ -98,17 +98,20 @@ class DAppSecurityBadge extends StatelessWidget {
     );
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space2,
+        vertical: AppSpacing.space2,
+      ),
       decoration: BoxDecoration(
         color: bgColor,
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: color.withAlpha(60)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(_levelIcon(info.level), color: color, size: 24.sp),
-          SizedBox(width: 6.w),
+          Icon(_levelIcon(info.level), color: color, size: 12.0),
+          SizedBox(width: AppSpacing.space2),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -155,15 +158,18 @@ class DAppMethodChips extends StatelessWidget {
         : methods;
 
     return Wrap(
-      spacing: 6.w,
-      runSpacing: 4.h,
+      spacing: AppSpacing.space2,
+      runSpacing: AppSpacing.space2,
       children: shown.map((m) {
         final short = _shortName(m);
         return Container(
-          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.space2,
+            vertical: 1.5,
+          ),
           decoration: BoxDecoration(
             color: subColor.withAlpha(20),
-            borderRadius: BorderRadius.circular(6.r),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           child: Text(
             short,

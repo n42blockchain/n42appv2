@@ -80,7 +80,7 @@ class _CoinTile extends StatelessWidget {
   }
 
   Widget _coinAvatar(BuildContext context, String url, String symbol) {
-    final size = 44.w;
+    final size = AppSpacing.space12;
     final tokens = AppColorTokens.of(context);
     final initial = symbol.trim().isEmpty
         ? '?'
@@ -161,8 +161,8 @@ class _CoinTile extends StatelessWidget {
                     top: -AppSpacing.space2,
                     child: Container(
                       padding: EdgeInsets.symmetric(
-                        horizontal: 5.w,
-                        vertical: 1.h,
+                        horizontal: AppSpacing.space2,
+                        vertical: 0.5,
                       ),
                       decoration: BoxDecoration(
                         color: tokens.border.withAlpha(110),
@@ -197,7 +197,7 @@ class _CoinTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  SizedBox(height: 3.h),
+                  SizedBox(height: 1.5),
                   Text(
                     _symbol.toUpperCase(),
                     style: AppTypography.captionSm.copyWith(
@@ -211,7 +211,7 @@ class _CoinTile extends StatelessWidget {
             if (showPrice) ...[
               SizedBox(width: AppSpacing.space4),
               ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: 104.w),
+                constraints: BoxConstraints(maxWidth: 52.0),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerRight,
@@ -226,11 +226,11 @@ class _CoinTile extends StatelessWidget {
                           color: textColor,
                         ),
                       ),
-                      SizedBox(height: 3.h),
+                      SizedBox(height: 1.5),
                       Container(
                         padding: EdgeInsets.symmetric(
-                          horizontal: 6.w,
-                          vertical: 2.h,
+                          horizontal: AppSpacing.space2,
+                          vertical: 1.0,
                         ),
                         decoration: BoxDecoration(
                           color: pctColor.withValues(alpha: 0.12),
@@ -252,8 +252,8 @@ class _CoinTile extends StatelessWidget {
             SizedBox(width: AppSpacing.space2),
             if (_coinId.isNotEmpty)
               SizedBox(
-                width: 40.w,
-                height: 40.h,
+                width: 20.0,
+                height: 20.0,
                 child: IconButton(
                   tooltip: S.of(context).g_alert_set,
                   onPressed: () => onSetAlert(context, coin),
@@ -262,28 +262,28 @@ class _CoinTile extends StatelessWidget {
                         ? Icons.notifications_active_rounded
                         : Icons.notifications_none_rounded,
                     color: alertActive ? tokens.brand : subColor,
-                    size: 24.sp,
+                    size: 12.0,
                   ),
                   padding: EdgeInsets.zero,
                   constraints: BoxConstraints.tightFor(
-                    width: 40.w,
-                    height: 40.h,
+                    width: 20.0,
+                    height: 20.0,
                   ),
                 ),
               ),
             SizedBox(
-              width: 40.w,
-              height: 40.h,
+              width: 20.0,
+              height: 20.0,
               child: IconButton(
                 tooltip: S.of(context).g_market_watchlist,
                 onPressed: () => onToggleWatchlist(_symbol),
                 icon: Icon(
                   inWatchlist ? Icons.star_rounded : Icons.star_outline_rounded,
                   color: inWatchlist ? AppColorTokens.highlight : subColor,
-                  size: 26.sp,
+                  size: 13.0,
                 ),
                 padding: EdgeInsets.zero,
-                constraints: BoxConstraints.tightFor(width: 40.w, height: 40.h),
+                constraints: BoxConstraints.tightFor(width: 20.0, height: 20.0),
               ),
             ),
           ],
@@ -335,11 +335,11 @@ class _EmptyState extends StatelessWidget {
               ),
               child: Icon(
                 isError ? Icons.error_outline_rounded : icon,
-                size: 48.sp,
+                size: 24.0,
                 color: isError ? tokens.danger : subColor.withAlpha(160),
               ),
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: AppSpacing.space4),
             Text(
               isError ? S.of(context).g_key_5 : message,
               textAlign: TextAlign.center,
@@ -349,7 +349,7 @@ class _EmptyState extends StatelessWidget {
               ),
             ),
             if (isError) ...[
-              SizedBox(height: 6.h),
+              SizedBox(height: AppSpacing.space2),
               Text(
                 error!,
                 textAlign: TextAlign.center,
@@ -363,7 +363,7 @@ class _EmptyState extends StatelessWidget {
                 onPressed: onRefresh == null
                     ? null
                     : () => unawaited(onRefresh!()),
-                icon: Icon(Icons.refresh, size: 18.sp),
+                icon: Icon(Icons.refresh, size: 9.0),
                 label: Text(S.of(context).g_key_retry),
               ),
             ],
@@ -415,8 +415,8 @@ class _CoinTileSkeleton extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 44.w,
-            height: 44.w,
+            width: AppSpacing.space12,
+            height: AppSpacing.space12,
             decoration: BoxDecoration(color: fill, shape: BoxShape.circle),
           ),
           SizedBox(width: AppSpacing.space6),
@@ -425,17 +425,17 @@ class _CoinTileSkeleton extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  width: 96.w,
-                  height: 12.h,
+                  width: 48.0,
+                  height: AppSpacing.space2,
                   decoration: BoxDecoration(
                     color: fill,
                     borderRadius: AppRadius.brSm,
                   ),
                 ),
-                SizedBox(height: 6.h),
+                SizedBox(height: AppSpacing.space2),
                 Container(
-                  width: 48.w,
-                  height: 10.h,
+                  width: AppSpacing.space12,
+                  height: AppSpacing.space2,
                   decoration: BoxDecoration(
                     color: fill,
                     borderRadius: AppRadius.brSm,
@@ -445,8 +445,8 @@ class _CoinTileSkeleton extends StatelessWidget {
             ),
           ),
           Container(
-            width: 72.w,
-            height: 12.h,
+            width: 36.0,
+            height: AppSpacing.space2,
             decoration: BoxDecoration(
               color: fill,
               borderRadius: AppRadius.brSm,
@@ -454,8 +454,8 @@ class _CoinTileSkeleton extends StatelessWidget {
           ),
           SizedBox(width: AppSpacing.space6),
           Container(
-            width: 24.w,
-            height: 24.w,
+            width: AppSpacing.space6,
+            height: AppSpacing.space6,
             decoration: BoxDecoration(color: fill, shape: BoxShape.circle),
           ),
         ],
@@ -505,7 +505,7 @@ class _FearGreedStrip extends StatelessWidget {
                     fontWeight: FontWeight.w400,
                   ),
                 ),
-                SizedBox(height: 2.h),
+                SizedBox(height: 1.0),
                 Text(
                   '${data.classification} · ${data.value}',
                   style: AppTypography.caption.copyWith(
@@ -520,8 +520,8 @@ class _FearGreedStrip extends StatelessWidget {
           ),
           SizedBox(width: AppSpacing.space6),
           SizedBox(
-            width: 72.w,
-            height: 6.h,
+            width: 36.0,
+            height: AppSpacing.space2,
             child: Stack(
               children: [
                 Container(

@@ -6,7 +6,7 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet/models/gas_estimate_model.dart';
@@ -234,20 +234,19 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
   Widget _buildNetworkStatus(BuildContext context) {
     final baseFee = _gasEstimate.baseFee;
     final status = _resolveNetworkStatus(context);
-    final su = ScreenUtil();
 
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: su.setWidth(30)),
-      padding: EdgeInsets.all(su.setWidth(20)),
+      margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+      padding: EdgeInsets.all(10.0),
       decoration: BoxDecoration(
         color: status.color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(su.setWidth(12)),
+        borderRadius: BorderRadius.circular(6.0),
         border: Border.all(color: status.color.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
-          Icon(status.icon, color: status.color, size: su.setWidth(40)),
-          SizedBox(width: su.setWidth(12)),
+          Icon(status.icon, color: status.color, size: 20.0),
+          SizedBox(width: 6.0),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -307,16 +306,15 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
   }
 
   Widget _buildCustomInputs(BuildContext context) {
-    final su = ScreenUtil();
     final l10n = S.of(context);
-    final gap = SizedBox(height: su.setWidth(20));
+    final gap = SizedBox(height: 10.0);
 
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: su.setWidth(30)),
-      padding: EdgeInsets.all(su.setWidth(20)),
+      margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+      padding: EdgeInsets.all(10.0),
       decoration: BoxDecoration(
         color: _themeColor(context, AppThemeKeys.itemBgColor),
-        borderRadius: BorderRadius.circular(su.setWidth(16)),
+        borderRadius: BorderRadius.circular(AppSpacing.space4),
       ),
       child: Column(
         children: [
@@ -359,7 +357,6 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
     required TextEditingController controller,
     required String suffix,
   }) {
-    final su = ScreenUtil();
     final subtitleColor = _themeColor(
       context,
       AppThemeKeys.itemSubtitleTextColor,
@@ -369,20 +366,20 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: AppTypography.bodySm.copyWith(color: subtitleColor)),
-        SizedBox(height: su.setWidth(8)),
+        SizedBox(height: AppSpacing.space2),
         TextField(
           controller: controller,
           keyboardType: TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [_numericFilter],
           decoration: InputDecoration(
             contentPadding: EdgeInsets.symmetric(
-              horizontal: su.setWidth(20),
-              vertical: su.setWidth(16),
+              horizontal: 10.0,
+              vertical: AppSpacing.space4,
             ),
             filled: true,
             fillColor: _themeColor(context, AppThemeKeys.backGroundColor),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(su.setWidth(12)),
+              borderRadius: BorderRadius.circular(6.0),
               borderSide: BorderSide.none,
             ),
             suffixText: suffix,
@@ -400,10 +397,9 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
   Widget _buildConfirmButton(BuildContext context) {
     final totalFee = _calculateTotalFee() + (widget.l1DataFee ?? BigInt.zero);
     final formatted = toEther(totalFee.toString(), _gasEstimate.decimals);
-    final su = ScreenUtil();
 
     return Container(
-      padding: EdgeInsets.all(su.setWidth(30)),
+      padding: EdgeInsets.all(AppSpacing.space8),
       decoration: BoxDecoration(
         color: _themeColor(context, AppThemeKeys.backGroundColor),
         border: Border(
@@ -437,7 +433,7 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
               ),
             ],
           ),
-          SizedBox(height: su.setWidth(20)),
+          SizedBox(height: 10.0),
           SizedBox(
             width: double.infinity,
             height: AppTouch.target,

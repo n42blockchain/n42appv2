@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/config/app_config.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -60,7 +60,7 @@ mixin EarnPageSectionsMixin
           SizedBox(height: AppSpacing.space4),
           // 大功能卡片 — 横向滚动
           SizedBox(
-            height: ScreenUtil().setWidth(230),
+            height: 115.0,
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [

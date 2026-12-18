@@ -2,7 +2,7 @@ import 'package:web3auth_flutter/input.dart' show UserCancelledException;
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider;
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/wallet/mpc/mpc_provider.dart';
@@ -201,7 +201,7 @@ class _CreateMpcWalletState extends ConsumerState<CreateMpcWallet> {
               // Login options
               ...(_loginOptions.map(
                 (opt) => Padding(
-                  padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(16)),
+                  padding: EdgeInsets.only(bottom: AppSpacing.space4),
                   child: _buildLoginButton(
                     type: opt.type,
                     icon: opt.icon,

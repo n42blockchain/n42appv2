@@ -2,7 +2,6 @@ import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ItemWallet extends StatelessWidget {
   final String iconPath;
@@ -23,15 +22,15 @@ class ItemWallet extends StatelessWidget {
     if (coinType == CoinType.N.name) {
       return Image.asset(
         'assets/img/ast.png',
-        width: ScreenUtil().setWidth(52.0),
-        height: ScreenUtil().setWidth(52.0),
+        width: 26.0,
+        height: 26.0,
         fit: BoxFit.cover,
       );
     }
     return ImageNetWork(
       imageUrl: iconPath,
-      width: ScreenUtil().setWidth(52.0),
-      height: ScreenUtil().setWidth(52.0),
+      width: 26.0,
+      height: 26.0,
       placeholder: "assets/img/list_default.png",
     );
   }
@@ -89,7 +88,7 @@ class ItemWallet extends StatelessWidget {
                 SizedBox(width: AppSpacing.space6),
                 Icon(
                   Icons.arrow_forward_ios_sharp,
-                  size: ScreenUtil().setWidth(30.0),
+                  size: AppSpacing.space8,
                   color: AppColorTokens.of(context).textPrimary,
                 ),
               ],

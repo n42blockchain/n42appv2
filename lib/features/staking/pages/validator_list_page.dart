@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -180,8 +180,8 @@ class _ValidatorListPageState extends State<ValidatorListPage> {
     return Container(
       margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
       child: Wrap(
-        spacing: ScreenUtil().setWidth(8),
-        runSpacing: ScreenUtil().setWidth(8),
+        spacing: AppSpacing.space2,
+        runSpacing: AppSpacing.space2,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(
@@ -244,7 +244,7 @@ class _ValidatorListPageState extends State<ValidatorListPage> {
               SizedBox(width: AppSpacing.space2),
               Icon(
                 _sortAscending ? Icons.arrow_upward : Icons.arrow_downward,
-                size: ScreenUtil().setWidth(20),
+                size: 10.0,
                 color: Colors.white,
               ),
             ],
@@ -260,7 +260,7 @@ class _ValidatorListPageState extends State<ValidatorListPage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.search_off, size: ScreenUtil().setWidth(80), color: color),
+          Icon(Icons.search_off, size: 40.0, color: color),
           SizedBox(height: AppSpacing.space4),
           Text(
             S.of(context).g_key_stake_no_validators,
@@ -279,10 +279,10 @@ class _ValidatorListPageState extends State<ValidatorListPage> {
   ) {
     final blue = _blueColor();
     final textColor = _mainTextColor();
-    final logoSize = ScreenUtil().setWidth(48);
+    final logoSize = AppSpacing.space12;
 
     return Padding(
-      padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(12)),
+      padding: EdgeInsets.only(bottom: 6.0),
       child: InkWell(
         onTap: () => Navigator.pop(context, validator),
         borderRadius: AppRadius.brMd,
@@ -298,8 +298,8 @@ class _ValidatorListPageState extends State<ValidatorListPage> {
             children: [
               // 排名
               Container(
-                width: ScreenUtil().setWidth(40),
-                height: ScreenUtil().setWidth(40),
+                width: 20.0,
+                height: 20.0,
                 decoration: BoxDecoration(
                   color: rank <= 3 ? _getRankColor(rank) : blue.withAlpha(50),
                   shape: BoxShape.circle,
@@ -360,8 +360,8 @@ class _ValidatorListPageState extends State<ValidatorListPage> {
                         ),
                         if (validator.isActive)
                           Container(
-                            width: ScreenUtil().setWidth(12),
-                            height: ScreenUtil().setWidth(12),
+                            width: 6.0,
+                            height: 6.0,
                             decoration: BoxDecoration(
                               color: AppColorTokens.of(context).success,
                               shape: BoxShape.circle,
@@ -400,11 +400,7 @@ class _ValidatorListPageState extends State<ValidatorListPage> {
 
               // 选中标记
               if (isSelected)
-                Icon(
-                  Icons.check_circle,
-                  color: blue,
-                  size: ScreenUtil().setWidth(36),
-                ),
+                Icon(Icons.check_circle, color: blue, size: AppSpacing.space8),
             ],
           ),
         ),
@@ -413,7 +409,7 @@ class _ValidatorListPageState extends State<ValidatorListPage> {
   }
 
   Widget _buildDefaultValidatorLogo(BuildContext context, Validator validator) {
-    final size = ScreenUtil().setWidth(48);
+    final size = AppSpacing.space12;
     return Container(
       width: size,
       height: size,

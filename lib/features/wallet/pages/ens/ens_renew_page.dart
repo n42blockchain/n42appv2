@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet/services/ens_expiry_reminder_service.dart';
@@ -216,11 +216,7 @@ class _EnsRenewPageState extends State<EnsRenewPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                statusIcon,
-                size: ScreenUtil().setWidth(20),
-                color: statusColor,
-              ),
+              Icon(statusIcon, size: AppSpacing.space4, color: statusColor),
               SizedBox(width: AppSpacing.space2),
               Flexible(
                 child: Text(
@@ -257,9 +253,7 @@ class _EnsRenewPageState extends State<EnsRenewPage> {
               child: GestureDetector(
                 onTap: () => _onYearsChanged(years),
                 child: Container(
-                  margin: EdgeInsets.only(
-                    right: years != 5 ? ScreenUtil().setWidth(12) : 0,
-                  ),
+                  margin: EdgeInsets.only(right: years != 5 ? 6.0 : 0),
                   // 44pt minimum height (was 36pt).
                   constraints: BoxConstraints(minHeight: AppTouch.minTarget),
                   alignment: Alignment.center,
@@ -335,7 +329,7 @@ class _EnsRenewPageState extends State<EnsRenewPage> {
             padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
             child: Icon(
               Icons.arrow_downward,
-              size: ScreenUtil().setWidth(24),
+              size: AppSpacing.space6,
               color: AppColorTokens.of(context).success,
             ),
           ),
@@ -397,8 +391,8 @@ class _EnsRenewPageState extends State<EnsRenewPage> {
       ),
       child: _isRenewing
           ? SizedBox(
-              width: ScreenUtil().setWidth(24),
-              height: ScreenUtil().setWidth(24),
+              width: AppSpacing.space6,
+              height: AppSpacing.space6,
               child: const CircularProgressIndicator(
                 strokeWidth: 2,
                 valueColor: AlwaysStoppedAnimation(Colors.white),

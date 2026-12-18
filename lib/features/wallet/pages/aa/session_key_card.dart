@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
@@ -104,8 +104,8 @@ class SessionKeyCard extends StatelessWidget {
 
   Widget _buildDappIcon(Color permColor) {
     return Container(
-      width: ScreenUtil().setWidth(48),
-      height: ScreenUtil().setWidth(48),
+      width: AppSpacing.space12,
+      height: AppSpacing.space12,
       decoration: BoxDecoration(
         color: permColor.withAlpha(25),
         borderRadius: AppRadius.brMd,
@@ -118,14 +118,14 @@ class SessionKeyCard extends StatelessWidget {
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => Icon(
                   sessionKeyPermissionIcon(keyData.permission),
-                  size: ScreenUtil().setWidth(28),
+                  size: 14.0,
                   color: permColor,
                 ),
               ),
             )
           : Icon(
               sessionKeyPermissionIcon(keyData.permission),
-              size: ScreenUtil().setWidth(28),
+              size: 14.0,
               color: permColor,
             ),
     );
@@ -178,11 +178,7 @@ class SessionKeyCard extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.key,
-              size: ScreenUtil().setWidth(16),
-              color: subtitleColor,
-            ),
+            Icon(Icons.key, size: AppSpacing.space4, color: subtitleColor),
             SizedBox(width: AppSpacing.space2),
             Text(
               keyData.shortAddress,
@@ -192,11 +188,7 @@ class SessionKeyCard extends StatelessWidget {
               ),
             ),
             SizedBox(width: AppSpacing.space2),
-            Icon(
-              Icons.copy,
-              size: ScreenUtil().setWidth(14),
-              color: subtitleColor,
-            ),
+            Icon(Icons.copy, size: AppSpacing.space4, color: subtitleColor),
           ],
         ),
       ),
@@ -205,8 +197,8 @@ class SessionKeyCard extends StatelessWidget {
 
   Widget _buildChipsRow(BuildContext context, Color permColor) {
     return Wrap(
-      spacing: ScreenUtil().setWidth(8),
-      runSpacing: ScreenUtil().setWidth(6),
+      spacing: AppSpacing.space2,
+      runSpacing: AppSpacing.space2,
       children: [
         _buildChip(
           context,
@@ -259,7 +251,7 @@ class SessionKeyCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: ScreenUtil().setWidth(14), color: chipColor),
+          Icon(icon, size: AppSpacing.space4, color: chipColor),
           SizedBox(width: AppSpacing.space2),
           Text(
             label,
@@ -300,12 +292,12 @@ class SessionKeyCard extends StatelessWidget {
         ),
         SizedBox(height: AppSpacing.space2),
         ClipRRect(
-          borderRadius: BorderRadius.circular(ScreenUtil().setWidth(4)),
+          borderRadius: BorderRadius.circular(2.0),
           child: LinearProgressIndicator(
             value: pct,
             backgroundColor: c.textTertiary.withAlpha(30),
             valueColor: AlwaysStoppedAnimation(color),
-            minHeight: ScreenUtil().setWidth(8),
+            minHeight: AppSpacing.space2,
           ),
         ),
       ],

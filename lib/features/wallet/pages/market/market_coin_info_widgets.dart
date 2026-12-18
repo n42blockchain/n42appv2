@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/widgets/eso_image_cachemanager.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -66,9 +66,9 @@ Widget coinInfoCard(
 }) {
   return Container(
     margin: EdgeInsets.only(
-      top: ScreenUtil().setWidth(24),
-      left: ScreenUtil().setWidth(30),
-      right: ScreenUtil().setWidth(30),
+      top: AppSpacing.space6,
+      left: AppSpacing.space8,
+      right: AppSpacing.space8,
     ),
     padding: EdgeInsets.symmetric(
       horizontal: AppSpacing.space8,
@@ -84,8 +84,8 @@ Widget coinInfoCard(
             children: [
               Padding(
                 padding: EdgeInsets.only(
-                  bottom: ScreenUtil().setWidth(10),
-                  top: ScreenUtil().setWidth(6),
+                  bottom: AppSpacing.space2,
+                  top: AppSpacing.space2,
                 ),
                 child: coinInfoSectionTitle(context, title),
               ),
@@ -110,7 +110,7 @@ TextStyle _labelStyle(BuildContext context) =>
 /// A label-value row with accent-colored value text.
 Widget coinInfoStatRow(BuildContext context, String label, String value) {
   return SizedBox(
-    height: ScreenUtil().setWidth(80),
+    height: 40.0,
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -173,7 +173,7 @@ Widget coinInfoMetricCard(
           overflow: TextOverflow.ellipsis,
         ),
         if (caption != null && caption.isNotEmpty) ...[
-          SizedBox(height: 2.h),
+          SizedBox(height: 1.0),
           Text(
             caption,
             style: AppTypography.captionSm.copyWith(
@@ -187,10 +187,10 @@ Widget coinInfoMetricCard(
           Padding(
             padding: EdgeInsets.only(top: AppSpacing.space2),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(2.r),
+              borderRadius: BorderRadius.circular(1.0),
               child: LinearProgressIndicator(
                 value: progress,
-                minHeight: 3.h,
+                minHeight: 1.5,
                 color: colors.brand,
                 backgroundColor: colors.border.withAlpha(60),
               ),
@@ -204,7 +204,7 @@ Widget coinInfoMetricCard(
 /// A label-percentage row where value color reflects positive/negative trend.
 Widget coinInfoStatRowColored(BuildContext context, String label, double pct) {
   return SizedBox(
-    height: ScreenUtil().setWidth(80),
+    height: 40.0,
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [

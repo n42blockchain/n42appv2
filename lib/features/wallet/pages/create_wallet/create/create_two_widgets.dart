@@ -28,8 +28,8 @@ mixin _CreateTwoWidgetsMixin on State<CreateTwo> {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
-        mainAxisSpacing: ScreenUtil().setWidth(20.0),
-        crossAxisSpacing: ScreenUtil().setWidth(20.0),
+        mainAxisSpacing: 10.0,
+        crossAxisSpacing: 10.0,
         childAspectRatio: 2.4,
       ),
       itemBuilder: (context, index) {
@@ -63,18 +63,18 @@ mixin _CreateTwoWidgetsMixin on State<CreateTwo> {
         ),
         child: Container(
           width: double.infinity,
-          constraints: BoxConstraints(minHeight: ScreenUtil().setWidth(400)),
+          constraints: BoxConstraints(minHeight: 200.0),
           padding: EdgeInsets.all(AppSpacing.space8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Padding(
-                padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(30.0)),
+                padding: EdgeInsets.only(bottom: AppSpacing.space8),
                 child: Icon(
                   Icons.visibility_off_outlined,
                   color: _itemTextColor(),
-                  size: ScreenUtil().setWidth(80.0),
+                  size: 40.0,
                 ),
               ),
               Text(S.of(context).g_key_wallet_c44, style: textStyle),
@@ -102,7 +102,7 @@ mixin _CreateTwoWidgetsMixin on State<CreateTwo> {
           borderRadius: AppRadius.brMd,
         ),
         // No max height: at 130% text the fixed box clipped the buttons.
-        constraints: BoxConstraints(minHeight: ScreenUtil().setWidth(472.0)),
+        constraints: BoxConstraints(minHeight: 236.0),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -116,9 +116,7 @@ mixin _CreateTwoWidgetsMixin on State<CreateTwo> {
               textAlign: TextAlign.center,
             ),
             Container(
-              constraints: BoxConstraints(
-                minHeight: ScreenUtil().setWidth(200.0),
-              ),
+              constraints: BoxConstraints(minHeight: 100.0),
               width: double.infinity,
               alignment: Alignment.center,
               child: Text(

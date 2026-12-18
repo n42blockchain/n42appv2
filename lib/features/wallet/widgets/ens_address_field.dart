@@ -7,7 +7,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -255,7 +255,6 @@ class _EnsAddressFieldState extends State<EnsAddressField> {
     final subtitleColor = _themeColor(AppThemeKeys.itemSubtitleTextColor.name);
     final bgColor = _themeColor(AppThemeKeys.itemBgColor.name);
     final blueColor = _themeColor(AppThemeKeys.mainBlueColor.name);
-    final su = ScreenUtil();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -264,7 +263,7 @@ class _EnsAddressFieldState extends State<EnsAddressField> {
         Container(
           decoration: BoxDecoration(
             color: bgColor,
-            borderRadius: BorderRadius.circular(su.setWidth(12)),
+            borderRadius: BorderRadius.circular(6.0),
             border: Border.all(
               color: _getBorderColor(subtitleColor, blueColor),
             ),
@@ -278,8 +277,8 @@ class _EnsAddressFieldState extends State<EnsAddressField> {
               hintText: widget.hintText ?? S.of(context).g_ui3_address_or_ens,
               hintStyle: AppTypography.bodySm.copyWith(color: subtitleColor),
               contentPadding: EdgeInsets.symmetric(
-                horizontal: su.setWidth(16),
-                vertical: su.setWidth(14),
+                horizontal: AppSpacing.space4,
+                vertical: AppSpacing.space4,
               ),
               border: InputBorder.none,
               suffixIcon: Row(
@@ -325,9 +324,8 @@ class _EnsAddressFieldState extends State<EnsAddressField> {
   }
 
   Widget _buildHintText(String text, Color color) {
-    final su = ScreenUtil();
     return Padding(
-      padding: EdgeInsets.only(top: su.setWidth(8), left: su.setWidth(4)),
+      padding: EdgeInsets.only(top: 2.0, left: AppSpacing.space2),
       child: Text(text, style: AppTypography.caption.copyWith(color: color)),
     );
   }
@@ -335,12 +333,11 @@ class _EnsAddressFieldState extends State<EnsAddressField> {
   Widget _buildStatusIndicator(Color blueColor, Color subtitleColor) {
     if (_status == EnsResolveStatus.idle) return const SizedBox.shrink();
 
-    final su = ScreenUtil();
-    final iconSize = su.setWidth(28);
+    final iconSize = AppSpacing.space6;
     final Widget indicator = switch (_status) {
       EnsResolveStatus.resolving => SizedBox(
-        width: su.setWidth(24),
-        height: su.setWidth(24),
+        width: AppSpacing.space6,
+        height: AppSpacing.space6,
         child: CircularProgressIndicator(
           strokeWidth: 2,
           valueColor: AlwaysStoppedAnimation<Color>(blueColor),
@@ -359,10 +356,7 @@ class _EnsAddressFieldState extends State<EnsAddressField> {
       EnsResolveStatus.idle => const SizedBox.shrink(),
     };
 
-    return Padding(
-      padding: EdgeInsets.only(right: su.setWidth(12)),
-      child: indicator,
-    );
+    return Padding(padding: EdgeInsets.only(right: 6.0), child: indicator);
   }
 
   /// 解析成功卡片：显示头像（若有）、ENS名称→缩短地址、来源链徽章。
@@ -372,7 +366,6 @@ class _EnsAddressFieldState extends State<EnsAddressField> {
     Color subtitleColor,
     Color mainTextColor,
   ) {
-    final su = ScreenUtil();
     final resolvedAddr = _resolveResult!.address!;
     final shortAddr = AddressValidator.getAddressPreview(
       resolvedAddr,
@@ -381,27 +374,27 @@ class _EnsAddressFieldState extends State<EnsAddressField> {
     );
 
     return Padding(
-      padding: EdgeInsets.only(top: su.setWidth(8)),
+      padding: EdgeInsets.only(top: AppSpacing.space2),
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
           onTap: () => _copyAddress(resolvedAddr),
-          borderRadius: BorderRadius.circular(su.setWidth(8)),
+          borderRadius: BorderRadius.circular(AppSpacing.space2),
           child: Ink(
             padding: EdgeInsets.symmetric(
-              horizontal: su.setWidth(12),
-              vertical: su.setWidth(10),
+              horizontal: 6.0,
+              vertical: AppSpacing.space2,
             ),
             decoration: BoxDecoration(
               color: _successColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(su.setWidth(8)),
+              borderRadius: BorderRadius.circular(AppSpacing.space2),
               border: Border.all(color: _successColor.withValues(alpha: 0.3)),
             ),
             child: Row(
               children: [
                 // 头像（有时才显示）或默认的 verified 图标
                 _buildAvatarWidget(),
-                SizedBox(width: su.setWidth(8)),
+                SizedBox(width: AppSpacing.space2),
 
                 // 地址信息列
                 Expanded(
@@ -415,7 +408,7 @@ class _EnsAddressFieldState extends State<EnsAddressField> {
                           color: subtitleColor,
                         ),
                       ),
-                      SizedBox(height: su.setWidth(2)),
+                      SizedBox(height: 1.0),
                       Text(
                         shortAddr,
                         style: AppTypography.bodySm.copyWith(
@@ -431,14 +424,14 @@ class _EnsAddressFieldState extends State<EnsAddressField> {
                 // 来源链徽章（若有）
                 if (_resolveResult?.sourceChain != null)
                   Container(
-                    margin: EdgeInsets.only(left: su.setWidth(4)),
+                    margin: EdgeInsets.only(left: 2.0),
                     padding: EdgeInsets.symmetric(
-                      horizontal: su.setWidth(8),
-                      vertical: su.setWidth(4),
+                      horizontal: AppSpacing.space2,
+                      vertical: 2.0,
                     ),
                     decoration: BoxDecoration(
                       color: blueColor.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(su.setWidth(6)),
+                      borderRadius: BorderRadius.circular(AppSpacing.space2),
                     ),
                     child: Text(
                       _resolveResult!.sourceChain!,
@@ -449,12 +442,8 @@ class _EnsAddressFieldState extends State<EnsAddressField> {
                     ),
                   ),
 
-                SizedBox(width: su.setWidth(6)),
-                Icon(
-                  Icons.copy_rounded,
-                  color: subtitleColor,
-                  size: su.setWidth(20),
-                ),
+                SizedBox(width: AppSpacing.space2),
+                Icon(Icons.copy_rounded, color: subtitleColor, size: 10.0),
               ],
             ),
           ),
@@ -467,7 +456,7 @@ class _EnsAddressFieldState extends State<EnsAddressField> {
   Widget _buildAvatarWidget() {
     final avatarUrl = _avatarUrl;
     if (avatarUrl == null) return _verifiedIcon();
-    final size = ScreenUtil().setWidth(32);
+    final size = AppSpacing.space8;
     return ClipOval(
       child: Image.network(
         avatarUrl,
@@ -479,11 +468,8 @@ class _EnsAddressFieldState extends State<EnsAddressField> {
     );
   }
 
-  Widget _verifiedIcon() => Icon(
-    Icons.verified,
-    color: _successColor,
-    size: ScreenUtil().setWidth(24),
-  );
+  Widget _verifiedIcon() =>
+      Icon(Icons.verified, color: _successColor, size: AppSpacing.space6);
 
   void _copyAddress(String address) {
     Clipboard.setData(ClipboardData(text: address));

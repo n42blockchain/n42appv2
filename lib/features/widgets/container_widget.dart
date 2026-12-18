@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 Widget containerStyle1(
   BuildContext context, {
@@ -29,7 +28,7 @@ Widget containerStyle1(
             (0.05 * 255).round(),
           ), // 阴影色，取自统一设计令牌
           offset: Offset(0, 1), //阴影位置,从什么位置开始
-          blurRadius: ScreenUtil().setWidth(4.0), // 阴影模糊层度
+          blurRadius: 2.0, // 阴影模糊层度
           spreadRadius: 0,
         ),
       ],

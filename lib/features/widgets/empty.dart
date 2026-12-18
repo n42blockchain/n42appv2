@@ -3,7 +3,6 @@
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 enum EmptyType { noData, netError }
 
@@ -44,7 +43,7 @@ class _EmptyViewState extends State<EmptyView> {
                 onPressed: widget.onPressed,
                 icon: Icon(
                   Icons.wifi_protected_setup_outlined,
-                  size: ScreenUtil().setSp(40),
+                  size: 20.0,
                   color: AppColorTokens.of(context).brand,
                 ),
               ),

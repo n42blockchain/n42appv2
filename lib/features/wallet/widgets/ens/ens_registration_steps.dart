@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
@@ -115,8 +115,8 @@ class EnsRegistrationSteps extends StatelessWidget {
     return Expanded(
       child: Center(
         child: Container(
-          width: ScreenUtil().setWidth(44),
-          height: ScreenUtil().setWidth(44),
+          width: 22.0,
+          height: 22.0,
           decoration: BoxDecoration(
             color: bgColor,
             shape: BoxShape.circle,
@@ -132,7 +132,7 @@ class EnsRegistrationSteps extends StatelessWidget {
           ),
           child: Center(
             child: icon != null
-                ? Icon(icon, size: ScreenUtil().setWidth(24), color: fgColor)
+                ? Icon(icon, size: AppSpacing.space6, color: fgColor)
                 : Text(
                     number,
                     style: AppTypography.caption.copyWith(
@@ -149,13 +149,13 @@ class EnsRegistrationSteps extends StatelessWidget {
   Widget _buildConnector(BuildContext context, bool isActive) {
     return Expanded(
       child: Container(
-        height: ScreenUtil().setWidth(4),
+        height: 2.0,
         margin: EdgeInsets.symmetric(horizontal: AppSpacing.space2),
         decoration: BoxDecoration(
           color: isActive
               ? AppColorTokens.of(context).success
               : AppColorTokens.of(context).textSubtitle.withAlpha(30),
-          borderRadius: BorderRadius.circular(ScreenUtil().setWidth(2)),
+          borderRadius: BorderRadius.circular(1.0),
         ),
       ),
     );

@@ -18,13 +18,14 @@ extension _BrowserPageWidgets on _BrowserPageState {
   }
 
   Widget _buildAddressBar(BrowserProvider bValue) {
-    final sw = ScreenUtil().setWidth;
-
     return Container(
       alignment: Alignment.center,
       // minHeight: lets the 44pt tab buttons fit on 320pt screens.
-      constraints: BoxConstraints(minHeight: sw(100.0)),
-      padding: EdgeInsets.only(top: sw(10.0), right: sw(20.0)),
+      constraints: BoxConstraints(minHeight: 50.0),
+      padding: EdgeInsets.only(
+        top: AppSpacing.space2,
+        right: AppSpacing.space4,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -33,7 +34,7 @@ extension _BrowserPageWidgets on _BrowserPageState {
               context,
               controller: bValue.titleEditingController,
               focusNode: bValue.titleFocusNode,
-              height: sw(80.0),
+              height: 40.0,
               style: AppTypography.bodySm.copyWith(
                 color: _mainTextColor(),
                 fontWeight: bValue.titleFocusNode?.hasFocus ?? false
@@ -54,7 +55,7 @@ extension _BrowserPageWidgets on _BrowserPageState {
               },
             ),
           ),
-          SizedBox(width: sw(10.0)),
+          SizedBox(width: AppSpacing.space2),
           _buildAddTabButton(bValue),
           _buildTabCountButton(bValue),
         ],
@@ -63,7 +64,6 @@ extension _BrowserPageWidgets on _BrowserPageState {
   }
 
   Widget _buildSecurityIcon(BrowserProvider bValue) {
-    final sw = ScreenUtil().setWidth;
     final idx = bValue.wListIndex;
     final DAppSecurityInfo? securityInfo;
     if (idx >= 0 && idx < bValue.wInfoList.length) {
@@ -76,51 +76,47 @@ extension _BrowserPageWidgets on _BrowserPageState {
     }
 
     return Container(
-      width: sw(30.0),
-      height: sw(30.0),
-      margin: EdgeInsets.only(right: sw(15.0)),
+      width: AppSpacing.space8,
+      height: AppSpacing.space8,
+      margin: EdgeInsets.only(right: AppSpacing.space4),
       child: DAppSecurityIcon(info: securityInfo, size: 24),
     );
   }
 
   Widget _buildAddTabButton(BrowserProvider bValue) {
-    final sw = ScreenUtil().setWidth;
-
     return AppTapArea(
       onTap: () {
         bValue.wListAdd();
       },
       tooltip: S.of(context).g_a11y_new_tab,
       child: Container(
-        height: sw(60.0),
-        width: sw(60.0),
-        padding: EdgeInsets.all(sw(10.0)),
+        height: AppSpacing.space16,
+        width: AppSpacing.space16,
+        padding: EdgeInsets.all(AppSpacing.space2),
         child: Image.asset(
           "assets/browser/add.png",
           color: _mainTextColor(),
-          width: sw(40.0),
-          height: sw(40.0),
+          width: 20.0,
+          height: 20.0,
         ),
       ),
     );
   }
 
   Widget _buildTabCountButton(BrowserProvider bValue) {
-    final sw = ScreenUtil().setWidth;
-
     return AppTapArea(
       onTap: () {
         bValue.setShowWList(true);
       },
       tooltip: S.of(context).g_a11y_tabs,
       child: Container(
-        margin: EdgeInsets.symmetric(horizontal: sw(10.0)),
-        height: sw(40),
-        width: sw(40),
+        margin: EdgeInsets.symmetric(horizontal: AppSpacing.space2),
+        height: 20.0,
+        width: 20.0,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(sw(12.0)),
-          border: Border.all(width: sw(2.0), color: _mainTextColor()),
+          borderRadius: BorderRadius.circular(AppSpacing.space2),
+          border: Border.all(width: 1.0, color: _mainTextColor()),
         ),
         child: Text(
           "${bValue.wvcList.length}",
@@ -260,23 +256,19 @@ extension _BrowserPageWidgets on _BrowserPageState {
   }
 
   Widget _buildWalletConnectButton() {
-    final sw = ScreenUtil().setWidth;
     return _toolbarButton(
       onTap: () => WalletConnectSheet.show(context, ""),
       tooltip: S.of(context).g_wc_sessions,
       child: Image.asset(
         "assets/wallet/WalletConnect.png",
-        width: sw(40.0),
-        height: sw(40.0),
+        width: 20.0,
+        height: 20.0,
         color: _mainTextColor(),
       ),
     );
   }
 
   Widget _buildTabListToolbar(BrowserProvider bValue) {
-    final sw = ScreenUtil().setWidth;
-    final sp = ScreenUtil().setSp;
-
     return Container(
       alignment: Alignment.center,
       height: AppTouch.scaled(100),
@@ -284,7 +276,7 @@ extension _BrowserPageWidgets on _BrowserPageState {
         children: [
           _tabToolbarItem(
             alignment: Alignment.centerLeft,
-            margin: EdgeInsets.only(left: sp(30.0)),
+            margin: EdgeInsets.only(left: 15.0),
             onTap: () async {
               final confirmed = await AppDialog.confirm(
                 context,
@@ -313,13 +305,13 @@ extension _BrowserPageWidgets on _BrowserPageState {
               "assets/browser/add.png",
               semanticLabel: S.of(context).g_a11y_new_tab,
               color: _mainTextColor(),
-              width: sw(40.0),
-              height: sw(40.0),
+              width: 20.0,
+              height: 20.0,
             ),
           ),
           _tabToolbarItem(
             alignment: Alignment.centerRight,
-            margin: EdgeInsets.only(right: sp(30.0)),
+            margin: EdgeInsets.only(right: 15.0),
             onTap: () async {
               bValue.setShowWList(false);
             },
@@ -343,8 +335,6 @@ extension _BrowserPageWidgets on _BrowserPageState {
     required Widget child,
     EdgeInsetsGeometry? margin,
   }) {
-    final sw = ScreenUtil().setWidth;
-
     return Expanded(
       child: InkWell(
         onTap: onTap,
@@ -354,7 +344,7 @@ extension _BrowserPageWidgets on _BrowserPageState {
           margin: margin,
           // No vertical padding: alignment centers the label, and 130% text
           // no longer overflows the 44pt row.
-          padding: EdgeInsets.symmetric(horizontal: sw(10.0)),
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.space2),
           child: child,
         ),
       ),
@@ -368,7 +358,6 @@ extension _BrowserPageWidgets on _BrowserPageState {
     VoidCallback? onTap,
     String? colorKey,
   }) {
-    final sw = ScreenUtil().setWidth;
     final color = AppColorTokens.resolve(
       context,
       colorKey ?? AppThemeKeys.mainTextColor.name,
@@ -380,8 +369,8 @@ extension _BrowserPageWidgets on _BrowserPageState {
       child: Image.asset(
         "assets/browser/$assetName.png",
         color: color,
-        width: sw(40.0),
-        height: sw(40.0),
+        width: 20.0,
+        height: 20.0,
       ),
     );
   }
@@ -392,12 +381,10 @@ extension _BrowserPageWidgets on _BrowserPageState {
     required String tooltip,
     VoidCallback? onTap,
   }) {
-    final sw = ScreenUtil().setWidth;
-
     return _toolbarButton(
       onTap: onTap,
       tooltip: tooltip,
-      child: Icon(icon, color: _mainTextColor(), size: sw(40.0)),
+      child: Icon(icon, color: _mainTextColor(), size: 20.0),
     );
   }
 
@@ -427,8 +414,6 @@ extension _BrowserPageWidgets on _BrowserPageState {
     required String tooltip,
     required Widget child,
   }) {
-    final sw = ScreenUtil().setWidth;
-
     return Expanded(
       child: Tooltip(
         message: tooltip,
@@ -436,12 +421,12 @@ extension _BrowserPageWidgets on _BrowserPageState {
           onTap: onTap,
           child: Container(
             alignment: Alignment.center,
-            // 44pt on every width (sw(80) is 40pt@375, 34pt@320).
+            // 44pt on every width (40.0 is 40pt@375, 34pt@320).
             height: AppTouch.target,
-            width: sw(60.0),
+            width: AppSpacing.space16,
             padding: EdgeInsets.symmetric(
-              horizontal: sw(10.0),
-              vertical: sw(20.0),
+              horizontal: AppSpacing.space2,
+              vertical: AppSpacing.space4,
             ),
             child: child,
           ),

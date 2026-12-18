@@ -42,7 +42,7 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionTitle(S.of(context).g_key_aa_account_name),
-        SizedBox(height: 12.w),
+        SizedBox(height: AppSpacing.space2),
         TextField(
           controller: labelController,
           decoration: InputDecoration(
@@ -51,7 +51,7 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
             border: OutlineInputBorder(borderRadius: AppRadius.brMd),
             contentPadding: EdgeInsets.symmetric(
               horizontal: AppSpacing.space4,
-              vertical: 14.w,
+              vertical: AppSpacing.space4,
             ),
           ),
         ),
@@ -69,10 +69,10 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionTitle(S.of(context).g_key_aa_select_chain),
-        SizedBox(height: 12.w),
+        SizedBox(height: AppSpacing.space2),
         Wrap(
-          spacing: 12.w,
-          runSpacing: 12.w,
+          spacing: AppSpacing.space2,
+          runSpacing: AppSpacing.space2,
           children: chains.map((chain) {
             final isSelected = selectedChain == chain;
             // White label on the brand fill shade (4.5:1); 44pt hit area.
@@ -82,7 +82,10 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
                   (this as _AAAccountCreatePageState)._onChainChanged(chain),
               borderRadius: AppRadius.brMd,
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.w),
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.space4,
+                  vertical: AppSpacing.space2,
+                ),
                 decoration: BoxDecoration(
                   color: isSelected ? fill : itemBg,
                   borderRadius: AppRadius.brMd,
@@ -118,7 +121,7 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionTitle(S.of(context).g_key_aa_account_type),
-        SizedBox(height: 12.w),
+        SizedBox(height: AppSpacing.space2),
         ...types.map((type) => _buildTypeOption(type)),
       ],
     );
@@ -137,7 +140,7 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
     final textColor = _themeColor(AppThemeKeys.mainTextColor);
 
     return Padding(
-      padding: EdgeInsets.only(bottom: 12.w),
+      padding: EdgeInsets.only(bottom: AppSpacing.space2),
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
@@ -160,19 +163,19 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
               child: Row(
                 children: [
                   Container(
-                    width: 44.w,
-                    height: 44.w,
+                    width: AppSpacing.space12,
+                    height: AppSpacing.space12,
                     decoration: BoxDecoration(
                       color: typeColor.withAlpha(25),
                       borderRadius: AppRadius.brMd,
                     ),
                     child: Icon(
                       _getTypeIcon(type),
-                      size: 24.w,
+                      size: AppSpacing.space6,
                       color: typeColor,
                     ),
                   ),
-                  SizedBox(width: 14.w),
+                  SizedBox(width: AppSpacing.space4),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,7 +194,7 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
                               Container(
                                 padding: EdgeInsets.symmetric(
                                   horizontal: AppSpacing.space2,
-                                  vertical: 2.w,
+                                  vertical: 1.0,
                                 ),
                                 decoration: BoxDecoration(
                                   color: AppColorTokens.of(context).textTertiary
@@ -210,7 +213,7 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
                             ],
                           ],
                         ),
-                        SizedBox(height: 4.w),
+                        SizedBox(height: AppSpacing.space2),
                         Text(
                           _getTypeDescription(type),
                           style: AppTypography.caption.copyWith(
@@ -221,7 +224,11 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
                     ),
                   ),
                   if (isSelected)
-                    Icon(Icons.check_circle, size: 28.w, color: typeColor),
+                    Icon(
+                      Icons.check_circle,
+                      size: AppSpacing.space6,
+                      color: typeColor,
+                    ),
                 ],
               ),
             ),
@@ -234,7 +241,7 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
   Widget _buildPreviewSection() {
     final blueColor = _themeColor(AppThemeKeys.mainBlueColor);
     return Container(
-      padding: EdgeInsets.all(20.w),
+      padding: EdgeInsets.all(AppSpacing.space4),
       decoration: BoxDecoration(
         color: blueColor.withAlpha(15),
         borderRadius: AppRadius.brMd,
@@ -250,7 +257,7 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
               color: _themeColor(AppThemeKeys.mainTextColor),
             ),
           ),
-          SizedBox(height: 12.w),
+          SizedBox(height: AppSpacing.space2),
           _buildPreviewAddressContent(),
           SizedBox(height: AppSpacing.space2),
           Text(
@@ -275,11 +282,11 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
       return Row(
         children: [
           SizedBox(
-            width: 20.w,
-            height: 20.w,
+            width: AppSpacing.space4,
+            height: AppSpacing.space4,
             child: const CircularProgressIndicator(strokeWidth: 2),
           ),
-          SizedBox(width: 12.w),
+          SizedBox(width: AppSpacing.space2),
           Flexible(
             child: Text(
               S.of(context).g_key_aa_address_calculating,
@@ -296,7 +303,7 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
         children: [
           Icon(
             Icons.error_outline,
-            size: 20.w,
+            size: AppSpacing.space4,
             color: AppColorTokens.of(context).danger,
           ),
           SizedBox(width: AppSpacing.space2),
@@ -340,7 +347,7 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
               );
             },
             tooltip: S.of(context).g_key_119,
-            icon: Icon(Icons.copy, size: 22.w, color: blueColor),
+            icon: Icon(Icons.copy, size: AppSpacing.space6, color: blueColor),
           ),
         ],
       );
@@ -361,8 +368,8 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline, size: 22.w, color: warning),
-          SizedBox(width: 12.w),
+          Icon(Icons.info_outline, size: AppSpacing.space6, color: warning),
+          SizedBox(width: AppSpacing.space2),
           Expanded(
             child: Text(
               selectedType.isEIP7702
@@ -385,14 +392,14 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColorTokens.of(context).brandFill,
         foregroundColor: Colors.white,
-        padding: EdgeInsets.symmetric(vertical: 18.w),
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
         shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
         disabledBackgroundColor: AppColorTokens.of(context).textTertiary,
       ),
       child: isCreating
           ? SizedBox(
-              width: 24.w,
-              height: 24.w,
+              width: AppSpacing.space6,
+              height: AppSpacing.space6,
               child: const CircularProgressIndicator(
                 strokeWidth: 2,
                 valueColor: AlwaysStoppedAnimation(Colors.white),

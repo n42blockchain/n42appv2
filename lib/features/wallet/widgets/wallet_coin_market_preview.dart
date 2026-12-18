@@ -1,7 +1,7 @@
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/api/market_api.dart';
 import 'package:n42_wallet/features/wallet/pages/market/market_coin_info.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -82,7 +82,6 @@ class _WalletCoinMarketPreviewState extends State<WalletCoinMarketPreview> {
   Widget build(BuildContext context) {
     if (_loading || _prices.length < 2) return const SizedBox.shrink();
 
-    final su = ScreenUtil();
     final textColor = AppColorTokens.of(context).textPrimary;
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
     final blueColor = AppColorTokens.of(context).brand;
@@ -90,13 +89,13 @@ class _WalletCoinMarketPreviewState extends State<WalletCoinMarketPreview> {
     final c = AppColorTokens.of(context);
     final trendColor = isUp ? c.success : c.danger;
 
-    final radius = BorderRadius.circular(su.setWidth(16));
+    final radius = BorderRadius.circular(AppSpacing.space4);
     // Material + InkWell instead of a bare GestureDetector: the card had no
     // pressed state.
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: su.setWidth(30),
-        vertical: su.setWidth(16),
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space4,
       ),
       child: Material(
         color: AppColorTokens.of(context).bgSurface,
@@ -108,22 +107,22 @@ class _WalletCoinMarketPreviewState extends State<WalletCoinMarketPreview> {
           onTap: _navigateToMarketCoinInfo,
           borderRadius: radius,
           child: Padding(
-            padding: EdgeInsets.all(su.setWidth(20)),
+            padding: EdgeInsets.all(10.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Row 1: Sparkline + 24h change badge
                 Row(
                   children: [
-                    Expanded(child: _buildSparkline(trendColor, su)),
-                    SizedBox(width: su.setWidth(16)),
-                    _buildChangeBadge(trendColor, su),
+                    Expanded(child: _buildSparkline(trendColor)),
+                    SizedBox(width: AppSpacing.space4),
+                    _buildChangeBadge(trendColor),
                   ],
                 ),
-                SizedBox(height: su.setWidth(12)),
+                SizedBox(height: 6.0),
                 // Row 2: Market Cap | 24h Volume
-                _buildMetricsRow(subtitleColor, textColor, su),
-                SizedBox(height: su.setWidth(8)),
+                _buildMetricsRow(subtitleColor, textColor),
+                SizedBox(height: AppSpacing.space2),
                 // Bottom: link
                 Align(
                   alignment: Alignment.centerRight,
@@ -140,13 +139,13 @@ class _WalletCoinMarketPreviewState extends State<WalletCoinMarketPreview> {
     );
   }
 
-  Widget _buildSparkline(Color trendColor, ScreenUtil su) {
+  Widget _buildSparkline(Color trendColor) {
     final minY = _prices.reduce((a, b) => a < b ? a : b);
     final maxY = _prices.reduce((a, b) => a > b ? a : b);
     final padding = (maxY - minY) * 0.1 + 0.001;
 
     return SizedBox(
-      height: su.setWidth(60),
+      height: 30.0,
       child: LineChart(
         LineChartData(
           minY: minY - padding,
@@ -178,16 +177,16 @@ class _WalletCoinMarketPreviewState extends State<WalletCoinMarketPreview> {
     );
   }
 
-  Widget _buildChangeBadge(Color trendColor, ScreenUtil su) {
+  Widget _buildChangeBadge(Color trendColor) {
     final sign = widget.priceChange24h >= 0 ? '+' : '';
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: su.setWidth(12),
-        vertical: su.setWidth(6),
+        horizontal: 6.0,
+        vertical: AppSpacing.space2,
       ),
       decoration: BoxDecoration(
         color: trendColor.withAlpha(20),
-        borderRadius: BorderRadius.circular(su.setWidth(8)),
+        borderRadius: BorderRadius.circular(AppSpacing.space2),
       ),
       child: Text(
         '$sign${widget.priceChange24h.toStringAsFixed(2)}%',
@@ -203,7 +202,7 @@ class _WalletCoinMarketPreviewState extends State<WalletCoinMarketPreview> {
     );
   }
 
-  Widget _buildMetricsRow(Color subtitleColor, Color textColor, ScreenUtil su) {
+  Widget _buildMetricsRow(Color subtitleColor, Color textColor) {
     final marketCap = widget.marketInfo['market_cap'];
     final volume24h = widget.marketInfo['volume_24h'];
 
@@ -215,9 +214,8 @@ class _WalletCoinMarketPreviewState extends State<WalletCoinMarketPreview> {
             _formatLargeNumber(marketCap),
             subtitleColor,
             textColor,
-            su,
           ),
-          SizedBox(width: su.setWidth(24)),
+          SizedBox(width: AppSpacing.space6),
         ],
         if (volume24h != null)
           _buildMetric(
@@ -225,7 +223,6 @@ class _WalletCoinMarketPreviewState extends State<WalletCoinMarketPreview> {
             _formatLargeNumber(volume24h),
             subtitleColor,
             textColor,
-            su,
           ),
       ],
     );
@@ -236,7 +233,6 @@ class _WalletCoinMarketPreviewState extends State<WalletCoinMarketPreview> {
     String value,
     Color labelColor,
     Color valueColor,
-    ScreenUtil su,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

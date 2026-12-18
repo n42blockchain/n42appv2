@@ -5,7 +5,7 @@ import 'package:n42_wallet/generated/l10n.dart';
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/hardware_wallet/models/hardware_wallet_models.dart';
 import 'package:n42_wallet/features/hardware_wallet/provider/hardware_wallet_provider.dart';
@@ -113,10 +113,9 @@ class _DeviceScanPageState extends State<DeviceScanPage>
   ) {
     final isScanning = provider.isScanning;
     final blueColor = _blueColor(context);
-    final su = ScreenUtil();
 
     return Container(
-      padding: EdgeInsets.all(su.setWidth(40)),
+      padding: EdgeInsets.all(20.0),
       child: Column(
         children: [
           Stack(
@@ -130,7 +129,7 @@ class _DeviceScanPageState extends State<DeviceScanPage>
                     builder: (context, child) {
                       final value =
                           (_animationController.value + index * 0.33) % 1.0;
-                      final size = su.setWidth(200 + value * 100);
+                      final size = (200 + value * 100) * 0.5;
                       return Container(
                         width: size,
                         height: size,
@@ -150,22 +149,22 @@ class _DeviceScanPageState extends State<DeviceScanPage>
 
               // 中心图标
               Container(
-                width: su.setWidth(120),
-                height: su.setWidth(120),
+                width: 60.0,
+                height: 60.0,
                 decoration: BoxDecoration(
                   color: blueColor.withAlpha(30),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.bluetooth_searching,
-                  size: su.setWidth(60),
+                  size: 30.0,
                   color: blueColor,
                 ),
               ),
             ],
           ),
 
-          SizedBox(height: su.setWidth(24)),
+          SizedBox(height: AppSpacing.space6),
 
           Text(
             isScanning
@@ -174,7 +173,7 @@ class _DeviceScanPageState extends State<DeviceScanPage>
             style: AppTypography.headline.copyWith(color: _textColor(context)),
           ),
 
-          SizedBox(height: su.setWidth(8)),
+          SizedBox(height: AppSpacing.space2),
 
           Text(
             isScanning
@@ -199,7 +198,6 @@ class _DeviceScanPageState extends State<DeviceScanPage>
     HardwareWalletProvider provider,
   ) {
     final devices = provider.discoveredDevices;
-    final su = ScreenUtil();
 
     if (devices.isEmpty) {
       final subtitle = _subtitleColor(context);
@@ -211,10 +209,10 @@ class _DeviceScanPageState extends State<DeviceScanPage>
               provider.isScanning
                   ? Icons.bluetooth_searching
                   : Icons.bluetooth_disabled,
-              size: su.setWidth(60),
+              size: 30.0,
               color: subtitle,
             ),
-            SizedBox(height: su.setWidth(16)),
+            SizedBox(height: AppSpacing.space4),
             Text(
               provider.errorMessage ??
                   (provider.isScanning
@@ -232,7 +230,7 @@ class _DeviceScanPageState extends State<DeviceScanPage>
     }
 
     return ListView.builder(
-      padding: EdgeInsets.symmetric(horizontal: su.setWidth(30)),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
       itemCount: devices.length,
       itemBuilder: (context, index) =>
           _buildDeviceItem(context, provider, devices[index]),
@@ -247,36 +245,39 @@ class _DeviceScanPageState extends State<DeviceScanPage>
     final isConnecting =
         provider.connectionState == HardwareWalletConnectionState.connecting;
     final blueColor = _blueColor(context);
-    final su = ScreenUtil();
 
     return Padding(
-      padding: EdgeInsets.only(bottom: su.setWidth(12)),
+      padding: EdgeInsets.only(bottom: 6.0),
       child: InkWell(
         onTap: isConnecting
             ? null
             : () => _connectDevice(context, provider, device),
-        borderRadius: BorderRadius.circular(su.setWidth(12)),
+        borderRadius: BorderRadius.circular(6.0),
         // Ink paints the fill on the Material so the ripple stays visible.
         child: Ink(
-          padding: EdgeInsets.all(su.setWidth(20)),
+          padding: EdgeInsets.all(10.0),
           decoration: BoxDecoration(
             color: AppColorTokens.of(context).bgSurface,
-            borderRadius: BorderRadius.circular(su.setWidth(12)),
+            borderRadius: BorderRadius.circular(6.0),
           ),
           child: Row(
             children: [
               // 设备图标
               Container(
-                width: su.setWidth(56),
-                height: su.setWidth(56),
+                width: 28.0,
+                height: 28.0,
                 decoration: BoxDecoration(
                   color: blueColor.withAlpha(30),
-                  borderRadius: BorderRadius.circular(su.setWidth(12)),
+                  borderRadius: BorderRadius.circular(6.0),
                 ),
-                child: Icon(Icons.usb, color: blueColor, size: su.setWidth(32)),
+                child: Icon(
+                  Icons.usb,
+                  color: blueColor,
+                  size: AppSpacing.space8,
+                ),
               ),
 
-              SizedBox(width: su.setWidth(16)),
+              SizedBox(width: AppSpacing.space4),
 
               // 设备信息
               Expanded(
@@ -289,15 +290,15 @@ class _DeviceScanPageState extends State<DeviceScanPage>
                         color: _textColor(context),
                       ),
                     ),
-                    SizedBox(height: su.setWidth(4)),
+                    SizedBox(height: 2.0),
                     Row(
                       children: [
                         // 信号强度
                         ...List.generate(4, (index) {
                           return Container(
-                            width: su.setWidth(6),
-                            height: su.setWidth(8 + index * 4),
-                            margin: EdgeInsets.only(right: su.setWidth(2)),
+                            width: AppSpacing.space2,
+                            height: (8 + index * 4) * 0.5,
+                            margin: EdgeInsets.only(right: 1.0),
                             decoration: BoxDecoration(
                               color: index < device.signalStrength
                                   ? AppColorTokens.of(context).success
@@ -307,7 +308,7 @@ class _DeviceScanPageState extends State<DeviceScanPage>
                             ),
                           );
                         }),
-                        SizedBox(width: su.setWidth(8)),
+                        SizedBox(width: AppSpacing.space2),
                         Text(
                           device.isLedger
                               ? S.of(context).g_ui3_hw_ledger_device
@@ -325,8 +326,8 @@ class _DeviceScanPageState extends State<DeviceScanPage>
               // 连接按钮
               if (isConnecting)
                 SizedBox(
-                  width: su.setWidth(32),
-                  height: su.setWidth(32),
+                  width: AppSpacing.space8,
+                  height: AppSpacing.space8,
                   child: const CircularProgressIndicator(strokeWidth: 2),
                 )
               else
@@ -342,9 +343,8 @@ class _DeviceScanPageState extends State<DeviceScanPage>
     BuildContext context,
     HardwareWalletProvider provider,
   ) {
-    final su = ScreenUtil();
     return Padding(
-      padding: EdgeInsets.all(su.setWidth(30)),
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: SizedBox(
         width: double.infinity,
         child: ElevatedButton(
@@ -353,9 +353,9 @@ class _DeviceScanPageState extends State<DeviceScanPage>
             backgroundColor: provider.isScanning
                 ? AppColorTokens.of(context).warning
                 : _blueColor(context),
-            padding: EdgeInsets.symmetric(vertical: su.setWidth(18)),
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(su.setWidth(12)),
+              borderRadius: BorderRadius.circular(6.0),
             ),
           ),
           child: Text(

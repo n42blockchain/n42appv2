@@ -10,7 +10,6 @@ import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Setting Home Page - Migrated to Riverpod
 ///
@@ -131,7 +130,7 @@ class SettingHomePage extends ConsumerWidget {
         children: [
           Image.asset(
             'assets/home/setting/mining.png',
-            width: ScreenUtil().setWidth(40),
+            width: 20.0,
             color: AppColorTokens.of(context).brand,
           ),
           SizedBox(width: AppSpacing.space4),

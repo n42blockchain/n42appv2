@@ -16,7 +16,6 @@ dependencies:
   mobile_scanner: ^7.4.2
   # === UI Components ===
   cupertino_icons: ^1.0.9
-  flutter_screenutil: ^5.9.3
   easy_refresh: ^4.0.0
   flutter_slidable: ^5.2.0
   qr_flutter: ^4.1.0

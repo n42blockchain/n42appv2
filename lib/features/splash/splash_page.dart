@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:n42_wallet/core/utils/app_logger.dart';
 
@@ -141,8 +140,8 @@ class _SplashPageState extends State<SplashPage>
   }
 
   Widget _buildLogo() {
-    final logoRadius = BorderRadius.circular(ScreenUtil().setWidth(40));
-    final logoSize = ScreenUtil().setWidth(200);
+    final logoRadius = BorderRadius.circular(20.0);
+    final logoSize = 100.0;
 
     return Container(
       width: logoSize,
@@ -197,7 +196,7 @@ class _SplashPageState extends State<SplashPage>
 
   Widget _buildLoadingIndicator() {
     if (!_isLoading) return const SizedBox.shrink();
-    final indicatorSize = ScreenUtil().setWidth(40);
+    final indicatorSize = 20.0;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [

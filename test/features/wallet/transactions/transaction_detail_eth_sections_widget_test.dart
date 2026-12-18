@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/transation_record_model.dart';
@@ -37,15 +36,13 @@ MessageModel _result(dynamic data, {bool error = false}) => MessageModel()
   ..error = error
   ..data = data;
 
-Widget _app(Widget child) => ScreenUtilInit(
-  designSize: const Size(360, 800),
-  builder: (context, child) => MaterialApp(
+Widget _app(Widget child) => Builder(
+  builder: (context) => MaterialApp(
     theme: ThemeData.light(),
     localizationsDelegates: const [S.delegate],
     supportedLocales: S.delegate.supportedLocales,
     home: child,
   ),
-  child: child,
 );
 
 void _setPhoneViewport(WidgetTester tester) {

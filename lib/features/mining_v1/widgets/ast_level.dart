@@ -1,7 +1,7 @@
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 
 class AstLevel extends StatelessWidget {
@@ -36,12 +36,8 @@ class AstLevel extends StatelessWidget {
       children: [
         Row(
           children: [
-            Image.asset(
-              bigImage,
-              width: ScreenUtil().setWidth(216),
-              fit: BoxFit.cover,
-            ),
-            SizedBox(width: ScreenUtil().setWidth(34)),
+            Image.asset(bigImage, width: 108.0, fit: BoxFit.cover),
+            SizedBox(width: AppSpacing.space8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,7 +80,7 @@ class AstLevel extends StatelessWidget {
                         padding: const EdgeInsets.all(4),
                         child: Image.asset(
                           "assets/mining/lock.png",
-                          width: ScreenUtil().setWidth(20),
+                          width: 10.0,
                         ),
                       ),
                       SizedBox(width: AppSpacing.space4),
@@ -103,7 +99,7 @@ class AstLevel extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(height: ScreenUtil().setWidth(72)),
+        SizedBox(height: 36.0),
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -139,7 +135,7 @@ class AstLevel extends StatelessWidget {
         children: [
           Image.asset(
             iconAsset,
-            width: ScreenUtil().setWidth(24),
+            width: AppSpacing.space6,
             fit: BoxFit.cover,
             color: textColor,
           ),

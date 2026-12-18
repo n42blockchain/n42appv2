@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/earn/utils/stablecoin_earn_utils.dart';
@@ -17,8 +17,10 @@ import 'package:n42_wallet/features/wallet/pages/lending/lending_page.dart';
 /// 点击「存入」进入既有 [LendingPage] 的 Supply 流程。对标 Trust Stablecoin Earn。
 /// Signature for the reserve loader. Injectable for tests so failure/partial
 /// states can be reproduced without hitting the network.
-typedef StablecoinReservesLoader =
-    Future<List<AaveReserve>> Function(int chainId, {bool throwOnError});
+typedef StablecoinReservesLoader = Future<List<AaveReserve>> Function(
+  int chainId, {
+  bool throwOnError,
+});
 
 class StablecoinEarnPage extends StatefulWidget {
   final String walletAddress;
@@ -73,8 +75,7 @@ class _StablecoinEarnPageState extends State<StablecoinEarnPage> {
     final results = await Future.wait(
       _chains.entries.map((e) async {
         try {
-          final loader =
-              widget.reservesLoader ?? AaveService.getReserves;
+          final loader = widget.reservesLoader ?? AaveService.getReserves;
           final reserves = await loader(e.key, throwOnError: true);
           return (
             entries: StablecoinEarnUtils.filterSortStablecoins(reserves)
@@ -132,41 +133,37 @@ class _StablecoinEarnPageState extends State<StablecoinEarnPage> {
     if (_entries.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          SizedBox(height: ScreenUtil().setWidth(120)),
-          _buildEmpty(context),
-        ],
+        children: [SizedBox(height: 60.0), _buildEmpty(context)],
       );
     }
     return _buildList(context);
   }
 
   Widget _buildError(BuildContext context) {
-    final su = ScreenUtil();
     final tokens = AppColorTokens.of(context);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
-        SizedBox(height: su.setWidth(120)),
+        SizedBox(height: 60.0),
         Padding(
-          padding: EdgeInsets.all(su.setWidth(24)),
+          padding: EdgeInsets.all(AppSpacing.space6),
           child: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  padding: EdgeInsets.all(su.setWidth(14)),
+                  padding: EdgeInsets.all(AppSpacing.space4),
                   decoration: BoxDecoration(
                     color: tokens.danger.withAlpha(20),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     Icons.cloud_off_outlined,
-                    size: su.setWidth(40),
+                    size: 20.0,
                     color: tokens.danger,
                   ),
                 ),
-                SizedBox(height: su.setWidth(16)),
+                SizedBox(height: AppSpacing.space4),
                 Text(
                   S.of(context).g_key_5,
                   textAlign: TextAlign.center,
@@ -174,9 +171,9 @@ class _StablecoinEarnPageState extends State<StablecoinEarnPage> {
                     color: tokens.textPrimary,
                   ),
                 ),
-                SizedBox(height: su.setWidth(8)),
+                SizedBox(height: AppSpacing.space2),
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: su.setWidth(16)),
+                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
                   child: Text(
                     _loadError ?? '',
                     textAlign: TextAlign.center,
@@ -187,17 +184,17 @@ class _StablecoinEarnPageState extends State<StablecoinEarnPage> {
                     ),
                   ),
                 ),
-                SizedBox(height: su.setWidth(20)),
+                SizedBox(height: 10.0),
                 AppTapArea(
                   onTap: () => _load(initial: true),
                   child: Container(
                     padding: EdgeInsets.symmetric(
-                      horizontal: su.setWidth(28),
-                      vertical: su.setWidth(10),
+                      horizontal: 14.0,
+                      vertical: AppSpacing.space2,
                     ),
                     decoration: BoxDecoration(
                       color: tokens.brandFill,
-                      borderRadius: BorderRadius.circular(su.setWidth(10)),
+                      borderRadius: BorderRadius.circular(AppSpacing.space2),
                     ),
                     child: Text(
                       S.of(context).g_key_retry,
@@ -217,20 +214,19 @@ class _StablecoinEarnPageState extends State<StablecoinEarnPage> {
   }
 
   Widget _buildEmpty(BuildContext context) {
-    final su = ScreenUtil();
     final tokens = AppColorTokens.of(context);
     return Center(
       child: Padding(
-        padding: EdgeInsets.all(su.setWidth(24)),
+        padding: EdgeInsets.all(AppSpacing.space6),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               Icons.savings_outlined,
-              size: su.setWidth(48),
+              size: AppSpacing.space12,
               color: tokens.textSubtitle.withAlpha(100),
             ),
-            SizedBox(height: su.setWidth(12)),
+            SizedBox(height: 6.0),
             Text(
               S.of(context).g_key_earn_stablecoin_empty,
               textAlign: TextAlign.center,
@@ -243,19 +239,18 @@ class _StablecoinEarnPageState extends State<StablecoinEarnPage> {
   }
 
   Widget _buildList(BuildContext context) {
-    final su = ScreenUtil();
     final tokens = AppColorTokens.of(context);
     final best = _entries.first.reserve.supplyApy;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.all(su.setWidth(20)),
+      padding: EdgeInsets.all(10.0),
       children: [
         // 顶部说明 + 最佳 APY
         Container(
-          padding: EdgeInsets.all(su.setWidth(16)),
+          padding: EdgeInsets.all(AppSpacing.space4),
           decoration: BoxDecoration(
             color: tokens.success.withAlpha(18),
-            borderRadius: BorderRadius.circular(su.setWidth(16)),
+            borderRadius: BorderRadius.circular(AppSpacing.space4),
           ),
           child: Row(
             children: [
@@ -267,7 +262,7 @@ class _StablecoinEarnPageState extends State<StablecoinEarnPage> {
                   ),
                 ),
               ),
-              SizedBox(width: su.setWidth(8)),
+              SizedBox(width: AppSpacing.space2),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -288,39 +283,38 @@ class _StablecoinEarnPageState extends State<StablecoinEarnPage> {
             ],
           ),
         ),
-        SizedBox(height: su.setWidth(16)),
+        SizedBox(height: AppSpacing.space4),
         ..._entries.map((e) => _buildEntry(context, e)),
       ],
     );
   }
 
   Widget _buildEntry(BuildContext context, _StablecoinEarnEntry e) {
-    final su = ScreenUtil();
     final tokens = AppColorTokens.of(context);
     return Container(
-      margin: EdgeInsets.only(bottom: su.setWidth(12)),
-      padding: EdgeInsets.all(su.setWidth(16)),
+      margin: EdgeInsets.only(bottom: 6.0),
+      padding: EdgeInsets.all(AppSpacing.space4),
       decoration: BoxDecoration(
         color: tokens.bgSurface,
-        borderRadius: BorderRadius.circular(su.setWidth(16)),
+        borderRadius: BorderRadius.circular(AppSpacing.space4),
         border: Border.all(color: tokens.brand.withAlpha(40)),
       ),
       child: Row(
         children: [
           Container(
-            width: su.setWidth(44),
-            height: su.setWidth(44),
+            width: 22.0,
+            height: 22.0,
             decoration: BoxDecoration(
               color: tokens.success.withAlpha(28),
-              borderRadius: BorderRadius.circular(su.setWidth(12)),
+              borderRadius: BorderRadius.circular(6.0),
             ),
             child: Icon(
               Icons.attach_money,
               color: tokens.success,
-              size: su.setWidth(24),
+              size: AppSpacing.space6,
             ),
           ),
-          SizedBox(width: su.setWidth(12)),
+          SizedBox(width: 6.0),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -347,18 +341,18 @@ class _StablecoinEarnPageState extends State<StablecoinEarnPage> {
                 '${e.reserve.supplyApy.toStringAsFixed(2)}% APY',
                 style: AppTypography.bodyStrong.copyWith(color: tokens.success),
               ),
-              SizedBox(height: su.setWidth(6)),
+              SizedBox(height: AppSpacing.space2),
               // 44pt hit area around the unchanged small pill.
               AppTapArea(
                 onTap: () => _openLending(e.chainId),
                 child: Container(
                   padding: EdgeInsets.symmetric(
-                    horizontal: su.setWidth(14),
-                    vertical: su.setWidth(6),
+                    horizontal: AppSpacing.space4,
+                    vertical: AppSpacing.space2,
                   ),
                   decoration: BoxDecoration(
                     color: tokens.brandFill,
-                    borderRadius: BorderRadius.circular(su.setWidth(8)),
+                    borderRadius: BorderRadius.circular(AppSpacing.space2),
                   ),
                   child: Text(
                     S.of(context).g_key_earn_stablecoin_deposit,

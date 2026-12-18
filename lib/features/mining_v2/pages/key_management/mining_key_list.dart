@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/mining_v2/pages/key_management/mining_output_tip.dart';
 import 'package:n42_wallet/core/storage/sp_util.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
@@ -108,7 +108,7 @@ class _MiningKeyListState extends ConsumerState<MiningKeyList> {
                           child: Icon(
                             Icons.delete_forever_outlined,
                             color: AppColorTokens.of(context).danger,
-                            size: ScreenUtil().setWidth(40),
+                            size: 20.0,
                           ),
                         ),
                       if (isMining)
@@ -124,13 +124,13 @@ class _MiningKeyListState extends ConsumerState<MiningKeyList> {
                           child: Icon(
                             Icons.output_outlined,
                             color: AppColorTokens.of(context).brand,
-                            size: ScreenUtil().setWidth(40),
+                            size: 20.0,
                           ),
                         ),
                     ],
                   ),
                   Divider(
-                    height: ScreenUtil().setWidth(20),
+                    height: 10.0,
                     color: AppColorTokens.of(context).border,
                     indent: 0,
                     endIndent: 0,
@@ -159,7 +159,7 @@ class _MiningKeyListState extends ConsumerState<MiningKeyList> {
                         child: Icon(
                           Icons.copy,
                           color: AppColorTokens.of(context).brand,
-                          size: ScreenUtil().setWidth(40),
+                          size: 20.0,
                         ),
                       ),
                     ],

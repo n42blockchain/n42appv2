@@ -12,7 +12,7 @@ import 'package:n42_wallet/features/widgets/dialog_widget/tips_dialog_2.dart';
 import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:validators/validators.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -315,7 +315,7 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
     bool useStyle3 = true,
     bool readOnly = false,
   }) {
-    final h = ScreenUtil().setWidth(useStyle3 ? 120.0 : 88.0);
+    final h = (useStyle3 ? 120.0 : 88.0) * 0.5;
     void onComplete() {
       if (nextFocus != null) {
         FocusScope.of(context).requestFocus(nextFocus);
@@ -498,7 +498,7 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
                           ),
                         ),
                       ),
-                    SizedBox(height: ScreenUtil().setWidth(148)),
+                    SizedBox(height: 74.0),
                   ],
                 ),
               ),
@@ -511,11 +511,7 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
                 color: bgColor,
                 child: Column(
                   children: [
-                    Divider(
-                      height: ScreenUtil().setWidth(1),
-                      endIndent: 0,
-                      indent: 0,
-                    ),
+                    Divider(height: 0.5, endIndent: 0, indent: 0),
                     Container(
                       margin: EdgeInsets.all(AppSpacing.space8),
                       height: AppTouch.target,

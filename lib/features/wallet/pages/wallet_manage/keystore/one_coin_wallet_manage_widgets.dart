@@ -58,7 +58,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildCoinNameRow(),
-          Divider(height: ScreenUtil().setWidth(48.0)),
+          Divider(height: AppSpacing.space12),
           _buildAddressLabelRow(pathCount),
           SizedBox(height: AppSpacing.space4),
           EnsAddressDisplay(
@@ -71,7 +71,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
           ),
           _buildPublicKeyRow(),
           if (_hasMnemonic) ...[
-            Divider(height: ScreenUtil().setWidth(48.0)),
+            Divider(height: AppSpacing.space12),
             _buildPathRow(),
             _buildPathList(),
           ],
@@ -119,7 +119,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
           AppTapArea(
             onTap: showChangeAddress,
             child: Container(
-              margin: EdgeInsets.only(right: ScreenUtil().setWidth(20.0)),
+              margin: EdgeInsets.only(right: 10.0),
               child: Row(
                 children: [
                   Text(
@@ -130,7 +130,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
                   ),
                   Icon(
                     Icons.keyboard_arrow_down_outlined,
-                    size: ScreenUtil().setWidth(40.0),
+                    size: 20.0,
                     color: _color(AppThemeKeys.mainBlueColor),
                   ),
                 ],
@@ -171,13 +171,13 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
           tooltip: S.of(context).g_a11y_add_path,
           customBorder: const CircleBorder(),
           child: Container(
-            height: ScreenUtil().setWidth(50.0),
-            width: ScreenUtil().setWidth(50.0),
-            padding: EdgeInsets.all(ScreenUtil().setWidth(5.0)),
+            height: AppSpacing.space12,
+            width: AppSpacing.space12,
+            padding: EdgeInsets.all(AppSpacing.space2),
             child: Icon(
               Icons.add_circle_outline,
               color: _color(AppThemeKeys.mainBlueColor),
-              size: ScreenUtil().setWidth(40.0),
+              size: 20.0,
             ),
           ),
         ),
@@ -189,11 +189,10 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
     final visibleCount = pathList.length > 4 ? 4 : pathList.length;
     return SizedBox(
       // Rows are AppTouch.scaled(100) tall plus a 1px divider.
-      height:
-          (AppTouch.scaled(100) + ScreenUtil().setWidth(1.0)) * visibleCount,
+      height: (AppTouch.scaled(100) + 0.5) * visibleCount,
       child: ListView.separated(
         itemCount: pathList.length,
-        separatorBuilder: (_, _) => Divider(height: ScreenUtil().setWidth(1.0)),
+        separatorBuilder: (_, _) => Divider(height: 0.5),
         itemBuilder: (context, int index) {
           final pIndex = pathList[index] as int;
           final path = getPathWithIndex(
@@ -208,7 +207,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
 
   Widget _buildPathItem(int index, int pIndex, String path) {
     final isSelected = pIndex == pathIndex;
-    final su = ScreenUtil();
+
     return Container(
       alignment: Alignment.centerLeft,
       height: AppTouch.scaled(100),
@@ -219,20 +218,20 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
             onTap: isSelected ? null : () => chagePath(index),
             semanticLabel: path,
             child: Container(
-              margin: EdgeInsets.only(right: su.setWidth(10.0)),
-              height: su.setWidth(50.0),
-              width: su.setWidth(50.0),
+              margin: EdgeInsets.only(right: AppSpacing.space2),
+              height: AppSpacing.space12,
+              width: AppSpacing.space12,
               decoration: BoxDecoration(
                 border: Border.all(
                   color: _color(AppThemeKeys.dividerColor),
-                  width: su.setWidth(1.0),
+                  width: 0.5,
                 ),
               ),
               child: isSelected
                   ? Icon(
                       Icons.check,
                       color: _color(AppThemeKeys.mainTextColor),
-                      size: su.setWidth(40.0),
+                      size: 20.0,
                     )
                   : null,
             ),
@@ -255,7 +254,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
                 child: Icon(
                   Icons.remove,
                   color: _color(AppThemeKeys.mainTextColor),
-                  size: su.setWidth(40.0),
+                  size: 20.0,
                 ),
               ),
             ),
@@ -303,7 +302,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
               padding: EdgeInsets.all(AppSpacing.space2),
               child: Icon(
                 Icons.copy_rounded,
-                size: ScreenUtil().setWidth(32.0),
+                size: AppSpacing.space8,
                 color: _color(AppThemeKeys.mainBlueColor),
               ),
             ),
@@ -337,7 +336,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
               ),
               Icon(
                 Icons.chevron_right,
-                size: ScreenUtil().setWidth(40.0),
+                size: 20.0,
                 color: _color(AppThemeKeys.itemSubtitleTextColor),
               ),
             ],
@@ -380,9 +379,9 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
               color: _color(AppThemeKeys.mainTextColor),
             ),
           ),
-          Divider(height: ScreenUtil().setWidth(48.0)),
+          Divider(height: AppSpacing.space12),
           _buildExportKeystoreRow(),
-          Divider(height: ScreenUtil().setWidth(48.0)),
+          Divider(height: AppSpacing.space12),
           if (widget.walletInfo.password != "") _buildExportPrivateKeyRow(),
         ],
       ),
@@ -400,8 +399,8 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
           children: [
             if (load == Load.loading)
               SizedBox(
-                height: ScreenUtil().setWidth(40),
-                width: ScreenUtil().setWidth(40),
+                height: 20.0,
+                width: 20.0,
                 child: CircularProgressIndicator(),
               ),
             Flexible(
@@ -415,7 +414,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
             ),
             Icon(
               Icons.arrow_forward_ios_sharp,
-              size: ScreenUtil().setWidth(40.0),
+              size: 20.0,
               color: _color(AppThemeKeys.itemSubtitleTextColor),
             ),
           ],
@@ -505,7 +504,6 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
     TextEditingController controller,
     TextEditingController controller2,
   ) {
-    final su = ScreenUtil();
     final itemBg = _color(AppThemeKeys.itemBgColor);
     return Container(
       decoration: BoxDecoration(borderRadius: AppRadius.brMd, color: itemBg),
@@ -514,7 +512,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: EdgeInsets.all(su.setWidth(30)),
+            padding: EdgeInsets.all(AppSpacing.space8),
             alignment: Alignment.center,
             width: double.infinity,
             child: Text(
@@ -528,16 +526,13 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
           ),
           _buildPasswordField(controller, S.of(context).rest_Choose_password),
           Container(
-            margin: EdgeInsets.only(
-              top: su.setWidth(20.0),
-              bottom: su.setWidth(30.0),
-            ),
+            margin: EdgeInsets.only(top: 10.0, bottom: AppSpacing.space8),
             child: _buildPasswordField(
               controller2,
               S.of(context).repeatPassword,
             ),
           ),
-          Divider(height: su.setWidth(1)),
+          Divider(height: 0.5),
           SizedBox(
             height: AppTouch.scaled(80),
             child: Row(
@@ -548,10 +543,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
                   _color(AppThemeKeys.mainTextColor),
                   () => Navigator.of(context).pop(false),
                 ),
-                Container(
-                  color: _color(AppThemeKeys.dividerColor),
-                  width: su.setWidth(1),
-                ),
+                Container(color: _color(AppThemeKeys.dividerColor), width: 0.5),
                 _buildDialogButton(
                   S.of(context).g_key_78,
                   _color(AppThemeKeys.mainBlueColor),
@@ -566,11 +558,10 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
   }
 
   Widget _buildPasswordField(TextEditingController ctrl, String hint) {
-    final su = ScreenUtil();
     return Container(
-      height: su.setWidth(80.0),
+      height: 40.0,
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: su.setWidth(30)),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
       decoration: BoxDecoration(color: _color(AppThemeKeys.itemBgColor)),
       child: CommInput(
         type: InputFieldType.password,

@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/models/batch_transfer_model.dart';
 import 'package:n42_wallet/features/wallet/provider/batch_transfer_provider.dart';
@@ -54,7 +54,7 @@ class BatchTransferList extends StatelessWidget {
         children: [
           Icon(
             Icons.list_alt,
-            size: ScreenUtil().setWidth(80),
+            size: 40.0,
             color: AppColorTokens.of(context).textSubtitle,
           ),
           SizedBox(height: AppSpacing.space4),
@@ -100,7 +100,7 @@ class BatchTransferListItem extends StatelessWidget {
       direction: DismissDirection.endToStart,
       background: Container(
         alignment: Alignment.centerRight,
-        padding: EdgeInsets.only(right: ScreenUtil().setWidth(20)),
+        padding: EdgeInsets.only(right: 10.0),
         color: AppColorTokens.of(context).danger,
         child: const Icon(Icons.delete, color: Colors.white),
       ),
@@ -114,7 +114,7 @@ class BatchTransferListItem extends StatelessWidget {
       ),
       onDismissed: (_) => onDismiss(),
       child: Container(
-        margin: EdgeInsets.only(bottom: ScreenUtil().setWidth(8)),
+        margin: EdgeInsets.only(bottom: AppSpacing.space2),
         padding: EdgeInsets.all(AppSpacing.space4),
         decoration: BoxDecoration(
           color: AppColorTokens.of(context).bgSurface,
@@ -138,8 +138,8 @@ class BatchTransferListItem extends StatelessWidget {
 
   Widget _buildIndexBadge(BuildContext context) {
     return Container(
-      width: ScreenUtil().setWidth(32),
-      height: ScreenUtil().setWidth(32),
+      width: AppSpacing.space8,
+      height: AppSpacing.space8,
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).brand.withAlpha(30),
         shape: BoxShape.circle,

@@ -1,7 +1,6 @@
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 Widget buttonStyle1(BuildContext context, VoidCallback onTap, String title) {
   return TextButton(
@@ -14,7 +13,7 @@ Widget buttonStyle1(BuildContext context, VoidCallback onTap, String title) {
         RoundedRectangleBorder(
           borderRadius: AppRadius.brMd,
           side: BorderSide(
-            width: ScreenUtil().setWidth(1.0),
+            width: 0.5,
             color: AppColorTokens.of(context).textPrimary,
           ),
         ),
@@ -151,12 +150,9 @@ Widget buttonStyle5(
       shape: ButtonStyleButton.allOrNull<RoundedRectangleBorder>(
         RoundedRectangleBorder(
           borderRadius: BorderRadius.all(
-            Radius.circular(circular ?? ScreenUtil().setWidth(16.0)),
+            Radius.circular(circular ?? AppSpacing.space4),
           ),
-          side: BorderSide(
-            width: ScreenUtil().setWidth(1),
-            color: borderColor ?? backgroundColor,
-          ),
+          side: BorderSide(width: 0.5, color: borderColor ?? backgroundColor),
         ),
       ),
       minimumSize: const WidgetStatePropertyAll(Size(44, 44)),
@@ -194,10 +190,7 @@ Widget buttonStyle6(
       shape: ButtonStyleButton.allOrNull<RoundedRectangleBorder>(
         RoundedRectangleBorder(
           borderRadius: AppRadius.brMd,
-          side: BorderSide(
-            width: ScreenUtil().setWidth(1),
-            color: borderColor ?? backgroundColor,
-          ),
+          side: BorderSide(width: 0.5, color: borderColor ?? backgroundColor),
         ),
       ),
       minimumSize: const WidgetStatePropertyAll(Size(44, 44)),
@@ -213,9 +206,9 @@ Widget buttonStyle6(
         children: [
           if (load)
             Container(
-              height: ScreenUtil().setWidth(30.0),
-              width: ScreenUtil().setWidth(30.0),
-              margin: EdgeInsets.only(right: ScreenUtil().setWidth(10.0)),
+              height: AppSpacing.space8,
+              width: AppSpacing.space8,
+              margin: EdgeInsets.only(right: AppSpacing.space2),
               child: CircularProgressIndicator(color: textColor),
             ),
           Flexible(

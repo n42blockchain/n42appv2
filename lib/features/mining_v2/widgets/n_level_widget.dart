@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -37,7 +37,7 @@ class NLevelWidget extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            height: ScreenUtil().setWidth(6),
+            height: AppSpacing.space2,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -48,8 +48,8 @@ class NLevelWidget extends StatelessWidget {
                 end: Alignment.centerRight,
               ),
               borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(ScreenUtil().setWidth(20)),
-                topRight: Radius.circular(ScreenUtil().setWidth(20)),
+                topLeft: Radius.circular(10.0),
+                topRight: Radius.circular(10.0),
               ),
             ),
           ),
@@ -70,8 +70,8 @@ class NLevelWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Container(
-          width: ScreenUtil().setWidth(160),
-          height: ScreenUtil().setWidth(160),
+          width: 80.0,
+          height: 80.0,
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
@@ -104,7 +104,7 @@ class NLevelWidget extends StatelessWidget {
                   ),
                   SizedBox(width: AppSpacing.space2),
                   Padding(
-                    padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(4)),
+                    padding: EdgeInsets.only(bottom: 2.0),
                     child: Text(
                       CoinType.N.name,
                       style: AppTypography.caption.copyWith(
@@ -132,8 +132,8 @@ class NLevelWidget extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      width: ScreenUtil().setWidth(26),
-                      height: ScreenUtil().setWidth(26),
+                      width: AppSpacing.space6,
+                      height: AppSpacing.space6,
                       decoration: BoxDecoration(
                         color: AppColorTokens.of(context).brandFill,
                         borderRadius: AppRadius.brSm,
@@ -141,7 +141,7 @@ class NLevelWidget extends StatelessWidget {
                       child: Center(
                         child: Image.asset(
                           "assets/mining/lock.png",
-                          width: ScreenUtil().setWidth(14),
+                          width: AppSpacing.space4,
                           color: Colors.white,
                         ),
                       ),

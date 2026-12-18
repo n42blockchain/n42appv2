@@ -1,7 +1,7 @@
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:simple_html_css/simple_html_css.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -10,8 +10,8 @@ void aboutShowDialog(BuildContext context, String aboutStr, String title) {
     isScrollControlled: true,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.only(
-        topLeft: Radius.circular(ScreenUtil().setWidth(16.0)),
-        topRight: Radius.circular(ScreenUtil().setWidth(16.0)),
+        topLeft: Radius.circular(AppSpacing.space4),
+        topRight: Radius.circular(AppSpacing.space4),
       ),
     ),
     context: context,
@@ -43,8 +43,8 @@ void aboutShowDialog(BuildContext context, String aboutStr, String title) {
                   },
                   tooltip: S.of(context).g_a11y_close,
                   child: Container(
-                    width: ScreenUtil().setWidth(50.0),
-                    height: ScreenUtil().setWidth(50.0),
+                    width: AppSpacing.space12,
+                    height: AppSpacing.space12,
                     padding: EdgeInsets.all(AppSpacing.space2),
                     child: Icon(Icons.close),
                   ),

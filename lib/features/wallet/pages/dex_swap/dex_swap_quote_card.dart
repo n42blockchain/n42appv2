@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/models/dex/dex_quote_model.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
@@ -131,11 +131,7 @@ class DexQuoteCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(
-            Icons.warning_amber_rounded,
-            color: dangerColor,
-            size: ScreenUtil().setWidth(28),
-          ),
+          Icon(Icons.warning_amber_rounded, color: dangerColor, size: 14.0),
           SizedBox(width: AppSpacing.space2),
           Expanded(
             child: Text(
@@ -164,11 +160,7 @@ class DexQuoteCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.lock_outline,
-                color: warningColor,
-                size: ScreenUtil().setWidth(28),
-              ),
+              Icon(Icons.lock_outline, color: warningColor, size: 14.0),
               SizedBox(width: AppSpacing.space2),
               Expanded(
                 child: Text(

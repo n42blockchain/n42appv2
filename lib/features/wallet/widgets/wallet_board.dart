@@ -1,14 +1,26 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:n42_wallet/core/config/app_config.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
 /// White overlay of the card's action pills.
-const double _actionPillAlpha = 0.09;
+const double _actionPillAlpha = 0.12;
+
+/// Brand gradient shared with the mining V3 hero card, so both featured
+/// surfaces read as the same design language. Keeps the contrast-safe shade
+/// logic: darker blends for light-on-surface text.
+List<Color> heroGradient(AppColorTokens c) {
+  Color shade(Color color) => Color.alphaBlend(
+    AppColorTokens.overlay.withValues(
+      alpha: color.computeLuminance() > .25 ? .6 : .2,
+    ),
+    color,
+  );
+  return [shade(c.brand), shade(AppColorTokens.brandOnOverlay)];
+}
 
 class WalletBoard extends StatefulWidget {
   final double accountPrice;
@@ -63,120 +75,72 @@ class _WalletBoardState extends State<WalletBoard> {
   @override
   Widget build(BuildContext context) {
     final cny = widget.accountPrice * widget.usdToCnyRate;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      margin: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space6,
-        vertical: AppSpacing.space4,
-      ),
+    return DecoratedBox(
+      // Mirrors the mining V3 hero: gradient surface, no shadow, no decorative
+      // circles — the two featured cards now share one visual language.
       decoration: BoxDecoration(
-        // Follow the system blue or the user's selected accent, deepened so
-        // white labels on the card and on its 9% white action pills reach
-        // 4.5:1 (plain system blue: ~4.0:1 light / ~3.65:1 dark).
-        color: AppContrast.fillForWhiteText(
-          AppColorTokens.of(context).brand,
-          whiteOverlay: _actionPillAlpha,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: heroGradient(AppColorTokens.of(context)),
         ),
         borderRadius: AppRadius.brXl,
-        boxShadow: [
-          BoxShadow(
-            color: isDark
-                ? AppColorTokens.of(context).brand.withValues(alpha: 0.24)
-                : AppColorTokens.of(context).brand.withValues(alpha: 0.31),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-            spreadRadius: 0,
-          ),
-        ],
       ),
-      child: Stack(
-        children: [
-          // 装饰性背景圆圈
-          Positioned(
-            right: -ScreenUtil().setWidth(30),
-            top: -ScreenUtil().setWidth(30),
-            child: Container(
-              width: ScreenUtil().setWidth(200),
-              height: ScreenUtil().setWidth(200),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColorTokens.onOverlayPrimary.withValues(alpha: 0.04),
+      child: Padding(
+        padding: EdgeInsets.all(AppSpacing.space8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // 总资产标签
+            Text(
+              S.of(context).g_key_29,
+              style: AppTypography.footnote.copyWith(
+                color: AppColorTokens.onOverlaySecondary,
               ),
             ),
-          ),
-          Positioned(
-            right: ScreenUtil().setWidth(40),
-            bottom: -ScreenUtil().setWidth(20),
-            child: Container(
-              width: ScreenUtil().setWidth(120),
-              height: ScreenUtil().setWidth(120),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColorTokens.onOverlayPrimary.withValues(alpha: 0.02),
+            SizedBox(height: AppSpacing.space2),
+            // USD 总额
+            Text(
+              _formatUsd(widget.accountPrice),
+              style: AppTypography.displayXl.copyWith(
+                color: AppColorTokens.onOverlayPrimary,
               ),
             ),
-          ),
-          // 主内容
-          Padding(
-            padding: EdgeInsets.all(AppSpacing.space6),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            SizedBox(height: AppSpacing.space2),
+            // CNY + 更新时间行
+            Wrap(
+              spacing: AppSpacing.space6,
+              runSpacing: AppSpacing.space2,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                // 总资产标签
-                // Supporting text on the brand card uses full white: 70% white
-                // measured about 2.7:1 on system blue, full white about 4:1.
-                Text(
-                  S.of(context).g_key_29,
-                  style: AppTypography.captionSm.copyWith(
-                    color: AppColorTokens.onOverlayPrimary,
-                  ),
-                ),
-                SizedBox(height: AppSpacing.space2),
-                // USD 总额
-                Text(
-                  _formatUsd(widget.accountPrice),
-                  style: AppTypography.displayLg.copyWith(
-                    color: AppColorTokens.onOverlayPrimary,
-                  ),
-                ),
-                SizedBox(height: AppSpacing.space2),
-                // CNY + 更新时间行
-                Wrap(
-                  spacing: AppSpacing.space6,
-                  runSpacing: AppSpacing.space2,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    if (widget.accountPrice > 0) ...[
-                      Text(
-                        '≈ ¥${oCcyCny.format(cny)}',
-                        style: AppTypography.caption.copyWith(
-                          color: AppColorTokens.onOverlayPrimary,
-                        ),
-                      ),
-                    ],
-                    WalletPriceStatus(
-                      updated: widget.priceLastUpdated,
-                      failed: widget.priceRefreshFailed,
-                      partial: widget.hasPartialPrices,
+                if (widget.accountPrice > 0) ...[
+                  Text(
+                    '≈ ¥${oCcyCny.format(cny)}',
+                    style: AppTypography.caption.copyWith(
+                      color: AppColorTokens.onOverlaySecondary,
                     ),
-                  ],
-                ),
-                SizedBox(height: AppSpacing.space4),
-                // 分割线
-                Container(height: 1, color: AppColorTokens.onOverlayBorder),
-                SizedBox(height: AppSpacing.space4),
-                // 操作按钮行(4 个按钮 spaceEvenly 均匀分布)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    for (final button in buttonList()) Expanded(child: button),
-                  ],
+                  ),
+                ],
+                WalletPriceStatus(
+                  updated: widget.priceLastUpdated,
+                  failed: widget.priceRefreshFailed,
+                  partial: widget.hasPartialPrices,
                 ),
               ],
             ),
-          ),
-        ],
+            SizedBox(height: AppSpacing.space4),
+            // 分割线
+            Container(height: 1, color: AppColorTokens.onOverlayBorder),
+            SizedBox(height: AppSpacing.space4),
+            // 操作按钮行
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                for (final button in buttonList()) Expanded(child: button),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -186,13 +150,13 @@ class _WalletBoardState extends State<WalletBoard> {
       _buildActionBtn(
         const ValueKey<String>('wallet_action_send'),
         S.of(context).g_key_48,
-        'assets/wallet/w_send.png',
+        Icons.arrow_upward_rounded,
         widget.sendTap,
       ),
       _buildActionBtn(
         const ValueKey<String>('wallet_action_receive'),
         S.of(context).g_key_33,
-        'assets/wallet/w_receive.png',
+        Icons.arrow_downward_rounded,
         widget.receiveTap,
       ),
       // Swap 入口:iOS 商店审核对 DEX/交易所类功能审查严格(Guideline 3.1.5),
@@ -201,14 +165,9 @@ class _WalletBoardState extends State<WalletBoard> {
         _buildActionBtn(
           const ValueKey<String>('wallet_action_swap'),
           S.of(context).g_key_dex_swap_btn,
-          'assets/wallet/w_swap.png',
+          Icons.swap_horiz_rounded,
           widget.swapTap,
         ),
-      /*_buildActionBtn(
-        S.of(context).g_iap_title,
-        'assets/wallet/w_buy.png',
-        widget.buyTap,
-      ),*/
     ];
     return buttons;
   }
@@ -216,7 +175,7 @@ class _WalletBoardState extends State<WalletBoard> {
   Widget _buildActionBtn(
     Key key,
     String label,
-    String imagePath,
+    IconData icon,
     GestureTapCallback? onTap,
   ) {
     // Material(transparent) 让 ripple 画在渐变卡之上——此前最近 Material
@@ -229,12 +188,12 @@ class _WalletBoardState extends State<WalletBoard> {
         borderRadius: AppRadius.brLg,
         highlightColor: AppColorTokens.onOverlayPrimary.withValues(alpha: 0.10),
         splashColor: AppColorTokens.onOverlayPrimary.withValues(alpha: 0.08),
-        child: _actionBtnBody(label, imagePath),
+        child: _actionBtnBody(label, icon),
       ),
     );
   }
 
-  Widget _actionBtnBody(String label, String imagePath) {
+  Widget _actionBtnBody(String label, IconData icon) {
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 44),
       child: Padding(
@@ -248,19 +207,14 @@ class _WalletBoardState extends State<WalletBoard> {
             color: AppColorTokens.onOverlayPrimary.withValues(
               alpha: _actionPillAlpha,
             ),
-            borderRadius: AppRadius.brMd,
+            borderRadius: AppRadius.brLg,
             border: Border.all(color: AppColorTokens.onOverlayBorder),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Image.asset(
-                imagePath,
-                width: ScreenUtil().setWidth(36),
-                height: ScreenUtil().setWidth(36),
-                color: AppColorTokens.onOverlayPrimary,
-              ),
-              SizedBox(width: AppSpacing.space4),
+              Icon(icon, size: 18, color: AppColorTokens.onOverlayPrimary),
+              SizedBox(width: AppSpacing.space2),
               Flexible(
                 child: Text(
                   label,
@@ -335,8 +289,9 @@ class _WalletPriceStatusState extends State<WalletPriceStatus>
         widget.partial ||
         widget.failed ||
         !TickerMode.of(context) ||
-        (lifecycle != null && lifecycle != AppLifecycleState.resumed))
+        (lifecycle != null && lifecycle != AppLifecycleState.resumed)) {
       return;
+    }
     final age = _now.difference(widget.updated!);
     // Align to the displayed minute/hour boundary, including after resume.
     final unit = age.inHours >= 1

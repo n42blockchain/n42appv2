@@ -9,7 +9,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -64,10 +63,8 @@ Future<Object?> _pumpMarketRaw(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [spUtilProvider.overrideWithValue(_TestSpUtil())],
-      child: ScreenUtilInit(
-        designSize: const Size(750, 1334),
-        minTextAdapt: true,
-        builder: (_, _) => MaterialApp(
+      child: Builder(
+        builder: (_) => MaterialApp(
           theme: dark
               ? ThemeAdapter.buildDark(ThemeAdapter.defaultAccent)
               : ThemeAdapter.buildLight(ThemeAdapter.defaultAccent),

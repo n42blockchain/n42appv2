@@ -52,7 +52,8 @@ void main() {
     expect(
       violations,
       isEmpty,
-      reason: '以下底部弹层缺少 useSafeArea: true（会遮挡右侧状态栏）：\n'
+      reason:
+          '以下底部弹层缺少 useSafeArea: true（会遮挡右侧状态栏）：\n'
           '${violations.join('\n')}',
     );
   });

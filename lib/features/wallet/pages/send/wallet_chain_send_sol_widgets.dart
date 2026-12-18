@@ -27,7 +27,7 @@ mixin _SolSendWidgetsMixin on _SolSendLogicMixin {
               toAddressCheck(toTextEditingController.text.trim());
             },
             maxLines: 3,
-            height: ScreenUtil().setWidth(170.0),
+            height: 85.0,
             errorMessage: toErrorMessage,
             rightWidget3: buildSendIconBtn(context, Icons.qr_code_scanner),
             rightOnTap3: scanQR,
@@ -50,9 +50,7 @@ mixin _SolSendWidgetsMixin on _SolSendLogicMixin {
           Row(
             children: [
               ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: ScreenUtil().setWidth(200),
-                ),
+                constraints: BoxConstraints(maxWidth: 100.0),
                 child: Text(
                   S.of(context).g_key_44,
                   style: AppTypography.body.copyWith(
@@ -66,7 +64,7 @@ mixin _SolSendWidgetsMixin on _SolSendLogicMixin {
             ],
           ),
           Container(
-            margin: EdgeInsets.only(top: ScreenUtil().setWidth(20.0)),
+            margin: EdgeInsets.only(top: 10.0),
             decoration: BoxDecoration(
               borderRadius: AppRadius.brMd,
               color: AppColorTokens.of(context).bgSurface,
@@ -74,7 +72,7 @@ mixin _SolSendWidgetsMixin on _SolSendLogicMixin {
                 BoxShadow(
                   color: const Color(0xFF101828).withAlpha(13),
                   offset: const Offset(0, 1),
-                  blurRadius: ScreenUtil().setWidth(4.0),
+                  blurRadius: 2.0,
                 ),
               ],
             ),
@@ -101,11 +99,11 @@ mixin _SolSendWidgetsMixin on _SolSendLogicMixin {
                     FocusScope.of(context).requestFocus(toNode);
                   },
                   fontSize: AppTypography.displayXl.fontSize,
-                  height: ScreenUtil().setWidth(120.0),
+                  height: 60.0,
                   boxShadow: const BoxShadow(color: Color(0x00101828)),
                   borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(ScreenUtil().setWidth(16.0)),
-                    topRight: Radius.circular(ScreenUtil().setWidth(16.0)),
+                    topLeft: Radius.circular(AppSpacing.space4),
+                    topRight: Radius.circular(AppSpacing.space4),
                   ),
                   bgColor: AppColorTokens.of(context).bgSurface,
                   errorMessage: amountErrorMessage,
@@ -113,16 +111,14 @@ mixin _SolSendWidgetsMixin on _SolSendLogicMixin {
                     horizontal: AppSpacing.space8,
                   ),
                   rightWidget1: Container(
-                    margin: EdgeInsets.only(left: ScreenUtil().setWidth(10.0)),
-                    height: ScreenUtil().setWidth(60.0),
+                    margin: EdgeInsets.only(left: AppSpacing.space2),
+                    height: 30.0,
                     padding: EdgeInsets.symmetric(
                       horizontal: AppSpacing.space4,
                     ),
                     decoration: BoxDecoration(
                       color: AppColorTokens.of(context).brandFill,
-                      borderRadius: BorderRadius.all(
-                        Radius.circular(ScreenUtil().setWidth(60.0)),
-                      ),
+                      borderRadius: BorderRadius.all(Radius.circular(30.0)),
                     ),
                     alignment: Alignment.center,
                     child: Text(
@@ -137,11 +133,7 @@ mixin _SolSendWidgetsMixin on _SolSendLogicMixin {
                   ),
                   rightOnTap1: maxTag,
                 ),
-                Divider(
-                  height: ScreenUtil().setWidth(1.0),
-                  indent: ScreenUtil().setWidth(20.0),
-                  endIndent: ScreenUtil().setWidth(20.0),
-                ),
+                Divider(height: 0.5, indent: 10.0, endIndent: 10.0),
                 ownerAddress(),
                 buildUsdEquivalent(
                   context,
@@ -240,9 +232,9 @@ mixin _SolSendWidgetsMixin on _SolSendLogicMixin {
     if (errorMessage.isEmpty) return const SizedBox.shrink();
     return Container(
       margin: EdgeInsets.only(
-        top: ScreenUtil().setWidth(20.0),
-        left: ScreenUtil().setWidth(30),
-        right: ScreenUtil().setWidth(30),
+        top: 10.0,
+        left: AppSpacing.space8,
+        right: AppSpacing.space8,
       ),
       padding: EdgeInsets.all(AppSpacing.space8),
       width: double.infinity,
@@ -267,13 +259,11 @@ mixin _SolSendWidgetsMixin on _SolSendLogicMixin {
       bottom: 0,
       child: Column(
         children: [
-          Divider(height: ScreenUtil().setWidth(1), indent: 0, endIndent: 0),
+          Divider(height: 0.5, indent: 0, endIndent: 0),
           Container(
             padding: EdgeInsets.all(AppSpacing.space8),
             // Grows past the design height so the 44pt button is never clipped.
-            constraints: BoxConstraints(
-              minHeight: ScreenUtil().setWidth(148.0),
-            ),
+            constraints: BoxConstraints(minHeight: 74.0),
             color: AppColorTokens.of(context).bgBase,
             child: AppButton(
               label: S.of(context).g_key_48,

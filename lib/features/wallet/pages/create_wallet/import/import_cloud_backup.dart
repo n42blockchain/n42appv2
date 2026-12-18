@@ -6,7 +6,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
@@ -227,11 +227,10 @@ class _ImportCloudBackupState extends ConsumerState<ImportCloudBackup> {
   }
 
   Widget _buildBody() {
-    final su = ScreenUtil();
     return SingleChildScrollView(
       padding: EdgeInsets.symmetric(
-        horizontal: su.setWidth(30),
-        vertical: su.setWidth(20),
+        horizontal: AppSpacing.space8,
+        vertical: 10.0,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -242,17 +241,14 @@ class _ImportCloudBackupState extends ConsumerState<ImportCloudBackup> {
               color: _color(AppThemeKeys.itemSubtitleTextColor),
             ),
           ),
-          SizedBox(height: su.setWidth(40)),
+          SizedBox(height: 20.0),
 
           _label(S.of(context).g_ui_backup_file),
-          SizedBox(height: su.setWidth(16)),
+          SizedBox(height: AppSpacing.space4),
           containerStyle1(
             context,
-            padding: EdgeInsets.symmetric(
-              horizontal: su.setWidth(20),
-              vertical: su.setWidth(20),
-            ),
-            margin: EdgeInsets.only(bottom: su.setWidth(30)),
+            padding: EdgeInsets.symmetric(horizontal: 10.0, vertical: 10.0),
+            margin: EdgeInsets.only(bottom: AppSpacing.space8),
             child: Row(
               children: [
                 Expanded(
@@ -268,7 +264,7 @@ class _ImportCloudBackupState extends ConsumerState<ImportCloudBackup> {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                SizedBox(width: su.setWidth(16)),
+                SizedBox(width: AppSpacing.space4),
                 _chip(S.of(context).g_key_dex_select_token, onTap: _pickFile),
               ],
             ),
@@ -278,9 +274,9 @@ class _ImportCloudBackupState extends ConsumerState<ImportCloudBackup> {
           _label(S.of(context).g_ui_backup_password),
           containerStyle1(
             context,
-            height: su.setWidth(120),
-            padding: EdgeInsets.symmetric(horizontal: su.setWidth(20)),
-            margin: EdgeInsets.symmetric(vertical: su.setWidth(20)),
+            height: 60.0,
+            padding: EdgeInsets.symmetric(horizontal: 10.0),
+            margin: EdgeInsets.symmetric(vertical: 10.0),
             child: CommInput(
               type: InputFieldType.password,
               hintText: S.of(context).g_ui_backup_restore_password_hint,
@@ -294,10 +290,10 @@ class _ImportCloudBackupState extends ConsumerState<ImportCloudBackup> {
 
           if (_error.isNotEmpty) ...[
             Container(
-              padding: EdgeInsets.all(su.setWidth(20)),
+              padding: EdgeInsets.all(10.0),
               decoration: BoxDecoration(
                 color: _color(AppThemeKeys.errorBgColor),
-                borderRadius: BorderRadius.circular(su.setWidth(8)),
+                borderRadius: BorderRadius.circular(AppSpacing.space2),
               ),
               child: Text(
                 _error,
@@ -306,7 +302,7 @@ class _ImportCloudBackupState extends ConsumerState<ImportCloudBackup> {
                 ),
               ),
             ),
-            SizedBox(height: su.setWidth(16)),
+            SizedBox(height: AppSpacing.space4),
           ],
 
           Row(
@@ -314,10 +310,10 @@ class _ImportCloudBackupState extends ConsumerState<ImportCloudBackup> {
             children: [
               Icon(
                 Icons.shield_outlined,
-                size: su.setWidth(32),
+                size: AppSpacing.space8,
                 color: _color(AppThemeKeys.mainBlueColor),
               ),
-              SizedBox(width: su.setWidth(12)),
+              SizedBox(width: 6.0),
               Expanded(
                 child: Text(
                   S.of(context).g_ui_backup_encryption_hint,
@@ -330,7 +326,7 @@ class _ImportCloudBackupState extends ConsumerState<ImportCloudBackup> {
           ),
 
           // Room for the bottom bar: 48pt button + padding.
-          SizedBox(height: kMinInteractiveDimension + su.setWidth(60)),
+          SizedBox(height: kMinInteractiveDimension + 30.0),
         ],
       ),
     );
@@ -345,17 +341,16 @@ class _ImportCloudBackupState extends ConsumerState<ImportCloudBackup> {
   );
 
   Widget _chip(String text, {required VoidCallback onTap}) {
-    final su = ScreenUtil();
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: EdgeInsets.symmetric(
-          horizontal: su.setWidth(24),
-          vertical: su.setWidth(12),
+          horizontal: AppSpacing.space6,
+          vertical: 6.0,
         ),
         decoration: BoxDecoration(
           color: AppColorTokens.of(context).brandFill,
-          borderRadius: BorderRadius.circular(su.setWidth(20)),
+          borderRadius: BorderRadius.circular(10.0),
         ),
         child: Text(
           text,
@@ -366,15 +361,14 @@ class _ImportCloudBackupState extends ConsumerState<ImportCloudBackup> {
   }
 
   Widget _buildBottomBar() {
-    final su = ScreenUtil();
     final bool isLoading = _load == Load.loading;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Divider(height: su.setWidth(1)),
+        Divider(height: 0.5),
         // No fixed height: a 148px box clamped the button to 38pt at 320pt.
         Container(
-          padding: EdgeInsets.all(su.setWidth(30)),
+          padding: EdgeInsets.all(AppSpacing.space8),
           width: double.infinity,
           color: _color(AppThemeKeys.backGroundColor),
           child: AppButton(

@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -48,7 +48,7 @@ class _WalletCoinTokenAdd2State extends ConsumerState<WalletCoinTokenAdd2> {
   Color _themeColor(AppThemeKeys key) =>
       AppColorTokens.resolve(context, key.name);
 
-  double _sw(double v) => ScreenUtil().setWidth(v);
+  double _sw(double v) => (v) * 0.5;
 
   @override
   void initState() {

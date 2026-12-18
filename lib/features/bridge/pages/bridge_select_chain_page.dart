@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -143,8 +143,8 @@ class _BridgeSelectChainPageState extends State<BridgeSelectChainPage> {
 
   Widget _buildChainInitial(BuildContext context, BridgeChain chain) {
     return Container(
-      width: ScreenUtil().setWidth(48),
-      height: ScreenUtil().setWidth(48),
+      width: AppSpacing.space12,
+      height: AppSpacing.space12,
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).brandFill,
         shape: BoxShape.circle,
@@ -192,11 +192,11 @@ class _BridgeSelectChainPageState extends State<BridgeSelectChainPage> {
                 child: chain.logoUri.isNotEmpty
                     ? Image.network(
                         chain.logoUri,
-                        width: ScreenUtil().setWidth(48),
-                        height: ScreenUtil().setWidth(48),
+                        width: AppSpacing.space12,
+                        height: AppSpacing.space12,
                         // Decode at display width, not full source resolution.
                         cacheWidth:
-                            (ScreenUtil().setWidth(48) *
+                            (AppSpacing.space12 *
                                     MediaQuery.devicePixelRatioOf(context))
                                 .round(),
                         errorBuilder: (ctx, err, stack) =>
@@ -231,11 +231,7 @@ class _BridgeSelectChainPageState extends State<BridgeSelectChainPage> {
 
               // 选中标记
               if (isSelected)
-                Icon(
-                  Icons.check_circle,
-                  color: blueColor,
-                  size: ScreenUtil().setWidth(40),
-                ),
+                Icon(Icons.check_circle, color: blueColor, size: 20.0),
             ],
           ),
         ),

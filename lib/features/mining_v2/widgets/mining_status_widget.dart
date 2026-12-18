@@ -1,7 +1,7 @@
 // Copyright 2021-2026 N42 Inc. All rights reserved.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
@@ -83,13 +83,13 @@ class MiningStatusWidget extends StatelessWidget {
           Row(
             children: [
               _buildIconBox(
-                ScreenUtil().setWidth(36),
+                18.0,
                 statusColor.withValues(alpha: 0.15),
                 Icon(
                   isActive
                       ? Icons.verified_outlined
                       : Icons.pause_circle_outline,
-                  size: ScreenUtil().setWidth(20),
+                  size: 10.0,
                   color: statusColor,
                 ),
               ),
@@ -118,13 +118,13 @@ class MiningStatusWidget extends StatelessWidget {
                     }
                   },
                   child: SizedBox(
-                    width: ScreenUtil().setWidth(36),
-                    height: ScreenUtil().setWidth(36),
+                    width: 18.0,
+                    height: 18.0,
                     child: Icon(
                       isActive
                           ? Icons.pause_circle_outline
                           : Icons.play_circle_outline,
-                      size: ScreenUtil().setWidth(36),
+                      size: 18.0,
                       color: isActive ? c.danger : c.success,
                     ),
                   ),
@@ -139,10 +139,10 @@ class MiningStatusWidget extends StatelessWidget {
                     );
                   },
                   child: Padding(
-                    padding: EdgeInsets.only(left: ScreenUtil().setWidth(4)),
+                    padding: EdgeInsets.only(left: 2.0),
                     child: Icon(
                       Icons.arrow_forward_ios,
-                      size: ScreenUtil().setWidth(24),
+                      size: AppSpacing.space6,
                       color: AppColorTokens.of(context).textSubtitle,
                     ),
                   ),
@@ -166,18 +166,18 @@ class MiningStatusWidget extends StatelessWidget {
               ),
               if (mpValue.wsConnected)
                 Container(
-                  width: ScreenUtil().setWidth(8),
-                  height: ScreenUtil().setWidth(8),
-                  margin: EdgeInsets.only(right: ScreenUtil().setWidth(6)),
+                  width: AppSpacing.space2,
+                  height: AppSpacing.space2,
+                  margin: EdgeInsets.only(right: AppSpacing.space2),
                   decoration: BoxDecoration(
                     color: c.success,
                     shape: BoxShape.circle,
                   ),
                 ),
               Container(
-                width: ScreenUtil().setWidth(14),
-                height: ScreenUtil().setWidth(14),
-                margin: EdgeInsets.only(right: ScreenUtil().setWidth(10)),
+                width: AppSpacing.space4,
+                height: AppSpacing.space4,
+                margin: EdgeInsets.only(right: AppSpacing.space2),
                 decoration: BoxDecoration(
                   color: statusColor,
                   shape: BoxShape.circle,
@@ -216,11 +216,11 @@ class MiningStatusWidget extends StatelessWidget {
           Row(
             children: [
               _buildIconBox(
-                ScreenUtil().setWidth(36),
+                18.0,
                 AppColorTokens.of(context).brand.withValues(alpha: 0.15),
                 Icon(
                   Icons.account_balance_wallet_outlined,
-                  size: ScreenUtil().setWidth(20),
+                  size: 10.0,
                   color: AppColorTokens.of(context).brand,
                 ),
               ),

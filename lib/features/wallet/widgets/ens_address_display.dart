@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/services/ens_service.dart';
@@ -235,8 +235,8 @@ class _EnsAddressDisplayState extends State<EnsAddressDisplay> {
         widget.textColor ?? AppColorTokens.of(context).textPrimary;
     final subtitleColor =
         widget.subtitleColor ?? AppColorTokens.of(context).textSubtitle;
-    final fontSize = widget.fontSize ?? ScreenUtil().setSp(26);
-    final avatarSize = widget.avatarSize ?? ScreenUtil().setWidth(36);
+    final fontSize = widget.fontSize ?? 13.0;
+    final avatarSize = widget.avatarSize ?? 18.0;
 
     switch (widget.style) {
       case EnsDisplayStyle.compact:
@@ -285,7 +285,7 @@ class _EnsAddressDisplayState extends State<EnsAddressDisplay> {
 
   Widget _buildCopyIcon(double size, Color color) {
     return Padding(
-      padding: EdgeInsets.only(left: ScreenUtil().setWidth(8)),
+      padding: EdgeInsets.only(left: AppSpacing.space2),
       child: Icon(Icons.copy_rounded, size: size, color: color),
     );
   }

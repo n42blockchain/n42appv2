@@ -5,7 +5,6 @@ import 'dart:ui' show DisplayFeature, DisplayFeatureType, DisplayFeatureState;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// Keeps the same navigator alive as a scene resizes or crosses a display fold.
 /// UIKit reports regions in this Flutter view's logical coordinate space.
@@ -204,39 +203,4 @@ Rect usableViewport(
     }
   }
   return viewport;
-}
-
-/// Legacy 750px designs keep phone-sized controls on expanded scenes. Scaling
-/// is continuous at layout breakpoints and doesn't grow in landscape.
-class AdaptiveScreenUtil extends StatelessWidget {
-  const AdaptiveScreenUtil({super.key, required this.builder});
-
-  final ScreenUtilInitBuilder builder;
-
-  @override
-  Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
-    final width = math.max(1.0, media.size.width);
-    final scale = math.min(width, 375.0) / 750;
-    final designSize = Size(
-      width / scale,
-      math.max(1.0, media.size.height) / scale,
-    );
-    return ScreenUtilInit(
-      designSize: designSize,
-      minTextAdapt: true,
-      splitScreenMode: false,
-      rebuildFactor: RebuildFactors.change,
-      builder: (context, child) {
-        // ScreenUtilInit reads the platform view; use this scene's usable pane.
-        ScreenUtil.configure(
-          data: media,
-          designSize: designSize,
-          minTextAdapt: true,
-          splitScreenMode: false,
-        );
-        return builder(context, child);
-      },
-    );
-  }
 }

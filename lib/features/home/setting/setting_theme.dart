@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -304,7 +304,7 @@ class _StylePresetCard extends StatelessWidget {
           duration: AppMotion.fast,
           width: MediaQuery.textScalerOf(context).scale(17) >= 25.5
               ? MediaQuery.sizeOf(context).width - 2 * AppSpacing.space8
-              : ScreenUtil().setWidth(328),
+              : 164.0,
           padding: EdgeInsets.all(AppSpacing.space4),
           decoration: BoxDecoration(
             color: c.bgSurface,
@@ -319,7 +319,7 @@ class _StylePresetCard extends StatelessWidget {
             children: [
               // 品牌色预览：强调底 + 模式图标 + mini CTA 暗示
               Container(
-                height: ScreenUtil().setWidth(96),
+                height: 48.0,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [preset.accent, preset.accent.withAlpha(180)],
@@ -334,17 +334,13 @@ class _StylePresetCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Icon(
-                          _modeIcon,
-                          color: Colors.white,
-                          size: ScreenUtil().setWidth(28),
-                        ),
+                        Icon(_modeIcon, color: Colors.white, size: 14.0),
                         const Spacer(),
                         if (selected)
                           Icon(
                             Icons.check_circle,
                             color: Colors.white,
-                            size: ScreenUtil().setWidth(30),
+                            size: AppSpacing.space8,
                           ),
                       ],
                     ),
@@ -353,8 +349,8 @@ class _StylePresetCard extends StatelessWidget {
                     Row(
                       children: [
                         Container(
-                          width: ScreenUtil().setWidth(64),
-                          height: ScreenUtil().setWidth(20),
+                          width: AppSpacing.space16,
+                          height: 10.0,
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: AppRadius.brPill,
@@ -362,8 +358,8 @@ class _StylePresetCard extends StatelessWidget {
                         ),
                         SizedBox(width: AppSpacing.space2),
                         Container(
-                          width: ScreenUtil().setWidth(40),
-                          height: ScreenUtil().setWidth(20),
+                          width: 20.0,
+                          height: 10.0,
                           decoration: BoxDecoration(
                             color: Colors.white.withAlpha(90),
                             borderRadius: AppRadius.brPill,
@@ -428,7 +424,7 @@ class _ThemeItem extends StatelessWidget {
               children: [
                 Image.asset(
                   option.icon,
-                  width: ScreenUtil().setWidth(32),
+                  width: AppSpacing.space8,
                   color: option.textColor,
                 ),
                 SizedBox(width: AppSpacing.space8),
@@ -441,7 +437,7 @@ class _ThemeItem extends StatelessWidget {
                 if (isSelected)
                   Icon(
                     Icons.check,
-                    size: ScreenUtil().setWidth(48),
+                    size: AppSpacing.space12,
                     color: AppColorTokens.of(context).brand,
                   )
                 else

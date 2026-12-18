@@ -15,7 +15,7 @@ mixin _SectionsMixin on _WidgetsMixin {
         vertical: AppSpacing.space4,
         horizontal: AppSpacing.space8,
       ),
-      margin: EdgeInsets.only(bottom: ScreenUtil().setWidth(20)),
+      margin: EdgeInsets.only(bottom: 10.0),
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgSurface,
         borderRadius: AppRadius.brMd,
@@ -24,8 +24,8 @@ mixin _SectionsMixin on _WidgetsMixin {
         children: [
           Image.asset(
             'assets/mining/backgroundmining.png',
-            height: ScreenUtil().setWidth(84),
-            width: ScreenUtil().setWidth(84),
+            height: 42.0,
+            width: 42.0,
           ),
           Expanded(
             flex: 1,
@@ -54,11 +54,11 @@ mixin _SectionsMixin on _WidgetsMixin {
             mpValue.depositsEnable == true
                 ? AppColorTokens.of(context).brandOnTint
                 : AppColorTokens.of(context).disabledText,
-            height: ScreenUtil().setWidth(55),
-            borderRadius: ScreenUtil().setWidth(55),
+            height: 27.5,
+            borderRadius: 27.5,
             fontSize: AppTypography.captionSm.fontSize!,
-            paddingV: ScreenUtil().setWidth(12.0),
-            paddingH: ScreenUtil().setWidth(32.0),
+            paddingV: 6.0,
+            paddingH: AppSpacing.space8,
           ),
         ],
       ),
@@ -68,7 +68,7 @@ mixin _SectionsMixin on _WidgetsMixin {
   Widget miningActivityWidget(MiningProvider mpValue) {
     if (mpValue.depositsEnable == true) {
       return Container(
-        margin: EdgeInsets.only(top: ScreenUtil().setWidth(20)),
+        margin: EdgeInsets.only(top: 10.0),
         alignment: Alignment.centerLeft,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,8 +85,8 @@ mixin _SectionsMixin on _WidgetsMixin {
             Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(ScreenUtil().setWidth(16)),
-                  topRight: Radius.circular(ScreenUtil().setWidth(16)),
+                  topLeft: Radius.circular(AppSpacing.space4),
+                  topRight: Radius.circular(AppSpacing.space4),
                 ),
                 color: AppColorTokens.of(context).bgSurface,
               ),
@@ -113,7 +113,7 @@ mixin _SectionsMixin on _WidgetsMixin {
                                 ),
                                 child: EmptyView(),
                               ),
-                              SizedBox(height: ScreenUtil().setWidth(120)),
+                              SizedBox(height: 60.0),
                             ],
                           ),
                         )
@@ -203,7 +203,7 @@ mixin _SectionsMixin on _WidgetsMixin {
                               },
                               itemCount: taskList.length,
                             ),
-                            SizedBox(height: ScreenUtil().setWidth(120)),
+                            SizedBox(height: 60.0),
                           ],
                         ),
                 ],
@@ -213,7 +213,7 @@ mixin _SectionsMixin on _WidgetsMixin {
         ),
       );
     }
-    return SizedBox(height: ScreenUtil().setWidth(120));
+    return SizedBox(height: 60.0);
   }
 
   Widget yourTierWidget() {
@@ -239,7 +239,7 @@ mixin _SectionsMixin on _WidgetsMixin {
         width: double.infinity,
         padding: EdgeInsets.symmetric(
           horizontal: AppSpacing.space8,
-          vertical: ScreenUtil().setWidth(26),
+          vertical: AppSpacing.space6,
         ),
         decoration: BoxDecoration(
           color: AppColorTokens.of(context).bgSurface,
@@ -282,8 +282,8 @@ mixin _SectionsMixin on _WidgetsMixin {
         children: [
           Image.asset(
             'assets/mining/next_reward_in.png',
-            height: ScreenUtil().setWidth(84),
-            width: ScreenUtil().setWidth(84),
+            height: 42.0,
+            width: 42.0,
           ),
           Expanded(
             flex: 1,

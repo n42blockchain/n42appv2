@@ -12,8 +12,8 @@ extension _BrowserPageTabs on _BrowserPageState {
       gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 200,
         childAspectRatio: 2 / 3,
-        crossAxisSpacing: ScreenUtil().setWidth(30),
-        mainAxisSpacing: ScreenUtil().setWidth(30),
+        crossAxisSpacing: AppSpacing.space8,
+        mainAxisSpacing: AppSpacing.space8,
       ),
       itemBuilder: (context, int index) {
         return _buildTabCard(bValue, index);
@@ -41,7 +41,7 @@ extension _BrowserPageTabs on _BrowserPageState {
         child: Icon(
           Icons.close,
           color: AppColorTokens.of(context).textSubtitle,
-          size: ScreenUtil().setWidth(50),
+          size: AppSpacing.space12,
         ),
       ),
       child: Material(
@@ -56,9 +56,7 @@ extension _BrowserPageTabs on _BrowserPageState {
             decoration: BoxDecoration(
               borderRadius: AppRadius.brLg,
               border: Border.all(
-                width: isActive
-                    ? ScreenUtil().setWidth(3.0)
-                    : ScreenUtil().setWidth(1.5),
+                width: isActive ? 1.5 : 0.75,
                 color: AppColorTokens.resolve(
                   context,
                   isActive
@@ -113,7 +111,7 @@ extension _BrowserPageTabs on _BrowserPageState {
         children: [
           SizedBox(height: AppSpacing.space12),
           Container(
-            height: ScreenUtil().setWidth(90),
+            height: 45.0,
             decoration: BoxDecoration(
               borderRadius: AppRadius.brMd,
               gradient: LinearGradient(
@@ -123,11 +121,7 @@ extension _BrowserPageTabs on _BrowserPageState {
               ),
             ),
             alignment: Alignment.center,
-            child: Icon(
-              Icons.language,
-              size: ScreenUtil().setWidth(40),
-              color: accentColor,
-            ),
+            child: Icon(Icons.language, size: 20.0, color: accentColor),
           ),
           SizedBox(height: AppSpacing.space4),
           Text(
@@ -149,9 +143,9 @@ extension _BrowserPageTabs on _BrowserPageState {
           const Spacer(),
           if (isLoading)
             ClipRRect(
-              borderRadius: BorderRadius.circular(ScreenUtil().setWidth(999)),
+              borderRadius: BorderRadius.circular(499.5),
               child: LinearProgressIndicator(
-                minHeight: ScreenUtil().setWidth(6),
+                minHeight: AppSpacing.space2,
                 value: progress > 0 ? progress : null,
                 backgroundColor: accentColor.withAlpha(20),
                 color: accentColor,
@@ -183,8 +177,8 @@ extension _BrowserPageTabs on _BrowserPageState {
         child: Row(
           children: [
             Container(
-              width: ScreenUtil().setWidth(32),
-              height: ScreenUtil().setWidth(32),
+              width: AppSpacing.space8,
+              height: AppSpacing.space8,
               decoration: BoxDecoration(
                 color: isActive
                     ? AppColorTokens.of(context).brand
@@ -236,14 +230,14 @@ extension _BrowserPageTabs on _BrowserPageState {
               },
               tooltip: S.of(context).g_a11y_close,
               child: Container(
-                width: ScreenUtil().setWidth(36.0),
-                height: ScreenUtil().setWidth(36.0),
+                width: 18.0,
+                height: 18.0,
                 padding: EdgeInsets.all(AppSpacing.space2),
                 child: Image.asset(
                   "assets/browser/close.png",
                   color: AppColorTokens.of(context).textPrimary,
-                  width: ScreenUtil().setWidth(28.0),
-                  height: ScreenUtil().setWidth(28.0),
+                  width: 14.0,
+                  height: 14.0,
                 ),
               ),
             ),

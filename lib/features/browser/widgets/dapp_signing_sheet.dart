@@ -5,7 +5,7 @@ import 'package:n42_wallet/core/security/tx_risk_analyzer.dart';
 import 'package:n42_wallet/features/wallet_connect/widgets/tx_risk_banner_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/security/tx_simulation_result.dart';
 import 'package:n42_wallet/features/wallet/services/tx_simulation_service.dart';
@@ -246,10 +246,10 @@ class DAppSigningSheet extends StatelessWidget {
               ),
             ),
             padding: EdgeInsets.only(
-              bottom: ScreenUtil().setWidth(36),
-              top: ScreenUtil().setWidth(16),
-              left: ScreenUtil().setWidth(30),
-              right: ScreenUtil().setWidth(30),
+              bottom: 18.0,
+              top: AppSpacing.space4,
+              left: AppSpacing.space8,
+              right: AppSpacing.space8,
             ),
             child: SafeArea(
               top: false,

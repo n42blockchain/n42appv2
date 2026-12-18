@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/mpc/mpc_provider.dart';
 import 'package:n42_wallet/features/wallet/pages/create_wallet/create_mpc_wallet.dart';
@@ -18,9 +17,8 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       ProviderScope(
-        child: ScreenUtilInit(
-          designSize: const Size(360, 800),
-          builder: (_, child) => MaterialApp(
+        child: Builder(
+          builder: (_) => MaterialApp(
             theme: ThemeAdapter.buildLight(ThemeAdapter.defaultAccent),
             localizationsDelegates: const [S.delegate],
             supportedLocales: S.delegate.supportedLocales,

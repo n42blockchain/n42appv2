@@ -75,7 +75,7 @@ mixin _MiningTodayV2LogicMixin on ConsumerState<MiningTodayV2> {
       Column(
         children: [
           Container(
-            height: ScreenUtil().setWidth(80),
+            height: 40.0,
             width: double.infinity,
             alignment: Alignment.centerLeft,
             child: Text(
@@ -87,15 +87,13 @@ mixin _MiningTodayV2LogicMixin on ConsumerState<MiningTodayV2> {
             ),
           ),
           Divider(
-            height: ScreenUtil().setWidth(1),
+            height: 0.5,
             indent: 0,
             endIndent: 0,
             color: AppColorTokens.of(context).border,
           ),
           Container(
-            constraints: BoxConstraints(
-              maxHeight: ScreenUtil().setWidth(500.0),
-            ),
+            constraints: BoxConstraints(maxHeight: 250.0),
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
             child: ListView.builder(
               itemCount: walletList.length,
@@ -151,11 +149,7 @@ mixin _MiningTodayV2LogicMixin on ConsumerState<MiningTodayV2> {
                         ),
                       ),
                     ),
-                    Divider(
-                      height: ScreenUtil().setWidth(1),
-                      endIndent: 0,
-                      indent: 0,
-                    ),
+                    Divider(height: 0.5, endIndent: 0, indent: 0),
                   ],
                 );
               },

@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/earn/provider/earn_provider.dart';
 import 'package:n42_wallet/features/earn/pages/earn_page_logic.dart';
@@ -85,9 +85,7 @@ class _EarnPageState extends ConsumerState<EarnPage>
               ),
 
               // 底部间距
-              SliverToBoxAdapter(
-                child: SizedBox(height: ScreenUtil().setWidth(120)),
-              ),
+              SliverToBoxAdapter(child: SizedBox(height: 60.0)),
             ],
           ),
         ),

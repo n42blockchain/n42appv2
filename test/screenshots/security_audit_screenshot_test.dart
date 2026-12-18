@@ -4,7 +4,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/security/phishing_warning_dialog.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -29,10 +28,8 @@ void main() {
               ? ThemeAdapter.buildDark(ThemeAdapter.defaultAccent)
               : ThemeAdapter.buildLight(ThemeAdapter.defaultAccent);
           await tester.pumpWidget(
-            ScreenUtilInit(
-              designSize: const Size(750, 1334),
-              minTextAdapt: true,
-              builder: (_, _) => RepaintBoundary(
+            Builder(
+              builder: (_) => RepaintBoundary(
                 key: key,
                 child: MaterialApp(
                   debugShowCheckedModeBanner: false,

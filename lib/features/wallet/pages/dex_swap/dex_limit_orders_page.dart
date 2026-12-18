@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -335,7 +335,7 @@ class _DexLimitOrdersPageState extends State<_LimitOrdersView> {
     Color subColor,
   ) {
     return Padding(
-      padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(4)),
+      padding: EdgeInsets.only(bottom: 2.0),
       child: Row(
         children: [
           Text(

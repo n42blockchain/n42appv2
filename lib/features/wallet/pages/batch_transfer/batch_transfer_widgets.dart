@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
@@ -70,11 +70,7 @@ class BatchInfoCard extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.flash_on,
-                    color: success,
-                    size: ScreenUtil().setWidth(20),
-                  ),
+                  Icon(Icons.flash_on, color: success, size: AppSpacing.space4),
                   SizedBox(width: AppSpacing.space2),
                   Text(
                     'Multicall',

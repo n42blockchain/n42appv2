@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/models/batch_transfer_model.dart';
 import 'package:n42_wallet/features/wallet/pages/batch_transfer/batch_transfer_dialogs.dart';
@@ -17,15 +16,13 @@ class _EstimatedTransferProvider extends BatchTransferProvider {
   );
 }
 
-Widget _app(Widget child) => ScreenUtilInit(
-  designSize: const Size(750, 1334),
-  builder: (context, child) => MaterialApp(
+Widget _app(Widget child) => Builder(
+  builder: (context) => MaterialApp(
     theme: ThemeData.light(),
     localizationsDelegates: const [S.delegate],
     supportedLocales: S.delegate.supportedLocales,
     home: child,
   ),
-  child: child,
 );
 
 void _setLargeViewport(WidgetTester tester) {

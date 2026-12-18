@@ -11,7 +11,7 @@ import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:n42_wallet/features/widgets/loading_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 
 /// Mixin providing all state-specific sub-widgets for WalletConnect page.
@@ -30,7 +30,6 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
   // ── State-specific content widgets ────────────────────────────────────────
 
   Widget selectChainWidget(WalletConnectProvider connectV2) {
-    final su = ScreenUtil();
     final mainText = _themeColor(AppThemeKeys.mainTextColor);
     final divider = _themeColor(AppThemeKeys.dividerColor);
 
@@ -38,7 +37,7 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
       children: [
         Expanded(
           child: ListView.separated(
-            padding: EdgeInsets.symmetric(horizontal: su.setWidth(30)),
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
             itemBuilder: (context, int index) {
               final cm = connectV2.coinModels[index];
               final iconWidget = cm.coin['coinType'] == CoinType.N.name
@@ -48,14 +47,14 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
                       placeholder: "assets/img/list_default.png",
                     );
               return SizedBox(
-                height: su.setWidth(120),
+                height: 60.0,
                 width: double.infinity,
                 child: Row(
                   children: [
                     Container(
-                      height: su.setWidth(60),
-                      width: su.setWidth(60),
-                      margin: EdgeInsets.only(right: su.setWidth(10)),
+                      height: 30.0,
+                      width: 30.0,
+                      margin: EdgeInsets.only(right: AppSpacing.space2),
                       child: iconWidget,
                     ),
                     Expanded(
@@ -74,12 +73,8 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
                 ),
               );
             },
-            separatorBuilder: (context, int index) => Divider(
-              height: su.setWidth(1),
-              endIndent: 0,
-              indent: 1,
-              color: divider,
-            ),
+            separatorBuilder: (context, int index) =>
+                Divider(height: 0.5, endIndent: 0, indent: 1, color: divider),
             itemCount: connectV2.coinModels.length,
           ),
         ),
@@ -141,8 +136,8 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 SizedBox(
-                  height: ScreenUtil().setWidth(160),
-                  width: ScreenUtil().setWidth(160),
+                  height: 80.0,
+                  width: 80.0,
                   child: Image.asset(
                     "assets/wallet/icon_net.png",
                     color: subtitleColor,
@@ -287,16 +282,15 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
   }
 
   Widget errorWidget(WalletConnectProvider connectV2) {
-    final su = ScreenUtil();
     return Column(
       children: [
         Container(
-          margin: EdgeInsets.all(su.setWidth(60)),
-          padding: EdgeInsets.all(su.setWidth(60)),
+          margin: EdgeInsets.all(30.0),
+          padding: EdgeInsets.all(30.0),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: _themeColor(AppThemeKeys.errorBgColor),
-            borderRadius: BorderRadius.circular(su.setWidth(8)),
+            borderRadius: BorderRadius.circular(AppSpacing.space2),
           ),
           child: Text(
             connectV2.errorMessage,
@@ -321,17 +315,16 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
 
   /// Standard bottom action bar container used across all states.
   Widget bottomBar({required Widget child}) {
-    final su = ScreenUtil();
     return Container(
       // minHeight, not height: the fixed box squeezed the 44pt buttons to
       // 37.5pt on 320pt screens.
-      constraints: BoxConstraints(minHeight: su.setWidth(150)),
+      constraints: BoxConstraints(minHeight: 75.0),
       width: double.infinity,
       padding: EdgeInsets.only(
-        bottom: su.setWidth(36.0),
-        top: su.setWidth(26.0),
-        left: su.setWidth(30),
-        right: su.setWidth(30),
+        bottom: 18.0,
+        top: AppSpacing.space6,
+        left: AppSpacing.space8,
+        right: AppSpacing.space8,
       ),
       color: _themeColor(AppThemeKeys.backGroundColor),
       child: child,
@@ -360,11 +353,10 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
   }
 
   Widget sectionDivider() {
-    final su = ScreenUtil();
     return Divider(
-      height: su.setWidth(1),
-      indent: su.setWidth(30),
-      endIndent: su.setWidth(30),
+      height: 0.5,
+      indent: AppSpacing.space8,
+      endIndent: AppSpacing.space8,
       color: _themeColor(AppThemeKeys.dividerColor),
     );
   }
@@ -382,7 +374,6 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
   }
 
   Widget buttonLoadingWidget(String title) {
-    final su = ScreenUtil();
     return bottomBar(
       child: Container(
         height: AppTouch.target,
@@ -390,7 +381,7 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: _themeColor(AppThemeKeys.mainButtonBgColor3),
-          borderRadius: BorderRadius.circular(su.setWidth(8)),
+          borderRadius: BorderRadius.circular(AppSpacing.space2),
         ),
         child: Text(
           title,
@@ -404,14 +395,13 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
   }
 
   Widget keyValueItem(String title, String value) {
-    final su = ScreenUtil();
     final textColor = _themeColor(AppThemeKeys.mainTextColor);
     return Container(
-      padding: EdgeInsets.all(su.setWidth(30)),
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Row(
         children: [
           Text(title, style: AppTypography.body.copyWith(color: textColor)),
-          SizedBox(width: su.setWidth(20)),
+          SizedBox(width: 10.0),
           Expanded(
             child: Text(
               value,
@@ -504,8 +494,8 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
         children: [
           if (iconUrl != "")
             SizedBox(
-              height: ScreenUtil().setWidth(90),
-              width: ScreenUtil().setWidth(90),
+              height: 45.0,
+              width: 45.0,
               child: ImageNetWork(
                 imageUrl: iconUrl,
                 placeholder: "assets/wallet/WalletConnect.png",
@@ -513,7 +503,7 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
             ),
           if (dAppName != "")
             SizedBox(
-              height: ScreenUtil().setWidth(60),
+              height: 30.0,
               width: double.infinity,
               child: Text(
                 dAppName,
@@ -568,7 +558,7 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
             ),
           if (dAppWebUrl.isNotEmpty)
             Padding(
-              padding: EdgeInsets.only(top: ScreenUtil().setWidth(12)),
+              padding: EdgeInsets.only(top: 6.0),
               child: DAppSecurityBadge(
                 info: DAppSecurityService.check(dAppWebUrl),
                 showReason: false,
@@ -581,7 +571,7 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
 
   Widget buildTitleWidget(String title) {
     return Container(
-      height: ScreenUtil().setWidth(100),
+      height: 50.0,
       margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
       width: double.infinity,
       alignment: Alignment.centerLeft,

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart';
 import 'package:n42_wallet/features/earn/pages/earn_page.dart';
@@ -67,9 +66,8 @@ void main() {
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
-          child: ScreenUtilInit(
-            designSize: const Size(750, 1334),
-            builder: (context, child) => MaterialApp(
+          child: Builder(
+            builder: (context) => MaterialApp(
               locale: const Locale('en'),
               navigatorObservers: [observer],
               localizationsDelegates: const [

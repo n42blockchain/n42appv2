@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet_connect/presentation/providers/wallet_connect_providers.dart';
 import 'package:n42_wallet/features/wallet_connect/provider/wallet_connect_provider.dart';
 import 'package:n42_wallet/features/widgets/app_home_top_bar.dart';
@@ -70,14 +70,14 @@ class _WalletTitleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final blueColor = AppColorTokens.of(context).brand;
-    final su = ScreenUtil();
+    final c = AppColorTokens.of(context);
+
     return InkWell(
       key: const ValueKey<String>('wallet_select_account'),
       onTap: onTap,
       borderRadius: AppRadius.brMd,
       child: SizedBox(
-        // ≥88.w（44dp 触控红线）；Row 内容居中，视觉高度不变。
+        // ≥44.0（44dp 触控红线）；Row 内容居中，视觉高度不变。
         height: math.max(
           44,
           MediaQuery.textScalerOf(context).scale(17) * 22 / 17 + 16,
@@ -90,8 +90,8 @@ class _WalletTitleButton extends StatelessWidget {
                 padding: EdgeInsets.only(right: AppSpacing.space2),
                 child: Icon(
                   Icons.visibility_outlined,
-                  color: blueColor,
-                  size: su.setWidth(28),
+                  color: c.textSecondary,
+                  size: 14.0,
                 ),
               ),
             Flexible(
@@ -99,16 +99,17 @@ class _WalletTitleButton extends StatelessWidget {
                 walletName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.headline.copyWith(color: blueColor),
+                // Match the mining V3 title: neutral primary text, title scale.
+                style: AppTypography.title.copyWith(color: c.textPrimary),
               ),
             ),
             SizedBox(
-              height: su.setWidth(40),
-              width: su.setWidth(40),
+              height: 20.0,
+              width: 20.0,
               child: Icon(
-                Icons.arrow_drop_down,
-                color: blueColor,
-                size: su.setWidth(40),
+                Icons.keyboard_arrow_down_rounded,
+                color: c.textSecondary,
+                size: 20.0,
               ),
             ),
           ],
@@ -128,17 +129,16 @@ class _QrCodeMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final su = ScreenUtil();
     return PopupMenuButton<int>(
       key: const ValueKey<String>('wallet_qr_menu'),
       // Without a tooltip the icon-only menu is announced as "Show menu".
       tooltip: '${S.of(context).g_key_4} / ${S.of(context).g_key_33}',
       icon: Icon(
         Icons.qr_code_rounded,
-        size: su.setWidth(52.0),
+        size: 26.0,
         color: AppColorTokens.of(context).brand,
       ),
-      offset: Offset(0, su.setWidth(80)),
+      offset: Offset(0, 40.0),
       shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
       color: AppColorTokens.of(context).bgSurface,
       onSelected: (value) => switch (value) {
@@ -175,7 +175,7 @@ class _QrCodeMenu extends StatelessWidget {
       value: value,
       child: Row(
         children: [
-          Icon(icon, size: ScreenUtil().setWidth(40), color: textColor),
+          Icon(icon, size: 20.0, color: textColor),
           SizedBox(width: AppSpacing.space4),
           Text(label, style: AppTypography.body.copyWith(color: textColor)),
         ],
@@ -193,8 +193,7 @@ class _WalletAssistantButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final su = ScreenUtil();
-    // 触控 ≥88.w(44dp 红线):外层命中区扩大,图标视觉 44.w 不变
+    // 触控 ≥44.0(44dp 红线):外层命中区扩大,图标视觉 AppSpacing.space12 不变
     // (与兄弟 _WalletConnectButton 一致,接线复审第二轮 P2)。
     return Tooltip(
       message: S.of(context).g_ui_wallet_ai,
@@ -208,7 +207,7 @@ class _WalletAssistantButton extends StatelessWidget {
           child: Center(
             child: Icon(
               Icons.auto_awesome_rounded,
-              size: su.setWidth(44.0),
+              size: 22.0,
               color: AppColorTokens.of(context).brand,
             ),
           ),
@@ -235,7 +234,7 @@ class _WalletConnectButton extends ConsumerWidget {
         wc.metadata != null;
     final iconUrl = wc.metadata?.icons.firstOrNull ?? "";
 
-    // 触控 ≥88.w（44dp 红线）：外层命中区扩大，图标视觉 60.w 不变。
+    // 触控 ≥44.0（44dp 红线）：外层命中区扩大，图标视觉 AppSpacing.space16 不变。
     // The image-only button needs a tooltip to have a spoken name; the
     // product name is not translated.
     return Tooltip(
@@ -249,8 +248,8 @@ class _WalletConnectButton extends ConsumerWidget {
           height: 44,
           child: Center(
             child: SizedBox(
-              width: ScreenUtil().setWidth(60.0),
-              height: ScreenUtil().setWidth(60.0),
+              width: 30.0,
+              height: 30.0,
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
@@ -267,8 +266,8 @@ class _WalletConnectButton extends ConsumerWidget {
                   ),
                   if (sessionCount > 0)
                     Positioned(
-                      right: -ScreenUtil().setWidth(8),
-                      top: -ScreenUtil().setWidth(8),
+                      right: -AppSpacing.space2,
+                      top: -AppSpacing.space2,
                       child: Container(
                         padding: EdgeInsets.all(AppSpacing.space2),
                         decoration: BoxDecoration(
@@ -276,8 +275,8 @@ class _WalletConnectButton extends ConsumerWidget {
                           shape: BoxShape.circle,
                         ),
                         constraints: BoxConstraints(
-                          minWidth: ScreenUtil().setWidth(28),
-                          minHeight: ScreenUtil().setWidth(28),
+                          minWidth: 14.0,
+                          minHeight: 14.0,
                         ),
                         child: Text(
                           '$sessionCount',

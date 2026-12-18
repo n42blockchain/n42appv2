@@ -11,7 +11,6 @@ import 'package:n42_wallet/features/widgets/round_refresh_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class TaskDetailPage extends StatefulWidget {
   final String astValue;
@@ -71,12 +70,10 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
       body: isLoading
           ? const Loading()
           : Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: ScreenUtil().setWidth(36),
-              ),
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
               child: Column(
                 children: [
-                  SizedBox(height: ScreenUtil().setWidth(50)),
+                  SizedBox(height: AppSpacing.space12),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -139,14 +136,12 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
                           ToastUtils.show(S.of(context).copy);
                         },
                         child: Container(
-                          margin: EdgeInsets.only(
-                            left: ScreenUtil().setWidth(20),
-                          ),
-                          width: ScreenUtil().setWidth(50),
-                          height: ScreenUtil().setWidth(50),
+                          margin: EdgeInsets.only(left: AppSpacing.space4),
+                          width: AppSpacing.space12,
+                          height: AppSpacing.space12,
                           child: Icon(
                             Icons.copy,
-                            size: ScreenUtil().setWidth(36),
+                            size: 18.0,
                             color: AppColorTokens.of(context).brand,
                           ),
                         ),

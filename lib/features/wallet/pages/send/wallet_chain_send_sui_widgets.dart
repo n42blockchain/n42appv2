@@ -27,18 +27,18 @@ mixin _SuiSendWidgetsMixin on _SuiSendLogicMixin {
               toAddressCheck(toTextEditingController.text.trim());
             },
             maxLines: 3,
-            height: ScreenUtil().setWidth(170.0),
+            height: 85.0,
             errorMessage: toErrorMessage,
             // Icon-only field action: the tooltip doubles as its spoken label.
             rightWidget1: Tooltip(
               message: S.of(context).g_key_108,
               child: Container(
-                width: ScreenUtil().setWidth(60.0),
-                height: ScreenUtil().setWidth(60.0),
-                padding: EdgeInsets.all(ScreenUtil().setWidth(5.0)),
+                width: 30.0,
+                height: 30.0,
+                padding: EdgeInsets.all(AppSpacing.space2),
                 child: Icon(
                   Icons.add,
-                  size: ScreenUtil().setWidth(50.0),
+                  size: AppSpacing.space12,
                   color: AppColorTokens.of(context).brand,
                 ),
               ),
@@ -91,7 +91,7 @@ mixin _SuiSendWidgetsMixin on _SuiSendLogicMixin {
                 setState(() {});
               },
               maxLines: 2,
-              height: ScreenUtil().setWidth(108.0),
+              height: 54.0,
               bgColor: AppColorTokens.of(context).bgSurface,
             ),
           ],
@@ -109,16 +109,14 @@ mixin _SuiSendWidgetsMixin on _SuiSendLogicMixin {
         children: [
           Padding(
             padding: EdgeInsets.only(
-              left: ScreenUtil().setWidth(30.0),
-              right: ScreenUtil().setWidth(30.0),
-              top: ScreenUtil().setWidth(30.0),
+              left: AppSpacing.space8,
+              right: AppSpacing.space8,
+              top: AppSpacing.space8,
             ),
             child: Row(
               children: [
                 ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: ScreenUtil().setWidth(200),
-                  ),
+                  constraints: BoxConstraints(maxWidth: 100.0),
                   child: Text(
                     S.of(context).g_key_44,
                     style: AppTypography.body.copyWith(
@@ -133,7 +131,7 @@ mixin _SuiSendWidgetsMixin on _SuiSendLogicMixin {
             ),
           ),
           Container(
-            margin: EdgeInsets.only(top: ScreenUtil().setWidth(20.0)),
+            margin: EdgeInsets.only(top: 10.0),
             decoration: BoxDecoration(
               borderRadius: AppRadius.brMd,
               color: AppColorTokens.of(context).bgSurface,
@@ -141,7 +139,7 @@ mixin _SuiSendWidgetsMixin on _SuiSendLogicMixin {
                 BoxShadow(
                   color: const Color(0xFF101828).withAlpha(0),
                   offset: const Offset(0, 1),
-                  blurRadius: ScreenUtil().setWidth(4.0),
+                  blurRadius: 2.0,
                   spreadRadius: 0,
                 ),
               ],
@@ -171,16 +169,16 @@ mixin _SuiSendWidgetsMixin on _SuiSendLogicMixin {
                     FocusScope.of(context).requestFocus(toNode);
                   },
                   fontSize: AppTypography.displayXl.fontSize,
-                  height: ScreenUtil().setWidth(120.0),
+                  height: 60.0,
                   boxShadow: BoxShadow(
                     color: const Color(0xFF101828).withAlpha(0),
                     offset: const Offset(0, 0),
-                    blurRadius: ScreenUtil().setWidth(0),
+                    blurRadius: 0.0,
                     spreadRadius: 0,
                   ),
                   borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(ScreenUtil().setWidth(16.0)),
-                    topRight: Radius.circular(ScreenUtil().setWidth(16.0)),
+                    topLeft: Radius.circular(AppSpacing.space4),
+                    topRight: Radius.circular(AppSpacing.space4),
                   ),
                   bgColor: AppColorTokens.of(context).bgSurface,
                   errorMessage: amountErrorMessage,
@@ -188,16 +186,14 @@ mixin _SuiSendWidgetsMixin on _SuiSendLogicMixin {
                     horizontal: AppSpacing.space8,
                   ),
                   rightWidget1: Container(
-                    margin: EdgeInsets.only(left: ScreenUtil().setWidth(10.0)),
-                    height: ScreenUtil().setWidth(60.0),
+                    margin: EdgeInsets.only(left: AppSpacing.space2),
+                    height: 30.0,
                     padding: EdgeInsets.symmetric(
                       horizontal: AppSpacing.space4,
                     ),
                     decoration: BoxDecoration(
                       color: AppColorTokens.of(context).brandFill,
-                      borderRadius: BorderRadius.all(
-                        Radius.circular(ScreenUtil().setWidth(60.0)),
-                      ),
+                      borderRadius: BorderRadius.all(Radius.circular(30.0)),
                     ),
                     alignment: Alignment.center,
                     child: Text(
@@ -213,9 +209,9 @@ mixin _SuiSendWidgetsMixin on _SuiSendLogicMixin {
                   rightOnTap1: maxTag,
                 ),
                 Divider(
-                  height: ScreenUtil().setWidth(1.0),
-                  indent: ScreenUtil().setWidth(30.0),
-                  endIndent: ScreenUtil().setWidth(30.0),
+                  height: 0.5,
+                  indent: AppSpacing.space8,
+                  endIndent: AppSpacing.space8,
                 ),
                 ownerAddress(),
               ],

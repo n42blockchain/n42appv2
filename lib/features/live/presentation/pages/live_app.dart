@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
-import 'package:n42_wallet/core/platform/adaptive_viewport.dart';
 import 'package:n42_chat/l10n/app_localizations.dart' as chat_l10n;
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
@@ -31,23 +30,21 @@ class _LiveAppState extends State<LiveApp> {
 
   @override
   Widget build(BuildContext context) {
-    return AdaptiveScreenUtil(
-      builder: (_, _) => MaterialApp.router(
-        debugShowCheckedModeBanner: false,
-        title: 'N42 Live',
-        themeMode: ThemeMode.dark,
-        theme: ThemeAdapter.buildLight(ThemeAdapter.defaultAccent),
-        darkTheme: ThemeAdapter.buildDark(ThemeAdapter.defaultAccent),
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-          S.delegate,
-          chat_l10n.S.delegate,
-        ],
-        supportedLocales: S.delegate.supportedLocales,
-        routerConfig: _router,
-      ),
+    return MaterialApp.router(
+      debugShowCheckedModeBanner: false,
+      title: 'N42 Live',
+      themeMode: ThemeMode.dark,
+      theme: ThemeAdapter.buildLight(ThemeAdapter.defaultAccent),
+      darkTheme: ThemeAdapter.buildDark(ThemeAdapter.defaultAccent),
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        S.delegate,
+        chat_l10n.S.delegate,
+      ],
+      supportedLocales: S.delegate.supportedLocales,
+      routerConfig: _router,
     );
   }
 }

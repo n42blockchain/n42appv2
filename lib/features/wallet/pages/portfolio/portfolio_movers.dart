@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/pages/portfolio/portfolio_models.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart'
@@ -44,10 +44,10 @@ class MoverRow extends StatelessWidget {
               isGainer
                   ? Icons.arrow_upward_rounded
                   : Icons.arrow_downward_rounded,
-              size: 26.sp,
+              size: 13.0,
               color: labelColor,
             ),
-            SizedBox(width: 8.w),
+            SizedBox(width: AppSpacing.space2),
             Text(
               label,
               style: AppTypography.caption.copyWith(
@@ -57,32 +57,32 @@ class MoverRow extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(height: 12.h),
+        SizedBox(height: AppSpacing.space2),
         for (final r in records)
           Padding(
-            padding: EdgeInsets.symmetric(vertical: 8.h),
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
             child: Row(
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(24.r),
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                   child: r.icon.isNotEmpty
                       ? ImageNetWork(
                           imageUrl: r.icon,
-                          width: 48.w,
-                          height: 48.w,
+                          width: AppSpacing.space12,
+                          height: AppSpacing.space12,
                         )
                       : Container(
-                          width: 48.w,
-                          height: 48.w,
+                          width: AppSpacing.space12,
+                          height: AppSpacing.space12,
                           color: textColor.withAlpha(30),
                           child: Icon(
                             Icons.currency_bitcoin,
-                            size: 28.sp,
+                            size: 14.0,
                             color: textColor.withAlpha(100),
                           ),
                         ),
                 ),
-                SizedBox(width: 16.w),
+                SizedBox(width: AppSpacing.space4),
                 Expanded(
                   child: Text(
                     r.symbol.toUpperCase(),

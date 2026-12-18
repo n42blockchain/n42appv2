@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/batch_operation_item.dart';
@@ -127,11 +127,7 @@ class AABatchTransactionBody extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.layers,
-                size: ScreenUtil().setWidth(28),
-                color: const Color(0xFFFF9800),
-              ),
+              Icon(Icons.layers, size: 14.0, color: const Color(0xFFFF9800)),
               SizedBox(width: AppSpacing.space4),
               Flexible(
                 child: Text(
@@ -170,14 +166,10 @@ class AABatchTransactionBody extends StatelessWidget {
 
   Widget _buildFeatureRow(BuildContext context, IconData icon, String text) {
     return Padding(
-      padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(6)),
+      padding: EdgeInsets.only(bottom: AppSpacing.space2),
       child: Row(
         children: [
-          Icon(
-            icon,
-            size: ScreenUtil().setWidth(18),
-            color: const Color(0xFFFF9800),
-          ),
+          Icon(icon, size: AppSpacing.space4, color: const Color(0xFFFF9800)),
           SizedBox(width: AppSpacing.space2),
           Flexible(
             child: Text(
@@ -211,7 +203,7 @@ class AABatchTransactionBody extends StatelessWidget {
           children: [
             Icon(
               Icons.add_circle_outline,
-              size: ScreenUtil().setWidth(56),
+              size: 28.0,
               color: _themeColor(
                 context,
                 AppThemeKeys.itemSubtitleTextColor,
@@ -290,7 +282,7 @@ class AABatchTransactionBody extends StatelessWidget {
   Widget _buildSaveTemplateButton(BuildContext context) {
     return TextButton.icon(
       onPressed: onSaveTemplate,
-      icon: Icon(Icons.bookmark_add_outlined, size: ScreenUtil().setWidth(20)),
+      icon: Icon(Icons.bookmark_add_outlined, size: 10.0),
       label: Text(S.of(context).g_key_aa_batch_save_template),
       style: TextButton.styleFrom(
         foregroundColor: _themeColor(context, AppThemeKeys.mainBlueColor),
@@ -358,7 +350,7 @@ class AABatchTransactionBody extends StatelessWidget {
 
   Widget _buildGasValue(BuildContext context, bool isSponsored) {
     if (isEstimating) {
-      final size = ScreenUtil().setWidth(20);
+      final size = 10.0;
       return SizedBox(
         width: size,
         height: size,
@@ -438,8 +430,8 @@ class AABatchTransactionBody extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     SizedBox(
-                      width: ScreenUtil().setWidth(20),
-                      height: ScreenUtil().setWidth(20),
+                      width: 10.0,
+                      height: 10.0,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         valueColor: AlwaysStoppedAnimation(

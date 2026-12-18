@@ -2,7 +2,7 @@ import 'package:n42_wallet/features/widgets/comm_input.dart';
 import 'package:n42_wallet/shared/widgets/tips_dialog_3.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 
 ///密码输入确认
@@ -41,7 +41,7 @@ Future<bool?> tipsDialog4(
                   ),
 
                   Container(
-                    height: ScreenUtil().setWidth(120),
+                    height: 60.0,
                     decoration: BoxDecoration(
                       color: AppColorTokens.of(context).bgSurface,
                       borderRadius: AppRadius.brMd,
@@ -50,10 +50,10 @@ Future<bool?> tipsDialog4(
                       horizontal: AppSpacing.space4,
                     ),
                     margin: EdgeInsets.only(
-                      left: ScreenUtil().setWidth(30),
-                      right: ScreenUtil().setWidth(30),
-                      top: ScreenUtil().setWidth(20),
-                      bottom: ScreenUtil().setWidth(50),
+                      left: AppSpacing.space8,
+                      right: AppSpacing.space8,
+                      top: 10.0,
+                      bottom: AppSpacing.space12,
                     ),
                     child: CommInput(
                       type: InputFieldType.password,
@@ -67,7 +67,7 @@ Future<bool?> tipsDialog4(
             ),
           ),
 
-          Divider(height: ScreenUtil().setWidth(1), indent: 0, endIndent: 0),
+          Divider(height: 0.5, indent: 0, endIndent: 0),
           // Transparent Material above the card fill so the buttons' ink is
           // visible (it was painted under the opaque Container before).
           Material(

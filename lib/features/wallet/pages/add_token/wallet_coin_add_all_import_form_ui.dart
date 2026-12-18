@@ -24,7 +24,6 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
     ValueChanged<String>? onChanged,
     List<Widget> trailing = const [],
   }) {
-    final su = ScreenUtil();
     final Color mainText = _formColor(AppThemeKeys.mainTextColor.name);
     final Color hintColor = _formColor(AppThemeKeys.itemSubtitleTextColor.name);
     // Plain style without a `height` multiplier: the non-collapsed decorator
@@ -44,12 +43,12 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
         Container(
           alignment: Alignment.center,
           padding: EdgeInsets.only(
-            left: su.setWidth(30.0),
-            right: su.setWidth(10.0),
+            left: AppSpacing.space8,
+            right: AppSpacing.space2,
           ),
-          margin: EdgeInsets.only(top: su.setWidth(20.0)),
+          margin: EdgeInsets.only(top: 10.0),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.all(Radius.circular(su.setWidth(8.0))),
+            borderRadius: BorderRadius.all(Radius.circular(AppSpacing.space2)),
             color: _formColor(AppThemeKeys.itemBgColor.name),
           ),
           height: AppTouch.target,
@@ -104,11 +103,10 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
   // ── 公共 API ────────────────────────────────────────────────
 
   Widget addressWidget() {
-    final su = ScreenUtil();
     final Color blueColor = _formColor(AppThemeKeys.mainBlueColor.name);
 
     return Container(
-      margin: EdgeInsets.symmetric(vertical: su.setWidth(30.0)),
+      margin: EdgeInsets.symmetric(vertical: AppSpacing.space8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -131,9 +129,9 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
                 tooltip: S.of(context).g_key_4,
                 customBorder: const CircleBorder(),
                 child: Container(
-                  width: su.setWidth(60.0),
-                  height: su.setWidth(60.0),
-                  padding: EdgeInsets.all(su.setWidth(8.0)),
+                  width: 30.0,
+                  height: 30.0,
+                  padding: EdgeInsets.all(AppSpacing.space2),
                   child: Image.asset(
                     "assets/wallet/scan.png",
                     color: blueColor,
@@ -155,9 +153,7 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
                       updateView();
                     }
                   },
-                  borderRadius: BorderRadius.all(
-                    Radius.circular(su.setWidth(60.0)),
-                  ),
+                  borderRadius: BorderRadius.all(Radius.circular(30.0)),
                   // 30pt pill, 44pt hit area. Ink keeps the splash visible on
                   // the fill; brandFill carries white text at 4.5:1.
                   child: ConstrainedBox(
@@ -168,16 +164,14 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
                       widthFactor: 1,
                       heightFactor: 1,
                       child: Padding(
-                        padding: EdgeInsets.only(left: su.setWidth(10.0)),
+                        padding: EdgeInsets.only(left: AppSpacing.space2),
                         child: Ink(
-                          height: su.setWidth(60.0),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: su.setWidth(20.0),
-                          ),
+                          height: 30.0,
+                          padding: EdgeInsets.symmetric(horizontal: 10.0),
                           decoration: BoxDecoration(
                             color: AppColorTokens.of(context).brandFill,
                             borderRadius: BorderRadius.all(
-                              Radius.circular(su.setWidth(60.0)),
+                              Radius.circular(30.0),
                             ),
                           ),
                           child: Center(
@@ -209,23 +203,22 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
   Widget _buildContractStateWidget() {
     if (_contractState.isEmpty) return const SizedBox.shrink();
 
-    final su = ScreenUtil();
-    final double iconSize = su.setWidth(28);
-    final double gap = su.setWidth(10);
+    final double iconSize = AppSpacing.space6;
+    final double gap = AppSpacing.space2;
     final Color errorColor = _formColor(AppThemeKeys.errorTextColor.name);
 
     final content = switch (_contractState) {
       'loading' => Row(
         children: [
           SizedBox(
-            width: su.setWidth(24),
-            height: su.setWidth(24),
+            width: AppSpacing.space6,
+            height: AppSpacing.space6,
             child: CircularProgressIndicator(
               strokeWidth: 2,
               color: _formColor(AppThemeKeys.mainBlueColor.name),
             ),
           ),
-          SizedBox(width: su.setWidth(12)),
+          SizedBox(width: 6.0),
           Text(
             S.of(context).g_ui_token_lookup,
             style: AppTypography.caption.copyWith(
@@ -288,10 +281,7 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
       _ => const SizedBox.shrink(),
     };
 
-    return Padding(
-      padding: EdgeInsets.only(top: su.setWidth(12)),
-      child: content,
-    );
+    return Padding(padding: EdgeInsets.only(top: 6.0), child: content);
   }
 
   Widget symbolWidget() {

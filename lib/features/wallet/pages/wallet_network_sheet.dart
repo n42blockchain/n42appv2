@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
@@ -26,20 +26,13 @@ void showNetworkSheet(BuildContext context, WalletActionProvider walletValue) {
 BoxDecoration _itemBorderDecoration(BuildContext context) {
   return BoxDecoration(
     border: Border(
-      bottom: BorderSide(
-        width: ScreenUtil().setWidth(1.0),
-        color: AppColorTokens.of(context).border,
-      ),
+      bottom: BorderSide(width: 0.5, color: AppColorTokens.of(context).border),
     ),
   );
 }
 
 Widget _buildCheckIcon(BuildContext context) {
-  return Icon(
-    Icons.check,
-    size: ScreenUtil().setWidth(40.0),
-    color: AppColorTokens.of(context).brand,
-  );
+  return Icon(Icons.check, size: 20.0, color: AppColorTokens.of(context).brand);
 }
 
 class _NetworkSheetHeader extends StatelessWidget {
@@ -47,11 +40,10 @@ class _NetworkSheetHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scr = ScreenUtil();
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: scr.setWidth(20),
-        vertical: scr.setWidth(8),
+        horizontal: 10.0,
+        vertical: AppSpacing.space2,
       ),
       child: Row(
         children: [
@@ -70,7 +62,7 @@ class _NetworkSheetHeader extends StatelessWidget {
             icon: Icon(
               Icons.tune_rounded,
               color: AppColorTokens.of(context).brand,
-              size: scr.setWidth(40),
+              size: 20.0,
             ),
             tooltip: S.of(context).g_key_manage_chains,
             onPressed: () {
@@ -95,10 +87,10 @@ class _NetworkList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: BoxConstraints(maxHeight: ScreenUtil().setWidth(600.0)),
+      constraints: BoxConstraints(maxHeight: 300.0),
       child: ListView.separated(
         itemCount: walletValue.coinModels.length + 1,
-        separatorBuilder: (_, _) => Divider(height: ScreenUtil().setWidth(1.0)),
+        separatorBuilder: (_, _) => Divider(height: 0.5),
         itemBuilder: (context, index) {
           if (index == 0) {
             return _NetworkAllItem(
@@ -132,13 +124,12 @@ class _NetworkAllItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scr = ScreenUtil();
     return InkWell(
       onTap: onTap,
       child: Container(
         padding: EdgeInsets.symmetric(
-          vertical: scr.setWidth(30.0),
-          horizontal: scr.setWidth(20.0),
+          vertical: AppSpacing.space8,
+          horizontal: 10.0,
         ),
         decoration: _itemBorderDecoration(context),
         child: Row(
@@ -175,7 +166,6 @@ class _NetworkCoinItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scr = ScreenUtil();
     final config = coinInfo.config;
     final coinSymbol =
         (config.miniName.isNotEmpty ? config.miniName : config.coinType).trim();
@@ -192,18 +182,14 @@ class _NetworkCoinItem extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: EdgeInsets.symmetric(
-          vertical: scr.setWidth(30.0),
-          horizontal: scr.setWidth(20.0),
+          vertical: AppSpacing.space8,
+          horizontal: 10.0,
         ),
         decoration: _itemBorderDecoration(context),
         child: Row(
           children: [
-            SizedBox(
-              width: scr.setWidth(52.0),
-              height: scr.setWidth(52.0),
-              child: image,
-            ),
-            SizedBox(width: scr.setWidth(10.0)),
+            SizedBox(width: 26.0, height: 26.0, child: image),
+            SizedBox(width: AppSpacing.space2),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

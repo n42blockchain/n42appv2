@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/mining_v2/pages/key_management/mining_import.dart';
 import 'package:n42_wallet/features/mining_v2/pages/key_management/mining_key_list.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
@@ -37,9 +37,9 @@ class _MiningSettingState extends State<MiningSetting> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.only(
-            left: ScreenUtil().setWidth(30),
-            right: ScreenUtil().setWidth(30),
-            //bottom: ScreenUtil().setWidth(30),
+            left: AppSpacing.space8,
+            right: AppSpacing.space8,
+            //bottom: AppSpacing.space8,
           ),
           child: Column(
             children: [
@@ -61,7 +61,7 @@ class _MiningSettingState extends State<MiningSetting> {
                     Icon(
                       Icons.arrow_forward_ios,
                       color: AppColorTokens.of(context).textSubtitle,
-                      size: ScreenUtil().setWidth(40),
+                      size: 20.0,
                     ),
                   ],
                 ),

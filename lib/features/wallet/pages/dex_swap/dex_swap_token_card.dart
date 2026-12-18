@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/models/dex/dex_token_model.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -134,8 +134,8 @@ class DexTokenCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
-              width: ScreenUtil().setWidth(36),
-              height: ScreenUtil().setWidth(36),
+              width: 18.0,
+              height: 18.0,
               child: hasToken
                   ? ImageNetWork(
                       imageUrl: token!.logoUri,
@@ -145,14 +145,14 @@ class DexTokenCard extends StatelessWidget {
                       backgroundColor: c.brandFill,
                       child: Icon(
                         Icons.token_rounded,
-                        size: ScreenUtil().setWidth(20),
+                        size: 10.0,
                         color: c.brandOnTint,
                       ),
                     ),
             ),
             SizedBox(width: AppSpacing.space2),
             ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: ScreenUtil().setWidth(180)),
+              constraints: BoxConstraints(maxWidth: 90.0),
               child: Text(
                 hasToken ? token!.symbol : S.of(context).g_key_dex_select_token,
                 overflow: TextOverflow.ellipsis,
@@ -166,7 +166,7 @@ class DexTokenCard extends StatelessWidget {
             Icon(
               Icons.keyboard_arrow_down_rounded,
               color: c.textSubtitle,
-              size: ScreenUtil().setWidth(36),
+              size: 18.0,
             ),
           ],
         ),

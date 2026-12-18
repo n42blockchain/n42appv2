@@ -8,7 +8,7 @@ mixin _WidgetsMixin on _LogicMixin {
   Widget miningStatusWidget(MiningProvider mpValue) {
     final isActive = mpValue.miningType != null && mpValue.miningStatus == true;
     return Container(
-      margin: EdgeInsets.only(top: ScreenUtil().setWidth(18)),
+      margin: EdgeInsets.only(top: AppSpacing.space4),
       child: Row(
         children: [
           Expanded(
@@ -17,7 +17,7 @@ mixin _WidgetsMixin on _LogicMixin {
               width: double.infinity,
               padding: EdgeInsets.symmetric(
                 horizontal: AppSpacing.space8,
-                vertical: ScreenUtil().setWidth(26),
+                vertical: AppSpacing.space6,
               ),
               decoration: BoxDecoration(
                 color: AppColorTokens.of(context).bgSurface,
@@ -38,11 +38,9 @@ mixin _WidgetsMixin on _LogicMixin {
                         ),
                       ),
                       Container(
-                        height: ScreenUtil().setWidth(32),
-                        width: ScreenUtil().setWidth(32),
-                        margin: EdgeInsets.only(
-                          left: ScreenUtil().setWidth(10),
-                        ),
+                        height: AppSpacing.space8,
+                        width: AppSpacing.space8,
+                        margin: EdgeInsets.only(left: AppSpacing.space2),
                         padding: EdgeInsets.all(AppSpacing.space2),
                         decoration: BoxDecoration(
                           color: isActive
@@ -53,8 +51,8 @@ mixin _WidgetsMixin on _LogicMixin {
                           borderRadius: AppRadius.brMd,
                         ),
                         child: Container(
-                          height: ScreenUtil().setWidth(16),
-                          width: ScreenUtil().setWidth(16),
+                          height: AppSpacing.space4,
+                          width: AppSpacing.space4,
                           decoration: BoxDecoration(
                             color: isActive
                                 ? AppColorTokens.of(context).success
@@ -101,8 +99,8 @@ mixin _WidgetsMixin on _LogicMixin {
                           setState(() => miningStartLoad = Load.finish);
                         },
                         child: SizedBox(
-                          height: ScreenUtil().setWidth(40),
-                          width: ScreenUtil().setWidth(40),
+                          height: 20.0,
+                          width: 20.0,
                           child: miningStartLoad == Load.finish
                               ? Image.asset(
                                   "assets/mining/${isActive ? 'stop' : 'play'}.png",
@@ -114,8 +112,8 @@ mixin _WidgetsMixin on _LogicMixin {
                                               .iconTextDisableColor
                                               .name,
                                   ),
-                                  height: ScreenUtil().setWidth(40),
-                                  width: ScreenUtil().setWidth(40),
+                                  height: 20.0,
+                                  width: 20.0,
                                 )
                               : const CircularProgressIndicator(),
                         ),
@@ -126,13 +124,13 @@ mixin _WidgetsMixin on _LogicMixin {
               ),
             ),
           ),
-          SizedBox(width: ScreenUtil().setWidth(22)),
+          SizedBox(width: AppSpacing.space6),
           Expanded(
             child: Container(
               width: double.infinity,
               padding: EdgeInsets.symmetric(
                 horizontal: AppSpacing.space8,
-                vertical: ScreenUtil().setWidth(26),
+                vertical: AppSpacing.space6,
               ),
               decoration: BoxDecoration(
                 color: AppColorTokens.of(context).bgSurface,
@@ -180,8 +178,8 @@ mixin _WidgetsMixin on _LogicMixin {
         children: [
           Image.asset(
             'assets/mining/daily_mining_time.png',
-            height: ScreenUtil().setWidth(84),
-            width: ScreenUtil().setWidth(84),
+            height: 42.0,
+            width: 42.0,
           ),
           Expanded(
             flex: 1,
@@ -258,10 +256,10 @@ mixin _WidgetsMixin on _LogicMixin {
           borderRadius: AppRadius.brMd,
         ),
         padding: EdgeInsets.fromLTRB(
-          ScreenUtil().setWidth(30),
-          ScreenUtil().setWidth(30),
-          ScreenUtil().setWidth(0),
-          ScreenUtil().setWidth(0),
+          AppSpacing.space8,
+          AppSpacing.space8,
+          0.0,
+          0.0,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -286,27 +284,23 @@ mixin _WidgetsMixin on _LogicMixin {
                   if (showTips)
                     CustomPopupMenuWrap(
                       key: ValueKey(titleText),
-                      verticalMargin: ScreenUtil().setWidth(24),
+                      verticalMargin: AppSpacing.space6,
                       defView: Padding(
-                        padding: EdgeInsets.only(
-                          left: ScreenUtil().setWidth(12),
-                        ),
+                        padding: EdgeInsets.only(left: AppSpacing.space2),
                         child: Image.asset(
                           "assets/mining/tips_icon.png",
-                          width: ScreenUtil().setWidth(20),
+                          width: 10.0,
                           fit: BoxFit.cover,
                         ),
                       ),
                       menuItemView: Container(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(
-                            ScreenUtil().setWidth(50),
+                            AppSpacing.space12,
                           ),
                           color: AppColorTokens.of(context).bgSurface,
                         ),
-                        margin: EdgeInsets.symmetric(
-                          horizontal: ScreenUtil().setWidth(100),
-                        ),
+                        margin: EdgeInsets.symmetric(horizontal: 50.0),
                         padding: EdgeInsets.symmetric(
                           horizontal: AppSpacing.space8,
                           vertical: AppSpacing.space8,
@@ -337,8 +331,8 @@ mixin _WidgetsMixin on _LogicMixin {
                 ),
                 Image.asset(
                   imagePath ?? '',
-                  width: ScreenUtil().setWidth(90),
-                  height: ScreenUtil().setWidth(90),
+                  width: 45.0,
+                  height: 45.0,
                   fit: BoxFit.cover,
                 ),
               ],

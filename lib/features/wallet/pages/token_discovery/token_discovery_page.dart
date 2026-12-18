@@ -8,7 +8,7 @@ import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -145,15 +145,11 @@ class _TokenDiscoveryPageState extends ConsumerState<TokenDiscoveryPage> {
   }
 
   Widget _buildChainSection(String chainType, List<DiscoveredToken> tokens) {
-    final su = ScreenUtil();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: EdgeInsets.only(
-            top: su.setWidth(20),
-            bottom: su.setWidth(10),
-          ),
+          padding: EdgeInsets.only(top: 10.0, bottom: AppSpacing.space2),
           child: Text(
             chainType,
             style: AppTypography.caption.copyWith(
@@ -168,19 +164,18 @@ class _TokenDiscoveryPageState extends ConsumerState<TokenDiscoveryPage> {
   }
 
   Widget _buildTokenRow(DiscoveredToken token) {
-    final su = ScreenUtil();
     final Color accent = _color(AppThemeKeys.mainBlueColor);
     final s = S.of(context);
 
     return Container(
-      margin: EdgeInsets.only(bottom: su.setWidth(12)),
+      margin: EdgeInsets.only(bottom: 6.0),
       padding: EdgeInsets.symmetric(
-        horizontal: su.setWidth(24),
-        vertical: su.setWidth(18),
+        horizontal: AppSpacing.space6,
+        vertical: AppSpacing.space4,
       ),
       decoration: BoxDecoration(
         color: _color(AppThemeKeys.itemBgColor),
-        borderRadius: BorderRadius.circular(su.setWidth(12)),
+        borderRadius: BorderRadius.circular(6.0),
       ),
       child: Row(
         children: [
@@ -190,10 +185,10 @@ class _TokenDiscoveryPageState extends ConsumerState<TokenDiscoveryPage> {
             label: token.displaySymbol,
             child: AppTapArea(
               onTap: () => setState(() => token.isSelected = !token.isSelected),
-              borderRadius: BorderRadius.circular(su.setWidth(8)),
+              borderRadius: BorderRadius.circular(AppSpacing.space2),
               child: Container(
-                width: su.setWidth(40),
-                height: su.setWidth(40),
+                width: 20.0,
+                height: 20.0,
                 decoration: BoxDecoration(
                   color: token.isSelected ? accent : Colors.transparent,
                   border: Border.all(
@@ -202,19 +197,19 @@ class _TokenDiscoveryPageState extends ConsumerState<TokenDiscoveryPage> {
                         : _color(AppThemeKeys.dividerColor),
                     width: 1.5,
                   ),
-                  borderRadius: BorderRadius.circular(su.setWidth(8)),
+                  borderRadius: BorderRadius.circular(AppSpacing.space2),
                 ),
                 child: token.isSelected
                     ? Icon(
                         Icons.check_rounded,
                         color: Colors.white,
-                        size: su.setWidth(24),
+                        size: AppSpacing.space6,
                       )
                     : null,
               ),
             ),
           ),
-          SizedBox(width: su.setWidth(16)),
+          SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,7 +221,7 @@ class _TokenDiscoveryPageState extends ConsumerState<TokenDiscoveryPage> {
                     color: _color(AppThemeKeys.mainTextColor),
                   ),
                 ),
-                SizedBox(height: su.setWidth(4)),
+                SizedBox(height: 2.0),
                 Text(
                   token.displayName,
                   style: AppTypography.caption.copyWith(
@@ -242,7 +237,7 @@ class _TokenDiscoveryPageState extends ConsumerState<TokenDiscoveryPage> {
             // Room for two 44pt actions side by side (85pt@375 and
             // 72.5pt@320 before).
             constraints: BoxConstraints(
-              maxWidth: math.max(su.setWidth(170), AppTouch.minTarget * 2),
+              maxWidth: math.max(85.0, AppTouch.minTarget * 2),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -254,7 +249,7 @@ class _TokenDiscoveryPageState extends ConsumerState<TokenDiscoveryPage> {
                     color: _color(AppThemeKeys.mainTextColor),
                   ),
                 ),
-                SizedBox(height: su.setWidth(8)),
+                SizedBox(height: AppSpacing.space2),
                 Wrap(
                   alignment: WrapAlignment.end,
                   children: [
@@ -272,15 +267,17 @@ class _TokenDiscoveryPageState extends ConsumerState<TokenDiscoveryPage> {
                     // white caption text at 4.5:1 (systemBlue was 4.0:1).
                     AppTapArea(
                       onTap: () => _addToken(token),
-                      borderRadius: BorderRadius.circular(su.setWidth(8)),
+                      borderRadius: BorderRadius.circular(AppSpacing.space2),
                       child: Ink(
                         padding: EdgeInsets.symmetric(
-                          horizontal: su.setWidth(20),
-                          vertical: su.setWidth(8),
+                          horizontal: 10.0,
+                          vertical: AppSpacing.space2,
                         ),
                         decoration: BoxDecoration(
                           color: AppColorTokens.of(context).brandFill,
-                          borderRadius: BorderRadius.circular(su.setWidth(8)),
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.space2,
+                          ),
                         ),
                         child: Text(
                           s.g_key_token_discovery_add,
@@ -302,17 +299,16 @@ class _TokenDiscoveryPageState extends ConsumerState<TokenDiscoveryPage> {
   }
 
   Widget _buildBottomBar() {
-    final su = ScreenUtil();
     final selectedCount = _selected.length;
     final allSelected = selectedCount == _tokens.length;
     final s = S.of(context);
 
     return Container(
       padding: EdgeInsets.fromLTRB(
-        su.setWidth(30),
-        su.setWidth(16),
-        su.setWidth(30),
-        su.setWidth(36),
+        AppSpacing.space8,
+        AppSpacing.space4,
+        AppSpacing.space8,
+        18.0,
       ),
       decoration: BoxDecoration(
         color: _color(AppThemeKeys.backGroundColor),
@@ -327,7 +323,7 @@ class _TokenDiscoveryPageState extends ConsumerState<TokenDiscoveryPage> {
       child: Row(
         children: [
           SizedBox(
-            width: su.setWidth(110),
+            width: 55.0,
             child: AppTapArea(
               onTap: () => setState(() {
                 for (final t in _tokens) {
@@ -346,7 +342,7 @@ class _TokenDiscoveryPageState extends ConsumerState<TokenDiscoveryPage> {
               ),
             ),
           ),
-          SizedBox(width: su.setWidth(16)),
+          SizedBox(width: AppSpacing.space4),
           Expanded(
             child: SizedBox(
               height: AppTouch.scaled(80),

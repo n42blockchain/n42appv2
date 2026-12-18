@@ -12,7 +12,7 @@ import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 
 class ImportOne extends ConsumerStatefulWidget {
@@ -92,8 +92,8 @@ class _ImportOneState extends ConsumerState<ImportOne>
 
   Widget _buildStepIndicator(Color color) {
     return Container(
-      height: ScreenUtil().setWidth(10.0),
-      width: ScreenUtil().setWidth(144.0),
+      height: AppSpacing.space2,
+      width: 72.0,
       decoration: BoxDecoration(borderRadius: AppRadius.brSm, color: color),
     );
   }
@@ -171,8 +171,8 @@ class _ImportOneState extends ConsumerState<ImportOne>
             _buildStepIndicator(inactiveColor),
           ],
         ),
-        actions: [SizedBox(width: ScreenUtil().setWidth(130.0))],
-        leadingWidth: ScreenUtil().setWidth(130.0),
+        actions: [SizedBox(width: 65.0)],
+        leadingWidth: 65.0,
       ),
       body: ResponsiveContainer(
         child: SafeArea(
@@ -257,9 +257,7 @@ class _ImportOneState extends ConsumerState<ImportOne>
                         Container(
                           alignment: Alignment.center,
                           padding: EdgeInsets.all(AppSpacing.space8),
-                          margin: EdgeInsets.only(
-                            top: ScreenUtil().setWidth(30),
-                          ),
+                          margin: EdgeInsets.only(top: AppSpacing.space8),
                           decoration: BoxDecoration(
                             color: AppColorTokens.of(context).dangerBg,
                             borderRadius: AppRadius.brSm,

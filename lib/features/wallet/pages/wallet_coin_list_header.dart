@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_page_helpers.dart';
@@ -304,7 +304,6 @@ class _HeaderIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final su = ScreenUtil();
     return Tooltip(
       message: tooltip,
       child: Material(
@@ -317,7 +316,7 @@ class _HeaderIconButton extends StatelessWidget {
             height: _headerControlHeight(context),
             child: Icon(
               icon,
-              size: su.setWidth(36),
+              size: 18.0,
               color: AppColorTokens.of(context).textSubtitle,
             ),
           ),
@@ -335,7 +334,6 @@ class _MoreMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final su = ScreenUtil();
     return SizedBox(
       width: 44,
       height: _headerControlHeight(context),
@@ -343,7 +341,7 @@ class _MoreMenu extends StatelessWidget {
         tooltip: S.of(context).g_key_m_7,
         icon: Icon(
           Icons.more_horiz_rounded,
-          size: su.setWidth(36),
+          size: 18.0,
           color: AppColorTokens.of(context).textSubtitle,
         ),
         shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
@@ -486,7 +484,6 @@ class _RefreshButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final su = ScreenUtil();
     final color = AppColorTokens.of(context).textSubtitle;
     return Tooltip(
       message: S.of(context).g_key_bridge_refresh,
@@ -501,8 +498,8 @@ class _RefreshButton extends StatelessWidget {
             child: Center(
               child: isRefreshing
                   ? SizedBox(
-                      width: su.setWidth(30),
-                      height: su.setWidth(30),
+                      width: AppSpacing.space8,
+                      height: AppSpacing.space8,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         color: AppColorTokens.of(context).brand,
@@ -510,7 +507,7 @@ class _RefreshButton extends StatelessWidget {
                     )
                   : Icon(
                       Icons.refresh_rounded,
-                      size: su.setWidth(32),
+                      size: AppSpacing.space8,
                       color: color,
                     ),
             ),
@@ -540,7 +537,7 @@ class _SortButton extends StatelessWidget {
         onTap: onTap,
         borderRadius: AppRadius.brSm,
         child: Container(
-          // >=88.w 命中高（44dp 触控红线）
+          // >=44.0 命中高（44dp 触控红线）
           constraints: BoxConstraints(minHeight: _headerControlHeight(context)),
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.space2),
           alignment: Alignment.center,
@@ -556,8 +553,8 @@ class _SortButton extends StatelessWidget {
               ),
               SizedBox(width: AppSpacing.space2),
               SizedBox(
-                width: ScreenUtil().setWidth(16),
-                height: ScreenUtil().setWidth(16),
+                width: AppSpacing.space4,
+                height: AppSpacing.space4,
                 child: Image.asset(
                   "assets/wallet/assets$sortValue.png",
                   color: AppColorTokens.of(context).textSubtitle,
@@ -628,7 +625,7 @@ class _ThresholdButton extends StatelessWidget {
               active
                   ? Icons.visibility_off_outlined
                   : Icons.visibility_outlined,
-              size: ScreenUtil().setWidth(24),
+              size: AppSpacing.space6,
               color: active ? AppColorTokens.of(context).brandOnTint : subColor,
             ),
             SizedBox(width: AppSpacing.space2),
@@ -643,7 +640,7 @@ class _ThresholdButton extends StatelessWidget {
             ),
             Icon(
               Icons.keyboard_arrow_down_rounded,
-              size: ScreenUtil().setWidth(20),
+              size: 10.0,
               color: active ? blueColor : subColor,
             ),
           ],

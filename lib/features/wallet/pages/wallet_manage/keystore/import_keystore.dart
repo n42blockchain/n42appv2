@@ -18,7 +18,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ImportKeystore extends ConsumerStatefulWidget {
   const ImportKeystore({super.key});
@@ -93,7 +92,7 @@ class _ImportKeystoreState extends ConsumerState<ImportKeystore> {
                                 padding: EdgeInsets.symmetric(
                                   horizontal: AppSpacing.space4,
                                 ),
-                                height: ScreenUtil().setWidth(60.0),
+                                height: 30.0,
                                 decoration: BoxDecoration(
                                   color: AppColorTokens.of(context).brandFill,
                                   borderRadius: AppRadius.brMd,
@@ -118,7 +117,7 @@ class _ImportKeystoreState extends ConsumerState<ImportKeystore> {
                     ),
                     containerStyle1(
                       context,
-                      height: ScreenUtil().setWidth(440),
+                      height: 220.0,
                       padding: EdgeInsets.all(AppSpacing.space4),
                       margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
                       child: CommInput(
@@ -137,7 +136,7 @@ class _ImportKeystoreState extends ConsumerState<ImportKeystore> {
                     ),
                     containerStyle1(
                       context,
-                      height: ScreenUtil().setWidth(120),
+                      height: 60.0,
                       padding: EdgeInsets.symmetric(
                         horizontal: AppSpacing.space4,
                       ),
@@ -177,9 +176,9 @@ class _ImportKeystoreState extends ConsumerState<ImportKeystore> {
       child: Row(
         children: [
           Container(
-            width: ScreenUtil().setWidth(60),
-            height: ScreenUtil().setWidth(60),
-            margin: EdgeInsets.only(right: ScreenUtil().setWidth(20)),
+            width: 30.0,
+            height: 30.0,
+            margin: EdgeInsets.only(right: 10.0),
             child: ImageNetWork(imageUrl: selectChain['baseInfo']['icon']),
           ),
           Expanded(
@@ -204,7 +203,7 @@ class _ImportKeystoreState extends ConsumerState<ImportKeystore> {
           Icon(
             Icons.arrow_forward_ios,
             color: AppColorTokens.of(context).textSubtitle,
-            size: ScreenUtil().setWidth(30),
+            size: AppSpacing.space8,
           ),
         ],
       ),
@@ -228,7 +227,7 @@ class _ImportKeystoreState extends ConsumerState<ImportKeystore> {
       right: 0,
       child: Column(
         children: [
-          Divider(height: ScreenUtil().setWidth(1), indent: 0, endIndent: 0),
+          Divider(height: 0.5, indent: 0, endIndent: 0),
           // No fixed height: a 148px box clamped the button to 42pt
           // (32pt at 320pt width).
           Container(

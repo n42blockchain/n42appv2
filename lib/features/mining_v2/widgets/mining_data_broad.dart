@@ -1,7 +1,7 @@
 // Copyright 2021-2026 N42 Inc. All rights reserved.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/widgets/custom_popup_menu_wrap.dart';
 
@@ -99,17 +99,13 @@ class MiningDataBroad extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: ScreenUtil().setWidth(32),
-          height: ScreenUtil().setWidth(32),
+          width: AppSpacing.space8,
+          height: AppSpacing.space8,
           decoration: BoxDecoration(
             color: accentColor.withValues(alpha: 0.12),
             borderRadius: AppRadius.brSm,
           ),
-          child: Icon(
-            iconData,
-            size: ScreenUtil().setWidth(18),
-            color: accentColor,
-          ),
+          child: Icon(iconData, size: AppSpacing.space4, color: accentColor),
         ),
         SizedBox(width: AppSpacing.space2),
         Expanded(
@@ -126,12 +122,12 @@ class MiningDataBroad extends StatelessWidget {
         if (showTips)
           CustomPopupMenuWrap(
             key: ValueKey(titleText),
-            verticalMargin: ScreenUtil().setWidth(24),
+            verticalMargin: AppSpacing.space6,
             defView: Container(
               padding: EdgeInsets.all(AppSpacing.space2),
               child: Icon(
                 Icons.info_outline_rounded,
-                size: ScreenUtil().setWidth(18),
+                size: AppSpacing.space4,
                 color: AppColorTokens.of(context).textSubtitle,
               ),
             ),
@@ -147,9 +143,7 @@ class MiningDataBroad extends StatelessWidget {
                   ),
                 ],
               ),
-              margin: EdgeInsets.symmetric(
-                horizontal: ScreenUtil().setWidth(50),
-              ),
+              margin: EdgeInsets.symmetric(horizontal: AppSpacing.space12),
               padding: EdgeInsets.all(AppSpacing.space4),
               child: Text(
                 tipsText ?? '',

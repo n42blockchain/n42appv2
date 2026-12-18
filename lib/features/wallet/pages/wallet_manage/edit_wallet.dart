@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_manage/edit_wallet_utils.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class EditWallet extends ConsumerStatefulWidget {
   final WalletInfo walletInfo;
@@ -93,11 +92,7 @@ class _EditWalletState extends ConsumerState<EditWallet> {
                   ),
                 ),
               ),
-              Divider(
-                height: ScreenUtil().setWidth(1),
-                indent: 0,
-                endIndent: 0,
-              ),
+              Divider(height: 0.5, indent: 0, endIndent: 0),
               // No fixed height: a 148px box clamped the button below 44pt.
               Container(
                 width: double.infinity,

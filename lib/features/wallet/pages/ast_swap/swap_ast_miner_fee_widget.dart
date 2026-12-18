@@ -1,4 +1,3 @@
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
@@ -188,7 +187,7 @@ class SwapAstMinerFeeWidget extends StatelessWidget {
           if (showWarningIcon) ...[
             Icon(
               Icons.error_outline,
-              size: ScreenUtil().setWidth(28),
+              size: 14.0,
               color: valueColor ?? tokens.danger,
             ),
             SizedBox(width: AppSpacing.space2),

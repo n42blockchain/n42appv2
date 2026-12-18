@@ -47,7 +47,7 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
               toAddressCheck(toCtrl.text.trim());
             },
             maxLines: 3,
-            height: ScreenUtil().setWidth(170.0),
+            height: 85.0,
             errorMessage: toError,
             bgColor: AppColorTokens.of(context).bgSurface,
             rightWidget3: buildSendIconBtn(context, Icons.qr_code_scanner),
@@ -63,27 +63,26 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
   }
 
   Widget buildAmountField() {
-    final su = ScreenUtil();
     final unit = (widget.coinModel.coin['unit'] as String? ?? '').toUpperCase();
     final balance = '${widget.coinModel.balanceStringAll()} $unit';
     final mainText = AppColorTokens.of(context).textPrimary;
     final itemBg = AppColorTokens.of(context).bgSurface;
 
     return Container(
-      margin: EdgeInsets.all(su.setWidth(30.0)),
+      margin: EdgeInsets.all(AppSpacing.space8),
       child: Column(
         children: [
           Row(
             children: [
               ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: su.setWidth(200)),
+                constraints: BoxConstraints(maxWidth: 100.0),
                 child: Text(
                   S.of(context).g_key_44,
                   style: AppTypography.body.copyWith(color: mainText),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              SizedBox(width: su.setWidth(20.0)),
+              SizedBox(width: 10.0),
               Expanded(
                 child: Text(
                   balance,
@@ -96,17 +95,17 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
             ],
           ),
           Container(
-            margin: EdgeInsets.only(top: su.setWidth(20.0)),
+            margin: EdgeInsets.only(top: 10.0),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.all(
-                Radius.circular(su.setWidth(16.0)),
+                Radius.circular(AppSpacing.space4),
               ),
               color: itemBg,
               boxShadow: [
                 BoxShadow(
                   color: const Color(0xFF101828).withAlpha(13),
                   offset: const Offset(0, 1),
-                  blurRadius: su.setWidth(4.0),
+                  blurRadius: 2.0,
                 ),
               ],
             ),
@@ -133,28 +132,24 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
                     FocusScope.of(context).requestFocus(toNode);
                   },
                   fontSize: AppTypography.displayXl.fontSize,
-                  height: su.setWidth(120.0),
+                  height: 60.0,
                   boxShadow: const BoxShadow(color: Colors.transparent),
                   borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(su.setWidth(16.0)),
-                    topRight: Radius.circular(su.setWidth(16.0)),
+                    topLeft: Radius.circular(AppSpacing.space4),
+                    topRight: Radius.circular(AppSpacing.space4),
                   ),
                   bgColor: itemBg,
                   errorMessage: amountError,
                   messageMargin: EdgeInsets.symmetric(
-                    horizontal: su.setWidth(30.0),
+                    horizontal: AppSpacing.space8,
                   ),
                   rightWidget1: Container(
-                    margin: EdgeInsets.only(left: su.setWidth(10.0)),
-                    height: su.setWidth(60.0),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: su.setWidth(20.0),
-                    ),
+                    margin: EdgeInsets.only(left: AppSpacing.space2),
+                    height: 30.0,
+                    padding: EdgeInsets.symmetric(horizontal: 10.0),
                     decoration: BoxDecoration(
                       color: AppColorTokens.of(context).brandFill,
-                      borderRadius: BorderRadius.all(
-                        Radius.circular(su.setWidth(60.0)),
-                      ),
+                      borderRadius: BorderRadius.all(Radius.circular(30.0)),
                     ),
                     alignment: Alignment.center,
                     child: Text(
@@ -169,11 +164,7 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
                   ),
                   rightOnTap1: maxTag,
                 ),
-                Divider(
-                  height: su.setWidth(1.0),
-                  indent: su.setWidth(20.0),
-                  endIndent: su.setWidth(20.0),
-                ),
+                Divider(height: 0.5, indent: 10.0, endIndent: 10.0),
                 buildOwnerAddress(),
                 buildUsdEquivalent(
                   context,
@@ -189,12 +180,11 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
   }
 
   Widget buildOwnerAddress() {
-    final su = ScreenUtil();
     final addr = dataUtils.addressFarmat(widget.coinModel.address.toString());
     return Padding(
       padding: EdgeInsets.symmetric(
-        vertical: su.setWidth(20.0),
-        horizontal: su.setWidth(30.0),
+        vertical: 10.0,
+        horizontal: AppSpacing.space8,
       ),
       child: Text(
         addr,
@@ -230,7 +220,7 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
             hintText: S.of(context).g_key_send_memo_hint,
             onEditingComplete: () => FocusScope.of(context).unfocus(),
             maxLines: 2,
-            height: ScreenUtil().setWidth(120.0),
+            height: 60.0,
             bgColor: AppColorTokens.of(context).bgSurface,
           ),
         ],
@@ -302,9 +292,9 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
     if (errorMessage.isEmpty) return const SizedBox();
     return Container(
       margin: EdgeInsets.only(
-        top: ScreenUtil().setWidth(20.0),
-        left: ScreenUtil().setWidth(30),
-        right: ScreenUtil().setWidth(30),
+        top: 10.0,
+        left: AppSpacing.space8,
+        right: AppSpacing.space8,
       ),
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.space8,
@@ -336,9 +326,7 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
           Container(
             padding: EdgeInsets.all(AppSpacing.space8),
             // Grows past the design height so the 44pt button is never clipped.
-            constraints: BoxConstraints(
-              minHeight: ScreenUtil().setWidth(148.0),
-            ),
+            constraints: BoxConstraints(minHeight: 74.0),
             color: AppColorTokens.of(context).bgBase,
             child: AppButton(
               label: S.of(context).g_key_48,

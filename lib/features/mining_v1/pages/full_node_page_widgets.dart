@@ -40,12 +40,8 @@ mixin _FullNodePageWidgets on State<FullNodePage> {
         ),
         child: Row(
           children: [
-            Image.asset(
-              icon,
-              width: ScreenUtil().setWidth(68),
-              fit: BoxFit.cover,
-            ),
-            SizedBox(width: ScreenUtil().setWidth(26)),
+            Image.asset(icon, width: AppSpacing.space16, fit: BoxFit.cover),
+            SizedBox(width: AppSpacing.space6),
             Expanded(
               child: Text(
                 payType,
@@ -78,12 +74,8 @@ mixin _FullNodePageWidgets on State<FullNodePage> {
         ),
         child: Row(
           children: [
-            Image.asset(
-              icon,
-              width: ScreenUtil().setWidth(44),
-              fit: BoxFit.cover,
-            ),
-            SizedBox(width: ScreenUtil().setWidth(26)),
+            Image.asset(icon, width: AppSpacing.space12, fit: BoxFit.cover),
+            SizedBox(width: AppSpacing.space6),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -115,8 +107,8 @@ mixin _FullNodePageWidgets on State<FullNodePage> {
   /// Shared radio-style dot indicator used by both payment method builders.
   Widget _buildRadioDot(bool isSelected) {
     return Container(
-      width: ScreenUtil().setWidth(36),
-      height: ScreenUtil().setWidth(36),
+      width: 18.0,
+      height: 18.0,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: isSelected
@@ -130,11 +122,7 @@ mixin _FullNodePageWidgets on State<FullNodePage> {
         ),
       ),
       child: isSelected
-          ? Icon(
-              Icons.check,
-              size: ScreenUtil().setWidth(24),
-              color: Colors.white,
-            )
+          ? Icon(Icons.check, size: AppSpacing.space6, color: Colors.white)
           : null,
     );
   }

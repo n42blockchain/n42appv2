@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/hardware_wallet/models/hardware_wallet_models.dart';
@@ -134,7 +134,7 @@ class _TrezorConnectPageState extends State<TrezorConnectPage>
     final blueColor = AppColorTokens.of(context).brand;
     final itemBg = AppColorTokens.of(context).bgSurface;
     final mainText = AppColorTokens.of(context).textPrimary;
-    final size = ScreenUtil().setWidth(160);
+    final size = 80.0;
 
     return ScaleTransition(
       scale: _pulseAnimation,
@@ -143,7 +143,7 @@ class _TrezorConnectPageState extends State<TrezorConnectPage>
         height: size,
         decoration: BoxDecoration(
           color: itemBg.withAlpha(_isConnecting ? 200 : 255),
-          borderRadius: BorderRadius.circular(ScreenUtil().setWidth(32)),
+          borderRadius: BorderRadius.circular(AppSpacing.space8),
           border: Border.all(color: blueColor, width: 2),
           boxShadow: _isConnecting
               ? [
@@ -158,7 +158,7 @@ class _TrezorConnectPageState extends State<TrezorConnectPage>
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.usb, size: ScreenUtil().setWidth(64), color: blueColor),
+            Icon(Icons.usb, size: AppSpacing.space16, color: blueColor),
             SizedBox(height: AppSpacing.space4),
             Text(
               'Trezor',
@@ -206,10 +206,10 @@ class _TrezorConnectPageState extends State<TrezorConnectPage>
 
   Widget _buildStep(BuildContext context, String number, String text) {
     final blueColor = AppColorTokens.of(context).brand;
-    final circleSize = ScreenUtil().setWidth(32);
+    final circleSize = AppSpacing.space8;
 
     return Padding(
-      padding: EdgeInsets.only(bottom: ScreenUtil().setWidth(12)),
+      padding: EdgeInsets.only(bottom: 6.0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -233,7 +233,7 @@ class _TrezorConnectPageState extends State<TrezorConnectPage>
           SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Padding(
-              padding: EdgeInsets.only(top: ScreenUtil().setWidth(6)),
+              padding: EdgeInsets.only(top: AppSpacing.space2),
               child: Text(
                 text,
                 style: AppTypography.caption.copyWith(
@@ -264,15 +264,15 @@ class _TrezorConnectPageState extends State<TrezorConnectPage>
         children: [
           if (_isConnecting)
             SizedBox(
-              width: ScreenUtil().setWidth(20),
-              height: ScreenUtil().setWidth(20),
+              width: 10.0,
+              height: 10.0,
               child: CircularProgressIndicator(strokeWidth: 2, color: color),
             )
           else
             Icon(
               isError ? Icons.error_outline : Icons.check_circle,
               color: color,
-              size: ScreenUtil().setWidth(24),
+              size: AppSpacing.space6,
             ),
           SizedBox(width: AppSpacing.space4),
           Expanded(
@@ -288,7 +288,7 @@ class _TrezorConnectPageState extends State<TrezorConnectPage>
 
   Widget _buildConnectButton(BuildContext context, S s) {
     final blueColor = AppColorTokens.of(context).brand;
-    final spinnerSize = ScreenUtil().setWidth(24);
+    final spinnerSize = AppSpacing.space6;
 
     return ElevatedButton(
       onPressed: _isConnecting ? null : _connectTrezor,

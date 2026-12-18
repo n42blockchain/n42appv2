@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/security/tx_simulation_result.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -166,10 +166,8 @@ class _SimulatingCard extends StatelessWidget {
         children: [
           // Indeterminate progress bar along the top edge
           LinearProgressIndicator(
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(ScreenUtil().setWidth(12)),
-            ),
-            minHeight: ScreenUtil().setWidth(3),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(6.0)),
+            minHeight: 1.5,
             backgroundColor: Colors.transparent,
             valueColor: AlwaysStoppedAnimation<Color>(
               AppColorTokens.of(context).textTertiary,
@@ -183,8 +181,8 @@ class _SimulatingCard extends StatelessWidget {
             child: Row(
               children: [
                 SizedBox(
-                  width: ScreenUtil().setWidth(26),
-                  height: ScreenUtil().setWidth(26),
+                  width: AppSpacing.space6,
+                  height: AppSpacing.space6,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     valueColor: AlwaysStoppedAnimation<Color>(
@@ -256,7 +254,7 @@ class _StatusCard extends StatelessWidget {
             // ── Status row ────────────────────────────────────────────────
             Row(
               children: [
-                Icon(icon, size: ScreenUtil().setWidth(32), color: color),
+                Icon(icon, size: AppSpacing.space8, color: color),
                 SizedBox(width: AppSpacing.space2),
                 Expanded(
                   child: Text(
@@ -274,7 +272,7 @@ class _StatusCard extends StatelessWidget {
             if (detail != null) ...[
               SizedBox(height: AppSpacing.space2),
               Padding(
-                padding: EdgeInsets.only(left: ScreenUtil().setWidth(42)),
+                padding: EdgeInsets.only(left: 21.0),
                 child: detailSelectable
                     // SelectableText lets users long-press and copy the reason
                     ? SelectableText(

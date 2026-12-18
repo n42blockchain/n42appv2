@@ -1,7 +1,7 @@
 // Copyright 2021-2026 N42 Inc. All rights reserved.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/security/tx_risk_analyzer.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
@@ -90,9 +90,9 @@ class TxRiskBannerWidget extends StatelessWidget {
           // ── Warning messages ─────────────────────────────────────────────
           if (analysis.warnings.isNotEmpty) ...[
             Divider(
-              height: ScreenUtil().setWidth(1),
-              indent: ScreenUtil().setWidth(20),
-              endIndent: ScreenUtil().setWidth(20),
+              height: 0.5,
+              indent: 10.0,
+              endIndent: 10.0,
               color: badgeColor.withAlpha(40),
             ),
             for (final warn in analysis.warnings)
@@ -106,7 +106,7 @@ class TxRiskBannerWidget extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.warning_amber_rounded,
-                      size: ScreenUtil().setWidth(28),
+                      size: 14.0,
                       color: badgeColor,
                     ),
                     SizedBox(width: AppSpacing.space2),
@@ -127,9 +127,9 @@ class TxRiskBannerWidget extends StatelessWidget {
           // ── Decoded fields ────────────────────────────────────────────────
           if (analysis.fields.isNotEmpty) ...[
             Divider(
-              height: ScreenUtil().setWidth(1),
-              indent: ScreenUtil().setWidth(20),
-              endIndent: ScreenUtil().setWidth(20),
+              height: 0.5,
+              indent: 10.0,
+              endIndent: 10.0,
               color: AppColorTokens.of(context).border,
             ),
             for (final field in analysis.fields)
@@ -184,7 +184,7 @@ class _FieldRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: ScreenUtil().setWidth(140),
+            width: 70.0,
             child: Text(
               field.label,
               style: AppTypography.caption.copyWith(

@@ -38,11 +38,7 @@ extension _WalletCoinAddAllImportUI on _WalletCoinAddAllState {
     final symbol = rowValue['miniName'].toString();
     final bool isEditing = rowValue['edit'] as bool;
     return Container(
-      padding: EdgeInsets.only(
-        left: ScreenUtil().setWidth(20.0),
-        top: ScreenUtil().setWidth(20.0),
-        bottom: ScreenUtil().setWidth(20.0),
-      ),
+      padding: EdgeInsets.only(left: 10.0, top: 10.0, bottom: 10.0),
       child: Row(
         children: [
           Expanded(
@@ -57,7 +53,7 @@ extension _WalletCoinAddAllImportUI on _WalletCoinAddAllState {
           ),
           if (isEditing)
             Container(
-              padding: EdgeInsets.all(ScreenUtil().setWidth(19.0)),
+              padding: EdgeInsets.all(AppSpacing.space4),
               width: AppTouch.scaled(78),
               height: AppTouch.scaled(78),
               child: const CircularProgressIndicator(),
@@ -112,7 +108,7 @@ extension _WalletCoinAddAllImportUI on _WalletCoinAddAllState {
                 addressWidget(),
                 symbolWidget(),
                 decimalWidget(),
-                SizedBox(height: ScreenUtil().setWidth(148)),
+                SizedBox(height: 74.0),
               ],
             ),
           ),

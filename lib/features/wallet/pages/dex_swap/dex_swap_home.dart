@@ -9,7 +9,7 @@ import 'package:n42_wallet/features/wallet/pages/dex_swap/dex_approval_confirmat
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
@@ -1127,7 +1127,7 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
                                       ),
                                       child: Icon(
                                         Icons.copy_outlined,
-                                        size: ScreenUtil().setWidth(28),
+                                        size: 14.0,
                                         color: AppColorTokens.of(context).brand,
                                       ),
                                     ),

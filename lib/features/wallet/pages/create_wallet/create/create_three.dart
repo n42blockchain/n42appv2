@@ -8,7 +8,7 @@ import 'package:n42_wallet/features/wallet/pages/create_wallet/create_password.d
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/pages/wallet_backup/backup_flow_utils.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -55,7 +55,7 @@ class _CreateThreeState extends State<CreateThree> {
 
   Widget _buildProgressBar(Color color) {
     return Container(
-      height: ScreenUtil().setWidth(10.0),
+      height: AppSpacing.space2,
       width: AppTouch.target,
       decoration: BoxDecoration(borderRadius: AppRadius.brSm, color: color),
     );
@@ -84,8 +84,8 @@ class _CreateThreeState extends State<CreateThree> {
             _buildProgressBar(inactiveColor),
           ],
         ),
-        actions: [SizedBox(width: ScreenUtil().setWidth(130.0))],
-        leadingWidth: ScreenUtil().setWidth(130.0),
+        actions: [SizedBox(width: 65.0)],
+        leadingWidth: 65.0,
       ),
       body: SafeArea(
         child: Stack(
@@ -112,7 +112,7 @@ class _CreateThreeState extends State<CreateThree> {
                       width: double.infinity,
                       margin: EdgeInsets.symmetric(
                         horizontal: AppSpacing.space16,
-                        vertical: ScreenUtil().setWidth(50.0),
+                        vertical: AppSpacing.space12,
                       ),
                       child: Text(
                         S.of(context).g_key_wallet_c12,
@@ -121,7 +121,7 @@ class _CreateThreeState extends State<CreateThree> {
                       ),
                     ),
                     _buildUserHandList(),
-                    SizedBox(height: ScreenUtil().setWidth(50.0)),
+                    SizedBox(height: AppSpacing.space12),
                     _buildGridView(),
                     // Room for the bottom bar: 48pt button + padding.
                     SizedBox(
@@ -176,8 +176,8 @@ class _CreateThreeState extends State<CreateThree> {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
-        mainAxisSpacing: ScreenUtil().setWidth(20.0),
-        crossAxisSpacing: ScreenUtil().setWidth(20.0),
+        mainAxisSpacing: 10.0,
+        crossAxisSpacing: 10.0,
         // Fixed 44pt rows: the 2.4 aspect ratio gave 40pt tiles at 375pt
         // and 33pt at 320pt.
         mainAxisExtent: AppTouch.target,
@@ -225,22 +225,19 @@ class _CreateThreeState extends State<CreateThree> {
                 top: 0,
                 right: 0,
                 child: Transform.translate(
-                  offset: Offset(
-                    ScreenUtil().setWidth(10.0),
-                    ScreenUtil().setWidth(10.0) * -1,
-                  ),
+                  offset: Offset(AppSpacing.space2, AppSpacing.space2 * -1),
                   child: GestureDetector(
                     onTap: removeWord,
                     child: Container(
-                      width: ScreenUtil().setWidth(36.0),
-                      height: ScreenUtil().setWidth(36.0),
+                      width: 18.0,
+                      height: 18.0,
                       decoration: BoxDecoration(
                         borderRadius: AppRadius.brMd,
                         color: Colors.white,
                       ),
                       child: Icon(
                         Icons.cancel,
-                        size: ScreenUtil().setWidth(36.0),
+                        size: 18.0,
                         color: AppColorTokens.of(context).danger,
                       ),
                     ),
@@ -273,8 +270,8 @@ class _CreateThreeState extends State<CreateThree> {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
-        mainAxisSpacing: ScreenUtil().setWidth(20.0),
-        crossAxisSpacing: ScreenUtil().setWidth(20.0),
+        mainAxisSpacing: 10.0,
+        crossAxisSpacing: 10.0,
         // Fixed 44pt rows: the 2.4 aspect ratio gave 40pt tiles at 375pt
         // and 33pt at 320pt.
         mainAxisExtent: AppTouch.target,

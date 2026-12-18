@@ -15,6 +15,5 @@ abstract final class AppSpacing {
       EdgeInsets.symmetric(horizontal: space8);
 
   /// 标准卡片内距。
-  static EdgeInsets get cardInset =>
-      EdgeInsets.all(space6);
+  static EdgeInsets get cardInset => EdgeInsets.all(space6);
 }

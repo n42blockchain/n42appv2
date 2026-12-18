@@ -6,7 +6,6 @@ import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SelectMiningPlans extends StatefulWidget {
   const SelectMiningPlans({super.key});
@@ -85,7 +84,7 @@ class _SelectMiningPlansState extends State<SelectMiningPlans> {
                           },
                           child: Image.asset(
                             "assets/mining/zuojiantou.png",
-                            width: ScreenUtil().setWidth(44),
+                            width: 22.0,
                             fit: BoxFit.cover,
                             color: currentPage > 0
                                 ? AppColorTokens.of(context).textPrimary
@@ -109,7 +108,7 @@ class _SelectMiningPlansState extends State<SelectMiningPlans> {
                           },
                           child: Image.asset(
                             "assets/mining/youjiantou.png",
-                            width: ScreenUtil().setWidth(44),
+                            width: 22.0,
                             fit: BoxFit.cover,
                             color: currentPage < depositsList.length - 1
                                 ? AppColorTokens.of(context).textPrimary
@@ -122,7 +121,7 @@ class _SelectMiningPlansState extends State<SelectMiningPlans> {
                       ],
                     ),
                   ),
-                  SizedBox(height: ScreenUtil().setWidth(148)),
+                  SizedBox(height: 74.0),
                 ],
               ),
             ),
@@ -133,18 +132,12 @@ class _SelectMiningPlansState extends State<SelectMiningPlans> {
             right: 0,
             child: Column(
               children: [
-                Divider(
-                  height: ScreenUtil().setWidth(1),
-                  indent: 0,
-                  endIndent: 0,
-                ),
+                Divider(height: 0.5, indent: 0, endIndent: 0),
                 Container(
                   width: double.infinity,
                   // minHeight: a fixed box squeezed the button
                   // to 42pt@375 / 31pt@320.
-                  constraints: BoxConstraints(
-                    minHeight: ScreenUtil().setWidth(148),
-                  ),
+                  constraints: BoxConstraints(minHeight: 74.0),
                   padding: EdgeInsets.all(AppSpacing.space8),
                   child: AppButton(
                     label: S.of(context).g_key_78,

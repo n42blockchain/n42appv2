@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:decimal/decimal.dart' as dec;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:flustars_flutter3/flustars_flutter3.dart' as flustars;
 import 'package:intl/intl.dart';
 import 'package:validators/validators.dart';

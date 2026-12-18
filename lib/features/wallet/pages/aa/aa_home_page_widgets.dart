@@ -18,8 +18,6 @@ extension _AAHomePageWidgets on _AAHomePageState {
   Color _itemBgColor() => AppColorTokens.of(context).bgSurface;
 
   Widget buildHeaderCard() {
-    final sw = ScreenUtil().setWidth;
-
     return Container(
       padding: EdgeInsets.all(AppSpacing.space6),
       decoration: BoxDecoration(
@@ -39,8 +37,8 @@ extension _AAHomePageWidgets on _AAHomePageState {
           Row(
             children: [
               Container(
-                width: sw(56),
-                height: sw(56),
+                width: 28.0,
+                height: 28.0,
                 decoration: BoxDecoration(
                   color: _kAccentColor.withAlpha(30),
                   borderRadius: AppRadius.brMd,
@@ -48,7 +46,7 @@ extension _AAHomePageWidgets on _AAHomePageState {
                 child: Center(
                   child: Icon(
                     Icons.account_balance_wallet,
-                    size: sw(32),
+                    size: AppSpacing.space8,
                     color: _kAccentColor,
                   ),
                 ),
@@ -65,7 +63,7 @@ extension _AAHomePageWidgets on _AAHomePageState {
                         color: _mainTextColor(),
                       ),
                     ),
-                    SizedBox(height: sw(4)),
+                    SizedBox(height: AppSpacing.space2),
                     Text(
                       S.of(context).g_key_aa_description,
                       style: AppTypography.caption.copyWith(
@@ -77,7 +75,7 @@ extension _AAHomePageWidgets on _AAHomePageState {
               ),
             ],
           ),
-          SizedBox(height: sw(20)),
+          SizedBox(height: AppSpacing.space4),
           buildBenefitCard(
             Icons.local_gas_station_outlined,
             S.of(context).g_key_aa_benefit_gas_title,
@@ -107,20 +105,18 @@ extension _AAHomePageWidgets on _AAHomePageState {
     String desc,
     Color color,
   ) {
-    final sw = ScreenUtil().setWidth;
-
     return Padding(
-      padding: EdgeInsets.only(bottom: sw(12)),
+      padding: EdgeInsets.only(bottom: AppSpacing.space2),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _iconBox(
-            sw(40),
-            sw(10),
+            20.0,
+            AppSpacing.space2,
             color,
-            Icon(icon, size: sw(22), color: color),
+            Icon(icon, size: AppSpacing.space6, color: color),
           ),
-          SizedBox(width: sw(12)),
+          SizedBox(width: AppSpacing.space2),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,7 +128,7 @@ extension _AAHomePageWidgets on _AAHomePageState {
                     color: _mainTextColor(),
                   ),
                 ),
-                SizedBox(height: sw(2)),
+                SizedBox(height: 1.0),
                 Text(
                   desc,
                   style: AppTypography.caption.copyWith(
@@ -148,7 +144,6 @@ extension _AAHomePageWidgets on _AAHomePageState {
   }
 
   Widget buildFeatureCards() {
-    final sw = ScreenUtil().setWidth;
     final canUseAa = _hasOwnerAddress;
 
     return Row(
@@ -167,7 +162,7 @@ extension _AAHomePageWidgets on _AAHomePageState {
                 : S.of(context).g_key_bridge_chain_not_supported,
           ),
         ),
-        SizedBox(width: sw(12)),
+        SizedBox(width: AppSpacing.space2),
         Expanded(
           child: buildFeatureCard(
             icon: Icons.layers,
@@ -187,7 +182,6 @@ extension _AAHomePageWidgets on _AAHomePageState {
   }
 
   Widget buildAdvancedFeatures() {
-    final sw = ScreenUtil().setWidth;
     final canUseAa = _hasOwnerAddress;
 
     return Column(
@@ -200,7 +194,7 @@ extension _AAHomePageWidgets on _AAHomePageState {
             color: _mainTextColor(),
           ),
         ),
-        SizedBox(height: sw(12)),
+        SizedBox(height: AppSpacing.space2),
         buildFeatureCard(
           icon: Icons.key,
           title: S.of(context).g_key_aa_session_keys,
@@ -226,7 +220,6 @@ extension _AAHomePageWidgets on _AAHomePageState {
     String? disabledHint,
   }) {
     final isDisabled = onTap == null;
-    final sw = ScreenUtil().setWidth;
 
     return Material(
       type: MaterialType.transparency,
@@ -244,7 +237,7 @@ extension _AAHomePageWidgets on _AAHomePageState {
             : onTap,
         borderRadius: AppRadius.brMd,
         child: Ink(
-          padding: EdgeInsets.all(sw(20)),
+          padding: EdgeInsets.all(AppSpacing.space4),
           decoration: BoxDecoration(
             color: _itemBgColor(),
             borderRadius: AppRadius.brMd,
@@ -260,19 +253,19 @@ extension _AAHomePageWidgets on _AAHomePageState {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _iconBox(
-                  sw(44),
-                  sw(12),
+                  AppSpacing.space12,
+                  AppSpacing.space2,
                   color,
-                  Icon(icon, size: sw(24), color: color),
+                  Icon(icon, size: AppSpacing.space6, color: color),
                 ),
-                SizedBox(height: sw(12)),
+                SizedBox(height: AppSpacing.space2),
                 Text(
                   title,
                   style: AppTypography.bodyStrong.copyWith(
                     color: _mainTextColor(),
                   ),
                 ),
-                SizedBox(height: sw(4)),
+                SizedBox(height: AppSpacing.space2),
                 Text(
                   subtitle,
                   style: AppTypography.caption.copyWith(
@@ -325,7 +318,6 @@ extension _AAHomePageWidgets on _AAHomePageState {
   }
 
   Widget buildUnsupportedState() {
-    final sw = ScreenUtil().setWidth;
     return Container(
       padding: EdgeInsets.all(AppSpacing.space6),
       decoration: BoxDecoration(
@@ -336,12 +328,12 @@ extension _AAHomePageWidgets on _AAHomePageState {
       child: Row(
         children: [
           _iconBox(
-            sw(44),
-            sw(12),
+            AppSpacing.space12,
+            AppSpacing.space2,
             _kOrange,
-            Icon(Icons.info_outline, size: sw(24), color: _kOrange),
+            Icon(Icons.info_outline, size: AppSpacing.space6, color: _kOrange),
           ),
-          SizedBox(width: sw(12)),
+          SizedBox(width: AppSpacing.space2),
           Expanded(
             child: Text(
               S.of(context).g_key_bridge_chain_not_supported,
@@ -356,7 +348,6 @@ extension _AAHomePageWidgets on _AAHomePageState {
   }
 
   Widget buildEmptyState() {
-    final sw = ScreenUtil().setWidth;
     final steps = [
       S.of(context).g_key_aa_onboard_step1,
       S.of(context).g_key_aa_onboard_step2,
@@ -380,12 +371,12 @@ extension _AAHomePageWidgets on _AAHomePageState {
           SizedBox(height: AppSpacing.space4),
           for (var i = 0; i < steps.length; i++)
             Padding(
-              padding: EdgeInsets.only(bottom: sw(12)),
+              padding: EdgeInsets.only(bottom: AppSpacing.space2),
               child: Row(
                 children: [
                   Container(
-                    width: sw(28),
-                    height: sw(28),
+                    width: AppSpacing.space6,
+                    height: AppSpacing.space6,
                     decoration: const BoxDecoration(
                       color: Color(0x1E6366F1), // _kAccentColor.withAlpha(30)
                       shape: BoxShape.circle,
@@ -400,7 +391,7 @@ extension _AAHomePageWidgets on _AAHomePageState {
                       ),
                     ),
                   ),
-                  SizedBox(width: sw(12)),
+                  SizedBox(width: AppSpacing.space2),
                   Expanded(
                     child: Text(
                       steps[i],
@@ -418,14 +409,13 @@ extension _AAHomePageWidgets on _AAHomePageState {
   }
 
   Widget buildAccountsList() {
-    final sw = ScreenUtil().setWidth;
     final displayAccounts = accounts.take(3).toList();
 
     return Column(
       children: [
         for (final account in displayAccounts)
           Padding(
-            padding: EdgeInsets.only(bottom: sw(12)),
+            padding: EdgeInsets.only(bottom: AppSpacing.space2),
             child: SmartAccountCard(
               account: account,
               onTap: () => navigateToAccountDetail(account),

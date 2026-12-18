@@ -13,7 +13,7 @@ import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:n42_wallet/features/widgets/tx_simulation_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet_connect/presentation/providers/wallet_connect_providers.dart';
 import 'package:reown_walletkit/reown_walletkit.dart' as wallet_connect;
 import 'package:n42_wallet/generated/l10n.dart';
@@ -196,7 +196,7 @@ class _WalletConnectAlertWidgetState
 
   Widget _buildHeader(BuildContext context) {
     return SizedBox(
-      height: ScreenUtil().setWidth(80),
+      height: 40.0,
       width: double.infinity,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -206,8 +206,8 @@ class _WalletConnectAlertWidgetState
             imageUrl: widget.metadata.icons.isNotEmpty
                 ? widget.metadata.icons[0]
                 : '',
-            height: ScreenUtil().setWidth(60),
-            width: ScreenUtil().setWidth(60),
+            height: 30.0,
+            width: 30.0,
             placeholder: 'assets/img/list_default.png',
           ),
           SizedBox(width: AppSpacing.space2),
@@ -227,7 +227,7 @@ class _WalletConnectAlertWidgetState
   Widget _buildTitle(BuildContext context, bool isTransaction) {
     final s = S.of(context);
     return Container(
-      height: ScreenUtil().setWidth(60),
+      height: 30.0,
       width: double.infinity,
       alignment: Alignment.centerLeft,
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
@@ -314,10 +314,10 @@ class _WalletConnectAlertWidgetState
     return Container(
       width: double.infinity,
       padding: EdgeInsets.only(
-        bottom: ScreenUtil().setWidth(36),
-        top: ScreenUtil().setWidth(16),
-        left: ScreenUtil().setWidth(30),
-        right: ScreenUtil().setWidth(30),
+        bottom: 18.0,
+        top: AppSpacing.space4,
+        left: AppSpacing.space8,
+        right: AppSpacing.space8,
       ),
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgBase,
@@ -352,9 +352,9 @@ class _WalletConnectAlertWidgetState
   // ── Shared helpers ────────────────────────────────────────────────────────────
 
   Widget _divider(BuildContext context) => Divider(
-    height: ScreenUtil().setWidth(1),
-    indent: ScreenUtil().setWidth(30),
-    endIndent: ScreenUtil().setWidth(30),
+    height: 0.5,
+    indent: AppSpacing.space8,
+    endIndent: AppSpacing.space8,
     color: AppColorTokens.of(context).border,
   );
 
@@ -396,7 +396,6 @@ class _WalletConnectAlertWidgetState
   // ── Security insights ─────────────────────────────────────────────────────
 
   Widget _buildSecurityInsights(BuildContext context) {
-    final su = ScreenUtil();
     final items = <Widget>[];
 
     // Address label badge
@@ -417,18 +416,18 @@ class _WalletConnectAlertWidgetState
       items.add(
         Container(
           padding: EdgeInsets.symmetric(
-            horizontal: su.setWidth(20),
-            vertical: su.setWidth(10),
+            horizontal: 10.0,
+            vertical: AppSpacing.space2,
           ),
           decoration: BoxDecoration(
             color: tagColor.withAlpha(15),
-            borderRadius: BorderRadius.circular(su.setWidth(12)),
+            borderRadius: BorderRadius.circular(6.0),
             border: Border.all(color: tagColor.withAlpha(40)),
           ),
           child: Row(
             children: [
-              Icon(tagIcon, size: su.setWidth(32), color: tagColor),
-              SizedBox(width: su.setWidth(8)),
+              Icon(tagIcon, size: AppSpacing.space8, color: tagColor),
+              SizedBox(width: AppSpacing.space2),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -465,14 +464,14 @@ class _WalletConnectAlertWidgetState
 
       items.add(
         Container(
-          margin: EdgeInsets.only(top: su.setWidth(8)),
+          margin: EdgeInsets.only(top: AppSpacing.space2),
           padding: EdgeInsets.symmetric(
-            horizontal: su.setWidth(20),
-            vertical: su.setWidth(10),
+            horizontal: 10.0,
+            vertical: AppSpacing.space2,
           ),
           decoration: BoxDecoration(
             color: contractAccent.withAlpha(15),
-            borderRadius: BorderRadius.circular(su.setWidth(12)),
+            borderRadius: BorderRadius.circular(6.0),
             border: Border.all(color: contractAccent.withAlpha(40)),
           ),
           child: Column(
@@ -480,12 +479,8 @@ class _WalletConnectAlertWidgetState
             children: [
               Row(
                 children: [
-                  Icon(
-                    Icons.code,
-                    size: su.setWidth(28),
-                    color: contractAccent,
-                  ),
-                  SizedBox(width: su.setWidth(8)),
+                  Icon(Icons.code, size: 14.0, color: contractAccent),
+                  SizedBox(width: AppSpacing.space2),
                   Text(
                     S.of(context).g_ui_contract_info,
                     style: AppTypography.caption.copyWith(
@@ -495,7 +490,7 @@ class _WalletConnectAlertWidgetState
                   ),
                 ],
               ),
-              SizedBox(height: su.setWidth(6)),
+              SizedBox(height: AppSpacing.space2),
               if (creatorAddr.isNotEmpty)
                 Text(
                   'Creator: ${creatorAddr.length > 16 ? '${creatorAddr.substring(0, 8)}...${creatorAddr.substring(creatorAddr.length - 8)}' : creatorAddr}',
@@ -516,7 +511,7 @@ class _WalletConnectAlertWidgetState
                 ),
               if (isNew)
                 Padding(
-                  padding: EdgeInsets.only(top: su.setWidth(6)),
+                  padding: EdgeInsets.only(top: AppSpacing.space2),
                   child: Text(
                     '⚠ New contract (< 7 days), proceed with caution',
                     style: AppTypography.caption.copyWith(
@@ -535,8 +530,8 @@ class _WalletConnectAlertWidgetState
 
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: su.setWidth(30),
-        vertical: su.setWidth(12),
+        horizontal: AppSpacing.space8,
+        vertical: 6.0,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

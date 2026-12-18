@@ -6,7 +6,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -263,20 +263,20 @@ class _EnsPurchasePageState extends State<EnsPurchasePage> {
 
   Widget _buildDomainCard() {
     final s = S.of(context);
-    final su = ScreenUtil();
+
     final blueColor = AppColorTokens.of(context).brand;
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
     final yearLabel = widget.years == 1 ? s.g_key_ens_year : s.g_key_ens_years;
 
     return Container(
-      padding: EdgeInsets.all(su.setWidth(24)),
+      padding: EdgeInsets.all(AppSpacing.space6),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [blueColor.withAlpha(30), blueColor.withAlpha(10)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(su.setWidth(20)),
+        borderRadius: BorderRadius.circular(10.0),
       ),
       child: Column(
         children: [
@@ -287,16 +287,12 @@ class _EnsPurchasePageState extends State<EnsPurchasePage> {
               color: AppColorTokens.of(context).textPrimary,
             ),
           ),
-          SizedBox(height: su.setWidth(8)),
+          SizedBox(height: AppSpacing.space2),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                Icons.access_time,
-                size: su.setWidth(20),
-                color: subtitleColor,
-              ),
-              SizedBox(width: su.setWidth(6)),
+              Icon(Icons.access_time, size: 10.0, color: subtitleColor),
+              SizedBox(width: AppSpacing.space2),
               Text(
                 '${widget.years} $yearLabel',
                 style: AppTypography.bodySm.copyWith(color: subtitleColor),

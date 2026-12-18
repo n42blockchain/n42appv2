@@ -9,7 +9,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -400,7 +400,7 @@ class _BatchTransferPageState extends ConsumerState<BatchTransferPage> {
       backgroundColor: AppColorTokens.of(context).bgSurface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(ScreenUtil().setWidth(24)),
+          top: Radius.circular(AppSpacing.space6),
         ),
       ),
       builder: (sheetCtx) => BatchResultSheet(

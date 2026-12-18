@@ -1,7 +1,7 @@
 // Copyright 2021-2026 N42 Inc. All rights reserved.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/mining_v2/provider/mining_v2_provider.dart';
@@ -23,7 +23,7 @@ class MiningRiskCard extends StatelessWidget {
     final riskColor = _getRiskColor(context, scoreValue);
 
     return Container(
-      margin: EdgeInsets.only(bottom: ScreenUtil().setWidth(20)),
+      margin: EdgeInsets.only(bottom: 10.0),
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgSurface,
         borderRadius: AppRadius.brMd,
@@ -62,8 +62,8 @@ class MiningRiskCard extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: ScreenUtil().setWidth(80),
-            height: ScreenUtil().setWidth(80),
+            width: 40.0,
+            height: 40.0,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
@@ -78,8 +78,8 @@ class MiningRiskCard extends StatelessWidget {
             child: Center(
               child: Image.asset(
                 'assets/mining/Mascot.png',
-                width: ScreenUtil().setWidth(50),
-                height: ScreenUtil().setWidth(50),
+                width: AppSpacing.space12,
+                height: AppSpacing.space12,
               ),
             ),
           ),
@@ -99,8 +99,8 @@ class MiningRiskCard extends StatelessWidget {
                     ),
                     SizedBox(width: AppSpacing.space2),
                     Container(
-                      width: ScreenUtil().setWidth(12),
-                      height: ScreenUtil().setWidth(12),
+                      width: 6.0,
+                      height: 6.0,
                       decoration: BoxDecoration(
                         color: riskColor,
                         shape: BoxShape.circle,
@@ -133,9 +133,7 @@ class MiningRiskCard extends StatelessWidget {
         children: List.generate(3, (index) {
           return Expanded(
             child: Container(
-              margin: EdgeInsets.only(
-                right: index < 2 ? ScreenUtil().setWidth(8) : 0,
-              ),
+              margin: EdgeInsets.only(right: index < 2 ? AppSpacing.space2 : 0),
               child: _buildProgressBar(
                 mpValue.inactivityScore[index],
                 riskColor,
@@ -149,7 +147,7 @@ class MiningRiskCard extends StatelessWidget {
 
   Widget _buildProgressBar(double value, Color color) {
     return Container(
-      height: ScreenUtil().setWidth(12),
+      height: 6.0,
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.15),
         borderRadius: AppRadius.brSm,
@@ -178,10 +176,10 @@ class MiningRiskCard extends StatelessWidget {
   ) {
     return Container(
       margin: EdgeInsets.fromLTRB(
-        ScreenUtil().setWidth(24),
+        AppSpacing.space6,
         0,
-        ScreenUtil().setWidth(24),
-        ScreenUtil().setWidth(24),
+        AppSpacing.space6,
+        AppSpacing.space6,
       ),
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.space4,
@@ -199,11 +197,7 @@ class MiningRiskCard extends StatelessWidget {
           Expanded(
             child: Row(
               children: [
-                Icon(
-                  Icons.shield_outlined,
-                  size: ScreenUtil().setWidth(28),
-                  color: riskColor,
-                ),
+                Icon(Icons.shield_outlined, size: 14.0, color: riskColor),
                 SizedBox(width: AppSpacing.space2),
                 Flexible(
                   child: Text(
@@ -243,14 +237,14 @@ class MiningRiskCard extends StatelessWidget {
   Widget _buildWarningBanner(BuildContext context) {
     return Container(
       margin: EdgeInsets.fromLTRB(
-        ScreenUtil().setWidth(24),
+        AppSpacing.space6,
         0,
-        ScreenUtil().setWidth(24),
-        ScreenUtil().setWidth(24),
+        AppSpacing.space6,
+        AppSpacing.space6,
       ),
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.space4,
-        vertical: ScreenUtil().setWidth(26),
+        vertical: AppSpacing.space6,
       ),
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).warning.withValues(alpha: 0.2),
@@ -260,7 +254,7 @@ class MiningRiskCard extends StatelessWidget {
         children: [
           Icon(
             Icons.warning_rounded,
-            size: ScreenUtil().setWidth(28),
+            size: 14.0,
             color: AppColorTokens.of(context).warning,
           ),
           SizedBox(width: AppSpacing.space2),

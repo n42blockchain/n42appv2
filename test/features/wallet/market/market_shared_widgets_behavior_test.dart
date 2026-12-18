@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/market/crypto_news_service.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart';
@@ -168,10 +167,8 @@ class _FixtureHttpResponse extends Stream<List<int>>
 
 Widget _marketApp({bool loadInitialData = false}) => ProviderScope(
   overrides: [spUtilProvider.overrideWithValue(_EmptyWatchlistStore())],
-  child: ScreenUtilInit(
-    designSize: const Size(750, 1334),
-    minTextAdapt: true,
-    builder: (_, _) => MaterialApp(
+  child: Builder(
+    builder: (_) => MaterialApp(
       theme: ThemeAdapter.buildLight(ThemeAdapter.defaultAccent),
       localizationsDelegates: const [
         S.delegate,
@@ -192,10 +189,8 @@ Widget _marketAppWithTrendingLoader(
   Future<List<Map<String, dynamic>>> Function(String query)? searchLoader,
 }) => ProviderScope(
   overrides: [spUtilProvider.overrideWithValue(_EmptyWatchlistStore())],
-  child: ScreenUtilInit(
-    designSize: const Size(750, 1334),
-    minTextAdapt: true,
-    builder: (_, _) => MaterialApp(
+  child: Builder(
+    builder: (_) => MaterialApp(
       theme: ThemeAdapter.buildLight(ThemeAdapter.defaultAccent),
       localizationsDelegates: const [
         S.delegate,
@@ -321,10 +316,8 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [spUtilProvider.overrideWithValue(_EmptyWatchlistStore())],
-        child: ScreenUtilInit(
-          designSize: const Size(750, 1334),
-          minTextAdapt: true,
-          builder: (_, _) => MaterialApp(
+        child: Builder(
+          builder: (_) => MaterialApp(
             theme: ThemeAdapter.buildLight(ThemeAdapter.defaultAccent),
             localizationsDelegates: const [
               S.delegate,
@@ -360,10 +353,8 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [spUtilProvider.overrideWithValue(_EmptyWatchlistStore())],
-        child: ScreenUtilInit(
-          designSize: const Size(750, 1334),
-          minTextAdapt: true,
-          builder: (_, _) => MaterialApp(
+        child: Builder(
+          builder: (_) => MaterialApp(
             theme: ThemeAdapter.buildLight(ThemeAdapter.defaultAccent),
             localizationsDelegates: const [
               S.delegate,

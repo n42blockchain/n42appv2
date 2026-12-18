@@ -8,7 +8,6 @@ import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// 显示当前兑换汇率（1 payCoin = ? N）。
 class SwapAstPriceWidget extends StatelessWidget {
@@ -36,7 +35,7 @@ class SwapAstPriceWidget extends StatelessWidget {
 
     final tokens = AppColorTokens.of(context);
     return Container(
-      height: ScreenUtil().setWidth(100),
+      height: 50.0,
       width: double.infinity,
       margin: AppSpacing.pageHorizontal,
       alignment: Alignment.center,
@@ -115,7 +114,7 @@ class SwapAstPercentWidget extends StatelessWidget {
                 borderRadius: AppRadius.brMd,
                 onTap: () => onPercentTap(percent),
                 child: Container(
-                  height: ScreenUtil().setWidth(72),
+                  height: 36.0,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: tokens.bgSurface,
@@ -160,7 +159,7 @@ class SwapAstCheckWidget extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Material + 圆形 splash 让按压可见；触控区抬到 88.w(=44dp) 满足红线。
+          // Material + 圆形 splash 让按压可见；触控区抬到 44.0(=44dp) 满足红线。
           Material(
             color: Colors.transparent,
             child: InkWell(
@@ -185,7 +184,7 @@ class SwapAstCheckWidget extends StatelessWidget {
             ),
           ),
           ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: ScreenUtil().setWidth(500)),
+            constraints: BoxConstraints(maxWidth: 250.0),
             // Text.rich follows the system text size (RichText does not), and
             // the sentence wraps instead of cutting off the terms link.
             child: Text.rich(

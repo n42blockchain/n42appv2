@@ -32,7 +32,7 @@ import 'package:n42_wallet/features/widgets/dialog_widget/tips_dialog_7.dart';
 import 'package:n42_wallet/features/widgets/empty.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/widgets/btc_other_addresses_banner.dart';
@@ -281,7 +281,6 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
 
   @override
   Widget build(BuildContext context) {
-    final su = ScreenUtil();
     final textColor = _themeColor(AppThemeKeys.mainTextColor.name);
     final blueColor = _themeColor(AppThemeKeys.mainBlueColor.name);
     final cm = widget.coinModel;
@@ -313,8 +312,8 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
             onTap: showActionButtonListWidget,
             tooltip: S.of(context).g_key_m_7,
             child: Container(
-              width: su.setWidth(40.0),
-              height: su.setWidth(40.0),
+              width: 20.0,
+              height: 20.0,
               margin: EdgeInsets.only(
                 right: AppSpacing.space8,
                 left: AppSpacing.space4,
@@ -338,7 +337,7 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
           },
           backgroundColor: _themeColor(AppThemeKeys.mainButtonBgColor.name),
           color: _themeColor(AppThemeKeys.mainWhiteColor.name),
-          displacement: su.setWidth(72.0),
+          displacement: 36.0,
           child: ListView(
             controller: _scrollController,
             padding: EdgeInsets.zero,
@@ -394,7 +393,7 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
                       0,
                   marketInfo: marketInfo!,
                 ),
-              Divider(height: su.setWidth(1)),
+              Divider(height: 0.5),
               _buildTransactionHeader(),
               _buildTransactionsWidget(),
             ],
@@ -405,7 +404,6 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
   }
 
   Widget _buildTransactionHeader() {
-    final su = ScreenUtil();
     final cm = widget.coinModel;
     final isEth = cm.config.blockchainType == BlockchainType.Ethereum.name;
 
@@ -436,9 +434,9 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
                 if (r == true) getTransactionData(Load.refresh);
               },
               child: Container(
-                height: su.setWidth(50),
-                width: su.setWidth(50),
-                padding: EdgeInsets.all(su.setWidth(5)),
+                height: AppSpacing.space12,
+                width: AppSpacing.space12,
+                padding: EdgeInsets.all(AppSpacing.space2),
                 child: Icon(
                   Icons.search,
                   color: _themeColor(AppThemeKeys.mainBlueColor.name),

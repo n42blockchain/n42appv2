@@ -2,7 +2,7 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet/widgets/ens_address_display.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 
 class WalletChainInfoBoard extends StatelessWidget {
@@ -99,12 +99,12 @@ class WalletChainInfoBoard extends StatelessWidget {
                     tooltip: S.of(context).g_key_aa_details,
                     child: Container(
                       margin: EdgeInsets.only(left: AppSpacing.space8),
-                      width: ScreenUtil().setWidth(40.0),
-                      height: ScreenUtil().setWidth(40.0),
+                      width: 20.0,
+                      height: 20.0,
                       child: Icon(
                         Icons.info_outline,
                         color: AppColorTokens.of(context).brand,
-                        size: ScreenUtil().setWidth(40.0),
+                        size: 20.0,
                       ),
                     ),
                   ),

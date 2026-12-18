@@ -4,7 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/services/ens_registration_service.dart';
@@ -91,7 +91,7 @@ class EnsOwnedListItem extends StatelessWidget {
                               : isExpiringSoon
                               ? Icons.warning_amber
                               : Icons.access_time,
-                          size: ScreenUtil().setWidth(16),
+                          size: AppSpacing.space4,
                           color: isExpired
                               ? AppColorTokens.of(context).danger
                               : isExpiringSoon
@@ -125,7 +125,7 @@ class EnsOwnedListItem extends StatelessWidget {
               // 箭头
               Icon(
                 Icons.chevron_right,
-                size: ScreenUtil().setWidth(28),
+                size: 14.0,
                 color: AppColorTokens.of(context).textSubtitle,
               ),
             ],
@@ -141,8 +141,8 @@ class EnsOwnedListItem extends StatelessWidget {
         borderRadius: AppRadius.brLg,
         child: Image.network(
           ownedEns.avatar!,
-          width: ScreenUtil().setWidth(48),
-          height: ScreenUtil().setWidth(48),
+          width: AppSpacing.space12,
+          height: AppSpacing.space12,
           fit: BoxFit.cover,
           errorBuilder: (_, _, _) => _buildDefaultAvatar(context),
         ),
@@ -153,8 +153,8 @@ class EnsOwnedListItem extends StatelessWidget {
 
   Widget _buildDefaultAvatar(BuildContext context) {
     return Container(
-      width: ScreenUtil().setWidth(48),
-      height: ScreenUtil().setWidth(48),
+      width: AppSpacing.space12,
+      height: AppSpacing.space12,
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).brand.withAlpha(30),
         borderRadius: AppRadius.brLg,

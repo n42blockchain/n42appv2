@@ -5,7 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/aa/models/smart_account.dart';
@@ -102,8 +102,8 @@ class SmartAccountCard extends StatelessWidget {
   Widget _buildAccountTypeIcon(BuildContext context) {
     final color = _getAccountTypeColor(account.type);
     return Container(
-      width: ScreenUtil().setWidth(48),
-      height: ScreenUtil().setWidth(48),
+      width: AppSpacing.space12,
+      height: AppSpacing.space12,
       decoration: BoxDecoration(
         color: color.withAlpha(30),
         borderRadius: AppRadius.brMd,
@@ -111,7 +111,7 @@ class SmartAccountCard extends StatelessWidget {
       child: Center(
         child: Icon(
           _getAccountTypeIcon(account.type),
-          size: ScreenUtil().setWidth(28),
+          size: 14.0,
           color: color,
         ),
       ),
@@ -152,7 +152,7 @@ class SmartAccountCard extends StatelessWidget {
             },
             child: Icon(
               Icons.copy,
-              size: ScreenUtil().setWidth(22),
+              size: AppSpacing.space6,
               color: AppColorTokens.of(context).brand,
             ),
           ),
@@ -175,14 +175,14 @@ class SmartAccountCard extends StatelessWidget {
             S.of(context).g_key_aa_chain_id,
             account.chainId.toString(),
           ),
-          Divider(height: ScreenUtil().setWidth(16)),
+          Divider(height: AppSpacing.space4),
           _buildDetailRow(
             context,
             S.of(context).g_key_aa_created,
             _formatDate(account.createdAt),
           ),
           if (account.lastActivityAt != null) ...[
-            Divider(height: ScreenUtil().setWidth(16)),
+            Divider(height: AppSpacing.space4),
             _buildDetailRow(
               context,
               S.of(context).g_key_aa_last_activity,

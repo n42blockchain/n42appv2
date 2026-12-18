@@ -20,7 +20,6 @@ import 'package:n42_wallet/features/widgets/tx_simulation_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class WalletBaseSend extends StatefulWidget {
   final TransationRecordModel? transationRecordModel;
@@ -263,9 +262,7 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
                         ],
                         SizedBox(height: AppSpacing.space4),
                         Padding(
-                          padding: EdgeInsets.only(
-                            bottom: ScreenUtil().setWidth(30.0),
-                          ),
+                          padding: EdgeInsets.only(bottom: AppSpacing.space8),
                           child: Text(
                             S.of(context).g_key_202,
                             style: AppTypography.bodyStrong.copyWith(
@@ -320,19 +317,13 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
                   right: 0,
                   child: Column(
                     children: [
-                      Divider(
-                        height: ScreenUtil().setWidth(1),
-                        indent: 0,
-                        endIndent: 0,
-                      ),
+                      Divider(height: 0.5, indent: 0, endIndent: 0),
                       Container(
                         padding: EdgeInsets.all(AppSpacing.space8),
                         color: _themeColor(AppThemeKeys.backGroundColor),
                         // Grows past the design height so the 44pt
                         // buttons are never clipped on narrow screens.
-                        constraints: BoxConstraints(
-                          minHeight: ScreenUtil().setWidth(148),
-                        ),
+                        constraints: BoxConstraints(minHeight: 74.0),
                         child: Row(
                           children: [
                             Expanded(
@@ -387,9 +378,8 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
   }
 
   Widget _buildAddressLabel(String title, String address) {
-    final su = ScreenUtil();
     return Container(
-      margin: EdgeInsets.symmetric(vertical: su.setWidth(16.0)),
+      margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -399,7 +389,7 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
               color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
             ),
           ),
-          SizedBox(height: su.setWidth(10.0)),
+          SizedBox(height: AppSpacing.space2),
           EnsAddressDisplay(
             address: address,
             coinType: coinInfo['coinType'] ?? 'ETH',
@@ -421,9 +411,8 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
   String get _memo => widget.transationRecordModel?.message?.trim() ?? '';
 
   Widget tapLabelWidget(String title, String value, {bool copy = false}) {
-    final su = ScreenUtil();
     return Container(
-      margin: EdgeInsets.symmetric(vertical: su.setWidth(16.0)),
+      margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -433,7 +422,7 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
               color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
             ),
           ),
-          SizedBox(height: su.setWidth(10.0)),
+          SizedBox(height: AppSpacing.space2),
           Row(
             children: [
               Expanded(
@@ -455,20 +444,20 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
                     );
                   },
                   child: Container(
-                    margin: EdgeInsets.only(left: su.setWidth(20.0)),
-                    width: su.setWidth(40.0),
-                    height: su.setWidth(40.0),
+                    margin: EdgeInsets.only(left: 10.0),
+                    width: 20.0,
+                    height: 20.0,
                     child: Icon(
                       Icons.copy,
-                      size: su.setWidth(40.0),
+                      size: 20.0,
                       color: _themeColor(AppThemeKeys.mainBlueColor),
                     ),
                   ),
                 ),
             ],
           ),
-          SizedBox(height: su.setWidth(10.0)),
-          Divider(height: su.setWidth(1.0), indent: 0, endIndent: 0),
+          SizedBox(height: AppSpacing.space2),
+          Divider(height: 0.5, indent: 0, endIndent: 0),
         ],
       ),
     );

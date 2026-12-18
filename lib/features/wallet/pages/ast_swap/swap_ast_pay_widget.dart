@@ -13,7 +13,6 @@ import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:decimal/decimal.dart' as dec;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// "You Pay" section in the swap page: input, chain selector, balance, and add-token prompt.
 class SwapAstPayWidget extends ConsumerWidget {
@@ -211,8 +210,8 @@ class SwapAstPayWidget extends ConsumerWidget {
           children: [
             ClipOval(
               child: SizedBox(
-                width: ScreenUtil().setWidth(48),
-                height: ScreenUtil().setWidth(48),
+                width: AppSpacing.space12,
+                height: AppSpacing.space12,
                 child: ImageNetWork(
                   imageUrl: youPay?.uri ?? "",
                   placeholder: "assets/img/list_default.png",
@@ -221,7 +220,7 @@ class SwapAstPayWidget extends ConsumerWidget {
             ),
             SizedBox(width: AppSpacing.space2),
             ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: ScreenUtil().setWidth(180)),
+              constraints: BoxConstraints(maxWidth: 90.0),
               child: Text(
                 youPay?.payCoin ?? "",
                 style: AppTypography.body.copyWith(
@@ -236,7 +235,7 @@ class SwapAstPayWidget extends ConsumerWidget {
             Icon(
               Icons.keyboard_arrow_down,
               color: tokens.textSubtitle,
-              size: ScreenUtil().setWidth(40),
+              size: 20.0,
             ),
           ],
         ),
@@ -267,11 +266,7 @@ class SwapAstPayWidget extends ConsumerWidget {
         // 余额不足不只靠红色传达：补 error 图标（规范 §5 红线）。
         // 仅在已输入金额且无效（真·余额不足）时显示，避免空输入态误报。
         if (showInsufficient) ...[
-          Icon(
-            Icons.error_outline,
-            size: ScreenUtil().setWidth(28),
-            color: balanceColor,
-          ),
+          Icon(Icons.error_outline, size: 14.0, color: balanceColor),
           SizedBox(width: AppSpacing.space2),
         ],
         Flexible(
@@ -283,8 +278,8 @@ class SwapAstPayWidget extends ConsumerWidget {
         ),
         if (youPay?.load == Load.loading)
           SizedBox(
-            width: ScreenUtil().setWidth(26),
-            height: ScreenUtil().setWidth(26),
+            width: AppSpacing.space6,
+            height: AppSpacing.space6,
             child: const CircularProgressIndicator(),
           ),
         // Missing wallet token: offer "Add" inline instead of repeating the
@@ -318,7 +313,7 @@ class SwapAstPayWidget extends ConsumerWidget {
         }
       },
       child: Container(
-        height: ScreenUtil().setWidth(50),
+        height: AppSpacing.space12,
         padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
         alignment: Alignment.center,
         decoration: BoxDecoration(

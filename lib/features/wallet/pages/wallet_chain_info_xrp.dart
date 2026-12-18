@@ -27,7 +27,7 @@ import 'package:n42_wallet/features/widgets/empty.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
@@ -283,12 +283,9 @@ class _WalletChainInfoXRPState extends ConsumerState<WalletChainInfoXRP>
             onTap: showActionButtonListWidget,
             tooltip: S.of(context).g_key_m_7,
             child: Container(
-              width: ScreenUtil().setWidth(40.0),
-              height: ScreenUtil().setWidth(40.0),
-              margin: EdgeInsets.only(
-                right: ScreenUtil().setWidth(40.0),
-                left: ScreenUtil().setWidth(20.0),
-              ),
+              width: 20.0,
+              height: 20.0,
+              margin: EdgeInsets.only(right: 20.0, left: AppSpacing.space4),
               child: Image.asset(
                 'assets/wallet/w_actions.png',
                 color: _tc(AppThemeKeys.mainBlueColor.name),
@@ -305,7 +302,7 @@ class _WalletChainInfoXRPState extends ConsumerState<WalletChainInfoXRP>
           },
           backgroundColor: _tc(AppThemeKeys.mainButtonBgColor.name),
           color: _tc(AppThemeKeys.mainWhiteColor.name),
-          displacement: ScreenUtil().setWidth(72.0),
+          displacement: 36.0,
           child: ListView(
             controller: _scrollController,
             padding: EdgeInsets.zero,
@@ -326,11 +323,7 @@ class _WalletChainInfoXRPState extends ConsumerState<WalletChainInfoXRP>
                   InAppBrowser.open(context, browserUrl);
                 },
               ),
-              Divider(
-                height: ScreenUtil().setWidth(1),
-                endIndent: 0,
-                indent: 0,
-              ),
+              Divider(height: 0.5, endIndent: 0, indent: 0),
               Container(
                 alignment: Alignment.centerLeft,
                 padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
