@@ -104,6 +104,7 @@
 - 危险操作用 Primary + `danger` 底。禁用态：`textTertiary` 字 + `bgSurface` 底，不可点。
 - **必须有按压态**（透明度或缩放 `durFast`）与 loading 态（替换文案为 spinner）。
 - 主程序 `button_widget.dart` 的 6 个 styleN 收敛映射到这三类，逐步弃用裸样式。
+- 可点筛选标签统一 `AppFilterChip`：胶囊（`radiusPill`）、**无描边**；未选中 `disabledBg` + `textSecondary`，选中 `brandFill` + `onBrandFill`；最小 72×44pt，左右内距 `space8`。禁止 Material `ChoiceChip` 的默认描边 / 勾选图标。
 
 ### 2.2 卡片 / 列表项
 - 统一 `AppCard`：`bgSurface` + `radiusXl` + 内距 `space6/space8` + `elevCard`。各 feature **禁止**再自造 card 容器。

@@ -263,6 +263,30 @@ void main() {
       expect(aaClicked, false);
     });
 
+    testWidgets('entries split the row into equal-width cards', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        wrapForTest(
+          FeatureEntryHorizontal(
+            ensName: null,
+            onEnsTap: () {},
+            onSmartAccountTap: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final ens = tester.getSize(
+        find.byKey(const ValueKey<String>('wallet_feature_ens')),
+      );
+      final aa = tester.getSize(
+        find.byKey(const ValueKey<String>('wallet_feature_smart_account')),
+      );
+      expect((ens.width - aa.width).abs(), lessThan(1));
+      expect(ens.width, greaterThan(150));
+    });
+
     testWidgets('should handle long ENS names without overflow', (
       WidgetTester tester,
     ) async {

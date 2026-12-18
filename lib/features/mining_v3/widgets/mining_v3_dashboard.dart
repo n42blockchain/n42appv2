@@ -202,9 +202,9 @@ class _MiningV3DashboardState extends State<MiningV3Dashboard> {
                           _BlockFilter.pending: s.miningV3Pending,
                           _BlockFilter.attention: s.miningV3Attention,
                         }.entries)
-                          ChoiceChip(
+                          AppFilterChip(
                             key: ValueKey('mining_v3_filter_${entry.key.name}'),
-                            label: Text(entry.value),
+                            label: entry.value,
                             selected: _filter == entry.key,
                             onSelected: (_) => setState(() {
                               _filter = entry.key;

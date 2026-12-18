@@ -203,10 +203,13 @@ class FeatureEntryHorizontal extends StatelessWidget {
     Color? badgeColor,
   }) {
     final c = AppColorTokens.of(context);
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    // 等宽双卡填满一行；大字体下退化为整行单卡，保持内容不挤压。
+    final cardWidth = MediaQuery.textScalerOf(context).scale(12) > 18
+        ? (screenWidth - AppSpacing.space8 * 2).clamp(160.0, 420.0)
+        : (screenWidth - AppSpacing.space8 * 3) / 2;
     return SizedBox(
-      width: MediaQuery.textScalerOf(context).scale(12) > 18
-          ? (MediaQuery.sizeOf(context).width - 32).clamp(160.0, 420.0)
-          : 160,
+      width: cardWidth,
       child: AppCard(
         key: automationKey,
         onTap: onTap,
@@ -218,7 +221,15 @@ class FeatureEntryHorizontal extends StatelessWidget {
           opacity: enabled ? 1 : 0.55,
           child: Row(
             children: [
-              Icon(icon, color: c.brand, size: AppSpacing.space12),
+              Container(
+                width: AppSpacing.space16,
+                height: AppSpacing.space16,
+                decoration: BoxDecoration(
+                  color: c.brandSubtle,
+                  borderRadius: AppRadius.brMd,
+                ),
+                child: Icon(icon, color: c.brand, size: AppSpacing.space8),
+              ),
               SizedBox(width: AppSpacing.space4),
               Expanded(
                 child: Column(
@@ -262,6 +273,11 @@ class FeatureEntryHorizontal extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: AppSpacing.space8,
+                color: c.textTertiary,
               ),
             ],
           ),
