@@ -17,15 +17,8 @@ class EnsPriceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-        border: Border.all(
-          color: AppColorTokens.of(context).brand.withAlpha(30),
-        ),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -104,32 +97,12 @@ class EnsPriceCard extends StatelessWidget {
           // 名称长度定价提示
           if (price.nameLength <= 4) ...[
             SizedBox(height: AppSpacing.space4),
-            Container(
-              padding: EdgeInsets.all(AppSpacing.space4),
-              decoration: BoxDecoration(
-                color: AppColorTokens.of(context).warning.withAlpha(20),
-                borderRadius: AppRadius.brSm,
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.info_outline,
-                    size: 10.0,
-                    color: AppColorTokens.of(context).warning,
-                  ),
-                  SizedBox(width: AppSpacing.space2),
-                  Expanded(
-                    child: Text(
-                      price.nameLength == 3
-                          ? S.of(context).g_key_ens_premium_name
-                          : S.of(context).g_key_ens_standard_name,
-                      style: AppTypography.caption.copyWith(
-                        color: AppColorTokens.of(context).warning,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+            AppBadge(
+              label: price.nameLength == 3
+                  ? S.of(context).g_key_ens_premium_name
+                  : S.of(context).g_key_ens_standard_name,
+              tone: AppBadgeTone.warning,
+              icon: Icons.info_outline,
             ),
           ],
         ],

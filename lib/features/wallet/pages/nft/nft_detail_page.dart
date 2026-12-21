@@ -140,30 +140,16 @@ class _NftDetailPageState extends State<NftDetailPage> {
     if (_isUnsupportedChain()) return;
 
     // 确认弹窗
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog.adaptive(
-        title: Text(S.of(ctx).g_key_nft_burn_title),
-        content: SingleChildScrollView(
-          child: Text(S.of(ctx).g_key_nft_burn_confirm),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(S.of(ctx).g_key_79), // Cancel
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              S.of(ctx).g_key_78, // Confirm
-              style: TextStyle(color: AppColorTokens.of(ctx).danger),
-            ),
-          ),
-        ],
-      ),
+    final confirmed = await AppDialog.confirm(
+      context,
+      title: S.of(context).g_key_nft_burn_title,
+      message: S.of(context).g_key_nft_burn_confirm,
+      confirmText: S.of(context).g_key_78,
+      cancelText: S.of(context).g_key_79,
+      danger: true,
     );
 
-    if (confirmed != true || !mounted) return;
+    if (!confirmed || !mounted) return;
 
     bool completedWithExit = false;
     setState(() => _burning = true);
@@ -297,7 +283,7 @@ class _NftDetailPageState extends State<NftDetailPage> {
           ),
           if (_burning)
             Container(
-              color: Colors.black.withAlpha(80),
+              color: AppColorTokens.overlay,
               child: Center(
                 child: CircularProgressIndicator(
                   color: AppColorTokens.of(context).brand,

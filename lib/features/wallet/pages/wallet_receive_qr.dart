@@ -500,7 +500,7 @@ class _WalletReceiveQrState extends ConsumerState<WalletReceiveQr> {
               buildQrCard(bgColor: bgColor, mainText: mainText),
 
               // ── 交互区
-              buildInteractionArea(mainText: mainText, blueColor: blueColor),
+              buildInteractionArea(mainText: mainText),
             ],
           ),
         ),

@@ -51,7 +51,7 @@ class _SwapAstSelectChainState extends State<SwapAstSelectChain> {
                   child: Text(
                     sm.payCoin ?? "",
                     style: AppTypography.body.copyWith(
-                      color: AppColorTokens.of(context).textItem,
+                      color: AppColorTokens.of(context).textPrimary,
                     ),
                   ),
                 ),

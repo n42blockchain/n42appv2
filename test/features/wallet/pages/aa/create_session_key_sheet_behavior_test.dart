@@ -50,7 +50,7 @@ void main() {
       wrapForTest(
         Builder(
           builder: (context) => Center(
-            child: ElevatedButton(
+            child: FilledButton(
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
                 isScrollControlled: true,
@@ -84,14 +84,11 @@ void main() {
         onCreated: (key) => created = key,
       );
 
-      final createButton = find.byType(ElevatedButton).last;
-      expect(tester.widget<ElevatedButton>(createButton).onPressed, isNull);
+      final createButton = find.byType(FilledButton).last;
+      expect(tester.widget<FilledButton>(createButton).onPressed, isNull);
       expect(find.text(l10n.g_key_aa_session_risk_low), findsOneWidget);
 
-      await tester.enterText(
-        find.byType(TextFormField).first,
-        '  Dex access  ',
-      );
+      await tester.enterText(find.byType(TextField).first, '  Dex access  ');
       await _scrollTo(
         tester,
         find.text(l10n.g_key_aa_session_amount_limit).last,
@@ -103,8 +100,8 @@ void main() {
         tester.widget<Checkbox>(find.byType(Checkbox).first).value,
         isFalse,
       );
-      await tester.ensureVisible(find.byType(TextFormField).last);
-      await tester.enterText(find.byType(TextFormField).last, '1.5');
+      await tester.ensureVisible(find.byType(TextField).last);
+      await tester.enterText(find.byType(TextField).last, '1.5');
       await tester.ensureVisible(find.text('USDC'));
       await tester.tap(find.text('USDC'));
       await tester.ensureVisible(find.text(l10n.g_key_aa_session_7d));
@@ -113,7 +110,7 @@ void main() {
       await tester.tap(find.byType(Checkbox).last);
       await tester.pumpAndSettle();
 
-      expect(tester.widget<ElevatedButton>(createButton).onPressed, isNotNull);
+      expect(tester.widget<FilledButton>(createButton).onPressed, isNotNull);
       await tester.tap(createButton);
       await tester.pumpAndSettle();
 
@@ -159,7 +156,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byType(Checkbox).last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(ElevatedButton).last);
+    await tester.tap(find.byType(FilledButton).last);
     await tester.pumpAndSettle();
 
     expect(created?.permission, SessionKeyPermission.full);
@@ -187,7 +184,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byType(Checkbox).last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(ElevatedButton).last);
+    await tester.tap(find.byType(FilledButton).last);
     await tester.pumpAndSettle();
 
     expect(createCount, 0);
@@ -216,7 +213,7 @@ void main() {
     await tester.tap(find.byType(Checkbox).last);
     await tester.pumpAndSettle();
     expect(
-      tester.widget<ElevatedButton>(find.byType(ElevatedButton).last).onPressed,
+      tester.widget<FilledButton>(find.byType(FilledButton).last).onPressed,
       isNotNull,
     );
 
@@ -229,7 +226,7 @@ void main() {
 
     expect(tester.widget<Checkbox>(find.byType(Checkbox).last).value, isFalse);
     expect(
-      tester.widget<ElevatedButton>(find.byType(ElevatedButton).last).onPressed,
+      tester.widget<FilledButton>(find.byType(FilledButton).last).onPressed,
       isNull,
     );
     expect(tester.takeException(), isNull);

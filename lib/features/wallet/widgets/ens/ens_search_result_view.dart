@@ -65,32 +65,15 @@ class EnsSearchResultView extends StatelessWidget {
   }
 
   Widget _buildInitialState(BuildContext context) {
-    final subtitleColor = _themeColor(
-      context,
-      AppThemeKeys.itemSubtitleTextColor.name,
-    );
     return SingleChildScrollView(
       padding: EdgeInsets.all(AppSpacing.space6),
       child: Column(
         children: [
           SizedBox(height: AppSpacing.space16),
-          Icon(
-            Icons.search_rounded,
-            size: 40.0,
-            color: subtitleColor.withAlpha(80),
-          ),
-          SizedBox(height: AppSpacing.space6),
-          Text(
-            S.of(context).g_key_ens_search_prompt,
-            style: AppTypography.body.copyWith(color: subtitleColor),
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: AppSpacing.space4),
-          Text(
-            S.of(context).g_key_ens_min_length,
-            style: AppTypography.caption.copyWith(
-              color: subtitleColor.withAlpha(150),
-            ),
+          AppEmptyState(
+            icon: Icons.search_rounded,
+            title: S.of(context).g_key_ens_search_prompt,
+            message: S.of(context).g_key_ens_min_length,
           ),
           SizedBox(height: AppSpacing.space12),
           _buildSuggestions(context),
@@ -109,7 +92,6 @@ class EnsSearchResultView extends StatelessWidget {
       'hodler',
       'degen',
     ];
-    final blueColor = _themeColor(context, AppThemeKeys.mainBlueColor.name);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,27 +105,13 @@ class EnsSearchResultView extends StatelessWidget {
         ),
         SizedBox(height: AppSpacing.space4),
         Wrap(
-          spacing: 6.0,
-          runSpacing: 6.0,
+          spacing: AppSpacing.space2,
+          runSpacing: AppSpacing.space2,
           children: suggestions.map((name) {
-            return AppTapArea(
-              onTap: () => onSuggestionTap(name),
-              borderRadius: AppRadius.brMd,
-              child: Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppSpacing.space4,
-                  vertical: AppSpacing.space2,
-                ),
-                decoration: BoxDecoration(
-                  color: _themeColor(context, AppThemeKeys.itemBgColor.name),
-                  borderRadius: AppRadius.brMd,
-                  border: Border.all(color: blueColor.withAlpha(30)),
-                ),
-                child: Text(
-                  '$name.eth',
-                  style: AppTypography.caption.copyWith(color: blueColor),
-                ),
-              ),
+            return AppFilterChip(
+              label: '$name.eth',
+              selected: false,
+              onSelected: (_) => onSuggestionTap(name),
             );
           }).toList(),
         ),
@@ -173,32 +141,14 @@ class EnsSearchResultView extends StatelessWidget {
   }
 
   Widget _buildErrorState(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.error_outline,
-            size: AppSpacing.space16,
-            color: AppColorTokens.of(context).danger,
-          ),
-          SizedBox(height: AppSpacing.space4),
-          Text(
-            S.of(context).g_key_error_14,
-            style: AppTypography.bodySm.copyWith(
-              color: _themeColor(
-                context,
-                AppThemeKeys.itemSubtitleTextColor.name,
-              ),
-            ),
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: AppSpacing.space6),
-          ElevatedButton(
-            onPressed: onRetry,
-            child: Text(S.of(context).g_swap_key_6),
-          ),
-        ],
+    return AppEmptyState(
+      icon: Icons.error_outline,
+      title: S.of(context).g_key_error_14,
+      action: AppButton(
+        label: S.of(context).g_swap_key_6,
+        variant: AppButtonVariant.text,
+        expand: false,
+        onPressed: onRetry,
       ),
     );
   }
@@ -218,24 +168,17 @@ class EnsSearchResultView extends StatelessWidget {
           else if (priceInfo != null)
             EnsPriceCard(price: priceInfo!)
           else
-            TextButton.icon(
+            AppButton(
+              label: S.of(context).g_swap_key_6,
+              icon: Icons.refresh,
+              variant: AppButtonVariant.text,
+              expand: false,
               onPressed: onRetry,
-              icon: const Icon(Icons.refresh),
-              label: Text(S.of(context).g_swap_key_6),
             ),
           SizedBox(height: AppSpacing.space8),
-          ElevatedButton(
+          AppButton(
+            label: S.of(context).g_key_ens_register_now,
             onPressed: onRegisterTap,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColorTokens.of(context).brandFill,
-              foregroundColor: Colors.white,
-              padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-              shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-            ),
-            child: Text(
-              S.of(context).g_key_ens_register_now,
-              style: AppTypography.body.copyWith(fontWeight: FontWeight.w600),
-            ),
           ),
         ],
       ),
@@ -275,19 +218,21 @@ class EnsSearchResultView extends StatelessWidget {
   }) {
     final c = AppColorTokens.of(context);
     final statusColor = isAvailable ? c.success : c.danger;
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        color: statusColor.withAlpha(20),
-        borderRadius: AppRadius.brMd,
-        border: Border.all(color: statusColor.withAlpha(50)),
-      ),
+    return AppCard(
       child: Row(
         children: [
-          Icon(
-            isAvailable ? Icons.check_circle : Icons.cancel,
-            size: AppSpacing.space12,
-            color: statusColor,
+          Container(
+            width: AppSpacing.space12,
+            height: AppSpacing.space12,
+            decoration: BoxDecoration(
+              color: statusColor.withValues(alpha: 0.12),
+              borderRadius: AppRadius.brMd,
+            ),
+            child: Icon(
+              isAvailable ? Icons.check_circle : Icons.cancel,
+              size: AppSpacing.space6,
+              color: c.textOnTintOf(statusColor),
+            ),
           ),
           SizedBox(width: AppSpacing.space4),
           Expanded(
@@ -298,21 +243,17 @@ class EnsSearchResultView extends StatelessWidget {
                   '$searchQuery.eth',
                   style: AppTypography.headline.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: _themeColor(
-                      context,
-                      AppThemeKeys.mainTextColor.name,
-                    ),
+                    color: c.textPrimary,
                   ),
                 ),
                 SizedBox(height: AppSpacing.space2),
-                Text(
-                  isAvailable
+                AppBadge(
+                  label: isAvailable
                       ? S.of(context).g_key_ens_available
                       : S.of(context).g_key_ens_unavailable,
-                  style: AppTypography.bodySm.copyWith(
-                    color: statusColor,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  tone: isAvailable
+                      ? AppBadgeTone.success
+                      : AppBadgeTone.danger,
                 ),
               ],
             ),
@@ -323,12 +264,8 @@ class EnsSearchResultView extends StatelessWidget {
   }
 
   Widget _buildUnavailableDetails(BuildContext context) {
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: _themeColor(context, AppThemeKeys.itemBgColor.name),
-        borderRadius: AppRadius.brMd,
-      ),
       child: Column(
         children: [
           if (availabilityResult!.ownerAddress != null)
@@ -376,8 +313,6 @@ class EnsSearchResultView extends StatelessWidget {
   }
 
   Widget _buildYearsSelector(BuildContext context) {
-    final blueColor = _themeColor(context, AppThemeKeys.mainBlueColor.name);
-    final mainTextColor = _themeColor(context, AppThemeKeys.mainTextColor.name);
     final yearOptions = [1, 2, 3, 5];
 
     return Column(
@@ -387,7 +322,7 @@ class EnsSearchResultView extends StatelessWidget {
           S.of(context).g_key_ens_registration_period,
           style: AppTypography.bodySm.copyWith(
             fontWeight: FontWeight.w600,
-            color: mainTextColor,
+            color: _themeColor(context, AppThemeKeys.mainTextColor.name),
           ),
         ),
         SizedBox(height: AppSpacing.space4),
@@ -395,69 +330,22 @@ class EnsSearchResultView extends StatelessWidget {
           children: [
             for (var i = 0; i < yearOptions.length; i++) ...[
               Expanded(
-                child: _buildYearChip(
-                  context,
-                  years: yearOptions[i],
-                  isSelected: selectedYears == yearOptions[i],
-                  isLast: i == yearOptions.length - 1,
-                  blueColor: blueColor,
-                  mainTextColor: mainTextColor,
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    right: i == yearOptions.length - 1 ? 0 : AppSpacing.space2,
+                  ),
+                  child: AppFilterChip(
+                    label:
+                        '${yearOptions[i]} ${yearOptions[i] == 1 ? S.of(context).g_key_ens_year : S.of(context).g_key_ens_years}',
+                    selected: selectedYears == yearOptions[i],
+                    onSelected: (_) => onYearsChanged(yearOptions[i]),
+                  ),
                 ),
               ),
             ],
           ],
         ),
       ],
-    );
-  }
-
-  Widget _buildYearChip(
-    BuildContext context, {
-    required int years,
-    required bool isSelected,
-    required bool isLast,
-    required Color blueColor,
-    required Color mainTextColor,
-  }) {
-    final itemBgColor = _themeColor(context, AppThemeKeys.itemBgColor.name);
-    final subtitleColor = _themeColor(
-      context,
-      AppThemeKeys.itemSubtitleTextColor.name,
-    );
-    // White label needs the brand fill shade (4.5:1); the chip keeps a
-    // 44pt minimum height and visible ink.
-    final selectedFill = AppColorTokens.of(context).brandFill;
-    return Padding(
-      padding: EdgeInsets.only(right: isLast ? 0 : 6.0),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: () => onYearsChanged(years),
-          borderRadius: AppRadius.brMd,
-          child: Ink(
-            decoration: BoxDecoration(
-              color: isSelected ? selectedFill : itemBgColor,
-              borderRadius: AppRadius.brMd,
-              border: Border.all(
-                color: isSelected ? selectedFill : subtitleColor.withAlpha(50),
-              ),
-            ),
-            child: Container(
-              constraints: BoxConstraints(minHeight: AppTouch.minTarget),
-              alignment: Alignment.center,
-              padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-              child: Text(
-                '$years ${years == 1 ? S.of(context).g_key_ens_year : S.of(context).g_key_ens_years}',
-                style: AppTypography.caption.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: isSelected ? Colors.white : mainTextColor,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 

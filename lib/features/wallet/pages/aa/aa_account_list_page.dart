@@ -125,24 +125,14 @@ class _AAAccountListPageState extends State<AAAccountListPage> {
       floatingActionButton: FloatingActionButton(
         onPressed: _navigateToCreate,
         backgroundColor: AppColorTokens.of(context).brandFill,
-        child: const Icon(Icons.add, color: Colors.white),
+        child: Icon(Icons.add, color: AppColorTokens.of(context).onBrandFill),
       ),
     );
   }
 
   Widget _buildFilters() {
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(10),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -186,97 +176,25 @@ class _AAAccountListPageState extends State<AAAccountListPage> {
   }
 
   Widget _buildChainChip(String chain, String label) {
-    final blue = AppColorTokens.of(context).brand;
-    return _buildFilterChip(
+    return AppFilterChip(
       label: label,
-      isSelected: _filterChain == chain,
-      activeColor: blue,
-      selectedBgColor: blue,
-      selectedTextColor: Colors.white,
-      onTap: () => setState(() => _filterChain = chain),
+      selected: _filterChain == chain,
+      onSelected: (_) => setState(() => _filterChain = chain),
     );
-  }
-
-  Color _statusColor(SmartAccountState? status) {
-    final c = AppColorTokens.of(context);
-    return switch (status) {
-      null => c.brand,
-      SmartAccountState.deployed => c.success,
-      SmartAccountState.notDeployed => c.textSubtitle,
-      SmartAccountState.deploying => c.warning,
-      SmartAccountState.error => c.danger,
-    };
   }
 
   Widget _buildStatusChip(SmartAccountState? status, String label) {
-    final chipColor = _statusColor(status);
-    return _buildFilterChip(
+    return AppFilterChip(
       label: label,
-      isSelected: _filterStatus == status,
-      activeColor: chipColor,
-      selectedBgColor: chipColor.withAlpha(20),
-      selectedTextColor: chipColor,
-      onTap: () => setState(() => _filterStatus = status),
-    );
-  }
-
-  Widget _buildFilterChip({
-    required String label,
-    required bool isSelected,
-    required Color activeColor,
-    required Color selectedBgColor,
-    required Color selectedTextColor,
-    required VoidCallback onTap,
-  }) {
-    final subtitleColor = AppColorTokens.of(context).textSubtitle;
-    final mainTextColor = AppColorTokens.of(context).textPrimary;
-
-    return AppTapArea(
-      onTap: onTap,
-      borderRadius: AppRadius.brMd,
-      child: Container(
-        margin: EdgeInsets.only(right: AppSpacing.space2),
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space4,
-          vertical: AppSpacing.space2,
-        ),
-        decoration: BoxDecoration(
-          color: isSelected ? selectedBgColor : Colors.transparent,
-          borderRadius: AppRadius.brMd,
-          border: Border.all(
-            color: isSelected ? activeColor : subtitleColor.withAlpha(50),
-          ),
-        ),
-        child: Text(
-          label,
-          style: AppTypography.caption.copyWith(
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-            color: isSelected ? selectedTextColor : mainTextColor,
-          ),
-        ),
-      ),
+      selected: _filterStatus == status,
+      onSelected: (_) => setState(() => _filterStatus = status),
     );
   }
 
   Widget _buildEmptyState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.account_balance_wallet_outlined,
-            size: 40.0,
-            color: AppColorTokens.of(context).textSubtitle.withAlpha(100),
-          ),
-          SizedBox(height: AppSpacing.space4),
-          Text(
-            S.of(context).g_key_aa_no_accounts_filter,
-            style: AppTypography.body.copyWith(
-              color: AppColorTokens.of(context).textSubtitle,
-            ),
-          ),
-        ],
-      ),
+    return AppEmptyState(
+      icon: Icons.account_balance_wallet_outlined,
+      title: S.of(context).g_key_aa_no_accounts_filter,
     );
   }
 

@@ -180,14 +180,9 @@ mixin _CsvValidationMixin on State<CsvImportPage> {
 
     showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog.adaptive(
-        title: Row(
-          children: [
-            Icon(Icons.warning_amber, color: c.warning),
-            const SizedBox(width: 8),
-            Expanded(child: Text(S.of(context).g_ui_validation_issues)),
-          ],
-        ),
+      builder: (ctx) => AppDialog(
+        title: S.of(context).g_ui_validation_issues,
+        titleIcon: Icons.warning_amber,
         content: SizedBox(
           width: double.maxFinite,
           child: SingleChildScrollView(
@@ -199,20 +194,23 @@ mixin _CsvValidationMixin on State<CsvImportPage> {
                   S
                       .of(context)
                       .g_ui_validation_counts(validCount, errors.length),
+                  style: AppTypography.body.copyWith(color: c.textSecondary),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: AppSpacing.space6),
                 Text(
                   S.of(context).g_ui_issues_label,
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                  style: AppTypography.bodyStrong.copyWith(
+                    color: c.textPrimary,
+                  ),
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: AppSpacing.space4),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxHeight: 180),
                   child: ListView.builder(
                     shrinkWrap: true,
                     itemCount: errors.length > 5 ? 5 : errors.length,
                     itemBuilder: (_, index) => Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
+                      padding: EdgeInsets.only(bottom: AppSpacing.space2),
                       child: Text(
                         errors[index],
                         style: AppTypography.caption.copyWith(color: c.danger),
@@ -231,24 +229,17 @@ mixin _CsvValidationMixin on State<CsvImportPage> {
             ),
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(S.of(context).g_key_79),
-          ),
-          if (validCount > 0)
-            ElevatedButton(
-              onPressed: () {
+        confirmText: validCount > 0
+            ? S.of(context).g_ui_import_valid(validCount)
+            : null,
+        cancelText: S.of(context).g_key_79,
+        onConfirm: validCount > 0
+            ? () {
                 Navigator.pop(ctx);
                 Navigator.pop(context, rawContent);
-              },
-              style: ElevatedButton.styleFrom(backgroundColor: c.brandFill),
-              child: Text(
-                S.of(context).g_ui_import_valid(validCount),
-                style: const TextStyle(color: Colors.white),
-              ),
-            ),
-        ],
+              }
+            : null,
+        onCancel: () => Navigator.pop(ctx),
       ),
     );
   }

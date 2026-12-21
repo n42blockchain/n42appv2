@@ -8,11 +8,9 @@ part of 'aa_send_page.dart';
 mixin _AASendWidgetsMixin on _AASendLogicMixin {
   // ─── Theme helpers ──────────────────────────────────────────────────
 
-  Color _themeColor(String key) => AppColorTokens.resolve(context, key);
-
-  Color get _mainText => _themeColor(AppThemeKeys.mainTextColor.name);
-  Color get _subText => _themeColor(AppThemeKeys.itemSubtitleTextColor.name);
-  Color get _itemBg => _themeColor(AppThemeKeys.itemBgColor.name);
+  Color get _mainText => AppColorTokens.of(context).textPrimary;
+  Color get _subText => AppColorTokens.of(context).textSubtitle;
+  Color get _itemBg => AppColorTokens.of(context).bgSurface;
 
   TextStyle _sectionTitleStyle() => AppTypography.bodySm.copyWith(
     fontWeight: FontWeight.w600,
@@ -22,9 +20,9 @@ mixin _AASendWidgetsMixin on _AASendLogicMixin {
   // ─── From Section ───────────────────────────────────────────────────
 
   Widget buildFromSection() {
-    return Container(
+    final c = AppColorTokens.of(context);
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(color: _itemBg, borderRadius: AppRadius.brMd),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -39,13 +37,13 @@ mixin _AASendWidgetsMixin on _AASendLogicMixin {
                 width: 22.0,
                 height: 22.0,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF5E97F6).withAlpha(25),
+                  color: c.info.withAlpha(25),
                   borderRadius: AppRadius.brMd,
                 ),
                 child: Icon(
                   Icons.account_balance_wallet,
                   size: AppSpacing.space6,
-                  color: const Color(0xFF5E97F6),
+                  color: c.info,
                 ),
               ),
               SizedBox(width: AppSpacing.space4),
@@ -70,23 +68,7 @@ mixin _AASendWidgetsMixin on _AASendLogicMixin {
                   ],
                 ),
               ),
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppSpacing.space2,
-                  vertical: AppSpacing.space2,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColorTokens.of(context).success.withAlpha(20),
-                  borderRadius: AppRadius.brSm,
-                ),
-                child: Text(
-                  'AA',
-                  style: AppTypography.captionSm.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppColorTokens.of(context).success,
-                  ),
-                ),
-              ),
+              const AppBadge(label: 'AA', tone: AppBadgeTone.success),
             ],
           ),
         ],
@@ -105,33 +87,28 @@ mixin _AASendWidgetsMixin on _AASendLogicMixin {
           style: _sectionTitleStyle(),
         ),
         SizedBox(height: AppSpacing.space4),
-        TextField(
+        AppTextField(
           controller: toController,
-          focusNode: toFocusNode,
+          hint: S.of(context).g_key_41,
           onChanged: (_) => estimateGas(),
-          decoration: InputDecoration(
-            hintText: S.of(context).g_key_41,
-            prefixIcon: const Icon(Icons.person_outline),
-            suffixIcon: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  onPressed: () {
-                    // 扫码
-                  },
-                  tooltip: S.of(context).g_key_4,
-                  icon: const Icon(Icons.qr_code_scanner),
-                ),
-                IconButton(
-                  onPressed: () {
-                    // 地址簿
-                  },
-                  tooltip: S.of(context).g_key_108,
-                  icon: const Icon(Icons.contacts_outlined),
-                ),
-              ],
-            ),
-            border: OutlineInputBorder(borderRadius: AppRadius.brMd),
+          suffix: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                onPressed: () {
+                  // 扫码
+                },
+                tooltip: S.of(context).g_key_4,
+                icon: const Icon(Icons.qr_code_scanner),
+              ),
+              IconButton(
+                onPressed: () {
+                  // 地址簿
+                },
+                tooltip: S.of(context).g_key_108,
+                icon: const Icon(Icons.contacts_outlined),
+              ),
+            ],
           ),
         ),
       ],
@@ -164,7 +141,10 @@ mixin _AASendWidgetsMixin on _AASendLogicMixin {
                       style: AppTypography.caption.copyWith(color: _subText),
                     ),
                   ),
-                  TextButton(
+                  AppButton(
+                    label: S.of(context).g_key_197,
+                    variant: AppButtonVariant.text,
+                    expand: false,
                     onPressed: () async {
                       final bal = nativeBalance;
                       if (bal == null || bal == BigInt.zero) return;
@@ -181,7 +161,6 @@ mixin _AASendWidgetsMixin on _AASendLogicMixin {
                       amountController.text = formatWei(usable);
                       estimateGas();
                     },
-                    child: Text(S.of(context).g_key_197),
                   ),
                 ],
               ),
@@ -192,20 +171,13 @@ mixin _AASendWidgetsMixin on _AASendLogicMixin {
         Row(
           children: [
             Expanded(
-              child: TextField(
+              child: AppTextField(
                 controller: amountController,
-                focusNode: amountFocusNode,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
+                hint: '0.0',
                 onChanged: (_) => estimateGas(),
-                decoration: InputDecoration(
-                  hintText: '0.0',
-                  border: OutlineInputBorder(borderRadius: AppRadius.brMd),
-                ),
-                style: AppTypography.headline.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
               ),
             ),
             SizedBox(width: AppSpacing.space4),
@@ -217,7 +189,6 @@ mixin _AASendWidgetsMixin on _AASendLogicMixin {
               decoration: BoxDecoration(
                 color: _itemBg,
                 borderRadius: AppRadius.brMd,
-                border: Border.all(color: _subText.withAlpha(30)),
               ),
               child: Row(
                 children: [
@@ -254,9 +225,11 @@ mixin _AASendWidgetsMixin on _AASendLogicMixin {
                 style: _sectionTitleStyle(),
               ),
             ),
-            TextButton(
+            AppButton(
+              label: S.of(context).g_key_aa_change,
+              variant: AppButtonVariant.text,
+              expand: false,
               onPressed: selectPaymaster,
-              child: Text(S.of(context).g_key_aa_change),
             ),
           ],
         ),
@@ -275,19 +248,8 @@ mixin _AASendWidgetsMixin on _AASendLogicMixin {
   Widget buildGasSection() {
     final isSponsored = selectedPaymaster.type == PaymasterType.sponsored;
 
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: isSponsored
-            ? AppColorTokens.of(context).success.withAlpha(15)
-            : _itemBg,
-        borderRadius: AppRadius.brMd,
-        border: isSponsored
-            ? Border.all(
-                color: AppColorTokens.of(context).success.withAlpha(30),
-              )
-            : null,
-      ),
       child: Column(
         children: [
           Row(
@@ -357,19 +319,9 @@ mixin _AASendWidgetsMixin on _AASendLogicMixin {
         !isEstimating &&
         !isSending;
 
-    return ElevatedButton(
+    return AppButton(
+      label: S.of(context).g_key_48,
       onPressed: canSend ? showTransactionPreview : null,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: AppColorTokens.of(context).brandFill,
-        foregroundColor: Colors.white,
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-        disabledBackgroundColor: AppColorTokens.of(context).textTertiary,
-      ),
-      child: Text(
-        S.of(context).g_key_48,
-        style: AppTypography.body.copyWith(fontWeight: FontWeight.w600),
-      ),
     );
   }
 }

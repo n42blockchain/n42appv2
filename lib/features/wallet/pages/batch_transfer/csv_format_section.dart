@@ -33,7 +33,7 @@ mixin _CsvFormatSectionMixin on _CsvValidationMixin {
             ),
             _buildExpandedContent(mainText, subText, itemBg, pad16),
           ],
-          _buildActionRow(blueText, pad16),
+          _buildActionRow(pad16),
         ],
       ),
     );
@@ -148,9 +148,9 @@ mixin _CsvFormatSectionMixin on _CsvValidationMixin {
     );
   }
 
-  Widget _buildActionRow(Color blue, double pad16) {
+  Widget _buildActionRow(double pad16) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(pad16, 0, pad16, 6.0),
+      padding: EdgeInsets.fromLTRB(pad16, 0, pad16, AppSpacing.space4),
       child: Row(
         children: [
           Expanded(
@@ -158,7 +158,6 @@ mixin _CsvFormatSectionMixin on _CsvValidationMixin {
               Icons.copy,
               S.of(context).g_ui3_copy_template,
               _copyTemplate,
-              blue,
             ),
           ),
           SizedBox(width: AppSpacing.space2),
@@ -167,7 +166,6 @@ mixin _CsvFormatSectionMixin on _CsvValidationMixin {
               Icons.paste,
               S.of(context).g_key_166,
               _pasteFromClipboard,
-              blue,
             ),
           ),
           SizedBox(width: AppSpacing.space2),
@@ -176,7 +174,6 @@ mixin _CsvFormatSectionMixin on _CsvValidationMixin {
               Icons.folder_open,
               S.of(context).g_ui3_pick_file,
               _pickFile,
-              blue,
             ),
           ),
         ],
@@ -225,24 +222,13 @@ mixin _CsvFormatSectionMixin on _CsvValidationMixin {
     );
   }
 
-  Widget _actionBtn(
-    IconData icon,
-    String label,
-    VoidCallback onTap,
-    Color blue,
-  ) {
-    return OutlinedButton.icon(
+  Widget _actionBtn(IconData icon, String label, VoidCallback onTap) {
+    return AppButton(
+      label: label,
       onPressed: onTap,
-      icon: Icon(icon, size: 10.0),
-      label: Text(
-        label,
-        style: AppTypography.captionSm.copyWith(fontWeight: FontWeight.w400),
-      ),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: blue,
-        side: BorderSide(color: blue.withValues(alpha: 0.4)),
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-      ),
+      icon: icon,
+      variant: AppButtonVariant.text,
+      expand: false,
     );
   }
 }

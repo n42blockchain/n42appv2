@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import 'package:n42_wallet/core/design_system/design_system.dart';
+
 // ════════════════════════════════════════════════════════════════════════════
 // Data models
 // ════════════════════════════════════════════════════════════════════════════
@@ -174,17 +176,17 @@ class SessionKeyData {
 // Shared UI helpers
 // ════════════════════════════════════════════════════════════════════════════
 
-Color sessionKeyPermissionColor(SessionKeyPermission permission) {
-  switch (permission) {
-    case SessionKeyPermission.transfer:
-      return const Color(0xFF5E97F6);
-    case SessionKeyPermission.approve:
-      return const Color(0xFF66BB6A);
-    case SessionKeyPermission.contractCall:
-      return const Color(0xFF9C27B0);
-    case SessionKeyPermission.full:
-      return const Color(0xFFFF5722);
-  }
+Color sessionKeyPermissionColor(
+  BuildContext context,
+  SessionKeyPermission permission,
+) {
+  final c = AppColorTokens.of(context);
+  return switch (permission) {
+    SessionKeyPermission.transfer => c.info,
+    SessionKeyPermission.approve => c.success,
+    SessionKeyPermission.contractCall => c.brand,
+    SessionKeyPermission.full => c.danger,
+  };
 }
 
 IconData sessionKeyPermissionIcon(SessionKeyPermission permission) {

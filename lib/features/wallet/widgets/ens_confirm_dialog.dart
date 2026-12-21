@@ -55,40 +55,16 @@ class EnsConfirmDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final mainTextColor = AppColorTokens.of(context).textPrimary;
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
-    final bgColor = AppColorTokens.of(context).bgSurface;
     final blueColor = AppColorTokens.of(context).brand;
     final warningColor = AppColorTokens.of(context).warning;
     final successGreen = AppColorTokens.of(context).success;
 
-    return AlertDialog.adaptive(
-      backgroundColor: bgColor,
-      shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-      title: Row(
-        children: [
-          Container(
-            padding: EdgeInsets.all(AppSpacing.space2),
-            decoration: BoxDecoration(
-              color: blueColor.withValues(alpha: 0.1),
-              borderRadius: AppRadius.brMd,
-            ),
-            child: Icon(
-              Icons.verified_user_rounded,
-              color: blueColor,
-              size: AppSpacing.space8,
-            ),
-          ),
-          SizedBox(width: AppSpacing.space4),
-          Expanded(
-            child: Text(
-              S.of(context).g_key_ens_confirm_title,
-              style: AppTypography.headline.copyWith(
-                fontWeight: FontWeight.w600,
-                color: mainTextColor,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return AppDialog(
+      title: S.of(context).g_key_ens_confirm_title,
+      confirmText: S.of(context).g_key_ens_confirm_send,
+      cancelText: S.of(context).g_key_79,
+      onConfirm: () => Navigator.of(context).pop(true),
+      onCancel: () => Navigator.of(context).pop(false),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -98,9 +74,8 @@ class EnsConfirmDialog extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(AppSpacing.space4),
               decoration: BoxDecoration(
-                color: successGreen.withValues(alpha: 0.1),
+                color: successGreen.withValues(alpha: 0.12),
                 borderRadius: AppRadius.brMd,
-                border: Border.all(color: successGreen.withValues(alpha: 0.3)),
               ),
               child: Row(
                 children: [
@@ -170,9 +145,8 @@ class EnsConfirmDialog extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(AppSpacing.space4),
               decoration: BoxDecoration(
-                color: warningColor.withValues(alpha: 0.1),
+                color: warningColor.withValues(alpha: 0.12),
                 borderRadius: AppRadius.brMd,
-                border: Border.all(color: warningColor.withValues(alpha: 0.3)),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -198,40 +172,6 @@ class EnsConfirmDialog extends StatelessWidget {
           ],
         ),
       ),
-      actions: [
-        // 取消按钮
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          style: TextButton.styleFrom(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space6,
-              vertical: AppSpacing.space4,
-            ),
-          ),
-          child: Text(
-            S.of(context).g_key_79, // Cancel
-            style: AppTypography.body.copyWith(color: subtitleColor),
-          ),
-        ),
-        // 确认按钮
-        ElevatedButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppContrast.fillForWhiteText(blueColor),
-            foregroundColor: Colors.white,
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space6,
-              vertical: AppSpacing.space4,
-            ),
-            shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-          ),
-          child: Text(
-            S.of(context).g_key_ens_confirm_send,
-            style: AppTypography.body.copyWith(fontWeight: FontWeight.w600),
-          ),
-        ),
-      ],
-      actionsPadding: EdgeInsets.all(AppSpacing.space4),
     );
   }
 
@@ -252,7 +192,6 @@ class EnsConfirmDialog extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgBase.withValues(alpha: 0.5),
         borderRadius: AppRadius.brMd,
-        border: Border.all(color: subtitleColor.withValues(alpha: 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -339,13 +278,12 @@ class EnsResolvingDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = AppColorTokens.of(context).bgSurface;
     final mainTextColor = AppColorTokens.of(context).textPrimary;
     final blueColor = AppColorTokens.of(context).brand;
 
     return AlertDialog.adaptive(
-      backgroundColor: bgColor,
-      shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
+      backgroundColor: AppColorTokens.of(context).bgElevated,
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.brLg),
       content: SingleChildScrollView(
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),

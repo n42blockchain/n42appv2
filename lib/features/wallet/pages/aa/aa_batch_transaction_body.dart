@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/batch_operation_item.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/gas_sponsorship_badge.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/paymaster_option_card.dart';
@@ -52,10 +51,6 @@ class AABatchTransactionBody extends StatelessWidget {
     required this.onRemoveOperation,
     required this.onClearAll,
   });
-
-  /// 主题色快捷访问
-  Color _themeColor(BuildContext context, AppThemeKeys key) =>
-      AppColorTokens.resolve(context, key.name);
 
   @override
   Widget build(BuildContext context) {
@@ -109,32 +104,22 @@ class AABatchTransactionBody extends StatelessWidget {
   }
 
   Widget _buildInfoCard(BuildContext context) {
-    return Container(
+    final c = AppColorTokens.of(context);
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            const Color(0xFFFF9800).withAlpha(20),
-            const Color(0xFFFF9800).withAlpha(5),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: AppRadius.brMd,
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.layers, size: 14.0, color: const Color(0xFFFF9800)),
+              Icon(Icons.layers, size: AppSpacing.space6, color: c.warning),
               SizedBox(width: AppSpacing.space4),
               Flexible(
                 child: Text(
                   S.of(context).g_key_aa_batch_transaction,
                   style: AppTypography.body.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: _themeColor(context, AppThemeKeys.mainTextColor),
+                    color: AppColorTokens.of(context).textPrimary,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -145,7 +130,7 @@ class AABatchTransactionBody extends StatelessWidget {
           Text(
             S.of(context).g_key_aa_batch_description,
             style: AppTypography.caption.copyWith(
-              color: _themeColor(context, AppThemeKeys.itemSubtitleTextColor),
+              color: AppColorTokens.of(context).textSubtitle,
             ),
           ),
           SizedBox(height: AppSpacing.space4),
@@ -169,13 +154,17 @@ class AABatchTransactionBody extends StatelessWidget {
       padding: EdgeInsets.only(bottom: AppSpacing.space2),
       child: Row(
         children: [
-          Icon(icon, size: AppSpacing.space4, color: const Color(0xFFFF9800)),
+          Icon(
+            icon,
+            size: AppSpacing.space4,
+            color: AppColorTokens.of(context).warning,
+          ),
           SizedBox(width: AppSpacing.space2),
           Flexible(
             child: Text(
               text,
               style: AppTypography.caption.copyWith(
-                color: _themeColor(context, AppThemeKeys.itemSubtitleTextColor),
+                color: AppColorTokens.of(context).textSubtitle,
               ),
               overflow: TextOverflow.ellipsis,
             ),
@@ -187,46 +176,12 @@ class AABatchTransactionBody extends StatelessWidget {
 
   Widget _buildOperationsList(BuildContext context) {
     if (operations.isEmpty) {
-      return Container(
-        padding: EdgeInsets.all(AppSpacing.space8),
-        decoration: BoxDecoration(
-          color: _themeColor(context, AppThemeKeys.itemBgColor),
-          borderRadius: AppRadius.brMd,
-          border: Border.all(
-            color: _themeColor(
-              context,
-              AppThemeKeys.itemSubtitleTextColor,
-            ).withAlpha(30),
-          ),
-        ),
-        child: Column(
-          children: [
-            Icon(
-              Icons.add_circle_outline,
-              size: 28.0,
-              color: _themeColor(
-                context,
-                AppThemeKeys.itemSubtitleTextColor,
-              ).withAlpha(100),
-            ),
-            SizedBox(height: AppSpacing.space4),
-            Text(
-              S.of(context).g_key_aa_no_operations,
-              style: AppTypography.bodySm.copyWith(
-                color: _themeColor(context, AppThemeKeys.itemSubtitleTextColor),
-              ),
-            ),
-            SizedBox(height: AppSpacing.space2),
-            Text(
-              S.of(context).g_key_aa_add_first_operation,
-              style: AppTypography.caption.copyWith(
-                color: _themeColor(
-                  context,
-                  AppThemeKeys.itemSubtitleTextColor,
-                ).withAlpha(150),
-              ),
-            ),
-          ],
+      return AppCard(
+        padding: EdgeInsets.all(AppSpacing.space6),
+        child: AppEmptyState(
+          icon: Icons.add_circle_outline,
+          title: S.of(context).g_key_aa_no_operations,
+          message: S.of(context).g_key_aa_add_first_operation,
         ),
       );
     }
@@ -243,16 +198,15 @@ class AABatchTransactionBody extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.bodySm.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: _themeColor(context, AppThemeKeys.mainTextColor),
+                  color: AppColorTokens.of(context).textPrimary,
                 ),
               ),
             ),
-            TextButton(
+            AppButton(
+              label: S.of(context).g_key_batch_clear_all,
+              variant: AppButtonVariant.text,
+              expand: false,
               onPressed: onClearAll,
-              child: Text(
-                S.of(context).g_key_batch_clear_all,
-                style: TextStyle(color: AppColorTokens.of(context).danger),
-              ),
             ),
           ],
         ),
@@ -268,26 +222,21 @@ class AABatchTransactionBody extends StatelessWidget {
   }
 
   Widget _buildAddButton(BuildContext context) {
-    return OutlinedButton.icon(
+    return AppButton(
+      label: S.of(context).g_key_aa_add_operation,
+      icon: Icons.add,
+      variant: AppButtonVariant.secondary,
       onPressed: onAddOperation,
-      icon: const Icon(Icons.add),
-      label: Text(S.of(context).g_key_aa_add_operation),
-      style: OutlinedButton.styleFrom(
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-      ),
     );
   }
 
   Widget _buildSaveTemplateButton(BuildContext context) {
-    return TextButton.icon(
+    return AppButton(
+      label: S.of(context).g_key_aa_batch_save_template,
+      icon: Icons.bookmark_add_outlined,
+      variant: AppButtonVariant.text,
+      expand: false,
       onPressed: onSaveTemplate,
-      icon: Icon(Icons.bookmark_add_outlined, size: 10.0),
-      label: Text(S.of(context).g_key_aa_batch_save_template),
-      style: TextButton.styleFrom(
-        foregroundColor: _themeColor(context, AppThemeKeys.mainBlueColor),
-        alignment: Alignment.centerLeft,
-      ),
     );
   }
 
@@ -303,19 +252,8 @@ class AABatchTransactionBody extends StatelessWidget {
   Widget _buildGasSection(BuildContext context) {
     final isSponsored = selectedPaymaster.type == PaymasterType.sponsored;
 
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: isSponsored
-            ? AppColorTokens.of(context).success.withAlpha(15)
-            : _themeColor(context, AppThemeKeys.itemBgColor),
-        borderRadius: AppRadius.brMd,
-        border: isSponsored
-            ? Border.all(
-                color: AppColorTokens.of(context).success.withAlpha(30),
-              )
-            : null,
-      ),
       child: Column(
         children: [
           Row(
@@ -326,10 +264,7 @@ class AABatchTransactionBody extends StatelessWidget {
                   S.of(context).g_key_aa_total_gas,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.caption.copyWith(
-                    color: _themeColor(
-                      context,
-                      AppThemeKeys.itemSubtitleTextColor,
-                    ),
+                    color: AppColorTokens.of(context).textSubtitle,
                   ),
                 ),
               ),
@@ -364,14 +299,14 @@ class AABatchTransactionBody extends StatelessWidget {
           fontWeight: FontWeight.w600,
           color: isSponsored
               ? AppColorTokens.of(context).success
-              : _themeColor(context, AppThemeKeys.mainTextColor),
+              : AppColorTokens.of(context).textPrimary,
         ),
       );
     }
     return Text(
       '-',
       style: AppTypography.bodySm.copyWith(
-        color: _themeColor(context, AppThemeKeys.itemSubtitleTextColor),
+        color: AppColorTokens.of(context).textSubtitle,
       ),
     );
   }
@@ -405,58 +340,23 @@ class AABatchTransactionBody extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(AppSpacing.space6),
       decoration: BoxDecoration(
-        color: _themeColor(context, AppThemeKeys.itemBgColor),
+        color: AppColorTokens.of(context).bgSurface,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withAlpha(10),
+            color: AppColorTokens.shadow.withValues(alpha: 0.08),
             blurRadius: 8,
             offset: const Offset(0, -2),
           ),
         ],
       ),
       child: SafeArea(
-        child: ElevatedButton(
+        child: AppButton(
+          label: isSending
+              ? S.of(context).g_key_aa_batch_submitting
+              : '${S.of(context).g_key_aa_execute_batch} (${operations.length})',
+          variant: AppButtonVariant.warning,
           onPressed: canSend ? onSendBatch : null,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFFF9800),
-            // White on this orange is 2.2:1; the dark label reaches 7.9:1.
-            foregroundColor: AppColorTokens.of(context).onWarningFill,
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-            shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-            disabledBackgroundColor: AppColorTokens.of(context).textTertiary,
-          ),
-          child: isSending
-              ? Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SizedBox(
-                      width: 10.0,
-                      height: 10.0,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation(
-                          AppColorTokens.of(context).onWarningFill,
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: AppSpacing.space2),
-                    Flexible(
-                      child: Text(
-                        S.of(context).g_key_aa_batch_submitting,
-                        style: AppTypography.body.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                )
-              : Text(
-                  '${S.of(context).g_key_aa_execute_batch} (${operations.length})',
-                  style: AppTypography.body.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+          loading: isSending,
         ),
       ),
     );

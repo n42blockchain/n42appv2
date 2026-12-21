@@ -293,11 +293,8 @@ class _AABatchTransactionPageState extends State<AABatchTransactionPage> {
   // ── Template ───────────────────────────────────────────────────────────────
 
   void _showTemplatesSheet() {
-    showModalBottomSheet(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+    showAppSheet(
+      context,
       builder: (context) => BatchTemplatesSheet(
         provider: _templateProvider,
         onLoad: (template) {
@@ -317,32 +314,17 @@ class _AABatchTransactionPageState extends State<AABatchTransactionPage> {
   Future<void> _saveTemplate() async {
     final nameController = TextEditingController();
     try {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog.adaptive(
-          title: Text(S.of(ctx).g_key_aa_batch_save_template),
-          content: SingleChildScrollView(
-            child: TextField(
-              controller: nameController,
-              autofocus: true,
-              decoration: InputDecoration(
-                labelText: S.of(ctx).g_key_aa_batch_template_name,
-                hintText: S.of(ctx).g_key_aa_batch_template_name_hint,
-                border: const OutlineInputBorder(),
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: Text(S.of(ctx).g_key_9),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(S.of(ctx).g_key_159),
-            ),
-          ],
+      final s = S.of(context);
+      final confirmed = await AppDialog.show(
+        context,
+        title: s.g_key_aa_batch_save_template,
+        content: AppTextField(
+          controller: nameController,
+          label: s.g_key_aa_batch_template_name,
+          hint: s.g_key_aa_batch_template_name_hint,
         ),
+        confirmText: s.g_key_159,
+        cancelText: s.g_key_9,
       );
 
       if (confirmed == true && nameController.text.trim().isNotEmpty) {
@@ -368,10 +350,8 @@ class _AABatchTransactionPageState extends State<AABatchTransactionPage> {
   // ── Paymaster Selection ────────────────────────────────────────────────────
 
   void _showPaymasterSheet() {
-    showModalBottomSheet(
-      context: context,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
+    showAppSheet(
+      context,
       builder: (context) => PaymasterSelectionSheet(
         selected: _selectedPaymaster,
         onSelect: (option) {
@@ -386,11 +366,8 @@ class _AABatchTransactionPageState extends State<AABatchTransactionPage> {
   // ── Add Operation Sheet ────────────────────────────────────────────────────
 
   void _showAddOperationSheet() {
-    showModalBottomSheet(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+    showAppSheet(
+      context,
       builder: (context) => AddOperationSheet(
         onAdd: (operation) {
           if (!mounted) return;

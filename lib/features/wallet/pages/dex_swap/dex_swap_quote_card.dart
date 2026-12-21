@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:n42_wallet/features/wallet/models/dex/dex_quote_model.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
 /// Displays a fetched DEX quote with route, price-impact, gas, min-received,
@@ -50,12 +49,8 @@ class DexQuoteCard extends StatelessWidget {
     final s = S.of(context);
     final impactColor = _impactColor(context);
 
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -113,7 +108,7 @@ class DexQuoteCard extends StatelessWidget {
       style: AppTypography.caption.copyWith(
         color: secsLeft <= 10
             ? AppColorTokens.of(context).danger
-            : AppColorTokens.resolve(context, AppThemeKeys.ff888888.name),
+            : AppColorTokens.of(context).textTertiary,
       ),
     );
   }
@@ -209,8 +204,8 @@ class DexQuoteCard extends StatelessWidget {
     required bool selected,
     required VoidCallback onTap,
   }) {
-    final mainText = AppColorTokens.of(context).textPrimary;
     final c = AppColorTokens.of(context);
+    final mainText = c.textSecondary;
     final warningColor = c.warning;
     // Orange on its own 20% tint is ~2:1; use a 4.5:1 shade for the label.
     final warningText = AppContrast.textOnTint(
@@ -227,15 +222,11 @@ class DexQuoteCard extends StatelessWidget {
           horizontal: AppSpacing.space4,
           vertical: AppSpacing.space2,
         ),
+        // V3 filter-chip language: no outline, filled pill. Contrast-safe
+        // warning tint keeps meaning without a stroke.
         decoration: BoxDecoration(
-          color: selected
-              ? warningColor.withValues(alpha: 0.2)
-              : Colors.transparent,
-          border: Border.all(
-            color: selected ? warningColor : mainText.withValues(alpha: 0.25),
-            width: 1.0,
-          ),
-          borderRadius: AppRadius.brMd,
+          color: selected ? warningColor.withValues(alpha: 0.2) : c.disabledBg,
+          borderRadius: AppRadius.brPill,
         ),
         child: Text(
           label,

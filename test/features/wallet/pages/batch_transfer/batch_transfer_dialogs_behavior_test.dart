@@ -107,7 +107,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.bySubtype<AlertDialog>(),
-        matching: find.byType(ElevatedButton),
+        matching: find.byType(FilledButton),
       ),
     );
     await tester.pumpAndSettle();
@@ -157,7 +157,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.bySubtype<AlertDialog>(),
-        matching: find.byType(TextButton),
+        matching: find.byType(FilledButton),
       ),
     );
     await tester.pumpAndSettle();

@@ -22,12 +22,8 @@ class EnsRegistrationSteps extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-      ),
       child: Column(
         children: [
           // 步骤连接线
@@ -98,15 +94,15 @@ class EnsRegistrationSteps extends StatelessWidget {
 
     if (isFailed && step == _getFailedStep()) {
       bgColor = AppColorTokens.of(context).danger;
-      fgColor = Colors.white;
+      fgColor = AppColorTokens.of(context).onBrandFill;
       icon = Icons.close;
     } else if (isCompleted) {
       bgColor = AppColorTokens.of(context).success;
-      fgColor = Colors.white;
+      fgColor = AppColorTokens.of(context).onBrandFill;
       icon = Icons.check;
     } else if (isActive) {
       bgColor = AppColorTokens.of(context).brand;
-      fgColor = Colors.white;
+      fgColor = AppColorTokens.of(context).onBrandFill;
     } else {
       bgColor = AppColorTokens.of(context).textSubtitle.withAlpha(30);
       fgColor = AppColorTokens.of(context).textSubtitle;
@@ -117,19 +113,7 @@ class EnsRegistrationSteps extends StatelessWidget {
         child: Container(
           width: 22.0,
           height: 22.0,
-          decoration: BoxDecoration(
-            color: bgColor,
-            shape: BoxShape.circle,
-            boxShadow: isActive
-                ? [
-                    BoxShadow(
-                      color: bgColor.withAlpha(80),
-                      blurRadius: 8,
-                      spreadRadius: 2,
-                    ),
-                  ]
-                : null,
-          ),
+          decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle),
           child: Center(
             child: icon != null
                 ? Icon(icon, size: AppSpacing.space6, color: fgColor)

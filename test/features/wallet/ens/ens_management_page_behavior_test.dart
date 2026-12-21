@@ -334,7 +334,7 @@ void main() {
     await tester.ensureVisible(find.byType(EnsAdvancedSection));
     await tester.tap(find.text('Transfer'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Transfer'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Transfer'));
     await tester.pumpAndSettle();
 
     expect(

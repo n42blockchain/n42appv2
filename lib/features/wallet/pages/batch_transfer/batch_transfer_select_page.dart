@@ -79,53 +79,20 @@ class BatchTransferSelectPage extends ConsumerWidget {
   }
 
   Widget _buildEmptyState(BuildContext context) {
-    final subtitleText = AppColorTokens.of(context).textSubtitle;
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.send_rounded, size: 40.0, color: subtitleText),
-            SizedBox(height: AppSpacing.space4),
-            Text(
-              S.of(context).g_key_batch_no_supported,
-              style: AppTypography.body.copyWith(color: subtitleText),
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: AppSpacing.space2),
-            Text(
-              S.of(context).g_key_batch_evm_only,
-              style: AppTypography.caption.copyWith(color: subtitleText),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
+    return AppEmptyState(
+      icon: Icons.send_rounded,
+      title: S.of(context).g_key_batch_no_supported,
+      message: S.of(context).g_key_batch_evm_only,
     );
   }
 
   Widget _buildInfoCard(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            const Color(0xFF00BCD4).withAlpha(30),
-            const Color(0xFF00BCD4).withAlpha(10),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: AppRadius.brMd,
-      ),
+    final c = AppColorTokens.of(context);
+    return AppCard(
+      bordered: false,
       child: Row(
         children: [
-          Icon(
-            Icons.send_rounded,
-            size: AppSpacing.space12,
-            color: const Color(0xFF00BCD4),
-          ),
+          Icon(Icons.send_rounded, size: AppSpacing.space12, color: c.info),
           SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Column(
@@ -162,84 +129,71 @@ class BatchTransferSelectPage extends ConsumerWidget {
     final mainText = AppColorTokens.of(context).textPrimary;
     final subtitleText = AppColorTokens.of(context).textSubtitle;
 
-    // Card color on a Material so the row shows press feedback.
     return Padding(
-      padding: EdgeInsets.only(bottom: 6.0),
-      child: Material(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-        child: InkWell(
-          onTap: () => _navigateToBatchTransfer(context, coin),
-          borderRadius: AppRadius.brMd,
-          child: Padding(
-            padding: EdgeInsets.all(AppSpacing.space4),
-            child: Row(
+      padding: EdgeInsets.only(bottom: AppSpacing.space4),
+      child: AppCard(
+        onTap: () => _navigateToBatchTransfer(context, coin),
+        child: Row(
+          children: [
+            Container(
+              width: AppSpacing.space12,
+              height: AppSpacing.space12,
+              decoration: BoxDecoration(
+                color: chainColor.withAlpha(30),
+                borderRadius: AppRadius.brLg,
+              ),
+              child: Center(
+                child: Text(
+                  chainSymbol.isNotEmpty ? chainSymbol[0] : '?',
+                  style: AppTypography.caption.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: chainColor,
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(width: AppSpacing.space4),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    style: AppTypography.body.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: mainText,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    chainSymbol,
+                    style: AppTypography.caption.copyWith(color: subtitleText),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Container(
-                  width: AppSpacing.space12,
-                  height: AppSpacing.space12,
-                  decoration: BoxDecoration(
-                    color: chainColor.withAlpha(30),
-                    borderRadius: AppRadius.brLg,
-                  ),
-                  child: Center(
-                    child: Text(
-                      chainSymbol.isNotEmpty ? chainSymbol[0] : '?',
-                      style: AppTypography.caption.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: chainColor,
-                      ),
-                    ),
+                Text(
+                  _formatBalance(coin.balance, decimals),
+                  style: AppTypography.bodySm.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: mainText,
                   ),
                 ),
-                SizedBox(width: AppSpacing.space4),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name,
-                        style: AppTypography.body.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: mainText,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        chainSymbol,
-                        style: AppTypography.caption.copyWith(
-                          color: subtitleText,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
+                Text(
+                  chainSymbol,
+                  style: AppTypography.caption.copyWith(color: subtitleText),
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      _formatBalance(coin.balance, decimals),
-                      style: AppTypography.bodySm.copyWith(
-                        fontWeight: FontWeight.w500,
-                        color: mainText,
-                      ),
-                    ),
-                    Text(
-                      chainSymbol,
-                      style: AppTypography.caption.copyWith(
-                        color: subtitleText,
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(width: AppSpacing.space2),
-                Icon(Icons.chevron_right, color: subtitleText),
               ],
             ),
-          ),
+            SizedBox(width: AppSpacing.space2),
+            Icon(Icons.chevron_right, color: subtitleText),
+          ],
         ),
       ),
     );

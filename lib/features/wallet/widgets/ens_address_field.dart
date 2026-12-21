@@ -263,7 +263,7 @@ class _EnsAddressFieldState extends State<EnsAddressField> {
         Container(
           decoration: BoxDecoration(
             color: bgColor,
-            borderRadius: BorderRadius.circular(6.0),
+            borderRadius: AppRadius.brMd,
             border: Border.all(
               color: _getBorderColor(subtitleColor, blueColor),
             ),
@@ -375,78 +375,67 @@ class _EnsAddressFieldState extends State<EnsAddressField> {
 
     return Padding(
       padding: EdgeInsets.only(top: AppSpacing.space2),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: () => _copyAddress(resolvedAddr),
-          borderRadius: BorderRadius.circular(AppSpacing.space2),
-          child: Ink(
-            padding: EdgeInsets.symmetric(
-              horizontal: 6.0,
-              vertical: AppSpacing.space2,
-            ),
-            decoration: BoxDecoration(
-              color: _successColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(AppSpacing.space2),
-              border: Border.all(color: _successColor.withValues(alpha: 0.3)),
-            ),
-            child: Row(
-              children: [
-                // 头像（有时才显示）或默认的 verified 图标
-                _buildAvatarWidget(),
-                SizedBox(width: AppSpacing.space2),
+      child: AppCard(
+        onTap: () => _copyAddress(resolvedAddr),
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.space4,
+          vertical: AppSpacing.space2,
+        ),
+        child: Row(
+          children: [
+            // 头像（有时才显示）或默认的 verified 图标
+            _buildAvatarWidget(),
+            SizedBox(width: AppSpacing.space2),
 
-                // 地址信息列
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        S.of(context).g_key_ens_resolved_address,
-                        style: AppTypography.captionSm.copyWith(
-                          color: subtitleColor,
-                        ),
-                      ),
-                      SizedBox(height: 1.0),
-                      Text(
-                        shortAddr,
-                        style: AppTypography.bodySm.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: mainTextColor,
-                          fontFamily: 'monospace',
-                        ),
-                      ),
-                    ],
+            // 地址信息列
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    S.of(context).g_key_ens_resolved_address,
+                    style: AppTypography.captionSm.copyWith(
+                      color: subtitleColor,
+                    ),
+                  ),
+                  SizedBox(height: 1.0),
+                  Text(
+                    shortAddr,
+                    style: AppTypography.bodySm.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: mainTextColor,
+                      fontFamily: 'monospace',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // 来源链徽章（若有）
+            if (_resolveResult?.sourceChain != null)
+              Container(
+                margin: EdgeInsets.only(left: 2.0),
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.space2,
+                  vertical: 2.0,
+                ),
+                decoration: BoxDecoration(
+                  color: blueColor.withValues(alpha: 0.1),
+                  borderRadius: AppRadius.brPill,
+                ),
+                child: Text(
+                  _resolveResult!.sourceChain!,
+                  style: AppTypography.captionSm.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: AppColorTokens.of(context).brandOnTint,
                   ),
                 ),
+              ),
 
-                // 来源链徽章（若有）
-                if (_resolveResult?.sourceChain != null)
-                  Container(
-                    margin: EdgeInsets.only(left: 2.0),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppSpacing.space2,
-                      vertical: 2.0,
-                    ),
-                    decoration: BoxDecoration(
-                      color: blueColor.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(AppSpacing.space2),
-                    ),
-                    child: Text(
-                      _resolveResult!.sourceChain!,
-                      style: AppTypography.captionSm.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: AppColorTokens.of(context).brandOnTint,
-                      ),
-                    ),
-                  ),
-
-                SizedBox(width: AppSpacing.space2),
-                Icon(Icons.copy_rounded, color: subtitleColor, size: 10.0),
-              ],
-            ),
-          ),
+            SizedBox(width: AppSpacing.space2),
+            Icon(Icons.copy_rounded, color: subtitleColor, size: 10.0),
+          ],
         ),
       ),
     );

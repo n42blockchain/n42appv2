@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/pages/send/wallet_security_verification.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -12,35 +13,45 @@ Future<bool> confirmDexApproval(
   required String amountLabel,
 }) async {
   final s = S.of(context);
+  final c = AppColorTokens.of(context);
   final consent = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog.adaptive(
-      title: Text(s.g_key_dex_approve_required(tokenSymbol)),
+    builder: (context) => AppDialog(
+      title: s.g_key_dex_approve_required(tokenSymbol),
       content: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('$amountLabel $tokenSymbol · $chain'),
-            const SizedBox(height: 16),
-            Text(s.g_audit_approval_token),
-            SelectableText(tokenAddress),
-            const SizedBox(height: 16),
-            Text(s.g_audit_approval_spender),
-            SelectableText(spender),
+            Text(
+              '$amountLabel $tokenSymbol · $chain',
+              style: AppTypography.body.copyWith(color: c.textPrimary),
+            ),
+            SizedBox(height: AppSpacing.space8),
+            Text(
+              s.g_audit_approval_token,
+              style: AppTypography.bodySm.copyWith(color: c.textSubtitle),
+            ),
+            SelectableText(
+              tokenAddress,
+              style: AppTypography.bodySm.copyWith(color: c.textPrimary),
+            ),
+            SizedBox(height: AppSpacing.space8),
+            Text(
+              s.g_audit_approval_spender,
+              style: AppTypography.bodySm.copyWith(color: c.textSubtitle),
+            ),
+            SelectableText(
+              spender,
+              style: AppTypography.bodySm.copyWith(color: c.textPrimary),
+            ),
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: Text(s.g_key_79),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: Text(s.g_key_78),
-        ),
-      ],
+      confirmText: s.g_key_78,
+      cancelText: s.g_key_79,
+      onConfirm: () => Navigator.pop(context, true),
+      onCancel: () => Navigator.pop(context, false),
     ),
   );
   if (!context.mounted || consent != true) return false;

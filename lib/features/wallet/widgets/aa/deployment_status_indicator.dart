@@ -22,34 +22,32 @@ class DeploymentStatusIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space2,
-      ),
-      decoration: BoxDecoration(
-        color: _getStatusColor(context).withAlpha(20),
-        borderRadius: AppRadius.brMd,
-        border: Border.all(color: _getStatusColor(context).withAlpha(40)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildStatusIcon(context),
-          if (showLabel) ...[
-            SizedBox(width: AppSpacing.space2),
-            Text(
-              _getStatusText(context),
-              style: AppTypography.caption.copyWith(
-                fontWeight: FontWeight.w500,
-                color: _getStatusColor(context),
-              ),
-            ),
-          ],
-        ],
-      ),
+    final leading = _buildStatusIcon(context);
+    if (!showLabel) {
+      return Container(
+        width: AppSpacing.space6,
+        height: AppSpacing.space6,
+        decoration: BoxDecoration(
+          color: _getStatusColor(context).withValues(alpha: 0.12),
+          borderRadius: AppRadius.brPill,
+        ),
+        child: Center(child: leading),
+      );
+    }
+
+    return AppBadge(
+      label: _getStatusText(context),
+      tone: _tone,
+      leading: leading,
     );
   }
+
+  AppBadgeTone get _tone => switch (state) {
+    SmartAccountState.notDeployed => AppBadgeTone.neutral,
+    SmartAccountState.deploying => AppBadgeTone.warning,
+    SmartAccountState.deployed => AppBadgeTone.success,
+    SmartAccountState.error => AppBadgeTone.danger,
+  };
 
   Widget _buildStatusIcon(BuildContext context) {
     switch (state) {

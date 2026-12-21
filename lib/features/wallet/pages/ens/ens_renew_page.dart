@@ -180,29 +180,16 @@ class _EnsRenewPageState extends State<EnsRenewPage> {
   Widget _buildDomainCard() {
     final ens = widget.ownedEns;
     final c = AppColorTokens.of(context);
-    final (statusColor, statusIcon, baseColor) = switch ((
+    final (statusColor, statusIcon) = switch ((
       ens.isExpired,
       ens.isExpiringSoon,
     )) {
-      (true, _) => (c.danger, Icons.error, c.danger),
-      (_, true) => (c.warning, Icons.warning, c.warning),
-      _ => (
-        _color(AppThemeKeys.itemSubtitleTextColor),
-        Icons.access_time,
-        _color(AppThemeKeys.mainBlueColor),
-      ),
+      (true, _) => (c.danger, Icons.error),
+      (_, true) => (c.warning, Icons.warning),
+      _ => (c.textSubtitle, Icons.access_time),
     };
 
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [baseColor.withAlpha(30), baseColor.withAlpha(10)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: AppRadius.brMd,
-      ),
+    return AppCard(
       child: Column(
         children: [
           Text(
@@ -235,6 +222,7 @@ class _EnsRenewPageState extends State<EnsRenewPage> {
   }
 
   Widget _buildYearsSelector() {
+    final yearOptions = [1, 2, 3, 5];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -247,44 +235,23 @@ class _EnsRenewPageState extends State<EnsRenewPage> {
         ),
         SizedBox(height: AppSpacing.space4),
         Row(
-          children: [1, 2, 3, 5].map((years) {
-            final isSelected = _selectedYears == years;
-            return Expanded(
-              child: GestureDetector(
-                onTap: () => _onYearsChanged(years),
-                child: Container(
-                  margin: EdgeInsets.only(right: years != 5 ? 6.0 : 0),
-                  // 44pt minimum height (was 36pt).
-                  constraints: BoxConstraints(minHeight: AppTouch.minTarget),
-                  alignment: Alignment.center,
-                  padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-                  decoration: BoxDecoration(
-                    // Brand fill shade so the white label reaches 4.5:1.
-                    color: isSelected
-                        ? AppColorTokens.of(context).brandFill
-                        : _color(AppThemeKeys.itemBgColor),
-                    borderRadius: AppRadius.brMd,
-                    border: Border.all(
-                      color: isSelected
-                          ? _color(AppThemeKeys.mainBlueColor)
-                          : _color(AppThemeKeys.itemSubtitleTextColor)
-                                .withAlpha(50),
-                    ),
+          children: [
+            for (var i = 0; i < yearOptions.length; i++) ...[
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    right: i == yearOptions.length - 1 ? 0 : AppSpacing.space2,
                   ),
-                  child: Text(
-                    '+$years ${years == 1 ? S.of(context).g_key_ens_year : S.of(context).g_key_ens_years}',
-                    style: AppTypography.bodySm.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: isSelected
-                          ? Colors.white
-                          : _color(AppThemeKeys.mainTextColor),
-                    ),
-                    textAlign: TextAlign.center,
+                  child: AppFilterChip(
+                    label:
+                        '+${yearOptions[i]} ${yearOptions[i] == 1 ? S.of(context).g_key_ens_year : S.of(context).g_key_ens_years}',
+                    selected: _selectedYears == yearOptions[i],
+                    onSelected: (_) => _onYearsChanged(yearOptions[i]),
                   ),
                 ),
               ),
-            );
-          }).toList(),
+            ],
+          ],
         ),
       ],
     );
@@ -294,15 +261,8 @@ class _EnsRenewPageState extends State<EnsRenewPage> {
     final currentExpiry = widget.ownedEns.expiresAt;
     final newExpiry = currentExpiry.add(Duration(days: _selectedYears * 365));
 
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).success.withAlpha(20),
-        borderRadius: AppRadius.brMd,
-        border: Border.all(
-          color: AppColorTokens.of(context).success.withAlpha(40),
-        ),
-      ),
       child: Column(
         children: [
           Row(
@@ -362,46 +322,16 @@ class _EnsRenewPageState extends State<EnsRenewPage> {
 
   Widget _buildActionButton() {
     if (_renewResult?.success == true) {
-      return ElevatedButton(
+      return AppButton(
+        label: S.of(context).g_swap_key_18,
         onPressed: () => Navigator.pop(context, true),
-        style: ElevatedButton.styleFrom(
-          // Green darkened until the white label reaches 4.5:1.
-          backgroundColor: AppContrast.fillForWhiteText(
-            AppColorTokens.of(context).success,
-          ),
-          foregroundColor: Colors.white,
-          padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-        ),
-        child: Text(
-          S.of(context).g_swap_key_18,
-          style: AppTypography.body.copyWith(fontWeight: FontWeight.w600),
-        ),
       );
     }
 
-    return ElevatedButton(
+    return AppButton(
+      label: S.of(context).g_key_ens_confirm_renew,
       onPressed: _priceInfo != null && !_isRenewing ? _executeRenew : null,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: AppColorTokens.of(context).brandFill,
-        foregroundColor: Colors.white,
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-        disabledBackgroundColor: AppColorTokens.of(context).textTertiary,
-      ),
-      child: _isRenewing
-          ? SizedBox(
-              width: AppSpacing.space6,
-              height: AppSpacing.space6,
-              child: const CircularProgressIndicator(
-                strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation(Colors.white),
-              ),
-            )
-          : Text(
-              S.of(context).g_key_ens_confirm_renew,
-              style: AppTypography.body.copyWith(fontWeight: FontWeight.w600),
-            ),
+      loading: _isRenewing,
     );
   }
 

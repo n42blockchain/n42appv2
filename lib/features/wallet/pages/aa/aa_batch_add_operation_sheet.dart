@@ -135,14 +135,8 @@ class _AddOperationSheetState extends State<AddOperationSheet> {
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
-      child: Container(
+      child: Padding(
         padding: EdgeInsets.all(AppSpacing.space6),
-        decoration: BoxDecoration(
-          color: AppColorTokens.of(context).bgSurface,
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppSpacing.space6),
-          ),
-        ),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -158,14 +152,11 @@ class _AddOperationSheetState extends State<AddOperationSheet> {
               SizedBox(height: AppSpacing.space4),
               _buildTypeSelector(context),
               SizedBox(height: AppSpacing.space4),
-              TextField(
+              AppTextField(
                 controller: _toController,
-                decoration: InputDecoration(
-                  labelText: S.of(context).g_key_38,
-                  hintText: '0x...',
-                  border: const OutlineInputBorder(),
-                  errorText: _toError,
-                ),
+                label: S.of(context).g_key_38,
+                hint: '0x...',
+                errorText: _toError,
                 onChanged: (_) => setState(() => _toError = null),
               ),
               SizedBox(height: AppSpacing.space4),
@@ -174,56 +165,44 @@ class _AddOperationSheetState extends State<AddOperationSheet> {
                 SizedBox(height: AppSpacing.space4),
                 if (!_ethLikeTokens.contains(_selectedToken) ||
                     _selectedType == BatchOperationType.approve) ...[
-                  TextField(
+                  AppTextField(
                     controller: _tokenAddressController,
-                    decoration: InputDecoration(
-                      labelText: S.of(context).g_ui_token_contract_hint,
-                      hintText: '0x...',
-                      border: OutlineInputBorder(),
-                      errorText: _tokenAddressError,
-                    ),
+                    label: S.of(context).g_ui_token_contract_hint,
+                    hint: '0x...',
+                    errorText: _tokenAddressError,
                     onChanged: (_) => setState(() => _tokenAddressError = null),
                   ),
                   SizedBox(height: AppSpacing.space4),
                 ],
-                TextField(
+                AppTextField(
                   controller: _amountController,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  decoration: InputDecoration(
-                    labelText: S.of(context).g_key_44,
-                    hintText: '0.0',
-                    suffixText: _selectedToken,
-                    border: const OutlineInputBorder(),
-                    errorText: _amountError,
+                  label: S.of(context).g_key_44,
+                  hint: '0.0',
+                  suffix: Padding(
+                    padding: EdgeInsets.only(right: AppSpacing.space4),
+                    child: Text(_selectedToken),
                   ),
+                  errorText: _amountError,
                   onChanged: (_) => setState(() => _amountError = null),
                 ),
               ],
               if (_selectedType == BatchOperationType.custom) ...[
-                TextField(
+                AppTextField(
                   controller: _calldataController,
-                  maxLines: 3,
-                  decoration: InputDecoration(
-                    labelText: S.of(context).g_ui_calldata_hex,
-                    hintText: '0x...',
-                    border: OutlineInputBorder(),
-                    errorText: _calldataError,
-                  ),
+                  label: S.of(context).g_ui_calldata_hex,
+                  hint: '0x...',
+                  errorText: _calldataError,
                   onChanged: (_) => setState(() => _calldataError = null),
                 ),
               ],
               SizedBox(height: AppSpacing.space6),
-              ElevatedButton(
+              AppButton(
+                label: S.of(context).g_key_159,
+                variant: AppButtonVariant.warning,
                 onPressed: _add,
-                style: ElevatedButton.styleFrom(
-                  padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-                  backgroundColor: const Color(0xFFFF9800),
-                  // Dark label: white on this orange is only 2.2:1.
-                  foregroundColor: AppColorTokens.of(context).onWarningFill,
-                ),
-                child: Text(S.of(context).g_key_159),
               ),
               SizedBox(height: AppSpacing.space4),
             ],
@@ -248,16 +227,10 @@ class _AddOperationSheetState extends State<AddOperationSheet> {
           spacing: AppSpacing.space2,
           children: BatchOperationType.values.map((type) {
             final isSelected = _selectedType == type;
-            return ChoiceChip(
-              label: Text(_typeName(context, type)),
+            return AppFilterChip(
+              label: _typeName(context, type),
               selected: isSelected,
               onSelected: (_) => setState(() => _selectedType = type),
-              selectedColor: const Color(0xFFFF9800),
-              labelStyle: AppTypography.caption.copyWith(
-                color: isSelected
-                    ? AppColorTokens.of(context).onWarningFill
-                    : null,
-              ),
             );
           }).toList(),
         ),
@@ -271,7 +244,7 @@ class _AddOperationSheetState extends State<AddOperationSheet> {
       initialValue: _selectedToken,
       decoration: InputDecoration(
         labelText: S.of(context).g_ui3_token,
-        border: const OutlineInputBorder(),
+        border: OutlineInputBorder(borderRadius: AppRadius.brMd),
       ),
       items: tokens
           .map((t) => DropdownMenuItem(value: t, child: Text(t)))

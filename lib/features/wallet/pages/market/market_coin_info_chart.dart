@@ -221,9 +221,11 @@ Widget _chartError({
                   color: colors.textSecondary,
                 ),
               ),
-              TextButton(
+              AppButton(
+                label: s.g_key_retry,
                 onPressed: () => onRetry(),
-                child: Text(s.g_key_retry),
+                variant: AppButtonVariant.text,
+                expand: false,
               ),
             ],
           ),

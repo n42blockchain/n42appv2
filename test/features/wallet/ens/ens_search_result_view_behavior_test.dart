@@ -50,11 +50,8 @@ void main() {
     expect(retried, isTrue);
     expect(
       tester
-          .widget<ElevatedButton>(
-            find.widgetWithText(
-              ElevatedButton,
-              S.current.g_key_ens_register_now,
-            ),
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, S.current.g_key_ens_register_now),
           )
           .onPressed,
       isNull,
@@ -146,8 +143,8 @@ void main() {
     final l10n = S.of(tester.element(find.byType(EnsSearchResultView)));
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    final register = tester.widget<ElevatedButton>(
-      find.widgetWithText(ElevatedButton, l10n.g_key_ens_register_now),
+    final register = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, l10n.g_key_ens_register_now),
     );
     expect(register.onPressed, isNull);
     expect(tester.takeException(), isNull);

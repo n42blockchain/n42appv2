@@ -8,24 +8,15 @@ mixin _EnsHomeWidgetsMixin on _EnsHomeLogicMixin {
   Color _themeColor(String key) => AppColorTokens.resolve(context, key);
 
   Widget buildHeaderCard() {
-    final blueColor = _themeColor(AppThemeKeys.mainBlueColor.name);
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [blueColor.withAlpha(40), blueColor.withAlpha(15)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: AppRadius.brMd,
-      ),
+    final c = AppColorTokens.of(context);
+    return AppCard(
       child: Row(
         children: [
           Container(
-            width: 28.0,
-            height: 28.0,
+            width: AppSpacing.space8,
+            height: AppSpacing.space8,
             decoration: BoxDecoration(
-              color: blueColor.withAlpha(30),
+              color: c.brandSubtle,
               borderRadius: AppRadius.brMd,
             ),
             child: Center(
@@ -33,7 +24,7 @@ mixin _EnsHomeWidgetsMixin on _EnsHomeLogicMixin {
                 'ENS',
                 style: AppTypography.caption.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: blueColor,
+                  color: c.brandOnTint,
                 ),
               ),
             ),
@@ -47,15 +38,13 @@ mixin _EnsHomeWidgetsMixin on _EnsHomeLogicMixin {
                   S.of(context).g_key_ens_service,
                   style: AppTypography.headline.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: _themeColor(AppThemeKeys.mainTextColor.name),
+                    color: c.textPrimary,
                   ),
                 ),
                 SizedBox(height: AppSpacing.space2),
                 Text(
                   S.of(context).g_key_ens_description,
-                  style: AppTypography.caption.copyWith(
-                    color: _themeColor(AppThemeKeys.itemSubtitleTextColor.name),
-                  ),
+                  style: AppTypography.caption.copyWith(color: c.textSubtitle),
                 ),
               ],
             ),
@@ -67,6 +56,7 @@ mixin _EnsHomeWidgetsMixin on _EnsHomeLogicMixin {
 
   Widget buildQuickActions() {
     final canManageEns = _hasWalletAddress;
+    final c = AppColorTokens.of(context);
     return Row(
       children: [
         Expanded(
@@ -74,7 +64,7 @@ mixin _EnsHomeWidgetsMixin on _EnsHomeLogicMixin {
             icon: Icons.search_rounded,
             title: S.of(context).g_key_ens_search,
             subtitle: S.of(context).g_key_ens_search_desc,
-            color: const Color(0xFF5E97F6),
+            color: c.brand,
             onTap: canManageEns ? navigateToSearch : _showUnsupportedSnack,
           ),
         ),
@@ -84,7 +74,7 @@ mixin _EnsHomeWidgetsMixin on _EnsHomeLogicMixin {
             icon: Icons.autorenew_rounded,
             title: S.of(context).g_key_ens_renew,
             subtitle: S.of(context).g_key_ens_renew_desc,
-            color: AppColorTokens.of(context).success,
+            color: c.success,
             onTap: () {
               if (!canManageEns) {
                 _showUnsupportedSnack();
@@ -105,50 +95,38 @@ mixin _EnsHomeWidgetsMixin on _EnsHomeLogicMixin {
     required Color color,
     required VoidCallback onTap,
   }) {
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadius.brMd,
-        child: Ink(
-          padding: EdgeInsets.all(AppSpacing.space4),
-          decoration: BoxDecoration(
-            color: _themeColor(AppThemeKeys.itemBgColor.name),
-            borderRadius: AppRadius.brMd,
-            border: Border.all(color: color.withAlpha(40), width: 1),
+    final c = AppColorTokens.of(context);
+    final iconColor = c.textOnTintOf(color, alpha: 0.12);
+    return AppCard(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: AppSpacing.space16,
+            height: AppSpacing.space16,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: AppRadius.brMd,
+            ),
+            child: Icon(icon, size: 20, color: iconColor),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 22.0,
-                height: 22.0,
-                decoration: BoxDecoration(
-                  color: color.withAlpha(25),
-                  borderRadius: AppRadius.brMd,
-                ),
-                child: Icon(icon, size: AppSpacing.space6, color: color),
-              ),
-              SizedBox(height: AppSpacing.space4),
-              Text(
-                title,
-                style: AppTypography.body.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: _themeColor(AppThemeKeys.mainTextColor.name),
-                ),
-              ),
-              SizedBox(height: AppSpacing.space2),
-              Text(
-                subtitle,
-                style: AppTypography.caption.copyWith(
-                  color: _themeColor(AppThemeKeys.itemSubtitleTextColor.name),
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+          SizedBox(height: AppSpacing.space4),
+          Text(
+            title,
+            style: AppTypography.body.copyWith(
+              fontWeight: FontWeight.w600,
+              color: c.textPrimary,
+            ),
           ),
-        ),
+          SizedBox(height: AppSpacing.space2),
+          Text(
+            subtitle,
+            style: AppTypography.caption.copyWith(color: c.textSubtitle),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ),
     );
   }
@@ -201,87 +179,37 @@ mixin _EnsHomeWidgetsMixin on _EnsHomeLogicMixin {
   }
 
   Widget _buildErrorState() {
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space8),
-      decoration: BoxDecoration(
-        color: _themeColor(AppThemeKeys.itemBgColor.name),
-        borderRadius: AppRadius.brMd,
-      ),
-      child: Column(
-        children: [
-          Icon(
-            Icons.error_outline,
-            size: AppSpacing.space12,
-            color: AppColorTokens.of(context).danger,
-          ),
-          SizedBox(height: AppSpacing.space4),
-          Text(
-            errorMessage!,
-            style: AppTypography.bodySm.copyWith(
-              color: _themeColor(AppThemeKeys.itemSubtitleTextColor.name),
-            ),
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: AppSpacing.space4),
-          TextButton(
-            onPressed: loadOwnedNames,
-            child: Text(S.of(context).g_swap_key_6),
-          ),
-        ],
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: AppEmptyState(
+        icon: Icons.error_outline,
+        title: errorMessage!,
+        action: AppButton(
+          label: S.of(context).g_swap_key_6,
+          variant: AppButtonVariant.text,
+          expand: false,
+          onPressed: loadOwnedNames,
+        ),
       ),
     );
   }
 
   Widget _buildEmptyState() {
-    final blueColor = _themeColor(AppThemeKeys.mainBlueColor.name);
-    final subtitleColor = _themeColor(AppThemeKeys.itemSubtitleTextColor.name);
     final canManageEns = _hasWalletAddress;
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space8),
-      decoration: BoxDecoration(
-        color: _themeColor(AppThemeKeys.itemBgColor.name),
-        borderRadius: AppRadius.brMd,
-        border: Border.all(color: blueColor.withAlpha(30), width: 1),
-      ),
-      child: Column(
-        children: [
-          Icon(
-            Icons.domain_rounded,
-            size: AppSpacing.space16,
-            color: subtitleColor.withAlpha(100),
-          ),
-          SizedBox(height: AppSpacing.space4),
-          Text(
-            S.of(context).g_key_ens_no_domains,
-            style: AppTypography.body.copyWith(
-              fontWeight: FontWeight.w500,
-              color: _themeColor(AppThemeKeys.mainTextColor.name),
-            ),
-          ),
-          SizedBox(height: AppSpacing.space2),
-          Text(
-            canManageEns
-                ? S.of(context).g_key_ens_get_started
-                : S.of(context).g_key_bridge_chain_not_supported,
-            style: AppTypography.caption.copyWith(color: subtitleColor),
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: AppSpacing.space4),
-          ElevatedButton.icon(
-            onPressed: canManageEns ? navigateToSearch : _showUnsupportedSnack,
-            icon: const Icon(Icons.search, size: 20),
-            label: Text(S.of(context).g_key_ens_search_register),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppContrast.fillForWhiteText(blueColor),
-              foregroundColor: Colors.white,
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.space6,
-                vertical: AppSpacing.space4,
-              ),
-              shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-            ),
-          ),
-        ],
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: AppEmptyState(
+        icon: Icons.domain_rounded,
+        title: S.of(context).g_key_ens_no_domains,
+        message: canManageEns
+            ? S.of(context).g_key_ens_get_started
+            : S.of(context).g_key_bridge_chain_not_supported,
+        action: AppButton(
+          label: S.of(context).g_key_ens_search_register,
+          icon: Icons.search,
+          expand: false,
+          onPressed: canManageEns ? navigateToSearch : _showUnsupportedSnack,
+        ),
       ),
     );
   }

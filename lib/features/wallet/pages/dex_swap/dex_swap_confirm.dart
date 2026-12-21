@@ -33,12 +33,7 @@ class _DexSwapConfirmState extends State<DexSwapConfirm> {
 
   Widget _summaryCard() {
     final q = widget.quote;
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space8),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-      ),
+    return AppCard(
       child: Column(
         children: [
           _row(

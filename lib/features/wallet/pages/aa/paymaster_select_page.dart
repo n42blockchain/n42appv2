@@ -8,7 +8,6 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet/aa/core/aa_config.dart';
 import 'package:n42_wallet/features/wallet/aa/paymaster/paymaster_service.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/paymaster_option_card.dart';
@@ -47,9 +46,6 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
   List<PaymasterOption> _availableOptions = [];
 
   // ── Theme helpers ─────────────────────────────────────────────────────────
-
-  Color _themeColor(AppThemeKeys key) =>
-      AppColorTokens.resolve(context, key.name);
 
   @override
   void initState() {
@@ -141,7 +137,7 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
             icon: Icon(
               Icons.refresh,
               size: 14.0,
-              color: _themeColor(AppThemeKeys.mainTextColor),
+              color: AppColorTokens.of(context).textPrimary,
             ),
             onPressed: _loadPaymasterOptions,
             tooltip: S.of(context).g_key_aa_paymaster_retry,
@@ -169,111 +165,84 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
   // ── Info section ──────────────────────────────────────────────────────────
 
   Widget _buildInfoSection() {
-    final blueColor = _themeColor(AppThemeKeys.mainBlueColor);
+    final blueColor = AppColorTokens.of(context).brand;
     final supportedChains = PaymasterService.supportedChainSymbols;
     final isCurrentChainSupported = AAConfig.isChainSupported(_resolvedSymbol);
 
-    return Container(
-      margin: EdgeInsets.all(AppSpacing.space6),
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [blueColor.withAlpha(20), blueColor.withAlpha(5)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+    return Padding(
+      padding: EdgeInsets.all(AppSpacing.space6),
+      child: AppCard(
+        padding: EdgeInsets.all(AppSpacing.space4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.local_gas_station, size: 14.0, color: blueColor),
+                SizedBox(width: AppSpacing.space4),
+                Flexible(
+                  child: Text(
+                    S.of(context).g_key_aa_gas_payment_options,
+                    style: AppTypography.body.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: AppColorTokens.of(context).textPrimary,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: AppSpacing.space2),
+            Text(
+              S.of(context).g_key_aa_paymaster_description,
+              style: AppTypography.caption.copyWith(
+                color: AppColorTokens.of(context).textSubtitle,
+              ),
+            ),
+            SizedBox(height: AppSpacing.space4),
+            // Chain coverage row
+            Row(
+              children: [
+                Icon(
+                  isCurrentChainSupported ? Icons.check_circle : Icons.cancel,
+                  size: 10.0,
+                  color: isCurrentChainSupported
+                      ? AppColorTokens.of(context).success
+                      : AppColorTokens.of(context).danger,
+                ),
+                SizedBox(width: AppSpacing.space2),
+                Flexible(
+                  child: Text(
+                    '${S.of(context).g_key_aa_paymaster_coverage}: '
+                    '${supportedChains.length} ${S.of(context).g_key_aa_paymaster_chains_supported}',
+                    style: AppTypography.caption.copyWith(
+                      color: AppColorTokens.of(context).textSubtitle,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Flexible(
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: AppSpacing.space2,
+                    runSpacing: AppSpacing.space2,
+                    children: [
+                      for (final sym in supportedChains.take(5))
+                        AppBadge(
+                          label: sym,
+                          tone:
+                              sym.toUpperCase() == _resolvedSymbol.toUpperCase()
+                              ? AppBadgeTone.brand
+                              : AppBadgeTone.neutral,
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
-        borderRadius: AppRadius.brMd,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.local_gas_station, size: 14.0, color: blueColor),
-              SizedBox(width: AppSpacing.space4),
-              Flexible(
-                child: Text(
-                  S.of(context).g_key_aa_gas_payment_options,
-                  style: AppTypography.body.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: _themeColor(AppThemeKeys.mainTextColor),
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: AppSpacing.space2),
-          Text(
-            S.of(context).g_key_aa_paymaster_description,
-            style: AppTypography.caption.copyWith(
-              color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
-            ),
-          ),
-          SizedBox(height: AppSpacing.space4),
-          // Chain coverage row
-          Row(
-            children: [
-              Icon(
-                isCurrentChainSupported ? Icons.check_circle : Icons.cancel,
-                size: 10.0,
-                color: isCurrentChainSupported
-                    ? AppColorTokens.of(context).success
-                    : AppColorTokens.of(context).danger,
-              ),
-              SizedBox(width: AppSpacing.space2),
-              Flexible(
-                child: Text(
-                  '${S.of(context).g_key_aa_paymaster_coverage}: '
-                  '${supportedChains.length} ${S.of(context).g_key_aa_paymaster_chains_supported}',
-                  style: AppTypography.caption.copyWith(
-                    color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const Spacer(),
-              // Supported chain chips
-              _buildChainChips(supportedChains, blueColor),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildChainChips(List<String> chains, Color blueColor) {
-    final currentSymbol = _resolvedSymbol.toUpperCase();
-
-    return Row(
-      children: chains.take(5).map((sym) {
-        final isCurrent = sym.toUpperCase() == currentSymbol;
-        return Container(
-          margin: EdgeInsets.only(left: 2.0),
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.space2,
-            vertical: AppSpacing.space2,
-          ),
-          decoration: BoxDecoration(
-            color: isCurrent
-                ? blueColor.withAlpha(30)
-                : AppColorTokens.of(context).textTertiary.withAlpha(20),
-            borderRadius: AppRadius.brSm,
-            border: isCurrent
-                ? Border.all(color: blueColor.withAlpha(80))
-                : null,
-          ),
-          child: Text(
-            sym,
-            style: AppTypography.captionSm.copyWith(
-              fontWeight: isCurrent ? FontWeight.w600 : FontWeight.normal,
-              color: isCurrent
-                  ? blueColor
-                  : _themeColor(AppThemeKeys.itemSubtitleTextColor),
-            ),
-          ),
-        );
-      }).toList(),
     );
   }
 
@@ -289,7 +258,7 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
           Text(
             S.of(context).g_key_aa_paymaster_checking,
             style: AppTypography.caption.copyWith(
-              color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
+              color: AppColorTokens.of(context).textSubtitle,
             ),
           ),
         ],
@@ -298,33 +267,14 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
   }
 
   Widget _buildError() {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(AppSpacing.space8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.error_outline,
-              size: AppSpacing.space16,
-              color: AppColorTokens.of(context).danger,
-            ),
-            SizedBox(height: AppSpacing.space4),
-            Text(
-              S.of(context).g_key_aa_paymaster_load_failed,
-              style: AppTypography.body.copyWith(
-                fontWeight: FontWeight.w600,
-                color: _themeColor(AppThemeKeys.mainTextColor),
-              ),
-            ),
-            SizedBox(height: AppSpacing.space6),
-            ElevatedButton.icon(
-              onPressed: _loadPaymasterOptions,
-              icon: const Icon(Icons.refresh),
-              label: Text(S.of(context).g_key_aa_paymaster_retry),
-            ),
-          ],
-        ),
+    return AppEmptyState(
+      icon: Icons.error_outline,
+      title: S.of(context).g_key_aa_paymaster_load_failed,
+      action: AppButton(
+        label: S.of(context).g_key_aa_paymaster_retry,
+        icon: Icons.refresh,
+        variant: AppButtonVariant.secondary,
+        onPressed: _loadPaymasterOptions,
       ),
     );
   }
@@ -354,10 +304,10 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
     return Container(
       padding: EdgeInsets.all(AppSpacing.space6),
       decoration: BoxDecoration(
-        color: _themeColor(AppThemeKeys.itemBgColor),
+        color: AppColorTokens.of(context).bgSurface,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withAlpha(10),
+            color: AppColorTokens.shadow.withValues(alpha: 0.08),
             blurRadius: 8,
             offset: const Offset(0, -2),
           ),
@@ -368,24 +318,7 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
           children: [
             _buildSelectedPreview(),
             SizedBox(height: AppSpacing.space4),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _confirm,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColorTokens.of(context).brandFill,
-                  foregroundColor: Colors.white,
-                  padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-                  shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-                ),
-                child: Text(
-                  S.of(context).g_key_78,
-                  style: AppTypography.body.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
+            AppButton(label: S.of(context).g_key_78, onPressed: _confirm),
           ],
         ),
       ),
@@ -394,16 +327,23 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
 
   Widget _buildSelectedPreview() {
     final color = _getSelectedColor();
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: color.withAlpha(15),
-        borderRadius: AppRadius.brMd,
-        border: Border.all(color: color.withAlpha(30)),
-      ),
       child: Row(
         children: [
-          Icon(_getSelectedIcon(), size: AppSpacing.space6, color: color),
+          Container(
+            width: AppSpacing.space6,
+            height: AppSpacing.space6,
+            decoration: BoxDecoration(
+              color: color.withAlpha(25),
+              borderRadius: AppRadius.brMd,
+            ),
+            child: Icon(
+              _getSelectedIcon(),
+              size: AppSpacing.space6,
+              color: color,
+            ),
+          ),
           SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Column(
@@ -412,14 +352,14 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
                 Text(
                   S.of(context).g_key_aa_selected,
                   style: AppTypography.captionSm.copyWith(
-                    color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
+                    color: AppColorTokens.of(context).textSubtitle,
                   ),
                 ),
                 Text(
                   _getSelectedTitle(),
                   style: AppTypography.bodySm.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: _themeColor(AppThemeKeys.mainTextColor),
+                    color: AppColorTokens.of(context).textPrimary,
                   ),
                 ),
               ],
@@ -433,31 +373,18 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
   }
 
   Widget _buildFreeBadge() {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space2,
-        vertical: AppSpacing.space2,
-      ),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).success.withAlpha(30),
-        borderRadius: AppRadius.brSm,
-      ),
-      child: Text(
-        S.of(context).g_key_aa_free,
-        style: AppTypography.captionSm.copyWith(
-          fontWeight: FontWeight.w600,
-          color: AppColorTokens.of(context).success,
-        ),
-      ),
+    return AppBadge(
+      label: S.of(context).g_key_aa_free,
+      tone: AppBadgeTone.success,
     );
   }
 
   // ── Helpers ───────────────────────────────────────────────────────────────
 
   Color _getSelectedColor() => switch (_selectedOption.type) {
-    PaymasterType.none => _themeColor(AppThemeKeys.mainBlueColor),
+    PaymasterType.none => AppColorTokens.of(context).brand,
     PaymasterType.sponsored => AppColorTokens.of(context).success,
-    PaymasterType.erc20 => Colors.purple,
+    PaymasterType.erc20 => AppColorTokens.of(context).info,
   };
 
   IconData _getSelectedIcon() => switch (_selectedOption.type) {

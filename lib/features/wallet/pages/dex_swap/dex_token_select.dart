@@ -1,4 +1,3 @@
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/features/wallet/api/dex_swap_api.dart';
@@ -209,10 +208,7 @@ class _DexTokenSelectState extends State<DexTokenSelect> {
               decoration: InputDecoration(
                 hintText: S.of(context).g_key_dex_search_hint,
                 hintStyle: AppTypography.body.copyWith(
-                  color: AppColorTokens.resolve(
-                    context,
-                    AppThemeKeys.textFieldHintColor.name,
-                  ),
+                  color: AppColorTokens.of(context).textTertiary,
                 ),
                 prefixIcon: Icon(
                   Icons.search,
@@ -284,20 +280,13 @@ class _DexTokenSelectState extends State<DexTokenSelect> {
       return const Center(child: CircularProgressIndicator());
     }
     if (_error.isNotEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              _error,
-              style: TextStyle(color: AppColorTokens.of(context).danger),
-            ),
-            SizedBox(height: AppSpacing.space4),
-            TextButton(
-              onPressed: _loadTokens,
-              child: Text(S.of(context).g_key_aa_retry),
-            ),
-          ],
+      return AppEmptyState(
+        icon: Icons.error_outline,
+        title: _error,
+        action: AppButton(
+          label: S.of(context).g_key_aa_retry,
+          onPressed: _loadTokens,
+          expand: false,
         ),
       );
     }

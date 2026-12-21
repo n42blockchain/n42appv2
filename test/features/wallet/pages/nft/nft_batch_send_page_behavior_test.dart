@@ -46,7 +46,7 @@ void main() {
     expect(find.text(l10n.g_key_nft_no_items), findsOneWidget);
     expect(find.text('0 selected'), findsOneWidget);
     expect(
-      tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed,
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
       isNull,
     );
     expect(tester.takeException(), isNull);
@@ -82,7 +82,7 @@ void main() {
   ) async {
     final l10n = await openPage(tester, [_nft()]);
 
-    await tester.tap(find.byType(ElevatedButton));
+    await tester.tap(find.byType(FilledButton));
     await tester.pump();
 
     // The same copy is also the field's placeholder, so validation produces

@@ -108,49 +108,34 @@ class _PresetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isSelected = selected == preset;
-    final cardColor = sessionKeyPermissionColor(preset);
+    final cardColor = sessionKeyPermissionColor(context, preset);
 
-    return GestureDetector(
+    return AppCard(
       onTap: () => onChanged(preset),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.all(AppSpacing.space4),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? cardColor.withAlpha(18)
-              : AppColorTokens.of(context).bgBase,
-          borderRadius: AppRadius.brMd,
-          border: Border.all(
-            color: isSelected
-                ? cardColor
-                : AppColorTokens.of(context).border.withAlpha(30),
-            width: isSelected ? 2 : 1,
+      padding: EdgeInsets.all(AppSpacing.space4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildHeader(context, cardColor, isSelected),
+          SizedBox(height: AppSpacing.space4),
+          ...can.map(
+            (c) => _bullet(
+              context,
+              c,
+              Icons.check_circle_outline,
+              AppColorTokens.of(context).success,
+            ),
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHeader(context, cardColor, isSelected),
-            SizedBox(height: AppSpacing.space4),
-            ...can.map(
-              (c) => _bullet(
-                context,
-                c,
-                Icons.check_circle_outline,
-                AppColorTokens.of(context).success,
-              ),
+          ...cannot.map(
+            (c) => _bullet(
+              context,
+              c,
+              Icons.remove_circle_outline,
+              AppColorTokens.of(context).danger,
             ),
-            ...cannot.map(
-              (c) => _bullet(
-                context,
-                c,
-                Icons.remove_circle_outline,
-                AppColorTokens.of(context).danger,
-              ),
-            ),
-            if (isHighRisk) _buildHighRiskWarning(context),
-          ],
-        ),
+          ),
+          if (isHighRisk) _buildHighRiskWarning(context),
+        ],
       ),
     );
   }
@@ -159,11 +144,11 @@ class _PresetCard extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 20.0,
-          height: 20.0,
+          width: AppSpacing.space6,
+          height: AppSpacing.space6,
           decoration: BoxDecoration(
             color: cardColor.withAlpha(25),
-            borderRadius: AppRadius.brSm,
+            borderRadius: AppRadius.brMd,
           ),
           child: Icon(
             sessionKeyPermissionIcon(preset),
@@ -181,22 +166,14 @@ class _PresetCard extends StatelessWidget {
             ),
           ),
         ),
-        Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.space2,
-            vertical: 1.5,
-          ),
-          decoration: BoxDecoration(
-            color: presetInfo.riskColor.withAlpha(20),
-            borderRadius: AppRadius.brSm,
-          ),
-          child: Text(
-            riskLabel,
-            style: AppTypography.captionSm.copyWith(
-              fontWeight: FontWeight.w600,
-              color: presetInfo.riskColor,
-            ),
-          ),
+        AppBadge(
+          label: riskLabel,
+          tone: switch (preset) {
+            SessionKeyPermission.transfer => AppBadgeTone.success,
+            SessionKeyPermission.contractCall ||
+            SessionKeyPermission.approve => AppBadgeTone.warning,
+            SessionKeyPermission.full => AppBadgeTone.danger,
+          },
         ),
         SizedBox(width: AppSpacing.space2),
         if (isSelected)
@@ -206,23 +183,28 @@ class _PresetCard extends StatelessWidget {
   }
 
   Widget _buildHighRiskWarning(BuildContext context) {
-    final danger = AppColorTokens.of(context).danger;
+    final c = AppColorTokens.of(context);
+    final foreground = c.textOnTintOf(c.danger, alpha: 0.12);
     return Padding(
       padding: EdgeInsets.only(top: AppSpacing.space2),
       child: Container(
         padding: EdgeInsets.all(AppSpacing.space2),
         decoration: BoxDecoration(
-          color: danger.withAlpha(15),
-          borderRadius: AppRadius.brSm,
+          color: c.danger.withValues(alpha: 0.12),
+          borderRadius: AppRadius.brMd,
         ),
         child: Row(
           children: [
-            Icon(Icons.warning_amber, size: AppSpacing.space4, color: danger),
+            Icon(
+              Icons.warning_amber,
+              size: AppSpacing.space4,
+              color: foreground,
+            ),
             SizedBox(width: AppSpacing.space2),
             Expanded(
               child: Text(
                 S.of(context).g_key_aa_session_risk_warning,
-                style: AppTypography.captionSm.copyWith(color: danger),
+                style: AppTypography.captionSm.copyWith(color: foreground),
               ),
             ),
           ],

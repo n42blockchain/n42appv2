@@ -40,15 +40,8 @@ class EnsCreateSubdomainSheet extends StatefulWidget {
     required EnsRegistrationService ensService,
     required VoidCallback onCreated,
   }) {
-    return showModalBottomSheet(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppSpacing.space6),
-        ),
-      ),
+    return showAppSheet(
+      context,
       builder: (_) => EnsCreateSubdomainSheet(
         parentName: parentName,
         walletAddress: walletAddress,
@@ -161,28 +154,24 @@ class _EnsCreateSubdomainSheetState extends State<EnsCreateSubdomainSheet> {
     return PopScope(
       canPop: canDismissEnsSubdomainSheet(_creating),
       child: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom,
-          ),
-          child: SingleChildScrollView(
-            padding: EdgeInsets.all(AppSpacing.space6),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildHeader(context),
-                SizedBox(height: AppSpacing.space2),
-                _buildPreview(context),
-                SizedBox(height: AppSpacing.space2),
-                _buildLabelField(context),
-                SizedBox(height: AppSpacing.space4),
-                _buildOwnerField(context),
-                SizedBox(height: AppSpacing.space6),
-                _buildCreateButton(context),
-                SizedBox(height: AppSpacing.space2),
-              ],
-            ),
+        top: false,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(AppSpacing.space6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildHeader(context),
+              SizedBox(height: AppSpacing.space2),
+              _buildPreview(context),
+              SizedBox(height: AppSpacing.space2),
+              _buildLabelField(context),
+              SizedBox(height: AppSpacing.space4),
+              _buildOwnerField(context),
+              SizedBox(height: AppSpacing.space6),
+              _buildCreateButton(context),
+              SizedBox(height: AppSpacing.space2),
+            ],
           ),
         ),
       ),
@@ -221,7 +210,7 @@ class _EnsCreateSubdomainSheetState extends State<EnsCreateSubdomainSheet> {
       ),
       decoration: BoxDecoration(
         color: widget.domainChain.color.withAlpha(20),
-        borderRadius: BorderRadius.circular(AppSpacing.space2),
+        borderRadius: AppRadius.brPill,
       ),
       child: Text(
         '$label.${widget.parentName}',
@@ -243,7 +232,10 @@ class _EnsCreateSubdomainSheetState extends State<EnsCreateSubdomainSheet> {
         labelText: S.of(context).g_key_ens_subdomain_label,
         hintText: S.of(context).g_key_ens_subdomain_label_hint,
         errorText: _labelError,
-        border: OutlineInputBorder(borderRadius: AppRadius.brMd),
+        border: OutlineInputBorder(
+          borderRadius: AppRadius.brMd,
+          borderSide: BorderSide(color: AppColorTokens.of(context).border),
+        ),
         suffixText: '.${widget.parentName}',
         suffixStyle: AppTypography.caption.copyWith(
           color: widget.domainChain.color,
@@ -261,41 +253,20 @@ class _EnsCreateSubdomainSheetState extends State<EnsCreateSubdomainSheet> {
         labelText: S.of(context).g_key_ens_subdomain_owner,
         hintText: S.of(context).g_key_ens_subdomain_owner_hint,
         errorText: _ownerError,
-        border: OutlineInputBorder(borderRadius: AppRadius.brMd),
+        border: OutlineInputBorder(
+          borderRadius: AppRadius.brMd,
+          borderSide: BorderSide(color: AppColorTokens.of(context).border),
+        ),
       ),
       style: AppTypography.caption,
     );
   }
 
   Widget _buildCreateButton(BuildContext context) {
-    return SizedBox(
-      height: AppTouch.target,
-      child: ElevatedButton(
-        onPressed: _creating ? null : _onCreate,
-        style: ElevatedButton.styleFrom(
-          // Chain hue darkened until the white label reaches 4.5:1.
-          backgroundColor: AppContrast.fillForWhiteText(
-            widget.domainChain.color,
-          ),
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-        ),
-        child: _creating
-            ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
-                ),
-              )
-            : Text(
-                S.of(context).g_key_ens_subdomain_create,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-      ),
+    return AppButton(
+      label: S.of(context).g_key_ens_subdomain_create,
+      onPressed: _creating ? null : _onCreate,
+      loading: _creating,
     );
   }
 }

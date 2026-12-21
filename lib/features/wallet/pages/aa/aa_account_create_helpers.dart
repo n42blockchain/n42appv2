@@ -7,20 +7,15 @@ part of 'aa_account_create_page.dart';
 /// form widgets can access these helpers directly.
 mixin _AAAccountCreateHelpersMixin on State<AAAccountCreatePage> {
   Color _getTypeColor(SmartAccountType type) {
-    switch (type) {
-      case SmartAccountType.simpleAccount:
-        return const Color(0xFF5E97F6);
-      case SmartAccountType.simple7702Account:
-        return const Color(0xFF9333EA);
-      case SmartAccountType.safe:
-        return const Color(0xFF12A87B);
-      case SmartAccountType.kernel:
-        return const Color(0xFF8B5CF6);
-      case SmartAccountType.biconomy:
-        return const Color(0xFFFF6B4A);
-      case SmartAccountType.custom:
-        return const Color(0xFF6B7280);
-    }
+    final c = AppColorTokens.of(context);
+    return switch (type) {
+      SmartAccountType.simpleAccount => c.info,
+      SmartAccountType.simple7702Account => c.brand,
+      SmartAccountType.safe => c.success,
+      SmartAccountType.kernel => c.warning,
+      SmartAccountType.biconomy => c.danger,
+      SmartAccountType.custom => c.textTertiary,
+    };
   }
 
   IconData _getTypeIcon(SmartAccountType type) {

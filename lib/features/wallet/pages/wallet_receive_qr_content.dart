@@ -159,15 +159,7 @@ extension _WalletReceiveQrContent on _WalletReceiveQrState {
     );
   }
 
-  Widget buildInteractionArea({
-    required Color mainText,
-    required Color blueColor,
-  }) {
-    final btnRadius = AppRadius.brMd;
-    final btnPadding = EdgeInsets.symmetric(vertical: AppSpacing.space8);
-    final btnTextStyle = AppTypography.headline;
-    final iconSize = 18.0;
-
+  Widget buildInteractionArea({required Color mainText}) {
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.space16,
@@ -176,31 +168,18 @@ extension _WalletReceiveQrContent on _WalletReceiveQrState {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ElevatedButton.icon(
+          AppButton(
+            label: S.of(context).g_key_119,
+            icon: Icons.copy_outlined,
             onPressed: copyAddress,
-            icon: Icon(Icons.copy_outlined, size: iconSize),
-            label: Text(S.of(context).g_key_119),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppContrast.fillForWhiteText(blueColor),
-              foregroundColor: Colors.white,
-              padding: btnPadding,
-              shape: RoundedRectangleBorder(borderRadius: btnRadius),
-              textStyle: btnTextStyle,
-            ),
           ),
           SizedBox(height: AppSpacing.space6),
 
-          OutlinedButton.icon(
+          AppButton(
+            label: S.of(context).g_key_share_link,
+            icon: Icons.link_rounded,
+            variant: AppButtonVariant.secondary,
             onPressed: shareLink,
-            icon: Icon(Icons.link_rounded, size: iconSize),
-            label: Text(S.of(context).g_key_share_link),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: blueColor,
-              side: BorderSide(color: blueColor, width: 1.2),
-              padding: btnPadding,
-              shape: RoundedRectangleBorder(borderRadius: btnRadius),
-              textStyle: btnTextStyle,
-            ),
           ),
           SizedBox(height: AppSpacing.space8),
 
@@ -213,22 +192,16 @@ extension _WalletReceiveQrContent on _WalletReceiveQrState {
           ),
           SizedBox(height: AppSpacing.space4),
 
-          _buildAmountField(mainText: mainText, blueColor: blueColor),
+          _buildAmountField(),
         ],
       ),
     );
   }
 
-  Widget _buildAmountField({
-    required Color mainText,
-    required Color blueColor,
-  }) {
-    final radius = AppRadius.brMd;
-    final defaultSide = BorderSide(color: AppColorTokens.of(context).border);
-    final textStyle = AppTypography.body.copyWith(color: mainText);
-
-    return TextField(
+  Widget _buildAmountField() {
+    return AppTextField(
       controller: amountCtrl,
+      hint: '0.0',
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: [
         FilteringTextInputFormatter.allow(_amountInputRegex),
@@ -236,38 +209,13 @@ extension _WalletReceiveQrContent on _WalletReceiveQrState {
           (_selectedTokenModel ?? _selectedChainModel).config.decimals,
         ),
       ],
-      style: textStyle,
-      decoration: InputDecoration(
-        hintText: '0.0',
-        hintStyle: textStyle.copyWith(color: mainText.withValues(alpha: 0.35)),
-        suffixIcon: amountCtrl.text.isNotEmpty
-            ? IconButton(
-                tooltip: S.of(context).g_a11y_clear,
-                icon: Icon(
-                  Icons.clear,
-                  size: 18.0,
-                  color: mainText.withValues(alpha: 0.5),
-                ),
-                onPressed: amountCtrl.clear,
-              )
-            : null,
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space8,
-          vertical: AppSpacing.space6,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: radius,
-          borderSide: defaultSide,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: radius,
-          borderSide: defaultSide,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: radius,
-          borderSide: BorderSide(color: blueColor, width: 1.5),
-        ),
-      ),
+      suffix: amountCtrl.text.isNotEmpty
+          ? IconButton(
+              tooltip: S.of(context).g_a11y_clear,
+              icon: const Icon(Icons.clear, size: 18),
+              onPressed: amountCtrl.clear,
+            )
+          : null,
     );
   }
 }

@@ -358,13 +358,15 @@ class _EmptyState extends StatelessWidget {
                 style: AppTypography.captionSm.copyWith(color: subColor),
               ),
               SizedBox(height: AppSpacing.space6),
-              OutlinedButton.icon(
+              AppButton(
                 key: const ValueKey<String>('market_retry_button'),
+                label: S.of(context).g_key_retry,
                 onPressed: onRefresh == null
                     ? null
                     : () => unawaited(onRefresh!()),
-                icon: Icon(Icons.refresh, size: 9.0),
-                label: Text(S.of(context).g_key_retry),
+                icon: Icons.refresh,
+                variant: AppButtonVariant.secondary,
+                expand: false,
               ),
             ],
           ],

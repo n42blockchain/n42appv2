@@ -135,8 +135,8 @@ void main() {
     final label = S
         .of(tester.element(find.byType(BatchTransferPage)))
         .g_key_batch_continue;
-    final continueButton = tester.widget<ElevatedButton>(
-      find.widgetWithText(ElevatedButton, label),
+    final continueButton = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, label),
     );
 
     expect(continueButton.onPressed, isNull);

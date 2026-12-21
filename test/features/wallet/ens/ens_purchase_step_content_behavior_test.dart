@@ -174,7 +174,7 @@ void main() {
 
     await tester.pumpWidget(actionFor(2));
     expect(
-      tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed,
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
       isNull,
     );
 

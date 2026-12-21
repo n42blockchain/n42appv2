@@ -30,13 +30,14 @@ class EnsSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorTokens.of(context);
     return Container(
       padding: EdgeInsets.all(AppSpacing.space6),
       decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
+        color: c.bgSurface,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withAlpha(10),
+            color: AppColorTokens.shadow.withValues(alpha: 0.08),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -101,24 +102,8 @@ class EnsSearchBar extends StatelessWidget {
               ),
             ),
           ),
-          // .eth 后缀标签
-          Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space4,
-              vertical: AppSpacing.space2,
-            ),
-            decoration: BoxDecoration(
-              color: AppColorTokens.of(context).brand.withAlpha(20),
-              borderRadius: AppRadius.brSm,
-            ),
-            child: Text(
-              '.eth',
-              style: AppTypography.bodySm.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppColorTokens.of(context).brand,
-              ),
-            ),
-          ),
+          // .eth 后缀标签（只读状态，走设计系统徽章）
+          AppBadge(label: '.eth', tone: AppBadgeTone.brand),
           SizedBox(width: AppSpacing.space4),
         ],
       ),

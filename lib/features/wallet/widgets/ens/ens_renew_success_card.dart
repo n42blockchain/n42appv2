@@ -61,15 +61,8 @@ class _EnsRenewSuccessCardState extends State<EnsRenewSuccessCard> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space8),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).success.withAlpha(20),
-        borderRadius: AppRadius.brMd,
-        border: Border.all(
-          color: AppColorTokens.of(context).success.withAlpha(50),
-        ),
-      ),
       child: Column(
         children: [
           Icon(
@@ -102,8 +95,8 @@ class _EnsRenewSuccessCardState extends State<EnsRenewSuccessCard> {
                 vertical: AppSpacing.space2,
               ),
               decoration: BoxDecoration(
-                color: AppColorTokens.of(context).success.withAlpha(20),
-                borderRadius: AppRadius.brSm,
+                color: AppColorTokens.of(context).disabledBg,
+                borderRadius: AppRadius.brPill,
               ),
               child: Text(
                 S
@@ -113,7 +106,7 @@ class _EnsRenewSuccessCardState extends State<EnsRenewSuccessCard> {
                     ),
                 style: AppTypography.caption.copyWith(
                   fontFamily: 'monospace',
-                  color: AppColorTokens.of(context).textSubtitle,
+                  color: AppColorTokens.of(context).textSecondary,
                 ),
               ),
             ),
@@ -121,7 +114,7 @@ class _EnsRenewSuccessCardState extends State<EnsRenewSuccessCard> {
           // 到期提醒开关
           if (widget.renewResult.newExpiresAt != null) ...[
             SizedBox(height: AppSpacing.space4),
-            Divider(color: AppColorTokens.of(context).success.withAlpha(50)),
+            Divider(color: AppColorTokens.of(context).border),
             SizedBox(height: AppSpacing.space2),
             Row(
               children: [

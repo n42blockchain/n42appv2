@@ -84,56 +84,44 @@ class _WalletCoinMarketPreviewState extends State<WalletCoinMarketPreview> {
 
     final textColor = AppColorTokens.of(context).textPrimary;
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
-    final blueColor = AppColorTokens.of(context).brand;
     final isUp = widget.priceChange24h >= 0;
     final c = AppColorTokens.of(context);
     final trendColor = isUp ? c.success : c.danger;
 
-    final radius = BorderRadius.circular(AppSpacing.space4);
-    // Material + InkWell instead of a bare GestureDetector: the card had no
-    // pressed state.
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.space8,
         vertical: AppSpacing.space4,
       ),
-      child: Material(
-        color: AppColorTokens.of(context).bgSurface,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(color: trendColor.withAlpha(40)),
-        ),
-        child: InkWell(
-          onTap: _navigateToMarketCoinInfo,
-          borderRadius: radius,
-          child: Padding(
-            padding: EdgeInsets.all(10.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: AppCard(
+        onTap: _navigateToMarketCoinInfo,
+        padding: EdgeInsets.all(AppSpacing.space6),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Row 1: Sparkline + 24h change badge
+            Row(
               children: [
-                // Row 1: Sparkline + 24h change badge
-                Row(
-                  children: [
-                    Expanded(child: _buildSparkline(trendColor)),
-                    SizedBox(width: AppSpacing.space4),
-                    _buildChangeBadge(trendColor),
-                  ],
-                ),
-                SizedBox(height: 6.0),
-                // Row 2: Market Cap | 24h Volume
-                _buildMetricsRow(subtitleColor, textColor),
-                SizedBox(height: AppSpacing.space2),
-                // Bottom: link
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    S.of(context).g_ui_view_market,
-                    style: AppTypography.caption.copyWith(color: blueColor),
-                  ),
-                ),
+                Expanded(child: _buildSparkline(trendColor)),
+                SizedBox(width: AppSpacing.space4),
+                _buildChangeBadge(),
               ],
             ),
-          ),
+            SizedBox(height: AppSpacing.space6),
+            // Row 2: Market Cap | 24h Volume
+            _buildMetricsRow(subtitleColor, textColor),
+            SizedBox(height: AppSpacing.space2),
+            // Bottom: link
+            Align(
+              alignment: Alignment.centerRight,
+              child: AppButton(
+                label: S.of(context).g_ui_view_market,
+                variant: AppButtonVariant.text,
+                expand: false,
+                onPressed: _navigateToMarketCoinInfo,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -177,28 +165,13 @@ class _WalletCoinMarketPreviewState extends State<WalletCoinMarketPreview> {
     );
   }
 
-  Widget _buildChangeBadge(Color trendColor) {
+  Widget _buildChangeBadge() {
     final sign = widget.priceChange24h >= 0 ? '+' : '';
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: 6.0,
-        vertical: AppSpacing.space2,
-      ),
-      decoration: BoxDecoration(
-        color: trendColor.withAlpha(20),
-        borderRadius: BorderRadius.circular(AppSpacing.space2),
-      ),
-      child: Text(
-        '$sign${widget.priceChange24h.toStringAsFixed(2)}%',
-        // Raw system green on its 8% tint is about 2:1; keep the hue and
-        // reach 4.5:1.
-        style: AppTypography.caption.copyWith(
-          fontWeight: FontWeight.w600,
-          color: AppContrast.textOnTint(trendColor, [
-            AppColorTokens.of(context).bgSurface,
-          ], dark: Theme.of(context).brightness == Brightness.dark),
-        ),
-      ),
+    return AppBadge(
+      label: '$sign${widget.priceChange24h.toStringAsFixed(2)}%',
+      tone: widget.priceChange24h >= 0
+          ? AppBadgeTone.success
+          : AppBadgeTone.danger,
     );
   }
 

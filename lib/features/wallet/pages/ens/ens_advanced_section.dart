@@ -15,12 +15,8 @@ class EnsAdvancedSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

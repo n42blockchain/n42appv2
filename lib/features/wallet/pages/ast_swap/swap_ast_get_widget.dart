@@ -3,7 +3,6 @@ import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:flutter/material.dart';
 
 /// 兑换页"您获得"区域，包含输入框和 N 代币余额显示。
@@ -34,7 +33,7 @@ class SwapAstGetWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textColor = AppColorTokens.of(context).textItem;
+    final textColor = AppColorTokens.of(context).textPrimary;
 
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,10 +59,7 @@ class SwapAstGetWidget extends StatelessWidget {
                   decoration: InputDecoration(
                     hintText: S.of(context).g_key_44,
                     hintStyle: AppTypography.displayLg.copyWith(
-                      color: AppColorTokens.resolve(
-                        context,
-                        AppThemeKeys.textFieldHintColor.name,
-                      ),
+                      color: AppColorTokens.of(context).textTertiary,
                     ),
                     // Clear every state: the global theme installs underline
                     // borders that otherwise leak into these borderless fields.
@@ -96,19 +92,17 @@ class SwapAstGetWidget extends StatelessWidget {
 
     if (embedded) return content;
 
-    return Container(
-      margin: EdgeInsets.only(
+    return Padding(
+      padding: EdgeInsets.only(
         top: AppSpacing.space4,
         bottom: AppSpacing.space8,
         left: AppSpacing.space8,
         right: AppSpacing.space8,
       ),
-      padding: EdgeInsets.all(AppSpacing.space8),
-      decoration: BoxDecoration(
-        color: AppColorTokens.resolve(context, AppThemeKeys.itemBgColor5.name),
-        borderRadius: AppRadius.brSm,
+      child: AppCard(
+        padding: EdgeInsets.all(AppSpacing.space8),
+        child: content,
       ),
-      child: content,
     );
   }
 
@@ -123,10 +117,10 @@ class SwapAstGetWidget extends StatelessWidget {
         horizontal: AppSpacing.space4,
         vertical: AppSpacing.space2,
       ),
+      // Fixed target token: borderless V3 pill, not a fake selector.
       decoration: BoxDecoration(
-        color: tokens.bgElevated,
+        color: tokens.disabledBg,
         borderRadius: AppRadius.brPill,
-        border: Border.all(color: tokens.border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

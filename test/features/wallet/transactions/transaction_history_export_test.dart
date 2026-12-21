@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart';
 import 'package:n42_wallet/core/storage/sp_util.dart';
 import 'package:n42_wallet/features/wallet/data/transaction_history_csv.dart';
@@ -161,8 +162,8 @@ void main() {
     await mount(tester);
     await tester.tap(find.byIcon(Icons.filter_list));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, S.current.g_key_t_3));
-    await tester.tap(find.widgetWithText(ElevatedButton, S.current.g_key_78));
+    await tester.tap(find.widgetWithText(AppFilterChip, S.current.g_key_t_3));
+    await tester.tap(find.widgetWithText(AppButton, S.current.g_key_78));
     await tester.pumpAndSettle();
     await startExport(tester);
     expect(find.byIcon(Icons.download_outlined), findsNothing);

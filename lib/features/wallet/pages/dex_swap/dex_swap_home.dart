@@ -855,13 +855,8 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
   Widget _buildExchangeCard(BuildContext context) {
     final s = S.of(context);
     final c = AppColorTokens.of(context);
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        color: c.bgElevated,
-        borderRadius: AppRadius.brMd,
-        border: Border.all(color: c.border.withValues(alpha: 0.5)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -938,12 +933,12 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
           }),
           foregroundColor: WidgetStateProperty.resolveWith((states) {
             return states.contains(WidgetState.selected)
-                ? Colors.white
+                ? colors.onBrandFill
                 : colors.textSubtitle;
           }),
-          side: WidgetStateProperty.all(
-            BorderSide(color: colors.border.withAlpha(60), width: 0.5),
-          ),
+          // V3: no outline. Selected/unselected are separated by fill color
+          // (brandFill vs bgSurface), not by a stroke.
+          side: WidgetStateProperty.all(BorderSide.none),
           shape: WidgetStateProperty.all(
             RoundedRectangleBorder(borderRadius: AppRadius.brMd),
           ),

@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet/aa/models/smart_account.dart';
 import 'package:n42_wallet/features/wallet/aa/repository/session_key_repository.dart';
 
@@ -108,35 +107,24 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
     _ => S.of(context).g_key_aa_session_30d,
   };
 
-  Color _themeColor(String key) => AppColorTokens.resolve(context, key);
-
   @override
   Widget build(BuildContext context) {
     return DraggableScrollableSheet(
       initialChildSize: 0.92,
       minChildSize: 0.6,
       maxChildSize: 0.96,
-      builder: (context, scrollController) => Container(
-        decoration: BoxDecoration(
-          color: _themeColor(AppThemeKeys.itemBgColor.name),
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppSpacing.space6),
-          ),
-        ),
-        child: Column(
-          children: [
-            _buildDragHandle(),
-            _buildTitle(context),
-            Expanded(
-              child: ListView(
-                controller: scrollController,
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
-                children: _buildFormBody(context),
-              ),
+      builder: (context, scrollController) => Column(
+        children: [
+          _buildTitle(context),
+          Expanded(
+            child: ListView(
+              controller: scrollController,
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
+              children: _buildFormBody(context),
             ),
-            _buildCreateButton(),
-          ],
-        ),
+          ),
+          _buildCreateButton(),
+        ],
       ),
     );
   }
@@ -204,22 +192,6 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
     ];
   }
 
-  Widget _buildDragHandle() {
-    return Padding(
-      padding: EdgeInsets.only(top: 6.0),
-      child: Center(
-        child: Container(
-          width: 20.0,
-          height: 2.0,
-          decoration: BoxDecoration(
-            color: AppColorTokens.of(context).textTertiary.withAlpha(50),
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildTitle(BuildContext context) {
     return Padding(
       padding: EdgeInsets.symmetric(
@@ -233,7 +205,7 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
               S.of(context).g_key_aa_create_session,
               style: AppTypography.headline.copyWith(
                 fontWeight: FontWeight.w600,
-                color: _themeColor(AppThemeKeys.mainTextColor.name),
+                color: AppColorTokens.of(context).textPrimary,
               ),
             ),
           ),
@@ -252,65 +224,28 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
       title,
       style: AppTypography.bodySm.copyWith(
         fontWeight: FontWeight.w600,
-        color: _themeColor(AppThemeKeys.mainTextColor.name),
+        color: AppColorTokens.of(context).textPrimary,
       ),
     );
   }
 
   Widget _buildLabelField() {
-    return TextFormField(
+    return AppTextField(
       controller: _labelCtrl,
-      focusNode: _labelFocus,
-      decoration: InputDecoration(
-        hintText: S.of(context).g_key_aa_session_dapp_hint,
-        prefixIcon: const Icon(Icons.label_outline),
-        border: OutlineInputBorder(borderRadius: AppRadius.brMd),
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space4,
-          vertical: AppSpacing.space4,
-        ),
-      ),
-      textInputAction: TextInputAction.done,
-      onFieldSubmitted: (_) => _labelFocus.unfocus(),
+      hint: S.of(context).g_key_aa_session_dapp_hint,
+      onSubmitted: (_) => _labelFocus.unfocus(),
     );
   }
 
   Widget _buildExpiryChips() {
-    final blueColor = _themeColor(AppThemeKeys.mainBlueColor.name);
-    final c = AppColorTokens.of(context);
-
     return Wrap(
       spacing: AppSpacing.space2,
+      runSpacing: AppSpacing.space2,
       children: _expiryOptions.map((opt) {
-        final isSelected = _expiry == opt.duration;
-        return AppTapArea(
-          onTap: () => setState(() => _expiry = opt.duration),
-          borderRadius: AppRadius.brMd,
-          child: Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space4,
-              vertical: AppSpacing.space2,
-            ),
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? blueColor.withAlpha(25)
-                  : c.textTertiary.withAlpha(15),
-              borderRadius: AppRadius.brMd,
-              border: Border.all(
-                color: isSelected ? blueColor : c.border.withAlpha(40),
-                width: isSelected ? 2 : 1,
-              ),
-            ),
-            child: Text(
-              _expiryI18n(opt.duration),
-              style: AppTypography.caption.copyWith(
-                fontWeight: FontWeight.w600,
-                color: isSelected
-                    ? c.brandOnTint
-                    : _themeColor(AppThemeKeys.itemSubtitleTextColor.name),
-              ),
-            ),
-          ),
+        return AppFilterChip(
+          label: _expiryI18n(opt.duration),
+          selected: _expiry == opt.duration,
+          onSelected: (_) => setState(() => _expiry = opt.duration),
         );
       }).toList(),
     );
@@ -318,37 +253,13 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
 
   Widget _buildCreateButton() {
     final canCreate = _riskConfirmed && !_isSaving;
-    return Container(
+    return Padding(
       padding: EdgeInsets.all(AppSpacing.space6),
       child: SafeArea(
-        child: SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: canCreate ? _submit : null,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColorTokens.of(context).brandFill,
-              foregroundColor: Colors.white,
-              disabledBackgroundColor: AppColorTokens.of(context).textTertiary
-                  .withAlpha(50),
-              padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-              shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-            ),
-            child: _isSaving
-                ? SizedBox(
-                    height: AppSpacing.space6,
-                    width: AppSpacing.space6,
-                    child: const CircularProgressIndicator(
-                      color: Colors.white,
-                      strokeWidth: 2,
-                    ),
-                  )
-                : Text(
-                    S.of(context).g_key_aa_create_session,
-                    style: AppTypography.body.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-          ),
+        child: AppButton(
+          label: S.of(context).g_key_aa_create_session,
+          onPressed: canCreate ? _submit : null,
+          loading: _isSaving,
         ),
       ),
     );

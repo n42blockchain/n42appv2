@@ -35,6 +35,7 @@ class AppButton extends StatelessWidget {
     this.loading = false,
     this.icon,
     this.expand = true,
+    this.child,
   });
 
   final String label;
@@ -48,6 +49,11 @@ class AppButton extends StatelessWidget {
   /// 是否占满宽度（默认 true）。
   final bool expand;
 
+  /// 自定义内容（如 spinner + 文字、图标 + 状态）。提供时优先于 [label] /
+  /// [loading] 生成的默认内容，按钮外观仍由 [variant] 统一。
+  /// 用于替代各模块里带自定义 child 的裸 ElevatedButton。
+  final Widget? child;
+
   @override
   Widget build(BuildContext context) {
     final c = AppColorTokens.of(context);
@@ -57,13 +63,15 @@ class AppButton extends StatelessWidget {
     final shape = RoundedRectangleBorder(borderRadius: AppRadius.brLg);
     final minSize = Size(expand ? double.infinity : 44, 44);
 
-    final Widget child = loading
-        ? const SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          )
-        : _label();
+    final Widget child =
+        this.child ??
+        (loading
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : _label());
 
     final button = switch (variant) {
       AppButtonVariant.primary => FilledButton(

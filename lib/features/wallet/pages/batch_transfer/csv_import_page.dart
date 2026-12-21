@@ -59,21 +59,15 @@ class _CsvImportPageState extends State<CsvImportPage>
 
   @override
   Widget build(BuildContext context) {
-    final blue = AppColorTokens.of(context).brand;
     return Scaffold(
       appBar: AppBar(
         title: Text(S.of(context).g_key_batch_import_csv),
         actions: [
-          TextButton(
+          AppButton(
+            label: S.of(context).g_key_batch_done,
             onPressed: _hasContent ? _importData : null,
-            child: Text(
-              S.of(context).g_key_batch_done,
-              style: TextStyle(
-                color: _hasContent
-                    ? blue
-                    : AppColorTokens.of(context).textTertiary,
-              ),
-            ),
+            variant: AppButtonVariant.text,
+            expand: false,
           ),
         ],
       ),
@@ -136,7 +130,7 @@ class _CsvImportPageState extends State<CsvImportPage>
         color: itemBg,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
+            color: AppColorTokens.shadow.withValues(alpha: 0.06),
             blurRadius: 8,
             offset: const Offset(0, -2),
           ),
@@ -165,28 +159,20 @@ class _CsvImportPageState extends State<CsvImportPage>
             Row(
               children: [
                 Expanded(
-                  child: OutlinedButton(
+                  child: AppButton(
+                    label: S.of(context).g_key_batch_clear_all,
                     onPressed: _hasContent ? _clearInput : null,
-                    child: Text(S.of(context).g_key_batch_clear_all),
+                    variant: AppButtonVariant.secondary,
                   ),
                 ),
                 SizedBox(width: AppSpacing.space4),
                 Expanded(
                   flex: 2,
-                  child: ElevatedButton(
+                  child: AppButton(
+                    label: S.of(context).g_ui_import_valid(_validLineCount),
                     onPressed: _hasContent && _validLineCount > 0
                         ? _importData
                         : null,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColorTokens.of(context).brandFill,
-                      foregroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(
-                        vertical: AppSpacing.space4,
-                      ),
-                    ),
-                    child: Text(
-                      S.of(context).g_ui_import_valid(_validLineCount),
-                    ),
                   ),
                 ),
               ],

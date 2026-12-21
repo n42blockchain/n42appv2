@@ -357,8 +357,8 @@ void main() {
       await pumpRenewPage(tester);
       await tester.pumpAndSettle();
 
-      final renewButton = tester.widget<ElevatedButton>(
-        find.widgetWithText(ElevatedButton, S.current.g_key_ens_confirm_renew),
+      final renewButton = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, S.current.g_key_ens_confirm_renew),
       );
       expect(renewButton.onPressed, isNull);
       expect(find.byType(CircularProgressIndicator), findsNothing);
@@ -366,8 +366,8 @@ void main() {
       await tester.tap(find.textContaining('+2'));
       await tester.pumpAndSettle();
 
-      final retriedRenewButton = tester.widget<ElevatedButton>(
-        find.widgetWithText(ElevatedButton, S.current.g_key_ens_confirm_renew),
+      final retriedRenewButton = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, S.current.g_key_ens_confirm_renew),
       );
       expect(retriedRenewButton.onPressed, isNotNull);
       expect(priceAttempts, 2);

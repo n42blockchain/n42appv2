@@ -5,50 +5,25 @@ part of 'aa_home_page.dart';
 /// Extracted from the main file to keep each file under 500 lines.
 /// All methods here are private extensions of [_AAHomePageState].
 extension _AAHomePageWidgets on _AAHomePageState {
-  static const _kAccentColor = Color(0xFF6366F1);
-  static const _kSecondaryAccent = Color(0xFF8B5CF6);
-  static const _kBlue = Color(0xFF5E97F6);
-  static const _kOrange = Color(0xFFFF9800);
-  static const _kGreen = Color(0xFF4CAF50);
-
   Color _mainTextColor() => AppColorTokens.of(context).textPrimary;
 
   Color _subtitleTextColor() => AppColorTokens.of(context).textSubtitle;
 
-  Color _itemBgColor() => AppColorTokens.of(context).bgSurface;
-
   Widget buildHeaderCard() {
-    return Container(
+    final c = AppColorTokens.of(context);
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            _kAccentColor.withAlpha(30),
-            _kSecondaryAccent.withAlpha(15),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: AppRadius.brLg,
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                width: 28.0,
-                height: 28.0,
-                decoration: BoxDecoration(
-                  color: _kAccentColor.withAlpha(30),
-                  borderRadius: AppRadius.brMd,
-                ),
-                child: Center(
-                  child: Icon(
-                    Icons.account_balance_wallet,
-                    size: AppSpacing.space8,
-                    color: _kAccentColor,
-                  ),
+              _iconBox(
+                c.brand,
+                Icon(
+                  Icons.account_balance_wallet,
+                  size: AppSpacing.space8,
+                  color: c.brand,
                 ),
               ),
               SizedBox(width: AppSpacing.space4),
@@ -80,19 +55,19 @@ extension _AAHomePageWidgets on _AAHomePageState {
             Icons.local_gas_station_outlined,
             S.of(context).g_key_aa_benefit_gas_title,
             S.of(context).g_key_aa_benefit_gas_desc,
-            _kBlue,
+            c.info,
           ),
           buildBenefitCard(
             Icons.layers_outlined,
             S.of(context).g_key_aa_benefit_batch_title,
             S.of(context).g_key_aa_benefit_batch_desc,
-            _kOrange,
+            c.warning,
           ),
           buildBenefitCard(
             Icons.people_outline,
             S.of(context).g_key_aa_benefit_recovery_title,
             S.of(context).g_key_aa_benefit_recovery_desc,
-            _kGreen,
+            c.success,
           ),
         ],
       ),
@@ -110,12 +85,7 @@ extension _AAHomePageWidgets on _AAHomePageState {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _iconBox(
-            20.0,
-            AppSpacing.space2,
-            color,
-            Icon(icon, size: AppSpacing.space6, color: color),
-          ),
+          _iconBox(color, Icon(icon, size: AppSpacing.space6, color: color)),
           SizedBox(width: AppSpacing.space2),
           Expanded(
             child: Column(
@@ -145,6 +115,7 @@ extension _AAHomePageWidgets on _AAHomePageState {
 
   Widget buildFeatureCards() {
     final canUseAa = _hasOwnerAddress;
+    final c = AppColorTokens.of(context);
 
     return Row(
       children: [
@@ -153,7 +124,7 @@ extension _AAHomePageWidgets on _AAHomePageState {
             icon: Icons.send,
             title: S.of(context).g_key_48,
             subtitle: S.of(context).g_key_aa_send_desc,
-            color: _kBlue,
+            color: c.info,
             onTap: canUseAa && accounts.isNotEmpty
                 ? () => navigateToSend(accounts.first)
                 : null,
@@ -162,13 +133,13 @@ extension _AAHomePageWidgets on _AAHomePageState {
                 : S.of(context).g_key_bridge_chain_not_supported,
           ),
         ),
-        SizedBox(width: AppSpacing.space2),
+        SizedBox(width: AppSpacing.space4),
         Expanded(
           child: buildFeatureCard(
             icon: Icons.layers,
             title: S.of(context).g_key_aa_batch,
             subtitle: S.of(context).g_key_aa_batch_desc,
-            color: _kOrange,
+            color: c.warning,
             onTap: canUseAa && accounts.isNotEmpty
                 ? () => navigateToBatchTransaction(accounts.first)
                 : null,
@@ -183,6 +154,7 @@ extension _AAHomePageWidgets on _AAHomePageState {
 
   Widget buildAdvancedFeatures() {
     final canUseAa = _hasOwnerAddress;
+    final c = AppColorTokens.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -194,12 +166,12 @@ extension _AAHomePageWidgets on _AAHomePageState {
             color: _mainTextColor(),
           ),
         ),
-        SizedBox(height: AppSpacing.space2),
+        SizedBox(height: AppSpacing.space4),
         buildFeatureCard(
           icon: Icons.key,
           title: S.of(context).g_key_aa_session_keys,
           subtitle: S.of(context).g_key_aa_session_keys_desc,
-          color: _kSecondaryAccent,
+          color: c.brand,
           onTap: canUseAa && accounts.isNotEmpty
               ? () => navigateToSessionKeys(accounts.first)
               : null,
@@ -221,62 +193,40 @@ extension _AAHomePageWidgets on _AAHomePageState {
   }) {
     final isDisabled = onTap == null;
 
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: isDisabled
-            ? () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      disabledHint ?? S.of(context).g_key_aa_create_first,
-                    ),
-                  ),
-                );
-              }
-            : onTap,
-        borderRadius: AppRadius.brMd,
-        child: Ink(
-          padding: EdgeInsets.all(AppSpacing.space4),
-          decoration: BoxDecoration(
-            color: _itemBgColor(),
-            borderRadius: AppRadius.brMd,
-            border: Border.all(
-              color: isDisabled
-                  ? AppColorTokens.of(context).textTertiary.withAlpha(30)
-                  : color.withAlpha(40),
-            ),
+    return AppCard(
+      onTap: () {
+        if (!isDisabled) {
+          onTap();
+          return;
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(disabledHint ?? S.of(context).g_key_aa_create_first),
           ),
-          child: Opacity(
-            opacity: isDisabled ? 0.5 : 1.0,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _iconBox(
-                  AppSpacing.space12,
-                  AppSpacing.space2,
-                  color,
-                  Icon(icon, size: AppSpacing.space6, color: color),
-                ),
-                SizedBox(height: AppSpacing.space2),
-                Text(
-                  title,
-                  style: AppTypography.bodyStrong.copyWith(
-                    color: _mainTextColor(),
-                  ),
-                ),
-                SizedBox(height: AppSpacing.space2),
-                Text(
-                  subtitle,
-                  style: AppTypography.caption.copyWith(
-                    color: _subtitleTextColor(),
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+        );
+      },
+      padding: EdgeInsets.all(AppSpacing.space4),
+      child: Opacity(
+        opacity: isDisabled ? 0.5 : 1.0,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _iconBox(color, Icon(icon, size: AppSpacing.space6, color: color)),
+            SizedBox(height: AppSpacing.space4),
+            Text(
+              title,
+              style: AppTypography.bodyStrong.copyWith(color: _mainTextColor()),
             ),
-          ),
+            SizedBox(height: AppSpacing.space2),
+            Text(
+              subtitle,
+              style: AppTypography.caption.copyWith(
+                color: _subtitleTextColor(),
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
         ),
       ),
     );
@@ -300,9 +250,11 @@ extension _AAHomePageWidgets on _AAHomePageState {
               ),
             ),
             if (accounts.isNotEmpty)
-              TextButton(
+              AppButton(
+                label: S.of(context).g_key_aa_view_all,
                 onPressed: navigateToAccountList,
-                child: Text(S.of(context).g_key_aa_view_all),
+                variant: AppButtonVariant.text,
+                expand: false,
               ),
           ],
         ),
@@ -318,22 +270,16 @@ extension _AAHomePageWidgets on _AAHomePageState {
   }
 
   Widget buildUnsupportedState() {
-    return Container(
+    final c = AppColorTokens.of(context);
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        color: _itemBgColor(),
-        borderRadius: AppRadius.brMd,
-        border: Border.all(color: _kOrange.withAlpha(40)),
-      ),
       child: Row(
         children: [
           _iconBox(
-            AppSpacing.space12,
-            AppSpacing.space2,
-            _kOrange,
-            Icon(Icons.info_outline, size: AppSpacing.space6, color: _kOrange),
+            c.warning,
+            Icon(Icons.info_outline, size: AppSpacing.space6, color: c.warning),
           ),
-          SizedBox(width: AppSpacing.space2),
+          SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Text(
               S.of(context).g_key_bridge_chain_not_supported,
@@ -354,13 +300,9 @@ extension _AAHomePageWidgets on _AAHomePageState {
       S.of(context).g_key_aa_onboard_step3,
     ];
 
-    return Container(
+    final c = AppColorTokens.of(context);
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        color: _itemBgColor(),
-        borderRadius: AppRadius.brMd,
-        border: Border.all(color: _kAccentColor.withAlpha(30)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -377,8 +319,8 @@ extension _AAHomePageWidgets on _AAHomePageState {
                   Container(
                     width: AppSpacing.space6,
                     height: AppSpacing.space6,
-                    decoration: const BoxDecoration(
-                      color: Color(0x1E6366F1), // _kAccentColor.withAlpha(30)
+                    decoration: BoxDecoration(
+                      color: c.brand.withAlpha(30),
                       shape: BoxShape.circle,
                     ),
                     child: Center(
@@ -386,12 +328,12 @@ extension _AAHomePageWidgets on _AAHomePageState {
                         '${i + 1}',
                         style: AppTypography.captionSm.copyWith(
                           fontWeight: FontWeight.w600,
-                          color: _kAccentColor,
+                          color: c.brandOnTintAt(0.12),
                         ),
                       ),
                     ),
                   ),
-                  SizedBox(width: AppSpacing.space2),
+                  SizedBox(width: AppSpacing.space4),
                   Expanded(
                     child: Text(
                       steps[i],
@@ -425,14 +367,14 @@ extension _AAHomePageWidgets on _AAHomePageState {
     );
   }
 
-  /// Builds a rounded colored icon box used in benefit cards and feature cards.
-  Widget _iconBox(double size, double radius, Color color, Widget child) {
+  /// Builds a rounded tinted icon tile used in benefit cards and feature cards.
+  Widget _iconBox(Color color, Widget child) {
     return Container(
-      width: size,
-      height: size,
+      width: AppSpacing.space6,
+      height: AppSpacing.space6,
       decoration: BoxDecoration(
         color: color.withAlpha(25),
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: AppRadius.brMd,
       ),
       child: Center(child: child),
     );

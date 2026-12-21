@@ -25,64 +25,41 @@ class BatchInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final success = AppColorTokens.of(context).success;
-    return Container(
-      margin: EdgeInsets.all(AppSpacing.space4),
+    return Padding(
       padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  S.of(context).g_ui_token_value(tokenSymbol),
-                  style: AppTypography.body.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppColorTokens.of(context).textPrimary,
-                  ),
-                ),
-                SizedBox(height: AppSpacing.space2),
-                Text(
-                  // Splitting a sentence by spaces breaks CJK; use a label.
-                  '${S.of(context).g_key_aa_chain}: $chainSymbol',
-                  style: AppTypography.caption.copyWith(
-                    color: AppColorTokens.of(context).textSubtitle,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (supportsMulticall)
-            Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.space2,
-                vertical: AppSpacing.space2,
-              ),
-              decoration: BoxDecoration(
-                color: success.withAlpha(30),
-                borderRadius: AppRadius.brSm,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+      child: AppCard(
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.flash_on, color: success, size: AppSpacing.space4),
-                  SizedBox(width: AppSpacing.space2),
                   Text(
-                    'Multicall',
-                    style: AppTypography.captionSm.copyWith(
-                      color: success,
+                    S.of(context).g_ui_token_value(tokenSymbol),
+                    style: AppTypography.body.copyWith(
                       fontWeight: FontWeight.w600,
+                      color: AppColorTokens.of(context).textPrimary,
+                    ),
+                  ),
+                  SizedBox(height: AppSpacing.space2),
+                  Text(
+                    // Splitting a sentence by spaces breaks CJK; use a label.
+                    '${S.of(context).g_key_aa_chain}: $chainSymbol',
+                    style: AppTypography.caption.copyWith(
+                      color: AppColorTokens.of(context).textSubtitle,
                     ),
                   ),
                 ],
               ),
             ),
-        ],
+            if (supportsMulticall)
+              const AppBadge(
+                label: 'Multicall',
+                tone: AppBadgeTone.success,
+                icon: Icons.flash_on,
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -111,77 +88,74 @@ class BatchAddItemForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            S.of(context).g_key_batch_add_recipient,
-            style: AppTypography.bodySm.copyWith(
-              fontWeight: FontWeight.w600,
-              color: AppColorTokens.of(context).textPrimary,
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
+      child: AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              S.of(context).g_key_batch_add_recipient,
+              style: AppTypography.bodySm.copyWith(
+                fontWeight: FontWeight.w600,
+                color: AppColorTokens.of(context).textPrimary,
+              ),
             ),
-          ),
-          SizedBox(height: AppSpacing.space4),
+            SizedBox(height: AppSpacing.space4),
 
-          TextField(
-            controller: addressController,
-            decoration: InputDecoration(
-              hintText: '0x...',
-              labelText: S.of(context).g_key_address,
-              suffixIcon: IconButton(
+            AppTextField(
+              controller: addressController,
+              hint: '0x...',
+              label: S.of(context).g_key_address,
+              suffix: IconButton(
                 icon: const Icon(Icons.paste),
                 onPressed: onPasteAddress,
                 tooltip: S.of(context).g_key_166,
               ),
             ),
-          ),
-          SizedBox(height: AppSpacing.space4),
+            SizedBox(height: AppSpacing.space4),
 
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: amountController,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: '0.0',
-                    labelText: S.of(context).g_key_44,
-                    suffixText: tokenSymbol,
+            Row(
+              children: [
+                Expanded(
+                  child: AppTextField(
+                    controller: amountController,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    hint: '0.0',
+                    label: S.of(context).g_key_44,
+                    suffix: Padding(
+                      padding: EdgeInsets.only(right: AppSpacing.space4),
+                      child: Text(
+                        tokenSymbol,
+                        style: AppTypography.caption.copyWith(
+                          color: AppColorTokens.of(context).textSubtitle,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(width: AppSpacing.space4),
-              Expanded(
-                child: TextField(
-                  controller: memoController,
-                  decoration: InputDecoration(
-                    hintText: S.of(context).g_ui_optional,
-                    labelText: S.of(context).g_ui_memo,
+                SizedBox(width: AppSpacing.space4),
+                Expanded(
+                  child: AppTextField(
+                    controller: memoController,
+                    hint: S.of(context).g_ui_optional,
+                    label: S.of(context).g_ui_memo,
                   ),
                 ),
-              ),
-            ],
-          ),
-          SizedBox(height: AppSpacing.space4),
-
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: onAdd,
-              icon: const Icon(Icons.add),
-              label: Text(S.of(context).g_key_159),
+              ],
             ),
-          ),
-        ],
+            SizedBox(height: AppSpacing.space4),
+
+            AppButton(
+              label: S.of(context).g_key_159,
+              onPressed: onAdd,
+              icon: Icons.add,
+              variant: AppButtonVariant.secondary,
+            ),
+          ],
+        ),
       ),
     );
   }

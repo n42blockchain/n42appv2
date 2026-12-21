@@ -393,16 +393,8 @@ class _BatchTransferPageState extends ConsumerState<BatchTransferPage> {
 
   Future<void> _showTransferResult(BatchTransferProvider provider) async {
     if (!mounted) return;
-    await showModalBottomSheet<void>(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      backgroundColor: AppColorTokens.of(context).bgSurface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppSpacing.space6),
-        ),
-      ),
+    await showAppSheet<void>(
+      context,
       builder: (sheetCtx) => BatchResultSheet(
         provider: provider,
         tokenSymbol: widget.tokenSymbol,

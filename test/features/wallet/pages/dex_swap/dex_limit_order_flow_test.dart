@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/design_system/widgets/app_button.dart';
+import 'package:n42_wallet/core/design_system/widgets/app_filter_chip.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart';
 import 'package:n42_wallet/features/wallet/api/dex_swap_api.dart';
 import 'package:n42_wallet/features/wallet/models/dex/dex_token_model.dart';
@@ -316,7 +317,7 @@ void main() {
       );
       expect(
         tester
-            .widgetList<ChoiceChip>(find.byType(ChoiceChip))
+            .widgetList<AppFilterChip>(find.byType(AppFilterChip))
             .every((c) => c.onSelected == null),
         isTrue,
       );

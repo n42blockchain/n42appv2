@@ -184,12 +184,12 @@ class _AAHomePageState extends State<AAHomePage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: navigateToCreateAccount,
         backgroundColor: AppColorTokens.of(context).brandFill,
-        icon: const Icon(Icons.add, color: Colors.white),
+        icon: Icon(Icons.add, color: AppColorTokens.of(context).onBrandFill),
         label: Text(
           S.of(context).g_key_aa_create_account,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: AppColorTokens.of(context).onBrandFill),
         ),
       ),
     );

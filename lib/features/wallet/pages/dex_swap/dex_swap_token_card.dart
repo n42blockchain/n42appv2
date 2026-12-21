@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:n42_wallet/features/wallet/models/dex/dex_token_model.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
 /// A card that shows a token selector and an amount input / read-only display.
@@ -61,14 +60,7 @@ class DexTokenCard extends StatelessWidget {
       ],
     );
     if (embedded) return content;
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        color: AppColorTokens.resolve(context, AppThemeKeys.itemBgColor4.name),
-        borderRadius: AppRadius.brMd,
-      ),
-      child: content,
-    );
+    return AppCard(padding: EdgeInsets.all(AppSpacing.space6), child: content);
   }
 
   Widget _amountWidget(BuildContext context) {
@@ -84,10 +76,7 @@ class DexTokenCard extends StatelessWidget {
         decoration: InputDecoration(
           hintText: '0.00',
           hintStyle: AppTypography.titleLg.copyWith(
-            color: AppColorTokens.resolve(
-              context,
-              AppThemeKeys.textFieldHintColor.name,
-            ),
+            color: AppColorTokens.of(context).textTertiary,
             fontWeight: FontWeight.w400,
           ),
           // Clear every state: the global theme injects underline borders.
@@ -126,9 +115,8 @@ class DexTokenCard extends StatelessWidget {
           vertical: AppSpacing.space4,
         ),
         decoration: BoxDecoration(
-          color: c.bgElevated,
+          color: c.disabledBg,
           borderRadius: AppRadius.brPill,
-          border: Border.all(color: c.border.withValues(alpha: 0.6)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

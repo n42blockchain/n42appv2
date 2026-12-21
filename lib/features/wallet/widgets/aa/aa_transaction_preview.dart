@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/gas_sponsorship_badge.dart';
 
 /// AA 交易预览数据
@@ -60,19 +59,10 @@ class AATransactionPreview extends StatelessWidget {
 
   // ─── Theme helpers ──────────────────────────────────────────────────────
 
-  Color _color(BuildContext context, AppThemeKeys key) =>
-      AppColorTokens.resolve(context, key.name);
-
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return Padding(
       padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        color: _color(context, AppThemeKeys.itemBgColor),
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppSpacing.space6),
-        ),
-      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -87,7 +77,7 @@ class AATransactionPreview extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.headline.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: _color(context, AppThemeKeys.mainTextColor),
+                    color: AppColorTokens.of(context).textPrimary,
                   ),
                 ),
               ),
@@ -124,24 +114,16 @@ class AATransactionPreview extends StatelessWidget {
   }
 
   Widget _buildAmountSection(BuildContext context) {
-    final blueColor = _color(context, AppThemeKeys.mainBlueColor);
-    return Container(
+    final accentColor = AppColorTokens.of(context).brandOnTint;
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [blueColor.withAlpha(20), blueColor.withAlpha(5)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(AppSpacing.space4),
-      ),
       child: Column(
         children: [
           Text(
             S.of(context).g_key_44,
             style: AppTypography.caption.copyWith(
               fontWeight: FontWeight.w400,
-              color: _color(context, AppThemeKeys.itemSubtitleTextColor),
+              color: AppColorTokens.of(context).textSubtitle,
             ),
           ),
           SizedBox(height: AppSpacing.space2),
@@ -153,7 +135,7 @@ class AATransactionPreview extends StatelessWidget {
                 data.amount,
                 style: AppTypography.displayLg.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: _color(context, AppThemeKeys.mainTextColor),
+                  color: AppColorTokens.of(context).textPrimary,
                 ),
               ),
               SizedBox(width: AppSpacing.space2),
@@ -161,7 +143,7 @@ class AATransactionPreview extends StatelessWidget {
                 padding: EdgeInsets.only(bottom: AppSpacing.space2),
                 child: Text(
                   data.tokenSymbol,
-                  style: AppTypography.bodyStrong.copyWith(color: blueColor),
+                  style: AppTypography.bodyStrong.copyWith(color: accentColor),
                 ),
               ),
             ],
@@ -175,8 +157,8 @@ class AATransactionPreview extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(AppSpacing.space4),
       decoration: BoxDecoration(
-        color: _color(context, AppThemeKeys.backGroundColor).withAlpha(100),
-        borderRadius: BorderRadius.circular(AppSpacing.space2),
+        color: AppColorTokens.of(context).bgBase,
+        borderRadius: AppRadius.brMd,
       ),
       child: Column(
         children: [
@@ -191,7 +173,7 @@ class AATransactionPreview extends StatelessWidget {
             child: Icon(
               Icons.arrow_downward,
               size: AppSpacing.space6,
-              color: _color(context, AppThemeKeys.mainBlueColor),
+              color: AppColorTokens.of(context).brandOnTint,
             ),
           ),
           _buildAddressRow(
@@ -211,7 +193,7 @@ class AATransactionPreview extends StatelessWidget {
     String address,
     IconData icon,
   ) {
-    final subtitleColor = _color(context, AppThemeKeys.itemSubtitleTextColor);
+    final subtitleColor = AppColorTokens.of(context).textSubtitle;
     return Row(
       children: [
         Icon(icon, size: AppSpacing.space6, color: subtitleColor),
@@ -231,7 +213,7 @@ class AATransactionPreview extends StatelessWidget {
               style: AppTypography.caption.copyWith(
                 fontWeight: FontWeight.w400,
                 fontFamily: 'monospace',
-                color: _color(context, AppThemeKeys.mainTextColor),
+                color: AppColorTokens.of(context).textPrimary,
               ),
             ),
           ],
@@ -241,21 +223,16 @@ class AATransactionPreview extends StatelessWidget {
   }
 
   Widget _buildGasSection(BuildContext context) {
+    final c = AppColorTokens.of(context);
     final sponsored = data.isGasSponsored;
-    final subtitleColor = _color(context, AppThemeKeys.itemSubtitleTextColor);
-    final success = AppColorTokens.of(context).success;
-    final bgFallback = _color(
-      context,
-      AppThemeKeys.backGroundColor,
-    ).withAlpha(100);
+    final subtitleColor = c.textSubtitle;
+    final successColor = sponsored
+        ? c.textOnTintOf(c.success, alpha: 0.12)
+        : c.textPrimary;
 
     return Container(
       padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: sponsored ? success.withAlpha(20) : bgFallback,
-        borderRadius: BorderRadius.circular(AppSpacing.space2),
-        border: sponsored ? Border.all(color: success.withAlpha(40)) : null,
-      ),
+      decoration: BoxDecoration(color: c.bgBase, borderRadius: AppRadius.brMd),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -265,7 +242,7 @@ class AATransactionPreview extends StatelessWidget {
                 Icon(
                   Icons.local_gas_station,
                   size: AppSpacing.space6,
-                  color: sponsored ? success : subtitleColor,
+                  color: sponsored ? successColor : subtitleColor,
                 ),
                 SizedBox(width: AppSpacing.space2),
                 Expanded(
@@ -303,7 +280,7 @@ class AATransactionPreview extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.bodySm.copyWith(
                         fontWeight: FontWeight.w600,
-                        color: success,
+                        color: successColor,
                       ),
                     ),
                   ),
@@ -318,7 +295,7 @@ class AATransactionPreview extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.bodySm.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: _color(context, AppThemeKeys.mainTextColor),
+                  color: AppColorTokens.of(context).textPrimary,
                 ),
               ),
             ),
@@ -328,14 +305,15 @@ class AATransactionPreview extends StatelessWidget {
   }
 
   Widget _buildBatchOperationsSection(BuildContext context) {
-    final blueColor = _color(context, AppThemeKeys.mainBlueColor);
+    final c = AppColorTokens.of(context);
+    final accentColor = c.brandOnTint;
     final ops = data.batchOperations!;
 
     return Container(
       padding: EdgeInsets.all(AppSpacing.space4),
       decoration: BoxDecoration(
-        color: _color(context, AppThemeKeys.backGroundColor).withAlpha(100),
-        borderRadius: BorderRadius.circular(AppSpacing.space2),
+        color: AppColorTokens.of(context).bgBase,
+        borderRadius: AppRadius.brMd,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -344,7 +322,7 @@ class AATransactionPreview extends StatelessWidget {
             '${S.of(context).g_key_aa_batch_operations} (${ops.length})',
             style: AppTypography.caption.copyWith(
               fontWeight: FontWeight.w600,
-              color: _color(context, AppThemeKeys.mainTextColor),
+              color: AppColorTokens.of(context).textPrimary,
             ),
           ),
           SizedBox(height: AppSpacing.space2),
@@ -357,15 +335,15 @@ class AATransactionPreview extends StatelessWidget {
                     width: AppSpacing.space6,
                     height: AppSpacing.space6,
                     decoration: BoxDecoration(
-                      color: blueColor.withAlpha(20),
-                      borderRadius: BorderRadius.circular(AppSpacing.space2),
+                      color: c.brand.withAlpha(20),
+                      borderRadius: AppRadius.brMd,
                     ),
                     child: Center(
                       child: Text(
                         '${i + 1}',
                         style: AppTypography.captionSm.copyWith(
                           fontWeight: FontWeight.w600,
-                          color: blueColor,
+                          color: accentColor,
                         ),
                       ),
                     ),
@@ -376,10 +354,7 @@ class AATransactionPreview extends StatelessWidget {
                       op,
                       style: AppTypography.caption.copyWith(
                         fontWeight: FontWeight.w400,
-                        color: _color(
-                          context,
-                          AppThemeKeys.itemSubtitleTextColor,
-                        ),
+                        color: c.textSubtitle,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -393,43 +368,22 @@ class AATransactionPreview extends StatelessWidget {
   }
 
   Widget _buildActionButtons(BuildContext context) {
-    final buttonRadius = BorderRadius.circular(AppSpacing.space4);
-    final buttonPadding = EdgeInsets.symmetric(vertical: AppSpacing.space4);
-    final buttonTextStyle = AppTypography.bodyStrong;
-
     return Row(
       children: [
         Expanded(
-          child: OutlinedButton(
+          child: AppButton(
+            label: S.of(context).g_key_79,
+            variant: AppButtonVariant.secondary,
             onPressed: isLoading ? null : onCancel,
-            style: OutlinedButton.styleFrom(
-              padding: buttonPadding,
-              shape: RoundedRectangleBorder(borderRadius: buttonRadius),
-            ),
-            child: Text(S.of(context).g_key_79, style: buttonTextStyle),
           ),
         ),
         SizedBox(width: AppSpacing.space4),
         Expanded(
           flex: 2,
-          child: ElevatedButton(
+          child: AppButton(
+            label: S.of(context).g_key_78,
             onPressed: isLoading ? null : onConfirm,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColorTokens.of(context).brandFill,
-              foregroundColor: Colors.white,
-              padding: buttonPadding,
-              shape: RoundedRectangleBorder(borderRadius: buttonRadius),
-            ),
-            child: isLoading
-                ? SizedBox(
-                    width: AppSpacing.space6,
-                    height: AppSpacing.space6,
-                    child: const CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation(Colors.white),
-                    ),
-                  )
-                : Text(S.of(context).g_key_78, style: buttonTextStyle),
+            loading: isLoading,
           ),
         ),
       ],

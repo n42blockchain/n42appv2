@@ -237,15 +237,11 @@ class _EnsManagementPageState extends State<EnsManagementPage> {
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(S.of(ctx).g_key_79),
           ),
-          ElevatedButton(
+          AppButton(
+            label: S.of(ctx).g_key_ens_subdomain_delete,
+            variant: AppButtonVariant.danger,
+            expand: false,
             onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColorTokens.of(ctx).dangerFill,
-            ),
-            child: Text(
-              S.of(ctx).g_key_ens_subdomain_delete,
-              style: const TextStyle(color: Colors.white),
-            ),
           ),
         ],
       ),
@@ -289,7 +285,12 @@ class _EnsManagementPageState extends State<EnsManagementPage> {
                       labelText: S.of(ctx).g_key_ens_new_owner,
                       hintText: '0x...',
                       errorText: validationError,
-                      border: const OutlineInputBorder(),
+                      border: OutlineInputBorder(
+                        borderRadius: AppRadius.brMd,
+                        borderSide: BorderSide(
+                          color: AppColorTokens.of(ctx).border,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -300,7 +301,10 @@ class _EnsManagementPageState extends State<EnsManagementPage> {
                 onPressed: () => Navigator.pop(ctx, false),
                 child: Text(S.of(ctx).g_key_79),
               ),
-              ElevatedButton(
+              AppButton(
+                label: S.of(ctx).g_key_ens_transfer,
+                variant: AppButtonVariant.danger,
+                expand: false,
                 onPressed: () {
                   final addr = controller.text.trim();
                   if (!_isValidAddress(addr)) {
@@ -312,13 +316,6 @@ class _EnsManagementPageState extends State<EnsManagementPage> {
                   }
                   Navigator.pop(ctx, true);
                 },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColorTokens.of(ctx).dangerFill,
-                ),
-                child: Text(
-                  S.of(ctx).g_key_ens_transfer,
-                  style: const TextStyle(color: Colors.white),
-                ),
               ),
             ],
           ),
@@ -398,7 +395,7 @@ class _EnsManagementPageState extends State<EnsManagementPage> {
             ),
             if (_isLoading)
               Container(
-                color: Colors.black.withAlpha(50),
+                color: AppColorTokens.overlay,
                 child: const Center(child: CircularProgressIndicator()),
               ),
           ],

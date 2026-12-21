@@ -86,8 +86,8 @@ class _AAAccountDetailPageState extends ConsumerState<AAAccountDetailPage>
     final address = widget.account.address;
     showDialog(
       context: context,
-      builder: (_) => AlertDialog.adaptive(
-        title: Text(S.of(context).g_key_aa_receive_address),
+      builder: (_) => AppDialog(
+        title: S.of(context).g_key_aa_receive_address,
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -100,7 +100,7 @@ class _AAAccountDetailPageState extends ConsumerState<AAAccountDetailPage>
                   size: 200.0,
                 ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: AppSpacing.space6),
               SelectableText(
                 address,
                 style: AppTypography.caption.copyWith(
@@ -111,12 +111,8 @@ class _AAAccountDetailPageState extends ConsumerState<AAAccountDetailPage>
             ],
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(S.of(context).g_key_79),
-          ),
-        ],
+        confirmText: S.of(context).g_key_79,
+        onConfirm: () => Navigator.pop(context),
       ),
     );
   }

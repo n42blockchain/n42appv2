@@ -121,18 +121,21 @@ class _DexLimitOrdersPageState extends State<_LimitOrdersView> {
               return const Center(child: CircularProgressIndicator());
             }
             if (_error != null) {
-              return Column(
-                children: [
-                  Text(_error!),
-                  TextButton(
-                    onPressed: _loadOrders,
-                    child: Text(S.of(context).g_key_retry),
-                  ),
-                ],
+              return AppEmptyState(
+                icon: Icons.error_outline,
+                title: _error!,
+                action: AppButton(
+                  label: S.of(context).g_key_retry,
+                  onPressed: _loadOrders,
+                  expand: false,
+                ),
               );
             }
             if (_orders.isEmpty) {
-              return Center(child: Text(S.of(context).g_ui_no_limit_orders));
+              return AppEmptyState(
+                icon: Icons.receipt_long_outlined,
+                title: S.of(context).g_ui_no_limit_orders,
+              );
             }
             return _buildOrderCard(_orders[index]);
           },
@@ -144,18 +147,6 @@ class _DexLimitOrdersPageState extends State<_LimitOrdersView> {
   Widget _buildOrderCard(DexLimitOrderModel order) {
     final textColor = AppColorTokens.of(context).textPrimary;
     final subColor = AppColorTokens.of(context).textSubtitle;
-    final c = AppColorTokens.of(context);
-    final blueColor = c.brand;
-
-    final statusColor = switch (order.status) {
-      0 => blueColor,
-      1 => c.warning,
-      2 => c.success,
-      // Status text needs 4.5:1; tertiary is ~1.7:1 in light mode.
-      3 => c.textSubtitle,
-      4 => c.textSubtitle,
-      _ => c.textSubtitle,
-    };
 
     final expiryDate = DateTime.fromMillisecondsSinceEpoch(
       order.expiresAt * 1000,
@@ -164,12 +155,8 @@ class _DexLimitOrdersPageState extends State<_LimitOrdersView> {
       order.createdAt * 1000,
     );
 
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: BorderRadius.circular(12),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -186,26 +173,21 @@ class _DexLimitOrdersPageState extends State<_LimitOrdersView> {
                 ),
               ),
               const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  switch (order.status) {
-                    0 => S.of(context).g_key_airdrop_active,
-                    1 => S.of(context).g_ui_order_triggered,
-                    2 => S.of(context).g_ui_order_executed,
-                    3 => S.of(context).g_iap_cancelled,
-                    4 => S.of(context).g_key_ens_expired,
-                    _ => S.of(context).g_ui_unknown_status,
-                  },
-                  style: AppTypography.caption.copyWith(
-                    color: statusColor,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+              AppBadge(
+                label: switch (order.status) {
+                  0 => S.of(context).g_key_airdrop_active,
+                  1 => S.of(context).g_ui_order_triggered,
+                  2 => S.of(context).g_ui_order_executed,
+                  3 => S.of(context).g_iap_cancelled,
+                  4 => S.of(context).g_key_ens_expired,
+                  _ => S.of(context).g_ui_unknown_status,
+                },
+                tone: switch (order.status) {
+                  0 => AppBadgeTone.brand,
+                  1 => AppBadgeTone.warning,
+                  2 => AppBadgeTone.success,
+                  _ => AppBadgeTone.neutral,
+                },
               ),
             ],
           ),
@@ -256,41 +238,20 @@ class _DexLimitOrdersPageState extends State<_LimitOrdersView> {
           // Cancel button for active orders
           if (order.isActive) ...[
             SizedBox(height: AppSpacing.space4),
-            SizedBox(
-              width: double.infinity,
-              height: AppTouch.minTarget,
-              child: OutlinedButton(
-                // Cancelling cannot be undone: confirm first.
-                onPressed: _cancelling.contains(order.orderId)
-                    ? null
-                    : () async {
-                        final ok = await AppDialog.confirm(
-                          context,
-                          title: S.of(context).g_ui_cancel_order,
-                          danger: true,
-                        );
-                        if (ok) _cancelOrder(order);
-                      },
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: c.danger,
-                  side: BorderSide(color: c.danger),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                child: _cancelling.contains(order.orderId)
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(
-                        S.of(context).g_ui_cancel_order,
-                        style: AppTypography.caption.copyWith(
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-              ),
+            AppButton(
+              label: S.of(context).g_ui_cancel_order,
+              onPressed: _cancelling.contains(order.orderId)
+                  ? null
+                  : () async {
+                      final ok = await AppDialog.confirm(
+                        context,
+                        title: S.of(context).g_ui_cancel_order,
+                        danger: true,
+                      );
+                      if (ok) _cancelOrder(order);
+                    },
+              variant: AppButtonVariant.secondary,
+              loading: _cancelling.contains(order.orderId),
             ),
           ],
 
@@ -299,27 +260,11 @@ class _DexLimitOrdersPageState extends State<_LimitOrdersView> {
           // 非托管钱包无自动成交,跳转 Swap 页由用户手动完成。
           if (order.isTriggered) ...[
             SizedBox(height: AppSpacing.space4),
-            SizedBox(
-              width: double.infinity,
-              height: AppTouch.minTarget,
-              child: OutlinedButton(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const DexSwapHome()),
-                ),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: c.brand,
-                  side: BorderSide(color: c.brand),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                child: Text(
-                  S.of(context).g_key_stake_go_to_swap,
-                  style: AppTypography.caption.copyWith(
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
+            AppButton(
+              label: S.of(context).g_key_stake_go_to_swap,
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const DexSwapHome()),
               ),
             ),
           ],

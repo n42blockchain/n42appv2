@@ -257,7 +257,7 @@ class _AddAddressPageState extends ConsumerState<AddAddressPage> {
 
   /// Transparent box shadow used to disable default shadow in textFieldStyle2
   static const _noShadow = BoxShadow(
-    color: Color(0x00101828),
+    color: Colors.transparent,
     offset: Offset(0, 0),
     blurRadius: 0,
     spreadRadius: 0,

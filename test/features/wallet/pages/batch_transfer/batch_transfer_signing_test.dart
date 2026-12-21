@@ -147,14 +147,14 @@ void main() {
       await tester.pumpAndSettle();
       final l10n = S.of(tester.element(find.byType(BatchTransferPage)));
       await tester.tap(
-        find.widgetWithText(ElevatedButton, l10n.g_key_batch_continue),
+        find.widgetWithText(FilledButton, l10n.g_key_batch_continue),
       );
       await tester.pumpAndSettle();
       expect(find.byType(BatchConfirmDialog), findsOneWidget);
       await tester.tap(
         find.descendant(
           of: find.byType(BatchConfirmDialog),
-          matching: find.widgetWithText(ElevatedButton, l10n.g_key_78),
+          matching: find.widgetWithText(FilledButton, l10n.g_key_78),
         ),
       );
       // A blocked old-owner page or fixture broadcast may retain its spinner.

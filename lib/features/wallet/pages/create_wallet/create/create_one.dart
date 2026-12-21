@@ -220,7 +220,7 @@ class _CreateOneState extends ConsumerState<CreateOne> {
                     child: Icon(
                       Icons.check,
                       size: AppSpacing.space8,
-                      color: Colors.white,
+                      color: AppColorTokens.of(context).onBrandFill,
                     ),
                   ),
                   checkedColor: AppColorTokens.of(context).brand,

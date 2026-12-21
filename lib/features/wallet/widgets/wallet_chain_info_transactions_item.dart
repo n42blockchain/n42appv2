@@ -80,6 +80,15 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
       ? S.current.g_tx_status_unconfirmed
       : getBuyStateText(transactionModel.state);
 
+  AppBadgeTone get _statusTone {
+    if (_isUnconfirmed) return AppBadgeTone.warning;
+    return switch (transactionModel.state) {
+      1 => AppBadgeTone.success,
+      2 => AppBadgeTone.danger,
+      _ => AppBadgeTone.neutral,
+    };
+  }
+
   String get _coinTypeForEns {
     final coinType = coinModel?.config.coinType;
     return coinType == null || coinType.isEmpty ? 'ETH' : coinType;
@@ -91,48 +100,41 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
 
     final isOut = _isOutgoing();
 
-    // InkWell sits inside the Card: the Card is an opaque Material, so ink
-    // drawn on the page Material underneath it was never visible.
-    return Card(
-      margin: EdgeInsets.only(bottom: AppSpacing.space8),
-      color: AppColorTokens.of(context).bgSurface,
-      elevation: 0,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.space8),
+      child: AppCard(
+        padding: EdgeInsets.symmetric(
+          vertical: AppSpacing.space8,
+          horizontal: AppSpacing.space8,
+        ),
         onTap: () => _onItemTap(context),
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            vertical: AppSpacing.space8,
-            horizontal: AppSpacing.space8,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 时间 + 箭头
-              _buildTimeRow(context),
-              const Divider(height: 10.0, indent: 0, endIndent: 0),
-              // 方向图标 + 地址
-              _buildDirectionRow(context, isOut),
-              SizedBox(height: AppSpacing.space4),
-              // 消息（仅非 BTC 类型）
-              if (!_isBtcType && (transactionModel.message ?? "") != "") ...[
-                Text(
-                  '${transactionModel.message}',
-                  style: AppTypography.bodySm.copyWith(
-                    color: AppColorTokens.of(context).textSubtitle,
-                  ),
-                  textAlign: TextAlign.left,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 2,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 时间 + 箭头
+            _buildTimeRow(context),
+            Divider(height: 10.0, color: AppColorTokens.of(context).border),
+            // 方向图标 + 地址
+            _buildDirectionRow(context, isOut),
+            SizedBox(height: AppSpacing.space4),
+            // 消息（仅非 BTC 类型）
+            if (!_isBtcType && (transactionModel.message ?? "") != "") ...[
+              Text(
+                '${transactionModel.message}',
+                style: AppTypography.bodySm.copyWith(
+                  color: AppColorTokens.of(context).textSubtitle,
                 ),
-                SizedBox(height: AppSpacing.space4),
-              ],
-              // 金额 + 状态
-              _buildAmountRow(context),
-              // 错误状态
-              _buildErrorSection(context),
+                textAlign: TextAlign.left,
+                overflow: TextOverflow.ellipsis,
+                maxLines: 2,
+              ),
+              SizedBox(height: AppSpacing.space4),
             ],
-          ),
+            // 金额 + 状态
+            _buildAmountRow(context),
+            // 错误状态
+            _buildErrorSection(context),
+          ],
         ),
       ),
     );
@@ -178,16 +180,13 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
           width: 40.0,
           height: 40.0,
           decoration: BoxDecoration(
-            color: AppColorTokens.resolve(
-              context,
-              AppThemeKeys.mainButtonBgColor3.name,
-            ),
-            borderRadius: BorderRadius.circular(40.0),
+            color: AppColorTokens.of(context).info.withAlpha(24),
+            borderRadius: AppRadius.brPill,
           ),
           margin: EdgeInsets.only(right: AppSpacing.space4),
           child: Icon(
             isOut ? Icons.arrow_upward : Icons.arrow_downward,
-            color: AppColorTokens.of(context).textItem,
+            color: AppColorTokens.of(context).info,
           ),
         ),
         Expanded(
@@ -237,18 +236,7 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
             ),
           ),
         ),
-        Text(
-          _statusText,
-          style: AppTypography.body.copyWith(
-            color: _isUnconfirmed
-                ? _readable(
-                    context,
-                    AppColorTokens.of(context).warning,
-                    AppColorTokens.of(context).bgSurface,
-                  )
-                : AppColorTokens.of(context).textPrimary,
-          ),
-        ),
+        AppBadge(label: _statusText, tone: _statusTone),
       ],
     );
   }
@@ -366,37 +354,15 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
     final label = AddressLabelService.getLabel(address);
     if (label == null) return const SizedBox.shrink();
 
-    final tokens = AppColorTokens.of(context);
-    final Color tagColor;
-    switch (label.riskLevel) {
-      case 'danger':
-        tagColor = tokens.danger;
-      case 'caution':
-        tagColor = tokens.warning;
-      default:
-        tagColor = tokens.success;
-    }
+    final tone = switch (label.riskLevel) {
+      'danger' => AppBadgeTone.danger,
+      'caution' => AppBadgeTone.warning,
+      _ => AppBadgeTone.success,
+    };
 
     return Padding(
-      padding: EdgeInsets.only(top: 2.0),
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space2,
-          vertical: AppSpacing.space2,
-        ),
-        decoration: BoxDecoration(
-          color: tagColor.withAlpha(20),
-          borderRadius: AppRadius.brSm,
-        ),
-        child: Text(
-          label.name,
-          style: AppTypography.captionSm.copyWith(
-            color: _readableOnTint(context, tagColor, tagColor.withAlpha(20)),
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ),
+      padding: EdgeInsets.only(top: AppSpacing.space2),
+      child: AppBadge(label: label.name, tone: tone),
     );
   }
 
@@ -408,18 +374,12 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
     final isOut = tx.from.toLowerCase() == myAddr;
     final counterparty = isOut ? tx.to : tx.from;
 
-    return Card(
-      margin: EdgeInsets.only(bottom: AppSpacing.space8),
-      color: AppColorTokens.of(context).bgSurface,
-      elevation: 0,
-      child: Container(
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.space8),
+      child: AppCard(
         padding: EdgeInsets.symmetric(
           vertical: AppSpacing.space8,
           horizontal: AppSpacing.space8,
-        ),
-        decoration: BoxDecoration(
-          border: Border.all(color: warn.withAlpha(60), width: 1),
-          borderRadius: AppRadius.brMd,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -427,22 +387,9 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
             // Mempool badge instead of time
             Row(
               children: [
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.space2,
-                    vertical: AppSpacing.space2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: warn.withAlpha(30),
-                    borderRadius: AppRadius.brSm,
-                  ),
-                  child: Text(
-                    S.of(context).g_ui_mempool,
-                    style: AppTypography.captionSm.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: _readableOnTint(context, warn, warn.withAlpha(30)),
-                    ),
-                  ),
+                AppBadge(
+                  label: S.of(context).g_ui_mempool,
+                  tone: AppBadgeTone.warning,
                 ),
                 const Spacer(),
                 Text(

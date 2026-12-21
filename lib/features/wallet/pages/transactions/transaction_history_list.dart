@@ -80,9 +80,9 @@ class _TransactionHistoryListState extends State<_TransactionHistoryView>
               ),
               if (filter.isActive)
                 Positioned(
-                  right: 6,
-                  top: 6,
-                  child: _FilterBadge(filter.activeCount),
+                  right: 4,
+                  top: 4,
+                  child: IgnorePointer(child: _FilterBadge(filter.activeCount)),
                 ),
             ],
           ),
@@ -110,7 +110,7 @@ class _TransactionHistoryListState extends State<_TransactionHistoryView>
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(AppSpacing.space8),
           child: Text(s.g_history_local_scope, style: AppTypography.caption),
         ),
         Expanded(
@@ -127,27 +127,35 @@ class _TransactionHistoryListState extends State<_TransactionHistoryView>
                     return const Center(child: CircularProgressIndicator());
                   }
                   if (_loadFailed) {
-                    return Column(
-                      children: [
-                        Text(s.g_audit_activity_error),
-                        TextButton(
-                          onPressed: items.isEmpty ? loadAll : loadMore,
-                          child: Text(s.g_key_retry),
-                        ),
-                      ],
-                    );
-                  }
-                  if (items.isEmpty) {
-                    return Center(
-                      child: Text(
-                        filter.isActive ? s.g_key_tx_no_results : s.g_key_132,
+                    return AppEmptyState(
+                      icon: Icons.cloud_off_outlined,
+                      title: s.g_audit_activity_error,
+                      action: AppButton(
+                        label: s.g_key_retry,
+                        variant: AppButtonVariant.secondary,
+                        expand: false,
+                        onPressed: items.isEmpty ? loadAll : loadMore,
                       ),
                     );
                   }
+                  if (items.isEmpty) {
+                    return AppEmptyState(
+                      icon: Icons.receipt_long_outlined,
+                      title: filter.isActive
+                          ? s.g_key_tx_no_results
+                          : s.g_key_132,
+                    );
+                  }
                   if (_hasMore) {
-                    return TextButton(
-                      onPressed: loadMore,
-                      child: Text(s.g_audit_load_more),
+                    return Padding(
+                      padding: EdgeInsets.symmetric(
+                        vertical: AppSpacing.space4,
+                      ),
+                      child: AppButton(
+                        label: s.g_audit_load_more,
+                        variant: AppButtonVariant.text,
+                        onPressed: loadMore,
+                      ),
                     );
                   }
                   return const SizedBox.shrink();
@@ -175,22 +183,6 @@ class _FilterBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 16,
-      height: 16,
-      decoration: BoxDecoration(
-        // Red shade that carries white text at 4.5:1.
-        color: AppColorTokens.of(context).dangerFill,
-        shape: BoxShape.circle,
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        '$count',
-        style: AppTypography.captionSm.copyWith(
-          color: Colors.white,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
+    return AppBadge(label: '$count', tone: AppBadgeTone.danger);
   }
 }

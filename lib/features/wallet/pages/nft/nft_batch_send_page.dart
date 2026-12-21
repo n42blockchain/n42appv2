@@ -195,7 +195,7 @@ class _NftBatchSendPageState extends State<NftBatchSendPage> {
                 SizedBox(height: AppSpacing.space4),
                 Expanded(child: _buildList(tokens)),
                 SizedBox(height: AppSpacing.space4),
-                _buildPrimaryButton(tokens),
+                _buildPrimaryButton(),
                 SizedBox(height: AppSpacing.space6),
               ],
             ),
@@ -335,7 +335,7 @@ class _NftBatchSendPageState extends State<NftBatchSendPage> {
     );
   }
 
-  Widget _buildPrimaryButton(AppColorTokens tokens) {
+  Widget _buildPrimaryButton() {
     final canSend = !_sending && _items.isNotEmpty;
     final label = _allSucceeded
         ? S.of(context).g_key_batch_done
@@ -343,29 +343,14 @@ class _NftBatchSendPageState extends State<NftBatchSendPage> {
         ? S.of(context).g_key_aa_retry
         : '${S.of(context).g_key_48} (${_items.length})';
 
-    return SizedBox(
-      width: double.infinity,
-      height: AppTouch.target,
-      child: ElevatedButton(
-        onPressed: !canSend
-            ? null
-            : _allSucceeded
-            ? _finish
-            : () => _send(retryFailedOnly: _failedCount > 0),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: tokens.brandFill,
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-        ),
-        child: _sending
-            ? const CircularProgressIndicator(color: Colors.white)
-            : Text(
-                label,
-                style: AppTypography.body.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-      ),
+    return AppButton(
+      label: label,
+      onPressed: !canSend
+          ? null
+          : _allSucceeded
+          ? _finish
+          : () => _send(retryFailedOnly: _failedCount > 0),
+      loading: _sending,
     );
   }
 }

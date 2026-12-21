@@ -27,50 +27,35 @@ class GasSponsorshipBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!isSponsored) return const SizedBox.shrink();
 
-    final success = AppColorTokens.of(context).success;
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space2,
-      ),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [success.withAlpha(30), success.withAlpha(10)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+    final c = AppColorTokens.of(context);
+    final detail = sponsorName != null
+        ? '${S.of(context).g_key_aa_by} $sponsorName'
+        : savedAmount != null
+        ? '${S.of(context).g_key_aa_saved} $savedAmount'
+        : null;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AppBadge(
+          label: S.of(context).g_key_aa_gas_sponsored,
+          tone: AppBadgeTone.success,
+          icon: Icons.card_giftcard,
         ),
-        borderRadius: AppRadius.brMd,
-        border: Border.all(color: success.withAlpha(40)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.card_giftcard, size: AppSpacing.space6, color: success),
+        if (detail != null) ...[
           SizedBox(width: AppSpacing.space2),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                S.of(context).g_key_aa_gas_sponsored,
-                style: AppTypography.caption.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: success,
-                ),
+          Expanded(
+            child: Text(
+              detail,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.captionSm.copyWith(
+                color: c.textOnTintOf(c.success, alpha: 0.12),
               ),
-              if (sponsorName != null || savedAmount != null)
-                Text(
-                  sponsorName != null
-                      ? '${S.of(context).g_key_aa_by} $sponsorName'
-                      : '${S.of(context).g_key_aa_saved} $savedAmount',
-                  style: AppTypography.captionSm.copyWith(
-                    color: success.withAlpha(180),
-                  ),
-                ),
-            ],
+            ),
           ),
         ],
-      ),
+      ],
     );
   }
 }

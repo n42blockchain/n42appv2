@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/pages/ens/ens_home_page.dart';
 import 'package:n42_wallet/shared/utils/in_app_browser.dart';
 
@@ -91,6 +92,21 @@ void main() {
     renewAction.onTap!();
     await tester.pumpAndSettle();
     expect(find.byType(SnackBar), findsOneWidget);
+  });
+
+  testWidgets('action and empty-state cards follow the AppCard spec', (
+    tester,
+  ) async {
+    await pumpHome(tester);
+
+    final cards = find.byType(AppCard);
+    expect(cards, findsNWidgets(4));
+    expect(find.byType(AppEmptyState), findsOneWidget);
+    for (final element in cards.evaluate()) {
+      final card = element.widget as AppCard;
+      expect(card.bordered, isNull, reason: 'no feature-specific outline');
+      expect(card.elevated, isTrue);
+    }
   });
 
   testWidgets('opens the independent N42 registry in the wallet browser', (

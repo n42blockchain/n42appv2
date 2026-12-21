@@ -2,7 +2,6 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet/api/swap_ast_api.dart';
 import 'package:n42_wallet/features/wallet/models/ast_swap/swap_ast_order_model.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
@@ -27,7 +26,7 @@ class SwapAstTransactionDetail extends StatefulWidget {
 
 class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
   String stateStr = "";
-  Color? stateColor;
+  AppBadgeTone stateTone = AppBadgeTone.info;
   IconData? iconData;
   late String createStr;
   late SwapAstOrderModel _orderModel;
@@ -83,29 +82,26 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
       case 1:
         iconData = Icons.error;
         stateStr = s.g_swap_key_22;
-        stateColor = _themeColor(AppThemeKeys.errorTextColor);
+        stateTone = AppBadgeTone.danger;
       case 2:
         iconData = Icons.error;
         stateStr = s.g_key_79;
-        stateColor = _themeColor(AppThemeKeys.errorTextColor);
+        stateTone = AppBadgeTone.danger;
       case 0:
         final hasTx = (_orderModel.payTx?.contains("0x") ?? false);
         stateStr = hasTx ? s.g_swap_key_24 : s.g_swap_key_23;
         iconData = Icons.info_rounded;
-        stateColor = _themeColor(AppThemeKeys.textColorOrange);
+        stateTone = AppBadgeTone.warning;
       case 5:
         iconData = Icons.check_circle;
         stateStr = s.g_swap_key_18;
-        stateColor = _themeColor(AppThemeKeys.rightTextColor);
+        stateTone = AppBadgeTone.success;
       default:
         iconData = Icons.info_rounded;
         stateStr = s.g_swap_key_25;
-        stateColor = _themeColor(AppThemeKeys.textColorOrange);
+        stateTone = AppBadgeTone.info;
     }
   }
-
-  Color _themeColor(AppThemeKeys key) =>
-      AppColorTokens.resolve(context, key.name);
 
   Widget _buildBody() {
     _resolveStateDisplay();
@@ -117,9 +113,10 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
   }
 
   Widget processingWidget() {
-    final Color mainText = _themeColor(AppThemeKeys.mainTextColor);
-    final Color subtitle = _themeColor(AppThemeKeys.itemSubtitleTextColor);
-    final Color divider = _themeColor(AppThemeKeys.dividerColor);
+    final tokens = AppColorTokens.of(context);
+    final mainText = tokens.textPrimary;
+    final subtitle = tokens.textSubtitle;
+    final divider = tokens.border;
     final int state = _orderModel.orderState ?? 0;
     final String pair =
         "${_orderModel.payCoin ?? 'USDT'}/${_orderModel.type == 1 ? "NFT" : CoinType.N.name}";
@@ -128,62 +125,49 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
       padding: EdgeInsets.all(AppSpacing.space8),
       child: Column(
         children: [
-          Container(
-            constraints: BoxConstraints(minHeight: 40.0),
-            width: double.infinity,
-            margin: EdgeInsets.only(bottom: AppSpacing.space12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      pair,
-                      style: AppTypography.body.copyWith(color: mainText),
-                    ),
-                    Expanded(
-                      child: Text(
-                        "+${_orderModel.orderNum}",
+          Padding(
+            padding: EdgeInsets.only(bottom: AppSpacing.space12),
+            child: AppCard(
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.space6,
+                vertical: AppSpacing.space4,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        pair,
                         style: AppTypography.body.copyWith(color: mainText),
-                        textAlign: TextAlign.right,
                       ),
-                    ),
-                  ],
-                ),
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  runSpacing: 2.0,
-                  children: [
-                    Text(
-                      createStr,
-                      style: AppTypography.caption.copyWith(color: subtitle),
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.only(right: 2.0),
-                          child: Icon(
-                            iconData,
-                            color: stateColor,
-                            size: AppSpacing.space8,
-                            fill: 0,
-                          ),
-                        ),
-                        Text(
-                          stateStr,
-                          style: AppTypography.caption.copyWith(
-                            color: stateColor,
-                          ),
+                      Expanded(
+                        child: Text(
+                          "+${_orderModel.orderNum}",
+                          style: AppTypography.body.copyWith(color: mainText),
                           textAlign: TextAlign.right,
                         ),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
+                      ),
+                    ],
+                  ),
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    runSpacing: AppSpacing.space2,
+                    children: [
+                      Text(
+                        createStr,
+                        style: AppTypography.caption.copyWith(color: subtitle),
+                      ),
+                      AppBadge(
+                        label: stateStr,
+                        tone: stateTone,
+                        icon: iconData,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
           SizedBox(
@@ -238,9 +222,7 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
   Widget _stepIconRaw(bool completed, Color dividerColor) {
     return Icon(
       completed ? Icons.check_circle : Icons.radio_button_unchecked,
-      color: completed
-          ? _themeColor(AppThemeKeys.rightTextColor)
-          : dividerColor,
+      color: completed ? AppColorTokens.of(context).success : dividerColor,
       size: 20.0,
     );
   }
@@ -263,7 +245,7 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
         child: Text(
           title,
           style: AppTypography.body.copyWith(
-            color: _themeColor(AppThemeKeys.mainTextColor),
+            color: AppColorTokens.of(context).textPrimary,
           ),
         ),
       ),
@@ -271,7 +253,7 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
   }
 
   Widget successWidget() {
-    final Color mainText = _themeColor(AppThemeKeys.mainTextColor);
+    final mainText = AppColorTokens.of(context).textPrimary;
     final s = S.of(context);
 
     return Column(
@@ -299,18 +281,10 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
               ),
               Padding(
                 padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.only(right: AppSpacing.space2),
-                      child: Icon(iconData, color: stateColor, size: 20.0),
-                    ),
-                    Text(
-                      stateStr,
-                      style: AppTypography.body.copyWith(color: stateColor),
-                    ),
-                  ],
+                child: AppBadge(
+                  label: stateStr,
+                  tone: stateTone,
+                  icon: iconData,
                 ),
               ),
               Padding(
@@ -330,7 +304,7 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
         ),
         Divider(
           height: AppSpacing.space16,
-          color: _themeColor(AppThemeKeys.dividerColor),
+          color: AppColorTokens.of(context).border,
         ),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
@@ -361,14 +335,14 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
           Text(
             title,
             style: AppTypography.body.copyWith(
-              color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
+              color: AppColorTokens.of(context).textSecondary,
             ),
           ),
           Expanded(
             child: Text(
               value,
               style: AppTypography.body.copyWith(
-                color: _themeColor(AppThemeKeys.mainTextColor),
+                color: AppColorTokens.of(context).textPrimary,
               ),
               textAlign: TextAlign.end,
             ),

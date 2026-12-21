@@ -137,7 +137,7 @@ class _WalletCoinListHeaderState extends State<WalletCoinListHeader>
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: AppColorTokens.shadow.withValues(alpha: 0.03),
             blurRadius: 8,
             offset: const Offset(0, -2),
           ),

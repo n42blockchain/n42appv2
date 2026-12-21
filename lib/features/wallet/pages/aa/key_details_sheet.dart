@@ -14,67 +14,39 @@ class KeyDetailsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppSpacing.space6),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          S.of(context).g_key_aa_session_details,
+          style: AppTypography.headline.copyWith(
+            fontWeight: FontWeight.w600,
+            color: AppColorTokens.of(context).textPrimary,
+          ),
         ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-              width: 20.0,
-              height: 2.0,
-              decoration: BoxDecoration(
-                color: AppColorTokens.of(context).textTertiary.withAlpha(50),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
-          SizedBox(height: AppSpacing.space4),
-          Text(
-            S.of(context).g_key_aa_session_details,
-            style: AppTypography.headline.copyWith(
-              fontWeight: FontWeight.w600,
-              color: AppColorTokens.of(context).textPrimary,
-            ),
-          ),
-          SizedBox(height: AppSpacing.space4),
-          _row(context, S.of(context).g_key_aa_label, keyData.label),
+        SizedBox(height: AppSpacing.space4),
+        _row(context, S.of(context).g_key_aa_label, keyData.label),
+        _row(
+          context,
+          S.of(context).g_key_aa_permission,
+          _permLabel(context, keyData.permission),
+        ),
+        _row(context, S.of(context).g_key_aa_created, _date(keyData.createdAt)),
+        _row(context, S.of(context).g_key_aa_expires, _date(keyData.expiresAt)),
+        _row(
+          context,
+          S.of(context).g_key_aa_transactions,
+          '${keyData.transactionCount ?? 0}',
+        ),
+        if (keyData.spendingToken != null && keyData.spendingLimit != null)
           _row(
             context,
-            S.of(context).g_key_aa_permission,
-            _permLabel(context, keyData.permission),
+            S.of(context).g_key_aa_spending_limit,
+            '${_formatBigInt(keyData.spendingLimit!, 18)} ${keyData.spendingToken}',
           ),
-          _row(
-            context,
-            S.of(context).g_key_aa_created,
-            _date(keyData.createdAt),
-          ),
-          _row(
-            context,
-            S.of(context).g_key_aa_expires,
-            _date(keyData.expiresAt),
-          ),
-          _row(
-            context,
-            S.of(context).g_key_aa_transactions,
-            '${keyData.transactionCount ?? 0}',
-          ),
-          if (keyData.spendingToken != null && keyData.spendingLimit != null)
-            _row(
-              context,
-              S.of(context).g_key_aa_spending_limit,
-              '${_formatBigInt(keyData.spendingLimit!, 18)} ${keyData.spendingToken}',
-            ),
-          SizedBox(height: AppSpacing.space6),
-        ],
-      ),
+        SizedBox(height: AppSpacing.space6),
+      ],
     );
   }
 

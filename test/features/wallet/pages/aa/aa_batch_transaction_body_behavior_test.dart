@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/pages/aa/aa_batch_transaction_body.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/batch_operation_item.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/paymaster_option_card.dart';
@@ -70,10 +71,7 @@ void main() {
 
     expect(find.text(l10n.g_key_aa_no_operations), findsOneWidget);
     expect(find.text(l10n.g_key_aa_add_first_operation), findsOneWidget);
-    expect(
-      tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed,
-      isNull,
-    );
+    expect(tester.widget<AppButton>(_submitButton()).onPressed, isNull);
 
     await tester.tap(find.byIcon(Icons.bookmarks_outlined));
     await tester.ensureVisible(find.text(l10n.g_key_aa_add_operation));
@@ -121,7 +119,8 @@ void main() {
     await tester.tap(find.text(l10n.g_key_aa_batch_save_template));
     await tester.ensureVisible(find.byType(PaymasterOptionCard));
     await tester.tap(find.byType(PaymasterOptionCard));
-    await tester.tap(find.byType(ElevatedButton));
+    await tester.ensureVisible(_submitButton());
+    await tester.tap(_submitButton());
 
     expect(removed, [0]);
     expect(cleared, isTrue);
@@ -152,7 +151,8 @@ void main() {
 
     expect(find.text(l10n.g_key_aa_free), findsWidgets);
     expect(find.textContaining('0.0042 ETH'), findsOneWidget);
-    await tester.tap(find.byType(ElevatedButton));
+    await tester.ensureVisible(_submitButton());
+    await tester.tap(_submitButton());
     expect(sent, isTrue);
     expect(tester.takeException(), isNull);
   });
@@ -169,12 +169,10 @@ void main() {
     await tester.pump();
 
     expect(find.byType(CircularProgressIndicator), findsNWidgets(2));
+    expect(tester.widget<AppButton>(_submitButton()).onPressed, isNull);
+    // AppButton 的 loading 态按规范以 spinner 替换文案，文案保留为语义标签。
     expect(
-      tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed,
-      isNull,
-    );
-    expect(
-      find.text(
+      find.bySemanticsLabel(
         S
             .of(tester.element(find.byType(AABatchTransactionBody)))
             .g_key_aa_batch_submitting,
@@ -184,6 +182,10 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 }
+
+Finder _submitButton() => find.byWidgetPredicate(
+  (w) => w is AppButton && w.variant == AppButtonVariant.warning,
+);
 
 void _useViewport(WidgetTester tester) {
   tester.view.physicalSize = const Size(390, 844);

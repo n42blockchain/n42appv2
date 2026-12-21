@@ -233,7 +233,7 @@ class _CreateThreeState extends State<CreateThree> {
                       height: 18.0,
                       decoration: BoxDecoration(
                         borderRadius: AppRadius.brMd,
-                        color: Colors.white,
+                        color: AppColorTokens.of(context).bgElevated,
                       ),
                       child: Icon(
                         Icons.cancel,

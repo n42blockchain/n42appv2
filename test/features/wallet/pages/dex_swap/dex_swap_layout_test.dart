@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart';
 import 'package:n42_wallet/features/wallet/api/dex_swap_api.dart';
@@ -32,7 +33,7 @@ void main() {
 
     // Single scrollable row, not a Wrap that drops BASE onto a second line.
     expect(find.byType(ListView), findsOneWidget);
-    expect(find.byType(ChoiceChip), findsWidgets);
+    expect(find.byType(AppFilterChip), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 

@@ -82,12 +82,12 @@ class _EnsHomePageState extends State<EnsHomePage>
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _hasWalletAddress ? navigateToSearch : _showUnsupportedSnack,
         backgroundColor: AppColorTokens.of(context).brandFill,
-        icon: const Icon(Icons.search, color: Colors.white),
+        icon: Icon(Icons.search, color: AppColorTokens.of(context).onBrandFill),
         label: Text(
           S.of(context).g_key_ens_search,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: AppColorTokens.of(context).onBrandFill),
         ),
       ),
     );

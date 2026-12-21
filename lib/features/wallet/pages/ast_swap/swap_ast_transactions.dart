@@ -316,29 +316,21 @@ class _SkeletonList extends StatelessWidget {
       child: Column(
         children: [
           for (int i = 0; i < 3; i++) ...[
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: tokens.bgSurface,
-                borderRadius: AppRadius.brXl,
-                border: Border.all(color: tokens.border),
-              ),
-              child: Padding(
-                padding: AppSpacing.cardInset,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      height: 14.0,
-                      width: 140,
-                      child: DecoratedBox(decoration: bar),
-                    ),
-                    SizedBox(height: AppSpacing.space4),
-                    SizedBox(
-                      height: AppSpacing.space6,
-                      child: DecoratedBox(decoration: bar),
-                    ),
-                  ],
-                ),
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    height: 14.0,
+                    width: 140,
+                    child: DecoratedBox(decoration: bar),
+                  ),
+                  SizedBox(height: AppSpacing.space4),
+                  SizedBox(
+                    height: AppSpacing.space6,
+                    child: DecoratedBox(decoration: bar),
+                  ),
+                ],
               ),
             ),
             SizedBox(height: AppSpacing.space4),

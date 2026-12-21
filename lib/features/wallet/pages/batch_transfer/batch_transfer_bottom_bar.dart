@@ -36,7 +36,7 @@ class BatchBottomBar extends StatelessWidget {
         color: AppColorTokens.of(context).bgSurface,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withAlpha(10),
+            color: AppColorTokens.shadow.withValues(alpha: 0.06),
             blurRadius: 8,
             offset: const Offset(0, -2),
           ),
@@ -106,31 +106,35 @@ class BatchBottomBar extends StatelessWidget {
             if (provider.state == BatchTransferState.awaitingConfirmation) ...[
               Text(S.of(context).g_key_bridge_tx_pending),
               if (provider.txHash != null) SelectableText(provider.txHash!),
-              TextButton.icon(
+              AppButton(
+                label: S.of(context).g_key_bridge_refresh,
                 onPressed: () => provider.recoverPending(),
-                icon: const Icon(Icons.refresh),
-                label: Text(S.of(context).g_key_bridge_refresh),
+                icon: Icons.refresh,
+                variant: AppButtonVariant.text,
+                expand: false,
               ),
             ],
             Row(
               children: [
                 if (provider.items.isNotEmpty) ...[
                   Expanded(
-                    child: OutlinedButton(
+                    child: AppButton(
+                      label: S.of(context).g_key_batch_clear_all,
                       onPressed:
                           provider.state == BatchTransferState.broadcasting ||
                               provider.state ==
                                   BatchTransferState.awaitingConfirmation
                           ? null
                           : () => _confirmClear(context),
-                      child: Text(S.of(context).g_key_batch_clear_all),
+                      variant: AppButtonVariant.secondary,
                     ),
                   ),
                   SizedBox(width: AppSpacing.space4),
                 ],
                 Expanded(
                   flex: 2,
-                  child: ElevatedButton(
+                  child: AppButton(
+                    label: S.of(context).g_key_batch_continue,
                     onPressed:
                         provider.items.isEmpty ||
                             provider.state == BatchTransferState.broadcasting ||
@@ -138,13 +142,6 @@ class BatchBottomBar extends StatelessWidget {
                                 BatchTransferState.awaitingConfirmation
                         ? null
                         : onProceed,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColorTokens.of(context).brandFill,
-                      foregroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(
-                        vertical: AppSpacing.space4,
-                      ),
-                    ),
                     child: BatchButtonContent(provider: provider),
                   ),
                 ),
@@ -205,13 +202,19 @@ class BatchButtonContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
+    final onBrandFill = AppColorTokens.of(context).onBrandFill;
     return switch (provider.state) {
       BatchTransferState.estimatingGas => _loadingRow(
         s.g_key_batch_estimating_gas,
+        onBrandFill,
       ),
-      BatchTransferState.signing => _loadingRow(s.g_key_batch_signing),
+      BatchTransferState.signing => _loadingRow(
+        s.g_key_batch_signing,
+        onBrandFill,
+      ),
       BatchTransferState.broadcasting => _loadingRow(
         s.g_key_batch_broadcasting,
+        onBrandFill,
       ),
       BatchTransferState.success => Row(
         mainAxisSize: MainAxisSize.min,
@@ -225,17 +228,14 @@ class BatchButtonContent extends StatelessWidget {
     };
   }
 
-  Widget _loadingRow(String label) {
+  Widget _loadingRow(String label, Color spinnerColor) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
           width: AppSpacing.space6,
           height: AppSpacing.space6,
-          child: const CircularProgressIndicator(
-            strokeWidth: 2,
-            color: Colors.white,
-          ),
+          child: CircularProgressIndicator(strokeWidth: 2, color: spinnerColor),
         ),
         SizedBox(width: AppSpacing.space2),
         Text(label),

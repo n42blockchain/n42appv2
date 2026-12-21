@@ -350,11 +350,13 @@ class _ImportCloudBackupState extends ConsumerState<ImportCloudBackup> {
         ),
         decoration: BoxDecoration(
           color: AppColorTokens.of(context).brandFill,
-          borderRadius: BorderRadius.circular(10.0),
+          borderRadius: AppRadius.brMd,
         ),
         child: Text(
           text,
-          style: AppTypography.bodySm.copyWith(color: Colors.white),
+          style: AppTypography.bodySm.copyWith(
+            color: AppColorTokens.of(context).onBrandFill,
+          ),
         ),
       ),
     );

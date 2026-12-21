@@ -3,12 +3,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_chain_info.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/features/wallet/widgets/wallet_chain_info_board.dart';
-import 'package:n42_wallet/features/widgets/empty.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -136,7 +136,7 @@ void main() {
 
     expect(find.text('ETH (Ethereum)'), findsOneWidget);
     expect(find.byType(WalletChainInfoBoard), findsOneWidget);
-    expect(find.byType(EmptyView), findsOneWidget);
+    expect(find.byType(AppEmptyState), findsOneWidget);
     expect(find.text(S.current.g_coin_key_1), findsOneWidget);
     expect(tester.takeException(), isNull);
 
@@ -184,7 +184,7 @@ void main() {
     expect(find.text('ETH (Ethereum)'), findsOneWidget);
     expect(find.text('USDT(Tether)'), findsOneWidget);
     expect(find.byType(WalletChainInfoBoard), findsOneWidget);
-    expect(find.byType(EmptyView), findsOneWidget);
+    expect(find.byType(AppEmptyState), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();

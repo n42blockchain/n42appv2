@@ -40,7 +40,12 @@ class EnsAddressSection extends StatelessWidget {
                 Icons.account_balance_wallet_outlined,
                 size: 20,
               ),
-              border: OutlineInputBorder(borderRadius: AppRadius.brMd),
+              border: OutlineInputBorder(
+                borderRadius: AppRadius.brMd,
+                borderSide: BorderSide(
+                  color: AppColorTokens.of(context).border,
+                ),
+              ),
               contentPadding: EdgeInsets.symmetric(
                 horizontal: AppSpacing.space4,
                 vertical: AppSpacing.space4,
@@ -155,16 +160,8 @@ class _SectionCard extends StatelessWidget {
   const _SectionCard({required this.child});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-      ),
-      child: child,
-    );
-  }
+  Widget build(BuildContext context) =>
+      AppCard(padding: EdgeInsets.all(AppSpacing.space4), child: child);
 }
 
 class _SectionHeader extends StatelessWidget {
@@ -185,7 +182,12 @@ class _SectionHeader extends StatelessWidget {
             color: AppColorTokens.of(context).textPrimary,
           ),
         ),
-        TextButton(onPressed: onSave, child: Text(S.of(context).g_key_115)),
+        AppButton(
+          label: S.of(context).g_key_115,
+          variant: AppButtonVariant.text,
+          expand: false,
+          onPressed: onSave,
+        ),
       ],
     );
   }

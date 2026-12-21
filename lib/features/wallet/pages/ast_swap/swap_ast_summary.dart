@@ -1,6 +1,5 @@
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet/pages/send/wallet_security_verification.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:flutter/material.dart';
@@ -29,9 +28,8 @@ class _SwapAstSummaryState extends State<SwapAstSummary> {
   /// Blocks a second confirm tap while the verification page is open.
   bool _verifying = false;
 
-  Color _color(AppThemeKeys key) => AppColorTokens.resolve(context, key.name);
-
   Widget _summaryRow(String label, String value, {bool bottomPadding = true}) {
+    final tokens = AppColorTokens.of(context);
     return Padding(
       padding: bottomPadding
           ? EdgeInsets.only(bottom: AppSpacing.space16)
@@ -40,16 +38,12 @@ class _SwapAstSummaryState extends State<SwapAstSummary> {
         children: [
           Text(
             label,
-            style: AppTypography.body.copyWith(
-              color: _color(AppThemeKeys.itemSubtitleTextColor),
-            ),
+            style: AppTypography.body.copyWith(color: tokens.textSecondary),
           ),
           Expanded(
             child: Text(
               value,
-              style: AppTypography.body.copyWith(
-                color: _color(AppThemeKeys.itemTextColor),
-              ),
+              style: AppTypography.body.copyWith(color: tokens.textPrimary),
               textAlign: TextAlign.right,
               maxLines: 2,
             ),
@@ -64,7 +58,7 @@ class _SwapAstSummaryState extends State<SwapAstSummary> {
     final s = S.of(context);
     final noteStyle = AppTypography.bodySm.copyWith(
       // Fee notes are informative text: tertiary (~1.7:1) is too faint.
-      color: _color(AppThemeKeys.itemSubtitleTextColor),
+      color: AppColorTokens.of(context).textSecondary,
     );
 
     return Scaffold(
@@ -85,14 +79,10 @@ class _SwapAstSummaryState extends State<SwapAstSummary> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Container(
+                  AppCard(
                     padding: EdgeInsets.symmetric(
                       horizontal: AppSpacing.space8,
                       vertical: AppSpacing.space6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _color(AppThemeKeys.itemBgColor),
-                      borderRadius: AppRadius.brSm,
                     ),
                     child: Column(
                       children: [

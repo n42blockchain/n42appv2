@@ -29,15 +29,14 @@ class EnsQuickActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppColorTokens.of(context);
-    final blueColor = tokens.brand;
+    final c = AppColorTokens.of(context);
     return Row(
       children: [
         Expanded(
           child: _ActionButton(
             icon: Icons.autorenew,
             label: S.of(context).g_key_ens_renew,
-            color: tokens.success,
+            color: c.success,
             onTap: onRenew,
           ),
         ),
@@ -46,7 +45,7 @@ class EnsQuickActions extends StatelessWidget {
           child: _ActionButton(
             icon: Icons.star,
             label: S.of(context).g_key_ens_set_primary,
-            color: tokens.warning,
+            color: c.warning,
             onTap: onSetPrimary,
           ),
         ),
@@ -55,7 +54,7 @@ class EnsQuickActions extends StatelessWidget {
           child: _ActionButton(
             icon: Icons.content_copy,
             label: S.of(context).g_key_119,
-            color: blueColor,
+            color: c.brand,
             onTap: onCopy,
           ),
         ),
@@ -81,40 +80,36 @@ class _ActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDisabled = onTap == null;
     final c = AppColorTokens.of(context);
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadius.brMd,
-        child: Ink(
-          padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-          decoration: BoxDecoration(
-            color: isDisabled
-                ? c.textTertiary.withAlpha(20)
-                : color.withAlpha(20),
-            borderRadius: AppRadius.brMd,
-            border: Border.all(
-              color: isDisabled ? c.border : color.withAlpha(40),
+    final foreground = isDisabled
+        ? c.textTertiary
+        : c.textOnTintOf(color, alpha: 0.12);
+    return AppCard(
+      onTap: onTap,
+      padding: EdgeInsets.symmetric(
+        vertical: AppSpacing.space4,
+        horizontal: AppSpacing.space2,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: AppSpacing.space12,
+            height: AppSpacing.space12,
+            decoration: BoxDecoration(
+              color: isDisabled ? c.disabledBg : color.withValues(alpha: 0.12),
+              borderRadius: AppRadius.brMd,
+            ),
+            child: Icon(icon, size: 16, color: foreground),
+          ),
+          SizedBox(height: AppSpacing.space2),
+          Text(
+            label,
+            style: AppTypography.caption.copyWith(
+              fontWeight: FontWeight.w500,
+              color: isDisabled ? c.textTertiary : c.textPrimary,
             ),
           ),
-          child: Column(
-            children: [
-              Icon(
-                icon,
-                size: 14.0,
-                color: isDisabled ? c.textTertiary : color,
-              ),
-              SizedBox(height: AppSpacing.space2),
-              Text(
-                label,
-                style: AppTypography.caption.copyWith(
-                  fontWeight: FontWeight.w500,
-                  color: isDisabled ? c.textTertiary : c.textPrimary,
-                ),
-              ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }

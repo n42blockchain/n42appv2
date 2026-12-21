@@ -9,7 +9,6 @@ import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/features/sqlite/app_database.dart';
 import 'package:n42_wallet/core/utils/event_bus.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/api/coin_wallet_ops.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
@@ -29,7 +28,6 @@ import 'package:n42_wallet/features/wallet/widgets/wallet_coin_market_preview.da
 import 'package:n42_wallet/features/wallet/widgets/wallet_chain_info_transactions_item.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/widgets/dialog_widget/tips_dialog_7.dart';
-import 'package:n42_wallet/features/widgets/empty.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -273,16 +271,13 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
     getTransactionDataNetwork(Load.refresh);
   }
 
-  // ── Theme helpers ────────────────────────────────────────────────────────
-
-  Color _themeColor(String key) => AppColorTokens.resolve(context, key);
-
   // ── Build ─────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
-    final textColor = _themeColor(AppThemeKeys.mainTextColor.name);
-    final blueColor = _themeColor(AppThemeKeys.mainBlueColor.name);
+    final c = AppColorTokens.of(context);
+    final textColor = c.textPrimary;
+    final blueColor = c.brand;
     final cm = widget.coinModel;
 
     return Scaffold(
@@ -335,8 +330,8 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
             if (!mounted) return;
             setState(() {});
           },
-          backgroundColor: _themeColor(AppThemeKeys.mainButtonBgColor.name),
-          color: _themeColor(AppThemeKeys.mainWhiteColor.name),
+          backgroundColor: AppColorTokens.of(context).bgSurface,
+          color: AppColorTokens.of(context).brand,
           displacement: 36.0,
           child: ListView(
             controller: _scrollController,
@@ -347,10 +342,12 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
+                    child: AppButton(
                       key: const ValueKey('asset_network_balances'),
-                      icon: const Icon(Icons.account_tree_outlined),
-                      label: Text(S.of(context).g_aggregate_network_balances),
+                      label: S.of(context).g_aggregate_network_balances,
+                      icon: Icons.account_tree_outlined,
+                      variant: AppButtonVariant.text,
+                      expand: false,
                       onPressed: () => Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (_) =>
@@ -393,7 +390,7 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
                       0,
                   marketInfo: marketInfo!,
                 ),
-              Divider(height: 0.5),
+              Divider(height: 1, color: AppColorTokens.of(context).border),
               _buildTransactionHeader(),
               _buildTransactionsWidget(),
             ],
@@ -406,6 +403,7 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
   Widget _buildTransactionHeader() {
     final cm = widget.coinModel;
     final isEth = cm.config.blockchainType == BlockchainType.Ethereum.name;
+    final c = AppColorTokens.of(context);
 
     return Container(
       alignment: Alignment.centerLeft,
@@ -416,9 +414,7 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
           Expanded(
             child: Text(
               S.of(context).g_coin_key_1,
-              style: AppTypography.body.copyWith(
-                color: _themeColor(AppThemeKeys.mainTextColor.name),
-              ),
+              style: AppTypography.body.copyWith(color: c.textPrimary),
             ),
           ),
           if (isEth)
@@ -437,10 +433,7 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
                 height: AppSpacing.space12,
                 width: AppSpacing.space12,
                 padding: EdgeInsets.all(AppSpacing.space2),
-                child: Icon(
-                  Icons.search,
-                  color: _themeColor(AppThemeKeys.mainBlueColor.name),
-                ),
+                child: Icon(Icons.search, color: c.brand),
               ),
             ),
         ],
@@ -450,7 +443,10 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
 
   Widget _buildTransactionsWidget() {
     if (transactionList.isEmpty) {
-      return IntrinsicHeight(child: Center(child: EmptyView()));
+      return AppEmptyState(
+        icon: Icons.receipt_long_outlined,
+        title: S.of(context).g_key_132,
+      );
     }
 
     final cm = widget.coinModel;
@@ -463,25 +459,19 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
       itemCount: transactionList.length + 1,
       itemBuilder: (context, int index) {
         if (index == transactionList.length) {
-          return InkWell(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => TransactionHistoryList(cm),
-                ),
-              );
-            },
-            child: Container(
-              height: AppTouch.scaled(80),
-              width: double.infinity,
-              alignment: Alignment.center,
-              child: Text(
-                S.of(context).g_mining_key_49,
-                style: AppTypography.body.copyWith(
-                  color: _themeColor(AppThemeKeys.mainBlueColor.name),
-                ),
-              ),
+          return Padding(
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
+            child: AppButton(
+              label: S.of(context).g_mining_key_49,
+              variant: AppButtonVariant.text,
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => TransactionHistoryList(cm),
+                  ),
+                );
+              },
             ),
           );
         }

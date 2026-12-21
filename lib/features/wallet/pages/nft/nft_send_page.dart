@@ -246,31 +246,10 @@ class _NftSendPageState extends State<NftSendPage> {
                       const Spacer(),
 
                       // 发送按钮
-                      SizedBox(
-                        width: double.infinity,
-                        height: AppTouch.scaled(90),
-                        child: ElevatedButton(
-                          onPressed: _sending ? null : _send,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppContrast.fillForWhiteText(
-                              blueColor,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: AppRadius.brMd,
-                            ),
-                          ),
-                          child: _sending
-                              ? const CircularProgressIndicator(
-                                  color: Colors.white,
-                                )
-                              : Text(
-                                  S.of(context).g_key_48, // Send
-                                  style: AppTypography.body.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                        ),
+                      AppButton(
+                        label: S.of(context).g_key_48,
+                        onPressed: _sending ? null : _send,
+                        loading: _sending,
                       ),
                       SizedBox(height: AppSpacing.space8),
                     ],

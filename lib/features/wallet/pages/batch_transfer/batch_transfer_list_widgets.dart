@@ -65,10 +65,12 @@ class BatchTransferList extends StatelessWidget {
             ),
           ),
           SizedBox(height: AppSpacing.space2),
-          TextButton.icon(
+          AppButton(
+            label: S.of(context).g_key_batch_import_csv,
             onPressed: onImportCsv,
-            icon: const Icon(Icons.upload_file),
-            label: Text(S.of(context).g_key_batch_import_csv),
+            icon: Icons.upload_file,
+            variant: AppButtonVariant.text,
+            expand: false,
           ),
         ],
       ),
@@ -102,7 +104,10 @@ class BatchTransferListItem extends StatelessWidget {
         alignment: Alignment.centerRight,
         padding: EdgeInsets.only(right: 10.0),
         color: AppColorTokens.of(context).danger,
-        child: const Icon(Icons.delete, color: Colors.white),
+        child: Icon(
+          Icons.delete,
+          color: AppColorTokens.of(context).onBrandFill,
+        ),
       ),
       // Removing a recipient has no undo: confirm the swipe first.
       confirmDismiss: (_) => AppDialog.confirm(

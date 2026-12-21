@@ -6,8 +6,8 @@ import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/pages/token_discovery/token_discovery_page.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_page_helpers.dart';
-import 'package:n42_wallet/features/wallet/provider/wallet_action_provider.dart';
 import 'package:n42_wallet/features/widgets/empty.dart';
+import 'package:n42_wallet/features/wallet/provider/wallet_action_provider.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
@@ -120,61 +120,61 @@ class _CoinListBody extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (waValue.assetVisibilityRecords.isNotEmpty)
-            TextButton.icon(
-              icon: const Icon(Icons.visibility_outlined),
-              label: Text(S.of(context).g_ui3_asset_hidden_reviewed),
+            AppButton(
+              label: S.of(context).g_ui3_asset_hidden_reviewed,
+              icon: Icons.visibility_outlined,
+              variant: AppButtonVariant.text,
+              expand: false,
               onPressed: () {
                 final owner = waValue.walletInfo;
-                showDialog<void>(
-                  context: context,
-                  builder: (dialogContext) => AlertDialog(
-                    title: Text(S.of(context).g_ui3_asset_display_controls),
-                    content: SizedBox(
-                      width: 360,
-                      child: ListView(
-                        shrinkWrap: true,
-                        children: [
-                          Text(S.of(context).g_ui3_asset_display_local_note),
-                          for (final entry in owner.assetVisibility.entries)
-                            if (entry.value is Map)
-                              ListTile(
-                                title: Text(
-                                  '${entry.value['name'] ?? entry.key} · ${_assetStateLabel(context, entry.value['state'])}',
-                                ),
-                                subtitle: Text(
-                                  '${entry.value['source']}\n${entry.value['updatedAt']}',
-                                ),
-                                trailing: TextButton(
-                                  child: Text(
-                                    S.of(context).g_ui3_asset_restore,
-                                  ),
-                                  onPressed: () async {
-                                    if (!identical(waValue.walletInfo, owner)) {
-                                      Navigator.pop(dialogContext);
-                                      return;
-                                    }
-                                    final saved = await waValue
-                                        .restoreAssetVisibility(entry.key);
-                                    if (!dialogContext.mounted) return;
-                                    if (!saved) {
-                                      ScaffoldMessenger.of(dialogContext)
-                                          .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                S
-                                                    .of(dialogContext)
-                                                    .g_ui3_asset_restore_failed,
-                                              ),
-                                            ),
-                                          );
-                                      return;
-                                    }
-                                    Navigator.pop(dialogContext);
-                                  },
-                                ),
+                AppDialog.show(
+                  context,
+                  title: S.of(context).g_ui3_asset_display_controls,
+                  cancelText: S.of(context).g_key_9,
+                  content: SizedBox(
+                    width: 360,
+                    child: ListView(
+                      shrinkWrap: true,
+                      children: [
+                        Text(S.of(context).g_ui3_asset_display_local_note),
+                        for (final entry in owner.assetVisibility.entries)
+                          if (entry.value is Map)
+                            ListTile(
+                              title: Text(
+                                '${entry.value['name'] ?? entry.key} · ${_assetStateLabel(context, entry.value['state'])}',
                               ),
-                        ],
-                      ),
+                              subtitle: Text(
+                                '${entry.value['source']}\n${entry.value['updatedAt']}',
+                              ),
+                              trailing: AppButton(
+                                label: S.of(context).g_ui3_asset_restore,
+                                variant: AppButtonVariant.text,
+                                expand: false,
+                                onPressed: () async {
+                                  if (!identical(waValue.walletInfo, owner)) {
+                                    Navigator.pop(context);
+                                    return;
+                                  }
+                                  final saved = await waValue
+                                      .restoreAssetVisibility(entry.key);
+                                  if (!context.mounted) return;
+                                  if (!saved) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          S
+                                              .of(context)
+                                              .g_ui3_asset_restore_failed,
+                                        ),
+                                      ),
+                                    );
+                                    return;
+                                  }
+                                  Navigator.pop(context);
+                                },
+                              ),
+                            ),
+                      ],
                     ),
                   ),
                 );

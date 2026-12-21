@@ -400,7 +400,7 @@ Widget buildPeriodSelector(
         }),
         foregroundColor: WidgetStateProperty.resolveWith((states) {
           return states.contains(WidgetState.selected)
-              ? Colors.white
+              ? colors.onBrandFill
               : subColor;
         }),
         side: WidgetStateProperty.all(

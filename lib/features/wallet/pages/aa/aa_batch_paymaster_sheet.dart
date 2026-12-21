@@ -26,14 +26,8 @@ class PaymasterSelectionSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final options = [PaymasterOption.none, PaymasterOption.sponsored];
 
-    return Container(
+    return Padding(
       padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppSpacing.space6),
-        ),
-      ),
       child: SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -48,22 +42,11 @@ class PaymasterSelectionSheet extends StatelessWidget {
             ),
             SizedBox(height: AppSpacing.space4),
             ...options.map((option) {
-              final isSelected = option.type == selected.type;
-              // The card owns the tap so its ink stays visible.
-              return Container(
-                margin: EdgeInsets.only(bottom: 6.0),
-                decoration: isSelected
-                    ? BoxDecoration(
-                        borderRadius: AppRadius.brMd,
-                        border: Border.all(
-                          color: const Color(0xFFFF9800),
-                          width: 2,
-                        ),
-                      )
-                    : null,
+              return Padding(
+                padding: EdgeInsets.only(bottom: AppSpacing.space2),
                 child: PaymasterOptionCard(
                   option: option,
-                  isSelected: isSelected,
+                  isSelected: option.type == selected.type,
                   onTap: () => onSelect(option),
                 ),
               );

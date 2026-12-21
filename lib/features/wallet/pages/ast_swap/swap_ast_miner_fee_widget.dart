@@ -4,7 +4,6 @@ import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:decimal/decimal.dart' as dec;
 import 'package:flutter/material.dart';
 
@@ -51,10 +50,8 @@ class SwapAstMinerFeeWidget extends StatelessWidget {
         label: S.of(context).g_key_29,
         value:
             '${payCoinModel!.balanceStringAll()} ${payCoinModel!.coin['unit'] ?? ""}',
-        valueColor: AppColorTokens.resolve(
-          context,
-          AppThemeKeys.mainButtonBgColor.name,
-        ),
+        // Text-safe brand shade; plain brand on a card tint is ~3:1.
+        valueColor: tokens.brandOnTint,
       ),
       _buildFeeRow(
         context,
@@ -86,18 +83,18 @@ class SwapAstMinerFeeWidget extends StatelessWidget {
       withDividers.add(rows[i]);
     }
 
-    return Container(
-      width: double.infinity,
-      margin: AppSpacing.pageHorizontal,
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space4,
+    return Padding(
+      padding: AppSpacing.pageHorizontal,
+      child: SizedBox(
+        width: double.infinity,
+        child: AppCard(
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.space8,
+            vertical: AppSpacing.space4,
+          ),
+          child: Column(children: withDividers),
+        ),
       ),
-      decoration: BoxDecoration(
-        borderRadius: AppRadius.brMd,
-        color: tokens.bgSurface,
-      ),
-      child: Column(children: withDividers),
     );
   }
 

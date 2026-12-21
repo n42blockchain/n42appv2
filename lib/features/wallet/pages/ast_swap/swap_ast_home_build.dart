@@ -65,14 +65,8 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
                     await init();
                   }
                 },
-                backgroundColor: AppColorTokens.resolve(
-                  context,
-                  AppThemeKeys.mainButtonBgColor.name,
-                ),
-                color: AppColorTokens.resolve(
-                  context,
-                  AppThemeKeys.mainButtonTextColor.name,
-                ),
+                backgroundColor: AppColorTokens.of(context).brandFill,
+                color: AppColorTokens.of(context).onBrandFill,
                 displacement: 36.0,
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -115,52 +109,49 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
   /// Pay and get share one card, separated by a divider and a static
   /// direction marker (the target token is fixed, so no flip affordance).
   Widget _buildSwapCard(BuildContext context) {
-    final tokens = AppColorTokens.of(context);
-    return Container(
-      margin: EdgeInsets.symmetric(
+    return Padding(
+      padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.space8,
         vertical: AppSpacing.space8,
       ),
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space4,
-      ),
-      decoration: BoxDecoration(
-        color: AppColorTokens.resolve(context, AppThemeKeys.itemBgColor4.name),
-        borderRadius: AppRadius.brLg,
-        border: Border.all(color: tokens.border),
-      ),
-      child: Column(
-        children: [
-          SwapAstPayWidget(
-            payController: payTextEditingController,
-            payNode: payNode,
-            getNode: getNode,
-            youPay: youPay,
-            payCoinModel: payCoinModel,
-            token: token,
-            hasValidInput: checkPayInput(),
-            swapAstList: swapAstList,
-            regular: _regular,
-            embedded: true,
-            onPayChanged: (v) => payInput(value: v),
-            onPayEditingComplete: payInput,
-            onChainSelected: _onChainSelected,
-            onAddToken: init,
-            onCloseKeyboard: closeKeyboard,
-          ),
-          _buildDirectionDivider(context),
-          SwapAstGetWidget(
-            getController: getTextEditingController,
-            getNode: getNode,
-            payNode: payNode,
-            getCoinModel: getCoinModel,
-            getLoad: getLoad,
-            embedded: true,
-            onGetChanged: (v) => getInput(value: v),
-            onGetEditingComplete: getInput,
-          ),
-        ],
+      // V3 card: light theme uses shadow instead of an outline.
+      child: AppCard(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.space8,
+          vertical: AppSpacing.space4,
+        ),
+        child: Column(
+          children: [
+            SwapAstPayWidget(
+              payController: payTextEditingController,
+              payNode: payNode,
+              getNode: getNode,
+              youPay: youPay,
+              payCoinModel: payCoinModel,
+              token: token,
+              hasValidInput: checkPayInput(),
+              swapAstList: swapAstList,
+              regular: _regular,
+              embedded: true,
+              onPayChanged: (v) => payInput(value: v),
+              onPayEditingComplete: payInput,
+              onChainSelected: _onChainSelected,
+              onAddToken: init,
+              onCloseKeyboard: closeKeyboard,
+            ),
+            _buildDirectionDivider(context),
+            SwapAstGetWidget(
+              getController: getTextEditingController,
+              getNode: getNode,
+              payNode: payNode,
+              getCoinModel: getCoinModel,
+              getLoad: getLoad,
+              embedded: true,
+              onGetChanged: (v) => getInput(value: v),
+              onGetEditingComplete: getInput,
+            ),
+          ],
+        ),
       ),
     );
   }

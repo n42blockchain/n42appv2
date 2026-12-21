@@ -57,22 +57,10 @@ class EnsPurchaseStepContent extends StatelessWidget {
       AppColorTokens.of(context).textSubtitle;
   Color _blue(BuildContext context) => AppColorTokens.of(context).brand;
 
-  /// Shared container decoration used by most step content builders.
-  BoxDecoration _stepDecoration(
-    BuildContext context, {
-    Color? color,
-    Color? borderColor,
-  }) => BoxDecoration(
-    color: color ?? AppColorTokens.of(context).bgSurface,
-    borderRadius: AppRadius.brMd,
-    border: borderColor != null ? Border.all(color: borderColor) : null,
-  );
-
   // ── Step 0: Initial ────────────────────────────────────────────────────
   Widget _buildInitialContent(BuildContext context) {
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: _stepDecoration(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -129,9 +117,8 @@ class EnsPurchaseStepContent extends StatelessWidget {
     required String title,
     required String subtitle,
   }) {
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space8),
-      decoration: _stepDecoration(context),
       child: Column(
         children: [
           const CircularProgressIndicator(),
@@ -164,9 +151,8 @@ class EnsPurchaseStepContent extends StatelessWidget {
     final blue = _blue(context);
     final textColor = _mainText(context);
 
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space8),
-      decoration: _stepDecoration(context),
       child: Column(
         children: [
           SizedBox(
@@ -214,13 +200,8 @@ class EnsPurchaseStepContent extends StatelessWidget {
 
   // ── Step 4: Success ────────────────────────────────────────────────────
   Widget _buildSuccessContent(BuildContext context) {
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space8),
-      decoration: _stepDecoration(
-        context,
-        color: AppColorTokens.of(context).success.withAlpha(20),
-        borderColor: AppColorTokens.of(context).success.withAlpha(50),
-      ),
       child: Column(
         children: [
           Icon(
@@ -272,13 +253,8 @@ class EnsPurchaseStepContent extends StatelessWidget {
 
   // ── Step -1: Error ─────────────────────────────────────────────────────
   Widget _buildErrorContent(BuildContext context) {
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space8),
-      decoration: _stepDecoration(
-        context,
-        color: AppColorTokens.of(context).danger.withAlpha(20),
-        borderColor: AppColorTokens.of(context).danger.withAlpha(50),
-      ),
       child: Column(
         children: [
           Icon(
@@ -326,36 +302,28 @@ class EnsPurchaseActionButton extends StatelessWidget {
     switch (currentStep) {
       case 0:
         return _buildPrimaryButton(
-          context,
           label: S.of(context).g_key_ens_start_registration,
           onPressed: onStart,
-          color: AppColorTokens.of(context).brand,
         );
 
       case 1:
       case 2:
       case 3:
         return _buildPrimaryButton(
-          context,
           label: S.of(context).g_key_ens_processing,
           onPressed: null,
-          color: AppColorTokens.of(context).textTertiary,
         );
 
       case 4:
         return _buildPrimaryButton(
-          context,
           label: S.of(context).g_swap_key_18,
           onPressed: onDone,
-          color: AppColorTokens.of(context).success,
         );
 
       case -1:
         return _buildPrimaryButton(
-          context,
           label: S.of(context).g_swap_key_6,
           onPressed: onRetry,
-          color: AppColorTokens.of(context).brandFill,
         );
 
       default:
@@ -363,25 +331,10 @@ class EnsPurchaseActionButton extends StatelessWidget {
     }
   }
 
-  Widget _buildPrimaryButton(
-    BuildContext context, {
+  Widget _buildPrimaryButton({
     required String label,
     required VoidCallback? onPressed,
-    required Color color,
   }) {
-    return ElevatedButton(
-      onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        // Darkened until the white label reaches 4.5:1.
-        backgroundColor: AppContrast.fillForWhiteText(color),
-        foregroundColor: Colors.white,
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-      ),
-      child: Text(
-        label,
-        style: AppTypography.body.copyWith(fontWeight: FontWeight.w600),
-      ),
-    );
+    return AppButton(label: label, onPressed: onPressed);
   }
 }

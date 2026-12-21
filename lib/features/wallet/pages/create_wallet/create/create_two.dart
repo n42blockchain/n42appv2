@@ -269,16 +269,10 @@ class _CreateTwoState extends State<CreateTwo> with _CreateTwoWidgetsMixin {
             padding: EdgeInsets.only(bottom: AppSpacing.space8),
             width: double.infinity,
             color: AppColorTokens.of(context).bgBase,
-            child: TextButton(
+            child: AppButton(
+              label: S.of(context).g_key_wallet_c18,
               onPressed: mnemonicReady ? showSkipWidget : null,
-              child: Text(
-                S.of(context).g_key_wallet_c18,
-                style: AppTypography.body.copyWith(
-                  color: AppColorTokens.of(context).brand,
-                  decoration: TextDecoration.underline,
-                  decorationColor: AppColorTokens.of(context).brand,
-                ),
-              ),
+              variant: AppButtonVariant.text,
             ),
           ),
         ],

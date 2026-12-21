@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:n42_wallet/core/design_system/widgets/app_button.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/models/portfolio_trade.dart';
 import 'package:n42_wallet/features/wallet/pages/market/trade_entry_sheet.dart';
@@ -183,7 +184,12 @@ void main() {
     await tester.pumpAndSettle();
     // Deletion asks for a destructive confirmation first.
     expect(store.deletedIds, isEmpty);
-    await tester.tap(find.byType(FilledButton));
+    await tester.tap(
+      find.descendant(
+        of: find.bySubtype<AlertDialog>(),
+        matching: find.byType(FilledButton),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(store.deletedIds, [5]);
@@ -201,7 +207,12 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.delete_outline));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(FilledButton));
+    await tester.tap(
+      find.descendant(
+        of: find.bySubtype<AlertDialog>(),
+        matching: find.byType(FilledButton),
+      ),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -229,9 +240,7 @@ void main() {
       matching: find.byType(IconButton),
     );
     final close = tester.widget<IconButton>(closeButton);
-    final saveButton = tester.widget<ElevatedButton>(
-      find.byType(ElevatedButton).last,
-    );
+    final saveButton = tester.widget<AppButton>(find.byType(AppButton));
     expect(close.onPressed, isNull);
     expect(saveButton.onPressed, isNull);
 

@@ -111,7 +111,7 @@ extension _NftListPageWidgets on _NftListPageState {
                               ? FontWeight.w600
                               : FontWeight.normal,
                           color: selected
-                              ? Colors.white
+                              ? AppColorTokens.of(context).onBrandFill
                               : AppColorTokens.of(context).textPrimary,
                         ),
                       ),
@@ -385,7 +385,7 @@ extension _NftListPageWidgets on _NftListPageState {
     final color = selected
         ? tokens.brand
         : enabled
-        ? Colors.black.withAlpha(130)
+        ? AppColorTokens.overlay
         : tokens.textSubtitle.withAlpha(130);
     return Container(
       width: 14.0,
@@ -393,10 +393,14 @@ extension _NftListPageWidgets on _NftListPageState {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: color,
-        border: Border.all(color: Colors.white, width: 1.5),
+        border: Border.all(color: AppColorTokens.onOverlayPrimary, width: 1.5),
       ),
       child: selected
-          ? Icon(Icons.check, color: Colors.white, size: AppSpacing.space4)
+          ? Icon(
+              Icons.check,
+              color: AppColorTokens.onOverlayPrimary,
+              size: AppSpacing.space4,
+            )
           : null,
     );
   }
@@ -420,12 +424,12 @@ extension _NftListPageWidgets on _NftListPageState {
             child: Container(
               padding: EdgeInsets.all(2.0),
               decoration: BoxDecoration(
-                color: Colors.black.withAlpha(140),
+                color: AppColorTokens.overlay,
                 borderRadius: badgeRadius,
               ),
               child: Icon(
                 Icons.play_circle_outline,
-                color: Colors.white,
+                color: AppColorTokens.onOverlayPrimary,
                 size: AppSpacing.space6,
               ),
             ),
@@ -447,7 +451,7 @@ extension _NftListPageWidgets on _NftListPageState {
                 'BTC',
                 style: AppTypography.captionSm.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: AppColorTokens.onOverlayPrimary,
                 ),
               ),
             ),

@@ -34,20 +34,13 @@ class SessionKeyAmountLimit extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: TextFormField(
+              child: AppTextField(
                 controller: amountCtrl,
                 enabled: !noLimit,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                decoration: InputDecoration(
-                  hintText: S.of(context).g_key_aa_session_amount_hint,
-                  border: OutlineInputBorder(borderRadius: AppRadius.brMd),
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.space4,
-                    vertical: AppSpacing.space4,
-                  ),
-                ),
+                hint: S.of(context).g_key_aa_session_amount_hint,
               ),
             ),
             SizedBox(width: AppSpacing.space4),
@@ -83,44 +76,14 @@ class _TokenChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const tokens = ['ETH', 'USDC', 'USDT'];
-    final c = AppColorTokens.of(context);
     return Row(
       children: tokens.map((t) {
-        final isSelected = selected == t;
-        return AppTapArea(
-          onTap: () => onChanged(t),
-          borderRadius: AppRadius.brSm,
-          child: Container(
-            margin: EdgeInsets.only(left: AppSpacing.space2),
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space4,
-              vertical: AppSpacing.space2,
-            ),
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? const Color(0xFF8B5CF6).withAlpha(25)
-                  : AppColorTokens.of(context).textTertiary.withAlpha(15),
-              borderRadius: AppRadius.brSm,
-              border: Border.all(
-                color: isSelected
-                    ? const Color(0xFF8B5CF6)
-                    : AppColorTokens.of(context).border.withAlpha(40),
-              ),
-            ),
-            child: Text(
-              t,
-              style: AppTypography.caption.copyWith(
-                fontWeight: FontWeight.w600,
-                // Violet text on its own tint needs a 4.5:1 shade.
-                color: isSelected
-                    ? AppContrast.textOnTint(const Color(0xFF8B5CF6), [
-                        c.bgBase,
-                        c.bgSurface,
-                        c.bgElevated,
-                      ], dark: Theme.of(context).brightness == Brightness.dark)
-                    : AppColorTokens.of(context).textSubtitle,
-              ),
-            ),
+        return Padding(
+          padding: EdgeInsets.only(left: AppSpacing.space2),
+          child: AppFilterChip(
+            label: t,
+            selected: selected == t,
+            onSelected: (_) => onChanged(t),
           ),
         );
       }).toList(),
@@ -154,13 +117,8 @@ class SessionKeyRiskSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: riskColor.withAlpha(10),
-        borderRadius: AppRadius.brMd,
-        border: Border.all(color: riskColor.withAlpha(30)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

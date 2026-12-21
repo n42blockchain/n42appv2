@@ -107,41 +107,18 @@ class EnsSubdomainSection extends StatelessWidget {
   }
 
   Widget _buildEmptyState(BuildContext context) {
-    final subtitleColor = AppColorTokens.of(context).textSubtitle;
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 10.0),
-      child: Center(
-        child: Column(
-          children: [
-            Icon(
-              Icons.subdirectory_arrow_right,
-              size: AppSpacing.space12,
-              color: subtitleColor.withAlpha(100),
-            ),
-            SizedBox(height: AppSpacing.space2),
-            Text(
-              S.of(context).g_key_ens_subdomain_empty,
-              style: AppTypography.caption.copyWith(color: subtitleColor),
-            ),
-          ],
-        ),
-      ),
+    return AppEmptyState(
+      icon: Icons.subdirectory_arrow_right,
+      title: S.of(context).g_key_ens_subdomain_empty,
     );
   }
 
   Widget _buildCreateButton(BuildContext context) {
-    return OutlinedButton.icon(
+    return AppButton(
+      label: S.of(context).g_key_ens_subdomain_create,
+      icon: Icons.add,
+      variant: AppButtonVariant.secondary,
       onPressed: onCreate,
-      icon: Icon(Icons.add, size: AppSpacing.space4, color: domainChain.color),
-      label: Text(
-        S.of(context).g_key_ens_subdomain_create,
-        style: TextStyle(color: domainChain.color),
-      ),
-      style: OutlinedButton.styleFrom(
-        side: BorderSide(color: domainChain.color.withAlpha(80)),
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-        minimumSize: Size(double.infinity, 40.0),
-      ),
     );
   }
 }
@@ -174,7 +151,7 @@ class _SubdomainItem extends StatelessWidget {
             height: iconSize,
             decoration: BoxDecoration(
               color: domainChain.color.withAlpha(20),
-              borderRadius: BorderRadius.circular(10.0),
+              borderRadius: AppRadius.brMd,
             ),
             child: Icon(
               Icons.subdirectory_arrow_right,
@@ -229,14 +206,6 @@ class _SectionCard extends StatelessWidget {
   const _SectionCard({required this.child});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-      ),
-      child: child,
-    );
-  }
+  Widget build(BuildContext context) =>
+      AppCard(padding: EdgeInsets.all(AppSpacing.space4), child: child);
 }

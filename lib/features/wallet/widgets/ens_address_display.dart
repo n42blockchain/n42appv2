@@ -406,83 +406,72 @@ class _EnsAddressDisplayState extends State<EnsAddressDisplay> {
     double fontSize,
     double avatarSize,
   ) {
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: widget.onTap,
-        borderRadius: AppRadius.brMd,
-        child: Ink(
-          padding: EdgeInsets.all(AppSpacing.space4),
-          decoration: BoxDecoration(
-            color: AppColorTokens.of(context).bgSurface.withValues(alpha: 0.5),
-            borderRadius: AppRadius.brMd,
-            border: Border.all(color: subtitleColor.withValues(alpha: 0.2)),
-          ),
-          child: Row(
-            children: [
-              _buildAvatar(avatarSize * 1.2),
-              SizedBox(width: AppSpacing.space4),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (_isLoading)
-                      _buildLoadingIndicator(fontSize)
-                    else if (_ensName != null) ...[
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.verified,
-                            size: fontSize,
-                            color: AppColorTokens.of(context).success,
-                          ),
-                          SizedBox(width: AppSpacing.space2),
-                          Expanded(
-                            child: Text(
-                              _ensName!,
-                              style: TextStyle(
-                                fontSize: fontSize,
-                                fontWeight: FontWeight.w600,
-                                color: textColor,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
+    return AppCard(
+      onTap: widget.onTap,
+      padding: EdgeInsets.all(AppSpacing.space4),
+      child: Row(
+        children: [
+          _buildAvatar(avatarSize * 1.2),
+          SizedBox(width: AppSpacing.space4),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (_isLoading)
+                  _buildLoadingIndicator(fontSize)
+                else if (_ensName != null) ...[
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.verified,
+                        size: fontSize,
+                        color: AppColorTokens.of(context).success,
                       ),
-                      SizedBox(height: AppSpacing.space2),
+                      SizedBox(width: AppSpacing.space2),
+                      Expanded(
+                        child: Text(
+                          _ensName!,
+                          style: TextStyle(
+                            fontSize: fontSize,
+                            fontWeight: FontWeight.w600,
+                            color: textColor,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                     ],
-                    SelectableText(
-                      widget.address,
-                      style: TextStyle(
-                        fontSize: fontSize * 0.8,
-                        color: subtitleColor,
-                        fontFamily: 'monospace',
-                      ),
-                      maxLines: 2,
-                    ),
-                  ],
-                ),
-              ),
-              if (widget.showCopy)
-                IconButton(
-                  onPressed: _copyAddress,
-                  tooltip: S.of(context).g_key_119,
-                  icon: Icon(
-                    Icons.copy_rounded,
+                  ),
+                  SizedBox(height: AppSpacing.space2),
+                ],
+                SelectableText(
+                  widget.address,
+                  style: TextStyle(
+                    fontSize: fontSize * 0.8,
                     color: subtitleColor,
-                    size: fontSize * 1.2,
+                    fontFamily: 'monospace',
                   ),
-                  padding: EdgeInsets.zero,
-                  constraints: BoxConstraints(
-                    minWidth: AppTouch.target,
-                    minHeight: AppTouch.target,
-                  ),
+                  maxLines: 2,
                 ),
-            ],
+              ],
+            ),
           ),
-        ),
+          if (widget.showCopy)
+            IconButton(
+              onPressed: _copyAddress,
+              tooltip: S.of(context).g_key_119,
+              icon: Icon(
+                Icons.copy_rounded,
+                color: subtitleColor,
+                size: fontSize * 1.2,
+              ),
+              padding: EdgeInsets.zero,
+              constraints: BoxConstraints(
+                minWidth: AppTouch.target,
+                minHeight: AppTouch.target,
+              ),
+            ),
+        ],
       ),
     );
   }

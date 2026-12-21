@@ -272,7 +272,7 @@ class _AlertConfigSheetState extends State<_AlertConfigSheet> {
                   bgColor,
                 ),
                 SizedBox(height: AppSpacing.space6),
-                _buildSaveButton(context, blueColor),
+                _buildSaveButton(context),
                 if (widget.existing != null) ...[
                   SizedBox(height: AppSpacing.space4),
                   _buildRemoveButton(context),
@@ -480,50 +480,19 @@ class _AlertConfigSheetState extends State<_AlertConfigSheet> {
     );
   }
 
-  Widget _buildSaveButton(BuildContext context, Color blueColor) {
-    return SizedBox(
-      width: double.infinity,
-      height: AppTouch.target,
-      child: ElevatedButton(
-        onPressed: _saving ? null : _save,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppContrast.fillForWhiteText(blueColor),
-          foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-          disabledBackgroundColor: blueColor.withAlpha(120),
-        ),
-        child: _saving
-            ? SizedBox(
-                width: 18.0,
-                height: 18.0,
-                child: const CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 2,
-                ),
-              )
-            : Text(
-                S.of(context).g_key_gas_alert_save,
-                style: AppTypography.body.copyWith(fontWeight: FontWeight.w600),
-              ),
-      ),
+  Widget _buildSaveButton(BuildContext context) {
+    return AppButton(
+      label: S.of(context).g_key_gas_alert_save,
+      onPressed: _saving ? null : _save,
+      loading: _saving,
     );
   }
 
   Widget _buildRemoveButton(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: AppTouch.scaled(76),
-      child: TextButton(
-        onPressed: _saving ? null : _confirmRemove,
-        style: TextButton.styleFrom(
-          foregroundColor: AppColorTokens.of(context).danger,
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-        ),
-        child: Text(
-          S.of(context).g_key_113, // "Delete"
-          style: AppTypography.body,
-        ),
-      ),
+    return AppButton(
+      label: S.of(context).g_key_113,
+      onPressed: _saving ? null : _confirmRemove,
+      variant: AppButtonVariant.danger,
     );
   }
 }

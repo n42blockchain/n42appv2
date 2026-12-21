@@ -263,21 +263,10 @@ class _EnsPurchasePageState extends State<EnsPurchasePage> {
 
   Widget _buildDomainCard() {
     final s = S.of(context);
-
-    final blueColor = AppColorTokens.of(context).brand;
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
     final yearLabel = widget.years == 1 ? s.g_key_ens_year : s.g_key_ens_years;
 
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [blueColor.withAlpha(30), blueColor.withAlpha(10)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(10.0),
-      ),
+    return AppCard(
       child: Column(
         children: [
           Text(

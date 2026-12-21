@@ -32,7 +32,11 @@ mixin _AddressBookListItemMixin on State<AddressBookList> {
         alignment: Alignment.centerRight,
         color: AppColorTokens.of(context).danger,
         padding: EdgeInsets.only(right: AppSpacing.space12),
-        child: Icon(Icons.delete_outline, color: Colors.white, size: 26.0),
+        child: Icon(
+          Icons.delete_outline,
+          color: AppColorTokens.of(context).onBrandFill,
+          size: 26.0,
+        ),
       ),
       child: _buildItemContent(
         context,
@@ -50,10 +54,7 @@ mixin _AddressBookListItemMixin on State<AddressBookList> {
     final mainText = AppColorTokens.of(context).textPrimary;
     final subtitleText = AppColorTokens.of(context).textSubtitle;
     final itemBg = AppColorTokens.of(context).bgSurface;
-    final mutedText = AppColorTokens.resolve(
-      context,
-      AppThemeKeys.ff888888.name,
-    );
+    final mutedText = AppColorTokens.of(context).textTertiary;
 
     // Card color on a Material so the row shows press feedback.
     return Padding(
@@ -166,7 +167,7 @@ mixin _AddressBookListItemMixin on State<AddressBookList> {
           child: Text(
             initial,
             style: AppTypography.body.copyWith(
-              color: Colors.white,
+              color: AppColorTokens.of(context).onBrandFill,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -177,9 +178,9 @@ mixin _AddressBookListItemMixin on State<AddressBookList> {
           child: Container(
             width: badgeSize,
             height: badgeSize,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white,
+              color: AppColorTokens.of(context).bgElevated,
             ),
             padding: const EdgeInsets.all(1.5),
             child: ClipOval(

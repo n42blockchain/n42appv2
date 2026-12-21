@@ -222,8 +222,8 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                           ),
                         ),
                         if (_existing != null)
-                          TextButton(
-                            // Removing an alert cannot be undone: confirm.
+                          AppButton(
+                            label: S.of(context).g_alert_remove,
                             onPressed: _saving
                                 ? null
                                 : () async {
@@ -235,13 +235,8 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                                     );
                                     if (ok) _delete();
                                   },
-                            child: Text(
-                              S.of(context).g_alert_remove,
-                              style: AppTypography.caption.copyWith(
-                                fontWeight: FontWeight.w400,
-                                color: AppColorTokens.of(context).danger,
-                              ),
-                            ),
+                            variant: AppButtonVariant.text,
+                            expand: false,
                           ),
                       ],
                     ),
@@ -371,44 +366,19 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                           value: _enabled,
                           onChanged: (v) => setState(() => _enabled = v),
                           activeTrackColor: accentColor,
-                          activeThumbColor: Colors.white,
+                          activeThumbColor: AppColorTokens.of(context)
+                              .onBrandFill,
                         ),
                       ],
                     ),
                     SizedBox(height: AppSpacing.space6),
 
-                    SizedBox(
-                      width: double.infinity,
-                      // 48.0≈48dp（§2.1 Primary 标准高，44dp 触控红线）; clamped
-                      // so it stays >= 44pt on 320pt screens.
-                      height: AppTouch.scaled(96),
-                      child: ElevatedButton(
-                        onPressed: _saving ? null : _save,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppContrast.fillForWhiteText(
-                            accentColor,
-                          ),
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: AppRadius.brXl,
-                          ),
-                        ),
-                        child: _saving
-                            ? SizedBox(
-                                width: AppSpacing.space4,
-                                height: AppSpacing.space4,
-                                child: const CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : Text(
-                                _existing != null
-                                    ? S.of(context).g_alert_update
-                                    : S.of(context).g_alert_set,
-                                style: AppTypography.bodyStrong,
-                              ),
-                      ),
+                    AppButton(
+                      label: _existing != null
+                          ? S.of(context).g_alert_update
+                          : S.of(context).g_alert_set,
+                      onPressed: _saving ? null : _save,
+                      loading: _saving,
                     ),
                   ],
                 ),

@@ -28,12 +28,8 @@ class BatchConfirmDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final contentColor = AppColorTokens.of(context).textSecondary;
 
-    return AlertDialog.adaptive(
-      backgroundColor: AppColorTokens.of(context).bgElevated,
-      title: Text(
-        S.of(context).g_key_batch_confirm_title,
-        style: TextStyle(color: AppColorTokens.of(context).textPrimary),
-      ),
+    return AppDialog(
+      title: S.of(context).g_key_batch_confirm_title,
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -41,26 +37,26 @@ class BatchConfirmDialog extends StatelessWidget {
           children: [
             Text(
               '${S.of(context).g_key_batch_recipients}: ${provider.recipientCount}',
-              style: TextStyle(color: contentColor),
+              style: AppTypography.body.copyWith(color: contentColor),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: AppSpacing.space4),
             Text(
               '${S.of(context).g_key_batch_total_amount}: ${provider.formatAmount(provider.totalAmount)} $tokenSymbol',
-              style: TextStyle(color: contentColor),
+              style: AppTypography.body.copyWith(color: contentColor),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: AppSpacing.space4),
             Text(
               S
                   .of(context)
                   .g_ui_gas_value(formatGasFee(provider.gasEstimate!.totalFee)),
-              style: TextStyle(color: contentColor),
+              style: AppTypography.body.copyWith(color: contentColor),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: AppSpacing.space8),
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: EdgeInsets.all(AppSpacing.space6),
               decoration: BoxDecoration(
                 color: AppColorTokens.of(context).warning.withAlpha(20),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: AppRadius.brMd,
               ),
               child: Row(
                 children: [
@@ -68,7 +64,7 @@ class BatchConfirmDialog extends StatelessWidget {
                     Icons.warning_amber,
                     color: AppColorTokens.of(context).warning,
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: AppSpacing.space4),
                   Expanded(
                     child: Text(
                       S.of(context).importantNotice,
@@ -83,25 +79,10 @@ class BatchConfirmDialog extends StatelessWidget {
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: Text(
-            S.of(context).g_key_79,
-            style: TextStyle(color: AppColorTokens.of(context).textSubtitle),
-          ),
-        ),
-        ElevatedButton(
-          onPressed: () => Navigator.pop(context, true),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColorTokens.of(context).brandFill,
-          ),
-          child: Text(
-            S.of(context).g_key_78,
-            style: const TextStyle(color: Colors.white),
-          ),
-        ),
-      ],
+      confirmText: S.of(context).g_key_78,
+      cancelText: S.of(context).g_key_79,
+      onConfirm: () => Navigator.pop(context, true),
+      onCancel: () => Navigator.pop(context, false),
     );
   }
 }
@@ -133,15 +114,6 @@ class BatchResultSheet extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 30.0,
-              height: AppSpacing.space2,
-              margin: EdgeInsets.only(bottom: 10.0),
-              decoration: BoxDecoration(
-                color: subText.withValues(alpha: 0.3),
-                borderRadius: AppRadius.brSm,
-              ),
-            ),
             Icon(Icons.check_circle_rounded, color: success, size: 36.0),
             SizedBox(height: AppSpacing.space4),
             Text(
@@ -207,34 +179,16 @@ class BatchResultSheet extends StatelessWidget {
               ),
             ),
             SizedBox(height: AppSpacing.space6),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: () => onExport(context),
-                icon: Icon(Icons.file_download_outlined, size: 18.0),
-                label: Text(S.of(context).g_key_batch_export_csv),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColorTokens.of(context).brandFill,
-                  foregroundColor: Colors.white,
-                  padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-                  textStyle: AppTypography.body.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                  shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-                ),
-              ),
+            AppButton(
+              label: S.of(context).g_key_batch_export_csv,
+              onPressed: () => onExport(context),
+              icon: Icons.file_download_outlined,
             ),
             SizedBox(height: AppSpacing.space4),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton(
-                onPressed: () => Navigator.pop(context),
-                style: OutlinedButton.styleFrom(
-                  padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-                  shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-                ),
-                child: Text(S.of(context).g_key_batch_done),
-              ),
+            AppButton(
+              label: S.of(context).g_key_batch_done,
+              onPressed: () => Navigator.pop(context),
+              variant: AppButtonVariant.secondary,
             ),
           ],
         ),
@@ -251,12 +205,8 @@ class BatchHelpDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final textColor = AppColorTokens.of(context).textSecondary;
 
-    return AlertDialog.adaptive(
-      backgroundColor: AppColorTokens.of(context).bgElevated,
-      title: Text(
-        S.of(context).g_key_batch_help_title,
-        style: TextStyle(color: AppColorTokens.of(context).textPrimary),
-      ),
+    return AppDialog(
+      title: S.of(context).g_key_batch_help_title,
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -266,17 +216,17 @@ class BatchHelpDialog extends StatelessWidget {
               S.of(context).g_key_batch_send_multiple,
               style: AppTypography.body.copyWith(color: textColor),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: AppSpacing.space8),
             Text(
               S.of(context).g_key_batch_csv_format,
-              style: TextStyle(fontWeight: FontWeight.w600, color: textColor),
+              style: AppTypography.bodyStrong.copyWith(color: textColor),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: AppSpacing.space4),
             Container(
-              padding: const EdgeInsets.all(12),
+              padding: EdgeInsets.all(AppSpacing.space6),
               decoration: BoxDecoration(
                 color: AppColorTokens.of(context).textTertiary.withAlpha(30),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: AppRadius.brMd,
               ),
               child: Text(
                 'address,amount,memo\n0x123...,1.5,Note 1\n0xabc...,2.0,Note 2',
@@ -286,36 +236,29 @@ class BatchHelpDialog extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: AppSpacing.space8),
             Text(
               S.of(context).g_face_3,
-              style: TextStyle(fontWeight: FontWeight.w600, color: textColor),
+              style: AppTypography.bodyStrong.copyWith(color: textColor),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: AppSpacing.space4),
             Text(
               '• ${S.of(context).g_key_batch_swipe_remove}',
-              style: TextStyle(color: textColor),
+              style: AppTypography.body.copyWith(color: textColor),
             ),
             Text(
               '• ${S.of(context).g_key_batch_memo_optional}',
-              style: TextStyle(color: textColor),
+              style: AppTypography.body.copyWith(color: textColor),
             ),
             Text(
               '• ${S.of(context).g_key_batch_multicall_tip}',
-              style: TextStyle(color: textColor),
+              style: AppTypography.body.copyWith(color: textColor),
             ),
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(
-            S.of(context).g_key_burn_got_it,
-            style: TextStyle(color: AppColorTokens.of(context).brand),
-          ),
-        ),
-      ],
+      confirmText: S.of(context).g_key_burn_got_it,
+      onConfirm: () => Navigator.pop(context),
     );
   }
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/wallet/models/aggregated_coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/aggregated_token.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
@@ -71,8 +73,8 @@ class _WalletAggregateDetailPageState
         currentAddresses.length == aggregate.tokenConfig.chains.length;
     return Scaffold(
       key: const ValueKey('wallet_aggregate_detail'),
-      appBar: AppBar(
-        title: Text(coin.config.miniName),
+      appBar: AppBarWidget(
+        text: coin.config.miniName,
         actions: [
           if (active)
             IconButton(
@@ -89,11 +91,9 @@ class _WalletAggregateDetailPageState
         ],
       ),
       body: !active
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(s.g_aggregate_unavailable),
-              ),
+          ? AppEmptyState(
+              icon: Icons.account_balance_wallet_outlined,
+              title: s.g_aggregate_unavailable,
             )
           : RefreshIndicator(
               onRefresh: () => wallet.refreshAggregatedBalances(
@@ -102,33 +102,33 @@ class _WalletAggregateDetailPageState
               ),
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.all(AppSpacing.space8),
                 children: [
                   Text(
                     s.g_aggregate_network_balances,
-                    style: Theme.of(context).textTheme.titleLarge,
+                    style: AppTypography.title,
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: AppSpacing.space4),
                   Text(
                     !complete
                         ? s.g_aggregate_known_balance
                         : s.g_key_nft_balance,
-                    style: Theme.of(context).textTheme.bodySmall,
+                    style: AppTypography.caption,
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: AppSpacing.space2),
                   SelectableText(
                     !hasKnownBalance
                         ? '—'
                         : '${aggregate.balanceStringForAddresses(currentAddresses)} ${aggregate.tokenConfig.symbol}',
                     key: const ValueKey('aggregate_total'),
-                    style: Theme.of(context).textTheme.headlineSmall,
+                    style: AppTypography.titleLg,
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: AppSpacing.space4),
                   Text(
                     s.g_aggregate_mainnet_note,
-                    style: Theme.of(context).textTheme.bodySmall,
+                    style: AppTypography.caption,
                   ),
-                  const SizedBox(height: 16),
+                  SizedBox(height: AppSpacing.space8),
                   for (final config in aggregate.tokenConfig.chains)
                     _NetworkBalance(
                       aggregate: aggregate,
@@ -174,18 +174,15 @@ class _NetworkBalance extends StatelessWidget {
             AggregateBalanceStatus.error => s.g_wallet_balance_warning,
             AggregateBalanceStatus.unavailable => s.g_aggregate_not_loaded,
           };
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.space6),
+      child: AppCard(
+        padding: EdgeInsets.all(AppSpacing.space6),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              config.chainSymbol,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 6),
+            Text(config.chainSymbol, style: AppTypography.bodyStrong),
+            SizedBox(height: AppSpacing.space6),
             SelectableText(
               balance == null
                   ? '—'
@@ -194,37 +191,32 @@ class _NetworkBalance extends StatelessWidget {
             ),
             if (label.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(top: 4),
+                padding: EdgeInsets.only(top: AppSpacing.space2),
                 child: Text(
                   label,
                   key: ValueKey('aggregate_status_${config.chainSymbol}'),
-                  style: Theme.of(context).textTheme.bodySmall,
+                  style: AppTypography.caption,
                 ),
               ),
-            const SizedBox(height: 12),
-            Text(
-              s.g_key_nft_contract,
-              style: Theme.of(context).textTheme.labelSmall,
-            ),
-            SelectableText(
-              config.contract,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            SizedBox(height: AppSpacing.space6),
+            Text(s.g_key_nft_contract, style: AppTypography.captionSm),
+            SelectableText(config.contract, style: AppTypography.caption),
             if (chain != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                s.g_key_address,
-                style: Theme.of(context).textTheme.labelSmall,
-              ),
+              SizedBox(height: AppSpacing.space4),
+              Text(s.g_key_address, style: AppTypography.captionSm),
               SelectableText(
                 chain.address.toString(),
-                style: Theme.of(context).textTheme.bodySmall,
+                style: AppTypography.caption,
               ),
               Wrap(
-                spacing: 8,
+                spacing: AppSpacing.space4,
                 children: [
-                  TextButton.icon(
+                  AppButton(
                     key: ValueKey('aggregate_copy_${config.chainSymbol}'),
+                    label: s.copyAddress,
+                    icon: Icons.copy,
+                    variant: AppButtonVariant.text,
+                    expand: false,
                     onPressed: () async {
                       if (!wallet.coinList.contains(source)) return;
                       final current = wallet.aggregateMainChain(
@@ -240,11 +232,13 @@ class _NetworkBalance extends StatelessWidget {
                         SnackBar(content: Text(s.g_key_hw_address_copied)),
                       );
                     },
-                    icon: const Icon(Icons.copy, size: 18),
-                    label: Text(s.copyAddress),
                   ),
-                  TextButton.icon(
+                  AppButton(
                     key: ValueKey('aggregate_receive_${config.chainSymbol}'),
+                    label: s.g_key_33,
+                    icon: Icons.qr_code,
+                    variant: AppButtonVariant.text,
+                    expand: false,
                     onPressed: () {
                       final current = wallet.aggregateMainChain(
                         aggregate,
@@ -266,11 +260,12 @@ class _NetworkBalance extends StatelessWidget {
                         ),
                       );
                     },
-                    icon: const Icon(Icons.qr_code, size: 18),
-                    label: Text(s.g_key_33),
                   ),
-                  TextButton(
+                  AppButton(
                     key: ValueKey('aggregate_network_${config.chainSymbol}'),
+                    label: s.g_aggregate_open_network,
+                    variant: AppButtonVariant.text,
+                    expand: false,
                     onPressed: () {
                       if (!wallet.coinList.contains(source)) return;
                       final current = wallet.aggregateMainChain(
@@ -284,7 +279,6 @@ class _NetworkBalance extends StatelessWidget {
                         ),
                       );
                     },
-                    child: Text(s.g_aggregate_open_network),
                   ),
                 ],
               ),

@@ -4,12 +4,6 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/pages/dex_swap/dex_swap_constants.dart';
 import 'package:n42_wallet/features/widgets/line_chart.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
-
-// ── Shared theme helper ──────────────────────────────────────────────────
-
-Color _dexColor(BuildContext context, AppThemeKeys key) =>
-    AppColorTokens.resolve(context, key.name);
 
 // ── Chain selector ─────────────────────────────────────────────────────────
 
@@ -26,11 +20,6 @@ class DexChainChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final btnBg = AppColorTokens.of(context).brandFill;
-    final itemBg = _dexColor(context, AppThemeKeys.itemBgColor);
-    final btnText = _dexColor(context, AppThemeKeys.mainButtonTextColor);
-    final mainText = _dexColor(context, AppThemeKeys.mainTextColor);
-
     // Single scrollable row: the old Wrap dropped the last chain (BASE) onto
     // a lonely second line. Horizontal scroll keeps every chain one-tap away.
     return SizedBox(
@@ -43,16 +32,9 @@ class DexChainChips extends StatelessWidget {
         itemBuilder: (context, i) {
           final c = kDexSupportedChains[i];
           final selected = c['value'] == selectedChain;
-          return ChoiceChip(
-            label: Text(c['label']!),
+          return AppFilterChip(
+            label: c['label']!,
             selected: selected,
-            selectedColor: btnBg,
-            backgroundColor: itemBg,
-            showCheckmark: false,
-            labelStyle: AppTypography.caption.copyWith(
-              color: selected ? btnText : mainText,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-            ),
             onSelected: (_) {
               if (!selected) onChainChanged(c['value']!);
             },
@@ -80,12 +62,7 @@ class DexSlippageRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final btnBg = AppColorTokens.of(context).brandFill;
-    final itemBg = _dexColor(context, AppThemeKeys.itemBgColor);
-    final btnText = _dexColor(context, AppThemeKeys.mainButtonTextColor);
-    final mainText = _dexColor(context, AppThemeKeys.mainTextColor);
-    final divider = _dexColor(context, AppThemeKeys.dividerColor);
-    final subText = _dexColor(context, AppThemeKeys.itemSubtitleTextColor);
+    final c = AppColorTokens.of(context);
 
     return Row(
       children: [
@@ -93,15 +70,19 @@ class DexSlippageRow extends StatelessWidget {
           child: Text(
             S.of(context).g_key_dex_slippage_label,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.caption.copyWith(color: subText),
+            style: AppTypography.caption.copyWith(color: c.textSubtitle),
           ),
         ),
         SizedBox(width: AppSpacing.space4),
         ...slippageOptions.map((bps) {
           final selected = selectedBps == bps;
+          // V3 filter-chip language: no outline, filled pill. Kept compact
+          // (not the 72pt AppFilterChip) so four options + label still fit a
+          // 320pt screen; colors match the shared chip exactly.
           return AppTapArea(
             onTap: () => onChanged(bps),
-            borderRadius: AppRadius.brSm,
+            minSize: AppTouch.minTarget,
+            borderRadius: AppRadius.brPill,
             child: Container(
               margin: EdgeInsets.only(right: AppSpacing.space2),
               padding: EdgeInsets.symmetric(
@@ -109,15 +90,14 @@ class DexSlippageRow extends StatelessWidget {
                 vertical: AppSpacing.space2,
               ),
               decoration: BoxDecoration(
-                color: selected ? btnBg : itemBg,
-                borderRadius: AppRadius.brSm,
-                border: Border.all(color: selected ? btnBg : divider),
+                color: selected ? c.brandFill : c.disabledBg,
+                borderRadius: AppRadius.brPill,
               ),
               child: Text(
                 '${(bps / 100).toStringAsFixed(bps % 100 == 0 ? 0 : 1)}%',
                 style: AppTypography.caption.copyWith(
-                  color: selected ? btnText : mainText,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
+                  color: selected ? c.onBrandFill : c.textSecondary,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                 ),
               ),
             ),
@@ -151,7 +131,7 @@ class DexSwapArrow extends StatelessWidget {
           ),
           child: Icon(
             Icons.swap_vert,
-            color: _dexColor(context, AppThemeKeys.mainButtonTextColor),
+            color: AppColorTokens.of(context).onBrandFill,
             size: 18.0,
           ),
         ),
@@ -170,11 +150,12 @@ class DexErrorBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final errorColor = _dexColor(context, AppThemeKeys.errorTextColor);
+    final c = AppColorTokens.of(context);
+    final errorColor = c.danger;
     return Container(
       padding: EdgeInsets.all(AppSpacing.space6),
       decoration: BoxDecoration(
-        color: _dexColor(context, AppThemeKeys.errorBgColor),
+        color: c.dangerBg,
         borderRadius: AppRadius.brSm,
       ),
       child: Row(
@@ -222,16 +203,12 @@ class DexPriceChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    final blueColor = _dexColor(context, AppThemeKeys.mainBlueColor);
-    final subText = _dexColor(context, AppThemeKeys.itemSubtitleTextColor);
-    final mainText = _dexColor(context, AppThemeKeys.mainTextColor);
+    final c = AppColorTokens.of(context);
+    final subText = c.textSubtitle;
+    final mainText = c.textPrimary;
 
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: _dexColor(context, AppThemeKeys.itemBgColor4),
-        borderRadius: AppRadius.brMd,
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -255,7 +232,6 @@ class DexPriceChart extends StatelessWidget {
                   context,
                   label: p['label'] as String,
                   days: p['days'] as int,
-                  blueColor: blueColor,
                   subText: subText,
                 ),
               ),
@@ -272,15 +248,18 @@ class DexPriceChart extends StatelessWidget {
     BuildContext context, {
     required String label,
     required int days,
-    required Color blueColor,
     required Color subText,
   }) {
+    final c = AppColorTokens.of(context);
     final isSelected = selectedPeriodDays == days;
+    // Compact borderless pill (same fill language as AppFilterChip) so the
+    // title + three periods still fit on a narrow screen.
     return AppTapArea(
       onTap: () {
-        if (selectedPeriodDays != days) onPeriodChanged(days);
+        if (!isSelected) onPeriodChanged(days);
       },
-      borderRadius: AppRadius.brMd,
+      minSize: AppTouch.minTarget,
+      borderRadius: AppRadius.brPill,
       child: Container(
         margin: EdgeInsets.only(left: AppSpacing.space2),
         padding: EdgeInsets.symmetric(
@@ -288,18 +267,14 @@ class DexPriceChart extends StatelessWidget {
           vertical: AppSpacing.space2,
         ),
         decoration: BoxDecoration(
-          color: isSelected
-              ? blueColor.withValues(alpha: 0.15)
-              : Colors.transparent,
-          borderRadius: AppRadius.brMd,
+          color: isSelected ? c.brandFill : c.disabledBg,
+          borderRadius: AppRadius.brPill,
         ),
         child: Text(
           label,
           style: AppTypography.caption.copyWith(
-            color: isSelected
-                ? AppColorTokens.of(context).brandOnTint
-                : subText,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+            color: isSelected ? c.onBrandFill : subText,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
           ),
         ),
       ),
@@ -363,8 +338,9 @@ class DexAppBarActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final blue = _dexColor(context, AppThemeKeys.mainBlueColor);
-    final sub = _dexColor(context, AppThemeKeys.itemSubtitleTextColor);
+    final c = AppColorTokens.of(context);
+    final blue = c.brand;
+    final sub = c.textTertiary;
     final iconSize = AppSpacing.space12;
 
     return Row(

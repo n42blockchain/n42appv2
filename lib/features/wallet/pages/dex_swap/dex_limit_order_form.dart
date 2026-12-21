@@ -272,13 +272,8 @@ class _DexLimitOrderFormState extends State<_LimitOrderForm> {
   Widget _buildExchangeCard(BuildContext context) {
     final s = S.of(context);
     final colors = AppColorTokens.of(context);
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        color: colors.bgElevated,
-        borderRadius: AppRadius.brMd,
-        border: Border.all(color: colors.border.withValues(alpha: 0.5)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -334,23 +329,12 @@ class _DexLimitOrderFormState extends State<_LimitOrderForm> {
     required String hint,
     TextInputType? keyboardType,
   }) {
-    return TextField(
+    return AppTextField(
       controller: controller,
       enabled: _submitLoad != Load.loading,
+      label: label,
+      hint: hint,
       keyboardType: keyboardType,
-      style: AppTypography.headline.copyWith(
-        fontWeight: FontWeight.w400,
-        color: AppColorTokens.of(context).textPrimary,
-      ),
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: AppSpacing.space4,
-        ),
-      ),
     );
   }
 
@@ -370,23 +354,14 @@ class _DexLimitOrderFormState extends State<_LimitOrderForm> {
         ..._expiryOptions.entries.map(
           (e) => Padding(
             padding: const EdgeInsets.only(left: 6),
-            child: ChoiceChip(
-              label: Text(
-                e.value >= 604800
-                    ? S.of(context).g_ui_days('${e.value ~/ 86400}')
-                    : S.of(context).g_ui_hours('${e.value ~/ 3600}'),
-                style: AppTypography.caption,
-              ),
+            child: AppFilterChip(
+              label: e.value >= 604800
+                  ? S.of(context).g_ui_days('${e.value ~/ 86400}')
+                  : S.of(context).g_ui_hours('${e.value ~/ 3600}'),
               selected: _expiresIn == e.value,
               onSelected: _submitLoad == Load.loading
                   ? null
                   : (_) => setState(() => _expiresIn = e.value),
-              selectedColor: AppColorTokens.of(context).brandFill,
-              labelStyle: AppTypography.caption.copyWith(
-                color: _expiresIn == e.value ? Colors.white : null,
-              ),
-              // Default density + padded target keep the 48pt hit area.
-              side: BorderSide.none,
             ),
           ),
         ),

@@ -25,27 +25,8 @@ class EnsDomainCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isExpiringSoon = ownedEns.isExpiringSoon;
     final isExpired = ownedEns.isExpired;
-    final themeBlue = AppColorTokens.of(context).brand;
 
-    final Color gradientBase;
-    if (isExpired) {
-      gradientBase = AppColorTokens.of(context).danger;
-    } else if (isExpiringSoon) {
-      gradientBase = AppColorTokens.of(context).warning;
-    } else {
-      gradientBase = themeBlue;
-    }
-
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [gradientBase.withAlpha(30), gradientBase.withAlpha(10)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: AppRadius.brMd,
-      ),
+    return AppCard(
       child: Column(
         children: [
           _EnsAvatar(ownedEns: ownedEns, domainChain: domainChain),
@@ -69,7 +50,7 @@ class EnsDomainCard extends StatelessWidget {
             Text(
               '${ownedEns.daysUntilExpiry} ${S.of(context).g_key_ens_days_left}',
               style: AppTypography.caption.copyWith(
-                color: AppColorTokens.of(context).textSubtitle.withAlpha(150),
+                color: AppColorTokens.of(context).textSubtitle,
               ),
             ),
         ],
@@ -145,10 +126,15 @@ class _ChainBadgeRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _badge(label: domainChain.name, color: domainChain.color),
+        _badge(
+          context: context,
+          label: domainChain.name,
+          color: domainChain.color,
+        ),
         if (ownedEns.isPrimary) ...[
           SizedBox(width: AppSpacing.space2),
           _badge(
+            context: context,
             label: S.of(context).g_key_ens_primary,
             color: AppColorTokens.of(context).success,
           ),
@@ -157,21 +143,24 @@ class _ChainBadgeRow extends StatelessWidget {
     );
   }
 
-  Widget _badge({required String label, required Color color}) {
+  Widget _badge({
+    required BuildContext context,
+    required String label,
+    required Color color,
+  }) {
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.space4,
         vertical: AppSpacing.space2,
       ),
       decoration: BoxDecoration(
-        color: color.withAlpha(25),
-        borderRadius: AppRadius.brMd,
-        border: Border.all(color: color.withAlpha(60)),
+        color: color.withValues(alpha: 0.12),
+        borderRadius: AppRadius.brPill,
       ),
       child: Text(
         label,
         style: AppTypography.captionSm.copyWith(
-          color: color,
+          color: AppColorTokens.of(context).textOnTintOf(color),
           fontWeight: FontWeight.w600,
         ),
       ),

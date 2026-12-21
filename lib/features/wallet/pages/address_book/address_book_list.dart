@@ -12,7 +12,6 @@ import 'package:flutter/services.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/utils/event_bus.dart';
@@ -178,32 +177,15 @@ class _AddressBookListState extends ConsumerState<AddressBookList>
   }
 
   Future<bool> _confirmDelete(AddressBookModel info) async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog.adaptive(
-        title: Text(S.of(ctx).g_key_113),
-        content: SingleChildScrollView(
-          child: Text(info.name ?? info.address ?? ''),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(S.of(ctx).g_key_79),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColorTokens.resolve(
-                ctx,
-                AppThemeKeys.errorTextColor.name,
-              ),
-            ),
-            child: Text(S.of(ctx).g_key_113),
-          ),
-        ],
-      ),
+    final confirm = await AppDialog.confirm(
+      context,
+      title: S.of(context).g_key_113,
+      message: info.name ?? info.address ?? '',
+      confirmText: S.of(context).g_key_113,
+      cancelText: S.of(context).g_key_79,
+      danger: true,
     );
-    return confirm == true;
+    return confirm;
   }
 
   Future<void> _deleteItem(AddressBookModel info) async {

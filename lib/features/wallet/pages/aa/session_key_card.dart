@@ -36,35 +36,30 @@ class SessionKeyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final permColor = sessionKeyPermissionColor(keyData.permission);
+    final permColor = sessionKeyPermissionColor(context, keyData.permission);
 
-    return Container(
-      margin: EdgeInsets.only(bottom: AppSpacing.space4),
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-        border: Border.all(
-          color: sessionKeyStatusColor(context, keyData.status).withAlpha(40),
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.space4),
+      child: AppCard(
+        padding: EdgeInsets.all(AppSpacing.space4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildHeader(context, permColor),
+            SizedBox(height: AppSpacing.space4),
+            _buildAddressRow(context),
+            SizedBox(height: AppSpacing.space4),
+            _buildChipsRow(context, permColor),
+            if (keyData.spendingLimit != null && keyData.isActive) ...[
+              SizedBox(height: AppSpacing.space4),
+              _buildSpendingProgress(context),
+            ],
+            if (showActions && keyData.isActive) ...[
+              SizedBox(height: AppSpacing.space4),
+              _buildActionButtons(context),
+            ],
+          ],
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildHeader(context, permColor),
-          SizedBox(height: AppSpacing.space4),
-          _buildAddressRow(context),
-          SizedBox(height: AppSpacing.space4),
-          _buildChipsRow(context, permColor),
-          if (keyData.spendingLimit != null && keyData.isActive) ...[
-            SizedBox(height: AppSpacing.space4),
-            _buildSpendingProgress(context),
-          ],
-          if (showActions && keyData.isActive) ...[
-            SizedBox(height: AppSpacing.space4),
-            _buildActionButtons(context),
-          ],
-        ],
       ),
     );
   }
@@ -132,24 +127,13 @@ class SessionKeyCard extends StatelessWidget {
   }
 
   Widget _buildStatusChip(BuildContext context) {
-    final color = sessionKeyStatusColor(context, keyData.status);
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space2,
-      ),
-      decoration: BoxDecoration(
-        color: color.withAlpha(20),
-        borderRadius: AppRadius.brMd,
-        border: Border.all(color: color.withAlpha(50)),
-      ),
-      child: Text(
-        sessionKeyStatusLabel(context, keyData.status),
-        style: AppTypography.captionSm.copyWith(
-          fontWeight: FontWeight.w600,
-          color: color,
-        ),
-      ),
+    return AppBadge(
+      label: sessionKeyStatusLabel(context, keyData.status),
+      tone: switch (keyData.status) {
+        SessionKeyStatus.active => AppBadgeTone.success,
+        SessionKeyStatus.expired => AppBadgeTone.warning,
+        SessionKeyStatus.revoked => AppBadgeTone.danger,
+      },
     );
   }
 
@@ -172,7 +156,7 @@ class SessionKeyCard extends StatelessWidget {
           vertical: AppSpacing.space2,
         ),
         decoration: BoxDecoration(
-          color: AppColorTokens.of(context).bgBase.withAlpha(100),
+          color: AppColorTokens.of(context).bgBase,
           borderRadius: AppRadius.brSm,
         ),
         child: Row(
@@ -238,24 +222,28 @@ class SessionKeyCard extends StatelessWidget {
     String label,
     Color? color,
   ) {
-    final chipColor = color ?? AppColorTokens.of(context).textSubtitle;
+    final c = AppColorTokens.of(context);
+    final chipColor = color ?? c.textSubtitle;
+    final foreground = color == null
+        ? chipColor
+        : c.textOnTintOf(chipColor, alpha: 0.12);
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.space2,
         vertical: AppSpacing.space2,
       ),
       decoration: BoxDecoration(
-        color: chipColor.withAlpha(15),
-        borderRadius: AppRadius.brSm,
+        color: chipColor.withValues(alpha: 0.12),
+        borderRadius: AppRadius.brPill,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: AppSpacing.space4, color: chipColor),
+          Icon(icon, size: AppSpacing.space4, color: foreground),
           SizedBox(width: AppSpacing.space2),
           Text(
             label,
-            style: AppTypography.captionSm.copyWith(color: chipColor),
+            style: AppTypography.captionSm.copyWith(color: foreground),
           ),
         ],
       ),
@@ -292,7 +280,7 @@ class SessionKeyCard extends StatelessWidget {
         ),
         SizedBox(height: AppSpacing.space2),
         ClipRRect(
-          borderRadius: BorderRadius.circular(2.0),
+          borderRadius: AppRadius.brSm,
           child: LinearProgressIndicator(
             value: pct,
             backgroundColor: c.textTertiary.withAlpha(30),
@@ -305,68 +293,44 @@ class SessionKeyCard extends StatelessWidget {
   }
 
   Widget _buildActionButtons(BuildContext context) {
+    final s = S.of(context);
     return Row(
       children: [
         Expanded(
-          child: OutlinedButton.icon(
-            onPressed: () => showModalBottomSheet(
-              context: context,
-              useSafeArea: true,
-              isScrollControlled: true,
-              backgroundColor: Colors.transparent,
+          child: AppButton(
+            label: s.g_key_aa_details,
+            icon: Icons.info_outline,
+            variant: AppButtonVariant.text,
+            onPressed: () => showAppSheet(
+              context,
               builder: (_) => KeyDetailsSheet(keyData: keyData),
-            ),
-            icon: const Icon(Icons.info_outline, size: 18),
-            label: Text(S.of(context).g_key_aa_details),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColorTokens.of(context).brand,
-              shape: RoundedRectangleBorder(borderRadius: AppRadius.brSm),
             ),
           ),
         ),
         SizedBox(width: AppSpacing.space4),
         Expanded(
-          child: OutlinedButton.icon(
+          child: AppButton(
+            label: s.g_key_aa_revoke,
+            icon: Icons.block,
+            variant: AppButtonVariant.danger,
             onPressed: () => _confirmRevoke(context),
-            icon: const Icon(Icons.block, size: 18),
-            label: Text(S.of(context).g_key_aa_revoke),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColorTokens.of(context).danger,
-              side: BorderSide(color: AppColorTokens.of(context).danger),
-              shape: RoundedRectangleBorder(borderRadius: AppRadius.brSm),
-            ),
           ),
         ),
       ],
     );
   }
 
-  void _confirmRevoke(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog.adaptive(
-        title: Text(S.of(ctx).g_key_aa_revoke_session),
-        content: SingleChildScrollView(
-          child: Text(S.of(ctx).g_key_aa_revoke_confirm),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(S.of(ctx).g_key_79),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              onRevoke?.call();
-            },
-            style: TextButton.styleFrom(
-              foregroundColor: AppColorTokens.of(ctx).danger,
-            ),
-            child: Text(S.of(ctx).g_key_aa_revoke),
-          ),
-        ],
-      ),
+  Future<void> _confirmRevoke(BuildContext context) async {
+    final s = S.of(context);
+    final confirmed = await AppDialog.confirm(
+      context,
+      title: s.g_key_aa_revoke_session,
+      message: s.g_key_aa_revoke_confirm,
+      confirmText: s.g_key_aa_revoke,
+      cancelText: s.g_key_79,
+      danger: true,
     );
+    if (confirmed) onRevoke?.call();
   }
 }
 

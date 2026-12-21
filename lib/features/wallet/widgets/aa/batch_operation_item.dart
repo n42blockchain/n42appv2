@@ -124,129 +124,114 @@ class BatchOperationItem extends StatelessWidget {
     final opColor = _getOperationColor(context);
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
 
-    return Container(
-      margin: EdgeInsets.only(bottom: 6.0),
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-        border: Border.all(color: opColor.withAlpha(30)),
-      ),
-      child: Row(
-        children: [
-          // 序号
-          Container(
-            width: AppSpacing.space8,
-            height: AppSpacing.space8,
-            decoration: BoxDecoration(
-              color: opColor.withAlpha(20),
-              borderRadius: AppRadius.brSm,
-            ),
-            child: Center(
-              child: Text(
-                '${index + 1}',
-                style: AppTypography.captionSm.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: opColor,
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.space2),
+      child: AppCard(
+        padding: EdgeInsets.all(AppSpacing.space4),
+        child: Row(
+          children: [
+            // 序号
+            Container(
+              width: AppSpacing.space8,
+              height: AppSpacing.space8,
+              decoration: BoxDecoration(
+                color: opColor.withAlpha(20),
+                borderRadius: AppRadius.brSm,
+              ),
+              child: Center(
+                child: Text(
+                  '${index + 1}',
+                  style: AppTypography.captionSm.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: opColor,
+                  ),
                 ),
               ),
             ),
-          ),
-          SizedBox(width: AppSpacing.space4),
+            SizedBox(width: AppSpacing.space4),
 
-          // 操作类型图标
-          _buildOperationIcon(opColor),
-          SizedBox(width: AppSpacing.space4),
+            // 操作类型图标
+            _buildOperationIcon(opColor),
+            SizedBox(width: AppSpacing.space4),
 
-          // 操作详情
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      _getOperationTitle(context),
-                      style: AppTypography.bodySm.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: AppColorTokens.of(context).textPrimary,
-                      ),
-                    ),
-                    if (operation.amount != null &&
-                        operation.tokenSymbol != null) ...[
-                      SizedBox(width: AppSpacing.space2),
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.space2,
-                          vertical: AppSpacing.space2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: opColor.withAlpha(20),
-                          borderRadius: AppRadius.brSm,
-                        ),
-                        child: Text(
-                          '${operation.formattedAmount} ${operation.tokenSymbol}',
-                          style: AppTypography.captionSm.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: opColor,
-                          ),
+            // 操作详情
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        _getOperationTitle(context),
+                        style: AppTypography.bodySm.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: AppColorTokens.of(context).textPrimary,
                         ),
                       ),
+                      if (operation.amount != null &&
+                          operation.tokenSymbol != null) ...[
+                        SizedBox(width: AppSpacing.space2),
+                        AppBadge(
+                          label:
+                              '${operation.formattedAmount} ${operation.tokenSymbol}',
+                          tone: AppBadgeTone.neutral,
+                        ),
+                      ],
                     ],
-                  ],
-                ),
-                SizedBox(height: AppSpacing.space2),
-                Text(
-                  _shortenAddress(operation.targetAddress),
-                  style: AppTypography.caption.copyWith(
-                    fontFamily: 'monospace',
-                    color: subtitleColor,
                   ),
-                ),
-                if (operation.description != null) ...[
                   SizedBox(height: AppSpacing.space2),
                   Text(
-                    operation.description!,
-                    style: AppTypography.captionSm.copyWith(
-                      color: subtitleColor.withAlpha(150),
+                    _shortenAddress(operation.targetAddress),
+                    style: AppTypography.caption.copyWith(
+                      fontFamily: 'monospace',
+                      color: subtitleColor,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
+                  if (operation.description != null) ...[
+                    SizedBox(height: AppSpacing.space2),
+                    Text(
+                      operation.description!,
+                      style: AppTypography.captionSm.copyWith(
+                        color: subtitleColor,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
 
-          // 操作按钮
-          if (isEditable) ...[
-            if (onEdit != null)
-              _buildActionButton(
-                onPressed: onEdit!,
-                icon: Icons.edit,
-                tooltip: S.of(context).Edit,
-                color: AppColorTokens.of(context).brand,
-              ),
-            if (onRemove != null)
-              _buildActionButton(
-                onPressed: onRemove!,
-                icon: Icons.delete_outline,
-                tooltip: S.of(context).g_key_113,
-                color: AppColorTokens.of(context).danger,
-              ),
+            // 操作按钮
+            if (isEditable) ...[
+              if (onEdit != null)
+                _buildActionButton(
+                  onPressed: onEdit!,
+                  icon: Icons.edit,
+                  tooltip: S.of(context).Edit,
+                  color: AppColorTokens.of(context).brand,
+                ),
+              if (onRemove != null)
+                _buildActionButton(
+                  onPressed: onRemove!,
+                  icon: Icons.delete_outline,
+                  tooltip: S.of(context).g_key_113,
+                  color: AppColorTokens.of(context).danger,
+                ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
 
   Widget _buildOperationIcon(Color opColor) {
     return Container(
-      width: 20.0,
-      height: 20.0,
+      width: AppSpacing.space6,
+      height: AppSpacing.space6,
       decoration: BoxDecoration(
         color: opColor.withAlpha(20),
-        borderRadius: AppRadius.brSm,
+        borderRadius: AppRadius.brMd,
       ),
       child: Icon(_getOperationIcon(), size: AppSpacing.space6, color: opColor),
     );
@@ -283,7 +268,7 @@ class BatchOperationItem extends StatelessWidget {
       BatchOperationType.transfer => c.brand,
       BatchOperationType.approve => c.success,
       BatchOperationType.swap => c.warning,
-      BatchOperationType.custom => const Color(0xFF9C27B0),
+      BatchOperationType.custom => c.info,
     };
   }
 

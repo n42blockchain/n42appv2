@@ -307,9 +307,7 @@ class _CreateMpcWalletState extends ConsumerState<CreateMpcWallet> {
                 ? AppColorTokens.of(context).border
                 : color.withValues(alpha: 0.4),
           ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: AppRadius.brLg),
           alignment: Alignment.centerLeft,
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
         ),

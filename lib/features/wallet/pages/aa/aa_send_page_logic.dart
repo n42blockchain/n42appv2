@@ -179,11 +179,8 @@ mixin _AASendLogicMixin on State<AASendPage> {
     if (amount <= 0) {
       return;
     }
-    showModalBottomSheet(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+    showAppSheet(
+      context,
       builder: (context) => AATransactionPreview(
         data: AATransactionPreviewData(
           fromAddress: widget.account.address,

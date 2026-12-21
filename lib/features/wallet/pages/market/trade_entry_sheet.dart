@@ -184,7 +184,6 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
     final bgColor = AppColorTokens.of(context).bgSurface;
     final textColor = AppColorTokens.of(context).textPrimary;
     final subColor = textColor.withAlpha(153);
-    final accentColor = AppColorTokens.of(context).brand;
     final s = S.of(context);
 
     return PopScope(
@@ -284,33 +283,11 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
                       ),
                       SizedBox(width: AppSpacing.space2),
                       // Save button
-                      ElevatedButton(
+                      AppButton(
+                        label: s.g_pnl_save,
                         onPressed: _loading ? null : _save,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppContrast.fillForWhiteText(
-                            accentColor,
-                          ),
-                          foregroundColor: Colors.white,
-                          // 48.0≈48dp（44dp 触控红线）
-                          minimumSize: Size(80.0, AppTouch.scaled(96)),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: AppRadius.brXl,
-                          ),
-                          elevation: 0,
-                        ),
-                        child: _loading
-                            ? SizedBox(
-                                width: AppSpacing.space4,
-                                height: AppSpacing.space4,
-                                child: const CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : Text(
-                                s.g_pnl_save,
-                                style: AppTypography.bodyStrong,
-                              ),
+                        loading: _loading,
+                        expand: false,
                       ),
                     ],
                   ),

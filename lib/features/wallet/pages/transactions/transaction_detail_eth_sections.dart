@@ -2,21 +2,17 @@ part of 'transaction_detail_eth.dart';
 
 /// UI section widgets for [_TransactionDetailEthState].
 extension _TransactionDetailEthSections on _TransactionDetailEthState {
-  Color _color(AppThemeKeys key) => AppColorTokens.resolve(context, key.name);
   Widget buildErrorWidget() {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        InkWell(
+        AppTapArea(
           onTap: init,
-          child: Container(
-            height: AppTouch.scaled(80),
-            width: AppTouch.scaled(80),
-            padding: EdgeInsets.all(AppSpacing.space2),
-            child: Icon(
-              Icons.refresh,
-              color: _color(AppThemeKeys.mainBlueColor),
-            ),
+          tooltip: S.of(context).g_key_bridge_refresh,
+          child: SizedBox(
+            width: AppTouch.target,
+            height: AppTouch.target,
+            child: Icon(Icons.refresh, color: AppColorTokens.of(context).brand),
           ),
         ),
         buildErrorMessageWidget(),
@@ -26,10 +22,16 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
 
   Widget buildTxDataWidget() {
     if (transactionInfo == null) {
-      return const IntrinsicHeight(child: Center(child: EmptyView()));
+      return AppEmptyState(
+        icon: Icons.receipt_long_outlined,
+        title: S.of(context).g_key_132,
+      );
     }
     final s = S.of(context);
-    final divider = Divider(height: 0.5);
+    final divider = Divider(
+      height: 1,
+      color: AppColorTokens.of(context).border,
+    );
 
     return SingleChildScrollView(
       child: Column(
@@ -64,7 +66,7 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
           divider,
           buildErrorMessageWidget(),
           if (_canReplace) buildReplaceActions(),
-          SizedBox(height: 70.0),
+          SizedBox(height: AppSpacing.space16),
         ],
       ),
     );
@@ -77,27 +79,23 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.space8,
-        vertical: 10.0,
+        vertical: AppSpacing.space4,
       ),
       child: Row(
         children: [
           Expanded(
-            child: OutlinedButton(
+            child: AppButton(
+              label: s.g_key_79,
+              variant: AppButtonVariant.secondary,
               onPressed: _replacing ? null : () => _confirmReplace(true),
-              child: Text(s.g_key_79),
             ),
           ),
-          SizedBox(width: 10.0),
+          SizedBox(width: AppSpacing.space4),
           Expanded(
-            child: FilledButton(
+            child: AppButton(
+              label: s.g_key_wallet_tx_speedup,
+              loading: _replacing,
               onPressed: _replacing ? null : () => _confirmReplace(false),
-              child: _replacing
-                  ? SizedBox(
-                      width: AppSpacing.space8,
-                      height: AppSpacing.space8,
-                      child: const CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(s.g_key_wallet_tx_speedup),
             ),
           ),
         ],
@@ -108,22 +106,13 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
   /// 二次确认后再执行 replace-by-fee（提价 20% 广播覆盖交易）。
   Future<void> _confirmReplace(bool isCancel) async {
     final s = S.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog.adaptive(
-        title: Text(isCancel ? s.g_key_79 : s.g_key_wallet_tx_speedup),
-        content: Text(s.g_key_wallet_tx_replace_hint),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(s.g_key_79),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(s.g_key_78),
-          ),
-        ],
-      ),
+    final ok = await AppDialog.confirm(
+      context,
+      title: isCancel ? s.g_key_79 : s.g_key_wallet_tx_speedup,
+      message: s.g_key_wallet_tx_replace_hint,
+      confirmText: s.g_key_78,
+      cancelText: s.g_key_79,
+      danger: isCancel,
     );
     if (ok == true) await _replaceTx(isCancel);
   }
@@ -134,53 +123,22 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
       init();
     }
 
-    return Container(
-      margin: EdgeInsets.all(AppSpacing.space8),
-      padding: EdgeInsets.only(left: 10.0),
-      decoration: BoxDecoration(
-        color: _color(AppThemeKeys.itemBgColor),
-        borderRadius: BorderRadius.circular(AppSpacing.space2),
-      ),
-      constraints: BoxConstraints(maxHeight: 36.0, minHeight: 36.0),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              style: AppTypography.bodySm.copyWith(
-                color: _color(AppThemeKeys.mainTextColor),
-              ),
-              controller: searchEditingController,
-              textInputAction: TextInputAction.search,
-              keyboardType: TextInputType.text,
-              decoration: InputDecoration(
-                contentPadding: EdgeInsets.symmetric(
-                  vertical: AppSpacing.space2,
-                ),
-                hintText: S.of(context).search,
-                border: InputBorder.none,
-                errorBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                isCollapsed: true,
-              ),
-              maxLines: 1,
-              onEditingComplete: searchAction,
-            ),
+    return Padding(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      child: AppTextField(
+        controller: searchEditingController,
+        hint: S.of(context).search,
+        keyboardType: TextInputType.text,
+        onSubmitted: (_) => searchAction(),
+        suffix: AppTapArea(
+          onTap: searchAction,
+          tooltip: S.of(context).search,
+          child: SizedBox(
+            width: AppTouch.target,
+            height: AppTouch.target,
+            child: const Icon(Icons.search, size: 16),
           ),
-          AppTapArea(
-            onTap: searchAction,
-            tooltip: S.of(context).search,
-            child: Container(
-              width: 30.0,
-              height: 30.0,
-              alignment: Alignment.center,
-              child: Icon(
-                Icons.search,
-                color: _color(AppThemeKeys.mainBlueColor),
-                size: AppSpacing.space8,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -190,7 +148,7 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
 
     return Container(
       margin: EdgeInsets.only(
-        top: 10.0,
+        top: AppSpacing.space4,
         left: AppSpacing.space8,
         right: AppSpacing.space8,
       ),
@@ -198,13 +156,13 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
       width: double.infinity,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10.0),
-        color: _color(AppThemeKeys.errorBgColor2),
+        borderRadius: AppRadius.brMd,
+        color: AppColorTokens.of(context).dangerBg,
       ),
       child: Text(
         _txDisplayText(S.of(context), errorMessage),
         style: AppTypography.body.copyWith(
-          color: _color(AppThemeKeys.errorTextColor),
+          color: AppColorTokens.of(context).danger,
         ),
         textAlign: TextAlign.center,
       ),
@@ -212,7 +170,7 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
   }
 
   Widget buildItemWidget(String title, String value, {bool copy = false}) {
-    final Color accent = _color(AppThemeKeys.mainBlueColor);
+    final Color accent = AppColorTokens.of(context).brand;
 
     return _itemContainer(
       title: title,
@@ -277,10 +235,10 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
           Text(
             title,
             style: AppTypography.body.copyWith(
-              color: _color(AppThemeKeys.mainTextColor),
+              color: AppColorTokens.of(context).textPrimary,
             ),
           ),
-          SizedBox(height: 10.0),
+          SizedBox(height: AppSpacing.space4),
           child,
         ],
       ),

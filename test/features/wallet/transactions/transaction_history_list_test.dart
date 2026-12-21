@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/data/transaction_history_query.dart';
 import 'package:n42_wallet/features/wallet/data/transaction_history_repository.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
@@ -74,9 +75,7 @@ void main() {
       }
 
       Future<void> apply() async {
-        await tester.tap(
-          find.widgetWithText(ElevatedButton, S.current.g_key_78),
-        );
+        await tester.tap(find.widgetWithText(AppButton, S.current.g_key_78));
         await tester.pumpAndSettle();
       }
 
@@ -85,7 +84,7 @@ void main() {
         (S.current.g_key_t_5, 'in'),
       ]) {
         await open();
-        await tester.tap(find.widgetWithText(ChoiceChip, label));
+        await tester.tap(find.widgetWithText(AppFilterChip, label));
         await apply();
         expect(filters.last.direction, direction);
         expect(find.text(S.current.g_key_tx_no_results), findsOneWidget);
@@ -95,7 +94,7 @@ void main() {
         (S.current.g_key_t_2, 0),
       ]) {
         await open();
-        await tester.tap(find.widgetWithText(ChoiceChip, label));
+        await tester.tap(find.widgetWithText(AppFilterChip, label));
         await apply();
         expect(filters.last.status, status);
         expect(filters.last.direction, 'in');
@@ -103,7 +102,7 @@ void main() {
       await open();
       for (final chip
           in find
-              .widgetWithText(ChoiceChip, S.current.g_audit_all)
+              .widgetWithText(AppFilterChip, S.current.g_audit_all)
               .evaluate()
               .toList()) {
         await tester.tap(find.byWidget(chip.widget));
@@ -134,7 +133,7 @@ void main() {
       expect(filters.last.dateTo, isNull);
 
       await open();
-      await tester.tap(find.widgetWithText(ChoiceChip, S.current.g_key_t_2));
+      await tester.tap(find.widgetWithText(AppFilterChip, S.current.g_key_t_2));
       await tester.tap(find.text(S.current.g_key_reset));
       await apply();
       expect(filters.last.isActive, isFalse);
@@ -220,10 +219,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text(S.current.g_key_t_3));
     await tester.ensureVisible(
-      find.widgetWithText(ElevatedButton, S.current.g_key_78),
+      find.widgetWithText(AppButton, S.current.g_key_78),
     );
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.widgetWithText(ElevatedButton, S.current.g_key_78));
+    await tester.tap(find.widgetWithText(AppButton, S.current.g_key_78));
     await tester.pumpAndSettle();
     expect(find.textContaining('FILTERED'), findsOneWidget);
     pending.complete(page('STALE'));

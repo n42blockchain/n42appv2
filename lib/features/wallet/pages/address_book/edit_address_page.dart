@@ -54,7 +54,7 @@ class _EditAddressPageState extends ConsumerState<EditAddressPage> {
   String errorMessage = "";
 
   static const _noShadow = BoxShadow(
-    color: Color(0x00101828),
+    color: Colors.transparent,
     offset: Offset.zero,
     blurRadius: 0,
     spreadRadius: 0,

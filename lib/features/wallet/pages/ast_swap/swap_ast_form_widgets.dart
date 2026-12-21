@@ -6,7 +6,6 @@ import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/features/wallet/models/ast_swap/swap_ast_model.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:flutter/material.dart';
 
 /// 显示当前兑换汇率（1 payCoin = ? N）。
@@ -44,19 +43,18 @@ class SwapAstPriceWidget extends StatelessWidget {
           horizontal: AppSpacing.space6,
           vertical: AppSpacing.space2,
         ),
+        // V3 inline pill: no outline, brand tint fill. Keeps contrast-safe
+        // foreground on the tint instead of a low-contrast subtitle grey.
         decoration: BoxDecoration(
-          color: tokens.bgSurface,
+          color: tokens.brandSubtle,
           borderRadius: AppRadius.brPill,
-          border: Border.all(color: tokens.border),
         ),
         child: Text.rich(
           TextSpan(
             children: [
               TextSpan(
                 text: "1 $symbol ≈ ",
-                style: AppTypography.bodySm.copyWith(
-                  color: tokens.textSubtitle,
-                ),
+                style: AppTypography.bodySm.copyWith(color: tokens.brandOnTint),
               ),
               TextSpan(
                 text: "$rateText ${CoinType.N.name}",
@@ -116,10 +114,11 @@ class SwapAstPercentWidget extends StatelessWidget {
                 child: Container(
                   height: 36.0,
                   alignment: Alignment.center,
+                  // Compact inline option: same fill language as AppFilterChip
+                  // (no outline); kept narrow so four options fit a 320pt screen.
                   decoration: BoxDecoration(
-                    color: tokens.bgSurface,
+                    color: tokens.disabledBg,
                     borderRadius: AppRadius.brMd,
-                    border: Border.all(color: tokens.border),
                   ),
                   child: Text(
                     "$percent%",
@@ -152,6 +151,7 @@ class SwapAstCheckWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = AppColorTokens.of(context);
     return Container(
       margin: EdgeInsets.symmetric(vertical: AppSpacing.space2),
       width: double.infinity,
@@ -172,13 +172,8 @@ class SwapAstCheckWidget extends StatelessWidget {
                   readStatement
                       ? Icons.check_box_outlined
                       : Icons.check_box_outline_blank,
-                  color: AppColorTokens.resolve(
-                    context,
-                    // Unchecked outline needs 3:1 (separator is ~1.6:1).
-                    readStatement
-                        ? AppThemeKeys.mainBlueColor.name
-                        : AppThemeKeys.itemSubtitleTextColor.name,
-                  ),
+                  // Unchecked outline needs 3:1 (separator is ~1.6:1).
+                  color: readStatement ? tokens.brand : tokens.textSubtitle,
                 ),
               ),
             ),
@@ -191,7 +186,7 @@ class SwapAstCheckWidget extends StatelessWidget {
               TextSpan(
                 text: S.of(context).g_swap_key_16,
                 style: AppTypography.caption.copyWith(
-                  color: AppColorTokens.of(context).textPrimary,
+                  color: tokens.textPrimary,
                 ),
                 children: [
                   WidgetSpan(
@@ -216,7 +211,7 @@ class SwapAstCheckWidget extends StatelessWidget {
                           style: AppTypography.caption.copyWith(
                             decoration: TextDecoration.underline,
                             // Text-safe brand shade (system blue is 4.0:1).
-                            color: AppColorTokens.of(context).brandOnTint,
+                            color: tokens.brandOnTint,
                           ),
                         ),
                       ),

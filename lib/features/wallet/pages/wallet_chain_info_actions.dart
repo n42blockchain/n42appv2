@@ -11,14 +11,12 @@ import 'package:n42_wallet/features/wallet/presentation/providers/wallet_provide
 import 'package:n42_wallet/features/wallet/provider/batch_transfer_provider.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/widgets/dialog_widget/tips_dialog_2.dart';
-import 'package:n42_wallet/features/widgets/sheet_bottom.dart';
 import 'package:n42_wallet/shared/utils/in_app_browser.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/pages/approvals/token_approvals_page.dart';
 import 'package:n42_wallet/features/wallet/services/token_approval_service.dart';
@@ -186,26 +184,7 @@ mixin WalletChainInfoActionsMixin<T extends ConsumerStatefulWidget>
             if (!mounted || !navigator.mounted) return;
             navigator.pop();
           },
-          trailing: Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space2,
-              vertical: 1.0,
-            ),
-            decoration: BoxDecoration(
-              // White on plain system green is about 2.2:1.
-              color: AppContrast.fillForWhiteText(
-                AppColorTokens.of(context).success,
-              ),
-              borderRadius: BorderRadius.circular(AppSpacing.space2),
-            ),
-            child: Text(
-              'NEW',
-              style: AppTypography.captionSm.copyWith(
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
-              ),
-            ),
-          ),
+          trailing: const AppBadge(label: 'NEW', tone: AppBadgeTone.brand),
         ),
       );
     }
@@ -312,23 +291,20 @@ mixin WalletChainInfoActionsMixin<T extends ConsumerStatefulWidget>
       );
     }
 
-    sheetBottom(context, '', Column(children: childs));
+    showAppSheet(
+      context,
+      builder: (_) => Padding(
+        padding: EdgeInsets.all(AppSpacing.space8),
+        child: Column(mainAxisSize: MainAxisSize.min, children: childs),
+      ),
+    );
   }
 
   Widget _buildNetworkSwitchRow() {
     final bool isTest = coinModel.isTest;
-    final mainColor = AppColorTokens.resolve(
-      context,
-      isTest
-          ? AppThemeKeys.itemSubtitleTextColor.name
-          : AppThemeKeys.mainButtonBgColor.name,
-    );
-    final testColor = AppColorTokens.resolve(
-      context,
-      isTest
-          ? AppThemeKeys.mainBlueColor.name
-          : AppThemeKeys.itemSubtitleTextColor.name,
-    );
+    final c = AppColorTokens.of(context);
+    final mainColor = isTest ? c.textTertiary : c.brand;
+    final testColor = isTest ? c.brand : c.textTertiary;
 
     Widget netButton(
       String asset,
@@ -401,7 +377,12 @@ mixin WalletChainInfoActionsMixin<T extends ConsumerStatefulWidget>
           children: [
             SizedBox(width: 20.0, height: 20.0, child: icon),
             SizedBox(width: AppSpacing.space4),
-            Text(label, style: AppTypography.body.copyWith(color: _blue)),
+            Text(
+              label,
+              style: AppTypography.body.copyWith(
+                color: AppColorTokens.of(context).textPrimary,
+              ),
+            ),
             if (trailing != null) ...[
               SizedBox(width: AppSpacing.space2),
               trailing,

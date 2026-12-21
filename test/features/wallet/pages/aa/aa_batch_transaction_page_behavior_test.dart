@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/aa/models/smart_account.dart';
 import 'package:n42_wallet/features/wallet/pages/aa/aa_batch_transaction_page.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/batch_operation_item.dart';
@@ -48,7 +49,13 @@ void main() {
 
     expect(find.text(l10n.g_key_aa_no_operations), findsOneWidget);
     expect(
-      tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed,
+      tester
+          .widget<AppButton>(
+            find.byWidgetPredicate(
+              (w) => w is AppButton && w.variant == AppButtonVariant.warning,
+            ),
+          )
+          .onPressed,
       isNull,
     );
     await tester.tap(find.byIcon(Icons.bookmarks_outlined));

@@ -240,9 +240,8 @@ class _ResolvedBanner extends StatelessWidget {
         constraints: BoxConstraints(minHeight: AppTouch.target),
         padding: EdgeInsets.symmetric(horizontal: 6.0, vertical: w8),
         decoration: BoxDecoration(
-          color: successColor.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(w8),
-          border: Border.all(color: successColor.withValues(alpha: 0.3)),
+          color: successColor.withValues(alpha: 0.12),
+          borderRadius: AppRadius.brMd,
         ),
         child: Row(
           children: [

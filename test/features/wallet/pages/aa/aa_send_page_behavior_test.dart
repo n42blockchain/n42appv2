@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/aa/models/smart_account.dart';
 import 'package:n42_wallet/features/wallet/pages/aa/aa_send_page.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/aa_transaction_preview.dart';
@@ -36,6 +37,10 @@ SmartAccount _account() => SmartAccount(
   factoryAddress: '0x${'f' * 40}',
   createdAt: DateTime(2026, 1, 1),
   label: 'Treasury Account',
+);
+
+Finder _sendButton() => find.byWidgetPredicate(
+  (w) => w is AppButton && w.variant == AppButtonVariant.primary,
 );
 
 void main() {
@@ -86,10 +91,7 @@ void main() {
     expect(find.text(l10n.g_key_44), findsOneWidget);
     expect(find.text('ETH'), findsWidgets);
     expect(find.text('-'), findsOneWidget);
-    expect(
-      tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed,
-      isNull,
-    );
+    expect(tester.widget<AppButton>(_sendButton()).onPressed, isNull);
     expect(tester.takeException(), isNull);
   });
 
@@ -100,8 +102,8 @@ void main() {
       prepareReview(state, to: 'not-an-address');
       await tester.pump();
 
-      await tester.ensureVisible(find.byType(ElevatedButton));
-      await tester.tap(find.byType(ElevatedButton));
+      await tester.ensureVisible(_sendButton());
+      await tester.tap(_sendButton());
       await tester.pump();
 
       final l10n = S.of(tester.element(find.byType(AASendPage)));
@@ -118,8 +120,8 @@ void main() {
     prepareReview(state);
     await tester.pump();
 
-    await tester.ensureVisible(find.byType(ElevatedButton));
-    await tester.tap(find.byType(ElevatedButton));
+    await tester.ensureVisible(_sendButton());
+    await tester.tap(_sendButton());
     await tester.pumpAndSettle();
     final l10n = S.of(tester.element(find.byType(AATransactionPreview)));
 
@@ -152,8 +154,8 @@ void main() {
     prepareReview(state, amount: '0');
     await tester.pump();
 
-    await tester.ensureVisible(find.byType(ElevatedButton));
-    await tester.tap(find.byType(ElevatedButton));
+    await tester.ensureVisible(_sendButton());
+    await tester.tap(_sendButton());
     await tester.pump();
 
     expect(find.byType(AATransactionPreview), findsNothing);

@@ -9,7 +9,6 @@ import 'package:n42_wallet/features/wallet/pages/ast_swap/swap_ast_select_chain.
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:decimal/decimal.dart' as dec;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
@@ -56,12 +55,9 @@ class SwapAstPayWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final balanceColor = AppColorTokens.resolve(
-      context,
-      hasValidInput
-          ? AppThemeKeys.itemTextColor.name
-          : AppThemeKeys.errorTextColor.name,
-    );
+    final tokens = AppColorTokens.of(context);
+    // Balance is neutral when valid; only a real insufficient state is red.
+    final balanceColor = hasValidInput ? tokens.textPrimary : tokens.danger;
 
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,19 +80,17 @@ class SwapAstPayWidget extends ConsumerWidget {
 
     if (embedded) return content;
 
-    return Container(
-      margin: EdgeInsets.fromLTRB(
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
         AppSpacing.space8,
         AppSpacing.space8,
         AppSpacing.space8,
         AppSpacing.space4,
       ),
-      padding: EdgeInsets.all(AppSpacing.space8),
-      decoration: BoxDecoration(
-        color: AppColorTokens.resolve(context, AppThemeKeys.itemBgColor4.name),
-        borderRadius: AppRadius.brSm,
+      child: AppCard(
+        padding: EdgeInsets.all(AppSpacing.space8),
+        child: content,
       ),
-      child: content,
     );
   }
 
@@ -109,7 +103,7 @@ class SwapAstPayWidget extends ConsumerWidget {
             S.of(context).g_swap_key_3,
             overflow: TextOverflow.ellipsis,
             style: AppTypography.body.copyWith(
-              color: AppColorTokens.of(context).textItem,
+              color: AppColorTokens.of(context).textPrimary,
             ),
           ),
         ),
@@ -137,7 +131,7 @@ class SwapAstPayWidget extends ConsumerWidget {
           Expanded(
             child: TextField(
               style: AppTypography.displayLg.copyWith(
-                color: AppColorTokens.of(context).textItem,
+                color: AppColorTokens.of(context).textPrimary,
               ),
               controller: payController,
               focusNode: payNode,
@@ -148,10 +142,7 @@ class SwapAstPayWidget extends ConsumerWidget {
               decoration: InputDecoration(
                 hintText: S.of(context).g_key_44,
                 hintStyle: AppTypography.displayLg.copyWith(
-                  color: AppColorTokens.resolve(
-                    context,
-                    AppThemeKeys.textFieldHintColor.name,
-                  ),
+                  color: AppColorTokens.of(context).textTertiary,
                 ),
                 // Clear every state: the global theme installs underline
                 // borders that otherwise leak into these borderless fields.
@@ -200,10 +191,10 @@ class SwapAstPayWidget extends ConsumerWidget {
           horizontal: AppSpacing.space4,
           vertical: AppSpacing.space2,
         ),
+        // V3 selector pill: neutral disabledBg fill, no outline.
         decoration: BoxDecoration(
-          color: tokens.bgElevated,
+          color: tokens.disabledBg,
           borderRadius: AppRadius.brPill,
-          border: Border.all(color: tokens.border),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -224,7 +215,7 @@ class SwapAstPayWidget extends ConsumerWidget {
               child: Text(
                 youPay?.payCoin ?? "",
                 style: AppTypography.body.copyWith(
-                  color: tokens.textItem,
+                  color: tokens.textPrimary,
                   fontWeight: FontWeight.w600,
                 ),
                 maxLines: 1,
@@ -323,10 +314,7 @@ class SwapAstPayWidget extends ConsumerWidget {
         child: Text(
           S.of(context).g_key_wallet_k47,
           style: AppTypography.captionSm.copyWith(
-            color: AppColorTokens.resolve(
-              context,
-              AppThemeKeys.mainButtonTextColor.name,
-            ),
+            color: AppColorTokens.of(context).onBrandFill,
           ),
         ),
       ),

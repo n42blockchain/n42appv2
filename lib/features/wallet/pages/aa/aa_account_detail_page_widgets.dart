@@ -15,26 +15,12 @@ mixin _AAAccountDetailWidgetsMixin on State<AAAccountDetailPage> {
 
   Color get _mainText => _themeColor(AppThemeKeys.mainTextColor.name);
   Color get _subText => _themeColor(AppThemeKeys.itemSubtitleTextColor.name);
-  Color get _itemBg => _themeColor(AppThemeKeys.itemBgColor.name);
-
-  BoxDecoration _sectionDecoration() =>
-      BoxDecoration(color: _itemBg, borderRadius: AppRadius.brMd);
 
   // ─── Account Card ─────────────────────────────────────────────────────
 
   Widget buildAccountCard() {
-    final typeColor = _getAccountTypeColor();
-
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [typeColor.withAlpha(30), typeColor.withAlpha(10)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: AppRadius.brMd,
-      ),
       child: Column(
         children: [
           Row(
@@ -67,8 +53,7 @@ mixin _AAAccountDetailWidgetsMixin on State<AAAccountDetailPage> {
           Container(
             padding: EdgeInsets.all(AppSpacing.space4),
             decoration: BoxDecoration(
-              color: _themeColor(AppThemeKeys.backGroundColor.name)
-                  .withAlpha(100),
+              color: AppColorTokens.of(context).bgBase,
               borderRadius: AppRadius.brMd,
             ),
             child: Row(
@@ -100,7 +85,7 @@ mixin _AAAccountDetailWidgetsMixin on State<AAAccountDetailPage> {
                   icon: Icon(
                     Icons.copy,
                     size: AppSpacing.space6,
-                    color: _themeColor(AppThemeKeys.mainBlueColor.name),
+                    color: AppColorTokens.of(context).brandOnTint,
                   ),
                 ),
               ],
@@ -135,13 +120,14 @@ mixin _AAAccountDetailWidgetsMixin on State<AAAccountDetailPage> {
     required VoidCallback? onCheckStatus,
     required bool isDeploying,
   }) {
+    final c = AppColorTokens.of(context);
     return Row(
       children: [
         Expanded(
           child: _buildActionButton(
             icon: Icons.send,
             label: S.of(context).g_key_48,
-            color: const Color(0xFF5E97F6),
+            color: c.info,
             onTap: onSend,
           ),
         ),
@@ -150,7 +136,7 @@ mixin _AAAccountDetailWidgetsMixin on State<AAAccountDetailPage> {
           child: _buildActionButton(
             icon: Icons.qr_code,
             label: S.of(context).g_key_33,
-            color: const Color(0xFF66BB6A),
+            color: c.success,
             onTap: onReceive,
           ),
         ),
@@ -159,7 +145,7 @@ mixin _AAAccountDetailWidgetsMixin on State<AAAccountDetailPage> {
           child: _buildActionButton(
             icon: Icons.radar,
             label: S.of(context).g_key_aa_check_status,
-            color: const Color(0xFFFF9800),
+            color: c.warning,
             onTap: isDeploying ? null : onCheckStatus,
             isLoading: isDeploying,
           ),
@@ -180,56 +166,43 @@ mixin _AAAccountDetailWidgetsMixin on State<AAAccountDetailPage> {
         ? AppColorTokens.of(context).textTertiary
         : color;
 
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadius.brMd,
-        child: Ink(
-          padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-          decoration: BoxDecoration(
-            color: effectiveColor.withAlpha(20),
-            borderRadius: AppRadius.brMd,
-            border: Border.all(
-              color: effectiveColor.withAlpha(isDisabled ? 30 : 40),
+    final card = AppCard(
+      onTap: isLoading ? null : onTap,
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
+      child: Column(
+        children: [
+          if (isLoading)
+            SizedBox(
+              width: 14.0,
+              height: 14.0,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation(color),
+              ),
+            )
+          else
+            Icon(icon, size: AppSpacing.space6, color: effectiveColor),
+          SizedBox(height: AppSpacing.space2),
+          Text(
+            label,
+            style: AppTypography.caption.copyWith(
+              fontWeight: FontWeight.w500,
+              color: isDisabled
+                  ? AppColorTokens.of(context).textTertiary
+                  : _mainText,
             ),
           ),
-          child: Column(
-            children: [
-              if (isLoading)
-                SizedBox(
-                  width: 14.0,
-                  height: 14.0,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation(color),
-                  ),
-                )
-              else
-                Icon(icon, size: AppSpacing.space6, color: effectiveColor),
-              SizedBox(height: AppSpacing.space2),
-              Text(
-                label,
-                style: AppTypography.caption.copyWith(
-                  fontWeight: FontWeight.w500,
-                  color: isDisabled
-                      ? AppColorTokens.of(context).textTertiary
-                      : _mainText,
-                ),
-              ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
+    return isDisabled ? GestureDetector(onTap: null, child: card) : card;
   }
 
   // ─── Details Section ──────────────────────────────────────────────────
 
   Widget buildDetailsSection() {
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: _sectionDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -293,9 +266,8 @@ mixin _AAAccountDetailWidgetsMixin on State<AAAccountDetailPage> {
       widget.account.chainId,
       widget.account.address,
     );
-    return Container(
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: _sectionDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -313,32 +285,19 @@ mixin _AAAccountDetailWidgetsMixin on State<AAAccountDetailPage> {
                 ),
               ),
               if (explorer.isNotEmpty)
-                TextButton(
+                AppButton(
                   key: const ValueKey('aa_view_history'),
+                  label: S.of(context).g_key_196,
                   onPressed: () => InAppBrowser.open(context, explorer),
-                  child: Text(S.of(context).g_key_196),
+                  variant: AppButtonVariant.text,
+                  expand: false,
                 ),
             ],
           ),
           SizedBox(height: AppSpacing.space4),
-          Center(
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: AppSpacing.space6),
-              child: Column(
-                children: [
-                  Icon(
-                    Icons.history,
-                    size: AppSpacing.space12,
-                    color: _subText.withAlpha(100),
-                  ),
-                  SizedBox(height: AppSpacing.space4),
-                  Text(
-                    S.of(context).g_audit_aa_history_external,
-                    style: AppTypography.caption.copyWith(color: _subText),
-                  ),
-                ],
-              ),
-            ),
+          AppEmptyState(
+            icon: Icons.history,
+            title: S.of(context).g_audit_aa_history_external,
           ),
         ],
       ),
@@ -348,13 +307,14 @@ mixin _AAAccountDetailWidgetsMixin on State<AAAccountDetailPage> {
   // ─── Helpers ──────────────────────────────────────────────────────────
 
   Color _getAccountTypeColor() {
+    final c = AppColorTokens.of(context);
     return switch (widget.account.type) {
-      SmartAccountType.simpleAccount => const Color(0xFF5E97F6),
-      SmartAccountType.simple7702Account => const Color(0xFF9333EA),
-      SmartAccountType.safe => const Color(0xFF12A87B),
-      SmartAccountType.kernel => const Color(0xFF8B5CF6),
-      SmartAccountType.biconomy => const Color(0xFFFF6B4A),
-      SmartAccountType.custom => const Color(0xFF6B7280),
+      SmartAccountType.simpleAccount => c.info,
+      SmartAccountType.simple7702Account => c.brand,
+      SmartAccountType.safe => c.success,
+      SmartAccountType.kernel => c.warning,
+      SmartAccountType.biconomy => c.danger,
+      SmartAccountType.custom => c.textTertiary,
     };
   }
 

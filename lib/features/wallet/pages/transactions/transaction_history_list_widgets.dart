@@ -4,55 +4,45 @@ mixin _TransactionHistoryWidgetsMixin on _TransactionHistoryLogicMixin {
   void showFilterSheet() {
     TransactionHistoryFilter temp = filter;
 
-    showModalBottomSheet<void>(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.md)),
-      ),
+    showAppSheet<void>(
+      context,
       builder: (sheetCtx) {
         return StatefulBuilder(
           builder: (ctx, setSS) {
-            return SafeArea(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.only(
-                  left: AppSpacing.space4,
-                  right: AppSpacing.space4,
-                  top: AppSpacing.space4,
-                  bottom:
-                      MediaQuery.of(ctx).viewInsets.bottom + AppSpacing.space4,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildFilterHeader(
-                      ctx,
-                      setSS,
-                      () => temp = temp.clear(),
-                      (t) => temp = t,
-                    ),
-                    SizedBox(height: AppSpacing.space2),
-                    _buildDirectionSection(ctx, setSS, temp, (t) => temp = t),
-                    SizedBox(height: AppSpacing.space2),
-                    _buildStatusSection(ctx, setSS, temp, (t) => temp = t),
-                    SizedBox(height: AppSpacing.space2),
-                    _buildDateRangeSection(ctx, setSS, temp, (t) => temp = t),
-                    SizedBox(height: AppSpacing.space4),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          filter = temp;
-                          loadAll();
-                          Navigator.pop(ctx);
-                        },
-                        child: Text(S.of(ctx).g_key_78),
-                      ),
-                    ),
-                  ],
-                ),
+            return SingleChildScrollView(
+              padding: EdgeInsets.only(
+                left: AppSpacing.space6,
+                right: AppSpacing.space6,
+                top: AppSpacing.space2,
+                bottom:
+                    MediaQuery.of(ctx).viewInsets.bottom + AppSpacing.space6,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildFilterHeader(
+                    ctx,
+                    setSS,
+                    () => temp = temp.clear(),
+                    (t) => temp = t,
+                  ),
+                  SizedBox(height: AppSpacing.space2),
+                  _buildDirectionSection(ctx, setSS, temp, (t) => temp = t),
+                  SizedBox(height: AppSpacing.space2),
+                  _buildStatusSection(ctx, setSS, temp, (t) => temp = t),
+                  SizedBox(height: AppSpacing.space2),
+                  _buildDateRangeSection(ctx, setSS, temp, (t) => temp = t),
+                  SizedBox(height: AppSpacing.space4),
+                  AppButton(
+                    label: S.of(ctx).g_key_78,
+                    onPressed: () {
+                      filter = temp;
+                      loadAll();
+                      Navigator.pop(ctx);
+                    },
+                  ),
+                ],
               ),
             );
           },
@@ -74,9 +64,11 @@ mixin _TransactionHistoryWidgetsMixin on _TransactionHistoryLogicMixin {
           style: AppTypography.captionSm.copyWith(fontWeight: FontWeight.w600),
         ),
         const Spacer(),
-        TextButton(
+        AppButton(
+          label: S.of(ctx).g_key_reset,
+          variant: AppButtonVariant.text,
+          expand: false,
           onPressed: () => setSS(onClear),
-          child: Text(S.of(ctx).g_key_reset),
         ),
       ],
     );
@@ -103,20 +95,20 @@ mixin _TransactionHistoryWidgetsMixin on _TransactionHistoryLogicMixin {
         Wrap(
           spacing: AppSpacing.space2,
           children: [
-            ChoiceChip(
-              label: Text(S.of(ctx).g_audit_all),
+            AppFilterChip(
+              label: S.of(ctx).g_audit_all,
               selected: temp.direction == null,
               onSelected: (_) =>
                   setSS(() => onUpdate(temp.copyWith(direction: null))),
             ),
-            ChoiceChip(
-              label: Text(S.of(ctx).g_key_t_4),
+            AppFilterChip(
+              label: S.of(ctx).g_key_t_4,
               selected: temp.direction == 'out',
               onSelected: (_) =>
                   setSS(() => onUpdate(temp.copyWith(direction: 'out'))),
             ),
-            ChoiceChip(
-              label: Text(S.of(ctx).g_key_t_5),
+            AppFilterChip(
+              label: S.of(ctx).g_key_t_5,
               selected: temp.direction == 'in',
               onSelected: (_) =>
                   setSS(() => onUpdate(temp.copyWith(direction: 'in'))),
@@ -141,26 +133,26 @@ mixin _TransactionHistoryWidgetsMixin on _TransactionHistoryLogicMixin {
         Wrap(
           spacing: AppSpacing.space2,
           children: [
-            ChoiceChip(
-              label: Text(S.of(ctx).g_audit_all),
+            AppFilterChip(
+              label: S.of(ctx).g_audit_all,
               selected: temp.status == null,
               onSelected: (_) =>
                   setSS(() => onUpdate(temp.copyWith(status: null))),
             ),
-            ChoiceChip(
-              label: Text(S.of(ctx).g_key_t_1),
+            AppFilterChip(
+              label: S.of(ctx).g_key_t_1,
               selected: temp.status == 1,
               onSelected: (_) =>
                   setSS(() => onUpdate(temp.copyWith(status: 1))),
             ),
-            ChoiceChip(
-              label: Text(S.of(ctx).g_key_t_2),
+            AppFilterChip(
+              label: S.of(ctx).g_key_t_2,
               selected: temp.status == 0,
               onSelected: (_) =>
                   setSS(() => onUpdate(temp.copyWith(status: 0))),
             ),
-            ChoiceChip(
-              label: Text(S.of(ctx).g_key_t_3),
+            AppFilterChip(
+              label: S.of(ctx).g_key_t_3,
               selected: temp.status == 2,
               onSelected: (_) =>
                   setSS(() => onUpdate(temp.copyWith(status: 2))),
@@ -220,11 +212,13 @@ mixin _TransactionHistoryWidgetsMixin on _TransactionHistoryLogicMixin {
           },
         ),
         if (hasDateFilter)
-          TextButton(
+          AppButton(
+            label: S.of(ctx).g_history_clear_dates,
+            variant: AppButtonVariant.text,
+            expand: false,
             onPressed: () => setSS(
               () => onUpdate(temp.copyWith(dateFrom: null, dateTo: null)),
             ),
-            child: Text(S.of(ctx).g_history_clear_dates),
           ),
       ],
     );

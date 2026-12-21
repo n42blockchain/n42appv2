@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../generated/l10n.dart';
 import '../app_color_tokens.dart';
 import '../app_radius.dart';
+import '../app_spacing.dart';
 import '../app_typography.dart';
 
 /// 统一对话框：参数化 title / message / content / 确认取消。
@@ -19,10 +20,14 @@ class AppDialog extends StatelessWidget {
     this.danger = false,
     this.onConfirm,
     this.onCancel,
+    this.titleIcon,
   });
 
   final String title;
   final String? message;
+
+  /// 标题前导图标（如警告 / 信息）。
+  final IconData? titleIcon;
 
   /// 自定义正文（与 [message] 二选一）。
   final Widget? content;
@@ -92,10 +97,25 @@ class AppDialog extends StatelessWidget {
       scrollable: true,
       backgroundColor: c.bgElevated,
       shape: RoundedRectangleBorder(borderRadius: AppRadius.brLg),
-      title: Text(
-        title,
-        style: AppTypography.headline.copyWith(color: c.textPrimary),
-      ),
+      title: titleIcon == null
+          ? Text(
+              title,
+              style: AppTypography.headline.copyWith(color: c.textPrimary),
+            )
+          : Row(
+              children: [
+                Icon(titleIcon, color: c.warning),
+                SizedBox(width: AppSpacing.space4),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: AppTypography.headline.copyWith(
+                      color: c.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
       content:
           content ??
           (message != null

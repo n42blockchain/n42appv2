@@ -32,75 +32,57 @@ class SmartAccountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final typeColor = _getAccountTypeColor(account.type);
-    // Ink + InkWell on a transparent Material keeps the pressed state
-    // visible above the gradient.
-    return Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadius.brMd,
-        child: Ink(
-          padding: EdgeInsets.all(AppSpacing.space4),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [typeColor.withAlpha(30), typeColor.withAlpha(10)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: AppRadius.brMd,
-            border: Border.all(color: typeColor.withAlpha(40)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return AppCard(
+      onTap: onTap,
+      padding: EdgeInsets.all(AppSpacing.space4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 顶部：账户类型和状态
+          Row(
             children: [
-              // 顶部：账户类型和状态
-              Row(
-                children: [
-                  _buildAccountTypeIcon(context),
-                  SizedBox(width: AppSpacing.space4),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          account.displayName,
-                          style: AppTypography.body.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: AppColorTokens.of(context).textPrimary,
-                          ),
-                        ),
-                        Text(
-                          account.type.displayName,
-                          style: AppTypography.caption.copyWith(
-                            color: AppColorTokens.of(context).textSubtitle,
-                          ),
-                        ),
-                      ],
+              _buildAccountTypeIcon(context),
+              SizedBox(width: AppSpacing.space4),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      account.displayName,
+                      style: AppTypography.body.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: AppColorTokens.of(context).textPrimary,
+                      ),
                     ),
-                  ),
-                  DeploymentStatusIndicator(state: account.state),
-                ],
+                    Text(
+                      account.type.displayName,
+                      style: AppTypography.caption.copyWith(
+                        color: AppColorTokens.of(context).textSubtitle,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              SizedBox(height: AppSpacing.space4),
-
-              // 地址
-              _buildAddressRow(context),
-
-              // 详细信息
-              if (showDetails) ...[
-                SizedBox(height: AppSpacing.space4),
-                _buildDetailsSection(context),
-              ],
+              DeploymentStatusIndicator(state: account.state),
             ],
           ),
-        ),
+          SizedBox(height: AppSpacing.space4),
+
+          // 地址
+          _buildAddressRow(context),
+
+          // 详细信息
+          if (showDetails) ...[
+            SizedBox(height: AppSpacing.space4),
+            _buildDetailsSection(context),
+          ],
+        ],
       ),
     );
   }
 
   Widget _buildAccountTypeIcon(BuildContext context) {
-    final color = _getAccountTypeColor(account.type);
+    final color = _getAccountTypeColor(context, account.type);
     return Container(
       width: AppSpacing.space12,
       height: AppSpacing.space12,
@@ -215,21 +197,16 @@ class SmartAccountCard extends StatelessWidget {
     );
   }
 
-  Color _getAccountTypeColor(SmartAccountType type) {
-    switch (type) {
-      case SmartAccountType.simpleAccount:
-        return const Color(0xFF5E97F6);
-      case SmartAccountType.simple7702Account:
-        return const Color(0xFF9333EA);
-      case SmartAccountType.safe:
-        return const Color(0xFF12A87B);
-      case SmartAccountType.kernel:
-        return const Color(0xFF8B5CF6);
-      case SmartAccountType.biconomy:
-        return const Color(0xFFFF6B4A);
-      case SmartAccountType.custom:
-        return const Color(0xFF6B7280);
-    }
+  Color _getAccountTypeColor(BuildContext context, SmartAccountType type) {
+    final c = AppColorTokens.of(context);
+    return switch (type) {
+      SmartAccountType.simpleAccount => c.info,
+      SmartAccountType.simple7702Account => c.brand,
+      SmartAccountType.safe => c.success,
+      SmartAccountType.kernel => c.warning,
+      SmartAccountType.biconomy => c.danger,
+      SmartAccountType.custom => c.textTertiary,
+    };
   }
 
   IconData _getAccountTypeIcon(SmartAccountType type) {
