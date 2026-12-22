@@ -5,7 +5,6 @@ import 'package:n42_wallet/features/home/setting/security/gesture_password_page.
 import 'package:n42_wallet/features/home/setting/security/google_auth_setup_page.dart';
 import 'package:n42_wallet/features/home/widgets/face_recognition_public.dart';
 import 'package:n42_wallet/core/storage/sp_util.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:flutter/material.dart';
@@ -234,20 +233,15 @@ class _SecuritySettingState extends ConsumerState<SecuritySetting> {
                                 ),
                               ),
                             ),
-                            TextButton(
+                            AppButton(
+                              label: S.of(context).g_face_5,
+                              variant: AppButtonVariant.text,
+                              expand: false,
                               onPressed: () async {
                                 await openAppSettings();
                                 if (!mounted) return;
                                 initFace();
                               },
-                              child: Text(
-                                S.of(context).g_face_5,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.body.copyWith(
-                                  color: AppColorTokens.of(context).brandOnTint,
-                                ),
-                              ),
                             ),
                           ],
                         ),
@@ -305,7 +299,10 @@ class _SecuritySettingState extends ConsumerState<SecuritySetting> {
                         ),
                         child: Align(
                           alignment: Alignment.centerRight,
-                          child: TextButton(
+                          child: AppButton(
+                            label: S.of(context).g_lock_key22,
+                            variant: AppButtonVariant.text,
+                            expand: false,
                             onPressed: () async {
                               final result = await Navigator.push<String?>(
                                 context,
@@ -322,14 +319,6 @@ class _SecuritySettingState extends ConsumerState<SecuritySetting> {
                                 setState(() {});
                               }
                             },
-                            child: Text(
-                              S.of(context).g_lock_key22,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.body.copyWith(
-                                color: AppColorTokens.of(context).brandOnTint,
-                              ),
-                            ),
                           ),
                         ),
                       ),

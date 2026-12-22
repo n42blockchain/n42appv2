@@ -18,12 +18,8 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
   Future<void> jumpExportKeystoreDescPage({String? password});
   void showChangeAddress();
 
-  // ── Theme helpers ──────────────────────────────────────────────────────────
-
-  Color _color(AppThemeKeys key) => AppColorTokens.resolve(context, key.name);
-
   BoxDecoration get _sectionDecoration => BoxDecoration(
-    color: _color(AppThemeKeys.itemBgColor),
+    color: AppColorTokens.of(context).bgSurface,
     borderRadius: AppRadius.brMd,
   );
 
@@ -91,13 +87,13 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
         Text(
           widget.model.config.name,
           style: AppTypography.title.copyWith(
-            color: _color(AppThemeKeys.mainTextColor),
+            color: AppColorTokens.of(context).textPrimary,
           ),
         ),
         Text(
           " (${widget.model.config.miniName})",
           style: AppTypography.body.copyWith(
-            color: _color(AppThemeKeys.itemSubtitleTextColor),
+            color: AppColorTokens.of(context).textSubtitle,
           ),
         ),
       ],
@@ -111,7 +107,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
           child: Text(
             "${S.of(context).g_key_address}: ",
             style: AppTypography.headline.copyWith(
-              color: _color(AppThemeKeys.mainTextColor),
+              color: AppColorTokens.of(context).textPrimary,
             ),
           ),
         ),
@@ -125,13 +121,13 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
                   Text(
                     widget.model.addrType,
                     style: AppTypography.body.copyWith(
-                      color: _color(AppThemeKeys.mainBlueColor),
+                      color: AppColorTokens.of(context).brand,
                     ),
                   ),
                   Icon(
                     Icons.keyboard_arrow_down_outlined,
                     size: 20.0,
-                    color: _color(AppThemeKeys.mainBlueColor),
+                    color: AppColorTokens.of(context).brand,
                   ),
                 ],
               ),
@@ -154,7 +150,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
             "${S.of(context).g_key_wallet_k53}:",
             overflow: TextOverflow.ellipsis,
             style: AppTypography.headline.copyWith(
-              color: _color(AppThemeKeys.mainTextColor),
+              color: AppColorTokens.of(context).textPrimary,
             ),
           ),
         ),
@@ -162,7 +158,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
           child: Text(
             "($displayPath)",
             style: AppTypography.body.copyWith(
-              color: _color(AppThemeKeys.mainTextColor),
+              color: AppColorTokens.of(context).textPrimary,
             ),
           ),
         ),
@@ -176,7 +172,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
             padding: EdgeInsets.all(AppSpacing.space2),
             child: Icon(
               Icons.add_circle_outline,
-              color: _color(AppThemeKeys.mainBlueColor),
+              color: AppColorTokens.of(context).brand,
               size: 20.0,
             ),
           ),
@@ -222,15 +218,15 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
               height: AppSpacing.space12,
               width: AppSpacing.space12,
               decoration: BoxDecoration(
-                border: Border.all(
-                  color: _color(AppThemeKeys.dividerColor),
-                  width: 0.5,
-                ),
+                color: isSelected
+                    ? AppColorTokens.of(context).brandFill
+                    : AppColorTokens.of(context).disabledBg,
+                borderRadius: AppRadius.brSm,
               ),
               child: isSelected
                   ? Icon(
                       Icons.check,
-                      color: _color(AppThemeKeys.mainTextColor),
+                      color: AppColorTokens.of(context).onBrandFill,
                       size: 20.0,
                     )
                   : null,
@@ -240,7 +236,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
             child: Text(
               path,
               style: AppTypography.body.copyWith(
-                color: _color(AppThemeKeys.itemSubtitleTextColor),
+                color: AppColorTokens.of(context).textSubtitle,
               ),
             ),
           ),
@@ -253,7 +249,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
                 padding: EdgeInsets.all(10.0),
                 child: Icon(
                   Icons.remove,
-                  color: _color(AppThemeKeys.mainTextColor),
+                  color: AppColorTokens.of(context).textPrimary,
                   size: 20.0,
                 ),
               ),
@@ -278,7 +274,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
           Text(
             "${S.of(context).g_key_pubkey}: ",
             style: AppTypography.bodySm.copyWith(
-              color: _color(AppThemeKeys.itemSubtitleTextColor),
+              color: AppColorTokens.of(context).textSubtitle,
             ),
           ),
           Expanded(
@@ -286,7 +282,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
               short,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.bodySm.copyWith(
-                color: _color(AppThemeKeys.itemSubtitleTextColor),
+                color: AppColorTokens.of(context).textSubtitle,
               ),
             ),
           ),
@@ -303,7 +299,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
               child: Icon(
                 Icons.copy_rounded,
                 size: AppSpacing.space8,
-                color: _color(AppThemeKeys.mainBlueColor),
+                color: AppColorTokens.of(context).brand,
               ),
             ),
           ),
@@ -331,13 +327,13 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
               Text(
                 S.of(context).g_key_msgsign_title,
                 style: AppTypography.headline.copyWith(
-                  color: _color(AppThemeKeys.mainTextColor),
+                  color: AppColorTokens.of(context).textPrimary,
                 ),
               ),
               Icon(
                 Icons.chevron_right,
                 size: 20.0,
-                color: _color(AppThemeKeys.itemSubtitleTextColor),
+                color: AppColorTokens.of(context).textSubtitle,
               ),
             ],
           ),
@@ -376,7 +372,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
           Text(
             S.of(context).g_key_181,
             style: AppTypography.headline.copyWith(
-              color: _color(AppThemeKeys.mainTextColor),
+              color: AppColorTokens.of(context).textPrimary,
             ),
           ),
           Divider(height: AppSpacing.space12),
@@ -408,14 +404,14 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
                 S.of(context).g_key_ex_keystore,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.body.copyWith(
-                  color: _color(AppThemeKeys.mainTextColor),
+                  color: AppColorTokens.of(context).textPrimary,
                 ),
               ),
             ),
             Icon(
               Icons.arrow_forward_ios_sharp,
               size: 20.0,
-              color: _color(AppThemeKeys.itemSubtitleTextColor),
+              color: AppColorTokens.of(context).textSubtitle,
             ),
           ],
         ),
@@ -504,7 +500,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
     TextEditingController controller,
     TextEditingController controller2,
   ) {
-    final itemBg = _color(AppThemeKeys.itemBgColor);
+    final itemBg = AppColorTokens.of(context).bgSurface;
     return Container(
       decoration: BoxDecoration(borderRadius: AppRadius.brMd, color: itemBg),
       child: Column(
@@ -518,7 +514,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
             child: Text(
               S.of(context).g_key_21,
               style: AppTypography.headline.copyWith(
-                color: _color(AppThemeKeys.mainTextColor),
+                color: AppColorTokens.of(context).textPrimary,
                 fontWeight: FontWeight.w400,
               ),
               textAlign: TextAlign.center,
@@ -540,13 +536,13 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
               children: [
                 _buildDialogButton(
                   S.of(context).g_key_79,
-                  _color(AppThemeKeys.mainTextColor),
+                  AppColorTokens.of(context).textPrimary,
                   () => Navigator.of(context).pop(false),
                 ),
-                Container(color: _color(AppThemeKeys.dividerColor), width: 0.5),
+                Container(color: AppColorTokens.of(context).border, width: 0.5),
                 _buildDialogButton(
                   S.of(context).g_key_78,
-                  _color(AppThemeKeys.mainBlueColor),
+                  AppColorTokens.of(context).brand,
                   () => Navigator.of(context).pop(true),
                 ),
               ],
@@ -562,7 +558,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
       height: 40.0,
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-      decoration: BoxDecoration(color: _color(AppThemeKeys.itemBgColor)),
+      decoration: BoxDecoration(color: AppColorTokens.of(context).bgSurface),
       child: CommInput(
         type: InputFieldType.password,
         hintText: hint,
@@ -607,7 +603,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
                 S.of(context).g_key_ex_keystore_19,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.body.copyWith(
-                  color: _color(AppThemeKeys.mainTextColor),
+                  color: AppColorTokens.of(context).textPrimary,
                 ),
               ),
             ),

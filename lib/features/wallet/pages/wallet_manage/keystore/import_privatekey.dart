@@ -5,7 +5,6 @@ import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 import 'package:n42_wallet/features/utils/regular.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/wallet/pages/create_wallet/create_password.dart';
@@ -222,10 +221,8 @@ class _ImportPrivatekeyState extends ConsumerState<ImportPrivatekey> {
                                   child: Text(
                                     S.of(context).g_key_166,
                                     style: AppTypography.bodySm.copyWith(
-                                      color: AppColorTokens.resolve(
-                                        context,
-                                        AppThemeKeys.mainWhiteColor.name,
-                                      ),
+                                      color: AppColorTokens.of(context)
+                                          .onBrandFill,
                                     ),
                                   ),
                                 ),

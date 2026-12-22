@@ -8,13 +8,11 @@ import 'package:n42_wallet/features/browser/pages/browser_setting.dart';
 import 'package:n42_wallet/features/browser/provider/browser_provider.dart';
 import 'package:n42_wallet/features/browser/widgets/dapp_signing_sheet.dart';
 import 'package:n42_wallet/features/browser/presentation/providers/browser_providers.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet_connect/pages/wallet_connect_sheet.dart';
 import 'package:n42_wallet/shared/utils/wallet_connect_uri.dart';
 import 'package:n42_wallet/features/wallet_connect/presentation/providers/wallet_connect_providers.dart';
 import 'package:n42_wallet/features/wallet_connect/provider/wallet_connect_provider.dart';
-import 'package:n42_wallet/features/widgets/empty.dart';
 import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 
 import 'dart:async';
@@ -173,14 +171,8 @@ class _BrowserPageState extends ConsumerState<BrowserPage> {
     required Map<String, dynamic> details,
   }) async {
     if (!mounted) return false;
-    final approved = await showModalBottomSheet<bool>(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      backgroundColor: AppColorTokens.of(context).bgBase,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+    final approved = await showAppSheet<bool>(
+      context,
       builder: (_) =>
           DAppSigningSheet(origin: origin, method: method, details: details),
     );

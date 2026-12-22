@@ -30,19 +30,8 @@ extension on _HomeDrawPageState {
       margin: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
       padding: EdgeInsets.all(AppSpacing.space4),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppColorTokens.of(context).brand.withValues(alpha: 0.1),
-            AppColorTokens.of(context).brand.withValues(alpha: 0.05),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: AppRadius.brMd,
-        border: Border.all(
-          color: AppColorTokens.of(context).brand.withValues(alpha: 0.1),
-          width: 1,
-        ),
+        color: tokens.brandSubtle,
+        borderRadius: AppRadius.brXl,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,43 +140,10 @@ extension on _HomeDrawPageState {
             ],
           ),
           SizedBox(height: AppSpacing.space4),
-          // The fill lives on the Material so the ink is not painted under an
-          // opaque Container and the press stays visible.
-          Material(
-            color: tokens.brandFill,
-            borderRadius: AppRadius.brXl,
-            child: InkWell(
-              onTap: _openChat,
-              borderRadius: AppRadius.brXl,
-              child: Container(
-                // >=44.0（44dp 触控红线，§2.1 按钮标准）
-                constraints: BoxConstraints(minHeight: AppTouch.target),
-                alignment: Alignment.center,
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.person_add_rounded,
-                      size: 10.0,
-                      color: Colors.white,
-                    ),
-                    SizedBox(width: AppSpacing.space2),
-                    Flexible(
-                      child: Text(
-                        S.of(context).g_home_key9,
-                        style: AppTypography.caption.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w500,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 1,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          AppButton(
+            label: S.of(context).g_home_key9,
+            icon: Icons.person_add_rounded,
+            onPressed: _openChat,
           ),
         ],
       ),
@@ -246,13 +202,7 @@ extension on _HomeDrawPageState {
               color: showWalletLogout
                   ? AppColorTokens.of(context).danger.withValues(alpha: 0.1)
                   : AppColorTokens.of(context).brand.withValues(alpha: 0.1),
-              borderRadius: AppRadius.brMd,
-              border: Border.all(
-                color: showWalletLogout
-                    ? AppColorTokens.of(context).danger.withValues(alpha: 0.3)
-                    : AppColorTokens.of(context).brand.withValues(alpha: 0.3),
-                width: 1,
-              ),
+              borderRadius: AppRadius.brXl,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,

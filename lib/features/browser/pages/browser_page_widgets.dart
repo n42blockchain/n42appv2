@@ -115,8 +115,8 @@ extension _BrowserPageWidgets on _BrowserPageState {
         width: 20.0,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppSpacing.space2),
-          border: Border.all(width: 1.0, color: _mainTextColor()),
+          color: AppColorTokens.of(context).disabledBg,
+          borderRadius: AppRadius.brSm,
         ),
         child: Text(
           "${bValue.wvcList.length}",
@@ -135,20 +135,19 @@ extension _BrowserPageWidgets on _BrowserPageState {
     if (!isLoading) return const SizedBox.shrink();
     return LinearProgressIndicator(
       value: info['progress'] ?? 0,
-      backgroundColor: AppColorTokens.resolve(
-        context,
-        AppThemeKeys.mainButtonBgColor3.name,
-      ),
-      color: AppColorTokens.resolve(
-        context,
-        AppThemeKeys.mainButtonBgColor.name,
-      ),
+      backgroundColor: AppColorTokens.of(context).disabledBg,
+      color: AppColorTokens.of(context).brandFill,
     );
   }
 
   Widget _buildWebViewArea(BrowserProvider bValue) {
     if (bValue.showWList) return _buildTabGridView(bValue);
-    if (bValue.wListIndex == -1) return EmptyView();
+    if (bValue.wListIndex == -1) {
+      return AppEmptyState(
+        icon: Icons.public_off_rounded,
+        title: S.of(context).g_key_132,
+      );
+    }
     final controller = bValue.wvcList[bValue.wListIndex];
     return KeyedSubtree(
       key: ValueKey('browser_webview_${controller.hashCode}'),
@@ -176,9 +175,9 @@ extension _BrowserPageWidgets on _BrowserPageState {
         _toolbarAssetButton(
           "arrow-left",
           tooltip: S.of(context).g_key_nft_220,
-          colorKey: bValue.canBack
-              ? AppThemeKeys.mainTextColor.name
-              : AppThemeKeys.itemBorderColor.name,
+          color: bValue.canBack
+              ? _mainTextColor()
+              : AppColorTokens.of(context).textTertiary,
           onTap: bValue.canBack
               ? () async {
                   final wv = bValue.wvcList[bValue.wListIndex];
@@ -194,9 +193,9 @@ extension _BrowserPageWidgets on _BrowserPageState {
         _toolbarAssetButton(
           "arrow-right",
           tooltip: S.of(context).g_a11y_forward,
-          colorKey: bValue.canForward
-              ? AppThemeKeys.mainTextColor.name
-              : AppThemeKeys.itemBorderColor.name,
+          color: bValue.canForward
+              ? _mainTextColor()
+              : AppColorTokens.of(context).textTertiary,
           onTap: bValue.canForward
               ? () async {
                   final wv = bValue.wvcList[bValue.wListIndex];
@@ -356,13 +355,8 @@ extension _BrowserPageWidgets on _BrowserPageState {
     String assetName, {
     required String tooltip,
     VoidCallback? onTap,
-    String? colorKey,
+    Color? color,
   }) {
-    final color = AppColorTokens.resolve(
-      context,
-      colorKey ?? AppThemeKeys.mainTextColor.name,
-    );
-
     return _toolbarButton(
       onTap: onTap,
       tooltip: tooltip,

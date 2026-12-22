@@ -5,7 +5,6 @@ import 'package:n42_wallet/core/app/app_globals.dart';
 import 'package:n42_wallet/core/security/totp_util.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -227,24 +226,9 @@ class _GoogleAuthSetupPageState extends State<GoogleAuthSetupPage> {
                   minWidth: double.infinity,
                   minHeight: AppTouch.target,
                 ),
-                child: ElevatedButton(
+                child: AppButton(
+                  label: S.of(context).g_key_78,
                   onPressed: _verify,
-                  style: ElevatedButton.styleFrom(
-                    // White label needs the 4.5:1 brand fill shade.
-                    backgroundColor: AppColorTokens.of(context).brandFill,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppSpacing.space12),
-                    ),
-                  ),
-                  child: Text(
-                    S.of(context).g_key_78,
-                    style: AppTypography.body.copyWith(
-                      color: AppColorTokens.resolve(
-                        context,
-                        AppThemeKeys.mainButtonTextColor.name,
-                      ),
-                    ),
-                  ),
                 ),
               ),
               SizedBox(height: AppSpacing.space12),

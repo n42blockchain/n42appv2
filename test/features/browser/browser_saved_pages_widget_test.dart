@@ -8,7 +8,7 @@ import 'package:n42_wallet/features/browser/pages/browser_collection.dart';
 import 'package:n42_wallet/features/browser/pages/browser_collection_list.dart';
 import 'package:n42_wallet/features/browser/pages/browser_history_page.dart';
 import 'package:n42_wallet/features/sqlite/app_database.dart';
-import 'package:n42_wallet/features/widgets/empty.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../helpers/widget_test_helpers.dart';
@@ -120,7 +120,10 @@ void main() {
     tester,
   ) async {
     await openPage(tester, const BrowserHistoryPage());
-    await waitFor(tester, () => find.byType(EmptyView).evaluate().isNotEmpty);
+    await waitFor(
+      tester,
+      () => find.byType(AppEmptyState).evaluate().isNotEmpty,
+    );
     await tester.runAsync(
       () => seedHistory(
         url: 'https://fresh.example',
@@ -128,9 +131,9 @@ void main() {
         time: DateTime.now(),
       ),
     );
-    await tester.tap(find.byIcon(Icons.wifi_protected_setup_outlined));
+    await tester.tap(find.text('Retry'));
     await waitFor(tester, () => find.text('Fresh visit').evaluate().isNotEmpty);
-    expect(find.byType(EmptyView), findsNothing);
+    expect(find.byType(AppEmptyState), findsNothing);
     expect(find.text('Today'), findsOneWidget);
   });
 
@@ -229,7 +232,10 @@ void main() {
     await tester.tap(find.byIcon(Icons.delete_sweep));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Confirm'));
-    await waitFor(tester, () => find.byType(EmptyView).evaluate().isNotEmpty);
+    await waitFor(
+      tester,
+      () => find.byType(AppEmptyState).evaluate().isNotEmpty,
+    );
     expect(
       await tester.runAsync(() => database.query('browserHistory')),
       isEmpty,
@@ -353,7 +359,10 @@ void main() {
       await tester.pumpAndSettle();
       // Deleting now asks for confirmation.
       await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
-      await waitFor(tester, () => find.byType(EmptyView).evaluate().isNotEmpty);
+      await waitFor(
+        tester,
+        () => find.byType(AppEmptyState).evaluate().isNotEmpty,
+      );
       expect(
         await tester.runAsync(() => database.query('browserCollection')),
         isEmpty,

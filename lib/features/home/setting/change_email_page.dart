@@ -227,14 +227,8 @@ class _ChangeEmailPageState extends ConsumerState<ChangeEmailPage> {
 
   Widget _buildHeader(AppColorTokens colors) {
     final currentEmail = AppGlobals.currentUserEmail;
-    return Container(
-      width: double.infinity,
+    return AppCard(
       padding: AppSpacing.cardInset,
-      decoration: BoxDecoration(
-        color: colors.bgSurface,
-        borderRadius: AppRadius.brMd,
-        border: Border.all(color: colors.border),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -434,8 +428,7 @@ class _ChangeEmailPageState extends ConsumerState<ChangeEmailPage> {
       padding: AppSpacing.cardInset,
       decoration: BoxDecoration(
         color: color.withAlpha(24),
-        borderRadius: AppRadius.brMd,
-        border: Border.all(color: color.withAlpha(80)),
+        borderRadius: AppRadius.brXl,
       ),
       child: Text(
         _statusText!,
@@ -467,9 +460,8 @@ class _StepPill extends StatelessWidget {
           vertical: AppSpacing.space2,
         ),
         decoration: BoxDecoration(
-          color: active ? colors.brandSubtle : colors.bgSurface,
+          color: active ? colors.brandSubtle : colors.disabledBg,
           borderRadius: AppRadius.brPill,
-          border: Border.all(color: active ? colors.brand : colors.border),
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,

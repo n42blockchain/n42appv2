@@ -54,16 +54,22 @@ extension _BrowserPageTabs on _BrowserPageState {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             decoration: BoxDecoration(
-              borderRadius: AppRadius.brLg,
-              border: Border.all(
-                width: isActive ? 1.5 : 0.75,
-                color: AppColorTokens.resolve(
-                  context,
-                  isActive
-                      ? AppThemeKeys.mainBlueColor.name
-                      : AppThemeKeys.itemLineColor.name,
-                ),
-              ),
+              borderRadius: AppRadius.brXl,
+              color: isActive
+                  ? AppColorTokens.of(context).brandSubtle
+                  : AppColorTokens.of(context).bgSurface,
+              border: Theme.of(context).brightness == Brightness.dark
+                  ? Border.all(color: AppColorTokens.of(context).border)
+                  : null,
+              boxShadow: Theme.of(context).brightness == Brightness.dark
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: AppColorTokens.shadow.withValues(alpha: 0.08),
+                        offset: const Offset(0, 2),
+                        blurRadius: 8,
+                      ),
+                    ],
             ),
             clipBehavior: Clip.hardEdge,
             child: Stack(
@@ -71,10 +77,7 @@ extension _BrowserPageTabs on _BrowserPageState {
                 Positioned.fill(child: _buildTabPreview(bValue, index)),
                 Positioned.fill(
                   child: Container(
-                    color: AppColorTokens.resolve(
-                      context,
-                      AppThemeKeys.transparentBgColor.name,
-                    ),
+                    color: AppColorTokens.overlay.withValues(alpha: 0.2),
                   ),
                 ),
                 _buildTabCardHeader(

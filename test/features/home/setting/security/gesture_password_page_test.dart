@@ -78,7 +78,7 @@ void main() {
     await complete(tester, [0, 3, 6, 7]);
     expect(find.text(S.current.g_lock_key23), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(TextButton, S.current.g_key_78));
+    await tester.tap(find.widgetWithText(FilledButton, S.current.g_key_78));
     await tester.pumpAndSettle();
     expect(find.text(S.current.g_lock_key18), findsOneWidget);
     expect(gesture(tester).answer, isNull);
@@ -112,7 +112,7 @@ void main() {
       await complete(tester, [0, 3, 6, 7]);
     }
     expect(find.text(S.current.g_lock_key23), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, S.current.g_key_78));
+    await tester.tap(find.widgetWithText(FilledButton, S.current.g_key_78));
     await tester.pumpAndSettle();
     expect(results, [null]);
     expect(find.byType(GesturePasswordPage), findsNothing);

@@ -481,15 +481,13 @@ class _MarketPageState extends ConsumerState<MarketPage>
   @override
   Widget build(BuildContext context) {
     final bgColor = AppColorTokens.of(context).bgBase;
-    final textColor = AppColorTokens.of(context).textPrimary;
-    final accentColor = AppColorTokens.of(context).brand;
 
     return Scaffold(
       key: const ValueKey<String>('market_page'),
       backgroundColor: bgColor,
       body: Column(
         children: [
-          _buildHeader(context, textColor, accentColor),
+          _buildHeader(context),
           Expanded(
             child: TabBarView(
               controller: _tabController,
@@ -577,12 +575,8 @@ class _MarketPageState extends ConsumerState<MarketPage>
     );
   }
 
-  Widget _buildHeader(
-    BuildContext context,
-    Color textColor,
-    Color accentColor,
-  ) {
-    final dividerColor = AppColorTokens.of(context).border;
+  Widget _buildHeader(BuildContext context) {
+    final tokens = AppColorTokens.of(context);
     final tabLabels = [
       S.of(context).g_market_trending,
       S.of(context).g_market_search,
@@ -604,7 +598,7 @@ class _MarketPageState extends ConsumerState<MarketPage>
             fit: BoxFit.scaleDown,
             child: Text(
               S.of(context).g_home_market,
-              style: AppTypography.headline.copyWith(color: textColor),
+              style: AppTypography.headline.copyWith(color: tokens.textPrimary),
             ),
           ),
           onLeftImageClick: () {
@@ -642,7 +636,6 @@ class _MarketPageState extends ConsumerState<MarketPage>
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.caption.copyWith(
-                    color: selected ? accentColor : textColor.withAlpha(150),
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                   ),
                 ),
@@ -658,7 +651,7 @@ class _MarketPageState extends ConsumerState<MarketPage>
             },
             style: ButtonStyle(
               visualDensity: VisualDensity.compact,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              tapTargetSize: MaterialTapTargetSize.padded,
               padding: WidgetStateProperty.all(
                 EdgeInsets.symmetric(
                   horizontal: AppSpacing.space2,
@@ -667,17 +660,21 @@ class _MarketPageState extends ConsumerState<MarketPage>
               ),
               backgroundColor: WidgetStateProperty.resolveWith((states) {
                 return states.contains(WidgetState.selected)
-                    ? accentColor.withValues(alpha: 0.12)
-                    : Colors.transparent;
+                    ? tokens.brandFill
+                    : tokens.bgSurface;
               }),
-              side: WidgetStateProperty.all(
-                BorderSide(color: dividerColor.withAlpha(60), width: 0.5),
-              ),
+              foregroundColor: WidgetStateProperty.resolveWith((states) {
+                return states.contains(WidgetState.selected)
+                    ? tokens.onBrandFill
+                    : tokens.textSubtitle;
+              }),
+              // V3: no outline; fill color separates the selected tab.
+              side: WidgetStateProperty.all(BorderSide.none),
               shape: WidgetStateProperty.all(
                 RoundedRectangleBorder(borderRadius: AppRadius.brMd),
               ),
               overlayColor: WidgetStateProperty.all(
-                accentColor.withValues(alpha: 0.08),
+                tokens.brand.withValues(alpha: 0.08),
               ),
             ),
           ),

@@ -85,22 +85,22 @@ class _HomeDrawPageState extends ConsumerState<HomeDrawPage>
                 child: Row(
                   children: [
                     const Spacer(),
-                    Container(
+                    AppTapArea(
                       // 44.0≈44dp（触控红线；此前 AppSpacing.space12 仅 22dp）
-                      width: AppTouch.target,
-                      height: AppTouch.target,
-                      decoration: BoxDecoration(
-                        color: AppColorTokens.of(context).bgSurface,
-                        shape: BoxShape.circle,
-                      ),
-                      child: IconButton(
-                        padding: EdgeInsets.zero,
-                        tooltip: MaterialLocalizations.of(context)
-                            .closeButtonTooltip,
-                        onPressed: () {
-                          Scaffold.of(context).closeDrawer();
-                        },
-                        icon: Icon(
+                      tooltip: MaterialLocalizations.of(context)
+                          .closeButtonTooltip,
+                      onTap: () {
+                        Scaffold.of(context).closeDrawer();
+                      },
+                      borderRadius: BorderRadius.circular(AppTouch.target / 2),
+                      child: Container(
+                        width: AppTouch.target,
+                        height: AppTouch.target,
+                        decoration: BoxDecoration(
+                          color: AppColorTokens.of(context).bgSurface,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
                           Icons.close_rounded,
                           size: AppSpacing.space6,
                           color: AppColorTokens.of(context).textSubtitle,

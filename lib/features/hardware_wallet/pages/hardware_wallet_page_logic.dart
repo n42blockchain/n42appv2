@@ -158,27 +158,17 @@ extension _HardwareWalletPageLogic on _HardwareWalletPageState {
   ) {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog.adaptive(
-        title: Text(s.g_key_hw_remove_device),
-        content: SingleChildScrollView(
-          child: Text(s.g_key_hw_remove_device_confirm(device.name)),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(s.g_key_79),
-          ),
-          TextButton(
-            onPressed: () {
-              provider.removeDevice(device.id);
-              Navigator.pop(ctx);
-            },
-            child: Text(
-              s.g_key_hw_remove,
-              style: TextStyle(color: AppColorTokens.of(context).danger),
-            ),
-          ),
-        ],
+      builder: (ctx) => AppDialog(
+        title: s.g_key_hw_remove_device,
+        message: s.g_key_hw_remove_device_confirm(device.name),
+        cancelText: s.g_key_79,
+        confirmText: s.g_key_hw_remove,
+        danger: true,
+        onCancel: () => Navigator.pop(ctx),
+        onConfirm: () {
+          provider.removeDevice(device.id);
+          Navigator.pop(ctx);
+        },
       ),
     );
   }

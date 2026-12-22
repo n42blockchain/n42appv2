@@ -109,7 +109,7 @@ void main() {
     final secret = await revealKey(tester);
     await tester.enterText(find.byType(TextField), TotpUtil.generate(secret));
     tester.testTextInput.hide();
-    final confirm = find.widgetWithText(ElevatedButton, S.current.g_key_78);
+    final confirm = find.widgetWithText(FilledButton, S.current.g_key_78);
     await tester.ensureVisible(confirm);
     await tester.tap(confirm);
     await tester.pumpAndSettle();
@@ -125,7 +125,7 @@ void main() {
     final secret = await revealKey(tester);
     await tester.enterText(find.byType(TextField), TotpUtil.generate(secret));
     final confirm = tester
-        .widget<ElevatedButton>(find.byType(ElevatedButton))
+        .widget<FilledButton>(find.byType(FilledButton))
         .onPressed!;
     confirm();
     confirm();

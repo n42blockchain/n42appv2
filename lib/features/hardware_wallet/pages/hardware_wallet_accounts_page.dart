@@ -176,31 +176,21 @@ class _HardwareWalletAccountsPageState
   void _useAccount(BuildContext context, HardwareWalletAccount account) {
     showDialog(
       context: context,
-      builder: (dialogContext) => AlertDialog.adaptive(
-        title: Text(S.of(context).g_key_hw_add_account),
-        content: SingleChildScrollView(
-          child: Text(
-            S
-                .of(context)
-                .g_key_hw_add_account_content(
-                  account.shortAddress,
-                  account.coinType,
-                ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(S.of(context).g_key_79),
-          ),
-          TextButton(
-            onPressed: () async {
-              Navigator.pop(dialogContext);
-              await _importAccount(context, account);
-            },
-            child: Text(S.of(context).g_key_hw_add),
-          ),
-        ],
+      builder: (dialogContext) => AppDialog(
+        title: S.of(context).g_key_hw_add_account,
+        message: S
+            .of(context)
+            .g_key_hw_add_account_content(
+              account.shortAddress,
+              account.coinType,
+            ),
+        cancelText: S.of(context).g_key_79,
+        confirmText: S.of(context).g_key_hw_add,
+        onCancel: () => Navigator.pop(dialogContext),
+        onConfirm: () async {
+          Navigator.pop(dialogContext);
+          await _importAccount(context, account);
+        },
       ),
     );
   }

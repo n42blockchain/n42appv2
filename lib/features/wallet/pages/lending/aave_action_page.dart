@@ -272,12 +272,8 @@ class _AaveActionPageState extends ConsumerState<AaveActionPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
+                  AppCard(
                     padding: EdgeInsets.all(AppSpacing.space4),
-                    decoration: BoxDecoration(
-                      color: c.bgSurface,
-                      borderRadius: AppRadius.brMd,
-                    ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -320,9 +316,17 @@ class _AaveActionPageState extends ConsumerState<AaveActionPage> {
                   ],
                   if (_error != null) ...[
                     SizedBox(height: AppSpacing.space4),
-                    Text(
-                      _error!,
-                      style: AppTypography.caption.copyWith(color: c.danger),
+                    Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.all(AppSpacing.space4),
+                      decoration: BoxDecoration(
+                        color: c.danger.withValues(alpha: 0.1),
+                        borderRadius: AppRadius.brSm,
+                      ),
+                      child: Text(
+                        _error!,
+                        style: AppTypography.caption.copyWith(color: c.danger),
+                      ),
                     ),
                   ],
                   const Spacer(),

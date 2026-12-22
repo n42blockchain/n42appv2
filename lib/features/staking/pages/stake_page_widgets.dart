@@ -19,132 +19,142 @@ mixin _StakeViewsMixin
       listenable: _provider,
       builder: (context, _) {
         final provider = _provider;
-        return Container(
-          margin: EdgeInsets.symmetric(
+        final c = AppColorTokens.of(context);
+        Color shade(Color color) => Color.alphaBlend(
+          AppColorTokens.overlay.withValues(
+            alpha: color.computeLuminance() > .25 ? .6 : .2,
+          ),
+          color,
+        );
+        return Padding(
+          padding: EdgeInsets.symmetric(
             horizontal: AppSpacing.space8,
             vertical: AppSpacing.space4,
           ),
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.space6,
-            vertical: AppSpacing.space6,
-          ),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                AppColorTokens.of(context).brand,
-                AppColorTokens.of(context).brand.withAlpha(180),
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: AppRadius.brXl,
-          ),
-          child: Row(
-            children: [
-              // Logo
-              ClipRRect(
-                borderRadius: BorderRadius.circular(14.0),
-                child: widget.protocol.logoUri.isNotEmpty
-                    ? Image.network(
-                        widget.protocol.logoUri,
-                        width: 28.0,
-                        height: 28.0,
-                        errorBuilder: (context, error, stackTrace) =>
-                            _buildDefaultLogo(),
-                      )
-                    : _buildDefaultLogo(),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [shade(c.brand), shade(AppColorTokens.brandOnOverlay)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
-              SizedBox(width: AppSpacing.space4),
+              borderRadius: AppRadius.brXl,
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.space6,
+                vertical: AppSpacing.space6,
+              ),
+              child: Row(
+                children: [
+                  // Logo
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(14.0),
+                    child: widget.protocol.logoUri.isNotEmpty
+                        ? Image.network(
+                            widget.protocol.logoUri,
+                            width: 28.0,
+                            height: 28.0,
+                            errorBuilder: (context, error, stackTrace) =>
+                                _buildDefaultLogo(),
+                          )
+                        : _buildDefaultLogo(),
+                  ),
+                  SizedBox(width: AppSpacing.space4),
 
-              // Protocol info
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+                  // Protocol info
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Text(
-                            widget.protocol.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.headline.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                        if (widget.protocol.isLiquid) ...[
-                          SizedBox(width: AppSpacing.space2),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: AppSpacing.space2,
-                              vertical: AppSpacing.space2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white24,
-                              borderRadius: AppRadius.brSm,
-                            ),
-                            child: Text(
-                              S.of(context).g_key_stake_liquid_tag,
-                              style: AppTypography.captionSm.copyWith(
-                                color: Colors.white,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                widget.protocol.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.headline.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColorTokens.onOverlayPrimary,
+                                ),
                               ),
                             ),
+                            if (widget.protocol.isLiquid) ...[
+                              SizedBox(width: AppSpacing.space2),
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.space2,
+                                  vertical: AppSpacing.space2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColorTokens.overlay.withValues(
+                                    alpha: 0.24,
+                                  ),
+                                  borderRadius: AppRadius.brPill,
+                                ),
+                                child: Text(
+                                  S.of(context).g_key_stake_liquid_tag,
+                                  style: AppTypography.captionSm.copyWith(
+                                    color: AppColorTokens.onOverlayPrimary,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        SizedBox(height: AppSpacing.space2),
+                        Text(
+                          widget.protocol.isLiquid
+                              ? S.of(context).g_key_stake_liquid_staking_label
+                              : S
+                                    .of(context)
+                                    .g_key_stake_d_unbond(
+                                      widget.protocol.unbondingPeriodDays
+                                          .toString(),
+                                    ),
+                          style: AppTypography.caption.copyWith(
+                            color: AppColorTokens.onOverlaySecondary,
                           ),
-                        ],
+                        ),
                       ],
                     ),
-                    SizedBox(height: AppSpacing.space2),
-                    Text(
-                      widget.protocol.isLiquid
-                          ? S.of(context).g_key_stake_liquid_staking_label
-                          : S
-                                .of(context)
-                                .g_key_stake_d_unbond(
-                                  widget.protocol.unbondingPeriodDays
-                                      .toString(),
-                                ),
-                      style: AppTypography.caption.copyWith(
-                        color: Colors.white70,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+                  ),
 
-              // APY — the headline number, wrapped in a soft chip so it reads
-              // as the key selling point at a glance.
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppSpacing.space4,
-                  vertical: AppSpacing.space2,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white24,
-                  borderRadius: AppRadius.brMd,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '${provider.currentApy.toStringAsFixed(1)}%',
-                      style: AppTypography.displayLg.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
+                  // APY — the headline number, wrapped in a soft chip so it reads
+                  // as the key selling point at a glance.
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.space4,
+                      vertical: AppSpacing.space2,
                     ),
-                    Text(
-                      S.of(context).g_key_stake_apy,
-                      style: AppTypography.caption.copyWith(
-                        color: Colors.white70,
-                      ),
+                    decoration: BoxDecoration(
+                      color: AppColorTokens.overlay.withValues(alpha: 0.24),
+                      borderRadius: AppRadius.brMd,
                     ),
-                  ],
-                ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${provider.currentApy.toStringAsFixed(1)}%',
+                          style: AppTypography.displayLg.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: AppColorTokens.onOverlayPrimary,
+                          ),
+                        ),
+                        Text(
+                          S.of(context).g_key_stake_apy,
+                          style: AppTypography.caption.copyWith(
+                            color: AppColorTokens.onOverlaySecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         );
       },
@@ -155,15 +165,15 @@ mixin _StakeViewsMixin
     return Container(
       width: 28.0,
       height: 28.0,
-      decoration: const BoxDecoration(
-        color: Colors.white24,
+      decoration: BoxDecoration(
+        color: AppColorTokens.overlay.withValues(alpha: 0.24),
         shape: BoxShape.circle,
       ),
       child: Center(
         child: Text(
           widget.protocol.chainSymbol.substring(0, 1),
           style: AppTypography.bodyStrong.copyWith(
-            color: Colors.white,
+            color: AppColorTokens.onOverlayPrimary,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -207,13 +217,13 @@ mixin _StakeViewsMixin
               }),
               foregroundColor: WidgetStateProperty.resolveWith((states) {
                 return states.contains(WidgetState.selected)
-                    ? Colors.white
-                    : c.textSubtitle;
+                    ? c.onBrandFill
+                    : c.textSecondary;
               }),
               textStyle: WidgetStateProperty.all(
                 AppTypography.body.copyWith(fontWeight: FontWeight.w600),
               ),
-              side: WidgetStateProperty.all(BorderSide(color: c.border)),
+              side: WidgetStateProperty.all(BorderSide.none),
               padding: WidgetStateProperty.all(
                 EdgeInsets.symmetric(
                   horizontal: AppSpacing.space8,

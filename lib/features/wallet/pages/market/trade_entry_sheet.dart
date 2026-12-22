@@ -240,7 +240,12 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
                       onPressed: _loading
                           ? null
                           : () => Navigator.pop(context, _changed),
-                      icon: Icon(Icons.close, color: subColor, size: 14.0),
+                      icon: Icon(Icons.close, color: subColor, size: 18.0),
+                      padding: EdgeInsets.zero,
+                      constraints: BoxConstraints.tightFor(
+                        width: AppTouch.target,
+                        height: AppTouch.target,
+                      ),
                     ),
                   ],
                 ),
@@ -300,55 +305,74 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
                 Divider(
                   height: 1,
                   thickness: 0.5,
-                  color: subColor.withAlpha(40),
+                  color: AppColorTokens.of(context).border,
                 ),
                 ConstrainedBox(
                   constraints: BoxConstraints(maxHeight: 110.0),
-                  child: ListView.builder(
+                  child: ListView.separated(
                     shrinkWrap: true,
                     itemCount: _trades.length,
+                    separatorBuilder: (_, _) => Divider(
+                      height: 0.5,
+                      thickness: 0.5,
+                      color: AppColorTokens.of(context).border,
+                      indent: AppSpacing.space4,
+                    ),
                     itemBuilder: (_, i) {
                       final t = _trades[i];
                       final dateStr = DateFormat('yyyy-MM-dd')
                           .format(t.buyTime);
-                      return ListTile(
-                        dense: true,
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.space4,
-                          vertical: 0,
-                        ),
-                        title: Text(
-                          '${t.quantity} × \$${_fmt(t.buyPriceUsd)}',
-                          style: AppTypography.bodySm.copyWith(
-                            fontWeight: FontWeight.w400,
-                            color: textColor,
-                          ),
-                        ),
-                        subtitle: Text(
-                          dateStr,
-                          style: AppTypography.captionSm.copyWith(
-                            fontWeight: FontWeight.w400,
-                            color: subColor,
-                          ),
-                        ),
-                        trailing: IconButton(
-                          tooltip: MaterialLocalizations.of(context)
-                              .deleteButtonTooltip,
-                          icon: Icon(
-                            Icons.delete_outline,
-                            color: AppColorTokens.of(context).danger,
-                            size: 12.0,
-                          ),
-                          // Deleting a trade cannot be undone: confirm.
-                          onPressed: () async {
-                            final ok = await AppDialog.confirm(
-                              context,
-                              title: s.g_ui3_delete_trade_confirm,
-                              confirmText: s.g_key_113,
-                              danger: true,
-                            );
-                            if (ok) _deleteTrade(t);
-                          },
+                      return SizedBox(
+                        height: AppTouch.target,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${t.quantity} × \$${_fmt(t.buyPriceUsd)}',
+                                    style: AppTypography.bodySm.copyWith(
+                                      fontWeight: FontWeight.w400,
+                                      color: textColor,
+                                    ),
+                                  ),
+                                  Text(
+                                    dateStr,
+                                    style: AppTypography.captionSm.copyWith(
+                                      fontWeight: FontWeight.w400,
+                                      color: subColor,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: MaterialLocalizations.of(context)
+                                  .deleteButtonTooltip,
+                              icon: Icon(
+                                Icons.delete_outline,
+                                color: AppColorTokens.of(context).danger,
+                                size: 18.0,
+                              ),
+                              padding: EdgeInsets.zero,
+                              constraints: BoxConstraints.tightFor(
+                                width: AppTouch.target,
+                                height: AppTouch.target,
+                              ),
+                              // Deleting a trade cannot be undone: confirm.
+                              onPressed: () async {
+                                final ok = await AppDialog.confirm(
+                                  context,
+                                  title: s.g_ui3_delete_trade_confirm,
+                                  confirmText: s.g_key_113,
+                                  danger: true,
+                                );
+                                if (ok) _deleteTrade(t);
+                              },
+                            ),
+                          ],
                         ),
                       );
                     },
@@ -423,13 +447,13 @@ class _NumField extends StatelessWidget {
           fontWeight: FontWeight.w400,
         ),
         filled: true,
-        fillColor: subColor.withAlpha(20),
+        fillColor: AppColorTokens.of(context).bgBase,
         contentPadding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space2,
+          horizontal: AppSpacing.space4,
           vertical: AppSpacing.space2,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.sm),
+          borderRadius: AppRadius.brMd,
           borderSide: BorderSide.none,
         ),
         errorStyle: AppTypography.captionSm.copyWith(

@@ -22,7 +22,6 @@ import 'package:n42_wallet/features/wallet/pages/address_book/add_address_page.d
 import 'package:n42_wallet/features/wallet/pages/address_book/edit_address_page.dart';
 import 'package:n42_wallet/features/wallet/widgets/ens_address_display.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
-import 'package:n42_wallet/features/widgets/empty.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart';
 
 part 'address_book_list_item.dart';
@@ -216,26 +215,29 @@ class _AddressBookListState extends ConsumerState<AddressBookList>
       appBar: AppBarWidget(
         text: S.of(context).g_key_108,
         actions: [
-          IconButton(
-            onPressed: _scanToAdd,
-            icon: Icon(Icons.qr_code_scanner_outlined, color: blueColor),
+          AppTapArea(
+            onTap: _scanToAdd,
             tooltip: S.of(context).g_key_4,
+            child: Icon(Icons.qr_code_scanner_outlined, color: blueColor),
           ),
-          IconButton(
-            onPressed: _navigateToAdd,
-            icon: Icon(Icons.add_circle_outline, color: blueColor),
+          AppTapArea(
+            onTap: _navigateToAdd,
             tooltip: S.of(context).g_key_112,
+            child: Icon(Icons.add_circle_outline, color: blueColor),
           ),
         ],
       ),
       body: SafeArea(
         child: Column(
           children: [
-            _buildSearchBar(mainText, blueColor, itemBg),
+            _buildSearchBar(),
 
             Expanded(
               child: _filteredItems.isEmpty
-                  ? const Center(child: EmptyView())
+                  ? AppEmptyState(
+                      icon: Icons.contacts_outlined,
+                      title: S.of(context).g_key_132,
+                    )
                   : ListView.builder(
                       padding: EdgeInsets.only(bottom: AppSpacing.space4),
                       itemCount: _filteredItems.length,
@@ -248,58 +250,31 @@ class _AddressBookListState extends ConsumerState<AddressBookList>
     );
   }
 
-  Widget _buildSearchBar(Color mainText, Color blueColor, Color itemBg) {
-    final radius = BorderRadius.circular(AppSpacing.space12);
-    final defaultSide = BorderSide(color: mainText.withValues(alpha: 0.15));
-
+  Widget _buildSearchBar() {
     return Padding(
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.space8,
         vertical: AppSpacing.space4,
       ),
-      child: TextField(
+      child: AppTextField(
         controller: _searchCtrl,
-        style: AppTypography.body.copyWith(color: mainText),
-        decoration: InputDecoration(
-          prefixIcon: Icon(
-            Icons.search,
-            size: 22.0,
-            color: mainText.withValues(alpha: 0.4),
-          ),
-          hintText: S.of(context).search,
-          hintStyle: AppTypography.body.copyWith(
-            color: mainText.withValues(alpha: 0.35),
-          ),
-          suffixIcon: _searchCtrl.text.isNotEmpty
-              ? IconButton(
-                  icon: Icon(
-                    Icons.clear,
-                    size: 18.0,
-                    color: mainText.withValues(alpha: 0.4),
-                  ),
-                  onPressed: _searchCtrl.clear,
-                  tooltip: S.of(context).g_a11y_clear_search,
-                )
-              : null,
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.space6,
-            vertical: AppSpacing.space4,
-          ),
-          border: OutlineInputBorder(
-            borderRadius: radius,
-            borderSide: defaultSide,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: radius,
-            borderSide: defaultSide,
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: radius,
-            borderSide: BorderSide(color: blueColor, width: 1.5),
-          ),
-          filled: true,
-          fillColor: itemBg,
+        hint: S.of(context).search,
+        prefix: Icon(
+          Icons.search,
+          size: 20.0,
+          color: AppColorTokens.of(context).textTertiary,
         ),
+        suffix: _searchCtrl.text.isNotEmpty
+            ? IconButton(
+                icon: Icon(
+                  Icons.clear,
+                  size: 18.0,
+                  color: AppColorTokens.of(context).textTertiary,
+                ),
+                onPressed: _searchCtrl.clear,
+                tooltip: S.of(context).g_a11y_clear_search,
+              )
+            : null,
       ),
     );
   }

@@ -71,11 +71,10 @@ class _LanguageItem extends StatelessWidget {
               vertical: AppSpacing.space8,
             ),
             decoration: BoxDecoration(
-              color: itemBgColor,
-              borderRadius: AppRadius.brMd,
-              border: isSelected
-                  ? Border.all(color: accentColor, width: 1.5)
-                  : null,
+              color: isSelected
+                  ? AppColorTokens.of(context).brandSubtle
+                  : itemBgColor,
+              borderRadius: AppRadius.brXl,
             ),
             child: Row(
               children: [

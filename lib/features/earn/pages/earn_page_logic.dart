@@ -10,7 +10,6 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/earn/provider/earn_provider.dart';
 import 'package:n42_wallet/features/staking/models/staking_models.dart';
 import 'package:n42_wallet/features/wallet/pages/ast_swap/swap_ast_home.dart';
-import 'package:n42_wallet/features/widgets/sheet_bottom.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/features/earn/pages/earn_page.dart';
@@ -66,26 +65,36 @@ mixin EarnPageLogicMixin on ConsumerState<EarnPage> {
   /// Swap 导航：底部弹出选择"买 N"
   void navigateToSwap(BuildContext context) {
     final s = S.of(context);
-    sheetBottom(
+    showAppSheet(
       context,
-      s.g_key_earn_select_swap,
-      Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _swapOptionTile(
-            context,
-            icon: Icons.currency_exchange,
-            title: s.g_key_earn_buy_n,
-            subtitle: s.g_key_earn_buy_n_desc,
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => SwapAstHome()),
-              );
-            },
-          ),
-        ],
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.all(AppSpacing.space8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              s.g_key_earn_select_swap,
+              style: AppTypography.headline.copyWith(
+                color: AppColorTokens.of(sheetContext).textPrimary,
+              ),
+            ),
+            SizedBox(height: AppSpacing.space4),
+            _swapOptionTile(
+              sheetContext,
+              icon: Icons.currency_exchange,
+              title: s.g_key_earn_buy_n,
+              subtitle: s.g_key_earn_buy_n_desc,
+              onTap: () {
+                Navigator.pop(sheetContext);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => SwapAstHome()),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -97,84 +106,56 @@ mixin EarnPageLogicMixin on ConsumerState<EarnPage> {
     required String subtitle,
     required VoidCallback onTap,
   }) {
+    final c = AppColorTokens.of(context);
     return ListTile(
+      contentPadding: EdgeInsets.zero,
       leading: Container(
         width: AppSpacing.space12,
         height: AppSpacing.space12,
         decoration: BoxDecoration(
-          color: AppColorTokens.of(context).brand.withAlpha(25),
+          color: c.brandSubtle,
           borderRadius: AppRadius.brMd,
         ),
-        child: Icon(
-          icon,
-          color: AppColorTokens.of(context).brand,
-          size: AppSpacing.space6,
-        ),
+        child: Icon(icon, color: c.brandOnTint, size: AppSpacing.space6),
       ),
       title: Text(
         title,
         style: AppTypography.body.copyWith(
           fontWeight: FontWeight.w600,
-          color: AppColorTokens.of(context).textPrimary,
+          color: c.textPrimary,
         ),
       ),
       subtitle: Text(
         subtitle,
-        style: AppTypography.caption.copyWith(
-          color: AppColorTokens.of(context).textSubtitle,
-        ),
+        style: AppTypography.caption.copyWith(color: c.textSecondary),
       ),
-      trailing: Icon(
-        Icons.chevron_right,
-        color: AppColorTokens.of(context).textSubtitle,
-      ),
+      trailing: Icon(Icons.chevron_right, color: c.textSecondary),
       onTap: onTap,
     );
   }
 
   void showBurnNftTip(BuildContext context) {
+    final s = S.of(context);
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog.adaptive(
-        backgroundColor: AppColorTokens.of(context).bgElevated,
-        title: Row(
-          children: [
-            Icon(
-              Icons.local_fire_department_rounded,
-              color: AppColorTokens.of(context).warning,
-              size: 28,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                S.of(context).g_key_nft_burn_title,
-                style: TextStyle(color: AppColorTokens.of(context).textPrimary),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
+      builder: (ctx) => AppDialog(
+        title: s.g_key_nft_burn_title,
+        titleIcon: Icons.local_fire_department_rounded,
         content: SingleChildScrollView(
           child: Text(
-            '${S.of(context).g_key_burn_nft_tip}\n\n'
-            '${S.of(context).g_key_burn_nft_steps}\n'
-            '${S.of(context).g_key_burn_nft_step1}\n'
-            '${S.of(context).g_key_burn_nft_step2}\n'
-            '${S.of(context).g_key_burn_nft_step3}\n'
-            '${S.of(context).g_key_burn_nft_step4}',
-            style: TextStyle(color: AppColorTokens.of(context).textSecondary),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(
-              S.of(context).g_key_burn_got_it,
-              style: TextStyle(color: AppColorTokens.of(context).brand),
+            '${s.g_key_burn_nft_tip}\n\n'
+            '${s.g_key_burn_nft_steps}\n'
+            '${s.g_key_burn_nft_step1}\n'
+            '${s.g_key_burn_nft_step2}\n'
+            '${s.g_key_burn_nft_step3}\n'
+            '${s.g_key_burn_nft_step4}',
+            style: AppTypography.body.copyWith(
+              color: AppColorTokens.of(ctx).textSecondary,
             ),
           ),
-        ],
+        ),
+        confirmText: s.g_key_burn_got_it,
+        onConfirm: () => Navigator.pop(ctx),
       ),
     );
   }

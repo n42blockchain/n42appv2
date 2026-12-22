@@ -2,7 +2,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import 'package:n42_wallet/features/widgets/eso_image_cachemanager.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
 import 'market_coin_info_helpers.dart';
@@ -31,7 +30,6 @@ class CoinInfoAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.brandSubtle,
         shape: BoxShape.circle,
-        border: Border.all(color: colors.border.withAlpha(60), width: 0.5),
       ),
       alignment: Alignment.center,
       child: Text(
@@ -64,42 +62,40 @@ Widget coinInfoCard(
   required Widget child,
   String? title,
 }) {
-  return Container(
-    margin: EdgeInsets.only(
+  return Padding(
+    padding: EdgeInsets.only(
       top: AppSpacing.space6,
       left: AppSpacing.space8,
       right: AppSpacing.space8,
     ),
-    padding: EdgeInsets.symmetric(
-      horizontal: AppSpacing.space8,
-      vertical: AppSpacing.space2,
-    ),
-    decoration: BoxDecoration(
-      color: AppColorTokens.of(context).bgSurface,
-      borderRadius: AppRadius.brMd,
-    ),
-    child: title != null
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: EdgeInsets.only(
-                  bottom: AppSpacing.space2,
-                  top: AppSpacing.space2,
+    child: AppCard(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space2,
+      ),
+      child: title != null
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: EdgeInsets.only(
+                    bottom: AppSpacing.space2,
+                    top: AppSpacing.space2,
+                  ),
+                  child: coinInfoSectionTitle(context, title),
                 ),
-                child: coinInfoSectionTitle(context, title),
-              ),
-              child,
-            ],
-          )
-        : child,
+                child,
+              ],
+            )
+          : child,
+    ),
   );
 }
 
 Widget coinInfoSectionTitle(BuildContext context, String title) => Text(
   title,
   style: AppTypography.body.copyWith(
-    color: AppColorTokens.resolve(context, AppThemeKeys.mainButtonBgColor.name),
+    color: AppColorTokens.of(context).textPrimary,
     fontWeight: FontWeight.w600,
   ),
 );

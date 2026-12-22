@@ -5,14 +5,9 @@ import 'package:n42_wallet/features/utils/regular.dart';
 import 'package:n42_wallet/features/wallet/models/portfolio_trade.dart';
 import 'package:n42_wallet/features/wallet/widgets/about_show_dialog.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 
 import 'market_coin_info_helpers.dart';
 import 'market_coin_info_widgets.dart';
-
-/// Shorthand for theme color lookup used across all section builders.
-Color _tc(BuildContext context, String key) =>
-    AppColorTokens.resolve(context, key);
 
 Widget buildCoinInfoHeader(
   BuildContext context, {
@@ -26,8 +21,8 @@ Widget buildCoinInfoHeader(
   required VoidCallback onWatchlistTap,
 }) {
   final colors = AppColorTokens.of(context);
-  final textColor = _tc(context, AppThemeKeys.mainTextColor.name);
-  final subColor = _tc(context, AppThemeKeys.itemSubtitleTextColor.name);
+  final textColor = colors.textPrimary;
+  final subColor = colors.textSecondary;
   final iconSize = 22.0;
   // >=44.0（44dp 触控红线）
   final touchSize = AppTouch.target;
@@ -52,8 +47,7 @@ Widget buildCoinInfoHeader(
         width: actionSize,
         height: actionSize,
         decoration: BoxDecoration(
-          color: colors.bgBase,
-          border: Border.all(color: colors.border.withAlpha(80), width: 0.5),
+          color: colors.bgSurface,
           shape: BoxShape.circle,
         ),
         child: Icon(icon, size: iconSize * 0.8, color: color),
@@ -163,14 +157,12 @@ Widget buildCoinPriceSection(
   required double low24h,
   required Regular regular,
 }) {
+  final colors = AppColorTokens.of(context);
   final isUp = priceChange24h >= 0;
   final price = toDouble(coin['price']);
-  final pctKey = isUp
-      ? AppThemeKeys.rightTextColor.name
-      : AppThemeKeys.errorTextColor.name;
-  final pctColor = _tc(context, pctKey);
-  final textColor = _tc(context, AppThemeKeys.mainTextColor.name);
-  final subColor = _tc(context, AppThemeKeys.itemSubtitleTextColor.name);
+  final pctColor = isUp ? colors.success : colors.danger;
+  final textColor = colors.textPrimary;
+  final subColor = colors.textSecondary;
   final hasRange = high24h > 0 && low24h > 0 && high24h >= low24h;
   final progress = hasRange
       ? ((price - low24h) / (high24h - low24h)).clamp(0.0, 1.0)
@@ -194,22 +186,10 @@ Widget buildCoinPriceSection(
               ),
             ),
             SizedBox(width: AppSpacing.space4),
-            Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.space4,
-                vertical: AppSpacing.space2,
-              ),
-              decoration: BoxDecoration(
-                color: pctColor.withValues(alpha: 0.12),
-                borderRadius: AppRadius.brSm,
-              ),
-              child: Text(
-                '${isUp ? '+' : ''}${regular.formartNum(priceChange24h, 2, isCrop: true)}%',
-                style: AppTypography.bodySm.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: pctColor,
-                ),
-              ),
+            AppBadge(
+              label:
+                  '${isUp ? '+' : ''}${regular.formartNum(priceChange24h, 2, isCrop: true)}%',
+              tone: isUp ? AppBadgeTone.success : AppBadgeTone.danger,
             ),
           ],
         ),
@@ -276,10 +256,10 @@ Widget buildPnlCard(
   required Map<String, dynamic> coin,
   required VoidCallback onAddTrade,
 }) {
-  final textColor = _tc(context, AppThemeKeys.mainTextColor.name);
-  final subColor = textColor.withAlpha(153);
-  final cardBg = _tc(context, AppThemeKeys.itemBgColor.name);
-  final accentColor = _tc(context, AppThemeKeys.mainBlueColor.name);
+  final colors = AppColorTokens.of(context);
+  final textColor = colors.textPrimary;
+  final subColor = colors.textSecondary;
+  final accentColor = colors.brandOnTint;
   final s = S.of(context);
 
   final summary = CoinPnlSummary(trades);
@@ -287,18 +267,15 @@ Widget buildPnlCard(
   final pnlUsd = summary.pnlUsd(currentPrice);
   final pnlPct = summary.pnlPct(currentPrice);
   final isProfit = pnlUsd >= 0;
-  final pnlColor = isProfit
-      ? AppColorTokens.of(context).success
-      : AppColorTokens.of(context).danger;
+  final pnlColor = isProfit ? colors.success : colors.danger;
 
   return Padding(
     padding: EdgeInsets.symmetric(
       horizontal: AppSpacing.space8,
       vertical: AppSpacing.space2,
     ),
-    child: Container(
+    child: AppCard(
       padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(color: cardBg, borderRadius: AppRadius.brMd),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -312,13 +289,13 @@ Widget buildPnlCard(
                 ),
               ),
               const Spacer(),
-              IconButton(
+              AppTapArea(
                 tooltip: S.of(context).g_key_159,
-                onPressed: onAddTrade,
-                icon: Icon(
+                onTap: onAddTrade,
+                child: Icon(
                   Icons.add_circle_outline,
                   color: accentColor,
-                  size: 16.0,
+                  size: 18.0,
                 ),
               ),
             ],
@@ -363,7 +340,6 @@ Widget buildPeriodSelector(
   required ValueChanged<int> onChanged,
 }) {
   final colors = AppColorTokens.of(context);
-  final subColor = _tc(context, AppThemeKeys.itemSubtitleTextColor.name);
 
   return Padding(
     padding: EdgeInsets.symmetric(
@@ -388,8 +364,7 @@ Widget buildPeriodSelector(
       },
       style: ButtonStyle(
         visualDensity: VisualDensity.compact,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        minimumSize: WidgetStateProperty.all(Size.fromHeight(AppTouch.target)),
+        tapTargetSize: MaterialTapTargetSize.padded,
         padding: WidgetStateProperty.all(
           EdgeInsets.symmetric(horizontal: AppSpacing.space2),
         ),
@@ -401,11 +376,10 @@ Widget buildPeriodSelector(
         foregroundColor: WidgetStateProperty.resolveWith((states) {
           return states.contains(WidgetState.selected)
               ? colors.onBrandFill
-              : subColor;
+              : colors.textSecondary;
         }),
-        side: WidgetStateProperty.all(
-          BorderSide(color: colors.border.withAlpha(60), width: 0.5),
-        ),
+        // V3: no outline; fill color separates the selected period.
+        side: WidgetStateProperty.all(BorderSide.none),
         shape: WidgetStateProperty.all(
           RoundedRectangleBorder(borderRadius: AppRadius.brMd),
         ),
@@ -566,7 +540,7 @@ Widget buildAboutSection(
 
   final s = S.of(context);
   final hPad = AppSpacing.space8;
-  final radius = AppSpacing.space4;
+  final colors = AppColorTokens.of(context);
 
   return Container(
     margin: EdgeInsets.only(top: AppSpacing.space6, left: hPad, right: hPad),
@@ -575,22 +549,18 @@ Widget buildAboutSection(
       children: [
         coinInfoSectionTitle(context, s.g_key_m_6),
         SizedBox(height: AppSpacing.space4),
-        Container(
+        AppCard(
           padding: EdgeInsets.only(
             left: hPad,
             right: hPad,
             top: AppSpacing.space6,
-          ),
-          decoration: BoxDecoration(
-            color: _tc(context, AppThemeKeys.itemBgColor.name),
-            borderRadius: BorderRadius.circular(radius),
           ),
           child: Column(
             children: [
               Text(
                 desc,
                 style: AppTypography.bodySm.copyWith(
-                  color: _tc(context, AppThemeKeys.itemSubtitleTextColor.name),
+                  color: colors.textSecondary,
                   overflow: TextOverflow.ellipsis,
                 ),
                 maxLines: 6,
@@ -637,32 +607,17 @@ Widget buildCoinInfoActionBar(
     decoration: BoxDecoration(
       color: colors.bgSurface,
       border: Border(
-        top: BorderSide(color: colors.border.withAlpha(60), width: 0.5),
+        top: BorderSide(color: colors.border.withAlpha(40), width: 0.5),
       ),
     ),
     padding: EdgeInsets.symmetric(
       horizontal: AppSpacing.space8,
       vertical: AppSpacing.space4,
     ),
-    child: SizedBox(
-      width: double.infinity,
-      height: AppTouch.target,
-      child: FilledButton.icon(
-        onPressed: canTrade ? onTrade : null,
-        style: FilledButton.styleFrom(
-          backgroundColor: colors.brandFill,
-          foregroundColor: colors.onBrandFill,
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-        ),
-        icon: const Icon(Icons.add_rounded, size: 20),
-        label: Text(
-          s.g_pnl_add_trade,
-          style: AppTypography.body.copyWith(fontWeight: FontWeight.w600),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ),
+    child: AppButton(
+      label: s.g_pnl_add_trade,
+      icon: Icons.add_rounded,
+      onPressed: canTrade ? onTrade : null,
     ),
   );
 }

@@ -225,18 +225,9 @@ class _KeystoneSignPageState extends State<KeystoneSignPage> {
           SizedBox(height: AppSpacing.space6),
           Expanded(child: Center(child: _buildQrCode())),
           SizedBox(height: AppSpacing.space6),
-          ElevatedButton(
+          AppButton(
+            label: s.g_key_hw_keystone_tap_to_scan,
             onPressed: _proceedToScan,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColorTokens.of(context).brandFill,
-              foregroundColor: Colors.white,
-              padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-              shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-            ),
-            child: Text(
-              s.g_key_hw_keystone_tap_to_scan,
-              style: AppTypography.body.copyWith(fontWeight: FontWeight.w600),
-            ),
           ),
           SizedBox(height: AppSpacing.space6),
         ],

@@ -12,18 +12,12 @@ import 'package:n42_wallet/features/staking/pages/staking_home_page_logic.dart';
 import 'package:n42_wallet/features/staking/pages/staking_ui_helpers.dart';
 import 'package:n42_wallet/features/staking/provider/staking_provider.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 
 /// Widgets mixin for [StakingHomePage].
 ///
 /// Contains all UI builder methods for tabs, cards, and list items.
 mixin StakingHomePageWidgetsMixin
     on State<StakingHomePage>, StakingHomePageLogicMixin {
-  // ── Theme helpers ──────────────────────────────────────────────────────────
-
-  Color _themeColor(AppThemeKeys key) =>
-      AppColorTokens.resolve(context, key.name);
-
   // ── Tab bar ──────────────────────────────────────────────────────────────────
 
   Widget buildTabBar(BuildContext context) {
@@ -62,13 +56,13 @@ mixin StakingHomePageWidgetsMixin
               }),
               foregroundColor: WidgetStateProperty.resolveWith((states) {
                 return states.contains(WidgetState.selected)
-                    ? Colors.white
-                    : c.textSubtitle;
+                    ? c.onBrandFill
+                    : c.textSecondary;
               }),
               textStyle: WidgetStateProperty.all(
                 AppTypography.bodySm.copyWith(fontWeight: FontWeight.w600),
               ),
-              side: WidgetStateProperty.all(BorderSide(color: c.border)),
+              side: WidgetStateProperty.all(BorderSide.none),
               padding: WidgetStateProperty.all(
                 EdgeInsets.symmetric(
                   horizontal: AppSpacing.space8,
@@ -104,96 +98,85 @@ mixin StakingHomePageWidgetsMixin
   }
 
   Widget _buildProtocolCard(BuildContext context, StakingProtocol protocol) {
+    final c = AppColorTokens.of(context);
     return Padding(
       padding: EdgeInsets.only(bottom: AppSpacing.space4),
-      child: Material(
-        // Card fill on the Material so the ripple is not hidden under it.
-        color: _themeColor(AppThemeKeys.itemBgColor),
-        borderRadius: AppRadius.brXl,
-        child: InkWell(
-          onTap: () => navigateToStakePage(context, protocol),
-          borderRadius: AppRadius.brXl,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space6,
-              vertical: AppSpacing.space6,
+      child: AppCard(
+        onTap: () => navigateToStakePage(context, protocol),
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.space6,
+          vertical: AppSpacing.space6,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            // 协议 Logo — circular avatar to match the detail page.
+            ClipRRect(
+              borderRadius: AppRadius.brPill,
+              child: protocol.logoUri.isNotEmpty
+                  ? Image.network(
+                      protocol.logoUri,
+                      width: 28.0,
+                      height: 28.0,
+                      errorBuilder: (ctx, error, stackTrace) =>
+                          stakingDefaultLogo(context, protocol),
+                    )
+                  : stakingDefaultLogo(context, protocol),
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                // 协议 Logo — circular avatar to match the detail page.
-                ClipRRect(
-                  borderRadius: AppRadius.brPill,
-                  child: protocol.logoUri.isNotEmpty
-                      ? Image.network(
-                          protocol.logoUri,
-                          width: 28.0,
-                          height: 28.0,
-                          errorBuilder: (ctx, error, stackTrace) =>
-                              stakingDefaultLogo(context, protocol),
-                        )
-                      : stakingDefaultLogo(context, protocol),
-                ),
-                SizedBox(width: AppSpacing.space4),
-                // 协议信息
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildProtocolTags(context, protocol),
-                      SizedBox(height: AppSpacing.space2),
-                      Text(
-                        protocol.description,
-                        style: AppTypography.bodySm.copyWith(
-                          color: _themeColor(
-                            AppThemeKeys.itemSubtitleTextColor,
-                          ),
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+            SizedBox(width: AppSpacing.space4),
+            // 协议信息
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildProtocolTags(context, protocol),
+                  SizedBox(height: AppSpacing.space2),
+                  Text(
+                    protocol.description,
+                    style: AppTypography.bodySm.copyWith(
+                      color: c.textSecondary,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-                SizedBox(width: AppSpacing.space4),
-                // APY 和解绑期
-                _buildApyColumn(context, protocol),
-                SizedBox(width: AppSpacing.space2),
-                Icon(
-                  Icons.chevron_right,
-                  color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
+            SizedBox(width: AppSpacing.space4),
+            // APY 和解绑期
+            _buildApyColumn(context, protocol),
+            SizedBox(width: AppSpacing.space2),
+            Icon(Icons.chevron_right, color: c.textSecondary),
+          ],
         ),
       ),
     );
   }
 
   Widget _buildProtocolTags(BuildContext context, StakingProtocol protocol) {
+    final c = AppColorTokens.of(context);
     return Wrap(
       spacing: AppSpacing.space2,
-      runSpacing: 2.0,
+      runSpacing: AppSpacing.space2,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(
           protocol.name,
           style: AppTypography.headline.copyWith(
             fontWeight: FontWeight.w600,
-            color: _themeColor(AppThemeKeys.mainTextColor),
+            color: c.textPrimary,
           ),
         ),
         stakingTag(
           context: context,
           label: protocol.chainSymbol,
-          color: _themeColor(AppThemeKeys.mainBlueColor),
+          tone: AppBadgeTone.brand,
         ),
         if (protocol.isLiquid)
           stakingTag(
             context: context,
             label: S.of(context).g_key_stake_liquid_tag,
-            color: AppColorTokens.of(context).success,
+            tone: AppBadgeTone.success,
           ),
       ],
     );
@@ -306,39 +289,30 @@ mixin StakingHomePageWidgetsMixin
   Widget _buildPositionCard(BuildContext context, StakingPosition position) {
     final isUnbonding = position.status == StakingPositionStatus.unbonding;
 
-    return Container(
-      margin: EdgeInsets.only(bottom: 6.0),
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: _themeColor(AppThemeKeys.itemBgColor),
-        borderRadius: AppRadius.brMd,
-        border: isUnbonding
-            ? Border.all(
-                color: AppColorTokens.of(context).warning.withAlpha(100),
-                width: 1,
-              )
-            : null,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildPositionHeader(context, position, isUnbonding),
-          if (position.validator != null) ...[
-            SizedBox(height: AppSpacing.space2),
-            Text(
-              '${S.of(context).g_key_stake_validator}: ${position.validator!.name}',
-              style: AppTypography.caption.copyWith(
-                color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
+    final c = AppColorTokens.of(context);
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.space2),
+      child: AppCard(
+        padding: EdgeInsets.all(AppSpacing.space4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildPositionHeader(context, position, isUnbonding),
+            if (position.validator != null) ...[
+              SizedBox(height: AppSpacing.space2),
+              Text(
+                '${S.of(context).g_key_stake_validator}: ${position.validator!.name}',
+                style: AppTypography.caption.copyWith(color: c.textSecondary),
               ),
-            ),
-          ],
-          SizedBox(height: AppSpacing.space4),
-          _buildPositionAmounts(context, position),
-          if (isUnbonding && position.unbondingDaysLeft != null) ...[
+            ],
             SizedBox(height: AppSpacing.space4),
-            _buildUnbondingBadge(context, position),
+            _buildPositionAmounts(context, position),
+            if (isUnbonding && position.unbondingDaysLeft != null) ...[
+              SizedBox(height: AppSpacing.space4),
+              _buildUnbondingBadge(context, position),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -348,13 +322,17 @@ mixin StakingHomePageWidgetsMixin
     StakingPosition position,
     bool isUnbonding,
   ) {
+    final c = AppColorTokens.of(context);
     return Row(
       children: [
-        Text(
-          position.protocol.name,
-          style: AppTypography.body.copyWith(
-            fontWeight: FontWeight.w600,
-            color: _themeColor(AppThemeKeys.mainTextColor),
+        Flexible(
+          child: Text(
+            position.protocol.name,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.body.copyWith(
+              fontWeight: FontWeight.w600,
+              color: c.textPrimary,
+            ),
           ),
         ),
         SizedBox(width: AppSpacing.space2),
@@ -363,18 +341,14 @@ mixin StakingHomePageWidgetsMixin
           label: isUnbonding
               ? S.of(context).g_key_stake_unbonding
               : S.of(context).g_key_stake_active,
-          color: isUnbonding
-              ? AppColorTokens.of(context).warning
-              : AppColorTokens.of(context).success,
+          tone: isUnbonding ? AppBadgeTone.warning : AppBadgeTone.success,
         ),
         const Spacer(),
         Flexible(
           child: Text(
             '${(liveApys[position.protocol.id] ?? position.protocol.apy).toStringAsFixed(1)}% ${S.of(context).g_key_stake_apy}',
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.bodySm.copyWith(
-              color: AppColorTokens.of(context).success,
-            ),
+            style: AppTypography.bodySm.copyWith(color: c.success),
           ),
         ),
       ],
@@ -382,6 +356,7 @@ mixin StakingHomePageWidgetsMixin
   }
 
   Widget _buildPositionAmounts(BuildContext context, StakingPosition position) {
+    final c = AppColorTokens.of(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -390,9 +365,7 @@ mixin StakingHomePageWidgetsMixin
           children: [
             Text(
               S.of(context).g_key_stake_staked,
-              style: AppTypography.caption.copyWith(
-                color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
-              ),
+              style: AppTypography.caption.copyWith(color: c.textSecondary),
             ),
             Text(
               formatAmount(
@@ -401,7 +374,7 @@ mixin StakingHomePageWidgetsMixin
               ),
               style: AppTypography.body.copyWith(
                 fontWeight: FontWeight.w600,
-                color: _themeColor(AppThemeKeys.mainTextColor),
+                color: c.textPrimary,
               ),
             ),
           ],
@@ -412,9 +385,7 @@ mixin StakingHomePageWidgetsMixin
             children: [
               Text(
                 S.of(context).g_key_stake_rewards,
-                style: AppTypography.caption.copyWith(
-                  color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
-                ),
+                style: AppTypography.caption.copyWith(color: c.textSecondary),
               ),
               Text(
                 formatAmount(
@@ -423,7 +394,7 @@ mixin StakingHomePageWidgetsMixin
                 ),
                 style: AppTypography.body.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: AppColorTokens.of(context).success,
+                  color: c.success,
                 ),
               ),
             ],
@@ -433,34 +404,12 @@ mixin StakingHomePageWidgetsMixin
   }
 
   Widget _buildUnbondingBadge(BuildContext context, StakingPosition position) {
-    final c = AppColorTokens.of(context);
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space2,
-      ),
-      decoration: BoxDecoration(
-        color: c.warning.withAlpha(20),
-        borderRadius: AppRadius.brSm,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.hourglass_bottom, size: 14.0, color: c.warning),
-          SizedBox(width: AppSpacing.space2),
-          Flexible(
-            child: Text(
-              S
-                  .of(context)
-                  .g_key_stake_days_remaining(
-                    position.unbondingDaysLeft.toString(),
-                  ),
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.caption.copyWith(color: c.warning),
-            ),
-          ),
-        ],
-      ),
+    return AppBadge(
+      label: S
+          .of(context)
+          .g_key_stake_days_remaining(position.unbondingDaysLeft.toString()),
+      tone: AppBadgeTone.warning,
+      icon: Icons.hourglass_bottom,
     );
   }
 }

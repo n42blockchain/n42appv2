@@ -1,7 +1,6 @@
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/enums/load.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_manage/keystore/keystore_flow_utils.dart';
@@ -102,10 +101,8 @@ class _ImportKeystoreState extends ConsumerState<ImportKeystore> {
                                   child: Text(
                                     S.of(context).g_key_166,
                                     style: AppTypography.bodySm.copyWith(
-                                      color: AppColorTokens.resolve(
-                                        context,
-                                        AppThemeKeys.mainWhiteColor.name,
-                                      ),
+                                      color: AppColorTokens.of(context)
+                                          .onBrandFill,
                                     ),
                                   ),
                                 ),

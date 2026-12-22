@@ -21,6 +21,7 @@ class AppTextField extends StatelessWidget {
     this.inputFormatters,
     this.onChanged,
     this.onSubmitted,
+    this.prefix,
     this.suffix,
     this.enabled = true,
   });
@@ -34,6 +35,7 @@ class AppTextField extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
+  final Widget? prefix;
   final Widget? suffix;
   final bool enabled;
 
@@ -58,6 +60,7 @@ class AppTextField extends StatelessWidget {
         labelText: label,
         hintText: hint,
         errorText: errorText,
+        prefixIcon: prefix,
         suffixIcon: suffix,
         isDense: false,
         contentPadding: const EdgeInsets.symmetric(

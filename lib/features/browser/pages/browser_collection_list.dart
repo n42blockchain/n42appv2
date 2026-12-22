@@ -3,11 +3,9 @@ import 'package:n42_wallet/features/browser/api/browser_api.dart';
 import 'package:n42_wallet/features/browser/models/browser_collection_model.dart';
 import 'package:n42_wallet/features/browser/pages/browser_collection_info.dart';
 import 'package:n42_wallet/core/enums/load.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
-import 'package:n42_wallet/features/widgets/empty.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -125,14 +123,8 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
       appBar: AppBarWidget(text: S.of(context).g_browser_key3),
       body: RefreshIndicator(
         onRefresh: refreshCollectionList,
-        backgroundColor: AppColorTokens.resolve(
-          context,
-          AppThemeKeys.mainButtonBgColor.name,
-        ),
-        color: AppColorTokens.resolve(
-          context,
-          AppThemeKeys.mainButtonTextColor.name,
-        ),
+        backgroundColor: AppColorTokens.of(context).bgSurface,
+        color: AppColorTokens.of(context).brandFill,
         displacement: 36.0,
         child: collectionList.isEmpty ? noDataWidget() : listWidget(),
       ),
@@ -271,10 +263,7 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
                             width: 20.0,
                             child: Icon(
                               Icons.delete,
-                              color: AppColorTokens.resolve(
-                                context,
-                                AppThemeKeys.mainButtonBgColor.name,
-                              ),
+                              color: AppColorTokens.of(context).brand,
                             ),
                           ),
                         ),
@@ -286,10 +275,7 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
                             width: 20.0,
                             child: Icon(
                               Icons.edit_note,
-                              color: AppColorTokens.resolve(
-                                context,
-                                AppThemeKeys.mainButtonBgColor.name,
-                              ),
+                              color: AppColorTokens.of(context).brand,
                             ),
                           ),
                         ),
@@ -306,10 +292,15 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
   }
 
   Widget noDataWidget() {
-    return EmptyView(
-      type: EmptyType.noData,
-      canRefresh: true,
-      onPressed: () => refreshCollectionList(),
+    return AppEmptyState(
+      icon: Icons.bookmark_border_rounded,
+      title: S.of(context).g_key_132,
+      action: AppButton(
+        label: S.of(context).g_key_retry,
+        variant: AppButtonVariant.secondary,
+        expand: false,
+        onPressed: () => refreshCollectionList(),
+      ),
     );
   }
 }

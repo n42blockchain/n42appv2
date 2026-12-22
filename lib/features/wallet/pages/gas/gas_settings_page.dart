@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet/models/gas_estimate_model.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/wallet/widgets/gas_selector_widget.dart';
@@ -52,9 +51,6 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
   final _gasPriceController = TextEditingController();
   final _maxPriorityFeeController = TextEditingController();
   final _maxFeeController = TextEditingController();
-
-  Color _themeColor(BuildContext context, AppThemeKeys key) =>
-      AppColorTokens.resolve(context, key.name);
 
   @override
   void initState() {
@@ -240,8 +236,7 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
       padding: EdgeInsets.all(10.0),
       decoration: BoxDecoration(
         color: status.color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(6.0),
-        border: Border.all(color: status.color.withValues(alpha: 0.3)),
+        borderRadius: AppRadius.brSm,
       ),
       child: Row(
         children: [
@@ -256,17 +251,14 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
                   // Status hues are ~2:1 as text on their tint; the icon
                   // keeps the hue and the label uses the primary text color.
                   style: AppTypography.bodyStrong.copyWith(
-                    color: _themeColor(context, AppThemeKeys.mainTextColor),
+                    color: AppColorTokens.of(context).textPrimary,
                   ),
                 ),
                 if (baseFee != null)
                   Text(
                     S.of(context).g_ui_base_fee_value(_formatGwei(baseFee)),
                     style: AppTypography.caption.copyWith(
-                      color: _themeColor(
-                        context,
-                        AppThemeKeys.itemSubtitleTextColor,
-                      ),
+                      color: AppColorTokens.of(context).textSecondary,
                     ),
                   ),
               ],
@@ -278,7 +270,7 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
   }
 
   Widget _buildCustomToggle(BuildContext context) {
-    final blueColor = _themeColor(context, AppThemeKeys.mainBlueColor);
+    final blueColor = AppColorTokens.of(context).brand;
     return Container(
       margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
       child: Row(
@@ -290,7 +282,7 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
               overflow: TextOverflow.ellipsis,
               style: AppTypography.body.copyWith(
                 fontWeight: FontWeight.w600,
-                color: _themeColor(context, AppThemeKeys.mainTextColor),
+                color: AppColorTokens.of(context).textPrimary,
               ),
             ),
           ),
@@ -313,7 +305,7 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
       margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
       padding: EdgeInsets.all(10.0),
       decoration: BoxDecoration(
-        color: _themeColor(context, AppThemeKeys.itemBgColor),
+        color: AppColorTokens.of(context).bgSurface,
         borderRadius: BorderRadius.circular(AppSpacing.space4),
       ),
       child: Column(
@@ -357,10 +349,7 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
     required TextEditingController controller,
     required String suffix,
   }) {
-    final subtitleColor = _themeColor(
-      context,
-      AppThemeKeys.itemSubtitleTextColor,
-    );
+    final subtitleColor = AppColorTokens.of(context).textSecondary;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -377,7 +366,7 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
               vertical: AppSpacing.space4,
             ),
             filled: true,
-            fillColor: _themeColor(context, AppThemeKeys.backGroundColor),
+            fillColor: AppColorTokens.of(context).bgBase,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(6.0),
               borderSide: BorderSide.none,
@@ -386,7 +375,7 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
             suffixStyle: AppTypography.bodySm.copyWith(color: subtitleColor),
           ),
           style: AppTypography.body.copyWith(
-            color: _themeColor(context, AppThemeKeys.mainTextColor),
+            color: AppColorTokens.of(context).textPrimary,
           ),
           onChanged: (_) => setState(() {}),
         ),
@@ -401,11 +390,9 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
     return Container(
       padding: EdgeInsets.all(AppSpacing.space8),
       decoration: BoxDecoration(
-        color: _themeColor(context, AppThemeKeys.backGroundColor),
+        color: AppColorTokens.of(context).bgBase,
         border: Border(
-          top: BorderSide(
-            color: _themeColor(context, AppThemeKeys.dividerColor),
-          ),
+          top: BorderSide(color: AppColorTokens.of(context).border),
         ),
       ),
       child: Column(
@@ -418,17 +405,14 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
                   S.of(context).g_key_t_16,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.body.copyWith(
-                    color: _themeColor(
-                      context,
-                      AppThemeKeys.itemSubtitleTextColor,
-                    ),
+                    color: AppColorTokens.of(context).textSecondary,
                   ),
                 ),
               ),
               Text(
                 '${Decimal.parse(formatted.toString())} ${_gasEstimate.unit}',
                 style: AppTypography.headline.copyWith(
-                  color: _themeColor(context, AppThemeKeys.mainBlueColor),
+                  color: AppColorTokens.of(context).brand,
                 ),
               ),
             ],

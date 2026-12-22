@@ -82,10 +82,11 @@ class _AboutAppState extends State<AboutApp> {
             children: [
               _buildVersion(),
               if (LocalPaymentLabHost.isEnabled)
-                ListTile(
-                  leading: const Icon(Icons.science_outlined),
-                  title: const Text('Local payment lab'),
-                  subtitle: const Text('Synthetic test funds only'),
+                _buildLabRow(
+                  context,
+                  icon: Icons.science_outlined,
+                  title: 'Local payment lab',
+                  subtitle: 'Synthetic test funds only',
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const LocalPaymentLabHost(),
@@ -93,10 +94,11 @@ class _AboutAppState extends State<AboutApp> {
                   ),
                 ),
               if (LocalPaymentLabHost.isEnabled)
-                ListTile(
-                  leading: const Icon(Icons.redeem_outlined),
-                  title: const Text('Local red packet lab'),
-                  subtitle: const Text('Synthetic test funds only'),
+                _buildLabRow(
+                  context,
+                  icon: Icons.redeem_outlined,
+                  title: 'Local red packet lab',
+                  subtitle: 'Synthetic test funds only',
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) =>
@@ -117,14 +119,68 @@ class _AboutAppState extends State<AboutApp> {
   }
 
   Widget _buildNavContainer({required List<Widget> children}) {
-    return Container(
-      alignment: Alignment.centerLeft,
-      margin: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-      decoration: BoxDecoration(
-        borderRadius: AppRadius.brMd,
-        color: AppColorTokens.of(context).bgSurface,
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
+      child: AppCard(
+        padding: EdgeInsets.zero,
+        child: Column(children: children),
       ),
-      child: Column(children: children),
+    );
+  }
+
+  Widget _buildLabRow(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    final tokens = AppColorTokens.of(context);
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
+      child: AppCard(
+        onTap: onTap,
+        padding: EdgeInsets.all(AppSpacing.space4),
+        child: Row(
+          children: [
+            Container(
+              width: AppSpacing.space12,
+              height: AppSpacing.space12,
+              decoration: BoxDecoration(
+                color: tokens.brandSubtle,
+                borderRadius: AppRadius.brMd,
+              ),
+              child: Icon(icon, color: tokens.brand, size: 14.0),
+            ),
+            SizedBox(width: AppSpacing.space4),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: AppTypography.body.copyWith(
+                      color: tokens.textPrimary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: AppTypography.caption.copyWith(
+                      color: tokens.textSubtitle,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: AppSpacing.space6,
+              color: tokens.textTertiary,
+            ),
+          ],
+        ),
+      ),
     );
   }
 

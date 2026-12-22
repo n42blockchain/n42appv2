@@ -175,8 +175,8 @@ class _EditWalletState extends ConsumerState<EditWallet> {
                       style: AppTypography.caption.copyWith(color: subColor),
                     ),
                     onPressed: _tags.length < 5 ? () => _addTag(tag) : null,
-                    backgroundColor: Colors.transparent,
-                    side: BorderSide(color: subColor.withValues(alpha: 0.3)),
+                    backgroundColor: AppColorTokens.of(context).disabledBg,
+                    side: BorderSide.none,
                     visualDensity: VisualDensity.compact,
                   ),
                 )
@@ -189,39 +189,18 @@ class _EditWalletState extends ConsumerState<EditWallet> {
             Row(
               children: [
                 Expanded(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 36),
-                    child: TextField(
-                      controller: _tagController,
-                      style: AppTypography.caption,
-                      decoration: InputDecoration(
-                        hintText: S.of(context).g_ui_custom_tag,
-                        hintStyle: AppTypography.caption.copyWith(
-                          color: subColor,
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        isDense: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(
-                            color: subColor.withValues(alpha: 0.3),
-                          ),
-                        ),
-                      ),
-                      onSubmitted: _addTag,
-                    ),
+                  child: AppTextField(
+                    controller: _tagController,
+                    hint: S.of(context).g_ui_custom_tag,
+                    onSubmitted: _addTag,
                   ),
                 ),
                 const SizedBox(width: 8),
-                TextButton(
+                AppButton(
+                  label: S.of(context).g_key_token_discovery_add,
+                  variant: AppButtonVariant.text,
+                  expand: false,
                   onPressed: () => _addTag(_tagController.text),
-                  child: Text(
-                    S.of(context).g_key_token_discovery_add,
-                    style: TextStyle(color: blueColor),
-                  ),
                 ),
               ],
             ),

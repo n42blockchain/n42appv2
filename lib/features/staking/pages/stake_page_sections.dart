@@ -188,11 +188,9 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
                 padding: EdgeInsets.all(AppSpacing.space4),
                 decoration: BoxDecoration(
                   borderRadius: AppRadius.brMd,
-                  border: isSelected
-                      ? Border.all(
-                          color: AppColorTokens.of(context).warning,
-                          width: 2,
-                        )
+                  color: isSelected
+                      ? AppColorTokens.of(context).warning
+                            .withValues(alpha: 0.10)
                       : null,
                 ),
                 child: Row(
@@ -322,15 +320,9 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
                 margin: EdgeInsets.only(right: AppSpacing.space4),
                 decoration: BoxDecoration(
                   color: pct.$2 >= 1.0
-                      ? AppColorTokens.of(context).brandSubtle
-                      : Colors.transparent,
+                      ? AppColorTokens.of(context).brandFill
+                      : AppColorTokens.of(context).disabledBg,
                   borderRadius: AppRadius.brMd,
-                  border: Border.all(
-                    color: pct.$2 >= 1.0
-                        ? AppColorTokens.of(context).brand
-                        : AppColorTokens.of(context).border,
-                    width: pct.$2 >= 1.0 ? 1.5 : 1,
-                  ),
                 ),
                 child: Center(
                   child: Text(
@@ -338,7 +330,7 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
                     style: AppTypography.caption.copyWith(
                       fontWeight: FontWeight.w700,
                       color: pct.$2 >= 1.0
-                          ? AppColorTokens.of(context).brandOnTint
+                          ? AppColorTokens.of(context).onBrandFill
                           : AppColorTokens.of(context).textSecondary,
                     ),
                   ),

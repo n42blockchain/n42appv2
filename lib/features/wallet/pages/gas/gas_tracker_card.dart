@@ -17,11 +17,7 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
     return Container(
       padding: EdgeInsets.all(AppSpacing.space4),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [blueColor.withAlpha(30), blueColor.withAlpha(10)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        color: AppColorTokens.of(context).brandSubtle,
         borderRadius: AppRadius.brMd,
       ),
       child: Row(
@@ -64,93 +60,90 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
     final hasAlert = _alertConfigs[network.symbol]?.enabled ?? false;
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
 
-    return Container(
-      margin: EdgeInsets.only(bottom: AppSpacing.space4),
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-        border: Border.all(color: network.color.withAlpha(50), width: 1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              _NetworkIcon(network: network, size: 44, iconSize: 24),
-              SizedBox(width: AppSpacing.space4),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      network.name,
-                      style: AppTypography.body.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: AppColorTokens.of(context).textPrimary,
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.space4),
+      child: AppCard(
+        padding: EdgeInsets.all(AppSpacing.space4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                _NetworkIcon(network: network, size: 44, iconSize: 24),
+                SizedBox(width: AppSpacing.space4),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        network.name,
+                        style: AppTypography.body.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: AppColorTokens.of(context).textPrimary,
+                        ),
                       ),
-                    ),
-                    Text(
-                      network.symbol,
-                      style: AppTypography.caption.copyWith(
-                        color: subtitleColor,
+                      Text(
+                        network.symbol,
+                        style: AppTypography.caption.copyWith(
+                          color: subtitleColor,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              AppTapArea(
-                onTap: () => _showAlertSheet(network),
-                tooltip: S.of(context).g_key_gas_alert,
-                child: Icon(
-                  hasAlert
-                      ? Icons.notifications_active
-                      : Icons.notifications_none,
-                  size: 18.0,
-                  color: hasAlert ? network.color : subtitleColor,
+                AppTapArea(
+                  onTap: () => _showAlertSheet(network),
+                  tooltip: S.of(context).g_key_gas_alert,
+                  child: Icon(
+                    hasAlert
+                        ? Icons.notifications_active
+                        : Icons.notifications_none,
+                    size: 18.0,
+                    color: hasAlert ? network.color : subtitleColor,
+                  ),
                 ),
-              ),
-              SizedBox(width: AppSpacing.space2),
-              buildNetworkStatus(data?.gasPrice),
-            ],
-          ),
-          SizedBox(height: AppSpacing.space4),
-          if (data != null) ...[
-            buildGasRow(
-              S.of(context).g_key_t_17,
-              '${data.gasPrice.toStringAsFixed(2)} Gwei',
-              network.color,
+                SizedBox(width: AppSpacing.space2),
+                buildNetworkStatus(data?.gasPrice),
+              ],
             ),
-            if (data.baseFee != null)
-              buildGasRow(
-                S.of(context).g_key_gas_base_fee,
-                '${data.baseFee!.toStringAsFixed(2)} Gwei',
-                network.color.withAlpha(180),
-              ),
-            if (data.priorityFee != null)
-              buildGasRow(
-                S.of(context).g_key_gas_priority_fee,
-                '${data.priorityFee!.toStringAsFixed(2)} Gwei',
-                network.color.withAlpha(180),
-              ),
-          ] else
-            Center(
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-                child: Text(
-                  _isLoading
-                      ? S.of(context).g_key_106
-                      : S.of(context).g_key_ens_unavailable,
-                  style: AppTypography.caption.copyWith(color: subtitleColor),
-                ),
-              ),
-            ),
-          if (history.length >= 3) ...[
             SizedBox(height: AppSpacing.space4),
-            buildSparkline(history, network),
+            if (data != null) ...[
+              buildGasRow(
+                S.of(context).g_key_t_17,
+                '${data.gasPrice.toStringAsFixed(2)} Gwei',
+                network.color,
+              ),
+              if (data.baseFee != null)
+                buildGasRow(
+                  S.of(context).g_key_gas_base_fee,
+                  '${data.baseFee!.toStringAsFixed(2)} Gwei',
+                  network.color.withAlpha(180),
+                ),
+              if (data.priorityFee != null)
+                buildGasRow(
+                  S.of(context).g_key_gas_priority_fee,
+                  '${data.priorityFee!.toStringAsFixed(2)} Gwei',
+                  network.color.withAlpha(180),
+                ),
+            ] else
+              Center(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
+                  child: Text(
+                    _isLoading
+                        ? S.of(context).g_key_106
+                        : S.of(context).g_key_ens_unavailable,
+                    style: AppTypography.caption.copyWith(color: subtitleColor),
+                  ),
+                ),
+              ),
+            if (history.length >= 3) ...[
+              SizedBox(height: AppSpacing.space4),
+              buildSparkline(history, network),
+            ],
+            buildMempoolIndicator(network.symbol),
           ],
-          buildMempoolIndicator(network.symbol),
-        ],
+        ),
       ),
     );
   }
@@ -293,13 +286,8 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
     final c = AppColorTokens.of(context);
     final textColor = c.textPrimary;
 
-    return Container(
-      padding: EdgeInsets.all(10.0),
-      decoration: BoxDecoration(
-        color: c.bgSurface,
-        borderRadius: BorderRadius.circular(AppSpacing.space4),
-        border: Border.all(color: c.warning.withAlpha(50), width: 1),
-      ),
+    return AppCard(
+      padding: EdgeInsets.all(AppSpacing.space4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

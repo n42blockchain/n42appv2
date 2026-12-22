@@ -97,24 +97,11 @@ class _LendingPageState extends State<LendingPage>
 
   Widget _buildMarketList({required bool isSupply}) {
     if (_reserves.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.info_outline,
-              size: 48,
-              color: AppColorTokens.of(context).textTertiary,
-            ),
-            SizedBox(height: AppSpacing.space4),
-            Text(
-              AaveService.isAvailable(widget.chainId)
-                  ? S.of(context).g_ui3_no_markets
-                  : S.of(context).g_ui3_aave_unavailable,
-              style: TextStyle(color: AppColorTokens.of(context).textSubtitle),
-            ),
-          ],
-        ),
+      return AppEmptyState(
+        icon: Icons.info_outline,
+        title: AaveService.isAvailable(widget.chainId)
+            ? S.of(context).g_ui3_no_markets
+            : S.of(context).g_ui3_aave_unavailable,
       );
     }
 
@@ -138,78 +125,77 @@ class _LendingPageState extends State<LendingPage>
               .success // green for supply
         : AppColorTokens.of(context).warning; // orange for borrow
 
-    return Container(
-      margin: EdgeInsets.only(bottom: 6.0),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-      ),
-      child: ListTile(
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space4,
-          vertical: AppSpacing.space2,
-        ),
-        leading: CircleAvatar(
-          backgroundColor: AppColorTokens.of(context).brand
-              .withValues(alpha: 0.1),
-          child: Text(
-            reserve.symbol.length > 3
-                ? reserve.symbol.substring(0, 3)
-                : reserve.symbol,
-            style: AppTypography.caption.copyWith(
-              fontWeight: FontWeight.w600,
-              color: AppColorTokens.of(context).brandOnTint,
-            ),
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.space2),
+      child: AppCard(
+        padding: EdgeInsets.zero,
+        child: ListTile(
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.space4,
+            vertical: AppSpacing.space2,
           ),
-        ),
-        title: Text(
-          reserve.symbol,
-          style: AppTypography.body.copyWith(
-            fontWeight: FontWeight.w600,
-            color: AppColorTokens.of(context).textPrimary,
-          ),
-        ),
-        subtitle: Text(
-          reserve.name,
-          style: AppTypography.caption.copyWith(
-            color: AppColorTokens.of(context).textSubtitle,
-          ),
-        ),
-        trailing: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              '${apy.toStringAsFixed(2)}%',
-              style: AppTypography.body.copyWith(
+          leading: CircleAvatar(
+            backgroundColor: AppColorTokens.of(context).brand
+                .withValues(alpha: 0.1),
+            child: Text(
+              reserve.symbol.length > 3
+                  ? reserve.symbol.substring(0, 3)
+                  : reserve.symbol,
+              style: AppTypography.caption.copyWith(
                 fontWeight: FontWeight.w600,
-                color: apyColor,
+                color: AppColorTokens.of(context).brandOnTint,
               ),
             ),
-            Text(
-              isSupply
-                  ? S.of(context).g_ui3_supply_apy
-                  : S.of(context).g_ui3_borrow_apr,
-              style: AppTypography.captionSm.copyWith(
-                color: AppColorTokens.of(context).textSubtitle,
-              ),
+          ),
+          title: Text(
+            reserve.symbol,
+            style: AppTypography.body.copyWith(
+              fontWeight: FontWeight.w600,
+              color: AppColorTokens.of(context).textPrimary,
             ),
-          ],
+          ),
+          subtitle: Text(
+            reserve.name,
+            style: AppTypography.caption.copyWith(
+              color: AppColorTokens.of(context).textSubtitle,
+            ),
+          ),
+          trailing: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '${apy.toStringAsFixed(2)}%',
+                style: AppTypography.body.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: apyColor,
+                ),
+              ),
+              Text(
+                isSupply
+                    ? S.of(context).g_ui3_supply_apy
+                    : S.of(context).g_ui3_borrow_apr,
+                style: AppTypography.captionSm.copyWith(
+                  color: AppColorTokens.of(context).textSubtitle,
+                ),
+              ),
+            ],
+          ),
+          onTap: () async {
+            final submitted = await Navigator.push<bool>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => AaveActionPage(
+                  reserve: reserve,
+                  chainId: widget.chainId,
+                  walletAddress: widget.walletAddress,
+                  isSupply: isSupply,
+                ),
+              ),
+            );
+            if (submitted == true) _loadReserves();
+          },
         ),
-        onTap: () async {
-          final submitted = await Navigator.push<bool>(
-            context,
-            MaterialPageRoute(
-              builder: (_) => AaveActionPage(
-                reserve: reserve,
-                chainId: widget.chainId,
-                walletAddress: widget.walletAddress,
-                isSupply: isSupply,
-              ),
-            ),
-          );
-          if (submitted == true) _loadReserves();
-        },
       ),
     );
   }

@@ -11,9 +11,7 @@ import 'package:n42_wallet/features/wallet/pages/wallet_manage/wallet_manage_fla
 import 'package:n42_wallet/features/wallet/widgets/create_wallet_button.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/widgets/dialog_widget/tips_dialog_4.dart';
-import 'package:n42_wallet/features/widgets/empty.dart';
 import 'package:n42_wallet/features/widgets/loading_page.dart';
-import 'package:n42_wallet/features/widgets/sheet_bottom.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -50,7 +48,10 @@ class _WalletListState extends ConsumerState<WalletList>
   }
 
   void _openAddWalletSheet() {
-    sheetBottom(context, "", CreateWalletButton(onTapBack: initData));
+    showAppSheet(
+      context,
+      builder: (_) => CreateWalletButton(onTapBack: initData),
+    );
   }
 
   Future<void> initData() async {
@@ -80,42 +81,26 @@ class _WalletListState extends ConsumerState<WalletList>
         horizontal: AppSpacing.space8,
         vertical: AppSpacing.space2,
       ),
-      // Padded chips keep their compact look with a 48pt hit area.
       child: SizedBox(
-        height: kMinInteractiveDimension,
+        height: AppTouch.target,
         child: ListView(
           scrollDirection: Axis.horizontal,
           children: [
             Padding(
               padding: const EdgeInsets.only(right: 8),
-              child: ChoiceChip(
-                label: Text(
-                  S.of(context).g_audit_all,
-                  style: AppTypography.caption,
-                ),
+              child: AppFilterChip(
+                label: S.of(context).g_audit_all,
                 selected: _selectedTag == null,
                 onSelected: (_) => setState(() => _selectedTag = null),
-                selectedColor: AppColorTokens.of(context).brandFill,
-                labelStyle: AppTypography.caption.copyWith(
-                  color: _selectedTag == null ? Colors.white : null,
-                ),
-                side: BorderSide.none,
-                visualDensity: VisualDensity.compact,
               ),
             ),
             ...tags.map(
               (tag) => Padding(
                 padding: const EdgeInsets.only(right: 8),
-                child: ChoiceChip(
-                  label: Text(tag, style: AppTypography.caption),
+                child: AppFilterChip(
+                  label: tag,
                   selected: _selectedTag == tag,
                   onSelected: (_) => setState(() => _selectedTag = tag),
-                  selectedColor: AppColorTokens.of(context).brandFill,
-                  labelStyle: AppTypography.caption.copyWith(
-                    color: _selectedTag == tag ? Colors.white : null,
-                  ),
-                  side: BorderSide.none,
-                  visualDensity: VisualDensity.compact,
                 ),
               ),
             ),
@@ -131,10 +116,10 @@ class _WalletListState extends ConsumerState<WalletList>
       appBar: AppBarWidget(
         text: S.of(context).g_key_wallet_manage,
         actions: [
-          IconButton(
-            onPressed: _openAddWalletSheet,
+          AppTapArea(
+            onTap: _openAddWalletSheet,
             tooltip: S.of(context).g_key_wallet_c32,
-            icon: Icon(
+            child: Icon(
               Icons.add_circle_outline,
               color: AppColorTokens.of(context).brand,
             ),

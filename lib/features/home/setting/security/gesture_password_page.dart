@@ -124,30 +124,23 @@ class _GesturePasswordPageState extends State<GesturePasswordPage> {
     int? resetToStage,
   }) async {
     if (!mounted) return;
-    await showDialog<void>(
-      context: context,
+    final confirmed = await AppDialog.show(
+      context,
+      title: S.of(context).g_lock_key23,
+      confirmText: S.of(context).g_key_78,
       barrierDismissible: false,
-      builder: (ctx) => AlertDialog.adaptive(
-        content: Text(S.of(context).g_lock_key23),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              if (popPage) {
-                Navigator.pop(context);
-              } else if (resetToStage != null) {
-                setState(() {
-                  _stage = resetToStage;
-                  _firstInput = '';
-                  _errorCount = 0;
-                });
-              }
-            },
-            child: Text(S.of(context).g_key_78),
-          ),
-        ],
-      ),
     );
+    if (confirmed == true) {
+      if (popPage) {
+        Navigator.pop(context);
+      } else if (resetToStage != null) {
+        setState(() {
+          _stage = resetToStage;
+          _firstInput = '';
+          _errorCount = 0;
+        });
+      }
+    }
   }
 
   @override

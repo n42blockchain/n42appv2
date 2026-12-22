@@ -35,7 +35,6 @@ class _WidgetsHarnessState extends ConsumerState<EarnPage>
                 title: 'Stake',
                 subtitle: 'Earn from your assets',
                 icon: Icons.savings,
-                gradientColors: const [Colors.blue, Colors.purple],
                 badge: harness.earnState.apyLoading ? null : 'NEW',
                 onTap: harness.onTap,
               ),

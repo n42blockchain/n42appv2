@@ -185,14 +185,8 @@ class _PointsHeader extends StatelessWidget {
         AppSpacing.space12,
         AppSpacing.space6,
       ),
-      child: Container(
-        width: double.infinity,
+      child: AppCard(
         padding: EdgeInsets.all(AppSpacing.space12),
-        decoration: BoxDecoration(
-          color: colors.bgSurface,
-          borderRadius: AppRadius.brMd,
-          border: Border.all(color: colors.border.withValues(alpha: 0.30)),
-        ),
         child: Row(
           children: [
             Expanded(
@@ -470,22 +464,14 @@ class _LoyaltyStatusView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(AppSpacing.space16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.cloud_off_rounded, size: 56),
-            SizedBox(height: AppSpacing.space8),
-            Text(message, textAlign: TextAlign.center),
-            SizedBox(height: AppSpacing.space12),
-            OutlinedButton(
-              onPressed: onRetry,
-              child: Text(S.of(context).g_key_retry),
-            ),
-          ],
-        ),
+    return AppEmptyState(
+      icon: Icons.cloud_off_rounded,
+      title: message,
+      action: AppButton(
+        label: S.of(context).g_key_retry,
+        variant: AppButtonVariant.secondary,
+        expand: false,
+        onPressed: onRetry,
       ),
     );
   }

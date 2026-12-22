@@ -132,7 +132,6 @@ class _TrezorConnectPageState extends State<TrezorConnectPage>
 
   Widget _buildDeviceIcon() {
     final blueColor = AppColorTokens.of(context).brand;
-    final itemBg = AppColorTokens.of(context).bgSurface;
     final mainText = AppColorTokens.of(context).textPrimary;
     final size = 80.0;
 
@@ -142,18 +141,8 @@ class _TrezorConnectPageState extends State<TrezorConnectPage>
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: itemBg.withAlpha(_isConnecting ? 200 : 255),
-          borderRadius: BorderRadius.circular(AppSpacing.space8),
-          border: Border.all(color: blueColor, width: 2),
-          boxShadow: _isConnecting
-              ? [
-                  BoxShadow(
-                    color: blueColor.withAlpha(60),
-                    blurRadius: 20,
-                    spreadRadius: 4,
-                  ),
-                ]
-              : null,
+          color: AppColorTokens.of(context).brandSubtle,
+          borderRadius: AppRadius.brLg,
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -256,9 +245,8 @@ class _TrezorConnectPageState extends State<TrezorConnectPage>
     return Container(
       padding: EdgeInsets.all(AppSpacing.space4),
       decoration: BoxDecoration(
-        color: color.withAlpha(20),
+        color: color.withValues(alpha: 0.12),
         borderRadius: AppRadius.brSm,
-        border: Border.all(color: color.withAlpha(80)),
       ),
       child: Row(
         children: [
@@ -287,38 +275,29 @@ class _TrezorConnectPageState extends State<TrezorConnectPage>
   }
 
   Widget _buildConnectButton(BuildContext context, S s) {
-    final blueColor = AppColorTokens.of(context).brand;
+    final c = AppColorTokens.of(context);
     final spinnerSize = AppSpacing.space6;
 
-    return ElevatedButton(
+    return AppButton(
+      label: s.g_key_hw_connect_new_trezor,
       onPressed: _isConnecting ? null : _connectTrezor,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: AppContrast.fillForWhiteText(blueColor),
-        foregroundColor: Colors.white,
-        disabledBackgroundColor: blueColor.withAlpha(100),
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-      ),
       child: _isConnecting
           ? Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 SizedBox(
                   width: spinnerSize,
                   height: spinnerSize,
-                  child: const CircularProgressIndicator(
+                  child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white,
+                    color: c.onBrandFill,
                   ),
                 ),
                 SizedBox(width: AppSpacing.space4),
                 Text(s.g_key_hw_trezor_connecting, style: AppTypography.body),
               ],
             )
-          : Text(
-              s.g_key_hw_connect_new_trezor,
-              style: AppTypography.body.copyWith(fontWeight: FontWeight.w600),
-            ),
+          : null,
     );
   }
 }

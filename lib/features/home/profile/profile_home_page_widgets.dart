@@ -28,12 +28,8 @@ extension _ProfileHomePageWidgets on ProfileHomePage {
             ),
           ),
           SizedBox(height: AppSpacing.space4),
-          // Material (not a decorated Container) so the rows' InkWell
-          // splash is painted above the card fill and stays visible.
-          Material(
-            color: AppColorTokens.of(context).bgSurface,
-            borderRadius: AppRadius.brMd,
-            clipBehavior: Clip.antiAlias,
+          AppCard(
+            padding: EdgeInsets.zero,
             child: Column(children: children),
           ),
         ],
@@ -51,88 +47,121 @@ extension _ProfileHomePageWidgets on ProfileHomePage {
     Widget? trailing,
     bool isNew = false,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: AppRadius.brMd,
-      child: Padding(
-        padding: EdgeInsets.all(AppSpacing.space4),
-        child: Row(
-          children: [
-            // 图标
-            Container(
-              width: AppSpacing.space12,
-              height: AppSpacing.space12,
-              decoration: BoxDecoration(
-                color: color.withAlpha(30),
-                borderRadius: AppRadius.brMd,
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadius.brMd,
+        child: Padding(
+          padding: EdgeInsets.all(AppSpacing.space4),
+          child: Row(
+            children: [
+              // 图标
+              Container(
+                width: AppSpacing.space12,
+                height: AppSpacing.space12,
+                decoration: BoxDecoration(
+                  color: color.withAlpha(30),
+                  borderRadius: AppRadius.brMd,
+                ),
+                child: Icon(icon, color: color, size: 14.0),
               ),
-              child: Icon(icon, color: color, size: 14.0),
-            ),
-            SizedBox(width: AppSpacing.space4),
+              SizedBox(width: AppSpacing.space4),
 
-            // 内容
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.body.copyWith(
-                            fontWeight: FontWeight.w500,
-                            color: AppColorTokens.of(context).textPrimary,
-                          ),
-                        ),
-                      ),
-                      if (isNew) ...[
-                        SizedBox(width: AppSpacing.space2),
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppSpacing.space2,
-                            vertical: AppSpacing.space2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColorTokens.of(context).success,
-                            borderRadius: AppRadius.brSm,
-                          ),
+              // 内容
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
                           child: Text(
-                            'NEW',
-                            style: AppTypography.captionSm.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
+                            title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.body.copyWith(
+                              fontWeight: FontWeight.w500,
+                              color: AppColorTokens.of(context).textPrimary,
                             ),
                           ),
                         ),
+                        if (isNew) ...[
+                          SizedBox(width: AppSpacing.space2),
+                          AppBadge(label: 'NEW', tone: AppBadgeTone.success),
+                        ],
                       ],
-                    ],
-                  ),
-                  SizedBox(height: AppSpacing.space2),
-                  Text(
-                    subtitle,
-                    style: AppTypography.caption.copyWith(
-                      color: AppColorTokens.of(context).textSubtitle,
                     ),
-                  ),
-                ],
+                    SizedBox(height: AppSpacing.space2),
+                    Text(
+                      subtitle,
+                      style: AppTypography.caption.copyWith(
+                        color: AppColorTokens.of(context).textSubtitle,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
 
-            // 尾部
-            if (trailing != null) ...[
-              trailing,
-              SizedBox(width: AppSpacing.space2),
+              // 尾部
+              if (trailing != null) ...[
+                trailing,
+                SizedBox(width: AppSpacing.space2),
+              ],
+              Icon(
+                Icons.chevron_right_rounded,
+                color: AppColorTokens.of(context).textSubtitle,
+                size: AppSpacing.space6,
+              ),
             ],
-            Icon(
-              Icons.chevron_right,
-              color: AppColorTokens.of(context).textSubtitle,
-              size: 14.0,
-            ),
-          ],
+          ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildCurrencyRow(BuildContext context) {
+    final tokens = AppColorTokens.of(context);
+    return Padding(
+      padding: EdgeInsets.all(AppSpacing.space4),
+      child: Row(
+        children: [
+          Container(
+            width: AppSpacing.space12,
+            height: AppSpacing.space12,
+            decoration: BoxDecoration(
+              color: tokens.success.withAlpha(30),
+              borderRadius: AppRadius.brMd,
+            ),
+            child: Icon(Icons.attach_money, color: tokens.success, size: 14.0),
+          ),
+          SizedBox(width: AppSpacing.space4),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  S.of(context).g_audit_currency,
+                  style: AppTypography.body.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: tokens.textPrimary,
+                  ),
+                ),
+                SizedBox(height: AppSpacing.space2),
+                Text(
+                  S.of(context).g_audit_currency_usd,
+                  style: AppTypography.caption.copyWith(
+                    color: tokens.textSubtitle,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            'USD',
+            style: AppTypography.bodySm.copyWith(color: tokens.textSubtitle),
+          ),
+        ],
       ),
     );
   }

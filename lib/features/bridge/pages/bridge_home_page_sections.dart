@@ -6,7 +6,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/bridge/models/bridge_models.dart';
 import 'package:n42_wallet/features/bridge/provider/bridge_provider.dart';
 import 'package:n42_wallet/features/bridge/pages/bridge_home_page.dart';
@@ -23,17 +22,10 @@ mixin BridgeHomeSectionsMixin
     final response = provider.quoteResponse!;
 
     if (!response.hasRoutes) {
-      return Container(
-        padding: EdgeInsets.all(AppSpacing.space4),
-        decoration: BoxDecoration(
-          color: AppColorTokens.of(context).bgSurface,
-          borderRadius: AppRadius.brMd,
-        ),
-        child: Center(
-          child: Text(
-            S.of(context).g_key_bridge_no_routes,
-            style: TextStyle(color: AppColorTokens.of(context).textSubtitle),
-          ),
+      return AppCard(
+        child: AppEmptyState(
+          icon: Icons.route_outlined,
+          title: S.of(context).g_key_bridge_no_routes,
         ),
       );
     }
@@ -61,20 +53,21 @@ mixin BridgeHomeSectionsMixin
     BridgeRoute route,
   ) {
     final isSelected = provider.selectedRoute?.id == route.id;
-    final selectedColor = AppColorTokens.of(context).brand;
+    final c = AppColorTokens.of(context);
+    final selectedColor = c.brand;
 
     // 标签优先级：RECOMMENDED > FASTEST > CHEAPEST
+    AppBadgeTone? tagTone;
     String? tagLabel;
-    Color tagColor = AppColorTokens.of(context).textTertiary;
     if (route.isRecommended) {
       tagLabel = S.of(context).g_key_bridge_recommended;
-      tagColor = AppColorTokens.of(context).success;
+      tagTone = AppBadgeTone.success;
     } else if (route.isFastest) {
       tagLabel = S.of(context).g_key_bridge_fastest;
-      tagColor = AppColorTokens.of(context).warning;
+      tagTone = AppBadgeTone.warning;
     } else if (route.isCheapest) {
       tagLabel = S.of(context).g_key_bridge_cheapest;
-      tagColor = AppColorTokens.of(context).info;
+      tagTone = AppBadgeTone.info;
     }
 
     // 路由使用的协议名称（step 聚合）
@@ -89,160 +82,137 @@ mixin BridgeHomeSectionsMixin
     final minutes = (route.estimatedSeconds / 60).ceil();
 
     return Padding(
-      padding: EdgeInsets.only(bottom: 6.0),
-      child: Material(
-        // Card fill lives on the Material so the ripple stays visible.
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-        child: InkWell(
-          onTap: () => provider.selectRoute(route),
-          borderRadius: AppRadius.brMd,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: EdgeInsets.all(AppSpacing.space4),
-            decoration: BoxDecoration(
-              borderRadius: AppRadius.brMd,
-              border: Border.all(
-                color: isSelected ? selectedColor : Colors.transparent,
-                width: 2,
+      padding: EdgeInsets.only(bottom: AppSpacing.space4),
+      child: AppCard(
+        onTap: () => provider.selectRoute(route),
+        padding: EdgeInsets.zero,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: EdgeInsets.all(AppSpacing.space4),
+          decoration: BoxDecoration(
+            borderRadius: AppRadius.brXl,
+            color: isSelected
+                ? selectedColor.withValues(alpha: 0.08)
+                : Colors.transparent,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  if (route.steps.isNotEmpty &&
+                      route.steps.first.toolLogoUri.isNotEmpty)
+                    ClipRRect(
+                      borderRadius: AppRadius.brSm,
+                      child: Image.network(
+                        route.steps.first.toolLogoUri,
+                        width: AppSpacing.space8,
+                        height: AppSpacing.space8,
+                        errorBuilder: (ctx, err, stack) =>
+                            Icon(Icons.link, size: AppSpacing.space8),
+                      ),
+                    )
+                  else
+                    Icon(Icons.link, size: AppSpacing.space8),
+                  SizedBox(width: AppSpacing.space2),
+                  Expanded(
+                    child: Text(
+                      protocols.isNotEmpty ? protocols : route.id,
+                      style: AppTypography.body.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: AppColorTokens.of(context).textPrimary,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (tagLabel != null && tagTone != null)
+                    AppBadge(label: tagLabel, tone: tagTone),
+                  if (isSelected)
+                    Padding(
+                      padding: EdgeInsets.only(left: AppSpacing.space2),
+                      child: Icon(
+                        Icons.check_circle,
+                        color: selectedColor,
+                        size: AppSpacing.space8,
+                      ),
+                    ),
+                ],
               ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    if (route.steps.isNotEmpty &&
-                        route.steps.first.toolLogoUri.isNotEmpty)
-                      ClipRRect(
-                        borderRadius: AppRadius.brSm,
-                        child: Image.network(
-                          route.steps.first.toolLogoUri,
-                          width: AppSpacing.space8,
-                          height: AppSpacing.space8,
-                          errorBuilder: (ctx, err, stack) =>
-                              Icon(Icons.link, size: AppSpacing.space8),
-                        ),
-                      )
-                    else
-                      Icon(Icons.link, size: AppSpacing.space8),
-                    SizedBox(width: AppSpacing.space2),
-                    Expanded(
-                      child: Text(
-                        protocols.isNotEmpty ? protocols : route.id,
-                        style: AppTypography.body.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: AppColorTokens.of(context).textPrimary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    if (tagLabel != null)
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.space2,
-                          vertical: AppSpacing.space2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: tagColor.withAlpha(30),
-                          borderRadius: AppRadius.brSm,
-                          border: Border.all(color: tagColor),
-                        ),
-                        child: Text(
-                          tagLabel,
-                          style: AppTypography.captionSm.copyWith(
-                            color: tagColor,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    if (isSelected)
-                      Padding(
-                        padding: EdgeInsets.only(left: AppSpacing.space2),
-                        child: Icon(
-                          Icons.check_circle,
-                          color: selectedColor,
-                          size: AppSpacing.space8,
-                        ),
-                      ),
-                  ],
-                ),
 
-                SizedBox(height: AppSpacing.space4),
+              SizedBox(height: AppSpacing.space4),
 
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            S.of(context).g_key_bridge_estimated_receive,
-                            style: AppTypography.caption.copyWith(
-                              color: AppColorTokens.of(context).textSubtitle,
-                            ),
-                          ),
-                          SizedBox(height: AppSpacing.space2),
-                          Text(
-                            '$receiveAmt ${provider.toToken?.symbol ?? ''}',
-                            style: AppTypography.body.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: AppColorTokens.of(context).textPrimary,
-                            ),
-                          ),
-                          Text(
-                            'Min: $minReceive ${provider.toToken?.symbol ?? ''}',
-                            style: AppTypography.caption.copyWith(
-                              color: AppColorTokens.of(context).textSubtitle,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _infoChip(
-                          context,
-                          Icons.local_gas_station_outlined,
-                          gasCost,
-                        ),
-                        SizedBox(height: AppSpacing.space2),
-                        _infoChip(context, Icons.access_time, '~$minutes min'),
-                      ],
-                    ),
-                  ],
-                ),
-
-                if (route.steps.length > 1) ...[
-                  SizedBox(height: AppSpacing.space4),
-                  Wrap(
-                    spacing: AppSpacing.space2,
-                    runSpacing: 2.0,
-                    children: route.steps.map((step) {
-                      return Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.space2,
-                          vertical: AppSpacing.space2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColorTokens.of(context).bgBase,
-                          borderRadius: AppRadius.brSm,
-                        ),
-                        child: Text(
-                          '${step.fromToken.symbol} → ${step.toToken.symbol} via ${step.toolName}',
-                          style: AppTypography.captionSm.copyWith(
+                        Text(
+                          S.of(context).g_key_bridge_estimated_receive,
+                          style: AppTypography.caption.copyWith(
                             color: AppColorTokens.of(context).textSubtitle,
                           ),
                         ),
-                      );
-                    }).toList(),
+                        SizedBox(height: AppSpacing.space2),
+                        Text(
+                          '$receiveAmt ${provider.toToken?.symbol ?? ''}',
+                          style: AppTypography.body.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: AppColorTokens.of(context).textPrimary,
+                          ),
+                        ),
+                        Text(
+                          'Min: $minReceive ${provider.toToken?.symbol ?? ''}',
+                          style: AppTypography.caption.copyWith(
+                            color: AppColorTokens.of(context).textSubtitle,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      _infoChip(
+                        context,
+                        Icons.local_gas_station_outlined,
+                        gasCost,
+                      ),
+                      SizedBox(height: AppSpacing.space2),
+                      _infoChip(context, Icons.access_time, '~$minutes min'),
+                    ],
                   ),
                 ],
+              ),
+
+              if (route.steps.length > 1) ...[
+                SizedBox(height: AppSpacing.space4),
+                Wrap(
+                  spacing: AppSpacing.space2,
+                  runSpacing: 2.0,
+                  children: route.steps.map((step) {
+                    return Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: AppSpacing.space2,
+                        vertical: AppSpacing.space2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: c.disabledBg,
+                        borderRadius: AppRadius.brPill,
+                      ),
+                      child: Text(
+                        '${step.fromToken.symbol} → ${step.toToken.symbol} via ${step.toolName}',
+                        style: AppTypography.captionSm.copyWith(
+                          color: AppColorTokens.of(context).textSubtitle,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
               ],
-            ),
+            ],
           ),
         ),
       ),
@@ -272,27 +242,23 @@ mixin BridgeHomeSectionsMixin
   // ─── 错误信息 ────────────────────────────────────────────────────────────────
 
   Widget buildErrorMessage(BuildContext context, BridgeProvider provider) {
+    final c = AppColorTokens.of(context);
     return Container(
-      margin: EdgeInsets.only(top: 10.0),
-      padding: EdgeInsets.all(AppSpacing.space4),
+      margin: EdgeInsets.only(top: AppSpacing.space4),
+      padding: EdgeInsets.all(AppSpacing.space6),
       decoration: BoxDecoration(
-        color: AppColorTokens.resolve(context, AppThemeKeys.errorBgColor2.name),
+        color: c.dangerBg,
         borderRadius: AppRadius.brMd,
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.error_outline,
-            color: AppColorTokens.of(context).danger,
-            size: 20.0,
-          ),
+          Icon(Icons.error_outline, color: c.danger, size: AppSpacing.space8),
           SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Text(
               provider.errorMessage!,
-              style: AppTypography.bodySm.copyWith(
-                color: AppColorTokens.of(context).danger,
-              ),
+              style: AppTypography.bodySm.copyWith(color: c.danger),
             ),
           ),
         ],
@@ -316,29 +282,30 @@ mixin BridgeHomeSectionsMixin
 
     final canExecute = provider.selectedRoute != null;
 
+    final c = AppColorTokens.of(context);
     return Container(
-      padding: EdgeInsets.all(AppSpacing.space8),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        AppSpacing.space4,
+        AppSpacing.space8,
+        AppSpacing.space4,
+      ),
       decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgBase,
+        color: c.bgBase,
         border: Border(
-          top: BorderSide(color: AppColorTokens.of(context).border),
+          top: BorderSide(color: c.border.withAlpha(60), width: 0.5),
         ),
       ),
-      child: SizedBox(
-        width: double.infinity,
-        height: AppTouch.target,
-        child: AppButton(
-          label: isLoading
-              ? '${S.of(context).g_key_106}...'
-              : canExecute
-              ? S.of(context).g_key_bridge_title
-              : S.of(context).g_key_bridge_get_quote,
-          loading: isLoading,
-          onPressed: isLoading
-              ? null
-              : () =>
-                    onButtonPressed(context, provider, canGetQuote, canExecute),
-        ),
+      child: AppButton(
+        label: isLoading
+            ? '${S.of(context).g_key_106}...'
+            : canExecute
+            ? S.of(context).g_key_bridge_title
+            : S.of(context).g_key_bridge_get_quote,
+        loading: isLoading,
+        onPressed: isLoading
+            ? null
+            : () => onButtonPressed(context, provider, canGetQuote, canExecute),
       ),
     );
   }

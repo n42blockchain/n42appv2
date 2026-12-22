@@ -1,4 +1,3 @@
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
@@ -47,12 +46,9 @@ class NavSettingItem extends StatelessWidget {
                 ),
               ),
               Icon(
-                Icons.arrow_forward_ios_sharp,
+                Icons.chevron_right_rounded,
                 size: AppSpacing.space6,
-                color: AppColorTokens.resolve(
-                  context,
-                  AppThemeKeys.ff888888.name,
-                ),
+                color: AppColorTokens.of(context).textTertiary,
               ),
             ],
           ),

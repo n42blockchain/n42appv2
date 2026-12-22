@@ -1,7 +1,6 @@
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/features/widgets/login_title.dart';
 import 'package:n42_wallet/features/utils/regular.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
@@ -78,10 +77,7 @@ class _EditWalletPasswordState extends ConsumerState<EditWalletPassword> {
         keyboardType: keyboardType,
         textInputAction: TextInputAction.done,
         hintStyle: AppTypography.body.copyWith(
-          color: AppColorTokens.resolve(
-            context,
-            AppThemeKeys.hintTextColor.name,
-          ),
+          color: AppColorTokens.of(context).textTertiary,
         ),
         obscure: obscure,
         errorMessage: errorMessage,

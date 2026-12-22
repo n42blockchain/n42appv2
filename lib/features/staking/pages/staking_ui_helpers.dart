@@ -24,7 +24,7 @@ Widget stakingDefaultLogo(BuildContext context, StakingProtocol protocol) {
       child: Text(
         protocol.chainSymbol.substring(0, 1),
         style: AppTypography.bodyStrong.copyWith(
-          color: Colors.white,
+          color: AppColorTokens.of(context).onBrandFill,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -35,59 +35,57 @@ Widget stakingDefaultLogo(BuildContext context, StakingProtocol protocol) {
 Widget stakingTag({
   required BuildContext context,
   required String label,
-  required Color color,
+  AppBadgeTone tone = AppBadgeTone.neutral,
 }) {
-  return Container(
-    padding: EdgeInsets.symmetric(
-      horizontal: AppSpacing.space2,
-      vertical: AppSpacing.space2,
-    ),
-    decoration: BoxDecoration(
-      color: color.withAlpha(30),
-      borderRadius: AppRadius.brSm,
-    ),
-    child: Text(label, style: AppTypography.caption.copyWith(color: color)),
-  );
+  return AppBadge(label: label, tone: tone);
 }
 
 Widget stakingStatsCard(BuildContext context, StakingProvider provider) {
   final stats = provider.getStats();
+  final c = AppColorTokens.of(context);
+  Color shade(Color color) => Color.alphaBlend(
+    AppColorTokens.overlay.withValues(
+      alpha: color.computeLuminance() > .25 ? .6 : .2,
+    ),
+    color,
+  );
 
-  return Container(
-    padding: EdgeInsets.all(AppSpacing.space6),
+  return DecoratedBox(
     decoration: BoxDecoration(
       gradient: LinearGradient(
-        colors: [
-          AppColorTokens.of(context).brand,
-          AppColorTokens.of(context).brand.withAlpha(180),
-        ],
+        colors: [shade(c.brand), shade(AppColorTokens.brandOnOverlay)],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
-      borderRadius: AppRadius.brMd,
+      borderRadius: AppRadius.brXl,
     ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          S.of(context).g_key_stake_overview,
-          style: AppTypography.bodySm.copyWith(color: Colors.white70),
-        ),
-        SizedBox(height: AppSpacing.space4),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _stakingStatItem(
-              S.of(context).g_key_stake_active_positions,
-              stats.activePositions.toString(),
+    child: Padding(
+      padding: EdgeInsets.all(AppSpacing.space6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            S.of(context).g_key_stake_overview,
+            style: AppTypography.bodySm.copyWith(
+              color: AppColorTokens.onOverlaySecondary,
             ),
-            _stakingStatItem(
-              S.of(context).g_key_stake_avg_apy,
-              '${stats.averageApy.toStringAsFixed(1)}%',
-            ),
-          ],
-        ),
-      ],
+          ),
+          SizedBox(height: AppSpacing.space4),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _stakingStatItem(
+                S.of(context).g_key_stake_active_positions,
+                stats.activePositions.toString(),
+              ),
+              _stakingStatItem(
+                S.of(context).g_key_stake_avg_apy,
+                '${stats.averageApy.toStringAsFixed(1)}%',
+              ),
+            ],
+          ),
+        ],
+      ),
     ),
   );
 }
@@ -100,10 +98,15 @@ Widget _stakingStatItem(String label, String value) {
         value,
         style: AppTypography.title.copyWith(
           fontWeight: FontWeight.w600,
-          color: Colors.white,
+          color: AppColorTokens.onOverlayPrimary,
         ),
       ),
-      Text(label, style: AppTypography.caption.copyWith(color: Colors.white70)),
+      Text(
+        label,
+        style: AppTypography.caption.copyWith(
+          color: AppColorTokens.onOverlaySecondary,
+        ),
+      ),
     ],
   );
 }
@@ -112,36 +115,20 @@ Widget stakingEmptyPositions(
   BuildContext context, {
   required VoidCallback onStartStaking,
 }) {
-  return Center(
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(
-          Icons.savings_outlined,
-          size: 40.0,
-          color: AppColorTokens.of(context).textSubtitle,
-        ),
-        SizedBox(height: AppSpacing.space4),
-        Text(
-          S.of(context).g_key_stake_no_positions_yet,
-          style: AppTypography.body.copyWith(
-            color: AppColorTokens.of(context).textSubtitle,
-          ),
-        ),
-        SizedBox(height: AppSpacing.space4),
-        AppButton(
-          label: S.of(context).g_key_stake_start_staking,
-          onPressed: onStartStaking,
-          expand: false,
-        ),
-      ],
+  return AppEmptyState(
+    icon: Icons.savings_outlined,
+    title: S.of(context).g_key_stake_no_positions_yet,
+    action: AppButton(
+      label: S.of(context).g_key_stake_start_staking,
+      onPressed: onStartStaking,
+      expand: false,
     ),
   );
 }
 
 Widget stakingSectionHeader(BuildContext context, String title) {
   return Padding(
-    padding: EdgeInsets.only(bottom: 6.0),
+    padding: EdgeInsets.only(bottom: AppSpacing.space2),
     child: Text(
       title,
       style: AppTypography.body.copyWith(

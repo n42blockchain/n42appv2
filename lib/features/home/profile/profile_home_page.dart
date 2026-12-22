@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/hardware_wallet/pages/hardware_wallet_page.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_manage/wallet_list.dart';
 import 'package:n42_wallet/features/wallet/pages/address_book/address_book_list.dart';
@@ -38,7 +39,7 @@ class ProfileHomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: Text(S.of(context).g_key_94)),
+      appBar: AppBarWidget(text: S.of(context).g_key_94),
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -75,19 +76,12 @@ class ProfileHomePage extends ConsumerWidget {
             width: 40.0,
             height: 40.0,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColorTokens.of(context).brand,
-                  AppColorTokens.of(context).brand.withAlpha(180),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: AppRadius.brMd,
+              color: AppColorTokens.of(context).brandSubtle,
+              borderRadius: AppRadius.brLg,
             ),
             child: Icon(
               Icons.person,
-              color: Colors.white,
+              color: AppColorTokens.of(context).brand,
               size: AppSpacing.space12,
             ),
           ),
@@ -135,7 +129,7 @@ class ProfileHomePage extends ConsumerWidget {
         S.of(context).g_audit_hardware,
         'Ledger · Keystone · Trezor',
         Icons.usb,
-        Colors.purple,
+        AppColorTokens.of(context).info,
         () => _navigateToHardwareWallet(context),
       ),
       _buildMenuItem(
@@ -225,7 +219,7 @@ class ProfileHomePage extends ConsumerWidget {
         S.of(context).g_audit_biometrics,
         S.of(context).g_audit_biometrics_desc,
         Icons.fingerprint,
-        Colors.teal,
+        AppColorTokens.of(context).success,
         () => _navigateToBiometricSettings(context),
       ),
     ]);
@@ -238,7 +232,7 @@ class ProfileHomePage extends ConsumerWidget {
         S.of(context).s_key_4,
         S.of(context).g_audit_display_language,
         Icons.language,
-        Colors.indigo,
+        AppColorTokens.of(context).brand,
         () => _navigateToLanguageSettings(context, ref),
         trailing: Text(
           getLanguageByCode(languageCodeFromLocale(ref.watch(localeProvider)))
@@ -248,21 +242,13 @@ class ProfileHomePage extends ConsumerWidget {
           ),
         ),
       ),
-      ListTile(
-        leading: Icon(
-          Icons.attach_money,
-          color: AppColorTokens.of(context).success,
-        ),
-        title: Text(S.of(context).g_audit_currency),
-        subtitle: Text(S.of(context).g_audit_currency_usd),
-        trailing: const Text('USD'),
-      ),
+      _buildCurrencyRow(context),
       _buildMenuItem(
         context,
         S.of(context).g_key_126,
         S.of(context).g_audit_theme_desc,
         Icons.palette,
-        Colors.pink,
+        AppColorTokens.of(context).warning,
         () => _navigateToThemeSettings(context),
       ),
       _buildMenuItem(
@@ -270,7 +256,7 @@ class ProfileHomePage extends ConsumerWidget {
         S.of(context).g_mining_key84,
         S.of(context).g_audit_network_desc,
         Icons.wifi,
-        Colors.cyan,
+        AppColorTokens.of(context).info,
         () => _navigateToNetworkSettings(context),
       ),
     ]);

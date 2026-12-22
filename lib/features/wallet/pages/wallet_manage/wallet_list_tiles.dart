@@ -5,7 +5,12 @@ mixin _WalletListTilesMixin on _WalletListActionsMixin {
     final state = this as _WalletListState;
     final allWallets = state.walletList;
     final filteredWallets = state._filteredWalletList;
-    if (filteredWallets.isEmpty) return const EmptyView();
+    if (filteredWallets.isEmpty) {
+      return AppEmptyState(
+        icon: Icons.account_balance_wallet_outlined,
+        title: S.of(state.context).g_key_132,
+      );
+    }
 
     // Pre-build index map for O(1) lookup
     final indexMap = {
@@ -103,23 +108,23 @@ mixin _WalletListTilesMixin on _WalletListActionsMixin {
 
     // InkWell sits on a transparent Material inside the card so the pressed
     // state is drawn above the card fill.
+    final c = AppColorTokens.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       decoration: BoxDecoration(
-        color: isActive
-            ? AppColorTokens.of(context).brand.withValues(alpha: 0.08)
-            : AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-        border: isActive
-            ? Border.all(color: AppColorTokens.of(context).brand, width: 1.5)
-            : Border.all(color: Colors.transparent),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: isActive ? c.brandSubtle : c.bgSurface,
+        borderRadius: AppRadius.brXl,
+        border: isDark ? Border.all(color: c.border) : null,
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: AppColorTokens.shadow.withValues(alpha: 0.08),
+                  offset: const Offset(0, 2),
+                  blurRadius: 8,
+                ),
+              ],
       ),
       child: Material(
         type: MaterialType.transparency,

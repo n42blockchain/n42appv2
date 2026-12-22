@@ -1,5 +1,4 @@
 import 'package:n42_wallet/features/browser/pages/browser_collection_list.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
@@ -110,10 +109,7 @@ class BrowserCollectionState extends State<BrowserCollection> {
                   height: 20,
                   child: Icon(
                     Icons.list_alt,
-                    color: AppColorTokens.resolve(
-                      context,
-                      AppThemeKeys.mainButtonBgColor.name,
-                    ),
+                    color: AppColorTokens.of(context).brand,
                   ),
                 ),
               ),

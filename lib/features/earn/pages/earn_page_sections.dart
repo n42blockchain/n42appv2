@@ -69,7 +69,6 @@ mixin EarnPageSectionsMixin
                   title: S.of(context).g_key_stake_stake,
                   subtitle: S.of(context).g_key_earn_up_to_apy(maxApyStr),
                   icon: Icons.account_balance_rounded,
-                  gradientColors: const [Color(0xFF11998E), Color(0xFF38EF7D)],
                   badge: S.of(context).g_key_badge_hot,
                   onTap: () => Navigator.push(
                     context,
@@ -82,7 +81,6 @@ mixin EarnPageSectionsMixin
                   title: S.of(context).g_key_earn_mining,
                   subtitle: S.of(context).g_key_earn_node_mining_desc,
                   icon: Icons.developer_board_rounded,
-                  gradientColors: const [Color(0xFFF7931A), Color(0xFFFFD700)],
                   badge: 'N42',
                   onTap: _openMiningTab,
                 ),
@@ -95,10 +93,6 @@ mixin EarnPageSectionsMixin
                     title: S.of(context).g_key_earn_swap,
                     subtitle: S.of(context).g_key_earn_buy_n_desc,
                     icon: Icons.currency_exchange_rounded,
-                    gradientColors: const [
-                      Color(0xFF4776E6),
-                      Color(0xFF8E54E9),
-                    ],
                     onTap: () => navigateToSwap(context),
                   ),
                 ],
@@ -108,7 +102,6 @@ mixin EarnPageSectionsMixin
                   title: S.of(context).g_key_bridge_title,
                   subtitle: S.of(context).g_key_earn_cross_chain,
                   icon: Icons.swap_horiz_rounded,
-                  gradientColors: const [Color(0xFF9333EA), Color(0xFF4A00E0)],
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const BridgeHomePage()),
@@ -120,7 +113,6 @@ mixin EarnPageSectionsMixin
                   title: S.of(context).g_key_airdrop_title,
                   subtitle: S.of(context).g_key_earn_claim_free,
                   icon: Icons.card_giftcard_rounded,
-                  gradientColors: const [Color(0xFF00897B), Color(0xFF43A047)],
                   badge: S.of(context).g_key_badge_live,
                   onTap: () => Navigator.push(
                     context,
@@ -136,7 +128,6 @@ mixin EarnPageSectionsMixin
                   title: S.of(context).g_key_loyalty_title,
                   subtitle: S.of(context).g_key_earn_daily_bonus,
                   icon: Icons.workspace_premium_rounded,
-                  gradientColors: const [Color(0xFF1565C0), Color(0xFFF9A825)],
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -160,6 +151,7 @@ mixin EarnPageSectionsMixin
 
   Widget buildQuickTools(BuildContext context) {
     final s = S.of(context);
+    final c = AppColorTokens.of(context);
     return Padding(
       padding: EdgeInsets.all(AppSpacing.space6),
       child: Column(
@@ -169,22 +161,14 @@ mixin EarnPageSectionsMixin
             s.g_key_earn_quick_tools,
             style: AppTypography.body.copyWith(
               fontWeight: FontWeight.w600,
-              color: AppColorTokens.of(context).textPrimary,
+              color: c.textPrimary,
             ),
           ),
           SizedBox(height: AppSpacing.space4),
-          Container(
+          AppCard(
             padding: EdgeInsets.symmetric(
               horizontal: AppSpacing.space2,
               vertical: AppSpacing.space4,
-            ),
-            decoration: BoxDecoration(
-              color: AppColorTokens.of(context).bgSurface,
-              borderRadius: AppRadius.brLg,
-              border: Border.all(
-                color: AppColorTokens.of(context).border.withAlpha(60),
-                width: 1,
-              ),
             ),
             child: Row(
               children: [
@@ -192,7 +176,7 @@ mixin EarnPageSectionsMixin
                   context,
                   icon: Icons.security_rounded,
                   label: s.g_key_earn_ledger,
-                  color: const Color(0xFF6B7280),
+                  color: c.textSecondary,
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -204,7 +188,7 @@ mixin EarnPageSectionsMixin
                   context,
                   icon: Icons.local_gas_station_rounded,
                   label: s.g_key_earn_gas,
-                  color: const Color(0xFFE91E63),
+                  color: c.info,
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const GasTrackerPage()),
@@ -214,7 +198,7 @@ mixin EarnPageSectionsMixin
                   context,
                   icon: Icons.send_rounded,
                   label: s.g_key_earn_batch,
-                  color: const Color(0xFF00BCD4),
+                  color: c.brand,
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -226,14 +210,14 @@ mixin EarnPageSectionsMixin
                   context,
                   icon: Icons.local_fire_department_rounded,
                   label: s.g_key_earn_burn,
-                  color: const Color(0xFFFF5722),
+                  color: c.danger,
                   onTap: () => showBurnNftTip(context),
                 ),
                 buildToolItem(
                   context,
                   icon: Icons.candlestick_chart_rounded,
                   label: s.g_key_earn_perps,
-                  color: const Color(0xFF3F51B5),
+                  color: c.warning,
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(

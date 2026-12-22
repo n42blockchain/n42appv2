@@ -163,10 +163,6 @@ class _NonEvmGasSettingsPageState extends State<NonEvmGasSettingsPage> {
     required Color itemBg,
   }) {
     final feeRateUnit = _feeModel.currentOption.feeRateUnit ?? 'sat/byte';
-    final borderColor = _customRateError.isNotEmpty
-        ? AppColorTokens.of(context).danger
-        : AppColorTokens.of(context).border;
-
     return Container(
       margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
       padding: EdgeInsets.all(AppSpacing.space8),
@@ -197,9 +193,10 @@ class _NonEvmGasSettingsPageState extends State<NonEvmGasSettingsPage> {
               vertical: AppSpacing.space4,
             ),
             decoration: BoxDecoration(
-              color: AppColorTokens.of(context).bgBase,
+              color: _customRateError.isNotEmpty
+                  ? AppColorTokens.of(context).danger.withValues(alpha: 0.10)
+                  : AppColorTokens.of(context).disabledBg,
               borderRadius: AppRadius.brMd,
-              border: Border.all(color: borderColor),
             ),
             child: Row(
               children: [

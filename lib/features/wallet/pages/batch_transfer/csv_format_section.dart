@@ -19,8 +19,7 @@ mixin _CsvFormatSectionMixin on _CsvValidationMixin {
       margin: EdgeInsets.all(pad16),
       decoration: BoxDecoration(
         color: blue.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(6.0),
-        border: Border.all(color: blue.withValues(alpha: 0.25)),
+        borderRadius: AppRadius.brSm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

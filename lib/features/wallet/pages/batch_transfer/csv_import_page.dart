@@ -88,11 +88,7 @@ class _CsvImportPageState extends State<CsvImportPage>
 
     return Container(
       margin: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: itemBg,
-        borderRadius: AppRadius.brMd,
-        border: Border.all(color: subText.withValues(alpha: 0.2)),
-      ),
+      decoration: BoxDecoration(color: itemBg, borderRadius: AppRadius.brMd),
       child: TextField(
         controller: _textController,
         maxLines: null,

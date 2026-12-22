@@ -26,12 +26,8 @@ Widget buildChartSection(
 
   return Padding(
     padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-    child: Container(
-      height: chartH + AppSpacing.space12,
-      decoration: BoxDecoration(
-        color: colors.bgSurface,
-        borderRadius: AppRadius.brMd,
-      ),
+    child: AppCard(
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -57,12 +53,13 @@ Widget buildChartSection(
               ],
             ),
           ),
-          Expanded(
+          SizedBox(
+            height: chartH,
             child: ClipRRect(
               borderRadius: BorderRadius.vertical(
                 bottom: Radius.elliptical(
-                  AppRadius.brMd.topLeft.x,
-                  AppRadius.brMd.topLeft.y,
+                  AppRadius.brXl.topLeft.x,
+                  AppRadius.brXl.topLeft.y,
                 ),
               ),
               child: _resolveChartChild(
@@ -122,15 +119,14 @@ Widget _chartTypeToggle({
         final selected = type == value;
         return InkWell(
           onTap: () => onChanged(value),
-          borderRadius: AppRadius.brSm,
+          borderRadius: AppRadius.brPill,
           child: Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space4,
-              vertical: AppSpacing.space2,
-            ),
+            constraints: BoxConstraints(minHeight: AppTouch.target),
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
+            alignment: Alignment.center,
             decoration: BoxDecoration(
               color: selected ? colors.brandFill : Colors.transparent,
-              borderRadius: AppRadius.brSm,
+              borderRadius: AppRadius.brPill,
             ),
             child: Text(
               label,
@@ -145,8 +141,8 @@ Widget _chartTypeToggle({
 
       return Container(
         decoration: BoxDecoration(
-          border: Border.all(color: colors.border.withAlpha(70), width: 0.5),
-          borderRadius: AppRadius.brSm,
+          color: colors.disabledBg,
+          borderRadius: AppRadius.brPill,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -195,6 +191,8 @@ Widget _chartError({
     builder: (context) {
       final colors = AppColorTokens.of(context);
       final s = S.of(context);
+      // Compact layout: the chart body is only ~152pt tall under the header,
+      // so AppEmptyState's 48pt icon + 44pt action would overflow.
       return Center(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
@@ -358,10 +356,13 @@ class _CoinPriceChartState extends State<CoinPriceChart> {
               decoration: BoxDecoration(
                 color: colors.bgElevated,
                 borderRadius: AppRadius.brSm,
-                border: Border.all(
-                  color: colors.border.withAlpha(80),
-                  width: 0.5,
-                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColorTokens.shadow.withValues(alpha: 0.08),
+                    offset: const Offset(0, 2),
+                    blurRadius: 8,
+                  ),
+                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -593,11 +594,7 @@ List<OhlcPoint> _fallbackOhlc(Map<String, dynamic> coin) {
   return ohlc;
 }
 
-Widget _noChartData(BuildContext context) => Center(
-  child: Text(
-    S.of(context).g_market_no_chart,
-    style: AppTypography.caption.copyWith(
-      color: AppColorTokens.of(context).textSubtitle,
-    ),
-  ),
+Widget _noChartData(BuildContext context) => AppEmptyState(
+  icon: Icons.show_chart_rounded,
+  title: S.of(context).g_market_no_chart,
 );

@@ -1,4 +1,3 @@
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
@@ -6,16 +5,8 @@ import 'package:simple_html_css/simple_html_css.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
 void aboutShowDialog(BuildContext context, String aboutStr, String title) {
-  showModalBottomSheet(
-    isScrollControlled: true,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.only(
-        topLeft: Radius.circular(AppSpacing.space4),
-        topRight: Radius.circular(AppSpacing.space4),
-      ),
-    ),
-    context: context,
-    useSafeArea: true,
+  showAppSheet(
+    context,
     builder: (BuildContext context) {
       return Container(
         padding: EdgeInsets.all(AppSpacing.space8),
@@ -31,10 +22,7 @@ void aboutShowDialog(BuildContext context, String aboutStr, String title) {
                 Text(
                   title,
                   style: AppTypography.body.copyWith(
-                    color: AppColorTokens.resolve(
-                      context,
-                      AppThemeKeys.mainButtonBgColor.name,
-                    ),
+                    color: AppColorTokens.of(context).textPrimary,
                   ),
                 ),
                 AppTapArea(
@@ -42,11 +30,9 @@ void aboutShowDialog(BuildContext context, String aboutStr, String title) {
                     Navigator.pop(context);
                   },
                   tooltip: S.of(context).g_a11y_close,
-                  child: Container(
-                    width: AppSpacing.space12,
-                    height: AppSpacing.space12,
-                    padding: EdgeInsets.all(AppSpacing.space2),
-                    child: Icon(Icons.close),
+                  child: Icon(
+                    Icons.close,
+                    color: AppColorTokens.of(context).textSecondary,
                   ),
                 ),
               ],
@@ -61,7 +47,6 @@ void aboutShowDialog(BuildContext context, String aboutStr, String title) {
                     aboutStr,
                     defaultTextStyle: AppTypography.bodySm.copyWith(
                       color: AppColorTokens.of(context).textPrimary,
-                      // etc etc
                     ),
                   ),
                 ),

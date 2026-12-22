@@ -2,7 +2,6 @@ import 'package:n42_wallet/core/providers/core_providers.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/features/component/pages/scan_page.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/api/address_book_api.dart';
 import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
@@ -50,9 +49,6 @@ class _AddAddressPageState extends ConsumerState<AddAddressPage> {
 
   /// True while the save request is in flight (blocks duplicate entries).
   bool _saving = false;
-
-  Color _themeColor(AppThemeKeys key) =>
-      AppColorTokens.resolve(context, key.name);
 
   @override
   void initState() {
@@ -138,7 +134,7 @@ class _AddAddressPageState extends ConsumerState<AddAddressPage> {
               child: Text(
                 S.of(context).g_key_115,
                 style: AppTypography.body.copyWith(
-                  color: _themeColor(AppThemeKeys.mainBlueColor),
+                  color: AppColorTokens.of(context).brand,
                 ),
               ),
             ),
@@ -166,7 +162,7 @@ class _AddAddressPageState extends ConsumerState<AddAddressPage> {
           Text(
             S.of(context).address_Information,
             style: AppTypography.body.copyWith(
-              color: _themeColor(AppThemeKeys.mainTextColor),
+              color: AppColorTokens.of(context).textPrimary,
             ),
           ),
           const SizedBox(height: 10),
@@ -223,7 +219,7 @@ class _AddAddressPageState extends ConsumerState<AddAddressPage> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.headline.copyWith(
-                  color: _themeColor(AppThemeKeys.mainTextColor),
+                  color: AppColorTokens.of(context).textPrimary,
                   fontWeight: FontWeight.w400,
                 ),
               ),
@@ -231,7 +227,7 @@ class _AddAddressPageState extends ConsumerState<AddAddressPage> {
             Icon(
               Icons.arrow_forward_ios,
               size: 20.0,
-              color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
+              color: AppColorTokens.of(context).textSubtitle,
             ),
           ],
         ),
@@ -274,7 +270,7 @@ class _AddAddressPageState extends ConsumerState<AddAddressPage> {
         FocusScope.of(context).requestFocus(nameFocusNode);
       },
       boxShadow: _noShadow,
-      bgColor: _themeColor(AppThemeKeys.itemBgColor),
+      bgColor: AppColorTokens.of(context).bgSurface,
       messageMargin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
       // Icon-only field action: the tooltip doubles as its spoken label.
       rightWidget1: Tooltip(
@@ -285,7 +281,7 @@ class _AddAddressPageState extends ConsumerState<AddAddressPage> {
           padding: EdgeInsets.all(AppSpacing.space2),
           child: Image.asset(
             "assets/wallet/scan.png",
-            color: _themeColor(AppThemeKeys.mainBlueColor),
+            color: AppColorTokens.of(context).brand,
             width: AppSpacing.space12,
             height: AppSpacing.space12,
           ),
@@ -313,7 +309,7 @@ class _AddAddressPageState extends ConsumerState<AddAddressPage> {
         child: Text(
           S.of(context).g_key_166,
           style: AppTypography.bodySm.copyWith(
-            color: _themeColor(AppThemeKeys.mainWhiteColor),
+            color: AppColorTokens.of(context).onBrandFill,
           ),
         ),
       ),
@@ -335,7 +331,7 @@ class _AddAddressPageState extends ConsumerState<AddAddressPage> {
       focusNode: nameFocusNode,
       hintText: S.of(context).g_key_nft_2,
       boxShadow: _noShadow,
-      bgColor: _themeColor(AppThemeKeys.itemBgColor),
+      bgColor: AppColorTokens.of(context).bgSurface,
       onEditingComplete: () =>
           FocusScope.of(context).requestFocus(descFocusNode),
     );
@@ -348,7 +344,7 @@ class _AddAddressPageState extends ConsumerState<AddAddressPage> {
       focusNode: descFocusNode,
       hintText: S.of(context).descO,
       boxShadow: _noShadow,
-      bgColor: _themeColor(AppThemeKeys.itemBgColor),
+      bgColor: AppColorTokens.of(context).bgSurface,
       onEditingComplete: () =>
           FocusScope.of(context).requestFocus(addressFocusNode),
     );

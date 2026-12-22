@@ -180,32 +180,10 @@ class _AddWatchWalletPageState extends ConsumerState<AddWatchWalletPage> {
               maxLines: 2,
             ),
             SizedBox(height: AppSpacing.space12),
-            SizedBox(
-              width: double.infinity,
-              height: AppTouch.target,
-              child: ElevatedButton(
-                onPressed: _loading ? null : _submit,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppContrast.fillForWhiteText(blueColor),
-                  shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-                ),
-                child: _loading
-                    ? SizedBox(
-                        width: 20.0,
-                        height: 20.0,
-                        child: const CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : Text(
-                        s.g_key_watch_wallet,
-                        style: AppTypography.body.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                        ),
-                      ),
-              ),
+            AppButton(
+              label: s.g_key_watch_wallet,
+              loading: _loading,
+              onPressed: _submit,
             ),
           ],
         ),

@@ -69,24 +69,16 @@ class _BridgeHistoryPageState extends State<BridgeHistoryPage> {
   }
 
   Widget _buildEmpty(BuildContext context) {
-    final subtitleColor = AppColorTokens.of(context).textSubtitle;
     return RefreshIndicator(
       onRefresh: _onRefresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           SizedBox(
-            height: MediaQuery.of(context).size.height * 0.6,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.history, size: 40.0, color: subtitleColor),
-                SizedBox(height: AppSpacing.space4),
-                Text(
-                  S.of(context).g_key_132,
-                  style: AppTypography.body.copyWith(color: subtitleColor),
-                ),
-              ],
+            height: MediaQuery.sizeOf(context).height * 0.65,
+            child: AppEmptyState(
+              icon: Icons.history,
+              title: S.of(context).g_key_132,
             ),
           ),
         ],
@@ -95,106 +87,136 @@ class _BridgeHistoryPageState extends State<BridgeHistoryPage> {
   }
 
   Widget _buildTransactionCard(BuildContext context, BridgeTransaction tx) {
-    final subtitleColor = AppColorTokens.of(context).textSubtitle;
+    final c = AppColorTokens.of(context);
     final hasBridgeTool = tx.bridgeTool?.isNotEmpty == true;
     final hasDestTx = tx.destinationTxHash?.isNotEmpty == true;
     final isPending =
         tx.status == BridgeTransactionStatus.pending ||
         tx.status == BridgeTransactionStatus.inProgress;
+    final routeText =
+        '${BridgeChainIds.getChainName(tx.fromChainId)} → '
+        '${BridgeChainIds.getChainName(tx.toChainId)}';
 
-    return Container(
-      margin: EdgeInsets.only(bottom: 10.0),
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 状态 + 时间
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            runSpacing: AppSpacing.space2,
-            children: [
-              _buildStatusBadge(context, tx.status),
-              Text(
-                _dateFormat.format(tx.createdAt),
-                style: AppTypography.caption.copyWith(color: subtitleColor),
-              ),
-            ],
-          ),
-
-          SizedBox(height: AppSpacing.space4),
-
-          // 源 → 目标
-          _buildTransferRow(context, tx),
-
-          SizedBox(height: AppSpacing.space4),
-
-          // 桥接协议
-          if (hasBridgeTool) ...[
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.space4),
+      child: AppCard(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.space6,
+          vertical: AppSpacing.space4,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 图标 + 链路线 + 时间 + 状态徽章
             Row(
               children: [
-                Icon(Icons.link, size: AppSpacing.space6, color: subtitleColor),
-                SizedBox(width: AppSpacing.space2),
-                Text(
-                  tx.bridgeTool!,
-                  style: AppTypography.caption.copyWith(color: subtitleColor),
+                Container(
+                  width: 36.0,
+                  height: 36.0,
+                  decoration: BoxDecoration(
+                    color: c.brand.withValues(alpha: 0.12),
+                    borderRadius: AppRadius.brMd,
+                  ),
+                  child: Icon(
+                    Icons.swap_horiz,
+                    color: c.brandOnTint,
+                    size: 20.0,
+                  ),
                 ),
+                SizedBox(width: AppSpacing.space4),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        routeText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.body.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: c.textPrimary,
+                        ),
+                      ),
+                      SizedBox(height: AppSpacing.space2),
+                      Text(
+                        _dateFormat.format(tx.createdAt),
+                        style: AppTypography.caption.copyWith(
+                          color: c.textSubtitle,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                _buildStatusBadge(context, tx.status),
               ],
             ),
-            SizedBox(height: AppSpacing.space2),
-          ],
 
-          // 源链 tx hash（可点击跳转浏览器）
-          _buildTxHashRow(
-            context,
-            label: 'Tx',
-            hash: tx.txHash,
-            chainId: tx.fromChainId,
-          ),
+            SizedBox(height: AppSpacing.space4),
+            Divider(height: 1, color: c.border.withAlpha(60)),
+            SizedBox(height: AppSpacing.space4),
 
-          // 目标链 tx hash（完成后才有）
-          if (hasDestTx) ...[
-            SizedBox(height: AppSpacing.space2),
+            // 源 → 目标
+            _buildTransferRow(context, tx),
+
+            // 桥接协议
+            if (hasBridgeTool) ...[
+              SizedBox(height: AppSpacing.space4),
+              Row(
+                children: [
+                  Icon(
+                    Icons.link,
+                    size: AppSpacing.space6,
+                    color: c.textSubtitle,
+                  ),
+                  SizedBox(width: AppSpacing.space2),
+                  Flexible(
+                    child: Text(
+                      tx.bridgeTool!,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.caption.copyWith(
+                        color: c.textSubtitle,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+
+            // 源链 tx hash（可点击跳转浏览器）
             _buildTxHashRow(
               context,
-              label: 'Dest',
-              hash: tx.destinationTxHash!,
-              chainId: tx.toChainId,
+              label: 'Tx',
+              hash: tx.txHash,
+              chainId: tx.fromChainId,
             ),
-          ],
 
-          // 进行中时显示手动刷新按钮
-          if (isPending) ...[
-            SizedBox(height: AppSpacing.space4),
-            Align(
-              alignment: Alignment.centerRight,
-              // 44pt hit area around the unchanged small pill.
-              child: AppTapArea(
-                onTap: () => widget.provider.checkTransactionStatus(tx),
-                borderRadius: AppRadius.brSm,
-                child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.space4,
-                    vertical: AppSpacing.space2,
-                  ),
-                  decoration: BoxDecoration(
-                    // brandFill keeps the white label at >= 4.5:1.
-                    color: AppColorTokens.of(context).brandFill,
-                    borderRadius: AppRadius.brSm,
-                  ),
-                  child: Text(
-                    S.of(context).g_key_bridge_refresh,
-                    style: AppTypography.caption.copyWith(color: Colors.white),
-                  ),
+            // 目标链 tx hash（完成后才有）
+            if (hasDestTx) ...[
+              SizedBox(height: AppSpacing.space2),
+              _buildTxHashRow(
+                context,
+                label: 'Dest',
+                hash: tx.destinationTxHash!,
+                chainId: tx.toChainId,
+              ),
+            ],
+
+            // 进行中时显示手动刷新按钮
+            if (isPending) ...[
+              SizedBox(height: AppSpacing.space4),
+              Align(
+                alignment: Alignment.centerRight,
+                child: AppButton(
+                  label: S.of(context).g_key_bridge_refresh,
+                  variant: AppButtonVariant.secondary,
+                  expand: false,
+                  icon: Icons.refresh,
+                  onPressed: () => widget.provider.checkTransactionStatus(tx),
                 ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -273,30 +295,27 @@ class _BridgeHistoryPageState extends State<BridgeHistoryPage> {
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
     // brandOnTint: link text at >= 4.5:1 (plain brand is ~4.0:1).
     final blueColor = AppColorTokens.of(context).brandOnTint;
-    return InkWell(
+    return AppTapArea(
       onTap: () => _openExplorer(chainId, hash),
-      // Row grows from ~16 to 44pt so the link is a full target.
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: AppTouch.target),
-        child: Row(
-          children: [
-            Text(
-              '$label: ',
-              style: AppTypography.caption.copyWith(color: subtitleColor),
-            ),
-            Expanded(
-              child: Text(
-                shortenHashForDisplay(hash, prefixLen: 8),
-                style: AppTypography.caption.copyWith(
-                  color: blueColor,
-                  decoration: TextDecoration.underline,
-                ),
-                overflow: TextOverflow.ellipsis,
+      borderRadius: AppRadius.brSm,
+      child: Row(
+        children: [
+          Text(
+            '$label: ',
+            style: AppTypography.caption.copyWith(color: subtitleColor),
+          ),
+          Expanded(
+            child: Text(
+              shortenHashForDisplay(hash, prefixLen: 8),
+              style: AppTypography.caption.copyWith(
+                color: blueColor,
+                decoration: TextDecoration.underline,
               ),
+              overflow: TextOverflow.ellipsis,
             ),
-            Icon(Icons.open_in_new, size: AppSpacing.space6, color: blueColor),
-          ],
-        ),
+          ),
+          Icon(Icons.open_in_new, size: AppSpacing.space6, color: blueColor),
+        ],
       ),
     );
   }

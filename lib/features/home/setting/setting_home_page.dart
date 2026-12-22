@@ -46,14 +46,9 @@ class SettingHomePage extends ConsumerWidget {
   }
 
   Widget _settingCard(BuildContext context, {required Widget child}) {
-    return Container(
-      alignment: Alignment.centerLeft,
-      margin: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-      decoration: BoxDecoration(
-        borderRadius: AppRadius.brMd,
-        color: AppColorTokens.of(context).bgSurface,
-      ),
-      child: child,
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
+      child: AppCard(padding: EdgeInsets.zero, child: child),
     );
   }
 
@@ -165,6 +160,23 @@ class SettingHomePage extends ConsumerWidget {
                   onSelectionChanged: (selected) => ref
                       .read(miningEngineKindProvider.notifier)
                       .select(selected.single),
+                  style: ButtonStyle(
+                    side: WidgetStateProperty.all(BorderSide.none),
+                    backgroundColor: WidgetStateProperty.resolveWith((states) {
+                      return states.contains(WidgetState.selected)
+                          ? AppColorTokens.of(context).brandFill
+                          : AppColorTokens.of(context).disabledBg;
+                    }),
+                    foregroundColor: WidgetStateProperty.resolveWith((states) {
+                      final c = AppColorTokens.of(context);
+                      return states.contains(WidgetState.selected)
+                          ? c.onBrandFill
+                          : c.textSecondary;
+                    }),
+                    shape: WidgetStateProperty.all(
+                      RoundedRectangleBorder(borderRadius: AppRadius.brMd),
+                    ),
+                  ),
                 ),
               ],
             ),

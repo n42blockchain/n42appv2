@@ -16,60 +16,43 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
     BuildContext context,
     StakingProvider provider,
   ) {
-    final itemBg = AppColorTokens.of(context).bgSurface;
-    final subtitleColor = AppColorTokens.of(context).textSubtitle;
+    final subtitleColor = AppColorTokens.of(context).textSecondary;
     final mainText = AppColorTokens.of(context).textPrimary;
 
-    return Material(
-      // Card fill on the Material so the ripple is not hidden under it.
-      color: itemBg,
-      borderRadius: BorderRadius.circular(6.0),
-      child: InkWell(
-        onTap: () => _navigateToValidatorList(context, provider),
-        borderRadius: BorderRadius.circular(6.0),
-        child: Container(
-          padding: EdgeInsets.all(10.0),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(6.0),
-            border: Border.all(color: itemBg),
-          ),
-          child: Row(
-            children: [
-              if (provider.selectedValidator != null) ...[
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        provider.selectedValidator!.name,
-                        style: AppTypography.bodyStrong.copyWith(
-                          color: mainText,
-                        ),
-                      ),
-                      SizedBox(height: 2.0),
-                      Text(
-                        '${S.of(context).g_key_stake_commission}: ${provider.selectedValidator!.commission.toStringAsFixed(1)}% | ${S.of(context).g_key_stake_apy}: ${provider.selectedValidator!.apy.toStringAsFixed(1)}%',
-                        style: AppTypography.caption.copyWith(
-                          color: subtitleColor,
-                        ),
-                      ),
-                    ],
+    return AppCard(
+      onTap: () => _navigateToValidatorList(context, provider),
+      padding: EdgeInsets.all(AppSpacing.space4),
+      child: Row(
+        children: [
+          if (provider.selectedValidator != null) ...[
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    provider.selectedValidator!.name,
+                    style: AppTypography.bodyStrong.copyWith(color: mainText),
                   ),
-                ),
-              ] else ...[
-                Icon(Icons.account_balance, color: subtitleColor, size: 18.0),
-                SizedBox(width: 6.0),
-                Expanded(
-                  child: Text(
-                    S.of(context).g_key_stake_select_a_validator,
-                    style: AppTypography.body.copyWith(color: subtitleColor),
+                  SizedBox(height: 2.0),
+                  Text(
+                    '${S.of(context).g_key_stake_commission}: ${provider.selectedValidator!.commission.toStringAsFixed(1)}% | ${S.of(context).g_key_stake_apy}: ${provider.selectedValidator!.apy.toStringAsFixed(1)}%',
+                    style: AppTypography.caption.copyWith(color: subtitleColor),
                   ),
-                ),
-              ],
-              Icon(Icons.chevron_right, color: subtitleColor),
-            ],
-          ),
-        ),
+                ],
+              ),
+            ),
+          ] else ...[
+            Icon(Icons.account_balance, color: subtitleColor, size: 18.0),
+            SizedBox(width: 6.0),
+            Expanded(
+              child: Text(
+                S.of(context).g_key_stake_select_a_validator,
+                style: AppTypography.body.copyWith(color: subtitleColor),
+              ),
+            ),
+          ],
+          Icon(Icons.chevron_right, color: subtitleColor),
+        ],
       ),
     );
   }
@@ -180,19 +163,15 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
         child: Container(
           padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
           decoration: BoxDecoration(
-            color: isMax ? c.brandSubtle : Colors.transparent,
+            color: isMax ? c.brandFill : c.disabledBg,
             borderRadius: AppRadius.brMd,
-            border: Border.all(
-              color: isMax ? c.brand : c.border,
-              width: isMax ? 1.5 : 1,
-            ),
           ),
           child: Center(
             child: Text(
               label,
               style: AppTypography.caption.copyWith(
                 fontWeight: FontWeight.w700,
-                color: isMax ? c.brandOnTint : c.textSecondary,
+                color: isMax ? c.onBrandFill : c.textSecondary,
               ),
             ),
           ),

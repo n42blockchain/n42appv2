@@ -345,31 +345,14 @@ class _DeviceScanPageState extends State<DeviceScanPage>
   ) {
     return Padding(
       padding: EdgeInsets.all(AppSpacing.space8),
-      child: SizedBox(
-        width: double.infinity,
-        child: ElevatedButton(
-          onPressed: provider.isScanning ? _stopScan : _startScan,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: provider.isScanning
-                ? AppColorTokens.of(context).warning
-                : _blueColor(context),
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(6.0),
-            ),
-          ),
-          child: Text(
-            provider.isScanning
-                ? S.of(context).g_ui3_hw_stop_scan
-                : S.of(context).g_ui3_hw_scan_again,
-            // White on the orange fill is ~2.2:1; use the dark label.
-            style: AppTypography.headline.copyWith(
-              color: provider.isScanning
-                  ? AppColorTokens.of(context).onWarningFill
-                  : Colors.white,
-            ),
-          ),
-        ),
+      child: AppButton(
+        label: provider.isScanning
+            ? S.of(context).g_ui3_hw_stop_scan
+            : S.of(context).g_ui3_hw_scan_again,
+        variant: provider.isScanning
+            ? AppButtonVariant.warning
+            : AppButtonVariant.primary,
+        onPressed: provider.isScanning ? _stopScan : _startScan,
       ),
     );
   }
@@ -404,49 +387,30 @@ class _DeviceScanPageState extends State<DeviceScanPage>
   }
 
   void _showPermissionDialog() {
-    _showAlertDialog(
-      title: S.of(context).g_ui3_hw_bt_permission_title,
-      content: S.of(context).g_ui3_hw_bt_permission_message,
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(S.of(context).g_key_79),
-        ),
-        TextButton(
-          onPressed: () {
-            Navigator.pop(context);
-            _startScan();
-          },
-          child: Text(S.of(context).g_swap_key_6),
-        ),
-      ],
+    showDialog(
+      context: context,
+      builder: (ctx) => AppDialog(
+        title: S.of(context).g_ui3_hw_bt_permission_title,
+        message: S.of(context).g_ui3_hw_bt_permission_message,
+        cancelText: S.of(context).g_key_79,
+        confirmText: S.of(context).g_swap_key_6,
+        onCancel: () => Navigator.pop(ctx),
+        onConfirm: () {
+          Navigator.pop(ctx);
+          _startScan();
+        },
+      ),
     );
   }
 
   void _showBluetoothDisabledDialog() {
-    _showAlertDialog(
-      title: S.of(context).g_ui3_hw_bt_disabled_title,
-      content: S.of(context).g_ui3_hw_bt_disabled_message,
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(S.of(context).g_key_78),
-        ),
-      ],
-    );
-  }
-
-  void _showAlertDialog({
-    required String title,
-    required String content,
-    required List<Widget> actions,
-  }) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog.adaptive(
-        title: Text(title),
-        content: SingleChildScrollView(child: Text(content)),
-        actions: actions,
+      builder: (ctx) => AppDialog(
+        title: S.of(context).g_ui3_hw_bt_disabled_title,
+        message: S.of(context).g_ui3_hw_bt_disabled_message,
+        confirmText: S.of(context).g_key_78,
+        onConfirm: () => Navigator.pop(ctx),
       ),
     );
   }

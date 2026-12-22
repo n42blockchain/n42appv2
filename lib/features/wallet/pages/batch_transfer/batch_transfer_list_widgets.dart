@@ -124,10 +124,6 @@ class BatchTransferListItem extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColorTokens.of(context).bgSurface,
           borderRadius: AppRadius.brSm,
-          border: Border.all(
-            color: batchStatusColor(context, item.status).withAlpha(50),
-            width: 1,
-          ),
         ),
         child: Row(
           children: [

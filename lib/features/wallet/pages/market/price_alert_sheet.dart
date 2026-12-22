@@ -10,7 +10,6 @@ import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/pages/market/market_price_format_utils.dart';
 import 'package:n42_wallet/features/wallet/pages/market/price_alert_sheet_utils.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/services/coin_price_alert_service.dart';
 
@@ -272,9 +271,6 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                             label: S.of(context).g_alert_above,
                             selected: _alertAbove,
                             onTap: () => setState(() => _alertAbove = true),
-                            accentColor: accentColor,
-                            textColor: textColor,
-                            dividerColor: dividerColor,
                           ),
                         ),
                         SizedBox(width: AppSpacing.space2),
@@ -283,9 +279,6 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                             label: S.of(context).g_alert_below,
                             selected: !_alertAbove,
                             onTap: () => setState(() => _alertAbove = false),
-                            accentColor: accentColor,
-                            textColor: textColor,
-                            dividerColor: dividerColor,
                           ),
                         ),
                       ],
@@ -326,24 +319,18 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                           color: subColor,
                         ),
                         filled: true,
-                        fillColor: AppColorTokens.resolve(
-                          context,
-                          AppThemeKeys.itemBgColor2.name,
-                        ),
+                        fillColor: AppColorTokens.of(context).bgBase,
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: AppSpacing.space4,
                           vertical: AppSpacing.space4,
                         ),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                          borderRadius: AppRadius.brMd,
                           borderSide: BorderSide.none,
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                          borderSide: BorderSide(
-                            color: accentColor,
-                            width: 1.5,
-                          ),
+                          borderRadius: AppRadius.brMd,
+                          borderSide: BorderSide(color: accentColor, width: 1),
                         ),
                       ),
                     ),
@@ -389,51 +376,41 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
 }
 
 class _DirectionChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final Color accentColor;
-  final Color textColor;
-  final Color dividerColor;
-
   const _DirectionChip({
     required this.label,
     required this.selected,
     required this.onTap,
-    required this.accentColor,
-    required this.textColor,
-    required this.dividerColor,
   });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColorTokens.of(context);
+    final fg = selected ? colors.onBrandFill : colors.textSecondary;
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppRadius.brSm,
+        borderRadius: AppRadius.brPill,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          // >=44.0（44dp 触控红线）
           constraints: BoxConstraints(minHeight: AppTouch.target),
           alignment: Alignment.center,
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
+          // V3: no outline; fill color + check icon convey selection.
           decoration: BoxDecoration(
-            color: selected
-                ? accentColor.withAlpha(26)
-                : dividerColor.withAlpha(80),
-            border: Border.all(
-              color: selected ? accentColor : dividerColor,
-              width: selected ? 1.5 : 1,
-            ),
-            borderRadius: AppRadius.brSm,
+            color: selected ? colors.brandFill : colors.disabledBg,
+            borderRadius: AppRadius.brPill,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (selected) ...[
                 // 选中态配图标——不靠颜色单独传达（§2.6）
-                Icon(Icons.check, size: 14.0, color: accentColor),
+                Icon(Icons.check, size: 14.0, color: fg),
                 SizedBox(width: AppSpacing.space2),
               ],
               Flexible(
@@ -443,9 +420,7 @@ class _DirectionChip extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.body.copyWith(
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                    color: selected
-                        ? AppColorTokens.of(context).brandOnTint
-                        : textColor.withAlpha(153),
+                    color: fg,
                   ),
                 ),
               ),

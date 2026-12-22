@@ -204,9 +204,10 @@ class _AirdropHomePageState extends State<AirdropHomePage> {
               style: AppTypography.body.copyWith(color: colors.textSubtitle),
             ),
             SizedBox(height: AppSpacing.space16),
-            ElevatedButton.icon(
-              icon: const Icon(Icons.arrow_forward_rounded),
-              label: Text(S.of(context).g_key_batch_select_token),
+            AppButton(
+              icon: Icons.arrow_forward_rounded,
+              label: S.of(context).g_key_batch_select_token,
+              expand: false,
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -325,7 +326,6 @@ class _InlineWarning extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.warning.withValues(alpha: 0.12),
         borderRadius: AppRadius.brMd,
-        border: Border.all(color: colors.warning.withValues(alpha: 0.30)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -356,32 +356,18 @@ class _StatusView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppColorTokens.of(context);
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(AppSpacing.space16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 56, color: colors.textSubtitle),
-            SizedBox(height: AppSpacing.space8),
-            Text(
-              title,
-              style: AppTypography.headline.copyWith(color: colors.textPrimary),
-            ),
-            SizedBox(height: AppSpacing.space4),
-            Text(
-              detail,
-              textAlign: TextAlign.center,
-              style: AppTypography.bodySm.copyWith(color: colors.textSubtitle),
-            ),
-            if (onAction != null && actionLabel != null) ...[
-              SizedBox(height: AppSpacing.space12),
-              OutlinedButton(onPressed: onAction, child: Text(actionLabel!)),
-            ],
-          ],
-        ),
-      ),
+    return AppEmptyState(
+      icon: icon,
+      title: title,
+      message: detail,
+      action: onAction != null && actionLabel != null
+          ? AppButton(
+              label: actionLabel!,
+              variant: AppButtonVariant.secondary,
+              expand: false,
+              onPressed: onAction,
+            )
+          : null,
     );
   }
 }

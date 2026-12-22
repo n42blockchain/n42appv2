@@ -6,7 +6,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/bridge/models/bridge_models.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
@@ -75,56 +74,41 @@ class _BridgeSelectChainPageState extends State<BridgeSelectChainPage> {
       body: SafeArea(
         child: Column(
           children: [
-            // 搜索框
-            Container(
-              margin: EdgeInsets.all(AppSpacing.space8),
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-              decoration: BoxDecoration(
-                color: AppColorTokens.of(context).bgSurface,
-                borderRadius: AppRadius.brMd,
-              ),
-              child: TextField(
+            // 搜索框（V3 统一输入框）
+            Padding(
+              padding: EdgeInsets.all(AppSpacing.space8),
+              child: AppTextField(
                 controller: _searchController,
-                decoration: InputDecoration(
-                  hintText: S.of(context).g_key_bridge_search_chain,
-                  hintStyle: TextStyle(
-                    color: AppColorTokens.resolve(
-                      context,
-                      AppThemeKeys.textFieldHintColor.name,
-                    ),
-                  ),
-                  border: InputBorder.none,
-                  prefixIcon: Icon(
-                    Icons.search,
-                    color: AppColorTokens.of(context).textSubtitle,
-                  ),
-                  suffixIcon: _searchController.text.isNotEmpty
-                      ? IconButton(
-                          tooltip: S.of(context).g_a11y_clear_search,
-                          icon: const Icon(Icons.clear),
-                          onPressed: () {
-                            _searchController.clear();
-                            _filterChains('');
-                          },
-                        )
-                      : null,
-                ),
+                hint: S.of(context).g_key_bridge_search_chain,
                 onChanged: _filterChains,
+                suffix: _searchController.text.isNotEmpty
+                    ? AppTapArea(
+                        onTap: () {
+                          _searchController.clear();
+                          _filterChains('');
+                        },
+                        tooltip: S.of(context).g_a11y_clear_search,
+                        minSize: AppTouch.target,
+                        child: Icon(
+                          Icons.clear,
+                          color: AppColorTokens.of(context).textSubtitle,
+                        ),
+                      )
+                    : null,
               ),
             ),
 
             // 链列表
             Expanded(
               child: _filteredChains.isEmpty
-                  ? Center(
-                      child: Text(
-                        S.of(context).g_key_132, // No data
-                        style: AppTypography.body.copyWith(
-                          color: AppColorTokens.of(context).textSubtitle,
-                        ),
-                      ),
+                  ? AppEmptyState(
+                      icon: Icons.search_off_outlined,
+                      title: S.of(context).g_key_132,
                     )
                   : ListView.builder(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: AppSpacing.space8,
+                      ),
                       itemCount: _filteredChains.length,
                       itemBuilder: (context, index) {
                         final chain = _filteredChains[index];
@@ -152,8 +136,8 @@ class _BridgeSelectChainPageState extends State<BridgeSelectChainPage> {
       child: Center(
         child: Text(
           chain.name.substring(0, 1).toUpperCase(),
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: AppColorTokens.of(context).onBrandFill,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -166,24 +150,20 @@ class _BridgeSelectChainPageState extends State<BridgeSelectChainPage> {
     BridgeChain chain,
     bool isSelected,
   ) {
-    final blueColor = AppColorTokens.of(context).brand;
+    final c = AppColorTokens.of(context);
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space2,
-      ),
-      child: InkWell(
+      padding: EdgeInsets.only(bottom: AppSpacing.space4),
+      child: AppCard(
         onTap: () => Navigator.pop(context, chain),
-        borderRadius: AppRadius.brMd,
-        // Ink paints the fill on the Material so the ripple stays visible.
-        child: Ink(
+        padding: EdgeInsets.zero,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
           padding: EdgeInsets.all(AppSpacing.space4),
           decoration: BoxDecoration(
+            borderRadius: AppRadius.brXl,
             color: isSelected
-                ? blueColor.withAlpha(30)
-                : AppColorTokens.of(context).bgSurface,
-            borderRadius: AppRadius.brMd,
-            border: isSelected ? Border.all(color: blueColor, width: 2) : null,
+                ? c.brand.withValues(alpha: 0.08)
+                : Colors.transparent,
           ),
           child: Row(
             children: [
@@ -215,14 +195,14 @@ class _BridgeSelectChainPageState extends State<BridgeSelectChainPage> {
                       chain.name,
                       style: AppTypography.body.copyWith(
                         fontWeight: FontWeight.w600,
-                        color: AppColorTokens.of(context).textPrimary,
+                        color: c.textPrimary,
                       ),
                     ),
                     SizedBox(height: AppSpacing.space2),
                     Text(
                       chain.nativeToken,
                       style: AppTypography.bodySm.copyWith(
-                        color: AppColorTokens.of(context).textSubtitle,
+                        color: c.textSubtitle,
                       ),
                     ),
                   ],
@@ -231,7 +211,11 @@ class _BridgeSelectChainPageState extends State<BridgeSelectChainPage> {
 
               // 选中标记
               if (isSelected)
-                Icon(Icons.check_circle, color: blueColor, size: 20.0),
+                Icon(
+                  Icons.check_circle_rounded,
+                  color: c.brandOnTint,
+                  size: 20.0,
+                ),
             ],
           ),
         ),

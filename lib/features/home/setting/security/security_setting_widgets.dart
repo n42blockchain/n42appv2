@@ -66,7 +66,11 @@ extension on _SecuritySettingState {
                 ),
               ),
               SizedBox(width: AppSpacing.space4),
-              Icon(Icons.chevron_right, color: colors.textSubtitle),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: colors.textTertiary,
+                size: AppSpacing.space6,
+              ),
             ],
           ),
         ),
@@ -81,12 +85,8 @@ extension on _SecuritySettingState {
     bool enabled = true,
     Key? switchKey,
   }) {
-    final titleColor = AppColorTokens.resolve(
-      context,
-      enabled
-          ? AppThemeKeys.mainTextColor.name
-          : AppThemeKeys.itemSubtitleTextColor.name,
-    );
+    final colors = AppColorTokens.of(context);
+    final titleColor = enabled ? colors.textPrimary : colors.textSubtitle;
     return Container(
       // minHeight keeps two-line titles from clipping at large text sizes.
       constraints: BoxConstraints(minHeight: AppTouch.target),
@@ -103,10 +103,7 @@ extension on _SecuritySettingState {
             ),
             Switch.adaptive(
               key: switchKey,
-              activeTrackColor: AppColorTokens.resolve(
-                context,
-                AppThemeKeys.mainButtonBgColor.name,
-              ),
+              activeTrackColor: colors.brandFill,
               value: value,
               onChanged: enabled ? (v) => valueChange(v) : null,
             ),

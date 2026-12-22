@@ -6,7 +6,6 @@ import 'dart:async';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/utils/event_bus.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/api/coin_wallet_ops.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
@@ -21,7 +20,6 @@ import 'package:n42_wallet/features/wallet/pages/wallet_manage/wallet_manage_fla
 import 'package:n42_wallet/features/wallet/widgets/item_wallet.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/features/widgets/empty.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 
@@ -121,48 +119,17 @@ class _WalletManageState extends ConsumerState<WalletManage> {
     coinList = builtCoinList;
   }
 
-  void deleteWalletAlert() {
-    showDialog(
-      context: context,
-      builder: (ctx) {
-        final s = S.of(ctx);
-        final mainText = AppColorTokens.resolve(
-          ctx,
-          AppThemeKeys.mainTextColor.name,
-        );
-        final blueColor = AppColorTokens.resolve(
-          ctx,
-          AppThemeKeys.mainBlueColor.name,
-        );
-        final actionStyle = AppTypography.body.copyWith(color: blueColor);
-
-        return AlertDialog.adaptive(
-          title: Text(
-            s.g_face_3,
-            style: AppTypography.headline.copyWith(color: mainText),
-          ),
-          content: SingleChildScrollView(
-            child: Text(
-              s.g_key_192,
-              style: AppTypography.body.copyWith(color: mainText),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(s.g_key_79, style: actionStyle),
-            ),
-            TextButton(
-              onPressed: () {
-                deleteWallet();
-                Navigator.pop(ctx);
-              },
-              child: Text(s.g_key_78, style: actionStyle),
-            ),
-          ],
-        );
-      },
+  Future<void> deleteWalletAlert() async {
+    final s = S.of(context);
+    final ok = await AppDialog.confirm(
+      context,
+      title: s.g_face_3,
+      message: s.g_key_192,
+      confirmText: s.g_key_78,
+      cancelText: s.g_key_79,
+      danger: true,
     );
+    if (ok) deleteWallet();
   }
 
   Future<void> deleteWallet() async {
@@ -201,7 +168,10 @@ class _WalletManageState extends ConsumerState<WalletManage> {
         ],
       ),
       body: walletInfo == null
-          ? const EmptyView()
+          ? AppEmptyState(
+              icon: Icons.account_balance_wallet_outlined,
+              title: S.of(context).g_key_132,
+            )
           : Stack(
               children: [
                 Positioned.fill(
@@ -415,7 +385,12 @@ class _WalletManageState extends ConsumerState<WalletManage> {
   }
 
   Widget _buildCoinList(BuildContext context) {
-    if (coinList == null) return const EmptyView();
+    if (coinList == null) {
+      return AppEmptyState(
+        icon: Icons.account_balance_wallet_outlined,
+        title: S.of(context).g_key_132,
+      );
+    }
     return ListView.builder(
       itemCount: coinList!.length,
       shrinkWrap: true,

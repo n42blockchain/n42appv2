@@ -59,22 +59,25 @@ class _ChooseCoinsPageState extends ConsumerState<ChooseCoinsPage> {
         centerTitle: true,
         backgroundColor: AppColorTokens.of(context).bgBase,
         actions: [
-          IconButton(
-            onPressed: () {
+          AppTapArea(
+            onTap: () {
               if (isSearch) {
                 _searchData(controller.text.trim());
               } else {
                 setState(() => isSearch = true);
               }
             },
-            icon: Icon(Icons.search, size: AppSpacing.space12),
             tooltip: S.of(context).search,
+            child: Icon(Icons.search, size: AppSpacing.space12),
           ),
         ],
       ),
       body: SafeArea(
         child: mList.isEmpty
-            ? const Center(child: EmptyView())
+            ? AppEmptyState(
+                icon: Icons.search_off_rounded,
+                title: S.of(context).g_key_132,
+              )
             : ListView.builder(
                 itemCount: mList.length,
                 itemBuilder: (_, index) => _buildCoinItem(index),

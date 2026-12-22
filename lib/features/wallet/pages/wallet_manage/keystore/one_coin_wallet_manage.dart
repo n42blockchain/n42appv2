@@ -1,7 +1,6 @@
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/features/utils/regular.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/api/coin_wallet_ops.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
@@ -179,12 +178,9 @@ class _OneCoinWalletManageState extends ConsumerState<OneCoinWalletManage>
         .toList();
     final children = keyList.map((key) {
       final isSelected = widget.model.addrType == key;
-      final textColor = AppColorTokens.resolve(
-        context,
-        isSelected
-            ? AppThemeKeys.mainButtonBgColor.name
-            : AppThemeKeys.mainTextColor.name,
-      );
+      final textColor = isSelected
+          ? AppColorTokens.of(context).brandOnTint
+          : AppColorTokens.of(context).textPrimary;
       return InkWell(
         onTap: () async {
           if (!isSelected) {

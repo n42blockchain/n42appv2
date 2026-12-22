@@ -135,15 +135,15 @@ class _PerpsPageState extends State<PerpsPage>
                     }),
                     foregroundColor: WidgetStateProperty.resolveWith((states) {
                       return states.contains(WidgetState.selected)
-                          ? Colors.white
-                          : c.textSubtitle;
+                          ? c.onBrandFill
+                          : c.textSecondary;
                     }),
                     textStyle: WidgetStateProperty.all(
                       AppTypography.bodySm.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    side: WidgetStateProperty.all(BorderSide(color: c.border)),
+                    side: WidgetStateProperty.all(BorderSide.none),
                     padding: WidgetStateProperty.all(
                       EdgeInsets.symmetric(
                         horizontal: AppSpacing.space4,
@@ -199,7 +199,6 @@ class _PerpsPageState extends State<PerpsPage>
         decoration: BoxDecoration(
           color: c.warning.withValues(alpha: 0.10),
           borderRadius: AppRadius.brMd,
-          border: Border.all(color: c.warning.withValues(alpha: 0.28)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -238,15 +237,8 @@ class _PerpsPageState extends State<PerpsPage>
         horizontal: AppSpacing.space8,
         vertical: AppSpacing.space4,
       ),
-      child: Container(
+      child: AppCard(
         padding: EdgeInsets.symmetric(vertical: AppSpacing.space6),
-        decoration: BoxDecoration(
-          color: AppColorTokens.of(context).bgSurface,
-          borderRadius: AppRadius.brXl,
-          border: Border.all(
-            color: AppColorTokens.of(context).border.withValues(alpha: 0.6),
-          ),
-        ),
         child: Row(
           children: [
             Expanded(

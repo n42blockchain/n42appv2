@@ -14,7 +14,7 @@ import 'package:n42_wallet/features/earn/pages/earn_page.dart';
 /// 通用 UI 组件 mixin：收益卡片、功能卡片、工具项
 mixin EarnPageWidgetsMixin on ConsumerState<EarnPage> {
   // ──────────────────────────────────────────────────────────────────────────
-  //  总收益卡片
+  //  总收益卡片（与 Mining V3 hero 同款品牌 overlay 渐变）
   // ──────────────────────────────────────────────────────────────────────────
 
   Widget buildEarningsCard(BuildContext context, EarnState earnState) {
@@ -22,112 +22,115 @@ mixin EarnPageWidgetsMixin on ConsumerState<EarnPage> {
     final apyLabel = earnState.apyLoading
         ? S.of(context).g_key_earn_loading_apy
         : 'up to ${maxApy.toStringAsFixed(1)}% APY';
+    final c = AppColorTokens.of(context);
 
-    return Container(
-      margin: EdgeInsets.all(AppSpacing.space6),
-      padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF1565C0), Color(0xFF6A0DAD)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          stops: [0.0, 1.0],
-        ),
-        borderRadius: BorderRadius.circular(14.0),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF1565C0).withAlpha(70),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-            spreadRadius: 0,
-          ),
-        ],
+    Color shade(Color color) => Color.alphaBlend(
+      AppColorTokens.overlay.withValues(
+        alpha: color.computeLuminance() > .25 ? .6 : .2,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      color,
+    );
+
+    return Padding(
+      padding: EdgeInsets.all(AppSpacing.space6),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [shade(c.brand), shade(AppColorTokens.brandOnOverlay)],
+          ),
+          borderRadius: AppRadius.brXl,
+        ),
+        child: Padding(
+          padding: EdgeInsets.all(AppSpacing.space6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Flexible(
-                child: Text(
-                  S.of(context).g_key_earn_total_earnings,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.caption.copyWith(
-                    color: Colors.white.withAlpha(200),
-                  ),
-                ),
-              ),
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppSpacing.space4,
-                  vertical: AppSpacing.space2,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withAlpha(30),
-                  borderRadius: AppRadius.brMd,
-                ),
-                child: earnState.apyLoading
-                    ? SizedBox(
-                        width: 30.0,
-                        height: AppSpacing.space6,
-                        child: const LinearProgressIndicator(
-                          backgroundColor: Colors.transparent,
-                          color: Colors.white54,
-                        ),
-                      )
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.trending_up,
-                            color: Colors.greenAccent,
-                            size: 10.0,
-                          ),
-                          SizedBox(width: AppSpacing.space2),
-                          Text(
-                            apyLabel,
-                            style: AppTypography.captionSm.copyWith(
-                              color: Colors.greenAccent,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: Text(
+                      S.of(context).g_key_earn_total_earnings,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.caption.copyWith(
+                        color: AppColorTokens.onOverlaySecondary,
                       ),
+                    ),
+                  ),
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.space4,
+                      vertical: AppSpacing.space2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColorTokens.overlay.withValues(alpha: 0.24),
+                      borderRadius: AppRadius.brPill,
+                    ),
+                    child: earnState.apyLoading
+                        ? SizedBox(
+                            width: 30.0,
+                            height: AppSpacing.space6,
+                            child: LinearProgressIndicator(
+                              backgroundColor: Colors.transparent,
+                              color: AppColorTokens.onOverlayPrimary,
+                            ),
+                          )
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.trending_up,
+                                color: AppColorTokens.onOverlayPrimary,
+                                size: 12.0,
+                              ),
+                              SizedBox(width: AppSpacing.space2),
+                              Text(
+                                apyLabel,
+                                style: AppTypography.captionSm.copyWith(
+                                  color: AppColorTokens.onOverlayPrimary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                  ),
+                ],
               ),
-            ],
-          ),
-          SizedBox(height: AppSpacing.space4),
-          Text(
-            earnState.positionsLoading
-                ? '...'
-                : '\$${earnState.totalStakedUsd.toStringAsFixed(2)}',
-            style: AppTypography.displayLg.copyWith(
-              fontWeight: FontWeight.w600,
-              color: Colors.white,
-            ),
-          ),
-          SizedBox(height: AppSpacing.space4),
-          Row(
-            children: [
-              _buildEarningsStat(
-                S.of(context).g_key_stake_title,
+              SizedBox(height: AppSpacing.space4),
+              Text(
                 earnState.positionsLoading
                     ? '...'
                     : '\$${earnState.totalStakedUsd.toStringAsFixed(2)}',
-                Icons.account_balance,
+                style: AppTypography.displayLg.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: AppColorTokens.onOverlayPrimary,
+                ),
               ),
-              SizedBox(width: AppSpacing.space8),
-              _buildEarningsStat(
-                S.of(context).g_key_stake_rewards,
-                earnState.positionsLoading
-                    ? '...'
-                    : '\$${earnState.totalPendingRewardsUsd.toStringAsFixed(2)}',
-                Icons.stars,
+              SizedBox(height: AppSpacing.space4),
+              Row(
+                children: [
+                  _buildEarningsStat(
+                    S.of(context).g_key_stake_title,
+                    earnState.positionsLoading
+                        ? '...'
+                        : '\$${earnState.totalStakedUsd.toStringAsFixed(2)}',
+                    Icons.account_balance,
+                  ),
+                  SizedBox(width: AppSpacing.space8),
+                  _buildEarningsStat(
+                    S.of(context).g_key_stake_rewards,
+                    earnState.positionsLoading
+                        ? '...'
+                        : '\$${earnState.totalPendingRewardsUsd.toStringAsFixed(2)}',
+                    Icons.stars,
+                  ),
+                ],
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -136,7 +139,7 @@ mixin EarnPageWidgetsMixin on ConsumerState<EarnPage> {
     return Expanded(
       child: Row(
         children: [
-          Icon(icon, color: Colors.white.withAlpha(180), size: 14.0),
+          Icon(icon, color: AppColorTokens.onOverlaySecondary, size: 14.0),
           SizedBox(width: AppSpacing.space2),
           Flexible(
             child: Column(
@@ -145,7 +148,7 @@ mixin EarnPageWidgetsMixin on ConsumerState<EarnPage> {
                 Text(
                   label,
                   style: AppTypography.captionSm.copyWith(
-                    color: Colors.white.withAlpha(150),
+                    color: AppColorTokens.onOverlaySecondary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -154,7 +157,7 @@ mixin EarnPageWidgetsMixin on ConsumerState<EarnPage> {
                   value,
                   style: AppTypography.caption.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: Colors.white,
+                    color: AppColorTokens.onOverlayPrimary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -176,131 +179,59 @@ mixin EarnPageWidgetsMixin on ConsumerState<EarnPage> {
     required String title,
     required String subtitle,
     required IconData icon,
-    required List<Color> gradientColors,
     String? badge,
     VoidCallback? onTap,
   }) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadius.brMd,
-        // Ink paints the gradient on the Material so the ripple shows.
-        child: Ink(
-          width: 115.0,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: gradientColors,
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: AppRadius.brMd,
-            boxShadow: [
-              BoxShadow(
-                color: gradientColors[0].withAlpha(80),
-                blurRadius: 12,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: AppRadius.brMd,
-            child: Stack(
+    final c = AppColorTokens.of(context);
+    return AppCard(
+      onTap: onTap,
+      padding: EdgeInsets.all(AppSpacing.space4),
+      child: SizedBox(
+        width: 115.0,
+        height: 115.0,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                // 右上装饰圆
-                Positioned(
-                  right: -10.0,
-                  top: -10.0,
-                  child: Container(
-                    width: 50.0,
-                    height: 50.0,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withAlpha(18),
-                    ),
+                Container(
+                  width: AppSpacing.space12,
+                  height: AppSpacing.space12,
+                  decoration: BoxDecoration(
+                    color: c.brandSubtle,
+                    borderRadius: AppRadius.brMd,
                   ),
+                  child: Icon(icon, color: c.brandOnTint, size: 18.0),
                 ),
-                // 左下装饰圆
-                Positioned(
-                  left: -6.0,
-                  bottom: -6.0,
-                  child: Container(
-                    width: AppSpacing.space16,
-                    height: AppSpacing.space16,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withAlpha(10),
-                    ),
+                if (badge != null)
+                  AppBadge(label: badge, tone: AppBadgeTone.brand),
+              ],
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: AppTypography.bodyStrong.copyWith(
+                    color: c.textPrimary,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                // 主内容
-                Padding(
-                  padding: EdgeInsets.all(AppSpacing.space4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Container(
-                            width: AppSpacing.space12,
-                            height: AppSpacing.space12,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withAlpha(50),
-                              borderRadius: AppRadius.brMd,
-                            ),
-                            child: Icon(icon, color: Colors.white, size: 14.0),
-                          ),
-                          if (badge != null)
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: AppSpacing.space2,
-                                vertical: AppSpacing.space2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withAlpha(50),
-                                borderRadius: AppRadius.brMd,
-                              ),
-                              child: Text(
-                                badge,
-                                style: AppTypography.captionSm.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            style: AppTypography.body.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          SizedBox(height: AppSpacing.space2),
-                          Text(
-                            subtitle,
-                            style: AppTypography.captionSm.copyWith(
-                              color: Colors.white.withAlpha(200),
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ],
+                SizedBox(height: AppSpacing.space2),
+                Text(
+                  subtitle,
+                  style: AppTypography.captionSm.copyWith(
+                    color: c.textSecondary,
                   ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -318,7 +249,7 @@ mixin EarnPageWidgetsMixin on ConsumerState<EarnPage> {
     VoidCallback? onTap,
   }) {
     return Expanded(
-      child: InkWell(
+      child: AppTapArea(
         onTap: onTap,
         borderRadius: AppRadius.brMd,
         child: Column(
@@ -328,9 +259,8 @@ mixin EarnPageWidgetsMixin on ConsumerState<EarnPage> {
               width: 36.0,
               height: 36.0,
               decoration: BoxDecoration(
-                color: color.withAlpha(20),
+                color: color.withValues(alpha: 0.12),
                 borderRadius: AppRadius.brMd,
-                border: Border.all(color: color.withAlpha(40), width: 1),
               ),
               child: Icon(icon, color: color, size: AppSpacing.space8),
             ),

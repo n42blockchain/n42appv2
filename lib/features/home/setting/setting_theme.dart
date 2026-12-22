@@ -143,16 +143,12 @@ class SettingTheme extends ConsumerWidget {
                     ),
                   ),
                   if (!isDefault)
-                    TextButton(
+                    AppButton(
+                      label: S.of(context).g_theme_accent_reset,
+                      variant: AppButtonVariant.text,
+                      expand: false,
                       onPressed: () =>
                           ref.read(accentColorProvider.notifier).reset(),
-                      child: Text(
-                        S.of(context).g_theme_accent_reset,
-                        style: AppTypography.bodySm.copyWith(
-                          // 4.5:1 shade of the accent for small text.
-                          color: AppColorTokens.of(context).brandOnTint,
-                        ),
-                      ),
                     ),
                 ],
               ),
@@ -189,12 +185,6 @@ class SettingTheme extends ConsumerWidget {
                           decoration: BoxDecoration(
                             color: color,
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              color: selected
-                                  ? Colors.white
-                                  : Colors.transparent,
-                              width: 3,
-                            ),
                             boxShadow: selected
                                 ? [
                                     BoxShadow(
@@ -307,12 +297,22 @@ class _StylePresetCard extends StatelessWidget {
               : 164.0,
           padding: EdgeInsets.all(AppSpacing.space4),
           decoration: BoxDecoration(
-            color: c.bgSurface,
-            borderRadius: AppRadius.brLg,
-            border: Border.all(
-              color: selected ? preset.accent : c.border,
-              width: selected ? 2 : 1,
-            ),
+            color: selected
+                ? preset.accent.withValues(alpha: 0.10)
+                : c.bgSurface,
+            borderRadius: AppRadius.brXl,
+            border: Theme.of(context).brightness == Brightness.dark
+                ? Border.all(color: c.border)
+                : null,
+            boxShadow: Theme.of(context).brightness == Brightness.dark
+                ? null
+                : [
+                    BoxShadow(
+                      color: AppColorTokens.shadow.withValues(alpha: 0.08),
+                      offset: const Offset(0, 2),
+                      blurRadius: 8,
+                    ),
+                  ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

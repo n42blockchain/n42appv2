@@ -57,14 +57,10 @@ Widget buildLinksSection(
       children: [
         coinInfoSectionTitle(context, S.of(context).g_key_m_8),
         SizedBox(height: AppSpacing.space4),
-        Container(
+        AppCard(
           padding: EdgeInsets.symmetric(
             horizontal: AppSpacing.space8,
             vertical: AppSpacing.space2,
-          ),
-          decoration: BoxDecoration(
-            color: AppColorTokens.of(context).bgSurface,
-            borderRadius: AppRadius.brMd,
           ),
           child: Column(
             children: [
@@ -85,10 +81,10 @@ Widget _buildLinkRow(
   LinkItem item,
   void Function(BuildContext, String) openUrl,
 ) {
-  return InkWell(
+  return AppTapArea(
     onTap: () => openUrl(context, item.url),
     child: SizedBox(
-      height: AppTouch.scaled(96),
+      height: AppTouch.target,
       child: Row(
         children: [
           Image.asset(
@@ -146,10 +142,10 @@ Widget _buildBrowserRows(
         ),
       ),
       ...browsers.map(
-        (url) => InkWell(
+        (url) => AppTapArea(
           onTap: () => openUrl(context, url),
           child: SizedBox(
-            height: AppTouch.scaled(96),
+            height: AppTouch.target,
             child: Row(
               children: [
                 SizedBox(width: 35.0),

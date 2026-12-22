@@ -404,20 +404,12 @@ class _AlertConfigSheetState extends State<_AlertConfigSheet> {
     Color mainText,
     Color bgColor,
   ) {
-    final borderColor = _error.isNotEmpty
-        ? AppColorTokens.of(context).danger
-        : AppColorTokens.of(context).border;
-
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.space4,
         vertical: AppSpacing.space2,
       ),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: AppRadius.brSm,
-        border: Border.all(color: borderColor),
-      ),
+      decoration: BoxDecoration(color: bgColor, borderRadius: AppRadius.brSm),
       // A plain Row (no overlay) keeps the TextField focusable so the soft
       // keyboard opens and the caret shows when the value is tapped.
       child: Row(
@@ -533,11 +525,9 @@ class _DirectionButton extends StatelessWidget {
           constraints: BoxConstraints(minHeight: AppTouch.target),
           padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
           decoration: BoxDecoration(
-            color: selected ? color.withAlpha(30) : Colors.transparent,
-            border: Border.all(
-              color: selected ? color : AppColorTokens.of(context).border,
-              width: selected ? 1.5 : 1,
-            ),
+            color: selected
+                ? color.withValues(alpha: 0.12)
+                : AppColorTokens.of(context).disabledBg,
             borderRadius: AppRadius.brSm,
           ),
           child: Row(

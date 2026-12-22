@@ -39,7 +39,11 @@ class _HWNotConnectedView extends StatelessWidget {
             ),
           ),
           SizedBox(height: 10.0),
-          ElevatedButton(onPressed: onGoBack, child: Text(s.g_key_hw_go_back)),
+          AppButton(
+            label: s.g_key_hw_go_back,
+            expand: false,
+            onPressed: onGoBack,
+          ),
         ],
       ),
     );
@@ -148,14 +152,18 @@ class _HWCoinSelector extends StatelessWidget {
                     coin['symbol']!,
                     style: AppTypography.bodySm.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: isSelected ? Colors.white : textColor,
+                      color: isSelected
+                          ? AppColorTokens.of(context).onBrandFill
+                          : textColor,
                     ),
                   ),
                   SizedBox(width: AppSpacing.space2),
                   Text(
                     coin['name']!,
                     style: AppTypography.caption.copyWith(
-                      color: isSelected ? Colors.white70 : subtitle,
+                      color: isSelected
+                          ? AppColorTokens.of(context).onBrandFill
+                          : subtitle,
                     ),
                   ),
                 ],
@@ -232,9 +240,10 @@ class _HWEmptyAccountsView extends StatelessWidget {
             style: AppTypography.caption.copyWith(color: subtitle),
           ),
           SizedBox(height: 10.0),
-          ElevatedButton(
+          AppButton(
+            label: S.of(context).g_key_aa_retry,
+            expand: false,
             onPressed: onRetry,
-            child: Text(S.of(context).g_key_aa_retry),
           ),
         ],
       ),
@@ -255,14 +264,11 @@ class _HWLoadMoreButton extends StatelessWidget {
       padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
       child: isLoading
           ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
-          : TextButton(
+          : AppButton(
+              label: S.of(context).g_key_hw_load_more,
+              variant: AppButtonVariant.text,
+              expand: false,
               onPressed: onLoadMore,
-              child: Text(
-                S.of(context).g_key_hw_load_more,
-                style: AppTypography.bodySm.copyWith(
-                  color: _hwBlueColor(context),
-                ),
-              ),
             ),
     );
   }

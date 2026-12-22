@@ -2,11 +2,9 @@ import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/features/browser/api/browser_api.dart';
 import 'package:n42_wallet/features/browser/models/browser_history_model.dart';
 import 'package:n42_wallet/core/enums/load.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
-import 'package:n42_wallet/features/widgets/empty.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -91,22 +89,13 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
 
   Future<void> clearAllHistory() async {
     final s = S.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog.adaptive(
-        title: Text(s.g_browser_key19),
-        content: SingleChildScrollView(child: Text(s.g_browser_key20)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(s.g_key_79),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(s.g_key_78),
-          ),
-        ],
-      ),
+    final confirmed = await AppDialog.confirm(
+      context,
+      title: s.g_browser_key19,
+      message: s.g_browser_key20,
+      confirmText: s.g_key_78,
+      cancelText: s.g_key_79,
+      danger: true,
     );
     if (!mounted) return;
     if (confirmed != true) return;
@@ -157,23 +146,17 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
         text: s.g_browser_key18,
         actions: [
           if (historyList.isNotEmpty)
-            IconButton(
+            AppTapArea(
               tooltip: s.g_browser_key19,
-              onPressed: clearAllHistory,
-              icon: Icon(Icons.delete_sweep, color: mainText),
+              onTap: clearAllHistory,
+              child: Icon(Icons.delete_sweep, color: mainText),
             ),
         ],
       ),
       body: RefreshIndicator(
         onRefresh: refreshHistoryList,
-        backgroundColor: AppColorTokens.resolve(
-          context,
-          AppThemeKeys.mainButtonBgColor.name,
-        ),
-        color: AppColorTokens.resolve(
-          context,
-          AppThemeKeys.mainButtonTextColor.name,
-        ),
+        backgroundColor: AppColorTokens.of(context).bgSurface,
+        color: AppColorTokens.of(context).brandFill,
         displacement: 36.0,
         child: historyList.isEmpty ? _noDataWidget() : _listWidget(),
       ),
@@ -335,10 +318,15 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
   }
 
   Widget _noDataWidget() {
-    return EmptyView(
-      type: EmptyType.noData,
-      canRefresh: true,
-      onPressed: refreshHistoryList,
+    return AppEmptyState(
+      icon: Icons.history,
+      title: S.of(context).g_key_132,
+      action: AppButton(
+        label: S.of(context).g_key_retry,
+        variant: AppButtonVariant.secondary,
+        expand: false,
+        onPressed: refreshHistoryList,
+      ),
     );
   }
 }

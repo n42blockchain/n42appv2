@@ -18,22 +18,23 @@ extension _HardwareWalletPageWidgets on _HardwareWalletPageState {
   ) {
     final isConnected = provider.isConnected;
     final device = provider.currentDevice;
-    final itemBgColor = _themeColor(context, AppThemeKeys.itemBgColor);
-    final subtitleColor = _themeColor(
-      context,
-      AppThemeKeys.itemSubtitleTextColor,
-    );
-    final mainTextColor = _themeColor(context, AppThemeKeys.mainTextColor);
     final c = AppColorTokens.of(context);
-    final successColor = c.success;
+    final titleColor = isConnected
+        ? AppColorTokens.onOverlayPrimary
+        : c.textPrimary;
+    final subtitleColor = isConnected
+        ? AppColorTokens.onOverlaySecondary
+        : c.textSecondary;
 
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        color: isConnected ? successColor : itemBgColor,
-        borderRadius: AppRadius.brXl,
-        border: isConnected ? null : Border.all(color: c.border),
+    Color shade(Color color) => Color.alphaBlend(
+      AppColorTokens.overlay.withValues(
+        alpha: color.computeLuminance() > .25 ? .6 : .2,
       ),
+      color,
+    );
+
+    final Widget content = Padding(
+      padding: EdgeInsets.all(AppSpacing.space6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -45,13 +46,17 @@ extension _HardwareWalletPageWidgets on _HardwareWalletPageState {
                 width: AppSpacing.space16,
                 height: AppSpacing.space16,
                 decoration: BoxDecoration(
-                  color: isConnected ? Colors.white24 : c.brandSubtle,
+                  color: isConnected
+                      ? AppColorTokens.overlay.withValues(alpha: 0.24)
+                      : c.brandSubtle,
                   shape: BoxShape.circle,
                 ),
                 child: Center(
                   child: Icon(
                     _statusIcon(isConnected, device),
-                    color: isConnected ? Colors.white : c.brand,
+                    color: isConnected
+                        ? AppColorTokens.onOverlayPrimary
+                        : c.brandOnTint,
                     size: AppSpacing.space8,
                   ),
                 ),
@@ -67,7 +72,7 @@ extension _HardwareWalletPageWidgets on _HardwareWalletPageState {
                           : s.g_key_hw_not_connected_label,
                       style: AppTypography.headline.copyWith(
                         fontWeight: FontWeight.w600,
-                        color: isConnected ? Colors.white : mainTextColor,
+                        color: titleColor,
                       ),
                     ),
                     SizedBox(height: AppSpacing.space2),
@@ -76,25 +81,18 @@ extension _HardwareWalletPageWidgets on _HardwareWalletPageState {
                           ? device.typeDisplayName
                           : s.g_key_hw_not_connected,
                       style: AppTypography.bodySm.copyWith(
-                        color: isConnected ? Colors.white70 : subtitleColor,
+                        color: subtitleColor,
                       ),
                     ),
                   ],
                 ),
               ),
               if (isConnected)
-                ElevatedButton(
+                AppButton(
+                  label: s.g_key_hw_disconnect,
+                  variant: AppButtonVariant.secondary,
+                  expand: false,
                   onPressed: () => provider.disconnect(),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white24,
-                    foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppSpacing.space4,
-                      vertical: AppSpacing.space4,
-                    ),
-                    shape: RoundedRectangleBorder(borderRadius: AppRadius.brSm),
-                  ),
-                  child: Text(s.g_key_hw_disconnect),
                 ),
             ],
           ),
@@ -102,7 +100,7 @@ extension _HardwareWalletPageWidgets on _HardwareWalletPageState {
           // 已连接设备的操作按钮
           if (isConnected && device != null) ...[
             SizedBox(height: AppSpacing.space4),
-            const Divider(color: Colors.white24),
+            Divider(color: AppColorTokens.overlay.withValues(alpha: 0.24)),
             SizedBox(height: AppSpacing.space4),
             Row(
               children: [
@@ -131,6 +129,21 @@ extension _HardwareWalletPageWidgets on _HardwareWalletPageState {
         ],
       ),
     );
+
+    if (isConnected) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [shade(c.brand), shade(AppColorTokens.brandOnOverlay)],
+          ),
+          borderRadius: AppRadius.brXl,
+        ),
+        child: content,
+      );
+    }
+    return AppCard(padding: EdgeInsets.all(AppSpacing.space6), child: content);
   }
 
   IconData _statusIcon(bool isConnected, HardwareWalletDevice? device) {
@@ -155,18 +168,20 @@ extension _HardwareWalletPageWidgets on _HardwareWalletPageState {
           vertical: AppSpacing.space4,
         ),
         decoration: BoxDecoration(
-          color: Colors.white24,
+          color: AppColorTokens.overlay.withValues(alpha: 0.24),
           borderRadius: AppRadius.brSm,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: Colors.white, size: 14.0),
+            Icon(icon, color: AppColorTokens.onOverlayPrimary, size: 14.0),
             SizedBox(width: AppSpacing.space2),
             Flexible(
               child: Text(
                 label,
-                style: AppTypography.caption.copyWith(color: Colors.white),
+                style: AppTypography.caption.copyWith(
+                  color: AppColorTokens.onOverlayPrimary,
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -187,117 +202,95 @@ extension _HardwareWalletPageWidgets on _HardwareWalletPageState {
   ) {
     final isCurrentDevice = provider.currentDevice?.id == device.id;
     final isConnected = isCurrentDevice && provider.isConnected;
-    final blueColor = _themeColor(context, AppThemeKeys.mainBlueColor);
-    final mainTextColor = _themeColor(context, AppThemeKeys.mainTextColor);
-    final subtitleColor = _themeColor(
-      context,
-      AppThemeKeys.itemSubtitleTextColor,
-    );
+    final c = AppColorTokens.of(context);
 
-    return Container(
-      margin: EdgeInsets.only(bottom: 6.0),
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: _themeColor(context, AppThemeKeys.itemBgColor),
-        borderRadius: AppRadius.brMd,
-        border: isConnected
-            ? Border.all(color: AppColorTokens.of(context).success, width: 2)
-            : null,
-      ),
-      child: Row(
-        children: [
-          // 设备图标
-          Container(
-            width: 28.0,
-            height: 28.0,
-            decoration: BoxDecoration(
-              color: blueColor.withAlpha(30),
-              borderRadius: AppRadius.brMd,
-            ),
-            child: Center(
-              child: Icon(
-                _deviceIcon(device.type),
-                color: blueColor,
-                size: AppSpacing.space8,
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.space2),
+      child: AppCard(
+        padding: EdgeInsets.all(AppSpacing.space4),
+        child: Row(
+          children: [
+            // 设备图标
+            Container(
+              width: 28.0,
+              height: 28.0,
+              decoration: BoxDecoration(
+                color: c.brandSubtle,
+                borderRadius: AppRadius.brMd,
+              ),
+              child: Center(
+                child: Icon(
+                  _deviceIcon(device.type),
+                  color: c.brandOnTint,
+                  size: AppSpacing.space8,
+                ),
               ),
             ),
-          ),
 
-          SizedBox(width: AppSpacing.space4),
+            SizedBox(width: AppSpacing.space4),
 
-          // 设备信息
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        device.name,
-                        style: AppTypography.body.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: mainTextColor,
-                        ),
-                      ),
-                    ),
-                    if (isConnected)
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.space2,
-                          vertical: AppSpacing.space2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColorTokens.of(context).success
-                              .withAlpha(30),
-                          borderRadius: AppRadius.brSm,
-                        ),
+            // 设备信息
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
                         child: Text(
-                          s.g_key_hw_connected,
-                          style: AppTypography.captionSm.copyWith(
-                            color: AppColorTokens.of(context).success,
+                          device.name,
+                          style: AppTypography.body.copyWith(
                             fontWeight: FontWeight.w600,
+                            color: c.textPrimary,
                           ),
                         ),
                       ),
-                  ],
-                ),
-                SizedBox(height: AppSpacing.space2),
-                Text(
-                  device.typeDisplayName,
-                  style: AppTypography.caption.copyWith(color: subtitleColor),
-                ),
-                if (device.lastConnectedAt != null) ...[
+                      if (isConnected)
+                        AppBadge(
+                          label: s.g_key_hw_connected,
+                          tone: AppBadgeTone.success,
+                        ),
+                    ],
+                  ),
                   SizedBox(height: AppSpacing.space2),
                   Text(
-                    s.g_key_hw_last_connected(
-                      _formatDate(context, s, device.lastConnectedAt!),
+                    device.typeDisplayName,
+                    style: AppTypography.caption.copyWith(
+                      color: c.textSecondary,
                     ),
-                    style: AppTypography.caption.copyWith(color: subtitleColor),
                   ),
+                  if (device.lastConnectedAt != null) ...[
+                    SizedBox(height: AppSpacing.space2),
+                    Text(
+                      s.g_key_hw_last_connected(
+                        _formatDate(context, s, device.lastConnectedAt!),
+                      ),
+                      style: AppTypography.caption.copyWith(
+                        color: c.textSecondary,
+                      ),
+                    ),
+                  ],
                 ],
-              ],
-            ),
-          ),
-
-          // 操作按钮（未连接时显示）
-          if (!isConnected) ...[
-            IconButton(
-              tooltip: s.g_connect_key1,
-              onPressed: () =>
-                  _connectSavedDevice(context, s, provider, device),
-              icon: Icon(_connectionIcon(device.type), color: blueColor),
-            ),
-            IconButton(
-              tooltip: s.g_key_hw_remove_device,
-              onPressed: () => _showDeleteDialog(context, s, provider, device),
-              icon: Icon(
-                Icons.delete_outline,
-                color: AppColorTokens.of(context).danger,
               ),
             ),
+
+            // 操作按钮（未连接时显示）
+            if (!isConnected) ...[
+              IconButton(
+                tooltip: s.g_connect_key1,
+                onPressed: () =>
+                    _connectSavedDevice(context, s, provider, device),
+                icon: Icon(_connectionIcon(device.type), color: c.brandOnTint),
+              ),
+              IconButton(
+                tooltip: s.g_key_hw_remove_device,
+                onPressed: () =>
+                    _showDeleteDialog(context, s, provider, device),
+                icon: Icon(Icons.delete_outline, color: c.danger),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -370,55 +363,41 @@ extension _HardwareWalletPageWidgets on _HardwareWalletPageState {
   }) {
     final c = AppColorTokens.of(context);
 
-    return Material(
-      // Fill on the Material so the ripple is not hidden under it.
-      color: c.bgSurface,
-      borderRadius: AppRadius.brLg,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadius.brLg,
-        child: Container(
-          // Row grows to a full 44pt+ touch target.
-          constraints: BoxConstraints(minHeight: AppTouch.target),
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.space4,
-            vertical: AppSpacing.space4,
-          ),
-          child: Row(
-            children: [
-              // Tinted square badge gives each connection method its own
-              // visual anchor instead of a thin outlined form row.
-              Container(
-                width: AppSpacing.space12,
-                height: AppSpacing.space12,
-                decoration: BoxDecoration(
-                  color: c.brandSubtle,
-                  borderRadius: AppRadius.brMd,
-                ),
-                child: Center(
-                  child: Icon(icon, color: c.brand, size: AppSpacing.space6),
-                ),
+    return AppCard(
+      onTap: onTap,
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space4,
+        vertical: AppSpacing.space4,
+      ),
+      child: ConstrainedBox(
+        // Row grows to a full 44pt+ touch target.
+        constraints: BoxConstraints(minHeight: AppTouch.target),
+        child: Row(
+          children: [
+            // Tinted square badge gives each connection method its own
+            // visual anchor instead of a thin outlined form row.
+            Container(
+              width: AppSpacing.space12,
+              height: AppSpacing.space12,
+              decoration: BoxDecoration(
+                color: c.brandSubtle,
+                borderRadius: AppRadius.brMd,
               ),
-              SizedBox(width: AppSpacing.space4),
-              Expanded(
-                child: Text(
-                  label,
-                  style: AppTypography.bodyStrong.copyWith(
-                    color: c.textPrimary,
-                  ),
-                ),
+              child: Center(
+                child: Icon(icon, color: c.brand, size: AppSpacing.space6),
               ),
-              Icon(Icons.chevron_right, color: c.textTertiary, size: 14.0),
-            ],
-          ),
+            ),
+            SizedBox(width: AppSpacing.space4),
+            Expanded(
+              child: Text(
+                label,
+                style: AppTypography.bodyStrong.copyWith(color: c.textPrimary),
+              ),
+            ),
+            Icon(Icons.chevron_right, color: c.textTertiary, size: 14.0),
+          ],
         ),
       ),
     );
-  }
-
-  // ==================== Theme helper ====================
-
-  Color _themeColor(BuildContext context, AppThemeKeys key) {
-    return AppColorTokens.resolve(context, key.name);
   }
 }

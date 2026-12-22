@@ -47,10 +47,19 @@ class _BridgeHomePageState extends ConsumerState<BridgeHomePage>
       appBar: AppBarWidget(
         text: S.of(context).g_key_bridge_title,
         actions: [
-          IconButton(
-            tooltip: S.of(context).g_key_bridge_history,
-            icon: const Icon(Icons.history),
-            onPressed: openHistory,
+          Center(
+            child: AppTapArea(
+              onTap: openHistory,
+              tooltip: S.of(context).g_key_bridge_history,
+              child: Container(
+                margin: EdgeInsets.only(right: AppSpacing.space4),
+                child: Icon(
+                  Icons.history,
+                  color: AppColorTokens.of(context).brand,
+                  size: AppSpacing.space12,
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -67,14 +76,8 @@ class _BridgeHomePageState extends ConsumerState<BridgeHomePage>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // 源链选择卡
-                        buildChainCard(context, provider, isFrom: true),
-
-                        // 交换方向按钮
-                        buildSwapButton(context, provider),
-
-                        // 目标链选择卡
-                        buildChainCard(context, provider, isFrom: false),
+                        // From / To 共用一张 V3 兑换卡，中间以分割线 + 方向按钮连接
+                        buildExchangeCard(context, provider),
 
                         SizedBox(height: AppSpacing.space6),
 

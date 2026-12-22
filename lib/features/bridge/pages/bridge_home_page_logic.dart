@@ -264,71 +264,170 @@ mixin BridgeHomeLogicMixin on ConsumerState<BridgeHomePage> {
     List<BridgeToken> tokens,
     BridgeToken? selected,
   ) {
-    return showModalBottomSheet<BridgeToken>(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      backgroundColor: AppColorTokens.of(context).bgBase,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(10.0)),
-      ),
-      builder: (context) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.6,
-          minChildSize: 0.3,
-          maxChildSize: 0.9,
-          expand: false,
-          builder: (context, scrollController) {
-            return Column(
-              children: [
-                Padding(
-                  padding: EdgeInsets.all(AppSpacing.space8),
-                  child: Text(
-                    S.of(context).g_key_bridge_select_token,
-                    style: AppTypography.headline.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: AppColorTokens.of(context).textPrimary,
+    final searchCtrl = TextEditingController();
+    return showAppSheet<BridgeToken>(
+      context,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            final c = AppColorTokens.of(context);
+            final query = searchCtrl.text.trim().toLowerCase();
+            final filtered = query.isEmpty
+                ? tokens
+                : tokens
+                      .where(
+                        (t) =>
+                            t.symbol.toLowerCase().contains(query) ||
+                            t.name.toLowerCase().contains(query),
+                      )
+                      .toList();
+
+            return SizedBox(
+              height: MediaQuery.sizeOf(context).height * 0.68,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.space8,
+                      AppSpacing.space2,
+                      AppSpacing.space8,
+                      AppSpacing.space4,
+                    ),
+                    child: Text(
+                      S.of(context).g_key_bridge_select_token,
+                      style: AppTypography.headline.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: c.textPrimary,
+                      ),
                     ),
                   ),
-                ),
-                Expanded(
-                  child: ListView.builder(
-                    controller: scrollController,
-                    itemCount: tokens.length,
-                    itemBuilder: (context, index) {
-                      final token = tokens[index];
-                      final isSelected = selected?.address == token.address;
-                      return ListTile(
-                        leading: token.logoUri.isNotEmpty
-                            ? ClipRRect(
-                                borderRadius: AppRadius.brMd,
-                                child: Image.network(
-                                  token.logoUri,
-                                  width: AppSpacing.space12,
-                                  height: AppSpacing.space12,
-                                  errorBuilder: (ctx, err, stack) =>
-                                      const Icon(Icons.token),
-                                ),
-                              )
-                            : const Icon(Icons.token),
-                        title: Text(token.symbol),
-                        subtitle: Text(token.name),
-                        trailing: isSelected
-                            ? Icon(
-                                Icons.check,
-                                color: AppColorTokens.of(context).success,
-                              )
-                            : null,
-                        onTap: () => Navigator.pop(context, token),
-                      );
-                    },
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.space8,
+                    ),
+                    child: AppTextField(
+                      controller: searchCtrl,
+                      hint: S.of(context).g_key_dex_search_hint,
+                      onChanged: (_) => setState(() {}),
+                      suffix: searchCtrl.text.isNotEmpty
+                          ? AppTapArea(
+                              onTap: () {
+                                searchCtrl.clear();
+                                setState(() {});
+                              },
+                              tooltip: S.of(context).g_a11y_clear_search,
+                              minSize: AppTouch.target,
+                              child: Icon(Icons.clear, color: c.textSubtitle),
+                            )
+                          : null,
+                    ),
                   ),
-                ),
-              ],
+                  SizedBox(height: AppSpacing.space4),
+                  Expanded(
+                    child: filtered.isEmpty
+                        ? AppEmptyState(
+                            icon: Icons.search_off_outlined,
+                            title: S.of(context).g_key_132,
+                          )
+                        : ListView.separated(
+                            padding: EdgeInsets.all(AppSpacing.space8),
+                            itemCount: filtered.length,
+                            separatorBuilder: (_, _) =>
+                                SizedBox(height: AppSpacing.space4),
+                            itemBuilder: (context, index) {
+                              final token = filtered[index];
+                              final isSelected =
+                                  selected?.address == token.address;
+                              return AppCard(
+                                onTap: () => Navigator.pop(context, token),
+                                padding: EdgeInsets.all(AppSpacing.space4),
+                                child: Row(
+                                  children: [
+                                    ClipRRect(
+                                      borderRadius: AppRadius.brPill,
+                                      child: token.logoUri.isNotEmpty
+                                          ? Image.network(
+                                              token.logoUri,
+                                              width: 32.0,
+                                              height: 32.0,
+                                              errorBuilder: (ctx, err, stack) =>
+                                                  _TokenFallback(
+                                                    symbol: token.symbol,
+                                                  ),
+                                            )
+                                          : _TokenFallback(
+                                              symbol: token.symbol,
+                                            ),
+                                    ),
+                                    SizedBox(width: AppSpacing.space4),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            token.symbol,
+                                            style: AppTypography.body.copyWith(
+                                              fontWeight: FontWeight.w600,
+                                              color: c.textPrimary,
+                                            ),
+                                          ),
+                                          Text(
+                                            token.name,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: AppTypography.captionSm
+                                                .copyWith(
+                                                  color: c.textSubtitle,
+                                                ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    if (isSelected)
+                                      Icon(
+                                        Icons.check_circle_rounded,
+                                        color: c.success,
+                                        size: 20.0,
+                                      ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+                ],
+              ),
             );
           },
         );
       },
+    ).whenComplete(searchCtrl.dispose);
+  }
+}
+
+/// 代币图标缺失时的品牌色首字母占位。
+class _TokenFallback extends StatelessWidget {
+  const _TokenFallback({required this.symbol});
+
+  final String symbol;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColorTokens.of(context);
+    return Container(
+      width: 32.0,
+      height: 32.0,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: c.brandSubtle, shape: BoxShape.circle),
+      child: Text(
+        symbol.isEmpty ? '?' : symbol.substring(0, 1).toUpperCase(),
+        style: AppTypography.caption.copyWith(
+          color: c.brandOnTint,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
     );
   }
 }

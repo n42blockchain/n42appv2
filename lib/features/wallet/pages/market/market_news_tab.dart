@@ -57,9 +57,8 @@ class _NewsCard extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: tokens.brand.withValues(alpha: 0.10),
+        color: tokens.brandSubtle,
         borderRadius: AppRadius.brMd,
-        border: Border.all(color: tokens.border.withAlpha(60), width: 0.5),
       ),
       child: Icon(
         Icons.article_outlined,
@@ -99,103 +98,67 @@ class _NewsCard extends StatelessWidget {
         horizontal: AppSpacing.space8,
         vertical: AppSpacing.space2,
       ),
-      child: Material(
-        color: tokens.bgSurface,
-        borderRadius: AppRadius.brLg,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () {
-            final uri = Uri.tryParse(article.url);
-            if (uri != null &&
-                (uri.isScheme('https') || uri.isScheme('http'))) {
-              InAppBrowser.open(context, article.url);
-            }
-          },
-          borderRadius: AppRadius.brLg,
-          highlightColor: tokens.brand.withValues(alpha: 0.08),
-          child: Container(
-            padding: EdgeInsets.all(AppSpacing.space6),
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: tokens.border.withAlpha(50),
-                width: 0.5,
-              ),
-              borderRadius: AppRadius.brLg,
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _image(context),
-                SizedBox(width: AppSpacing.space6),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
+      child: AppCard(
+        onTap: () {
+          final uri = Uri.tryParse(article.url);
+          if (uri != null && (uri.isScheme('https') || uri.isScheme('http'))) {
+            InAppBrowser.open(context, article.url);
+          }
+        },
+        padding: EdgeInsets.all(AppSpacing.space6),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _image(context),
+            SizedBox(width: AppSpacing.space6),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    article.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.caption.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: textColor,
+                      height: 1.35,
+                    ),
+                  ),
+                  SizedBox(height: AppSpacing.space4),
+                  Row(
                     children: [
-                      Text(
-                        article.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.caption.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: textColor,
-                          height: 1.35,
+                      Flexible(
+                        child: AppBadge(
+                          label: article.sourceName,
+                          tone: AppBadgeTone.brand,
                         ),
                       ),
-                      SizedBox(height: AppSpacing.space4),
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: AppSpacing.space4,
-                                vertical: 1.0,
-                              ),
-                              decoration: BoxDecoration(
-                                color: tokens.brand.withValues(alpha: 0.10),
-                                borderRadius: AppRadius.brSm,
-                              ),
-                              child: Text(
-                                article.sourceName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.captionSm.copyWith(
-                                  color: tokens.brandOnTint,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: AppSpacing.space4),
-                          Text(
-                            article.timeAgo(),
-                            style: AppTypography.captionSm.copyWith(
-                              color: subColor,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ],
+                      SizedBox(width: AppSpacing.space4),
+                      Text(
+                        article.timeAgo(),
+                        style: AppTypography.captionSm.copyWith(
+                          color: subColor,
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
                     ],
                   ),
-                ),
-                SizedBox(width: AppSpacing.space4),
-                Container(
-                  width: AppSpacing.space6,
-                  height: AppSpacing.space6,
-                  decoration: BoxDecoration(
-                    color: tokens.bgBase,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.arrow_forward_ios,
-                    size: 7.0,
-                    color: subColor,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
+            SizedBox(width: AppSpacing.space4),
+            Container(
+              width: AppSpacing.space6,
+              height: AppSpacing.space6,
+              decoration: BoxDecoration(
+                color: tokens.bgBase,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.arrow_forward_ios, size: 7.0, color: subColor),
+            ),
+          ],
         ),
       ),
     );
@@ -214,13 +177,8 @@ class _NewsCardSkeleton extends StatelessWidget {
         horizontal: AppSpacing.space8,
         vertical: AppSpacing.space2,
       ),
-      child: Container(
+      child: AppCard(
         padding: EdgeInsets.all(AppSpacing.space6),
-        decoration: BoxDecoration(
-          color: tokens.bgSurface,
-          borderRadius: AppRadius.brLg,
-          border: Border.all(color: tokens.border.withAlpha(50), width: 0.5),
-        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

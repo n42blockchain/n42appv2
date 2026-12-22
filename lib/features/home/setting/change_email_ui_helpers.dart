@@ -61,18 +61,13 @@ Widget changeEmailResendRow({
   return Row(
     mainAxisAlignment: MainAxisAlignment.end,
     children: [
-      // TextButton 自带 48dp 最小命中区 + 禁用态（§5 触控红线）
-      TextButton(
+      AppButton(
+        label: countdown > 0
+            ? S.of(context).g_email_resend_countdown(countdown)
+            : S.of(context).g_email_resend,
+        variant: AppButtonVariant.text,
+        expand: false,
         onPressed: (countdown > 0 || loading) ? null : onTap,
-        child: Text(
-          countdown > 0
-              ? S.of(context).g_email_resend_countdown(countdown)
-              : S.of(context).g_email_resend,
-          style: AppTypography.caption.copyWith(
-            color: countdown > 0 ? subColor : accentColor,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
       ),
     ],
   );
@@ -91,23 +86,10 @@ Widget changeEmailPrimaryButton({
       minWidth: double.infinity,
       minHeight: AppTouch.scaled(96),
     ),
-    child: ElevatedButton(
-      onPressed: loading ? null : onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: AppContrast.fillForWhiteText(accentColor),
-        foregroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.brXl),
-      ),
-      child: loading
-          ? SizedBox(
-              width: AppSpacing.space4,
-              height: AppSpacing.space4,
-              child: const CircularProgressIndicator(
-                color: Colors.white,
-                strokeWidth: 2,
-              ),
-            )
-          : Text(label, style: AppTypography.bodyStrong),
+    child: AppButton(
+      label: label,
+      loading: loading,
+      onPressed: () async => onPressed(),
     ),
   );
 }
@@ -118,15 +100,11 @@ Widget changeEmailBackButton({
   required Color subColor,
 }) {
   return Center(
-    child: TextButton(
+    child: AppButton(
+      label: label,
+      variant: AppButtonVariant.text,
+      expand: false,
       onPressed: onPressed,
-      child: Text(
-        label,
-        style: AppTypography.captionSm.copyWith(
-          color: subColor,
-          fontWeight: FontWeight.w400,
-        ),
-      ),
     ),
   );
 }
@@ -154,20 +132,20 @@ InputDecoration changeEmailInputDeco({
       vertical: AppSpacing.space4,
     ),
     border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadius.sm),
+      borderRadius: AppRadius.brMd,
       borderSide: BorderSide.none,
     ),
     focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadius.sm),
-      borderSide: BorderSide(color: accentColor, width: 1.5),
+      borderRadius: AppRadius.brMd,
+      borderSide: BorderSide(color: accentColor, width: 1),
     ),
     errorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadius.sm),
-      borderSide: BorderSide(color: dangerColor, width: 1.5),
+      borderRadius: AppRadius.brMd,
+      borderSide: BorderSide(color: dangerColor, width: 1),
     ),
     focusedErrorBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadius.sm),
-      borderSide: BorderSide(color: dangerColor, width: 1.5),
+      borderRadius: AppRadius.brMd,
+      borderSide: BorderSide(color: dangerColor, width: 1),
     ),
   );
 }

@@ -48,10 +48,11 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      final currency = tester.widget<ListTile>(
-        find.ancestor(of: find.text('USD'), matching: find.byType(ListTile)),
+      final currency = find.ancestor(
+        of: find.text('USD'),
+        matching: find.byType(InkWell),
       );
-      expect(currency.onTap, isNull);
+      expect(currency, findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

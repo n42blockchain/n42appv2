@@ -135,16 +135,6 @@ class _SearchTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = AppColorTokens.of(context);
-    final textColor = tokens.textPrimary;
-    final subColor = tokens.textSecondary;
-    final fieldBorder = OutlineInputBorder(
-      borderRadius: AppRadius.brLg,
-      borderSide: BorderSide(color: tokens.border.withAlpha(60), width: 0.5),
-    );
-    final focusedBorder = OutlineInputBorder(
-      borderRadius: AppRadius.brLg,
-      borderSide: BorderSide(color: tokens.brand.withAlpha(140), width: 1),
-    );
 
     return Column(
       children: [
@@ -155,45 +145,27 @@ class _SearchTab extends StatelessWidget {
             AppSpacing.space8,
             AppSpacing.space2,
           ),
-          child: TextField(
+          child: AppTextField(
             key: const ValueKey<String>('market_search_input'),
             controller: controller,
             onChanged: onChanged,
-            style: AppTypography.caption.copyWith(
-              color: textColor,
-              fontWeight: FontWeight.w400,
-            ),
-            decoration: InputDecoration(
-              hintText: S.of(context).g_market_search_hint,
-              hintStyle: AppTypography.caption.copyWith(
-                color: subColor,
-                fontWeight: FontWeight.w400,
-              ),
-              prefixIcon: Icon(Icons.search, color: subColor, size: 12.0),
-              suffixIcon: controller.text.isNotEmpty
-                  ? IconButton(
-                      tooltip: MaterialLocalizations.of(context)
-                          .clearButtonTooltip,
-                      icon: Icon(Icons.clear, color: subColor, size: 11.0),
-                      onPressed: () {
-                        controller.clear();
-                        onChanged('');
-                      },
-                    )
-                  : null,
-              filled: true,
-              fillColor: tokens.bgSurface,
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.space6,
-                vertical: AppSpacing.space4,
-              ),
-              border: fieldBorder,
-              enabledBorder: fieldBorder,
-              disabledBorder: fieldBorder,
-              focusedBorder: focusedBorder,
-              errorBorder: fieldBorder,
-              focusedErrorBorder: focusedBorder,
-            ),
+            hint: S.of(context).g_market_search_hint,
+            prefix: Icon(Icons.search, color: tokens.textTertiary, size: 18.0),
+            suffix: controller.text.isNotEmpty
+                ? AppTapArea(
+                    tooltip: MaterialLocalizations.of(context)
+                        .clearButtonTooltip,
+                    onTap: () {
+                      controller.clear();
+                      onChanged('');
+                    },
+                    child: Icon(
+                      Icons.clear,
+                      color: tokens.textTertiary,
+                      size: 18.0,
+                    ),
+                  )
+                : null,
           ),
         ),
         Expanded(child: _buildBody(context)),
