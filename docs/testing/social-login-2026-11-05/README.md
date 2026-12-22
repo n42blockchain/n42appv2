@@ -289,6 +289,11 @@ Server identity/session implementation and deployment remain outstanding.
 
 ### Read-only Matrix registration compatibility check — 2026-11-07
 
+Current Facebook review follow-up is recorded in
+[2026-11-16 Meta review preparation](../social-login-2026-11-16-meta-review.md).
+It supersedes the older missing-deletion-instructions status above; native and
+ordinary non-role acceptance remain separate.
+
 - Public `m.si46.world/_matrix/federation/v1/version` reports Tuwunel 1.9.4.
 - GET `/_synapse/admin/v1/register` returns HTTP 200 with a nonce. The nonce value was not recorded. The shared-secret registration route must not be classified as absent based only on the server implementation name.
 - GET `/_matrix/client/versions` returns HTTP 200 with 27 advertised versions.
