@@ -45,7 +45,6 @@ void main() {
                 ),
                 ChatInputBar(
                   showVoiceButton: false,
-                  showQuickReplyButton: false,
                   showEmojiButton: false,
                   isMorePanelOpen: true,
                   onMorePressed: () {},
