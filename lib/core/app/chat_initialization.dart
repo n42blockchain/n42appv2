@@ -56,6 +56,10 @@ mixin ChatInitializationMixin<T extends ConsumerStatefulWidget>
     try {
       await purgePendingCancelledChatDataCompat();
 
+      // 明暗模式以宿主为唯一来源：聊天入口不得用自身存储的主题覆盖宿主，
+      // 聊天设置页也隐藏深浅模式选项，避免双重控制冲突。
+      N42Chat.hostControlsAppearance = true;
+
       const envChatGoogleClientId = String.fromEnvironment(
         'N42_CHAT_GOOGLE_CLIENT_ID',
       );
