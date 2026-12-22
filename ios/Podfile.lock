@@ -49,7 +49,7 @@ PODS:
   - Firebase/Messaging (12.19.3):
     - Firebase/CoreOnly
     - FirebaseMessaging (~> 12.19.0)
-  - firebase_analytics (13.1.0):
+  - firebase_analytics (13.0.1):
     - firebase_core
     - FirebaseAnalytics (~> 12.19.0)
     - Flutter
@@ -480,7 +480,7 @@ PODS:
     - Torus-fetchNodeDetails (~> 9.0)
     - Torus-utils (~> 11.0.0)
     - TorusSessionManager (~> 7.0.1)
-  - web3auth_flutter (8.0.0):
+  - web3auth_flutter (8.0.1):
     - Flutter
     - Torus-fetchNodeDetails (= 9.0.1)
     - Web3Auth (= 13.0.1)
@@ -836,7 +836,7 @@ SPEC CHECKSUMS:
   FBSDKLoginKit: 0e6d0df30ae0a5b33f33d9050ca10ca21e0da234
   file_picker_darwin: 4c2b9a50ea44cb3b071381ea0cf48591bdd80251
   Firebase: e3c5ab38229ae085490d02398d97b9f5374bbe6e
-  firebase_analytics: 265eecffd23abea7c79d2efb5f84094eb2767afa
+  firebase_analytics: 7e0ffff77143a7259fe7f637daa1b526fc5dd48f
   firebase_core: 3dfbdbe1869428da5f0f89dc721c4ab9998357ac
   firebase_crashlytics: 6e432b8f86a9ce50041960552178c027beeb257f
   firebase_messaging: ce26daf5b0a5b59b3819f438a39daf858a361ed5
@@ -944,7 +944,7 @@ SPEC CHECKSUMS:
   walletconnect_pay: f32ca9b9f5c9e29583072b082a6ef7b5d4e12288
   WalletCoreSwiftProtobuf: caaee8b8f74ee763d58cc0dd6bbe67eb83e8a82c
   Web3Auth: 8a90501dd3e712b20a11935c22763dcfdc4bdd19
-  web3auth_flutter: bf5bd54d75839db943cbb04b2d8041beda584625
+  web3auth_flutter: 98605d522468f163a9301a4dc6b0f84525b30534
   WebRTC-SDK: 71bce2be85c3082d24bbfd1a9930ea07d0c494c1
   webview_flutter_wkwebview: 8ebf4fded22593026f7dbff1fbff31ea98573c8d
   WechatOpenSDK-XCFramework: 996f8fe4f5ca9d75529546f7246da459ef31aa0d
