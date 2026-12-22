@@ -88,7 +88,6 @@ Widget encryptedPlaceholderFixture({Locale locale = const Locale('en')}) {
             ),
             ChatInputBar(
               showVoiceButton: false,
-              showQuickReplyButton: false,
               showEmojiButton: false,
               isMorePanelOpen: true,
               onMorePressed: () {},
