@@ -8,8 +8,10 @@ import 'package:n42_chat/n42_chat.dart';
 // ignore: implementation_imports
 import 'package:n42_chat/src/domain/repositories/auth_repository.dart';
 
+import '../../../core/app/matrix_environment.dart';
+
 /// 直播客户端使用的 Matrix homeserver。
-const String liveHomeserver = 'https://m.si46.world';
+const String liveHomeserver = matrixHomeserver;
 
 // 单飞（single-flight）守护：视频与弹幕会并发触发初始化/登录，
 // 必须共享同一个进行中的 Future，否则会重复匿名注册、产生多个账户/身份。

@@ -30,6 +30,8 @@ import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
 import 'package:n42_wallet/main.dart' show globalProviderContainer;
 import 'package:n42_chat/n42_chat.dart';
 
+import 'matrix_environment.dart';
+
 /// Mixin that handles N42Chat initialization, deep link routing,
 /// and auth status synchronization for the main app widget.
 mixin ChatInitializationMixin<T extends ConsumerStatefulWidget>
@@ -193,10 +195,10 @@ mixin ChatInitializationMixin<T extends ConsumerStatefulWidget>
           miniAppSecurity: resolveChatMiniAppSecurity(),
           // Actual uploads are also capped by the homeserver media policy.
           maxFileSize: 1024 * 1024 * 1024,
-          defaultHomeserver: 'https://m.si46.world',
+          defaultHomeserver: matrixHomeserver,
           enableEncryption: true,
           enablePushNotifications: true,
-          pushGatewayUrl: 'https://m.si46.world/_matrix/push/v1/notify',
+          pushGatewayUrl: '$matrixHomeserver/_matrix/push/v1/notify',
           pushAppId: pushAppId,
           enableGoogleLogin: chatSocialAuthConfig
               .supportsGoogleForCurrentPlatform(

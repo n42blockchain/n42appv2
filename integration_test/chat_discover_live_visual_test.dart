@@ -6,14 +6,16 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:n42_chat/l10n/app_localizations.dart';
+import 'package:n42_chat/l10n/app_localizations.dart' as chat_l10n;
 import 'package:n42_chat/src/presentation/pages/discover/discover_page.dart';
 import 'package:n42_chat/src/presentation/pages/profile/services_page.dart';
 import 'package:n42_wallet/features/live/domain/live_beauty_settings.dart';
 import 'package:n42_wallet/features/live/presentation/widgets/live_beauty_sheet.dart';
+import 'package:n42_wallet/generated/l10n.dart' as wallet_l10n;
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -52,6 +54,14 @@ void main() {
         builder: (_, _) => MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: ThemeData.dark(),
+          locale: const Locale('zh', 'TW'),
+          localizationsDelegates: const [
+            wallet_l10n.S.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: wallet_l10n.S.delegate.supportedLocales,
           home: Scaffold(
             backgroundColor: Colors.black,
             body: SafeArea(
@@ -66,10 +76,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('磨皮'), findsOneWidget);
-    expect(find.text('美白'), findsOneWidget);
-    expect(find.text('红润'), findsOneWidget);
-    expect(find.text('按住查看原图'), findsOneWidget);
+    final liveL10n = wallet_l10n.S.of(
+      tester.element(find.byType(LiveBeautySheet)),
+    );
+    expect(find.text(liveL10n.g_ui3_live_smooth), findsOneWidget);
+    expect(find.text(liveL10n.g_ui3_live_brighten), findsOneWidget);
+    expect(find.text(liveL10n.g_ui3_live_rosy), findsOneWidget);
+    expect(find.text(liveL10n.g_ui3_live_hold_compare), findsOneWidget);
     expect(tester.takeException(), isNull);
     await binding.takeScreenshot('chat-live-beauty');
   });
@@ -77,8 +90,8 @@ void main() {
 
 Widget _chatApp(Widget home) => MaterialApp(
   debugShowCheckedModeBanner: false,
-  localizationsDelegates: S.localizationsDelegates,
-  supportedLocales: S.supportedLocales,
+  localizationsDelegates: chat_l10n.S.localizationsDelegates,
+  supportedLocales: chat_l10n.S.supportedLocales,
   locale: const Locale('en'),
   theme: ThemeData.dark(),
   home: home,
