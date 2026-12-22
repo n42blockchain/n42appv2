@@ -2,7 +2,7 @@ name: n42_wallet
 description: "N42 Wallet - Enterprise cryptocurrency wallet application"
 publish_to: 'none'
 
-version: 2.5.5+73568
+version: 2.5.5+73569
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -66,14 +66,14 @@ dependencies:
   eip712: ^1.0.1  # 替换 eth_sig_util，支持 EIP-712 typed data signing
   web3dart: ^3.0.3
   # v8 requires an SPM-only iOS SDK; keep the working CocoaPods login integration.
-  web3auth_flutter: ^8.0.1
+  web3auth_flutter: ^7.0.1
   fast_base58: ^0.2.2
   bech32: ^0.2.2
   ffi: ^2.2.0
   crypto: ^3.0.7
   decimal: ^3.2.6
   pointycastle: ^4.0.0
-  blockchain_utils: ^8.0.1
+  blockchain_utils: ^7.1.0
   reown_walletkit: ^1.5.1
   reown_sign: ^1.4.1
   reown_core: ^1.5.1
@@ -133,7 +133,7 @@ dependencies:
   firebase_messaging: ^17.0.1
   firebase_messaging_platform_interface: ^4.10.0
   firebase_crashlytics: ^6.0.1
-  firebase_analytics: ^13.1.0
+  firebase_analytics: ^13.0.1
 
   # === Enterprise Architecture ===
   go_router: ^18.0.1
