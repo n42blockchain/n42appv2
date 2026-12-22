@@ -97,45 +97,61 @@ class _SplashPageState extends State<SplashPage>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFF1A237E), Color(0xFF101828)],
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            isDark
+                ? 'assets/splash/illustration-mobile-dark.webp'
+                : 'assets/splash/illustration-mobile.webp',
+            fit: BoxFit.cover,
           ),
-        ),
-        child: SafeArea(
-          child: AnimatedBuilder(
-            animation: _animationController,
-            builder: (context, child) {
-              return Opacity(
-                opacity: _fadeAnimation.value,
-                child: Transform.scale(
-                  scale: _scaleAnimation.value,
-                  child: child,
-                ),
-              );
-            },
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Spacer(flex: 2),
-                _buildLogo(),
-                SizedBox(height: AppSpacing.space12),
-                _buildTitle(),
-                SizedBox(height: AppSpacing.space4),
-                _SplashTagline(variant: _variant),
-                const Spacer(flex: 2),
-                _buildLoadingIndicator(),
-                _buildFooter(),
-              ],
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0x33000000),
+                  Color(0x66000000),
+                  Color(0xDD101828),
+                ],
+                stops: [0, 0.45, 1],
+              ),
             ),
           ),
-        ),
+          SafeArea(
+            child: AnimatedBuilder(
+              animation: _animationController,
+              builder: (context, child) {
+                return Opacity(
+                  opacity: _fadeAnimation.value,
+                  child: Transform.scale(
+                    scale: _scaleAnimation.value,
+                    child: child,
+                  ),
+                );
+              },
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Spacer(flex: 2),
+                  _buildLogo(),
+                  SizedBox(height: AppSpacing.space12),
+                  _buildTitle(),
+                  SizedBox(height: AppSpacing.space4),
+                  _SplashTagline(variant: _variant),
+                  const Spacer(flex: 2),
+                  _buildLoadingIndicator(),
+                  _buildFooter(),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
