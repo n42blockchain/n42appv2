@@ -19,6 +19,16 @@ Path(sys.argv[1]).write_text(json.dumps(manifest, indent=2) + '\n')
 PYCODE
 set +e
 "$flutter_bin" test --no-pub --reporter expanded \
+  test/core/network/rpc_failover_test.dart \
+  test/core/wallet/user_operation_receipt_test.dart \
+  test/features/wallet/services/aggregated_balance_reader_test.dart \
+  test/features/wallet/evm_transfer_receipt_verifier_test.dart \
+  test/features/wallet/data/transaction_history_repository_test.dart \
+  test/features/wallet/data/{stellar,cardano}_pending_history_test.dart \
+  test/features/payments \
+  test/features/hardware_wallet \
+  test/features/wallet/mpc/web3auth_mpc_provider_test.dart \
+  test/features/wallet/aa/{bundler_client_behavior,paymaster_select_page_chain_change}_test.dart \
   test/features/wallet/api/sender \
   test/features/wallet/provider \
   test/features/wallet/data/evm_broadcast_recovery_test.dart \
@@ -34,7 +44,7 @@ set +e
   test/features/wallet/wallet_backup \
   test/features/wallet/wallet_backup_payload_test.dart \
   test/core/security/secure_storage_test.dart \
-  test/features/aa/session_key_test.dart > "$output_dir/tests.log" 2>&1
+  test/features/aa > "$output_dir/tests.log" 2>&1
 test_exit=$?
 printf '%s\n' "$test_exit" > "$output_dir/tests.exit"
 "$flutter_bin" analyze --no-pub --no-fatal-infos > "$output_dir/analyze.log" 2>&1
