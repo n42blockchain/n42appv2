@@ -49,18 +49,18 @@ PODS:
   - Firebase/Messaging (12.19.3):
     - Firebase/CoreOnly
     - FirebaseMessaging (~> 12.19.0)
-  - firebase_analytics (13.0.1):
+  - firebase_analytics (13.1.0):
     - firebase_core
     - FirebaseAnalytics (~> 12.19.0)
     - Flutter
-  - firebase_core (5.1.0):
+  - firebase_core (5.2.0):
     - Firebase/CoreOnly (= 12.19.3)
     - Flutter
-  - firebase_crashlytics (6.0.1):
+  - firebase_crashlytics (6.1.0):
     - Firebase/Crashlytics (= 12.19.3)
     - firebase_core
     - Flutter
-  - firebase_messaging (17.0.1):
+  - firebase_messaging (17.1.0):
     - Firebase/Messaging (= 12.19.3)
     - firebase_core
     - Flutter
@@ -129,9 +129,9 @@ PODS:
     - Flutter
   - flutter_contacts (0.0.1):
     - Flutter
-  - flutter_edge_ai (2.5.6):
+  - flutter_edge_ai (2.7.2):
     - Flutter
-  - flutter_edge_ai_mediapipe (1.2.6):
+  - flutter_edge_ai_mediapipe (1.3.1):
     - Flutter
     - MediaPipeTasksGenAI (= 0.10.35)
     - MediaPipeTasksGenAIC (= 0.10.35)
@@ -320,7 +320,7 @@ PODS:
   - libwebp/sharpyuv (1.6.0)
   - libwebp/webp (1.6.0):
     - libwebp/sharpyuv
-  - livekit_client (2.13.2):
+  - livekit_client (2.14.0):
     - Flutter
     - flutter_webrtc
     - WebRTC-SDK (= 150.7871.04)
@@ -416,8 +416,9 @@ PODS:
   - quick_actions_ios (0.0.1):
     - Flutter
   - RecaptchaInterop (101.0.0)
-  - record_ios (2.0.0):
+  - record_darwin (2.0.0):
     - Flutter
+    - FlutterMacOS
   - saver_gallery (0.0.1):
     - Flutter
   - share_plus (0.0.1):
@@ -442,16 +443,16 @@ PODS:
   - SQLCipher/standard (4.10.0):
     - SQLCipher/common
   - SSZipArchive (2.6.0)
-  - Torus-fetchNodeDetails (8.0.1):
+  - Torus-fetchNodeDetails (9.0.1):
     - BigInt (~> 5.2.0)
-  - Torus-utils (10.0.1):
+  - Torus-utils (11.0.0):
     - curvelib.swift (~> 2.0.0)
-    - Torus-fetchNodeDetails (~> 8.0.1)
-  - TorusSessionManager (6.1.0):
+    - Torus-fetchNodeDetails (~> 9.0)
+  - TorusSessionManager (7.0.1):
     - curvelib.swift (~> 2.0.0)
     - KeychainSwift (~> 20.0.0)
-  - TrustWalletCore (4.9.3):
-    - WalletCoreSwiftProtobuf (= 4.9.3)
+  - TrustWalletCore (4.10.0):
+    - WalletCoreSwiftProtobuf (= 4.10.0)
   - twitter_login (0.0.1):
     - Flutter
   - url_launcher_ios (0.0.1):
@@ -469,18 +470,20 @@ PODS:
   - walletconnect_pay (0.0.1):
     - Flutter
     - YttriumWrapper (= 0.10.59)
-  - WalletCoreSwiftProtobuf (4.9.3)
-  - Web3Auth (12.0.1):
+  - WalletCoreSwiftProtobuf (4.10.0)
+  - Web3Auth (13.0.1):
     - AnalyticsSwiftCocoapod (~> 1.8.0)
     - BigInt (~> 5.2.0)
     - curvelib.swift (~> 2.0.0)
     - JWTDecode (~> 3.3.0)
     - KeychainSwift (~> 20.0.0)
-    - Torus-utils (~> 10.0.1)
-    - TorusSessionManager (~> 6.1.0)
-  - web3auth_flutter (7.0.1):
+    - Torus-fetchNodeDetails (~> 9.0)
+    - Torus-utils (~> 11.0.0)
+    - TorusSessionManager (~> 7.0.1)
+  - web3auth_flutter (8.0.0):
     - Flutter
-    - Web3Auth (~> 12.0.1)
+    - Torus-fetchNodeDetails (= 9.0.1)
+    - Web3Auth (= 13.0.1)
   - WebRTC-SDK (150.7871.04)
   - webview_flutter_wkwebview (0.0.1):
     - Flutter
@@ -556,13 +559,16 @@ DEPENDENCIES:
   - photo_manager (from `.symlinks/plugins/photo_manager/darwin`)
   - pro_image_editor (from `.symlinks/plugins/pro_image_editor/darwin`)
   - quick_actions_ios (from `.symlinks/plugins/quick_actions_ios/ios`)
-  - record_ios (from `.symlinks/plugins/record_ios/ios`)
+  - record_darwin (from `.symlinks/plugins/record_darwin/darwin`)
   - saver_gallery (from `.symlinks/plugins/saver_gallery/ios`)
   - share_plus (from `.symlinks/plugins/share_plus/ios`)
   - shared_preferences_foundation (from `.symlinks/plugins/shared_preferences_foundation/darwin`)
   - sign_in_with_apple (from `.symlinks/plugins/sign_in_with_apple/darwin`)
   - sqflite_darwin (from `.symlinks/plugins/sqflite_darwin/darwin`)
   - sqflite_sqlcipher (from `.symlinks/plugins/sqflite_sqlcipher/ios`)
+  - Torus-fetchNodeDetails (from `NativeDependencies/Torus-fetchNodeDetails.podspec`)
+  - Torus-utils (from `https://github.com/torusresearch/torus-utils-swift.git`, tag `11.0.0`)
+  - TorusSessionManager (from `https://github.com/Web3Auth/session-manager-swift.git`, tag `7.0.1`)
   - TrustWalletCore (from `NativeDependencies/TrustWalletCore.podspec`)
   - twitter_login (from `.symlinks/plugins/twitter_login/ios`)
   - url_launcher_ios (from `.symlinks/plugins/url_launcher_ios/ios`)
@@ -572,6 +578,7 @@ DEPENDENCIES:
   - wakelock_plus (from `.symlinks/plugins/wakelock_plus/ios`)
   - walletconnect_pay (from `.symlinks/plugins/walletconnect_pay/ios`)
   - WalletCoreSwiftProtobuf (from `NativeDependencies/WalletCoreSwiftProtobuf.podspec`)
+  - Web3Auth (from `https://github.com/web3auth/web3auth-swift-sdk.git`, tag `13.0.1`)
   - web3auth_flutter (from `.symlinks/plugins/web3auth_flutter/ios`)
   - webview_flutter_wkwebview (from `.symlinks/plugins/webview_flutter_wkwebview/darwin`)
 
@@ -620,10 +627,6 @@ SPEC REPOS:
     - Sovran
     - SQLCipher
     - SSZipArchive
-    - Torus-fetchNodeDetails
-    - Torus-utils
-    - TorusSessionManager
-    - Web3Auth
     - WebRTC-SDK
     - WechatOpenSDK-XCFramework
     - YttriumWrapper
@@ -755,8 +758,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/pro_image_editor/darwin"
   quick_actions_ios:
     :path: ".symlinks/plugins/quick_actions_ios/ios"
-  record_ios:
-    :path: ".symlinks/plugins/record_ios/ios"
+  record_darwin:
+    :path: ".symlinks/plugins/record_darwin/darwin"
   saver_gallery:
     :path: ".symlinks/plugins/saver_gallery/ios"
   share_plus:
@@ -769,6 +772,14 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/sqflite_darwin/darwin"
   sqflite_sqlcipher:
     :path: ".symlinks/plugins/sqflite_sqlcipher/ios"
+  Torus-fetchNodeDetails:
+    :podspec: NativeDependencies/Torus-fetchNodeDetails.podspec
+  Torus-utils:
+    :git: https://github.com/torusresearch/torus-utils-swift.git
+    :tag: 11.0.0
+  TorusSessionManager:
+    :git: https://github.com/Web3Auth/session-manager-swift.git
+    :tag: 7.0.1
   TrustWalletCore:
     :podspec: NativeDependencies/TrustWalletCore.podspec
   twitter_login:
@@ -787,10 +798,24 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/walletconnect_pay/ios"
   WalletCoreSwiftProtobuf:
     :podspec: NativeDependencies/WalletCoreSwiftProtobuf.podspec
+  Web3Auth:
+    :git: https://github.com/web3auth/web3auth-swift-sdk.git
+    :tag: 13.0.1
   web3auth_flutter:
     :path: ".symlinks/plugins/web3auth_flutter/ios"
   webview_flutter_wkwebview:
     :path: ".symlinks/plugins/webview_flutter_wkwebview/darwin"
+
+CHECKOUT OPTIONS:
+  Torus-utils:
+    :git: https://github.com/torusresearch/torus-utils-swift.git
+    :tag: 11.0.0
+  TorusSessionManager:
+    :git: https://github.com/Web3Auth/session-manager-swift.git
+    :tag: 7.0.1
+  Web3Auth:
+    :git: https://github.com/web3auth/web3auth-swift-sdk.git
+    :tag: 13.0.1
 
 SPEC CHECKSUMS:
   AnalyticsSwiftCocoapod: cc3e4d4e381a080c89a6f5f56845577c298bc627
@@ -811,10 +836,10 @@ SPEC CHECKSUMS:
   FBSDKLoginKit: 0e6d0df30ae0a5b33f33d9050ca10ca21e0da234
   file_picker_darwin: 4c2b9a50ea44cb3b071381ea0cf48591bdd80251
   Firebase: e3c5ab38229ae085490d02398d97b9f5374bbe6e
-  firebase_analytics: 7e0ffff77143a7259fe7f637daa1b526fc5dd48f
-  firebase_core: 80d50cac10fc9dff2597c55ed43e296d9a0bc90a
-  firebase_crashlytics: a2af9cc2455b53c53af479e7712711a2758e9f99
-  firebase_messaging: 378a914df459aea513c6642ebb531fe7d7200c94
+  firebase_analytics: 265eecffd23abea7c79d2efb5f84094eb2767afa
+  firebase_core: 3dfbdbe1869428da5f0f89dc721c4ab9998357ac
+  firebase_crashlytics: 6e432b8f86a9ce50041960552178c027beeb257f
+  firebase_messaging: ce26daf5b0a5b59b3819f438a39daf858a361ed5
   FirebaseAnalytics: e9f8c369447e453da23f0455a06e4910bad10de0
   FirebaseCore: ab948de5d99e69aeed3cd6f5ace263ce795b2559
   FirebaseCoreExtension: 201c78d7491a273d61d8afbf491214276a951e6d
@@ -827,8 +852,8 @@ SPEC CHECKSUMS:
   Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
   flutter_callkit_incoming: b2eaad1ac106ac4c78b4b9827f7e181767438dea
   flutter_contacts: 2ec1d6b62ca2869c3bbb3871bd74d4e3ef157135
-  flutter_edge_ai: 94f48b0ab04d980be6635be8b5d626d32c7507fc
-  flutter_edge_ai_mediapipe: 627b93d76406e976d58a73a13552f86ef18c4be4
+  flutter_edge_ai: 1a5a0553c250f0c5ecb5acf5e40edb44aca57026
+  flutter_edge_ai_mediapipe: a6c58e1ad8b50882ed8d3b3258f93751c3f1b467
   flutter_facebook_auth: 70c89fd428090ad550fbf87580292e57a8eccd1a
   flutter_local_notifications: 643a3eda1ce1c0599413ca31672536d423dee214
   flutter_mining: f52eca3bf550343500995599625ca479ae83b557
@@ -865,7 +890,7 @@ SPEC CHECKSUMS:
   KeychainSwift: 0ce6a4d13f7228054d1a71bb1b500448fb2ab837
   large_file_handler: 0a9dfa3e7c1f2eececae5d2d938ad31be10250ae
   libwebp: af5937a13536ef73f3784d69cc342b98961acf33
-  livekit_client: 01ed81cfefe91ab3a55835250fa7ae353016817e
+  livekit_client: f3d9b15bf2131abeed4f0a26a4e837e3dd7d99aa
   local_auth_darwin: c3ee6cce0a8d56be34c8ccb66ba31f7f180aaebb
   MediaPipeTasksGenAI: e311d919ab79b2e615e381b65ad271b2c2617312
   MediaPipeTasksGenAIC: fee4ffd93e57fd2022287bcce0340b3c68b537be
@@ -896,7 +921,7 @@ SPEC CHECKSUMS:
   PromisesSwift: 217dea0fd5d2ad65222a109c48698add13cc1c5b
   quick_actions_ios: 500fcc11711d9f646739093395c4ae8eec25f779
   RecaptchaInterop: 11e0b637842dfb48308d242afc3f448062325aba
-  record_ios: 390a30c7caaf8b5d0fb1cb1d2fd5064b48b4520c
+  record_darwin: 4af4f79edec94b4b8356a7a43b0def39d807d3ea
   saver_gallery: 44507a28b0ace1a0446473fb8cbd36179402f5af
   share_plus: eccd7beb7cea61271aeed1800e8ccb2b952c0c7f
   shared_preferences_foundation: a7c3904f2dedb3701dd1903cb152ef5e7df92422
@@ -906,10 +931,10 @@ SPEC CHECKSUMS:
   sqflite_sqlcipher: 8e5bdaae6b2c254f8a277a564f07bc4e2a8642a3
   SQLCipher: eb79c64049cb002b4e9fcb30edb7979bf4706dfc
   SSZipArchive: 8a6ee5677c8e304bebc109e39cf0da91ccef22ea
-  Torus-fetchNodeDetails: 0ae97719263ee98f5bf5549a86464eea38a828f3
-  Torus-utils: 7c53a9c71663c2f458bfdcf1a380d7a5b88f9632
-  TorusSessionManager: cd2de693425cefb976c7bca42a45964297d8c2cc
-  TrustWalletCore: 60bc4ff2baaebc1d01cd845ff296d9eeb6a127e7
+  Torus-fetchNodeDetails: 7c4c192d3b97b1ab2573e53093765c49a51c148a
+  Torus-utils: 2bddea7288db4d6799713c80f599f788056b3887
+  TorusSessionManager: c790d0dbc86b6499afeed947ef92b645463ccd6c
+  TrustWalletCore: 52549671025a8b57dbb76c8aa4c0d848686ae80d
   twitter_login: ea7069c8a3f4d3d786fae20495352c5e99926f03
   url_launcher_ios: 7a95fa5b60cc718a708b8f2966718e93db0cef1b
   video_compress: f2133a07762889d67f0711ac831faa26f956980e
@@ -917,14 +942,14 @@ SPEC CHECKSUMS:
   video_thumbnail: b637e0ad5f588ca9945f6e2c927f73a69a661140
   wakelock_plus: d4ca1e4e4bc9de42cb55d57b5bdc158af318e3c6
   walletconnect_pay: f32ca9b9f5c9e29583072b082a6ef7b5d4e12288
-  WalletCoreSwiftProtobuf: be3fec8d321af4fc5ca333695fb38bbce4d383cc
-  Web3Auth: 5459b2d5bcdb150c5e84c7229639422cba684814
-  web3auth_flutter: 3c8ec5760dccbc0a3e4fc0c09000ae9eaae1c9d2
+  WalletCoreSwiftProtobuf: caaee8b8f74ee763d58cc0dd6bbe67eb83e8a82c
+  Web3Auth: 8a90501dd3e712b20a11935c22763dcfdc4bdd19
+  web3auth_flutter: bf5bd54d75839db943cbb04b2d8041beda584625
   WebRTC-SDK: 71bce2be85c3082d24bbfd1a9930ea07d0c494c1
   webview_flutter_wkwebview: 8ebf4fded22593026f7dbff1fbff31ea98573c8d
   WechatOpenSDK-XCFramework: 996f8fe4f5ca9d75529546f7246da459ef31aa0d
   YttriumWrapper: 64983f0edbf609b800ac3074010224fc5341aaeb
 
-PODFILE CHECKSUM: 5253623e9071ddda92625dcdd554d2db131c927b
+PODFILE CHECKSUM: 05ceb6f7a6e71dcf8a219baacbe658d6c616505a
 
 COCOAPODS: 1.17.0

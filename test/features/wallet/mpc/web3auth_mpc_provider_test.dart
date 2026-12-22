@@ -140,6 +140,7 @@ void main() {
       final login = calls.singleWhere((call) => call.method == 'connectTo');
       final params = jsonDecode(login.arguments as String) as Map;
       expect(params['authConnection'], entry.value);
+      expect(params['mfaLevel'], isNull);
       expect(params['extraLoginOptions']['login_hint'], 'user@example.test');
       expect(await provider.getRecoveryFactors(), contains('google: User'));
     });
