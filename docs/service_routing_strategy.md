@@ -80,7 +80,7 @@ control.
 
 ### Paid aggregator / enhanced gateway routes
 
-- TokenView enhanced endpoints
+- chain data provider enhanced endpoints
 - Custom explorer aggregation
 - Account abstraction bundler if you want centralized abuse control
 

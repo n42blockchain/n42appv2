@@ -315,9 +315,9 @@ lib/features/wallet/api/sender/xtz_sender.dart
 lib/features/wallet/api/sender/zil_sender.dart
 lib/features/wallet/api/token/eth_token_api.dart
 lib/features/wallet/api/token/trx_token_api.dart
-lib/features/wallet/api/token_view_api.dart
-lib/features/wallet/api/token_view_api_eth.dart
-lib/features/wallet/api/token_view_api_trx.dart
+lib/features/wallet/api/chain_data_api.dart
+lib/features/wallet/api/chain_data_api_eth.dart
+lib/features/wallet/api/chain_data_api_trx.dart
 lib/features/wallet/api/transaction_api.dart
 lib/features/wallet/data/transaction_history_csv.dart
 lib/features/wallet/data/transaction_history_query.dart

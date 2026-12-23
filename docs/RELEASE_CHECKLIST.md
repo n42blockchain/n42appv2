@@ -58,7 +58,7 @@ bash build_release.sh ipa --dart-define-from-file /private/release.json
 
 构建入口会先运行 `scripts/release/validate_release_config.py`。它只输出键数量和
 校验结果，不输出配置值。门禁会拒绝重复键、未解析的占位值、非 HTTPS 的生产 URL，
-以及已废弃的 `TOKENVIEW_API_KEY`。这一步只检查构建配置，不代表服务端或链上接口已上线。
+以及已废弃的 `WALLET_DATA_API_KEY`。这一步只检查构建配置，不代表服务端或链上接口已上线。
 
 未指定配置且存在 `.env` 时，将其作为 Flutter 数据文件传入，不通过 shell 执行。归档后的 IPA 默认本地导出，`manageAppVersionAndBuildNumber=false`。商店上传是独立步骤。
 
