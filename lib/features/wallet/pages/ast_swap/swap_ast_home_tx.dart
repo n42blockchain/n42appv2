@@ -13,7 +13,7 @@ extension _SwapAstHomeGasAndTx on _SwapAstHomeState {
     gas = BigInt.from(getCoinGas(_payCoinType, contract: true));
 
     final MessageModel mm =
-        await _tokenViewApi.getGasPrice(
+        await _chainDataApi.getGasPrice(
           _payBlockchainType,
           _payCoinType,
           isTest: false,
@@ -56,7 +56,7 @@ extension _SwapAstHomeGasAndTx on _SwapAstHomeState {
     }
 
     try {
-      final MessageModel ethMessage = await _tokenViewApi.getGasEstimateEthV2(
+      final MessageModel ethMessage = await _chainDataApi.getGasEstimateEthV2(
         payCoinModel!.address,
         youPay?.payCoinContract ?? "",
         gasPrice,

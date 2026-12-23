@@ -3,7 +3,7 @@ part of 'mining_full_node_v2.dart';
 /// Business logic mixin for MiningFullNodeV2.
 /// Handles balance checking, data initialization, and deposit handling.
 mixin _MiningFullNodeV2LogicMixin on ConsumerState<MiningFullNodeV2> {
-  final TokenViewApi _tokenViewApi = TokenViewApi();
+  final ChainDataApi _chainDataApi = ChainDataApi();
   StreamSubscription? _eventSubscription;
   int _payType = 0;
   int _payMethod = 0;
@@ -63,7 +63,7 @@ mixin _MiningFullNodeV2LogicMixin on ConsumerState<MiningFullNodeV2> {
           ? (astMap['baseInfo']['service_test'] ?? '')
           : (astMap['baseInfo']['service'] ?? '');
       MessageModel mm =
-          await _tokenViewApi.getBalance(
+          await _chainDataApi.getBalance(
             BlockchainType.Ethereum.name,
             CoinType.N.name,
             astAddress ?? '',

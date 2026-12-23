@@ -1,8 +1,8 @@
-part of 'token_view_api.dart';
+part of 'chain_data_api.dart';
 
 // ── Solana (SOL) ───────────────────────────────────────────────────────────
 
-extension TokenViewApiSolana on TokenViewApi {
+extension ChainDataApiSolana on ChainDataApi {
   /// 获取 Solana 余额（含 SPL 代币）
   Future<MessageModel> getBalanceSolana(
     String coinType,

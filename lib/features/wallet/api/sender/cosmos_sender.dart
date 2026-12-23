@@ -9,7 +9,7 @@ import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/atom_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/cosmos_chain_api.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
@@ -27,7 +27,7 @@ bool usesConfiguredCosmosRest(String coinType, String serviceUrl) =>
 /// Handles ATOM, INJ, OSMO, TIA, DYDX, NTRN and all other Cosmos chains.
 class CosmosSender implements ChainSender {
   final Map<String, dynamic>? _defaultChainConfig;
-  final _tokenViewApi = TokenViewApi();
+  final _chainDataApi = ChainDataApi();
   final _trustdart = Trustdart();
 
   CosmosSender({Map<String, dynamic>? chainConfig})
@@ -103,7 +103,7 @@ class CosmosSender implements ChainSender {
 
     // Get balance
     final mmb = cosmosApi == null
-        ? await _tokenViewApi.getBalance(
+        ? await _chainDataApi.getBalance(
             BlockchainType.Cosmos.name,
             CoinType.ATOM.name,
             params.fromAddress,
@@ -121,7 +121,7 @@ class CosmosSender implements ChainSender {
 
     // Get gas price
     final mmg =
-        await _tokenViewApi.getGasPrice(
+        await _chainDataApi.getGasPrice(
           BlockchainType.Cosmos.name,
           CoinType.ATOM.name,
           isTest: params.isTest,

@@ -1,12 +1,12 @@
-/// Token supply data from TokenView /token/supply endpoint.
-class TokenSupplyInfo {
+/// Token supply data from chain data provider /token/supply endpoint.
+class AssetSupply {
   final String? totalSupply;
   final String? circulatingSupply;
 
-  const TokenSupplyInfo({this.totalSupply, this.circulatingSupply});
+  const AssetSupply({this.totalSupply, this.circulatingSupply});
 
-  factory TokenSupplyInfo.fromJson(Map<String, dynamic> json) {
-    return TokenSupplyInfo(
+  factory AssetSupply.fromJson(Map<String, dynamic> json) {
+    return AssetSupply(
       totalSupply:
           json['total_supply']?.toString() ?? json['totalSupply']?.toString(),
       circulatingSupply:

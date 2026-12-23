@@ -8,7 +8,7 @@ import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
 import 'package:n42_wallet/features/utils/data_utils.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/chain_eip1559.dart';
 import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
@@ -24,7 +24,7 @@ import 'chain_sender.dart';
 /// [SendParams.nftStandard] ('ERC721' or 'ERC1155'), and optionally
 /// [SendParams.nftQuantity] (defaults to 1 for ERC721).
 class NftSender implements ChainSender {
-  final _tokenViewApi = TokenViewApi();
+  final _chainDataApi = ChainDataApi();
   final _trustdart = Trustdart();
   final _dataUtils = DataUtils();
 
@@ -67,7 +67,7 @@ class NftSender implements ChainSender {
 
     // Chain balance for gas
     final mmchain =
-        await _tokenViewApi.getBalance(
+        await _chainDataApi.getBalance(
           BlockchainType.Ethereum.name,
           coinType,
           params.fromAddress,
@@ -83,7 +83,7 @@ class NftSender implements ChainSender {
 
     // Gas price
     final mmg =
-        await _tokenViewApi.getGasPrice(
+        await _chainDataApi.getGasPrice(
           BlockchainType.Ethereum.name,
           coinType,
           isTest: params.isTest,
@@ -130,7 +130,7 @@ class NftSender implements ChainSender {
 
     // Broadcast
     final sendMm =
-        await _tokenViewApi.sendTx(
+        await _chainDataApi.sendTx(
           BlockchainType.Ethereum.name,
           coinType,
           signStr,
@@ -179,7 +179,7 @@ class NftSender implements ChainSender {
     );
 
     // Nonce
-    final mmn = await _tokenViewApi.getTransactionCountEth(
+    final mmn = await _chainDataApi.getTransactionCountEth(
       coinType,
       fromAddress,
       netMode: isTest ? 'test' : 'main',

@@ -10,7 +10,7 @@ mixin _DotSendLogicMixin on ConsumerState<WalletChainSendDot> {
   final Regular _regular = Regular();
   final DataUtils dataUtils = DataUtils();
   final DotApi dotApi = DotApi();
-  final TokenViewApi tokenViewApi = TokenViewApi();
+  final ChainDataApi chainDataApi = ChainDataApi();
 
   final NumberFormat oCcy = NumberFormat("#,##0.00########", "en_US");
 

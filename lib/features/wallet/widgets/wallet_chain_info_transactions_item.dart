@@ -1,7 +1,7 @@
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/security/address_label_service.dart';
-import 'package:n42_wallet/features/wallet/api/tokenview_enhanced_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_enhanced_api.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';

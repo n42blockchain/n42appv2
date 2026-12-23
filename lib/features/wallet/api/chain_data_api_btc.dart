@@ -1,8 +1,8 @@
-part of 'token_view_api.dart';
+part of 'chain_data_api.dart';
 
 // ── Bitcoin (BTC) ──────────────────────────────────────────────────────────
 
-extension TokenViewApiBtc on TokenViewApi {
+extension ChainDataApiBtc on ChainDataApi {
   /// 获取 BTC 类 gasifee 等级数据
   Future<MessageModel> getGasFeeBtc({bool isTest = false}) async {
     try {

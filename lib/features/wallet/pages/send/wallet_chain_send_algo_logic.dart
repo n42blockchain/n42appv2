@@ -10,8 +10,8 @@ mixin _AlgoSendLogicMixin on ConsumerState<WalletChainSendAlgo> {
   Regular? _logicRegular;
   Regular get regular => _logicRegular ??= Regular();
 
-  TokenViewApi? _logicTokenViewApi;
-  TokenViewApi get tokenViewApi => _logicTokenViewApi ??= TokenViewApi();
+  ChainDataApi? _logicChainDataApi;
+  ChainDataApi get chainDataApi => _logicChainDataApi ??= ChainDataApi();
 
   final NumberFormat oCcy = NumberFormat("#,##0.00########", "en_US");
 
@@ -90,7 +90,7 @@ mixin _AlgoSendLogicMixin on ConsumerState<WalletChainSendAlgo> {
       load = Load.loading;
     });
     final MessageModel mm =
-        await tokenViewApi.getGasPrice(
+        await chainDataApi.getGasPrice(
           widget.coinModel.config.blockchainType,
           widget.coinModel.config.coinType,
           isTest: widget.coinModel.isTest,

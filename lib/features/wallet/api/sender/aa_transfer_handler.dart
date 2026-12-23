@@ -582,7 +582,7 @@ class AATransferHandler extends BaseTransferHandler {
     String chainSymbol, {
     bool isTest = false,
   }) async {
-    final mm = await tokenViewApi.getGasPrice(
+    final mm = await chainDataApi.getGasPrice(
       BlockchainType.Ethereum.name,
       chainSymbol,
       isTest: isTest,

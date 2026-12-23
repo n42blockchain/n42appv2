@@ -155,7 +155,7 @@ final Map<String, Map<String, dynamic>> _requestUrlMain1 = {
   'AURORA': {'api': '', 'browser': 'https://aurorascan.dev/', 'rpc': ''},
   'METIS': {
     'api': '',
-    'browser': 'https://metis.tokenview.io/',
+    'browser': 'https://explorer.metis.io/',
     'rpc': 'https://andromeda.metis.io/?owner=1088',
   },
   // BTC-like coins: rpc 由 initializeApiKeys() 从 RpcConfig 更新

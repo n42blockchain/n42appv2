@@ -9,7 +9,7 @@ import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/trx_api.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
 import 'package:n42_wallet/features/wallet/utils/validation/signature_validator.dart';
@@ -20,7 +20,7 @@ import 'chain_sender.dart';
 
 /// Tron chain sender.
 class TrxSender implements ChainSender {
-  final _tokenViewApi = TokenViewApi();
+  final _chainDataApi = ChainDataApi();
   final _trustdart = Trustdart();
   final _dataUtils = DataUtils();
 
@@ -32,7 +32,7 @@ class TrxSender implements ChainSender {
 
     // Get native TRX balance
     final mmChain =
-        await _tokenViewApi.getBalance(
+        await _chainDataApi.getBalance(
           BlockchainType.Tron.name,
           CoinType.TRX.name,
           params.fromAddress,
@@ -57,7 +57,7 @@ class TrxSender implements ChainSender {
 
     // Get gas price
     MessageModel mmg =
-        await _tokenViewApi.getGasPrice(
+        await _chainDataApi.getGasPrice(
           BlockchainType.Tron.name,
           CoinType.TRX.name,
           isTest: false,
@@ -104,7 +104,7 @@ class TrxSender implements ChainSender {
 
     // Get latest block
     final trxApi = TrxApi();
-    MessageModel mmlbn = await _tokenViewApi.getLatestBlockNumberTrx(
+    MessageModel mmlbn = await _chainDataApi.getLatestBlockNumberTrx(
       isTest: isTestnet,
     );
     if (mmlbn.error || !_hasUsableTrxBlockData(mmlbn.data)) {
@@ -172,7 +172,7 @@ class TrxSender implements ChainSender {
 
     // Broadcast
     final isTestStr = isTestnet ? 'test' : 'main';
-    MessageModel mmtx = await _tokenViewApi.sendTxTrx(signStr, isTestStr);
+    MessageModel mmtx = await _chainDataApi.sendTxTrx(signStr, isTestStr);
     final txHash = _extractTrxBroadcastHash(mmtx.data);
     if (mmtx.error || txHash.isEmpty) {
       mmtx = await trxApi.sendTxTrx(signStr, isTest: isTestnet);

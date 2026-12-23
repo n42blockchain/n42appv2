@@ -6,7 +6,7 @@ import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 import 'package:n42_wallet/features/sqlite/app_database.dart';
 import 'package:n42_wallet/features/wallet/data/transaction_record_dao.dart';
-import 'package:n42_wallet/features/wallet/api/tokenview_enhanced_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_enhanced_api.dart';
 import 'package:n42_wallet/features/wallet/api/transaction_api.dart';
 import 'package:n42_wallet/features/wallet/models/btc_transaction_recode_model.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
@@ -127,7 +127,7 @@ mixin WalletChainInfoSyncMixin<T extends ConsumerStatefulWidget>
     await _fetchMempoolTxs(coinModel);
   }
 
-  /// Mempool 支持的链 → TokenView chain 参数映射
+  /// Mempool 支持的链 → chain data provider chain 参数映射
   static const _mempoolChainMap = {
     'ETH': 'eth',
     'BNB': 'bnb',
@@ -146,7 +146,7 @@ mixin WalletChainInfoSyncMixin<T extends ConsumerStatefulWidget>
     if (addr.isEmpty) return;
 
     try {
-      final mempoolTxs = await const TokenViewEnhancedApi().getPendingTxs(
+      final mempoolTxs = await const ChainDataEnhancedApi().getPendingTxs(
         tvChain,
         addr,
       );

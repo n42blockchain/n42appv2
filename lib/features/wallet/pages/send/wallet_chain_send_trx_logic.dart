@@ -13,8 +13,8 @@ mixin _TrxSendLogicMixin on ConsumerState<WalletChainSendTrx> {
   DataUtils? _logicDataUtils;
   DataUtils get dataUtils => _logicDataUtils ??= DataUtils();
 
-  TokenViewApi? _logicTokenViewApi;
-  TokenViewApi get tokenViewApi => _logicTokenViewApi ??= TokenViewApi();
+  ChainDataApi? _logicChainDataApi;
+  ChainDataApi get chainDataApi => _logicChainDataApi ??= ChainDataApi();
 
   final NumberFormat oCcy = NumberFormat("#,##0.00########", "en_US");
 
@@ -91,7 +91,7 @@ mixin _TrxSendLogicMixin on ConsumerState<WalletChainSendTrx> {
   Future<void> getGasPrice() async {
     load = Load.loading;
     setState(() {});
-    var mm = await tokenViewApi.getGasPriceTrx(isTest: widget.coinModel.isTest);
+    var mm = await chainDataApi.getGasPriceTrx(isTest: widget.coinModel.isTest);
     if (mm.error) {
       mm = await TrxApi().getGasPriceTrx(isTest: widget.coinModel.isTest);
     }

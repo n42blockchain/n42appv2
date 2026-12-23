@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/algo_api.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/api/sender/algo_sender.dart';
 import 'package:n42_wallet/features/wallet/api/sender/chain_sender.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -13,7 +13,7 @@ import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 
 MessageModel ok(dynamic data) => MessageModel()..data = data;
 
-class Api extends TokenViewApi {
+class Api extends ChainDataApi {
   final networks = <bool>[];
   int sends = 0;
   BigInt balance = BigInt.from(1000000);
@@ -152,7 +152,7 @@ void main() {
       final api = Api();
       final signer = Signer();
       final sender = AlgoSender(
-        tokenViewApi: api,
+        chainDataApi: api,
         trustdart: signer,
         algoApi: ParamsApi(),
       );
@@ -169,7 +169,7 @@ void main() {
         final signer = Signer();
         final chain = ParamsApi();
         final sender = AlgoSender(
-          tokenViewApi: api,
+          chainDataApi: api,
           trustdart: signer,
           algoApi: chain,
         );
@@ -193,7 +193,7 @@ void main() {
       final api = Api();
       final signer = Signer();
       final sender = AlgoSender(
-        tokenViewApi: api,
+        chainDataApi: api,
         trustdart: signer,
         algoApi: ParamsApi(),
       );
@@ -229,7 +229,7 @@ void main() {
       if (scenario == 'invalid signature') signer.signed = 'abc';
       if (scenario == 'missing receipt') api.hash = null;
       final sender = AlgoSender(
-        tokenViewApi: api,
+        chainDataApi: api,
         trustdart: signer,
         algoApi: chain,
       );
@@ -262,7 +262,7 @@ void main() {
           if (phase == 'params') chain.onParams = change;
           if (phase == 'sign') signer.onSign = change;
           final sender = AlgoSender(
-            tokenViewApi: api,
+            chainDataApi: api,
             trustdart: signer,
             algoApi: chain,
             ownerIdentity: () => owner,
@@ -286,7 +286,7 @@ void main() {
       final api = Api()..gate = Completer<void>();
       final signer = Signer();
       final sender = AlgoSender(
-        tokenViewApi: api,
+        chainDataApi: api,
         trustdart: signer,
         algoApi: ParamsApi(),
       );
@@ -306,7 +306,7 @@ void main() {
       final signer = Signer();
       final owner = Object();
       final sender = AlgoSender(
-        tokenViewApi: api,
+        chainDataApi: api,
         trustdart: signer,
         algoApi: ParamsApi(),
         ownerIdentity: () => owner,
@@ -330,7 +330,7 @@ void main() {
       mnemonic = 'replacement';
     };
     final sender = AlgoSender(
-      tokenViewApi: api,
+      chainDataApi: api,
       trustdart: signer,
       algoApi: ParamsApi(),
       ownerIdentity: () => owner,
@@ -344,7 +344,7 @@ void main() {
     final api = Api();
     final signer = Signer()..signed = '0x0102';
     final sender = AlgoSender(
-      tokenViewApi: api,
+      chainDataApi: api,
       trustdart: signer,
       algoApi: ParamsApi(),
     );
@@ -358,7 +358,7 @@ void main() {
         final api = Api();
         final signer = Signer();
         final sender = AlgoSender(
-          tokenViewApi: api,
+          chainDataApi: api,
           trustdart: signer,
           algoApi: ParamsApi(),
         );

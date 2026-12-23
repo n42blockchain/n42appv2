@@ -1,7 +1,7 @@
-import 'package:n42_wallet/features/wallet/models/tokenview/parse_helpers.dart';
+import 'package:n42_wallet/features/wallet/models/chain_data/parse_helpers.dart';
 
-/// Token metadata from TokenView /token/info endpoint.
-class TokenMetadata {
+/// Token metadata from chain data provider /token/info endpoint.
+class AssetMetadata {
   final String name;
   final String symbol;
   final int decimals;
@@ -9,7 +9,7 @@ class TokenMetadata {
   final String? logoUrl;
   final String? contractAddress;
 
-  const TokenMetadata({
+  const AssetMetadata({
     required this.name,
     required this.symbol,
     required this.decimals,
@@ -18,8 +18,8 @@ class TokenMetadata {
     this.contractAddress,
   });
 
-  factory TokenMetadata.fromJson(Map<String, dynamic> json) {
-    return TokenMetadata(
+  factory AssetMetadata.fromJson(Map<String, dynamic> json) {
+    return AssetMetadata(
       name: (json['name'] ?? json['tokenName'] ?? '').toString(),
       symbol: (json['symbol'] ?? json['tokenSymbol'] ?? '').toString(),
       decimals: toIntSafe(json['decimals'] ?? json['tokenDecimal']) ?? 18,

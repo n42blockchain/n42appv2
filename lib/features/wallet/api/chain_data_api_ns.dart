@@ -1,8 +1,8 @@
-part of 'token_view_api.dart';
+part of 'chain_data_api.dart';
 
 // -- Name Services (ENS / N42NS / Unstoppable Domains / SNS) -------------------
 
-extension TokenViewApiNameService on TokenViewApi {
+extension ChainDataApiNameService on ChainDataApi {
   /// Name service GET 请求通用模板
   Future<MessageModel> _nsGet(String path) async {
     try {

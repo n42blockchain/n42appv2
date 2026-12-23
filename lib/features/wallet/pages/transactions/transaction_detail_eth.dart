@@ -9,7 +9,7 @@ import 'package:n42_wallet/features/sqlite/app_database.dart';
 import 'package:n42_wallet/features/wallet/data/transaction_record_dao.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/eth_api.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/api/sender/sender_factory.dart';
 import 'package:n42_wallet/features/wallet/api/sender/chain_sender.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
@@ -101,7 +101,7 @@ class _TransactionDetailEthState extends State<TransactionDetailEth> {
 
   late final EthAPI ethAPI = EthAPI();
   late final AppDatabase db = AppDatabase();
-  late final TokenViewApi tokenViewApi = TokenViewApi();
+  late final ChainDataApi chainDataApi = ChainDataApi();
 
   TextEditingController searchEditingController = TextEditingController();
   Load load = Load.finish;

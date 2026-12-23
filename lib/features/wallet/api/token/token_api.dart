@@ -6,7 +6,7 @@
 /// Token API Module
 ///
 /// This module provides a modular, maintainable structure for token-related APIs.
-/// The original monolithic TokenViewApi class is preserved for backward compatibility,
+/// The original monolithic ChainDataApi class is preserved for backward compatibility,
 /// while this module offers a cleaner architecture for new code.
 ///
 /// ## Usage
@@ -19,7 +19,7 @@
 /// final balance = await api.getBalanceEth('ETH', address, '');
 /// ```
 ///
-/// For existing code, continue using TokenViewApi which maintains full compatibility.
+/// For existing code, continue using ChainDataApi which maintains full compatibility.
 library;
 
 export 'token_api_base.dart';
@@ -37,7 +37,7 @@ import 'trx_token_api.dart';
 /// Modular Token API
 ///
 /// Combines all chain-specific mixins into a single class.
-/// This class provides the same functionality as TokenViewApi but
+/// This class provides the same functionality as ChainDataApi but
 /// with a cleaner, more maintainable architecture.
 ///
 /// Each chain's methods are organized in their respective mixins:

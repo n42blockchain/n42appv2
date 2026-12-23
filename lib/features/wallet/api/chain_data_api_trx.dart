@@ -1,11 +1,11 @@
-part of 'token_view_api.dart';
+part of 'chain_data_api.dart';
 
 // ── Tron (TRX) ─────────────────────────────────────────────────────────────
 
 const Duration _kTrxServiceReadTimeout = Duration(seconds: 4);
 const Duration _kTrxServiceWriteTimeout = Duration(seconds: 6);
 
-extension TokenViewApiTrx on TokenViewApi {
+extension ChainDataApiTrx on ChainDataApi {
   /// 获取 TRX gasPrice
   Future<MessageModel> getGasPriceTrx({bool isTest = false}) async {
     try {

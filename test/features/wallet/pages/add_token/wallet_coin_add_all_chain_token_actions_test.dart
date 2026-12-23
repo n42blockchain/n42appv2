@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_secure_storage/test/test_flutter_secure_storage_platform.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/wallet/pages/add_token/wallet_coin_add_all.dart';
@@ -27,7 +27,7 @@ class _WalletStoragePlatform extends TestFlutterSecureStoragePlatform {
   _WalletStoragePlatform() : super({});
 }
 
-class _TokenListApi extends TokenViewApi {
+class _TokenListApi extends ChainDataApi {
   _TokenListApi(this.entries);
 
   final List<dynamic> entries;
@@ -162,7 +162,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       wrapForTest(
-        WalletCoinAddAll('', tokenViewApi: _TokenListApi(_catalog())),
+        WalletCoinAddAll('', chainDataApi: _TokenListApi(_catalog())),
         overrides: [wapBridgeProvider.overrideWith((ref) => store)],
       ),
     );
@@ -240,61 +240,62 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('removing a custom token asks first and keeps it when cancelled', (
-    tester,
-  ) async {
-    const customContract = '0x3333333333333333333333333333333333333333';
-    final customToken = {
-      'coinType': 'ETH',
-      'mKey': customContract.toUpperCase(),
-      'name': 'My Token',
-      'miniName': 'MYTK',
-      'symbol': 'MYTK',
-      'unit': 'mytk',
-      'blockchainType': 'Ethereum',
-      'decimals': 18,
-      'contract': customContract,
-      'isContract': true,
-      'customer': true,
-    };
-    wallet.coinInfo!['ETH']['mainnets'][customContract.toUpperCase()] =
-        customToken;
-    store.coinList.add(CoinModel.fromMap(customToken));
-    await openPage(tester);
-    await selectNetwork(tester, 'Ethereum');
-    await tester.tap(find.text(S.current.g_token_m_key_5));
-    await tester.pumpAndSettle();
-    expect(find.text('MYTK'), findsOneWidget);
+  testWidgets(
+    'removing a custom token asks first and keeps it when cancelled',
+    (tester) async {
+      const customContract = '0x3333333333333333333333333333333333333333';
+      final customToken = {
+        'coinType': 'ETH',
+        'mKey': customContract.toUpperCase(),
+        'name': 'My Token',
+        'miniName': 'MYTK',
+        'symbol': 'MYTK',
+        'unit': 'mytk',
+        'blockchainType': 'Ethereum',
+        'decimals': 18,
+        'contract': customContract,
+        'isContract': true,
+        'customer': true,
+      };
+      wallet.coinInfo!['ETH']['mainnets'][customContract.toUpperCase()] =
+          customToken;
+      store.coinList.add(CoinModel.fromMap(customToken));
+      await openPage(tester);
+      await selectNetwork(tester, 'Ethereum');
+      await tester.tap(find.text(S.current.g_token_m_key_5));
+      await tester.pumpAndSettle();
+      expect(find.text('MYTK'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.remove).first);
-    await tester.pumpAndSettle();
-    expect(find.text('Remove MYTK?'), findsOneWidget);
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AppDialog),
-        matching: find.text(S.current.g_key_79),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(wallet.coinInfo!['ETH']['mainnets'], hasLength(1));
-    expect(find.text('MYTK'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.remove).first);
+      await tester.pumpAndSettle();
+      expect(find.text('Remove MYTK?'), findsOneWidget);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AppDialog),
+          matching: find.text(S.current.g_key_79),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(wallet.coinInfo!['ETH']['mainnets'], hasLength(1));
+      expect(find.text('MYTK'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.remove).first);
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byType(AppDialog),
-        matching: find.text(S.current.g_alert_remove),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(wallet.coinInfo!['ETH']['mainnets'], isEmpty);
-    expect(
-      store.coinList.any(
-        (coin) => coin.coin['mKey'] == customContract.toUpperCase(),
-      ),
-      isFalse,
-    );
-    expect(tester.takeException(), isNull);
-  });
+      await tester.tap(find.byIcon(Icons.remove).first);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AppDialog),
+          matching: find.text(S.current.g_alert_remove),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(wallet.coinInfo!['ETH']['mainnets'], isEmpty);
+      expect(
+        store.coinList.any(
+          (coin) => coin.coin['mKey'] == customContract.toUpperCase(),
+        ),
+        isFalse,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

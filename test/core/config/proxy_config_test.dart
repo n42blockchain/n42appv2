@@ -26,45 +26,45 @@ void main() {
         build: () => ProxyConfig.marketSearch,
         path: '/v1/market/search',
       ),
-      'tokenviewGasNextBlock': (
-        build: () => ProxyConfig.tokenviewGasNextBlock,
-        path: '/v1/tokenview/gas/nextblock',
+      'chainDataGasNextBlock': (
+        build: () => ProxyConfig.chainDataGasNextBlock,
+        path: '/v1/chain-data/gas/nextblock',
       ),
-      'tokenviewPendingStat': (
-        build: () => ProxyConfig.tokenviewPendingStat,
-        path: '/v1/tokenview/pendingstat',
+      'chainDataPendingStat': (
+        build: () => ProxyConfig.chainDataPendingStat,
+        path: '/v1/chain-data/pendingstat',
       ),
-      'tokenviewPendingTx': (
-        build: () => ProxyConfig.tokenviewPendingTx,
-        path: '/v1/tokenview/pending/tx',
+      'chainDataPendingTx': (
+        build: () => ProxyConfig.chainDataPendingTx,
+        path: '/v1/chain-data/pending/tx',
       ),
-      'tokenviewContractCreator': (
-        build: () => ProxyConfig.tokenviewContractCreator,
-        path: '/v1/tokenview/contract/creator',
+      'chainDataContractCreator': (
+        build: () => ProxyConfig.chainDataContractCreator,
+        path: '/v1/chain-data/contract/creator',
       ),
-      'tokenviewChainHeights': (
-        build: () => ProxyConfig.tokenviewChainHeights,
-        path: '/v1/tokenview/chain/heights',
+      'chainDataChainHeights': (
+        build: () => ProxyConfig.chainDataChainHeights,
+        path: '/v1/chain-data/chain/heights',
       ),
-      'tokenviewChainInfo': (
-        build: () => ProxyConfig.tokenviewChainInfo,
-        path: '/v1/tokenview/chain/info',
+      'chainDataChainInfo': (
+        build: () => ProxyConfig.chainDataChainInfo,
+        path: '/v1/chain-data/chain/info',
       ),
-      'tokenviewTokenInfo': (
-        build: () => ProxyConfig.tokenviewTokenInfo,
-        path: '/v1/tokenview/token/info',
+      'chainDataTokenInfo': (
+        build: () => ProxyConfig.chainDataTokenInfo,
+        path: '/v1/chain-data/token/info',
       ),
-      'tokenviewTokenSupply': (
-        build: () => ProxyConfig.tokenviewTokenSupply,
-        path: '/v1/tokenview/token/supply',
+      'chainDataTokenSupply': (
+        build: () => ProxyConfig.chainDataTokenSupply,
+        path: '/v1/chain-data/token/supply',
       ),
-      'tokenviewMarketInfo': (
-        build: () => ProxyConfig.tokenviewMarketInfo,
-        path: '/v1/tokenview/market/info',
+      'chainDataMarketInfo': (
+        build: () => ProxyConfig.chainDataMarketInfo,
+        path: '/v1/chain-data/market/info',
       ),
-      'tokenviewStablecoinEvents': (
-        build: () => ProxyConfig.tokenviewStablecoinEvents,
-        path: '/v1/tokenview/stablecoin/events',
+      'chainDataStablecoinEvents': (
+        build: () => ProxyConfig.chainDataStablecoinEvents,
+        path: '/v1/chain-data/stablecoin/events',
       ),
       'bundler': (
         build: () => ProxyConfig.bundler('8453'),

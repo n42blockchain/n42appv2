@@ -5,7 +5,7 @@ import 'package:n42_wallet/core/security/signature_decoder.dart';
 import 'package:n42_wallet/core/security/tx_risk_analyzer.dart';
 import 'package:n42_wallet/core/security/tx_simulation_result.dart';
 import 'package:n42_wallet/features/wallet/services/tx_simulation_service.dart';
-import 'package:n42_wallet/features/wallet/api/tokenview_enhanced_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_enhanced_api.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet_connect/provider/wallet_connect_provider.dart';
 import 'package:n42_wallet/features/wallet_connect/widgets/tx_risk_banner_widget.dart';
@@ -66,7 +66,7 @@ class _WalletConnectAlertWidgetState
     final chain = _coinTypeToChain(coinType);
     if (chain == null) return;
 
-    final info = await const TokenViewEnhancedApi().getContractCreator(
+    final info = await const ChainDataEnhancedApi().getContractCreator(
       chain,
       toAddr,
     );
@@ -142,7 +142,9 @@ class _WalletConnectAlertWidgetState
       );
     } else {
       riskAnalysis = switch (widget.actionDataMap['method']) {
-        'eth_signTypedData' || 'eth_signTypedData_v3' || 'eth_signTypedData_v4' =>
+        'eth_signTypedData' ||
+        'eth_signTypedData_v3' ||
+        'eth_signTypedData_v4' =>
           TxRiskAnalyzer.analyzeTypedData(data) ??
               TxRiskAnalyzer.unavailableTypedPreview,
         'personal_sign' => SignatureDecoder.decodePersonalSign(

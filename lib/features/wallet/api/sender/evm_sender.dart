@@ -21,7 +21,7 @@ import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
 import 'package:n42_wallet/features/utils/data_utils.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/chain_eip1559.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
@@ -36,7 +36,7 @@ import 'chain_sender.dart';
 /// Handles ETH, BNB, MATIC, AVAX, FTM, CELO, ONE, OP, ARB, BASE, etc.
 class EvmSender implements ChainSender {
   final Map<String, dynamic>? _defaultChainConfig;
-  final _tokenViewApi = TokenViewApi();
+  final _chainDataApi = ChainDataApi();
   final Trustdart _trustdart;
   final _dataUtils = DataUtils();
   final Object? Function() _ownerIdentity;
@@ -79,7 +79,10 @@ class EvmSender implements ChainSender {
     }
   }
 
-  static bool _matchesEvmAddress(String? providerAddress, String walletAddress) =>
+  static bool _matchesEvmAddress(
+    String? providerAddress,
+    String walletAddress,
+  ) =>
       providerAddress != null &&
       EthereumAddress.fromHex(providerAddress.trim()) ==
           EthereumAddress.fromHex(walletAddress.trim());
@@ -264,7 +267,7 @@ class EvmSender implements ChainSender {
     final gas = getCoinGas(coinType, contract: isContract || hasCalldata);
 
     // EVM 链有自己的 RPC 时统一直连。部分新链（包括 Sonic）尚未被旧的
-    // TokenView 后端按 coinType 路由，继续走后端会产生 5xx/521，并可能把
+    // chain data provider 后端按 coinType 路由，继续走后端会产生 5xx/521，并可能把
     // 交易提交到错误的网络。测试网 URL 为空时保留后端回退。
     final String? rpcOverride = resolveRpcOverride(
       chainConfig,
@@ -309,7 +312,7 @@ class EvmSender implements ChainSender {
     BigInt balance = BigInt.zero;
     if (isContract) {
       final mm =
-          await _tokenViewApi.getBalance(
+          await _chainDataApi.getBalance(
             BlockchainType.Ethereum.name,
             coinType,
             params.fromAddress,
@@ -327,7 +330,7 @@ class EvmSender implements ChainSender {
 
     // Get chain balance for gas
     final mmchain =
-        await _tokenViewApi.getBalance(
+        await _chainDataApi.getBalance(
           BlockchainType.Ethereum.name,
           coinType,
           params.fromAddress,
@@ -344,7 +347,7 @@ class EvmSender implements ChainSender {
 
     // Get gas price
     final mmg =
-        await _tokenViewApi.getGasPrice(
+        await _chainDataApi.getGasPrice(
           BlockchainType.Ethereum.name,
           coinType,
           isTest: params.isTest,
@@ -373,7 +376,7 @@ class EvmSender implements ChainSender {
     }
 
     // Estimate gas
-    final estimateMm = await _tokenViewApi.getGasEstimateEthV2(
+    final estimateMm = await _chainDataApi.getGasEstimateEthV2(
       params.fromAddress,
       params.toAddress,
       gasPrice,
@@ -558,7 +561,7 @@ class EvmSender implements ChainSender {
     }
 
     final sendMm =
-        await _tokenViewApi.sendTx(
+        await _chainDataApi.sendTx(
           BlockchainType.Ethereum.name,
           coinType,
           signStr,
@@ -629,7 +632,7 @@ class EvmSender implements ChainSender {
     if (nonceOverride != null) {
       nonceBig = nonceOverride;
     } else {
-      final mmn = await _tokenViewApi.getTransactionCountEth(
+      final mmn = await _chainDataApi.getTransactionCountEth(
         coinType,
         fromAddress,
         netMode: isTest ? 'test' : 'main',

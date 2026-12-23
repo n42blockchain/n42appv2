@@ -64,7 +64,7 @@ class EnsRegistrationService {
   final Map<String, CommitResult> _pendingCommitments = {};
 
   EnsRegistrationService()
-    : _baseUrl = AppConfig.getApiUrlOnline('tokenViewUri'),
+    : _baseUrl = AppConfig.getApiUrlOnline('walletDataUri'),
       _headers = {'content-type': 'application/json'};
 
   /// 去除 .eth 后缀的基础名称

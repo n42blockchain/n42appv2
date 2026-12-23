@@ -13,7 +13,7 @@ void main() {
   });
 
   group('extractExplorerItems', () {
-    test('flattens TokenView txlist payloads with nested txs', () {
+    test('flattens chain data provider txlist payloads with nested txs', () {
       final items = extractExplorerItems({
         'code': 1,
         'data': [
@@ -32,7 +32,7 @@ void main() {
       expect(items.last['txid'], '0x2');
     });
 
-    test('returns TokenView token transfer payloads directly', () {
+    test('returns chain data provider token transfer payloads directly', () {
       final items = extractExplorerItems({
         'code': 1,
         'data': [

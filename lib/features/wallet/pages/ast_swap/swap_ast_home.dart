@@ -8,7 +8,7 @@ import 'package:n42_wallet/features/utils/regular.dart';
 import 'package:n42_wallet/features/wallet/api/market_api.dart';
 import 'package:n42_wallet/features/wallet/api/market_api_payload_utils.dart';
 import 'package:n42_wallet/features/wallet/api/swap_ast_api.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/api/sender/chain_sender.dart';
 import 'package:n42_wallet/features/wallet/api/sender/sender_factory.dart';
 import 'package:n42_wallet/features/wallet/models/ast_swap/swap_ast_model.dart';
@@ -128,7 +128,7 @@ class _SwapAstHomeState extends ConsumerState<SwapAstHome> {
 
   late final SwapAstApi _swapAstApi =
       widget.swapAstApiForTesting ?? SwapAstApi();
-  late final TokenViewApi _tokenViewApi = TokenViewApi();
+  late final ChainDataApi _chainDataApi = ChainDataApi();
 
   Map<String, dynamic> get _payCoinData => payCoinModel?.coin ?? const {};
 
@@ -333,7 +333,7 @@ class _SwapAstHomeState extends ConsumerState<SwapAstHome> {
     setState(() => youPay!.load = Load.loading);
 
     final MessageModel rData =
-        await _tokenViewApi.getBalance(
+        await _chainDataApi.getBalance(
           _payBlockchainType,
           _payCoinType.toUpperCase(),
           payCoinModel?.address ?? "",
@@ -369,7 +369,7 @@ class _SwapAstHomeState extends ConsumerState<SwapAstHome> {
     String address,
   ) async {
     final MessageModel rData =
-        await _tokenViewApi.getBalance(blockchainType, coinType, address) ??
+        await _chainDataApi.getBalance(blockchainType, coinType, address) ??
         MessageModel.error();
     return rData.error ? BigInt.zero : _swapBigIntValue(rData.data);
   }

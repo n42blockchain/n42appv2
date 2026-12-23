@@ -208,7 +208,7 @@ extension _WalletCoinAddAllData on _WalletCoinAddAllState {
 
   Future<void> getChainList() async {
     updateView(() => load = Load.loading);
-    final coinsData = await (widget.tokenViewApi ?? TokenViewApi())
+    final coinsData = await (widget.chainDataApi ?? ChainDataApi())
         .getChainListAll();
     if (coinsData.error) {
       ToastUtils.show(coinsData.data);

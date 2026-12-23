@@ -92,44 +92,50 @@ void main() {
       expect(model.txreceiptStatus, '1');
     });
 
-    test('maps TokenView native transaction fields into common fields', () {
-      final model = CommonResponseItemModel.fromJson({
-        'block_no': 22929695,
-        'time': 1725239842,
-        'txid': '0xabc',
-        'from': '0xfrom',
-        'to': '0xto',
-        'value': '0.1',
-        'gasLimit': 21000,
-        'gasPrice': '1156960484',
-        'gasused': 21000,
-        'confirmations': 14,
-      });
+    test(
+      'maps chain data provider native transaction fields into common fields',
+      () {
+        final model = CommonResponseItemModel.fromJson({
+          'block_no': 22929695,
+          'time': 1725239842,
+          'txid': '0xabc',
+          'from': '0xfrom',
+          'to': '0xto',
+          'value': '0.1',
+          'gasLimit': 21000,
+          'gasPrice': '1156960484',
+          'gasused': 21000,
+          'confirmations': 14,
+        });
 
-      expect(model.blockNumber, '22929695');
-      expect(model.timeStamp, '1725239842');
-      expect(model.hash, '0xabc');
-      expect(model.value, '0.1');
-      expect(model.gas, '21000');
-      expect(model.gasPrice, '1156960484');
-      expect(model.gasUsed, '21000');
-      expect(model.confirmations, '14');
-      expect(model.normalizedState, 1);
-    });
+        expect(model.blockNumber, '22929695');
+        expect(model.timeStamp, '1725239842');
+        expect(model.hash, '0xabc');
+        expect(model.value, '0.1');
+        expect(model.gas, '21000');
+        expect(model.gasPrice, '1156960484');
+        expect(model.gasUsed, '21000');
+        expect(model.confirmations, '14');
+        expect(model.normalizedState, 1);
+      },
+    );
 
-    test('maps TokenView token transfer fields into contract metadata', () {
-      final model = CommonResponseItemModel.fromJson({
-        'txid': '0xdef',
-        'tokenAddr': '0xtoken',
-        'value': '12345',
-        'confirmations': 9,
-      });
+    test(
+      'maps chain data provider token transfer fields into contract metadata',
+      () {
+        final model = CommonResponseItemModel.fromJson({
+          'txid': '0xdef',
+          'tokenAddr': '0xtoken',
+          'value': '12345',
+          'confirmations': 9,
+        });
 
-      expect(model.hash, '0xdef');
-      expect(model.contractAddress, '0xtoken');
-      expect(model.value, '12345');
-      expect(model.normalizedState, 1);
-    });
+        expect(model.hash, '0xdef');
+        expect(model.contractAddress, '0xtoken');
+        expect(model.value, '12345');
+        expect(model.normalizedState, 1);
+      },
+    );
 
     test('maps failed receipt status to failed transaction state', () {
       final model = CommonResponseItemModel.fromJson({'txreceipt_status': '0'});

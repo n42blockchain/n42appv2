@@ -17,7 +17,7 @@ import 'package:n42_wallet/features/utils/regular.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/eth_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/trx_api.dart';
 import 'package:n42_wallet/features/wallet/api/gas_tracker_api.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/api/sender/chain_sender.dart';
 import 'package:n42_wallet/features/wallet/api/sender/sender_factory.dart';
 import 'package:n42_wallet/features/wallet/api/coin_wallet_ops.dart';
@@ -54,7 +54,7 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
   // ref is provided by ConsumerState as a late final field.
   WidgetRef get ref;
   Regular get regular;
-  TokenViewApi get tokenViewApi;
+  ChainDataApi get chainDataApi;
 
   // Gas & balance state
   BigInt totalGasPrice = BigInt.zero;
@@ -182,7 +182,7 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
       await _fetchAdvancedGasEstimate();
     }
     final mm =
-        await tokenViewApi.getGasPrice(
+        await chainDataApi.getGasPrice(
           _blockchainType,
           _coinType,
           isTest: coinModel.isTest,
@@ -230,7 +230,7 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
             : 'service'] ??
         '';
     final mm =
-        await tokenViewApi.getGasPrice(
+        await chainDataApi.getGasPrice(
           _blockchainType,
           CoinType.ETH.name,
           isTest: false,

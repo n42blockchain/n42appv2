@@ -29,10 +29,10 @@ mixin _AASendLogicMixin on State<AASendPage> {
   }
 
   /// 查询智能账户地址在当前链上的原生币余额。复用钱包自身的余额链路
-  /// （`TokenViewApi.getBalance`，chainSymbol 是真实 coinType，无需额外 RPC）。
+  /// （`ChainDataApi.getBalance`，chainSymbol 是真实 coinType，无需额外 RPC）。
   Future<void> loadBalance() async {
     try {
-      final mm = await TokenViewApi().getBalance(
+      final mm = await ChainDataApi().getBalance(
         BlockchainType.Ethereum.name,
         _chainSymbol(),
         widget.account.address,

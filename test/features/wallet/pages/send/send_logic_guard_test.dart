@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/features/utils/regular.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/api/sender/chain_sender.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/transation_record_model.dart';
@@ -18,7 +18,7 @@ import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 
 import '../../../../helpers/widget_test_helpers.dart';
 
-class _GasPriceApi extends TokenViewApi {
+class _GasPriceApi extends ChainDataApi {
   String? blockchain;
   String? coinType;
   bool? isTest;
@@ -59,9 +59,9 @@ class _SendHarnessState extends ConsumerState<_SendHarness>
   CoinModel? chainModel;
   @override
   final regular = Regular();
-  TokenViewApi? api;
+  ChainDataApi? api;
   @override
-  TokenViewApi get tokenViewApi =>
+  ChainDataApi get chainDataApi =>
       api ?? (throw StateError('Unexpected live API access'));
   @override
   final toTextEditingController = TextEditingController(text: 'recipient');

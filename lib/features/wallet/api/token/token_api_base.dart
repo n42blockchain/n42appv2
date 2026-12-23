@@ -21,7 +21,7 @@ abstract class TokenApiBase {
   late final Map<String, String> header;
 
   TokenApiBase() {
-    url = AppConfig.getApiUrlOnline('tokenViewUri');
+    url = AppConfig.getApiUrlOnline('walletDataUri');
     header = {'content-type': 'application/json'};
   }
 

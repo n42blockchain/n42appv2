@@ -1,5 +1,5 @@
-/// Chain basic information from TokenView /chain/info endpoint.
-class ChainAbstract {
+/// Chain basic information from chain data provider /chain/info endpoint.
+class ChainSummary {
   final String coinFullName;
   final String coinShortName;
   final String? consensusMethod;
@@ -10,7 +10,7 @@ class ChainAbstract {
   final String? githubLink;
   final String? twitterLink;
 
-  const ChainAbstract({
+  const ChainSummary({
     required this.coinFullName,
     required this.coinShortName,
     this.consensusMethod,
@@ -22,8 +22,8 @@ class ChainAbstract {
     this.twitterLink,
   });
 
-  factory ChainAbstract.fromJson(Map<String, dynamic> json) {
-    return ChainAbstract(
+  factory ChainSummary.fromJson(Map<String, dynamic> json) {
+    return ChainSummary(
       coinFullName: (json['coinFullName'] ?? json['name'] ?? '').toString(),
       coinShortName: (json['coinShortName'] ?? json['symbol'] ?? '').toString(),
       consensusMethod: (json['consensusMethod'] ?? json['consensus'])

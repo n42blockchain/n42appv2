@@ -8,7 +8,7 @@ import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/btc_api.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
 import 'package:n42_wallet/features/wallet/utils/validation/signature_validator.dart';
@@ -19,7 +19,7 @@ import 'chain_sender.dart';
 
 /// Bitcoin-family sender: BTC, LTC, DOGE, BCH, DASH.
 class BtcSender implements ChainSender {
-  final _tokenViewApi = TokenViewApi();
+  final _chainDataApi = ChainDataApi();
   final _trustdart = Trustdart();
 
   @override
@@ -41,7 +41,7 @@ class BtcSender implements ChainSender {
     if (params.btcFeeRate != null) {
       averageValue = params.btcFeeRate!;
     } else if (coinType == CoinType.BTC.name) {
-      final gasFeeMM = await _tokenViewApi.getGasFeeBtc(isTest: isTestNet);
+      final gasFeeMM = await _chainDataApi.getGasFeeBtc(isTest: isTestNet);
       if (gasFeeMM.error) return SendResult.fail(gasFeeMM.data?.toString());
       averageValue = gasFeeMM.data as int;
     } else {
@@ -59,7 +59,7 @@ class BtcSender implements ChainSender {
     } else {
       // Fetch balance and UTXOs from scratch
       final mmb =
-          await _tokenViewApi.getBalance(
+          await _chainDataApi.getBalance(
             BlockchainType.Bitcoin.name,
             coinType,
             fromAddress,
@@ -180,7 +180,7 @@ class BtcSender implements ChainSender {
 
     // Broadcast
     final sendMm =
-        await _tokenViewApi.sendTx(
+        await _chainDataApi.sendTx(
           BlockchainType.Bitcoin.name,
           coinType,
           signStr,
@@ -204,7 +204,7 @@ class BtcSender implements ChainSender {
     bool allValue, {
     bool isTest = false,
   }) async {
-    final mm = await _tokenViewApi.getUTXOBtc(
+    final mm = await _chainDataApi.getUTXOBtc(
       coinType,
       address,
       pageSize: pageSize,

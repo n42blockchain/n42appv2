@@ -48,27 +48,27 @@ class ProxyConfig {
   static String get marketTrending => '$_normalizedBaseUrl/v1/market/trending';
   static String get marketSearch => '$_normalizedBaseUrl/v1/market/search';
 
-  // ==================== TokenView (shared gas data, cacheable) ====================
-  static String get tokenviewGasNextBlock =>
-      '$_normalizedBaseUrl/v1/tokenview/gas/nextblock';
-  static String get tokenviewPendingStat =>
-      '$_normalizedBaseUrl/v1/tokenview/pendingstat';
-  static String get tokenviewPendingTx =>
-      '$_normalizedBaseUrl/v1/tokenview/pending/tx';
-  static String get tokenviewContractCreator =>
-      '$_normalizedBaseUrl/v1/tokenview/contract/creator';
-  static String get tokenviewChainHeights =>
-      '$_normalizedBaseUrl/v1/tokenview/chain/heights';
-  static String get tokenviewChainInfo =>
-      '$_normalizedBaseUrl/v1/tokenview/chain/info';
-  static String get tokenviewTokenInfo =>
-      '$_normalizedBaseUrl/v1/tokenview/token/info';
-  static String get tokenviewTokenSupply =>
-      '$_normalizedBaseUrl/v1/tokenview/token/supply';
-  static String get tokenviewMarketInfo =>
-      '$_normalizedBaseUrl/v1/tokenview/market/info';
-  static String get tokenviewStablecoinEvents =>
-      '$_normalizedBaseUrl/v1/tokenview/stablecoin/events';
+  // ==================== chain data provider (shared gas data, cacheable) ====================
+  static String get chainDataGasNextBlock =>
+      '$_normalizedBaseUrl/v1/chain-data/gas/nextblock';
+  static String get chainDataPendingStat =>
+      '$_normalizedBaseUrl/v1/chain-data/pendingstat';
+  static String get chainDataPendingTx =>
+      '$_normalizedBaseUrl/v1/chain-data/pending/tx';
+  static String get chainDataContractCreator =>
+      '$_normalizedBaseUrl/v1/chain-data/contract/creator';
+  static String get chainDataChainHeights =>
+      '$_normalizedBaseUrl/v1/chain-data/chain/heights';
+  static String get chainDataChainInfo =>
+      '$_normalizedBaseUrl/v1/chain-data/chain/info';
+  static String get chainDataTokenInfo =>
+      '$_normalizedBaseUrl/v1/chain-data/token/info';
+  static String get chainDataTokenSupply =>
+      '$_normalizedBaseUrl/v1/chain-data/token/supply';
+  static String get chainDataMarketInfo =>
+      '$_normalizedBaseUrl/v1/chain-data/market/info';
+  static String get chainDataStablecoinEvents =>
+      '$_normalizedBaseUrl/v1/chain-data/stablecoin/events';
 
   // ==================== Bundler (API key protection, low volume) ====================
   static String bundler(String chainId) =>

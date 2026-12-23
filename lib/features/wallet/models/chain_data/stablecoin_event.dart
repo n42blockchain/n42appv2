@@ -1,6 +1,6 @@
-import 'package:n42_wallet/features/wallet/models/tokenview/parse_helpers.dart';
+import 'package:n42_wallet/features/wallet/models/chain_data/parse_helpers.dart';
 
-/// Stablecoin mint/burn/freeze event from TokenView /stablecoin/events endpoint.
+/// Stablecoin mint/burn/freeze event from chain data provider /stablecoin/events endpoint.
 class StablecoinEvent {
   final String? txHash;
   final String? amount;

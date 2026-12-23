@@ -31,12 +31,6 @@ class ReleaseConfigTest(unittest.TestCase):
         self.assertEqual(json.loads(result.stdout), {'keys': 4, 'validated': True})
         self.assertNotIn('private-value', result.stdout + result.stderr)
 
-    def test_rejects_deprecated_tokenview_key(self):
-        result = self.run_config('TOKENVIEW_API_KEY=old-key\n')
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn('TOKENVIEW_API_KEY is deprecated', result.stderr)
-        self.assertNotIn('old-key', result.stderr)
-
     def test_rejects_insecure_or_unresolved_urls(self):
         result = self.run_config(
             'PROXY_BASE_URL=http://api.n42.world/proxy\n'

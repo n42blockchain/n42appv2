@@ -1,8 +1,8 @@
-part of 'token_view_api.dart';
+part of 'chain_data_api.dart';
 
 // ── Ethereum (ETH) ─────────────────────────────────────────────────────────
 
-extension TokenViewApiEth on TokenViewApi {
+extension ChainDataApiEth on ChainDataApi {
   // ── 内部辅助 ────────────────────────────────────────────────────────────────
 
   /// 统一 POST 请求 + 通用响应解析（code 200 + data.error.code 检查）。

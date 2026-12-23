@@ -39,7 +39,7 @@ export 'wallet_signer.dart';
 ///
 /// **WalletSdk (wallet-core)**: key derivation, transaction signing, address generation
 /// **web3dart**: ABI encoding/decoding, contract call building, gas estimation, nonce mgmt
-/// **TokenView API**: on-chain data queries, transaction broadcasting
+/// **chain data provider API**: on-chain data queries, transaction broadcasting
 class WalletSdk {
   final Trustdart _trustdart;
 

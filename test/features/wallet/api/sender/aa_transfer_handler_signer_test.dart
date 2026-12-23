@@ -18,7 +18,7 @@ import 'package:n42_wallet/features/wallet/aa/models/smart_account.dart';
 import 'package:n42_wallet/features/wallet/aa/models/user_operation.dart';
 import 'package:n42_wallet/features/wallet/aa/models/user_operation_receipt.dart';
 import 'package:n42_wallet/features/wallet/api/sender/aa_transfer_handler.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/wallet/provider/wallet_action_provider.dart';
@@ -89,7 +89,7 @@ class _Signer extends Trustdart {
   }
 }
 
-class _Api extends TokenViewApi {
+class _Api extends ChainDataApi {
   String? rpcUsed;
   @override
   Future<MessageModel?> getGasPrice(
@@ -219,7 +219,7 @@ class _Handler extends AATransferHandler {
   @override
   WalletActionProvider get walletProvider => wallet;
   @override
-  TokenViewApi get tokenViewApi => api;
+  ChainDataApi get chainDataApi => api;
   @override
   Map<String, dynamic>? getChainMap(String symbol) => map;
 }

@@ -8,7 +8,7 @@ import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 /// User-added EVM token metadata may have come from an outdated token
 /// directory. Do not turn its cached raw balance into a display/spend amount
 /// until the contract's decimals have been verified on-chain.
-bool requiresEvmTokenMetadataVerification(CoinModel coin) {
+bool requiresEvmAssetMetadataVerification(CoinModel coin) {
   return coin.coin['blockchainType'] == 'Ethereum' &&
       coin.coin['isContract'] == true &&
       coin.coin['canEdit'] == true &&
@@ -38,13 +38,13 @@ bool hasValidContractTokenDecimals(CoinModel coin) {
 bool shouldShowBalanceLoadWarning(CoinModel coin) {
   return coin.loadError &&
       (coin.balance != BigInt.zero ||
-          requiresEvmTokenMetadataVerification(coin) ||
+          requiresEvmAssetMetadataVerification(coin) ||
           !hasValidContractTokenDecimals(coin));
 }
 
 /// Hydrates [coin]'s balance/price/value fields from cached data in the coin map.
 void applyCachedBalance(CoinModel coin) {
-  if (requiresEvmTokenMetadataVerification(coin)) {
+  if (requiresEvmAssetMetadataVerification(coin)) {
     coin.balance = BigInt.zero;
     coin.value = 0.0;
     coin.loadError = true;

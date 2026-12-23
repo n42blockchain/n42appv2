@@ -5,7 +5,7 @@ import 'package:n42_wallet/features/component/pages/scan_page.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/api/address_book_api.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/models/address_book_model.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/pages/address_book/address_book_input_utils.dart';
@@ -102,7 +102,7 @@ class _AddAddressPageState extends ConsumerState<AddAddressPage> {
         errorMessage = "";
         result = addr;
       } else if (coinType == CoinType.ETH.name) {
-        final rmm = await TokenViewApi().getEnsResolve(addr);
+        final rmm = await ChainDataApi().getEnsResolve(addr);
         if (!rmm.error) {
           errorMessage = "";
           result = rmm.data;

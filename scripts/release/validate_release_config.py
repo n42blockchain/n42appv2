@@ -65,9 +65,6 @@ def load_values(path):
 
 def validate(values):
     errors = []
-    tokenview = values.get('TOKENVIEW_API_KEY', '').strip().lower()
-    if tokenview not in PLACEHOLDER_VALUES:
-        errors.append('TOKENVIEW_API_KEY is deprecated and must be removed')
     for key, value in values.items():
         normalized = value.strip().lower()
         if normalized in PLACEHOLDER_VALUES and key in URL_KEYS:

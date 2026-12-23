@@ -25,7 +25,7 @@ void main() {
 
       applyCachedBalance(coin);
 
-      expect(requiresEvmTokenMetadataVerification(coin), isTrue);
+      expect(requiresEvmAssetMetadataVerification(coin), isTrue);
       expect(coin.balance, BigInt.zero);
       expect(coin.value, 0.0);
       expect(coin.loadError, isTrue);
@@ -36,7 +36,7 @@ void main() {
 
       applyCachedBalance(coin);
 
-      expect(requiresEvmTokenMetadataVerification(coin), isFalse);
+      expect(requiresEvmAssetMetadataVerification(coin), isFalse);
       expect(coin.balanceStringAll(), '0.50269');
       expect(coin.value, closeTo(0.251345, 0.0000001));
       expect(coin.loadError, isFalse);

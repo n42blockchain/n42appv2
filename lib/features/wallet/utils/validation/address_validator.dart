@@ -2,7 +2,7 @@
 
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/services/ens_service.dart';
 
 /// Address validation result
@@ -55,10 +55,10 @@ enum AddressType { standard, contract, ens, multisig }
 /// - ENS resolution with confirmation
 /// - Address preview (prefix + suffix)
 class AddressValidator {
-  final TokenViewApi _tokenViewApi;
+  final ChainDataApi _chainDataApi;
 
-  AddressValidator({TokenViewApi? tokenViewApi})
-    : _tokenViewApi = tokenViewApi ?? TokenViewApi();
+  AddressValidator({ChainDataApi? chainDataApi})
+    : _chainDataApi = chainDataApi ?? ChainDataApi();
 
   /// Validate and resolve address with multiple layers of validation
   ///
@@ -152,18 +152,18 @@ class AddressValidator {
       switch (protocol) {
         case DomainProtocol.n42:
           return _extractResolved(
-            await _tokenViewApi.getN42EnsResolve(domainName),
+            await _chainDataApi.getN42EnsResolve(domainName),
           );
 
         case DomainProtocol.sns:
           return _extractResolved(
-            await _tokenViewApi.getSnsResolve(domainName),
+            await _chainDataApi.getSnsResolve(domainName),
           );
 
         case DomainProtocol.unstoppableDomains:
           final ticker = _coinTypeToUdTicker(coinType);
           return _extractResolved(
-            await _tokenViewApi.getUdResolve(domainName, ticker: ticker),
+            await _chainDataApi.getUdResolve(domainName, ticker: ticker),
           );
 
         case DomainProtocol.ens:
@@ -171,12 +171,12 @@ class AddressValidator {
           // N42 链时先尝试 N42 NS
           if (coinType == CoinType.N.name) {
             final n42Result = _extractResolved(
-              await _tokenViewApi.getN42EnsResolve(domainName),
+              await _chainDataApi.getN42EnsResolve(domainName),
             );
             if (n42Result != null) return n42Result;
           }
           return _extractResolved(
-            await _tokenViewApi.getEnsResolve(domainName),
+            await _chainDataApi.getEnsResolve(domainName),
           );
       }
     } catch (_) {
