@@ -148,7 +148,7 @@ dependencies:
   n42_chat:
     git:
       url: https://github.com/n42blockchain/n42_chat
-      ref: 5a59c18704d9051fb12b9502c5e785fd928eacfe
+      ref: f14e280be46d5c083a6005f9902a96bca73b850a
     #path: /Users/jiangyiwei/Desktop/n42_chat
 
   # === Live Streaming (features/live, 复用 n42_chat 自部署 LiveKit) ===

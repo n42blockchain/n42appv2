@@ -2,6 +2,7 @@ import 'package:n42_wallet/generated/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 
 import '../../services/live_chat_service.dart';
 
@@ -50,20 +51,28 @@ class _LiveHomePageState extends State<LiveHomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorTokens.of(context);
+    final l10n = S.of(context);
+
     return Scaffold(
-      appBar: AppBar(
+      backgroundColor: c.bgBase,
+      appBar: AppBarWidget(
+        backgroundColor: c.bgBase,
         // 嵌入主 App（从聊天「发现」进入）时关闭返回；独立运行时 maybePop 无副作用。
         leading: IconButton(
-          tooltip: S.of(context).g_a11y_close,
-          icon: const Icon(Icons.close),
+          tooltip: l10n.g_a11y_close,
+          icon: Icon(Icons.close, color: c.textPrimary),
           onPressed: () =>
               Navigator.of(context, rootNavigator: true).maybePop(),
         ),
-        title: const Text('N42 Live'),
+        titleWidget: Text(
+          'N42 Live',
+          style: AppTypography.headline.copyWith(color: c.textPrimary),
+        ),
         actions: [
           IconButton(
-            tooltip: S.of(context).g_ui3_live_start,
-            icon: const Icon(Icons.videocam),
+            tooltip: l10n.g_ui3_live_start,
+            icon: Icon(Icons.videocam, color: c.brand),
             onPressed: () => context.push('/live/go'),
           ),
         ],
@@ -76,21 +85,18 @@ class _LiveHomePageState extends State<LiveHomePage> {
             Row(
               children: [
                 Expanded(
-                  child: TextField(
+                  child: AppTextField(
                     controller: _roomController,
-                    decoration: InputDecoration(
-                      labelText: S.of(context).g_ui_room_id,
-                      hintText: '!xxxxx:m.si46.world',
-                      border: OutlineInputBorder(),
-                      isDense: true,
-                    ),
+                    label: l10n.g_ui_room_id,
+                    hint: '!xxxxx:m.si46.world',
                     onSubmitted: _enterRoom,
                   ),
                 ),
                 SizedBox(width: AppSpacing.space4),
-                FilledButton(
+                AppButton(
+                  label: l10n.g_ui3_live_enter,
+                  expand: false,
                   onPressed: () => _enterRoom(_roomController.text),
-                  child: Text(S.of(context).g_ui3_live_enter),
                 ),
               ],
             ),
@@ -98,22 +104,17 @@ class _LiveHomePageState extends State<LiveHomePage> {
             Row(
               children: [
                 Text(
-                  S.of(context).g_ui3_live_list,
-                  style: AppTypography.headline.copyWith(
-                    color: AppColorTokens.of(context).textPrimary,
-                  ),
+                  l10n.g_ui3_live_list,
+                  style: AppTypography.headline.copyWith(color: c.textPrimary),
                 ),
                 const Spacer(),
-                TextButton.icon(
+                AppButton(
+                  variant: AppButtonVariant.text,
+                  expand: false,
+                  icon: _loadingRooms ? null : Icons.refresh,
+                  loading: _loadingRooms,
+                  label: l10n.g_key_bridge_refresh,
                   onPressed: _loadingRooms ? null : _loadRooms,
-                  icon: _loadingRooms
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.refresh),
-                  label: Text(S.of(context).g_key_bridge_refresh),
                 ),
               ],
             ),
@@ -126,13 +127,29 @@ class _LiveHomePageState extends State<LiveHomePage> {
   }
 
   Widget _buildRoomList(BuildContext context) {
+    final c = AppColorTokens.of(context);
+    final l10n = S.of(context);
+
     if (_roomsError != null) {
       return Center(
-        child: Text(
-          S.of(context).g_ui3_live_load_failed('$_roomsError'),
-          textAlign: TextAlign.center,
-          style: AppTypography.bodySm.copyWith(
-            color: AppColorTokens.of(context).danger,
+        child: Padding(
+          padding: EdgeInsets.all(AppSpacing.space12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.g_ui3_live_load_failed('$_roomsError'),
+                textAlign: TextAlign.center,
+                style: AppTypography.bodySm.copyWith(color: c.danger),
+              ),
+              SizedBox(height: AppSpacing.space8),
+              AppButton(
+                label: l10n.g_key_bridge_refresh,
+                variant: AppButtonVariant.secondary,
+                expand: false,
+                onPressed: _loadRooms,
+              ),
+            ],
           ),
         ),
       );
@@ -140,28 +157,61 @@ class _LiveHomePageState extends State<LiveHomePage> {
     if (_rooms == null) {
       return AppEmptyState(
         icon: Icons.live_tv,
-        title: S.of(context).g_ui3_live_browse_title,
-        message: S.of(context).g_ui3_live_browse_hint,
+        title: l10n.g_ui3_live_browse_title,
+        message: l10n.g_ui3_live_browse_hint,
+        action: AppButton(
+          label: l10n.g_key_bridge_refresh,
+          variant: AppButtonVariant.secondary,
+          expand: false,
+          onPressed: _loadRooms,
+        ),
       );
     }
     final rooms = _rooms!;
     if (rooms.isEmpty) {
       return AppEmptyState(
         icon: Icons.inbox_outlined,
-        title: S.of(context).g_ui3_live_empty,
+        title: l10n.g_ui3_live_empty,
+        action: AppButton(
+          label: l10n.g_key_bridge_refresh,
+          variant: AppButtonVariant.secondary,
+          expand: false,
+          onPressed: _loadRooms,
+        ),
       );
     }
-    return ListView.separated(
+    return ListView.builder(
+      padding: EdgeInsets.only(bottom: AppSpacing.space4),
       itemCount: rooms.length,
-      separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (context, i) {
         final r = rooms[i];
-        return ListTile(
-          leading: const CircleAvatar(child: Icon(Icons.live_tv)),
-          title: Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-          subtitle: Text(S.of(context).g_ui3_live_viewers(r.memberCount)),
-          trailing: const _LiveBadge(),
-          onTap: () => _enterRoom(r.id),
+        return Padding(
+          padding: EdgeInsets.only(bottom: AppSpacing.space4),
+          child: AppCard(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.space4,
+              vertical: AppSpacing.space2,
+            ),
+            onTap: () => _enterRoom(r.id),
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: CircleAvatar(
+                backgroundColor: c.brandSubtle,
+                child: Icon(Icons.live_tv, color: c.brandOnTint),
+              ),
+              title: Text(
+                r.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.body.copyWith(color: c.textPrimary),
+              ),
+              subtitle: Text(
+                l10n.g_ui3_live_viewers(r.memberCount),
+                style: AppTypography.footnote.copyWith(color: c.textSecondary),
+              ),
+              trailing: const _LiveBadge(),
+            ),
+          ),
         );
       },
     );

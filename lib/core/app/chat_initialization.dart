@@ -390,14 +390,21 @@ mixin ChatInitializationMixin<T extends ConsumerStatefulWidget>
       // 发现页「直播」入口 → 宿主的视频直播（复用 chat 的 Matrix 房间 +
       // 自部署 LiveKit）。未注册时发现页回退到语音房列表。
       N42Chat.setLiveEntryHandler((ctx) {
-        Navigator.of(ctx)
-            .push(MaterialPageRoute<void>(builder: (_) => const LiveApp()));
+        Navigator.of(ctx).push(
+          MaterialPageRoute<void>(
+            builder: (routeContext) =>
+                LiveApp(hostTheme: Theme.of(routeContext)),
+          ),
+        );
       });
 
       N42Chat.setGoLiveHandler((ctx) async {
         await Navigator.of(ctx).push<void>(
           MaterialPageRoute(
-            builder: (_) => const LiveApp(initialLocation: '/live/go'),
+            builder: (routeContext) => LiveApp(
+              initialLocation: '/live/go',
+              hostTheme: Theme.of(routeContext),
+            ),
           ),
         );
       });

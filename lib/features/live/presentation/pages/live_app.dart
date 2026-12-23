@@ -11,7 +11,12 @@ import '../router/live_router.dart';
 /// 直播间默认深色风格（贴近抖音）。
 class LiveApp extends StatefulWidget {
   final String initialLocation;
-  const LiveApp({super.key, this.initialLocation = '/live'});
+
+  /// 宿主当前 ThemeData。从主 App「发现 → 直播」进入时传入，使直播广场
+  /// 跟随宿主明暗模式与自定义强调色；独立运行 LiveApp 时为空，保持默认深色。
+  final ThemeData? hostTheme;
+
+  const LiveApp({super.key, this.initialLocation = '/live', this.hostTheme});
 
   @override
   State<LiveApp> createState() => _LiveAppState();
@@ -30,11 +35,14 @@ class _LiveAppState extends State<LiveApp> {
 
   @override
   Widget build(BuildContext context) {
+    final hostTheme = widget.hostTheme;
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       title: 'N42 Live',
-      themeMode: ThemeMode.dark,
-      theme: ThemeAdapter.buildLight(ThemeAdapter.defaultAccent),
+      // 宿主主题已确定明暗与强调色：themeMode 选 light 以直接使用 [theme]。
+      // 无宿主主题（独立入口）时仍走默认深色直播间风格。
+      themeMode: hostTheme == null ? ThemeMode.dark : ThemeMode.light,
+      theme: hostTheme ?? ThemeAdapter.buildLight(ThemeAdapter.defaultAccent),
       darkTheme: ThemeAdapter.buildDark(ThemeAdapter.defaultAccent),
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
