@@ -15,7 +15,7 @@ import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 import 'package:n42_wallet/features/utils/data_utils.dart';
 import 'package:n42_wallet/core/storage/sp_util.dart';
 import 'package:n42_wallet/features/utils/toast_utils.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/wallet/pages/ast_swap/swap_ast_home.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_backup/backup_one.dart';

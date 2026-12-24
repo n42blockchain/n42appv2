@@ -2,6 +2,7 @@
 
 import 'dart:convert';
 
+import 'package:n42_wallet/core/security/signature_decoder.dart';
 import 'package:n42_wallet/core/security/tx_risk_decoders.dart';
 import 'package:n42_wallet/core/security/tx_risk_formatters.dart';
 import 'package:n42_wallet/core/security/tx_risk_models.dart';
@@ -111,7 +112,13 @@ class TxRiskAnalyzer {
     return _dispatch(selector, params);
   }
 
-  /// Analyze EIP-712 typed data (from eth_signTypedData / personal_sign with JSON).
+  static const unavailableTypedPreview = TxRiskAnalysis(
+    level: TxRiskLevel.caution,
+    functionName: 'Typed Data Preview Unavailable',
+    warnings: ['Review the request details before signing.'],
+  );
+
+  /// Analyze data from an EIP-712 signing method.
   ///
   /// Returns `null` if [jsonStr] is not valid EIP-712 data.
   static TxRiskAnalysis? analyzeTypedData(String? jsonStr) {
@@ -125,21 +132,37 @@ class TxRiskAnalyzer {
     }
     if (decoded is! Map<String, dynamic>) return null;
 
-    final primaryType = decoded['primaryType'] as String?;
-    final message = decoded['message'] as Map<String, dynamic>?;
+    final primaryType = decoded['primaryType'];
+    final message = decoded['message'];
+    if (primaryType is! String) return null;
 
-    if (primaryType == null) return null;
+    if (primaryType == 'PermitSingle' || primaryType == 'PermitBatch') {
+      final result = SignatureDecoder.decodeTypedData({
+        ...decoded,
+        'domain': decoded['domain'] is Map<String, dynamic>
+            ? decoded['domain']
+            : null,
+        'message': message is Map<String, dynamic> ? message : null,
+      });
+      return result.toRiskAnalysis();
+    }
 
     // EIP-2612 Permit — gasless approval
-    if (primaryType == 'Permit' && message != null) {
-      final spender = message['spender'] as String? ?? '';
+    if (primaryType == 'Permit' && message is Map<String, dynamic>) {
+      final spender = message['spender'];
       final value = message['value'];
       final deadline = message['deadline'];
       final isUnlimited = txRiskIsUnlimitedPermitValue(value);
 
-      final fields = <TxRiskField>[];
-      if (spender.isNotEmpty) {
-        fields.add(TxRiskField('Spender', txRiskFormatAddress(spender)));
+      final domain = decoded['domain'];
+      final fields = <TxRiskField>[
+        if (domain case {'verifyingContract': final String address})
+          TxRiskField('Verifying Contract', address),
+        if (domain case {'chainId': final Object chain})
+          TxRiskField('Chain ID', chain.toString()),
+      ];
+      if (spender is String && spender.isNotEmpty) {
+        fields.add(TxRiskField('Spender', spender));
       }
       fields.add(
         TxRiskField(
@@ -163,10 +186,10 @@ class TxRiskAnalyzer {
       );
     }
 
-    // Other well-known types — no special risk surfaced
     return TxRiskAnalysis(
-      level: TxRiskLevel.safe,
+      level: TxRiskLevel.caution,
       functionName: 'Signed Message ($primaryType)',
+      warnings: const ['Review the request details before signing.'],
     );
   }
 

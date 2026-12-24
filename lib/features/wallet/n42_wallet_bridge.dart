@@ -24,7 +24,7 @@ import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_receive_qr.dart';
 import 'package:n42_wallet/features/wallet/services/ens_service.dart';
 import 'package:n42_wallet/features/wallet/services/evm_transfer_receipt_verifier.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart'
     show getPathWithIndex;
 import 'package:n42_wallet/features/wallet/utils/decimal_amount.dart';
@@ -794,7 +794,7 @@ class N42WalletBridge
   // 代币门控
   // ============================================
 
-  final TokenViewApi _tokenViewApi = TokenViewApi();
+  final ChainDataApi _chainDataApi = ChainDataApi();
 
   @override
   Future<BigInt> getErc20Balance({
@@ -955,7 +955,7 @@ class N42WalletBridge
     }
   }
 
-  /// Query token balance via TokenViewApi; returns raw balance string or '0'.
+  /// Query token balance via ChainDataApi; returns raw balance string or '0'.
   Future<String> _queryTokenBalance(
     String contractAddress,
     String? ownerAddress,
@@ -974,7 +974,7 @@ class N42WalletBridge
       final coinModel = _findEvmChainCoin(provider, chainId);
       if (coinModel == null) return '0';
 
-      final result = await _tokenViewApi.getBalanceEth(
+      final result = await _chainDataApi.getBalanceEth(
         coinModel.config.coinType,
         address,
         contractAddress,

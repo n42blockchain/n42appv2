@@ -33,11 +33,11 @@ import 'package:n42_wallet/features/wallet/api/utxo/utxo_index.dart';
 import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
-part 'token_view_api_btc.dart';
-part 'token_view_api_eth.dart';
-part 'token_view_api_ns.dart';
+part 'chain_data_api_btc.dart';
+part 'chain_data_api_eth.dart';
+part 'chain_data_api_ns.dart';
 
-class TokenViewApi {
+class ChainDataApi {
   late String url;
   late Map<String, String> header;
   final UtxoProviderRegistry _utxoRegistry;
@@ -45,7 +45,7 @@ class TokenViewApi {
   final SolApi _solApi;
   final Future<HttpStatusResult> Function(Uri)? _walletRead;
 
-  TokenViewApi({
+  ChainDataApi({
     UtxoHttpFetch? utxoFetch,
     SolApi? solApi,
     Future<HttpStatusResult> Function(Uri)? walletRead,
@@ -55,7 +55,7 @@ class TokenViewApi {
        _utxoFetch = utxoFetch ?? defaultUtxoFetch,
        _solApi = solApi ?? SolApi(),
        _walletRead = walletRead {
-    url = AppConfig.getApiUrlOnline('tokenViewUri');
+    url = AppConfig.getApiUrlOnline('walletDataUri');
     header = {'content-type': 'application/json'};
   }
 

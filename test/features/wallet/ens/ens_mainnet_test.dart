@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/network/base_http.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/pages/send/wallet_chain_send_ens.dart';
 import 'package:n42_wallet/features/wallet/services/ens_registration_service.dart';
 import 'package:n42_wallet/features/wallet/services/ens_service.dart';
@@ -71,7 +71,7 @@ void main() {
     () async {
       final calls = <Uri>[];
       final service = EnsService(
-        tokenViewApi: TokenViewApi(
+        chainDataApi: ChainDataApi(
           walletRead: (uri) async {
             calls.add(uri);
             return const HttpStatusResult(200, {
@@ -92,7 +92,7 @@ void main() {
   test('native labels never reach Ethereum metadata endpoints', () async {
     final calls = <Uri>[];
     final service = EnsService(
-      tokenViewApi: TokenViewApi(
+      chainDataApi: ChainDataApi(
         walletRead: (uri) async {
           calls.add(uri);
           return const HttpStatusResult(200, {'code': 200, 'data': {}});

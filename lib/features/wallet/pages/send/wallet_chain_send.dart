@@ -8,7 +8,7 @@ import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/features/component/pages/scan_page.dart';
 import 'package:n42_wallet/features/utils/data_utils.dart';
 import 'package:n42_wallet/features/utils/regular.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/models/gas_estimate_model.dart';
@@ -66,10 +66,10 @@ class _WalletChainSendState extends ConsumerState<WalletChainSend>
   late final DataUtils dataUtils = DataUtils();
 
   @override
-  late final TokenViewApi tokenViewApi = TokenViewApi();
+  late final ChainDataApi chainDataApi = ChainDataApi();
 
   late final AddressValidator addressValidator = AddressValidator(
-    tokenViewApi: tokenViewApi,
+    chainDataApi: chainDataApi,
   );
 
   @override

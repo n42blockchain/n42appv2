@@ -26,8 +26,8 @@ mixin _BtcSendLogicMixin on ConsumerState<WalletChainSendBtc> {
   DataUtils? _logicDataUtils;
   DataUtils get dataUtils => _logicDataUtils ??= DataUtils();
 
-  TokenViewApi? _logicTokenViewApi;
-  TokenViewApi get tokenViewApi => _logicTokenViewApi ??= TokenViewApi();
+  ChainDataApi? _logicChainDataApi;
+  ChainDataApi get chainDataApi => _logicChainDataApi ??= ChainDataApi();
 
   final TextEditingController toTextEditingController = TextEditingController();
   final TextEditingController valueTextEditingController =
@@ -77,7 +77,7 @@ mixin _BtcSendLogicMixin on ConsumerState<WalletChainSendBtc> {
       if (_fee.loading) return;
       _fee.loading = true;
       setState(() {});
-      final gasFeeMM = await tokenViewApi.getGasFeeBtc(
+      final gasFeeMM = await chainDataApi.getGasFeeBtc(
         isTest: widget.coinModel.isTest,
       );
       if (!mounted) return;
@@ -92,7 +92,7 @@ mixin _BtcSendLogicMixin on ConsumerState<WalletChainSendBtc> {
       _fee.loading = false;
     } else {
       // LTC: live rate with static fallback; BCH/DOGE/DASH: static rate.
-      final averageValue = await tokenViewApi.getUtxoFeeRate(
+      final averageValue = await chainDataApi.getUtxoFeeRate(
         coinType,
         isTest: widget.coinModel.isTest,
       );

@@ -180,7 +180,7 @@ dependencies {
     // MediaPipe LLM Inference — 本地 Gemma 推理（可选，未安装时 LocalLlmHandler 走 fallback）
     implementation("com.google.mediapipe:tasks-genai:0.10.35")
     // Chat virtual background publisher frame injection.
-    implementation("io.github.webrtc-sdk:android:150.7871.04")
+    implementation("io.github.webrtc-sdk:android:150.7871.08")
     implementation("com.google.mlkit:segmentation-selfie:16.0.0-beta6")
     // Kotlin Coroutines（LocalLlmHandler 异步推理）
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")

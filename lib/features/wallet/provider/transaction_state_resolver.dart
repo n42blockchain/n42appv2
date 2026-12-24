@@ -18,7 +18,7 @@ import 'package:n42_wallet/features/wallet/api/chain_api/ton_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/trx_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/zil_api.dart';
 import 'package:n42_wallet/features/wallet/api/sender/evm_sender.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/models/btc_transaction_recode_model.dart';
 import 'package:n42_wallet/features/wallet/models/transation_record_model.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/memo_expiry_proof.dart';
@@ -48,7 +48,7 @@ class TransactionStateResolver {
     return (now ?? DateTime.now()).difference(sentAt) > unknownAfter;
   }
 
-  final TokenViewApi _tokenViewApi;
+  final ChainDataApi _chainDataApi;
 
   final SolApi _solApi;
   final TrxApi _trxApi;
@@ -61,7 +61,7 @@ class TransactionStateResolver {
 
   TransactionStateResolver({
     SuiApi Function(bool)? suiApiFactory,
-    TokenViewApi? tokenViewApi,
+    ChainDataApi? chainDataApi,
     SolApi? solApi,
     TrxApi? trxApi,
     XlmApi? xlmApi,
@@ -69,7 +69,7 @@ class TransactionStateResolver {
     AlgoApi? algoApi,
     EgldApi? egldApi,
     NearApi Function(bool)? nearApiFactory,
-  }) : _tokenViewApi = tokenViewApi ?? TokenViewApi(),
+  }) : _chainDataApi = chainDataApi ?? ChainDataApi(),
        _solApi = solApi ?? SolApi(),
        _trxApi = trxApi ?? TrxApi(),
        _xlmApi = xlmApi ?? XlmApi(),
@@ -220,7 +220,7 @@ class TransactionStateResolver {
       if (mm.error) return -1;
       return mm.data['confirmed'] == true ? 6 : 0;
     } else {
-      final MessageModel mm = await _tokenViewApi.getTxConfirmation(
+      final MessageModel mm = await _chainDataApi.getTxConfirmation(
         trm.coin['coinType'],
         trm.txHash,
       );
@@ -718,7 +718,7 @@ class TransactionStateResolver {
     final hash = trm.txHash;
     final network = trm.isTest;
     if (network != 0 && network != 1) return -1;
-    final message = await _tokenViewApi.getTransactionReceiptEth(
+    final message = await _chainDataApi.getTransactionReceiptEth(
       trm.coin['coinType'],
       hash,
       isTest: network == 1,
@@ -835,7 +835,7 @@ class TransactionStateResolver {
 
   /// 返回 EVM 交易记录的链 RPC。与发送侧（EvmSender.resolveRpcOverride）保持
   /// 同一套解析：凡配置了链 RPC 的都直连查收据，否则经交易在链上广播成功、
-  /// 收据却走不路由该链的 TokenView 后端，会永远停在 pending。
+  /// 收据却走不路由该链的 ChainData 后端，会永远停在 pending。
   String? _receiptRpc(TransationRecordModel trm) =>
       EvmSender.resolveRpcOverride(trm.coin, isTest: trm.isTest != 0);
 }

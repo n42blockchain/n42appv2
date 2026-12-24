@@ -20,7 +20,7 @@
 | `userInfoHost` | `https://api.n42.world/user` | 用户中心（登录/注册/邀请/账户） |
 | `exchangeHost` | `https://api.n42.world/swap` | DEX Swap 兑换 |
 | `nftHost` | `https://api.n42.world/nft-market` | NFT/AST 市场 |
-| `tokenViewUri` | `https://api.n42.world/wallet/` | 钱包资产/交易记录 |
+| `walletDataUri` | `https://api.n42.world/wallet/` | 钱包资产/交易记录 |
 | `marketHost` | `https://api.n42.world/market/v1` | 行情数据（补充接口） |
 | `activiteHost` | `https://api.n42.world/activity/v1` | 活动/积分 |
 | `groupMiningHost` | `https://api.n42.world/activity` | 挖矿相关 |

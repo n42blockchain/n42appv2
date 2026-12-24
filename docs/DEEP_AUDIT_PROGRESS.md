@@ -63,7 +63,7 @@
 - [ ] chain_api/ (eth, trx, btc, sol, xrp, dot, apt, ton...)
 - [ ] transfer/ (base, evm, btc, sol, trx, cosmos, others, handlers/)
 - [ ] transaction_api*.dart
-- [ ] market_api*.dart, simplehash_nft_api, token_view_api*
+- [ ] market_api*.dart, simplehash_nft_api, chain_data_api*
 - [ ] redeem_token, transfer_api
 
 ### DA3 ✅ wallet/pages A-N — 4 files, bugs:4 sec:2 perf:0 qual:0

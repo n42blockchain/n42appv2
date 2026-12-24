@@ -42,7 +42,14 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
             copy: true,
           ),
           divider,
-          buildItemWidget(s.g_key_wallet_k33, _txDisplayText(s, resultStr)),
+          buildItemWidget(
+            s.g_key_wallet_k33,
+            transactionInfoReceipt == null &&
+                    (_receiptLookupFailed ||
+                        transactionInfo?['blockHash'] != null)
+                ? s.g_ui_unknown_status
+                : _txDisplayText(s, resultStr),
+          ),
           divider,
           buildItemWidget(
             s.g_key_wallet_k54,

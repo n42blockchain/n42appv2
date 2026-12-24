@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/network/request_url.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -49,7 +49,7 @@ void main() {
         urls.requestUrlMain1.remove(coin);
         urls.requestUrlTest1.remove(coin);
       });
-      final api = TokenViewApi()..url = 'invalid://legacy/';
+      final api = ChainDataApi()..url = 'invalid://legacy/';
       expect(
         (await api.getBalanceEth(coin, address, '')).data,
         BigInt.from(257),

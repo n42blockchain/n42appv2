@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/widgets/empty.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart';
@@ -17,7 +17,7 @@ import 'package:n42_wallet/generated/l10n.dart';
 
 class WalletCoinTokenAdd2 extends ConsumerStatefulWidget {
   final CoinModel coinModel;
-  final TokenViewApi? tokenViewApi;
+  final ChainDataApi? chainDataApi;
   @visibleForTesting
   final void Function(Map<String, dynamic>)? onAddToken;
   @visibleForTesting
@@ -25,7 +25,7 @@ class WalletCoinTokenAdd2 extends ConsumerStatefulWidget {
 
   const WalletCoinTokenAdd2(
     this.coinModel, {
-    this.tokenViewApi,
+    this.chainDataApi,
     this.onAddToken,
     this.onRemoveToken,
     super.key,
@@ -151,11 +151,11 @@ class _WalletCoinTokenAdd2State extends ConsumerState<WalletCoinTokenAdd2> {
   Future<void> getTokenList() async {
     setState(() => load = Load.loading);
     try {
-      final tokenViewApi = widget.tokenViewApi ?? TokenViewApi();
+      final chainDataApi = widget.chainDataApi ?? ChainDataApi();
       String fullname = widget.coinModel.coin['name'];
       if (fullname == 'AmazeToken') fullname = 'Amaze Chain';
 
-      final coinsData = await tokenViewApi.getTokenListFullname(fullname);
+      final coinsData = await chainDataApi.getTokenListFullname(fullname);
       if (coinsData.error) {
         ToastUtils.show(coinsData.data);
         return;

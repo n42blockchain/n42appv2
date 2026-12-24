@@ -25,6 +25,7 @@ class ReleaseBuilderTest(unittest.TestCase):
         (self.root / 'android/key.properties').write_text('fixture only')
         for name in ['build_release.sh', 'scripts/quality_gate.py', 'scripts/module_coverage.py',
                      'scripts/prepare_android_release.sh', 'scripts/prepare_ios_release.sh',
+                     'scripts/release/validate_release_config.py',
                      'scripts/release/wallet_capability_manifest.py']:
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, self.root / name)

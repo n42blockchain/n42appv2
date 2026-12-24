@@ -577,7 +577,10 @@ mixin WalletConnectSession on ChangeNotifier, WalletConnectConnection {
         final isPersonalSign = eventData.method == "personal_sign";
         final address = isPersonalSign ? params[1] : params[0];
         final data = isPersonalSign ? params[0] : params[1];
-        actionDataMap = _buildMessageData(networkName, address, data);
+        actionDataMap = {
+          ..._buildMessageData(networkName, address, data),
+          'method': eventData.method,
+        };
         viewStateDeal(WalletConnectState.messageSignOK);
 
       case "tron_signMessage":
@@ -605,6 +608,7 @@ mixin WalletConnectSession on ChangeNotifier, WalletConnectConnection {
         actionDataMap = {
           "network": networkName,
           "coinType": coinModels[coinModelsIndex].config.coinType,
+          "isTest": coinModels[coinModelsIndex].isTest,
           "gas": (walletConnectGasLimit(trMap) ?? 0).toString(),
           "from": trMap['from'] ?? "0x",
           "to": trMap['to'] ?? "0x",

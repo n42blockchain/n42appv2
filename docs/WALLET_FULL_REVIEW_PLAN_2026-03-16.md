@@ -24,7 +24,7 @@
 
 1. `n42-api-proxy` 对接修复：`core/config/proxy_config.dart`、`core/network/base_http.dart`、`core/network/request_url*.dart`
 2. 钱包 explorer / transaction 兼容：`features/wallet/api/transaction_api*.dart`、`features/wallet/models/transaction/*`
-3. `TRX` / `SOL` / `BTC` 历史、fallback 和 proxy 主备链路：`features/wallet/api/chain_api/trx_api.dart`、`features/wallet/api/token_view_api_trx.dart`、`features/wallet/pages/send/wallet_chain_send_trx_logic.dart`
+3. `TRX` / `SOL` / `BTC` 历史、fallback 和 proxy 主备链路：`features/wallet/api/chain_api/trx_api.dart`、`features/wallet/api/chain_data_api_trx.dart`、`features/wallet/pages/send/wallet_chain_send_trx_logic.dart`
 4. 主钱包、`n42_chat`、`flutter_mining`、`n42-api-proxy` 的一轮保守依赖升级
 
 ## Review Principles

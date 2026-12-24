@@ -13,8 +13,8 @@
 
 import 'dart:typed_data';
 
-import 'package:blockchain_utils/cbor/cbor.dart';
-import 'package:blockchain_utils/utils/binary/utils.dart';
+import 'package:blockchain_utils/encoding/cbor/cbor.dart';
+import 'package:blockchain_utils/utils/binary/src.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/hardware_wallet/crypto/ur_codec.dart';
 
@@ -433,7 +433,7 @@ void main() {
       final rebuiltPath = <int>[];
       for (var i = 0; i < components.length; i += 2) {
         final index = (components[i] as CborIntValue).value;
-        final hardened = (components[i + 1] as CborBoleanValue).value;
+        final hardened = (components[i + 1] as CborBooleanValue).value;
         rebuiltPath.add(hardened ? (0x80000000 | index) : index);
       }
       expect(rebuiltPath, path);

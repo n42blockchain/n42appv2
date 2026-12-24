@@ -6,7 +6,7 @@
 import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 import 'package:n42_wallet/features/utils/data_utils.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/models/btc_transaction_recode_model.dart';
 import 'package:n42_wallet/features/wallet/models/transation_record_model.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
@@ -20,14 +20,14 @@ import 'transfer_handler.dart';
 /// Provides common utilities and services used by all chain handlers.
 abstract class BaseTransferHandler implements TransferHandler {
   // Lazy-loaded services
-  TokenViewApi? _tokenViewApi;
+  ChainDataApi? _chainDataApi;
   DataUtils? _dataUtils;
   Trustdart? _trustdart;
 
-  /// Token view API for balance and price queries
-  TokenViewApi get tokenViewApi {
-    _tokenViewApi ??= TokenViewApi();
-    return _tokenViewApi!;
+  /// Chain data API for balance and price queries
+  ChainDataApi get chainDataApi {
+    _chainDataApi ??= ChainDataApi();
+    return _chainDataApi!;
   }
 
   /// Data utilities
@@ -95,7 +95,7 @@ abstract class BaseTransferHandler implements TransferHandler {
     bool isTest = false,
   }) async {
     final gasLimit = BigInt.from(getCoinGas(coinType, contract: hasContract));
-    final mmg = await tokenViewApi.getGasPrice(
+    final mmg = await chainDataApi.getGasPrice(
       blockchainType,
       coinType,
       isTest: isTest,

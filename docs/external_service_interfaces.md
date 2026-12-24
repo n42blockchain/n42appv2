@@ -228,7 +228,7 @@ stun:stun.stunprotocol.org:3478
 
 ### 5.1 ENS 解析接口
 
-**文件**: `lib/src/wallet/api/token_view_api.dart` (行 773-886)
+**文件**: `lib/src/wallet/api/chain_data_api.dart` (行 773-886)
 **基础 URL**: `https://api.n42.world/wallet/`
 
 | 端点 | 方法 | 参数 | 返回 | 用途 |
@@ -420,12 +420,12 @@ stun:stun.stunprotocol.org:3478
 
 | 方法 | 参数 | 用途 | 文件 |
 |------|------|------|------|
-| `eth_getBalance` | address, tag | 查询原生代币余额 | `token_view_api.dart` |
-| `eth_call` | {from, to, data}, tag | 合约只读调用 | `token_view_api.dart` |
-| `eth_estimateGas` | tx object | 估算 Gas | `token_view_api.dart` |
-| `eth_getTransactionCount` | address, tag | 查询 nonce | `token_view_api.dart` |
-| `eth_sendRawTransaction` | signed_tx | 广播交易 | `token_view_api.dart` |
-| `eth_gasPrice` | — | 查询 Gas Price | `token_view_api.dart` |
+| `eth_getBalance` | address, tag | 查询原生代币余额 | `chain_data_api.dart` |
+| `eth_call` | {from, to, data}, tag | 合约只读调用 | `chain_data_api.dart` |
+| `eth_estimateGas` | tx object | 估算 Gas | `chain_data_api.dart` |
+| `eth_getTransactionCount` | address, tag | 查询 nonce | `chain_data_api.dart` |
+| `eth_sendRawTransaction` | signed_tx | 广播交易 | `chain_data_api.dart` |
+| `eth_gasPrice` | — | 查询 Gas Price | `chain_data_api.dart` |
 | `eth_feeHistory` | blockCount, latest, percentiles | EIP-1559 费用历史 | `gas_tracker_api.dart` |
 | `eth_maxPriorityFeePerGas` | — | EIP-1559 优先费 | `gas_tracker_api.dart` |
 
@@ -590,7 +590,7 @@ stun:stun.stunprotocol.org:3478
 
 **基础 URL**: `https://api.n42.world/nft-market` (生产) / `https://5.78.28.90:9397` (测试)
 
-**文件**: `lib/src/wallet/api/token_view_api.dart`
+**文件**: `lib/src/wallet/api/chain_data_api.dart`
 
 | 端点 | 方法 | 用途 |
 |------|------|------|

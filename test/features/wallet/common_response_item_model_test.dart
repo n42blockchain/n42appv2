@@ -92,7 +92,7 @@ void main() {
       expect(model.txreceiptStatus, '1');
     });
 
-    test('maps TokenView native transaction fields into common fields', () {
+    test('maps ChainData native transaction fields into common fields', () {
       final model = CommonResponseItemModel.fromJson({
         'block_no': 22929695,
         'time': 1725239842,
@@ -117,7 +117,7 @@ void main() {
       expect(model.normalizedState, 1);
     });
 
-    test('maps TokenView token transfer fields into contract metadata', () {
+    test('maps ChainData token transfer fields into contract metadata', () {
       final model = CommonResponseItemModel.fromJson({
         'txid': '0xdef',
         'tokenAddr': '0xtoken',

@@ -139,7 +139,7 @@ mixin _MiningActionsMixin on _MiningStateMixin {
   Future<void> getWalletNBalance(String add, Map coinInfo) async {
     try {
       MessageModel rmm =
-          await TokenViewApi().getBalance(
+          await ChainDataApi().getBalance(
             BlockchainType.Ethereum.name,
             CoinType.N.name,
             add,

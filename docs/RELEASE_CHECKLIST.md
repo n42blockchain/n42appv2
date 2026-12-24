@@ -56,6 +56,10 @@ bash build_release.sh ipa --dart-define-from-file /private/release.json
 # apk / aab / all 也可用；兼容的 prepare_*.sh 委托到同一入口。
 ```
 
+构建入口会先运行 `scripts/release/validate_release_config.py`。它只输出键数量和
+校验结果，不输出配置值。门禁会拒绝重复键、未解析的占位值、非 HTTPS 的生产 URL，
+以及已废弃的 `WALLET_DATA_API_KEY`。这一步只检查构建配置，不代表服务端或链上接口已上线。
+
 未指定配置且存在 `.env` 时，将其作为 Flutter 数据文件传入，不通过 shell 执行。归档后的 IPA 默认本地导出，`manageAppVersionAndBuildNumber=false`。商店上传是独立步骤。
 
 GitHub Release 环境还需要 Android 签名/Play 服务账号、iOS 证书及扩展 profiles、App Store Connect API 私钥和运行配置。应为 `release` 环境配置所需审核与分支限制；仓库 YAML 本身不证明远端已完成配置。

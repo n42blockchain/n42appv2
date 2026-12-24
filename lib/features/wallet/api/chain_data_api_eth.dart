@@ -1,6 +1,6 @@
-part of 'token_view_api.dart';
+part of 'chain_data_api.dart';
 
-extension TokenViewApiEth on TokenViewApi {
+extension ChainDataApiEth on ChainDataApi {
   EthAPI _ethRpc(String coinType, bool isTest, String? rpc) => EthAPI.init(
     coinType,
     rpc ?? EthAPI.walletRpcUrl(coinType, isTest: isTest),

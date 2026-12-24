@@ -34,6 +34,10 @@ target 'Runner' do
   # Upstream 4.10.0 is distributed as checksum-pinned XCFramework assets.
   pod 'WalletCoreSwiftProtobuf', :podspec => 'NativeDependencies/WalletCoreSwiftProtobuf.podspec'
   pod 'TrustWalletCore', :podspec => 'NativeDependencies/TrustWalletCore.podspec'
+  pod 'Web3Auth', :git => 'https://github.com/web3auth/web3auth-swift-sdk.git', :tag => '13.0.1'
+  pod 'TorusSessionManager', :git => 'https://github.com/Web3Auth/session-manager-swift.git', :tag => '7.0.1'
+  pod 'Torus-fetchNodeDetails', :podspec => 'NativeDependencies/Torus-fetchNodeDetails.podspec'
+  pod 'Torus-utils', :git => 'https://github.com/torusresearch/torus-utils-swift.git', :tag => '11.0.0'
   # Same upstream MLKit versions, repackaged with arm64 simulator slices.
   pod 'MLImage', :podspec => 'NativeDependencies/MLKitSimulator/MLImage.podspec.json'
   pod 'MLKitCommon', :podspec => 'NativeDependencies/MLKitSimulator/MLKitCommon.podspec.json'

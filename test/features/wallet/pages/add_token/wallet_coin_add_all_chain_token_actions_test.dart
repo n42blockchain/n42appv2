@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_secure_storage/test/test_flutter_secure_storage_platform.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/wallet/pages/add_token/wallet_coin_add_all.dart';
@@ -27,7 +27,7 @@ class _WalletStoragePlatform extends TestFlutterSecureStoragePlatform {
   _WalletStoragePlatform() : super({});
 }
 
-class _TokenListApi extends TokenViewApi {
+class _TokenListApi extends ChainDataApi {
   _TokenListApi(this.entries);
 
   final List<dynamic> entries;
@@ -162,7 +162,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       wrapForTest(
-        WalletCoinAddAll('', tokenViewApi: _TokenListApi(_catalog())),
+        WalletCoinAddAll('', chainDataApi: _TokenListApi(_catalog())),
         overrides: [wapBridgeProvider.overrideWith((ref) => store)],
       ),
     );

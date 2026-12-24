@@ -27,6 +27,7 @@ python3 scripts/quality_gate.py version pubspec.yaml
 if [ -z "$CONFIG_FILE" ] && [ -f .env ]; then CONFIG_FILE="$PROJECT_ROOT/.env"; fi
 BUILD_ARGS=()
 if [ -n "$CONFIG_FILE" ]; then
+  python3 scripts/release/validate_release_config.py "$CONFIG_FILE"
   BUILD_ARGS+=("--dart-define-from-file=$CONFIG_FILE")
 fi
 if [ "$TARGET" != ipa ] && [ ! -f android/key.properties ]; then

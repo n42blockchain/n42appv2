@@ -6,7 +6,7 @@
 // Tests for WalletServiceImpl.getBalance blockchain type derivation.
 //
 // Strategy: test the chain-config lookup logic that resolves coinType → blockchainType,
-// verifying that 'multi' wallet chainType is never passed to TokenViewApi.
+// verifying that 'multi' wallet chainType is never passed to ChainDataApi.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';

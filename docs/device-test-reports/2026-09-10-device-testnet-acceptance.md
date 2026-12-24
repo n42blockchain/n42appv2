@@ -86,7 +86,7 @@ Devnet 是公开开发网络，**不是 App 当前默认配置的 Sui Testnet**�
 - RPC null fee 和非法数值转为失败；不存在的收款 token account 可正常进入创建分支，并保留 165-byte SPL 账户租金。
 - MAX 精确扣费后二次签名；使用最小单位覆盖值，拒绝非正数、NaN、无穷值、超 u64 金额。
 - 同一 sender 实例阻止并发重复提交，广播不重试；异常、坏签名、空 hash 均不冒充成功。
-- `TokenViewApi` 的 Solana fee dispatch 也传递测试网标志。
+- `ChainDataApi` 的 Solana fee dispatch 也传递测试网标志。
 - 确认页通过 `solSendRequest` 传递精确金额；发起账户或网络在确认期间发生变化时阻止签名，避免只修复 sender 却未对接 UI。
 
 额外的 [Solana Testnet 只读费用探测](evidence/2026-09-10-testnet/solana-fee-rpc-probe.json) 对有效 blockhash 的 base64 message 返回 5,000 lamports；这只确认 RPC 参数格式与返回类型，不是签名或转账验收。

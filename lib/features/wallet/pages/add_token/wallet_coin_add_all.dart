@@ -12,7 +12,7 @@ import 'package:n42_wallet/features/wallet/api/chain_api/eth_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/ton_api.dart';
 import 'package:n42_wallet/features/wallet/models/aggregated_token.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/ton_address.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/widgets/empty.dart';
@@ -35,11 +35,11 @@ part 'wallet_coin_add_all_network_dialog.dart';
 class WalletCoinAddAll extends ConsumerStatefulWidget {
   final String? coinType;
   final String seachStr;
-  final TokenViewApi? tokenViewApi;
+  final ChainDataApi? chainDataApi;
   const WalletCoinAddAll(
     this.seachStr, {
     this.coinType,
-    this.tokenViewApi,
+    this.chainDataApi,
     super.key,
   });
 

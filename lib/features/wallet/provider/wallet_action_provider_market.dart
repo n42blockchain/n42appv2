@@ -345,7 +345,7 @@ extension WalletActionProviderMarket on WalletActionProvider {
         : coinModel.config.contract;
 
     final rBalance =
-        await tokenViewApi.getBalance(
+        await chainDataApi.getBalance(
           BlockchainType.Algorand.name,
           coinModel.config.coinType,
           coinModel.address.toString(),

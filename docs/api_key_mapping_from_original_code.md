@@ -8,7 +8,7 @@ It intentionally does not include real secret values.
 ## Summary
 
 - `TRON_PRO_API_KEY` is still read directly by the current Flutter client.
-- `TOKENVIEW_API_KEY` is not a current client `--dart-define`; TokenView in the
+- `WALLET_DATA_API_KEY` is not a current client `--dart-define`; chain data provider in the
   wallet now goes through N42 backend URLs and proxy endpoints.
 - `BUNDLER_API_KEY` is now proxy-side, not a current Flutter app env key.
 - Several names in the screenshot differ from the current repo naming.
@@ -23,7 +23,7 @@ It intentionally does not include real secret values.
 | `ALCHEMY_API_KEY` | `String.fromEnvironment('ALCHEMY_API_KEY')` in `lib/main.dart` | App direct | Passed into `n42_chat` direct social graph mode, not `n42-api-proxy`. |
 | `SONICSCAN_API_KEY` | `SONICSCAN_API_KEY` | Historical env name | Present in `.env.example` and docs, but runtime explorer traffic now goes through `ProxyConfig.explorerSonic`. |
 | `POLKADOT_SUBSCAN_API_KEY` | `DOT_API_KEY` | Historical env name | Current repo uses `DOT_API_KEY`, not `POLKADOT_SUBSCAN_API_KEY`. A proxy route exists, but current wallet DOT/KSM/ACA history still directly targets public Subscan URLs. |
-| `TOKENVIEW_API_KEY` | No current client env var | Server-side / backend URL | Wallet APIs use `AppConfig.apiUrl['tokenViewUri']` and proxy TokenView enhanced endpoints; there is no current client `--dart-define=TOKENVIEW_API_KEY`. |
+| `WALLET_DATA_API_KEY` | No current client env var | Server-side / backend URL | Wallet APIs use `AppConfig.apiUrl['walletDataUri']` and proxy chain data provider enhanced endpoints; there is no current client `--dart-define=WALLET_DATA_API_KEY`. |
 | `TON_CENTER_API_KEY` | `TON_API_KEY_MAINNET` | Historical env name | `.env.example` uses `TON_API_KEY_MAINNET`; current TON access is proxy/server driven. |
 | `TON_CENTER_TESTNET_API_KEY` | `TON_API_KEY_TESTNET` | Legacy / currently unused by proxy | Proxy now only consumes `TON_API_KEY_MAINNET`. |
 | `COINGECKO_API_KEY` | `COINGECKO_API_KEY` | Optional proxy key | Wallet market proxy can use it for higher quota, but proxy route still works without it. |
@@ -59,7 +59,7 @@ It intentionally does not include real secret values.
 
 - If you only found two old server-side keys, the one that clearly still maps to
   the current Flutter client is `TRON_PRO_API_KEY`.
-- `TOKENVIEW_API_KEY` should be treated as backend/proxy-side now, not as a
+- `WALLET_DATA_API_KEY` should be treated as backend/proxy-side now, not as a
   required client `.env` item.
 - `BUNDLER_API_KEY` should also be treated as proxy-side now, not as a
   required app `.env` item.

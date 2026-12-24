@@ -9,7 +9,7 @@ mixin _SuiSendLogicMixin on ConsumerState<WalletChainSendSui> {
 
   late final Regular regular = Regular();
   late final DataUtils dataUtils = DataUtils();
-  late final TokenViewApi tokenViewApi = TokenViewApi();
+  late final ChainDataApi chainDataApi = ChainDataApi();
 
   final NumberFormat oCcy = NumberFormat("#,##0.00########", "en_US");
 
@@ -95,7 +95,7 @@ mixin _SuiSendLogicMixin on ConsumerState<WalletChainSendSui> {
     final rpc = coin['custom'] == true ? coin['service'] as String? : null;
     final mm =
         await (widget.gasPriceLoader?.call(widget.coinModel) ??
-            tokenViewApi.getGasPrice(
+            chainDataApi.getGasPrice(
               coin['blockchainType'],
               coin['coinType'],
               isTest: widget.coinModel.isTest,

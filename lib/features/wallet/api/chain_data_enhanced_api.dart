@@ -3,11 +3,11 @@ import 'dart:ui';
 import 'package:n42_wallet/core/config/proxy_config.dart';
 import 'package:n42_wallet/core/network/external_http.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
-import 'package:n42_wallet/features/wallet/models/tokenview/parse_helpers.dart';
+import 'package:n42_wallet/features/wallet/models/chain_data/parse_helpers.dart';
 
 /// Gas 预测、Mempool 和合约创建者查询。
-class TokenViewEnhancedApi {
-  const TokenViewEnhancedApi();
+class ChainDataEnhancedApi {
+  const ChainDataEnhancedApi();
 
   // ── Gas Next Block Prediction ───────────────────────────
 
@@ -15,14 +15,14 @@ class TokenViewEnhancedApi {
   Future<GasNextBlockPrediction?> getGasNextBlock(String chain) async {
     try {
       final raw = await ExternalHttp.get(
-        '${ProxyConfig.tokenviewGasNextBlock}?chain=${Uri.encodeComponent(chain)}',
+        '${ProxyConfig.chainDataGasNextBlock}?chain=${Uri.encodeComponent(chain)}',
       ).timeout(const Duration(seconds: 10), onTimeout: () => null);
       if (raw == null || raw is! Map) return null;
       final data = raw['data'];
       if (data == null || data is! Map) return null;
       return GasNextBlockPrediction.fromJson(Map<String, dynamic>.from(data));
     } catch (e) {
-      AppLogger.w('TokenViewEnhanced', 'getGasNextBlock error: $e');
+      AppLogger.w('ChainDataEnhanced', 'getGasNextBlock error: $e');
       return null;
     }
   }
@@ -33,14 +33,14 @@ class TokenViewEnhancedApi {
   Future<MempoolCongestion?> getPendingStat(String chain) async {
     try {
       final raw = await ExternalHttp.get(
-        '${ProxyConfig.tokenviewPendingStat}?chain=${Uri.encodeComponent(chain)}',
+        '${ProxyConfig.chainDataPendingStat}?chain=${Uri.encodeComponent(chain)}',
       ).timeout(const Duration(seconds: 10), onTimeout: () => null);
       if (raw == null || raw is! Map) return null;
       final data = raw['data'];
       if (data == null || data is! Map) return null;
       return MempoolCongestion.fromJson(Map<String, dynamic>.from(data));
     } catch (e) {
-      AppLogger.w('TokenViewEnhanced', 'getPendingStat error: $e');
+      AppLogger.w('ChainDataEnhanced', 'getPendingStat error: $e');
       return null;
     }
   }
@@ -54,7 +54,7 @@ class TokenViewEnhancedApi {
   ) async {
     try {
       final raw = await ExternalHttp.get(
-        '${ProxyConfig.tokenviewPendingTx}?chain=${Uri.encodeComponent(chain)}&address=${Uri.encodeComponent(address)}',
+        '${ProxyConfig.chainDataPendingTx}?chain=${Uri.encodeComponent(chain)}&address=${Uri.encodeComponent(address)}',
       ).timeout(const Duration(seconds: 10), onTimeout: () => null);
       if (raw == null || raw is! Map) return [];
       final data = raw['data'];
@@ -64,7 +64,7 @@ class TokenViewEnhancedApi {
           .map((e) => MempoolTxItem.fromJson(Map<String, dynamic>.from(e)))
           .toList();
     } catch (e) {
-      AppLogger.w('TokenViewEnhanced', 'getPendingTxs error: $e');
+      AppLogger.w('ChainDataEnhanced', 'getPendingTxs error: $e');
       return [];
     }
   }
@@ -78,14 +78,14 @@ class TokenViewEnhancedApi {
   ) async {
     try {
       final raw = await ExternalHttp.get(
-        '${ProxyConfig.tokenviewContractCreator}?chain=${Uri.encodeComponent(chain)}&address=${Uri.encodeComponent(address)}',
+        '${ProxyConfig.chainDataContractCreator}?chain=${Uri.encodeComponent(chain)}&address=${Uri.encodeComponent(address)}',
       ).timeout(const Duration(seconds: 10), onTimeout: () => null);
       if (raw == null || raw is! Map) return null;
       final data = raw['data'];
       if (data == null || data is! Map) return null;
       return ContractCreatorInfo.fromJson(Map<String, dynamic>.from(data));
     } catch (e) {
-      AppLogger.w('TokenViewEnhanced', 'getContractCreator error: $e');
+      AppLogger.w('ChainDataEnhanced', 'getContractCreator error: $e');
       return null;
     }
   }

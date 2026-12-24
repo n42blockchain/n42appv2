@@ -35006,7 +35006,7 @@ DA:53,0
 LF:22
 LH:0
 end_of_record
-SF:lib/features/wallet/api/token_view_api.dart
+SF:lib/features/wallet/api/chain_data_api.dart
 DA:40,21
 DA:41,42
 DA:42,42
@@ -35133,7 +35133,7 @@ DA:277,0
 LF:123
 LH:21
 end_of_record
-SF:lib/features/wallet/api/token_view_api_btc.dart
+SF:lib/features/wallet/api/chain_data_api_btc.dart
 DA:7,1
 DA:10,0
 DA:12,2
@@ -35203,7 +35203,7 @@ DA:145,0
 LF:66
 LH:6
 end_of_record
-SF:lib/features/wallet/api/token_view_api_eth.dart
+SF:lib/features/wallet/api/chain_data_api_eth.dart
 DA:10,0
 DA:16,0
 DA:17,0
@@ -35298,7 +35298,7 @@ DA:305,0
 LF:91
 LH:8
 end_of_record
-SF:lib/features/wallet/api/token_view_api_ns.dart
+SF:lib/features/wallet/api/chain_data_api_ns.dart
 DA:7,7
 DA:9,14
 DA:10,14
@@ -35333,7 +35333,7 @@ DA:77,0
 LF:31
 LH:15
 end_of_record
-SF:lib/features/wallet/api/token_view_api_sol.dart
+SF:lib/features/wallet/api/chain_data_api_sol.dart
 DA:7,0
 DA:17,0
 DA:18,0
@@ -35436,7 +35436,7 @@ DA:226,0
 LF:99
 LH:0
 end_of_record
-SF:lib/features/wallet/api/token_view_api_trx.dart
+SF:lib/features/wallet/api/chain_data_api_trx.dart
 DA:10,1
 DA:12,1
 DA:13,2
@@ -52452,7 +52452,7 @@ DA:133,0
 LF:50
 LH:0
 end_of_record
-SF:lib/features/wallet/api/tokenview_enhanced_api.dart
+SF:lib/features/wallet/api/chain_data_enhanced_api.dart
 DA:15,4
 DA:20,2
 DA:22,2
@@ -52595,7 +52595,7 @@ DA:351,0
 LF:139
 LH:9
 end_of_record
-SF:lib/features/wallet/models/tokenview/chain_abstract.dart
+SF:lib/features/wallet/models/chain_data/chain_summary.dart
 DA:13,0
 DA:25,0
 DA:26,0
@@ -52612,7 +52612,7 @@ DA:37,0
 LF:13
 LH:0
 end_of_record
-SF:lib/features/wallet/models/tokenview/coin_market_info.dart
+SF:lib/features/wallet/models/chain_data/market_quote.dart
 DA:10,0
 DA:17,0
 DA:18,0
@@ -52623,7 +52623,7 @@ DA:22,0
 LF:7
 LH:0
 end_of_record
-SF:lib/features/wallet/models/tokenview/stablecoin_event.dart
+SF:lib/features/wallet/models/chain_data/stablecoin_event.dart
 DA:11,0
 DA:19,0
 DA:20,0
@@ -52635,7 +52635,7 @@ DA:25,0
 LF:8
 LH:0
 end_of_record
-SF:lib/features/wallet/models/tokenview/token_metadata.dart
+SF:lib/features/wallet/models/chain_data/asset_metadata.dart
 DA:12,0
 DA:21,0
 DA:22,0
@@ -52649,7 +52649,7 @@ DA:29,0
 LF:10
 LH:0
 end_of_record
-SF:lib/features/wallet/models/tokenview/parse_helpers.dart
+SF:lib/features/wallet/models/chain_data/parse_helpers.dart
 DA:2,0
 DA:4,0
 DA:5,0
@@ -52661,7 +52661,7 @@ DA:14,0
 LF:8
 LH:0
 end_of_record
-SF:lib/features/wallet/models/tokenview/token_supply_info.dart
+SF:lib/features/wallet/models/chain_data/asset_supply.dart
 DA:6,0
 DA:8,0
 DA:9,0

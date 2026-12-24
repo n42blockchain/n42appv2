@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/network/base_http.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 
 void main() {
   test(
     'catalog uses the deployed read API when the new route is missing',
     () async {
       final requests = <Uri>[];
-      final api = TokenViewApi(
+      final api = ChainDataApi(
         walletRead: (uri) async {
           requests.add(uri);
           return requests.length == 1
@@ -41,8 +41,8 @@ void main() {
     'wallet catalogs keep proxy authorization failures authoritative',
     () async {
       for (final read in [
-        (TokenViewApi api) => api.getChainListAll(),
-        (TokenViewApi api) => api.getTokenListFullname('Ethereum'),
+        (ChainDataApi api) => api.getChainListAll(),
+        (ChainDataApi api) => api.getTokenListFullname('Ethereum'),
       ]) {
         for (final response in [
           const HttpStatusResult(401, {'error': 'unauthorized'}),
@@ -50,7 +50,7 @@ void main() {
           const HttpStatusResult(200, {'code': 401, 'msg': 'unauthorized'}),
         ]) {
           final requests = <Uri>[];
-          final api = TokenViewApi(
+          final api = ChainDataApi(
             walletRead: (uri) async {
               requests.add(uri);
               return response;
@@ -69,7 +69,7 @@ void main() {
       const HttpStatusResult(503, {'error': 'unavailable'}),
     ]) {
       var reads = 0;
-      final api = TokenViewApi(
+      final api = ChainDataApi(
         walletRead: (uri) async {
           reads++;
           return first;
@@ -82,7 +82,7 @@ void main() {
 
   test('ENS returns the proxy authorization failure', () async {
     final requests = <Uri>[];
-    final api = TokenViewApi(
+    final api = ChainDataApi(
       walletRead: (uri) async {
         requests.add(uri);
         return const HttpStatusResult(401, {'error': 'unauthorized'});
@@ -98,7 +98,7 @@ void main() {
     'Ethereum ENS rolls out without replacing one suffix with another',
     () async {
       final requests = <Uri>[];
-      final api = TokenViewApi(
+      final api = ChainDataApi(
         walletRead: (uri) async {
           requests.add(uri);
           return requests.length == 1

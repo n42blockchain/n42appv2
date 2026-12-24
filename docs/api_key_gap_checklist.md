@@ -18,8 +18,8 @@ Related notes:
 
 Already present locally:
 
-- App `.env`: `PROXY_AUTH_TOKEN`, `TOKENVIEW_API_KEY`, `TRON_PRO_API_KEY`
-- Proxy `.env`: `AUTH_TOKEN`, `TOKENVIEW_API_KEY`, `TRON_PRO_API_KEY`
+- App `.env`: `PROXY_AUTH_TOKEN`, `WALLET_DATA_API_KEY`, `TRON_PRO_API_KEY`
+- Proxy `.env`: `AUTH_TOKEN`, `WALLET_DATA_API_KEY`, `TRON_PRO_API_KEY`
 
 Everything below is currently empty unless noted otherwise.
 

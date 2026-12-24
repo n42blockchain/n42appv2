@@ -117,7 +117,6 @@ class Web3AuthMpcProvider implements MpcProvider {
           extraLoginOptions: hint != null
               ? ExtraLoginOptions(login_hint: hint)
               : null,
-          mfaLevel: MFALevel.DEFAULT,
         ),
       );
       _assertCurrent(generation);

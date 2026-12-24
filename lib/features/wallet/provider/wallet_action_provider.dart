@@ -16,7 +16,7 @@ import 'package:n42_wallet/core/network/external_http.dart';
 import 'package:n42_wallet/features/wallet/api/coin_wallet_ops.dart';
 import 'package:n42_wallet/features/wallet/api/market_api.dart';
 import 'package:n42_wallet/features/wallet/api/market_api_payload_utils.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model_wallet_access.dart';
@@ -202,7 +202,7 @@ class WalletActionProvider extends ChangeNotifier
     }
   }
 
-  late final TokenViewApi tokenViewApi = TokenViewApi();
+  late final ChainDataApi chainDataApi = ChainDataApi();
   Load _load = Load.finish; //当前状态
   Load get load => _load;
   Load loadBalance = Load.finish;
@@ -636,7 +636,7 @@ class WalletActionProvider extends ChangeNotifier
         coinModel.loadError = true;
         return true;
       }
-      final decimals = await tokenViewApi.getErc20Decimals(
+      final decimals = await chainDataApi.getErc20Decimals(
         contract,
         rpcOverride,
       );
@@ -651,7 +651,7 @@ class WalletActionProvider extends ChangeNotifier
     }
 
     final MessageModel mm =
-        await tokenViewApi.getBalance(
+        await chainDataApi.getBalance(
           coinModel.config.blockchainType,
           coinModel.config.coinType,
           address,

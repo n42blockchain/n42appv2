@@ -1,8 +1,8 @@
-part of 'token_view_api.dart';
+part of 'chain_data_api.dart';
 
 // -- Name Services (ENS / N42NS / Unstoppable Domains / SNS) -------------------
 
-extension TokenViewApiNameService on TokenViewApi {
+extension ChainDataApiNameService on ChainDataApi {
   Future<MessageModel> _nativeLookup(
     String input, {
     bool reverse = false,
