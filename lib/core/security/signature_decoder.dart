@@ -80,10 +80,10 @@ class SignatureDecoder {
   }) {
     // Try to decode as UTF-8
     String decoded;
-    if (message.startsWith('0x')) {
+    if (message.startsWith('0x') && message.length > 2) {
       try {
         final bytes = _hexToBytes(message.substring(2));
-        decoded = utf8.decode(bytes, allowMalformed: true);
+        decoded = utf8.decode(bytes);
       } catch (_) {
         decoded = message;
       }
@@ -112,38 +112,12 @@ class SignatureDecoder {
       );
     }
 
-    // Check for common patterns
-    if (decoded.contains('Terms of Service') || decoded.contains('I accept')) {
-      return SignatureDecodedResult(
-        title: 'Accept Terms',
-        description: decoded.length > 200
-            ? '${decoded.substring(0, 200)}...'
-            : decoded,
-        riskLevel: TxRiskLevel.safe,
-        fields: [],
-        warnings: [],
-      );
-    }
-
-    if (decoded.contains('Sign in') ||
-        decoded.contains('Login') ||
-        decoded.contains('Nonce:')) {
-      return SignatureDecodedResult(
-        title: 'Sign In to DApp',
-        description: 'This signature verifies your identity. It does NOT approve any transaction.',
-        riskLevel: TxRiskLevel.safe,
-        fields: [if (decoded.length <= 500) DecodedField('Message', decoded)],
-        warnings: [],
-      );
-    }
-
-    // Generic
     return SignatureDecodedResult(
       title: 'Sign Message',
       description: decoded.length > 200
           ? '${decoded.substring(0, 200)}...'
           : decoded,
-      riskLevel: TxRiskLevel.safe,
+      riskLevel: TxRiskLevel.caution,
       fields: [],
       warnings: decoded.length > 500
           ? ['Message is very long — review carefully']
@@ -455,7 +429,7 @@ class SignatureDecoder {
     final deadline = message['deadline']?.toString() ?? '';
     final tokenName = domain['name']?.toString() ?? 'Token';
 
-    final isUnlimited = value == _maxUint256Str;
+    final isUnlimited = BigInt.tryParse(value) == BigInt.parse(_maxUint256Str);
     final deadlineDate = _parseDeadline(deadline);
 
     return SignatureDecodedResult(
@@ -466,6 +440,7 @@ class SignatureDecoder {
       riskLevel: isUnlimited ? TxRiskLevel.danger : TxRiskLevel.caution,
       fields: [
         DecodedField('Token', tokenName),
+        ..._approvalDomainFields(domain),
         DecodedField('Spender', spender),
         DecodedField(
           'Amount',
@@ -487,17 +462,75 @@ class SignatureDecoder {
     Map<String, dynamic> domain,
     String type,
   ) {
+    final details = message['details'];
+    final fields = _flattenMessage(
+      Map.of(message)..remove('details'),
+    ).map((field) {
+      if (field.label != 'sigDeadline') return field;
+      return DecodedField(field.label, _formatPermit2Time(field.value));
+    }).toList();
+    final amounts = <DecodedField>[];
+    if (details is Map<String, dynamic>) {
+      amounts.addAll(_flattenMessage(details, prefix: 'details'));
+    } else if (details is List) {
+      for (final (index, entry) in details.indexed) {
+        if (entry is Map<String, dynamic>) {
+          amounts.addAll(_flattenMessage(entry, prefix: 'details[$index]'));
+        } else {
+          amounts.add(DecodedField('details[$index]', entry.toString()));
+        }
+      }
+    } else if (details != null) {
+      amounts.add(DecodedField('details', details.toString()));
+    }
+    final maxAllowance = (BigInt.one << 160) - BigInt.one;
+    var hasUnlimited = false;
+    for (final field in amounts) {
+      if (field.label.endsWith('.amount') &&
+          BigInt.tryParse(field.value) == maxAllowance) {
+        hasUnlimited = true;
+        fields.add(DecodedField(field.label, 'UNLIMITED', isHighlighted: true));
+      } else if (field.label.endsWith('.expiration')) {
+        fields.add(DecodedField(
+          field.label,
+          _formatPermit2Time(field.value, isAllowance: true),
+        ));
+      } else {
+        fields.add(field);
+      }
+    }
+    final batch = type == 'PermitBatch';
     return SignatureDecodedResult(
-      title: 'Permit2: Batch Approval',
-      description: 'Uniswap Permit2 — batch token approval',
-      riskLevel: TxRiskLevel.caution,
-      fields: _flattenMessage(message),
+      title: batch ? 'Permit2: Batch Approval' : 'Permit2: Token Approval',
+      description: 'Off-chain token spending approval',
+      riskLevel: hasUnlimited ? TxRiskLevel.danger : TxRiskLevel.caution,
+      fields: [..._approvalDomainFields(domain), ...fields],
       warnings: [
-        'Permit2 allows batch operations on your tokens',
+        if (hasUnlimited) 'UNLIMITED approval for one or more tokens',
         'Review the permitted amounts and spender carefully',
       ],
     );
   }
+
+  static String _formatPermit2Time(String value, {bool isAllowance = false}) {
+    final seconds = BigInt.tryParse(value);
+    if (seconds == null || seconds.isNegative) return value;
+    if (isAllowance && seconds == BigInt.zero) return 'Current block only';
+    // DateTime supports at most 100 million days from the Unix epoch.
+    if (seconds > BigInt.from(8640000000000)) return '$value (Unix seconds)';
+    final utc = DateTime.fromMillisecondsSinceEpoch(
+      seconds.toInt() * 1000,
+      isUtc: true,
+    );
+    return '${utc.toIso8601String().split('.').first.replaceFirst('T', ' ')} UTC';
+  }
+
+  static List<DecodedField> _approvalDomainFields(Map<String, dynamic> domain) => [
+    if (domain['verifyingContract'] case final String address)
+      DecodedField('Verifying Contract', address),
+    if (domain['chainId'] case final Object chain)
+      DecodedField('Chain ID', chain.toString()),
+  ];
 
   static SignatureDecodedResult _decodeSeaportOrder(
     Map<String, dynamic> message,
@@ -772,6 +805,23 @@ class SignatureDecodedResult {
 
   bool get hasWarnings => warnings.isNotEmpty;
   bool get isDangerous => riskLevel == TxRiskLevel.danger;
+
+  TxRiskAnalysis toRiskAnalysis({bool includeDescription = false}) =>
+      TxRiskAnalysis(
+        level: riskLevel,
+        functionName: title,
+        warnings: warnings,
+        fields: [
+          if (includeDescription && description.isNotEmpty)
+            TxRiskField('Details', description),
+          for (final field in fields)
+            TxRiskField(
+              field.label,
+              field.value,
+              isHighlighted: field.isHighlighted,
+            ),
+        ],
+      );
 }
 
 /// A decoded field with label and value.

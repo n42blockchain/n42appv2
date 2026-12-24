@@ -80,7 +80,7 @@
 | `miningV2/widgets/mining_board_widget.dart` | `ChainUtil` | 工具依赖 |
 | `miningV2/pages/mining_today_v2.dart` | `WalletInfo`, `WalletActionProvider` | 状态访问 |
 | `miningV2/pages/mining_background.dart` | `TrustDart` | 钱包库 |
-| `miningV2/pages/mining_full_node_v2.dart` | `TokenViewApi`, `WalletInfo`, `SwapAstHome`, `BackupOne`, `TrustDart`, `WalletActionProvider`, `ChainUtil` | 严重耦合 |
+| `miningV2/pages/mining_full_node_v2.dart` | `ChainDataApi`, `WalletInfo`, `SwapAstHome`, `BackupOne`, `TrustDart`, `WalletActionProvider`, `ChainUtil` | 严重耦合 |
 | `miningV2/pages/keyManagement/mining_output_pk.dart` | `WalletActionProvider` | 状态访问 |
 | `miningV2/api/mining_web3.dart` | `EthApi` | API 依赖 |
 | `miningV2/api/mining_api.dart` | `TrustDart` | 钱包库 |

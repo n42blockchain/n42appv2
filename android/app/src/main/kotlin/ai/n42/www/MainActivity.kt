@@ -1,6 +1,8 @@
 package ai.n42.www
 
 import android.content.Intent
+import android.os.Build
+import android.os.Bundle
 import android.provider.CalendarContract
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
@@ -8,6 +10,14 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity: FlutterFragmentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Keep chat and wallet content out of the system task preview.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            setRecentsScreenshotEnabled(false)
+        }
+    }
+
     private fun stringResource(name: String): String? {
         val id = resources.getIdentifier(name, "string", packageName)
         if (id == 0) return null

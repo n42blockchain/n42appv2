@@ -20,7 +20,7 @@ It also separates three different historical sources of capability:
 - The old Rust `n42-api-proxy` was partially usable.
 - It was not fully broken, but it was also not complete.
 - With the local env values found during review, the proxy could serve:
-  - TokenView-backed wallet/explorer endpoints
+  - chain data provider-backed wallet/explorer endpoints
   - TRON proxy traffic
   - CoinGecko-backed market routes
 - It could not serve:
@@ -94,16 +94,16 @@ keys configured".
 Before cleanup, the Rust proxy registered these core wallet routes:
 
 - MoonPay sign
-- ETH RPC via TokenView
+- ETH RPC via chain data provider
 - TON proxy
 - TRX proxy
-- TokenView explorer endpoints
+- chain data provider explorer endpoints
 - SonicScan proxy
 - Subscan proxy
 - Market routes
 - Bundler proxy
 - NFT routes
-- TokenView enhanced gas / pending / contract creator routes
+- chain data provider enhanced gas / pending / contract creator routes
 
 Evidence:
 
@@ -116,7 +116,7 @@ During audit, the local proxy env had these states:
 | Env var | State |
 | --- | --- |
 | `AUTH_TOKEN` | set |
-| `TOKENVIEW_API_KEY` | set |
+| `WALLET_DATA_API_KEY` | set |
 | `TRON_PRO_API_KEY` | set |
 | `MOONPAY_SECRET_KEY` | empty |
 | `MOONPAY_SECRET_KEY_TEST` | empty |
@@ -131,9 +131,9 @@ During audit, the local proxy env had these states:
 
 | Route group | Required env | Local state at audit | Usability before cleanup | Evidence |
 | --- | --- | --- | --- | --- |
-| TokenView ETH RPC | `TOKENVIEW_API_KEY` | set | usable | [rpc.rs](/Users/jieliu/Documents/n42/n42-api-proxy/src/routes/rpc.rs#L33) |
-| TokenView tx list / token tx | `TOKENVIEW_API_KEY` | set | usable | [explorer.rs](/Users/jieliu/Documents/n42/n42-api-proxy/src/routes/explorer.rs#L59) |
-| TokenView gas / pending / creator | `TOKENVIEW_API_KEY` | set | usable | [tokenview.rs](/Users/jieliu/Documents/n42/n42-api-proxy/src/routes/tokenview.rs#L35) |
+| chain data provider ETH RPC | `WALLET_DATA_API_KEY` | set | usable | [rpc.rs](/Users/jieliu/Documents/n42/n42-api-proxy/src/routes/rpc.rs#L33) |
+| chain data provider tx list / token tx | `WALLET_DATA_API_KEY` | set | usable | [explorer.rs](/Users/jieliu/Documents/n42/n42-api-proxy/src/routes/explorer.rs#L59) |
+| chain data provider gas / pending / creator | `WALLET_DATA_API_KEY` | set | usable | [chain-data.rs](/Users/jieliu/Documents/n42/n42-api-proxy/src/routes/chain-data.rs#L35) |
 | TRX proxy | `TRON_PRO_API_KEY` optional but helpful | set | usable | [trx.rs](/Users/jieliu/Documents/n42/n42-api-proxy/src/routes/trx.rs#L128) |
 | Market routes | `COINGECKO_API_KEY` optional | empty | usable with public quota | [market.rs](/Users/jieliu/Documents/n42/n42-api-proxy/src/routes/market.rs#L204) |
 | MoonPay sign | `MOONPAY_SECRET_KEY` / `_TEST` | empty | not usable | [moonpay.rs](/Users/jieliu/Documents/n42/n42-api-proxy/src/routes/moonpay.rs#L35) |
@@ -185,7 +185,7 @@ Therefore:
 
 For historical root-cause analysis, the old proxy was:
 
-- usable for `TokenView + TRX + market`
+- usable for `chain data provider + TRX + market`
 - unusable for `MoonPay + TON + SonicScan + Subscan + NFT + Bundler`
 
 For migration planning, the next clean split is:

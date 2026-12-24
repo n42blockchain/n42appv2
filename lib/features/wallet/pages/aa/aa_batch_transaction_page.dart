@@ -13,6 +13,7 @@ import 'package:n42_wallet/features/wallet/aa/builder/calldata_builder.dart';
 import 'package:n42_wallet/features/wallet/aa/core/aa_config.dart';
 import 'package:n42_wallet/features/wallet/aa/models/smart_account.dart';
 import 'package:n42_wallet/features/wallet/aa/provider/batch_template_provider.dart';
+import 'package:n42_wallet/features/wallet/aa/utils/gas_estimator.dart';
 import 'package:n42_wallet/features/wallet/api/sender/aa_transfer_handler.dart';
 import 'package:n42_wallet/features/wallet/pages/aa/aa_batch_add_operation_sheet.dart';
 import 'package:n42_wallet/features/wallet/pages/aa/aa_batch_paymaster_sheet.dart';
@@ -55,8 +56,7 @@ class _AABatchTransactionPageState extends State<AABatchTransactionPage> {
   bool _isSending = false;
 
   /// 真实 Gas 估算结果（单位：wei）
-  BigInt? _estimatedTotalGas;
-  BigInt? _estimatedMaxFeePerGas;
+  String? _gasCost;
   String? _estimateError;
 
   late final String _chainSymbol;
@@ -173,8 +173,7 @@ class _AABatchTransactionPageState extends State<AABatchTransactionPage> {
   }
 
   void _clearGasEstimation() {
-    _estimatedTotalGas = null;
-    _estimatedMaxFeePerGas = null;
+    _gasCost = null;
     _estimateError = null;
   }
 
@@ -206,16 +205,16 @@ class _AABatchTransactionPageState extends State<AABatchTransactionPage> {
       setState(() {
         _isEstimating = false;
         _estimateError = hasError ? estimation.errorMessage : null;
-        _estimatedTotalGas = hasError ? null : estimation.gasLimit;
-        _estimatedMaxFeePerGas = hasError ? null : estimation.gasPrice;
+        _gasCost = hasError
+            ? null
+            : formatAaGasCost(estimation.gasLimit, estimation.gasPrice) ?? '-';
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _isEstimating = false;
         _estimateError = e.toString();
-        _estimatedTotalGas = null;
-        _estimatedMaxFeePerGas = null;
+        _gasCost = null;
       });
     }
   }
@@ -284,8 +283,7 @@ class _AABatchTransactionPageState extends State<AABatchTransactionPage> {
   void _clearAll() {
     setState(() {
       _operations.clear();
-      _estimatedTotalGas = null;
-      _estimatedMaxFeePerGas = null;
+      _gasCost = null;
       _estimateError = null;
     });
   }
@@ -401,18 +399,6 @@ class _AABatchTransactionPageState extends State<AABatchTransactionPage> {
     );
   }
 
-  // ── Gas Cost Formatter ─────────────────────────────────────────────────────
-
-  String _formatGasCost() {
-    if (_estimatedTotalGas == null || _estimatedMaxFeePerGas == null) {
-      return '-';
-    }
-    final cost = _estimatedTotalGas! * _estimatedMaxFeePerGas!;
-    // cost in wei → ETH
-    final ethValueStr = (cost / BigInt.from(10).pow(18)).toStringAsFixed(6);
-    return '$ethValueStr ETH';
-  }
-
   // ── Build ──────────────────────────────────────────────────────────────────
 
   @override
@@ -422,9 +408,8 @@ class _AABatchTransactionPageState extends State<AABatchTransactionPage> {
       selectedPaymaster: _selectedPaymaster,
       isEstimating: _isEstimating,
       isSending: _isSending,
-      estimatedTotalGas: _estimatedTotalGas,
       estimateError: _estimateError,
-      formatGasCost: _formatGasCost,
+      gasCost: _gasCost,
       onShowTemplates: _showTemplatesSheet,
       onAddOperation: _showAddOperationSheet,
       onSaveTemplate: _saveTemplate,

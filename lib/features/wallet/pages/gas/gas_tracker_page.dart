@@ -14,7 +14,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:http/http.dart' as http;
 import 'package:n42_wallet/core/config/rpc_config.dart';
 import 'package:n42_wallet/features/wallet/pages/gas/gas_alert_sheet_utils.dart';
-import 'package:n42_wallet/features/wallet/api/tokenview_enhanced_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_enhanced_api.dart';
 import 'package:n42_wallet/features/wallet/services/gas_alert_service.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -43,10 +43,10 @@ class _GasTrackerPageState extends State<GasTrackerPage> {
   /// 内存中的历史价格（Gwei），每个网络最多保留 60 个采样点（≈15 分钟）
   final Map<String, List<double>> _history = {};
 
-  /// TokenView Gas 预测（下一区块）
+  /// ChainData Gas 预测（下一区块）
   final Map<String, GasNextBlockPrediction> _gasPredictions = {};
 
-  /// TokenView Mempool 拥塞统计
+  /// ChainData Mempool 拥塞统计
   final Map<String, MempoolCongestion> _mempoolData = {};
 
   Map<String, GasAlertConfig> _alertConfigs = {};
@@ -54,7 +54,7 @@ class _GasTrackerPageState extends State<GasTrackerPage> {
   Timer? _refreshTimer;
   int _refreshGeneration = 0;
 
-  static const _tokenViewApi = TokenViewEnhancedApi();
+  static const _chainDataApi = ChainDataEnhancedApi();
 
   static const List<NetworkConfig> _networks = [
     NetworkConfig(
@@ -125,8 +125,8 @@ class _GasTrackerPageState extends State<GasTrackerPage> {
     final generation = ++_refreshGeneration;
     await Future.wait([
       ..._networks.map((network) => _fetchGasForNetwork(network, generation)),
-      _fetchTokenViewData('eth', generation),
-      _fetchTokenViewData('bnb', generation),
+      _fetchChainDataData('eth', generation),
+      _fetchChainDataData('bnb', generation),
     ]);
     if (!mounted || generation != _refreshGeneration) return;
     setState(() => _isLoading = false);
@@ -134,11 +134,11 @@ class _GasTrackerPageState extends State<GasTrackerPage> {
     _checkAlerts();
   }
 
-  Future<void> _fetchTokenViewData(String chain, int generation) async {
+  Future<void> _fetchChainDataData(String chain, int generation) async {
     try {
       final results = await Future.wait([
-        _tokenViewApi.getGasNextBlock(chain),
-        _tokenViewApi.getPendingStat(chain),
+        _chainDataApi.getGasNextBlock(chain),
+        _chainDataApi.getPendingStat(chain),
       ]);
       if (!mounted || generation != _refreshGeneration) return;
       // Painted once by _fetchAllGasData.
@@ -154,7 +154,7 @@ class _GasTrackerPageState extends State<GasTrackerPage> {
     } catch (e) {
       AppLogger.w(
         'GasTracker',
-        'failed to fetch TokenView data for $chain: $e',
+        'failed to fetch ChainData data for $chain: $e',
       );
     }
   }

@@ -11,7 +11,7 @@ import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/zil_api.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
@@ -21,7 +21,7 @@ import 'chain_sender.dart';
 
 /// Zilliqa sender.
 class ZilSender implements ChainSender {
-  final _tokenViewApi = TokenViewApi();
+  final _chainDataApi = ChainDataApi();
   final _trustdart = Trustdart();
   final _dataUtils = DataUtils();
 
@@ -34,7 +34,7 @@ class ZilSender implements ChainSender {
 
     // Get balance
     final mmb =
-        await _tokenViewApi.getBalance(
+        await _chainDataApi.getBalance(
           BlockchainType.Zilliqa.name,
           CoinType.ZIL.name,
           params.fromAddress,
@@ -49,7 +49,7 @@ class ZilSender implements ChainSender {
 
     // Get gas price
     final mmg =
-        await _tokenViewApi.getGasPrice(
+        await _chainDataApi.getGasPrice(
           BlockchainType.Zilliqa.name,
           CoinType.ZIL.name,
           isTest: false,

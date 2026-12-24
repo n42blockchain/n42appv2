@@ -1,10 +1,10 @@
-part of 'token_view_api.dart';
+part of 'chain_data_api.dart';
 
 final UtxoProviderRegistry _sharedUtxoRegistry = UtxoProviderRegistry();
 
 // ── Bitcoin (BTC) ──────────────────────────────────────────────────────────
 
-extension TokenViewApiBtc on TokenViewApi {
+extension ChainDataApiBtc on ChainDataApi {
   /// Current BTC fee estimate in satoshis per virtual byte.
   Future<MessageModel> getGasFeeBtc({bool isTest = false}) async {
     if (isTest) return BtcApi(test: true).getGasfee();

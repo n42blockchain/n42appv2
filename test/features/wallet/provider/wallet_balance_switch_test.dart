@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/wallet/provider/wallet_action_provider.dart';
 
-class _DelayedBalances extends TokenViewApi {
+class _DelayedBalances extends ChainDataApi {
   final result = Completer<MessageModel?>();
   var balanceCalls = 0;
   @override
@@ -34,9 +34,9 @@ class _DelayedMetadata extends _DelayedBalances {
 
 class _Wallet extends WalletActionProvider {
   _Wallet(this.api);
-  final TokenViewApi api;
+  final ChainDataApi api;
   @override
-  TokenViewApi get tokenViewApi => api;
+  ChainDataApi get chainDataApi => api;
   String owner = 'balance-qa-owner';
   @override
   String get userUUID => owner;

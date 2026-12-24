@@ -6,7 +6,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:blockchain_utils/utils/binary/utils.dart';
+import 'package:blockchain_utils/utils/binary/src.dart';
 
 import '../crypto/ur_codec.dart';
 import '../crypto/ur_fountain.dart';

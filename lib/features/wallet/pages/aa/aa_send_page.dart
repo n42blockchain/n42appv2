@@ -12,12 +12,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/aa/aa.dart' hide PaymasterType;
 import 'package:n42_wallet/features/wallet/api/sender/aa_transfer_handler.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/features/wallet/pages/aa/paymaster_select_page.dart';
 import 'package:n42_wallet/features/wallet/pages/send/wallet_security_verification.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/aa_transaction_preview.dart';
-import 'package:n42_wallet/features/wallet/widgets/aa/gas_sponsorship_badge.dart';
+import 'package:n42_wallet/features/wallet/widgets/aa/aa_gas_estimate_card.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/paymaster_option_card.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 

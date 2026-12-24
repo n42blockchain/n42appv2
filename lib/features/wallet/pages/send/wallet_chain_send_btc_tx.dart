@@ -12,7 +12,7 @@ mixin _BtcSendTxMixin on _BtcSendLogicMixin {
       final utxoPath = widget.coinModel.config.coinType == CoinType.BCH.name
           ? widget.coinModel.addressType['legacy'] as String
           : widget.coinModel.address;
-      final mm = await tokenViewApi.getUTXOBtc(
+      final mm = await chainDataApi.getUTXOBtc(
         widget.coinModel.config.coinType,
         utxoPath,
         pageSize: utxoPageSize,

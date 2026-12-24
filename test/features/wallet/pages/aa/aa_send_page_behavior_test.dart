@@ -147,16 +147,38 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('zero amount does not open a transaction review', (tester) async {
+  testWidgets('rapid send presses open only one transaction review', (
+    tester,
+  ) async {
     final state = await openPage(tester);
-    prepareReview(state, amount: '0');
+    prepareReview(state);
     await tester.pump();
 
-    await tester.ensureVisible(find.byType(ElevatedButton));
-    await tester.tap(find.byType(ElevatedButton));
-    await tester.pump();
+    final review = tester
+        .widget<ElevatedButton>(find.byType(ElevatedButton))
+        .onPressed!;
+    review();
+    review();
+    await tester.pumpAndSettle();
 
+    final l10n = S.of(tester.element(find.byType(AATransactionPreview)));
+    await tester.tap(find.text(l10n.g_key_79));
+    await tester.pumpAndSettle();
     expect(find.byType(AATransactionPreview), findsNothing);
-    expect(tester.takeException(), isNull);
   });
+
+  for (final amount in ['0', 'NaN', 'Infinity']) {
+    testWidgets('$amount does not open a transaction review', (tester) async {
+      final state = await openPage(tester);
+      prepareReview(state, amount: amount);
+      await tester.pump();
+
+      await tester.ensureVisible(find.byType(ElevatedButton));
+      await tester.tap(find.byType(ElevatedButton));
+      await tester.pump();
+
+      expect(find.byType(AATransactionPreview), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

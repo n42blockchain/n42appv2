@@ -11,7 +11,7 @@ import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/algo_api.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
@@ -21,7 +21,7 @@ import 'chain_sender.dart';
 
 /// Algorand sender.
 class AlgoSender implements ChainSender {
-  final TokenViewApi _tokenViewApi;
+  final ChainDataApi _chainDataApi;
   final Trustdart _trustdart;
   final AlgoApi _algoApi;
   final Object? Function() _ownerIdentity;
@@ -52,12 +52,12 @@ class AlgoSender implements ChainSender {
   }
 
   AlgoSender({
-    TokenViewApi? tokenViewApi,
+    ChainDataApi? chainDataApi,
     Trustdart? trustdart,
     AlgoApi? algoApi,
     Object? Function()? ownerIdentity,
     String? Function()? readMnemonic,
-  }) : _tokenViewApi = tokenViewApi ?? TokenViewApi(),
+  }) : _chainDataApi = chainDataApi ?? ChainDataApi(),
        _trustdart = trustdart ?? Trustdart(),
        _algoApi = algoApi ?? AlgoApi(),
        _ownerIdentity = ownerIdentity ?? _currentOwner,
@@ -129,7 +129,7 @@ class AlgoSender implements ChainSender {
     }
     // Get balance
     final mmb =
-        await _tokenViewApi.getBalance(
+        await _chainDataApi.getBalance(
           BlockchainType.Algorand.name,
           CoinType.ALGO.name,
           params.fromAddress,
@@ -147,7 +147,7 @@ class AlgoSender implements ChainSender {
     }
     var assetBalance = BigInt.zero;
     if (asset) {
-      final response = await _tokenViewApi.getBalance(
+      final response = await _chainDataApi.getBalance(
         BlockchainType.Algorand.name,
         CoinType.ALGO.name,
         params.fromAddress,
@@ -248,7 +248,7 @@ class AlgoSender implements ChainSender {
     final Uint8List signBytes = hexToBytes(encoded);
 
     final sendMm =
-        await _tokenViewApi.sendTx(
+        await _chainDataApi.sendTx(
           BlockchainType.Algorand.name,
           CoinType.ALGO.name,
           signBytes,

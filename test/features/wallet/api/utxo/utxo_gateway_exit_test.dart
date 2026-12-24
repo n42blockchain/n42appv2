@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/network/base_http.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 
 const _btc = 'https://mempool.space/api';
 const _doge = 'https://dogechain.com/api/v1';
@@ -9,7 +9,7 @@ final _hash = 'a' * 64;
 
 void main() {
   test('BTC fee uses the public mempool estimate in sat/vB', () async {
-    final api = TokenViewApi(
+    final api = ChainDataApi(
       utxoFetch: (url, {required method, data, header, timeout}) async {
         expect(url, '$_btc/v1/fees/recommended');
         expect(method, 'GET');
@@ -23,7 +23,7 @@ void main() {
 
   test('BTC and DOGE direct index failures are surfaced', () async {
     final requests = <String>[];
-    final api = TokenViewApi(
+    final api = ChainDataApi(
       utxoFetch: (url, {required method, data, header, timeout}) async {
         requests.add(url);
         return const HttpStatusResult(503, null);
@@ -43,7 +43,7 @@ void main() {
 
   test('LTC and DASH index failures never call the legacy gateway', () async {
     final urls = <String>[];
-    final api = TokenViewApi(
+    final api = ChainDataApi(
       utxoFetch: (url, {required method, data, header, timeout}) async {
         urls.add(url);
         return const HttpStatusResult(503, null);
@@ -59,7 +59,7 @@ void main() {
     ]);
   });
   test('DOGE broadcast rejection is surfaced without legacy retry', () async {
-    final api = TokenViewApi(
+    final api = ChainDataApi(
       utxoFetch: (url, {required method, data, header, timeout}) async {
         expect(url, '$_blockCypher/txs/push');
         expect(method, 'POST');
@@ -74,7 +74,7 @@ void main() {
   test(
     'pending confirmations are explicit and use the exact network',
     () async {
-      final api = TokenViewApi(
+      final api = ChainDataApi(
         utxoFetch: (url, {required method, data, header, timeout}) async {
           expect(method, 'GET');
           if (url == '$_btc/tx/$_hash/status') {
@@ -94,7 +94,7 @@ void main() {
   );
 
   test('an unknown Bitcoin-family coin cannot use another network', () async {
-    final api = TokenViewApi()..url = 'invalid://legacy/';
+    final api = ChainDataApi()..url = 'invalid://legacy/';
     final balance = await api.getBalanceBtc('BTG', 'address');
     expect(balance.error, isTrue);
     expect(balance.data, 'No UTXO provider for BTG');

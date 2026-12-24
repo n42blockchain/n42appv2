@@ -275,76 +275,17 @@ mixin _AASendWidgetsMixin on _AASendLogicMixin {
   Widget buildGasSection() {
     final isSponsored = selectedPaymaster.type == PaymasterType.sponsored;
 
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: isSponsored
-            ? AppColorTokens.of(context).success.withAlpha(15)
-            : _itemBg,
-        borderRadius: AppRadius.brMd,
-        border: isSponsored
-            ? Border.all(
-                color: AppColorTokens.of(context).success.withAlpha(30),
-              )
-            : null,
-      ),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.local_gas_station,
-                      size: ScreenUtil().setWidth(22),
-                      color: _subText,
-                    ),
-                    SizedBox(width: AppSpacing.space2),
-                    Flexible(
-                      child: Text(
-                        S.of(context).g_key_aa_estimated_gas,
-                        style: AppTypography.caption.copyWith(color: _subText),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              _buildGasValue(isSponsored),
-            ],
-          ),
-          if (isSponsored && estimatedGas != null) ...[
-            SizedBox(height: AppSpacing.space2),
-            GasSponsorshipBadge(
-              isSponsored: true,
-              savedAmount: formatGasCost(),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
+    final cost = estimatedGas == null
+        ? null
+        : formatAaGasCost(estimatedGas, maxFeePerGas) ?? '-';
 
-  Widget _buildGasValue(bool isSponsored) {
-    if (isEstimating) {
-      return SizedBox(
-        width: ScreenUtil().setWidth(20),
-        height: ScreenUtil().setWidth(20),
-        child: const CircularProgressIndicator(strokeWidth: 2),
-      );
-    }
-    if (estimatedGas != null) {
-      return Text(
-        isSponsored ? S.of(context).g_key_aa_free : formatGasCost(),
-        style: AppTypography.bodySm.copyWith(
-          fontWeight: FontWeight.w600,
-          color: isSponsored ? AppColorTokens.of(context).success : _mainText,
-        ),
-      );
-    }
-    return Text('-', style: AppTypography.bodySm.copyWith(color: _subText));
+    return AAGasEstimateCard(
+      title: S.of(context).g_key_aa_estimated_gas,
+      icon: Icons.local_gas_station,
+      isEstimating: isEstimating,
+      isSponsored: isSponsored,
+      cost: cost,
+    );
   }
 
   // ─── Send Button ────────────────────────────────────────────────────

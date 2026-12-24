@@ -28,8 +28,8 @@ mixin _FullNodePageLogic on State<FullNodePage> {
       );
       final astAddress = addressMap['legacy'];
       final isMainChainMining = await MiningUtils.isMainChainMining();
-      TokenViewApi tokenViewApi = TokenViewApi();
-      MessageModel? mm = await tokenViewApi.getBalance(
+      ChainDataApi chainDataApi = ChainDataApi();
+      MessageModel? mm = await chainDataApi.getBalance(
         BlockchainType.Ethereum.name,
         CoinType.N.name,
         astAddress ?? '',

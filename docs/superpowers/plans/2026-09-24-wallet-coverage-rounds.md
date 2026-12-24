@@ -4,9 +4,9 @@
 
 **Goal:** Add behavior-level coverage for account-scoped wallet persistence, cross-chain asset discovery, and mnemonic import validation, then refresh the CI-style aggregate coverage evidence.
 
-**Architecture:** Keep tests on production paths. Exercise wallet persistence through the real `WalletActionProvider` and in-memory secure storage; give `WalletCoinAddAll` an optional `TokenViewApi` injection point so its real search and network-selection UI can use synthetic responses; drive `ImportOne` with test-only platform-channel responses and a fake wallet lookup. Run one focused suite per round and one full coverage run after all three.
+**Architecture:** Keep tests on production paths. Exercise wallet persistence through the real `WalletActionProvider` and in-memory secure storage; give `WalletCoinAddAll` an optional `ChainDataApi` injection point so its real search and network-selection UI can use synthetic responses; drive `ImportOne` with test-only platform-channel responses and a fake wallet lookup. Run one focused suite per round and one full coverage run after all three.
 
-**Tech Stack:** Flutter, Dart, `flutter_test`, Riverpod, `flutter_secure_storage` test platform, and the existing `TokenViewApi` / `Trustdart` interfaces.
+**Tech Stack:** Flutter, Dart, `flutter_test`, Riverpod, `flutter_secure_storage` test platform, and the existing `ChainDataApi` / `Trustdart` interfaces.
 
 **Spec:** `docs/plans/ACTIVE_TASKS.md` — COV-01 and the next planned wallet asset/import/export interaction work.
 
@@ -70,14 +70,14 @@ Expected: formatter unchanged, analyzer clean, and every account-isolation asser
 - Create: `test/features/wallet/pages/add_token/wallet_coin_add_all_interaction_test.dart`
 
 **Interfaces:**
-- Consumes: `WalletCoinAddAll`, `TokenViewApi.getChainListAll`, `WalletActionProvider.walletMap`, and the localized network picker/search UI.
-- Produces: An optional `TokenViewApi` constructor injection used by tests; the default remains `TokenViewApi()` in production. Tests exercise real response parsing, token search, and selected-chain filtering.
+- Consumes: `WalletCoinAddAll`, `ChainDataApi.getChainListAll`, `WalletActionProvider.walletMap`, and the localized network picker/search UI.
+- Produces: An optional `ChainDataApi` constructor injection used by tests; the default remains `ChainDataApi()` in production. Tests exercise real response parsing, token search, and selected-chain filtering.
 
 - [x] **Step 1: Write widget tests against the intended injected API.** Added synthetic Ethereum and Solana chain rows, each with a `USDC` contract token. The page shows both results before selecting Solana and one afterward; the API error path finishes loading and displays the returned error. Search-only scenarios leave the fake wallet map empty.
 
 ```dart
 await tester.pumpWidget(wrapForTest(
-  WalletCoinAddAll('USDC', tokenViewApi: fakeApi),
+  WalletCoinAddAll('USDC', chainDataApi: fakeApi),
   overrides: [wapBridgeProvider.overrideWith((ref) => fakeWalletStore)],
 ));
 await tester.pumpAndSettle();
@@ -86,12 +86,12 @@ expect(find.text('USDC'), findsNWidgets(2));
 expect(fakeApi.calls, 1);
 ```
 
-- [x] **Step 2: Run the new focused suite before implementation.** The test failed to compile because `WalletCoinAddAll` did not accept the `tokenViewApi` named parameter.
+- [x] **Step 2: Run the new focused suite before implementation.** The test failed to compile because `WalletCoinAddAll` did not accept the `chainDataApi` named parameter.
 
 Run: `flutter test --no-pub test/features/wallet/pages/add_token/wallet_coin_add_all_interaction_test.dart`
 Expected: RED with the missing named constructor parameter, before any production edit.
 
-- [x] **Step 3: Add the smallest injection seam.** Added optional `TokenViewApi? tokenViewApi`; existing call sites remain source-compatible, and data loading uses the injected API or creates the same default API. Filtering, parsing, mutation, and error behavior are unchanged.
+- [x] **Step 3: Add the smallest injection seam.** Added optional `ChainDataApi? chainDataApi`; existing call sites remain source-compatible, and data loading uses the injected API or creates the same default API. Filtering, parsing, mutation, and error behavior are unchanged.
 
 - [x] **Step 4: Run formatting, analysis, and the focused widget suite.** Formatting and focused analysis passed with no issues; both interaction tests passed.
 

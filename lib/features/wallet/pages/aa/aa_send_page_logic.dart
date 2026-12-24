@@ -11,6 +11,7 @@ mixin _AASendLogicMixin on State<AASendPage> {
   PaymasterOption selectedPaymaster = PaymasterOption.none;
   bool isEstimating = false;
   bool isSending = false;
+  bool _sendFlowActive = false;
 
   BigInt? estimatedGas;
   BigInt? maxFeePerGas;
@@ -28,10 +29,10 @@ mixin _AASendLogicMixin on State<AASendPage> {
   }
 
   /// 查询智能账户地址在当前链上的原生币余额。复用钱包自身的余额链路
-  /// （`TokenViewApi.getBalance`，chainSymbol 是真实 coinType，无需额外 RPC）。
+  /// （`ChainDataApi.getBalance`，chainSymbol 是真实 coinType，无需额外 RPC）。
   Future<void> loadBalance() async {
     try {
-      final mm = await TokenViewApi().getBalance(
+      final mm = await ChainDataApi().getBalance(
         BlockchainType.Ethereum.name,
         _chainSymbol(),
         widget.account.address,
@@ -68,13 +69,8 @@ mixin _AASendLogicMixin on State<AASendPage> {
 
   /// 余额的人类可读字符串（最多 6 位小数，去尾零）。未查到显示 '—'。
   String formatNativeBalance() {
-    final bal = nativeBalance;
-    if (bal == null) return '—';
-    final divisor = BigInt.from(10).pow(18);
-    final intPart = bal ~/ divisor;
-    final frac = bal.remainder(divisor).toString().padLeft(18, '0');
-    final frac6 = frac.substring(0, 6).replaceAll(RegExp(r'0+$'), '');
-    return frac6.isEmpty ? '$intPart' : '$intPart.$frac6';
+    final balance = nativeBalance;
+    return balance == null ? '—' : formatWei(balance);
   }
 
   String _chainSymbol() {
@@ -168,42 +164,52 @@ mixin _AASendLogicMixin on State<AASendPage> {
     estimateGas();
   }
 
-  void showTransactionPreview() {
+  Future<void> showTransactionPreview() async {
+    if (_sendFlowActive) return;
     final toAddress = toController.text.trim();
     if (!_addrRegex.hasMatch(toAddress)) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(S.of(context).g_key_t_50)));
       return;
     }
-    final amount = double.tryParse(amountController.text.trim()) ?? 0.0;
-    if (amount <= 0) {
+    final amountText = amountController.text.trim();
+    final amount = double.tryParse(amountText);
+    if (amount == null || !amount.isFinite || amount <= 0) {
       return;
     }
-    showModalBottomSheet(
-      context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => AATransactionPreview(
-        data: AATransactionPreviewData(
-          fromAddress: widget.account.address,
-          toAddress: toController.text,
-          amount: amountController.text,
-          tokenSymbol: selectedToken,
-          estimatedGas: estimatedGas,
-          maxFeePerGas: maxFeePerGas,
-          isGasSponsored: selectedPaymaster.type == PaymasterType.sponsored,
+    _sendFlowActive = true;
+    try {
+      final confirmed = await showModalBottomSheet<bool>(
+        context: context,
+        useSafeArea: true,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (context) => AATransactionPreview(
+          data: AATransactionPreviewData(
+            fromAddress: widget.account.address,
+            toAddress: toAddress,
+            amount: amountText,
+            tokenSymbol: selectedToken,
+            estimatedGas: estimatedGas,
+            maxFeePerGas: maxFeePerGas,
+            isGasSponsored: selectedPaymaster.type == PaymasterType.sponsored,
+          ),
+          onConfirm: () => Navigator.pop(context, true),
+          onCancel: () => Navigator.pop(context, false),
         ),
-        onConfirm: () {
-          Navigator.pop(context);
-          _sendTransaction();
-        },
-        onCancel: () => Navigator.pop(context),
-      ),
-    );
+      );
+      if (mounted && confirmed == true) {
+        await _sendTransaction(toAddress: toAddress, amount: amount);
+      }
+    } finally {
+      _sendFlowActive = false;
+    }
   }
 
-  Future<void> _sendTransaction() async {
+  Future<void> _sendTransaction({
+    required String toAddress,
+    required double amount,
+  }) async {
     // Paymaster 代付当前没有真实的 pm_getPaymasterData 集成（见
     // paymaster_select_page 的探测逻辑）——选了代付却静默按自付 gas 发送
     // 会让用户被扣费。在此如实拦截，而不是假装代付生效。
@@ -233,8 +239,8 @@ mixin _AASendLogicMixin on State<AASendPage> {
       AATransferParams(
         chainSymbol: _chainSymbol(),
         fromAddress: widget.walletAddress,
-        toAddress: toController.text.trim(),
-        value: double.tryParse(amountController.text.trim()) ?? 0.0,
+        toAddress: toAddress,
+        value: amount,
         smartAccount: widget.account,
       ),
     );
@@ -260,12 +266,5 @@ mixin _AASendLogicMixin on State<AASendPage> {
         ),
       );
     }
-  }
-
-  String formatGasCost() {
-    if (estimatedGas == null || maxFeePerGas == null) return '-';
-    final cost = estimatedGas! * maxFeePerGas!;
-    final ethValue = cost / BigInt.from(10).pow(18);
-    return '${ethValue.toStringAsFixed(6)} ETH';
   }
 }

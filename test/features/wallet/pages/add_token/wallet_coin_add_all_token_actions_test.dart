@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/pages/add_token/wallet_coin_add_all.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
@@ -20,7 +20,7 @@ class _RecordingWalletStore extends WalletActionProvider {
   Map<String, dynamic> get walletMap => map;
 }
 
-class _TokenListApi extends TokenViewApi {
+class _TokenListApi extends ChainDataApi {
   _TokenListApi(this.items);
 
   final List<dynamic> items;
@@ -155,7 +155,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       wrapForTest(
-        WalletCoinAddAll('', tokenViewApi: _TokenListApi(entries)),
+        WalletCoinAddAll('', chainDataApi: _TokenListApi(entries)),
         overrides: [wapBridgeProvider.overrideWith((ref) => store)],
       ),
     );

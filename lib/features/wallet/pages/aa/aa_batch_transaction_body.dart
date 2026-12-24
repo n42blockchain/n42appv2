@@ -9,7 +9,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/batch_operation_item.dart';
-import 'package:n42_wallet/features/wallet/widgets/aa/gas_sponsorship_badge.dart';
+import 'package:n42_wallet/features/wallet/widgets/aa/aa_gas_estimate_card.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/paymaster_option_card.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 
@@ -22,9 +22,8 @@ class AABatchTransactionBody extends StatelessWidget {
   final PaymasterOption selectedPaymaster;
   final bool isEstimating;
   final bool isSending;
-  final BigInt? estimatedTotalGas;
   final String? estimateError;
-  final String Function() formatGasCost;
+  final String? gasCost;
 
   // callbacks
   final VoidCallback onShowTemplates;
@@ -41,9 +40,8 @@ class AABatchTransactionBody extends StatelessWidget {
     required this.selectedPaymaster,
     required this.isEstimating,
     required this.isSending,
-    required this.estimatedTotalGas,
     required this.estimateError,
-    required this.formatGasCost,
+    required this.gasCost,
     required this.onShowTemplates,
     required this.onAddOperation,
     required this.onSaveTemplate,
@@ -308,81 +306,12 @@ class AABatchTransactionBody extends StatelessWidget {
     );
   }
 
-  Widget _buildGasSection(BuildContext context) {
-    final isSponsored = selectedPaymaster.type == PaymasterType.sponsored;
-
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: isSponsored
-            ? AppColorTokens.of(context).success.withAlpha(15)
-            : _themeColor(context, AppThemeKeys.itemBgColor),
-        borderRadius: AppRadius.brMd,
-        border: isSponsored
-            ? Border.all(
-                color: AppColorTokens.of(context).success.withAlpha(30),
-              )
-            : null,
-      ),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Text(
-                  S.of(context).g_key_aa_total_gas,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.caption.copyWith(
-                    color: _themeColor(
-                      context,
-                      AppThemeKeys.itemSubtitleTextColor,
-                    ),
-                  ),
-                ),
-              ),
-              _buildGasValue(context, isSponsored),
-            ],
-          ),
-          if (isSponsored && estimatedTotalGas != null) ...[
-            SizedBox(height: AppSpacing.space2),
-            GasSponsorshipBadge(
-              isSponsored: true,
-              savedAmount: formatGasCost(),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildGasValue(BuildContext context, bool isSponsored) {
-    if (isEstimating) {
-      final size = ScreenUtil().setWidth(20);
-      return SizedBox(
-        width: size,
-        height: size,
-        child: const CircularProgressIndicator(strokeWidth: 2),
-      );
-    }
-    if (estimatedTotalGas != null) {
-      return Text(
-        isSponsored ? S.of(context).g_key_aa_free : formatGasCost(),
-        style: AppTypography.bodySm.copyWith(
-          fontWeight: FontWeight.w600,
-          color: isSponsored
-              ? AppColorTokens.of(context).success
-              : _themeColor(context, AppThemeKeys.mainTextColor),
-        ),
-      );
-    }
-    return Text(
-      '-',
-      style: AppTypography.bodySm.copyWith(
-        color: _themeColor(context, AppThemeKeys.itemSubtitleTextColor),
-      ),
-    );
-  }
+  Widget _buildGasSection(BuildContext context) => AAGasEstimateCard(
+    title: S.of(context).g_key_aa_total_gas,
+    isEstimating: isEstimating,
+    isSponsored: selectedPaymaster.type == PaymasterType.sponsored,
+    cost: gasCost,
+  );
 
   Widget _buildEstimateErrorRow(BuildContext context) {
     return Row(
