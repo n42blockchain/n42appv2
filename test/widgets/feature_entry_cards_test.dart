@@ -307,6 +307,54 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('verylongensname.eth'), findsOneWidget);
     });
+
+    testWidgets(
+      'tablet landscape with side rail fits both cards without horizontal scroll',
+      (WidgetTester tester) async {
+        // 平板横屏 1280dp 逻辑宽，左侧 NavigationRail 占 88dp，
+        // 钱包内容区仅 1192dp；卡片宽度须基于内容区而非整屏宽度。
+        tester.view.physicalSize = const Size(1280, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          wrapForTest(
+            Row(
+              children: [
+                const SizedBox(width: 88),
+                Expanded(
+                  child: FeatureEntryHorizontal(
+                    ensName: null,
+                    onEnsTap: () {},
+                    onSmartAccountTap: () {},
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final ens = tester.getRect(
+          find.byKey(const ValueKey<String>('wallet_feature_ens')),
+        );
+        final aa = tester.getRect(
+          find.byKey(const ValueKey<String>('wallet_feature_smart_account')),
+        );
+        expect((ens.width - aa.width).abs(), lessThan(1));
+        expect(ens.left, greaterThanOrEqualTo(88));
+        expect(aa.right, lessThanOrEqualTo(1280));
+
+        final ScrollableState scrollable = tester.state(
+          find.ancestor(
+            of: find.byKey(const ValueKey<String>('wallet_feature_ens')),
+            matching: find.byType(Scrollable),
+          ),
+        );
+        expect(scrollable.position.maxScrollExtent, lessThan(1));
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 
   group('FeatureEntrySection Widget Tests', () {

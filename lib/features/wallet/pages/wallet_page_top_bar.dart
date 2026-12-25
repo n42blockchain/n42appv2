@@ -45,7 +45,7 @@ class WalletTopBar extends ConsumerWidget {
         onTap: onTitleTap,
       ),
       onLeftImageClick: onMenuTap,
-      onLeftImageUri: "assets/img/menu.png",
+      leftIconData: Icons.menu_rounded,
       actions: [
         _WalletAssistantButton(onTap: onAssistantTap),
         _QrCodeMenu(onScanTap: onScanTap, onReceiveTap: onReceiveTap),
@@ -135,7 +135,7 @@ class _QrCodeMenu extends StatelessWidget {
       tooltip: '${S.of(context).g_key_4} / ${S.of(context).g_key_33}',
       icon: Icon(
         Icons.qr_code_rounded,
-        size: 26.0,
+        size: 22.0,
         color: AppColorTokens.of(context).brand,
       ),
       offset: Offset(0, 40.0),
@@ -248,8 +248,8 @@ class _WalletConnectButton extends ConsumerWidget {
           height: 44,
           child: Center(
             child: SizedBox(
-              width: 30.0,
-              height: 30.0,
+              width: 24.0,
+              height: 24.0,
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [

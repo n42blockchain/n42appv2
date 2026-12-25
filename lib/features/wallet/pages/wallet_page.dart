@@ -464,21 +464,31 @@ class _WalletPageState extends ConsumerState<WalletPage> {
                             slivers: [
                               if (!_isTokenSearchVisible)
                                 SliverToBoxAdapter(
-                                  child: WalletBoard(
-                                    accountPrice: waValue.balanceTotal,
-                                    usdToCnyRate: waValue.usdToCnyRate,
-                                    priceLastUpdated: waValue.priceLastUpdated,
-                                    hasPartialPrices: waValue.hasPartialPrices,
-                                    priceRefreshFailed:
-                                        waValue.priceRefreshFailed,
-                                    walletName: waValue.walletName,
-                                    sendTap: () => _onSendTap(waValue),
-                                    receiveTap: () => _onReceiveTap(waValue),
-                                    swapTap: () => _onSwapTap(waValue),
-                                    buyTap: () => Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => const IapPage(),
+                                  child: Padding(
+                                    padding: EdgeInsets.fromLTRB(
+                                      AppSpacing.space8,
+                                      AppSpacing.space4,
+                                      AppSpacing.space8,
+                                      AppSpacing.space6,
+                                    ),
+                                    child: WalletBoard(
+                                      accountPrice: waValue.balanceTotal,
+                                      usdToCnyRate: waValue.usdToCnyRate,
+                                      priceLastUpdated:
+                                          waValue.priceLastUpdated,
+                                      hasPartialPrices:
+                                          waValue.hasPartialPrices,
+                                      priceRefreshFailed:
+                                          waValue.priceRefreshFailed,
+                                      walletName: waValue.walletName,
+                                      sendTap: () => _onSendTap(waValue),
+                                      receiveTap: () => _onReceiveTap(waValue),
+                                      swapTap: () => _onSwapTap(waValue),
+                                      buyTap: () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => const IapPage(),
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -633,6 +643,8 @@ class _WalletPageState extends ConsumerState<WalletPage> {
                                           .assetVisibilityState(coin),
                                       itemKey: key,
                                       group: group,
+                                      transparentBackground: true,
+                                      showDivider: false,
                                     ),
                               ),
                               SliverToBoxAdapter(

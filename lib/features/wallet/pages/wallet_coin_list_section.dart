@@ -279,9 +279,8 @@ class _DiscoveryBanner extends StatelessWidget {
               vertical: AppSpacing.space4,
             ),
             decoration: BoxDecoration(
-              color: blueColor.withValues(alpha: 0.10),
-              borderRadius: AppRadius.brMd,
-              border: Border.all(color: blueColor.withValues(alpha: 0.30)),
+              color: blueColor.withValues(alpha: 0.12),
+              borderRadius: AppRadius.brLg,
             ),
             child: Row(
               children: [
@@ -338,24 +337,45 @@ class _CoinListView extends StatelessWidget {
     final needsDivider = pinnedCount > 0 && pinnedCount < list.length;
     final itemCount = list.length + (needsDivider ? 1 : 0);
 
-    return ListView.builder(
+    return AppCard(
       padding: EdgeInsets.zero,
-      physics: const NeverScrollableScrollPhysics(),
-      shrinkWrap: true,
-      itemCount: itemCount,
-      itemBuilder: (context, index) {
-        if (needsDivider && index == pinnedCount) {
-          return const _PinnedDivider();
-        }
-        final coinIndex = (needsDivider && index > pinnedCount)
-            ? index - 1
-            : index;
-        return coinItemBuilder(
-          list[coinIndex] as CoinModel,
-          "c$coinIndex",
-          "coin_list",
-        );
-      },
+      child: Material(
+        color: Colors.transparent,
+        child: ListView.builder(
+          padding: EdgeInsets.zero,
+          physics: const NeverScrollableScrollPhysics(),
+          shrinkWrap: true,
+          itemCount: itemCount,
+          itemBuilder: (context, index) {
+            if (needsDivider && index == pinnedCount) {
+              return const _PinnedDivider();
+            }
+            final coinIndex = (needsDivider && index > pinnedCount)
+                ? index - 1
+                : index;
+            // 分隔线与代币名称左边缘对齐（12 行内距 + 36 图标 + 8 间距），与入口卡片内距一致。
+            final showRowDivider =
+                index > 0 && !(needsDivider && index == pinnedCount + 1);
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (showRowDivider)
+                  Divider(
+                    height: 1,
+                    color: AppColorTokens.of(context).brandSubtle,
+                    indent: 56,
+                    endIndent: AppSpacing.space6,
+                  ),
+                coinItemBuilder(
+                  list[coinIndex] as CoinModel,
+                  "c$coinIndex",
+                  "coin_list",
+                ),
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 }
@@ -365,9 +385,12 @@ class _PinnedDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = AppColorTokens.of(context).border;
+    final color = AppColorTokens.of(context).brandSubtle;
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space6,
+        vertical: AppSpacing.space4,
+      ),
       child: Row(
         children: [
           Expanded(child: Divider(height: 1, color: color)),

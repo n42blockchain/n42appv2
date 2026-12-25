@@ -6,8 +6,8 @@ import 'package:n42_wallet/core/config/app_config.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
-/// White overlay of the card's action pills.
-const double _actionPillAlpha = 0.12;
+/// White overlay of the card's action pills (V3: fill instead of outline).
+const double _actionPillAlpha = 0.14;
 
 /// Brand gradient shared with the mining V3 hero card, so both featured
 /// surfaces read as the same design language. Keeps the contrast-safe shade
@@ -208,7 +208,6 @@ class _WalletBoardState extends State<WalletBoard> {
               alpha: _actionPillAlpha,
             ),
             borderRadius: AppRadius.brLg,
-            border: Border.all(color: AppColorTokens.onOverlayBorder),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,

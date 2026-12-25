@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class AppHomeTopBar extends ConsumerStatefulWidget {
   final GestureTapCallback? onLeftImageClick;
   final String? onLeftImageUri;
+  final IconData? leftIconData;
   final bool isText;
   final String? title;
   final List<Widget>? actions;
@@ -20,6 +21,7 @@ class AppHomeTopBar extends ConsumerStatefulWidget {
     super.key,
     this.onLeftImageClick,
     this.onLeftImageUri,
+    this.leftIconData,
     this.isText = true,
     this.title,
     this.actions,
@@ -77,6 +79,23 @@ class _AppHomeTopBarState extends ConsumerState<AppHomeTopBar> {
     final tooltip = widget.onLeftImageClick == null
         ? null
         : MaterialLocalizations.of(context).openAppDrawerTooltip;
+    if (widget.leftIconData != null) {
+      return AppTapArea(
+        key: widget.leftActionKey,
+        onTap: widget.onLeftImageClick,
+        tooltip: tooltip,
+        customBorder: const CircleBorder(),
+        child: SizedBox(
+          width: 44,
+          height: 44,
+          child: Icon(
+            widget.leftIconData,
+            size: 22,
+            color: AppColorTokens.of(context).brand,
+          ),
+        ),
+      );
+    }
     if (widget.onLeftImageUri == null) {
       return AppTapArea(
         key: widget.leftActionKey,

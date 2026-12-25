@@ -316,8 +316,8 @@ class _HeaderIconButton extends StatelessWidget {
             height: _headerControlHeight(context),
             child: Icon(
               icon,
-              size: 18.0,
-              color: AppColorTokens.of(context).textSubtitle,
+              size: 20.0,
+              color: AppColorTokens.of(context).brand,
             ),
           ),
         ),
@@ -341,8 +341,8 @@ class _MoreMenu extends StatelessWidget {
         tooltip: S.of(context).g_key_m_7,
         icon: Icon(
           Icons.more_horiz_rounded,
-          size: 18.0,
-          color: AppColorTokens.of(context).textSubtitle,
+          size: 20.0,
+          color: AppColorTokens.of(context).brand,
         ),
         shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
         color: AppColorTokens.of(context).bgSurface,
@@ -401,26 +401,26 @@ class _TokenSearchField extends StatelessWidget {
         decoration: InputDecoration(
           hintText: S.of(context).g_token_m_key_12,
           hintStyle: AppTypography.body.copyWith(color: colors.textSubtitle),
-          prefixIcon: Icon(Icons.search_rounded, color: colors.textSubtitle),
+          prefixIcon: Icon(Icons.search_rounded, color: colors.brand),
           suffixIcon: IconButton(
             tooltip: S.of(context).g_key_79,
             onPressed: onClose,
-            icon: Icon(Icons.close_rounded, color: colors.textSubtitle),
+            icon: Icon(Icons.close_rounded, color: colors.brand),
           ),
           filled: true,
           fillColor: colors.bgSurface,
           contentPadding: EdgeInsets.zero,
           border: OutlineInputBorder(
             borderRadius: AppRadius.brMd,
-            borderSide: BorderSide(color: colors.border),
+            borderSide: BorderSide.none,
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: AppRadius.brMd,
-            borderSide: BorderSide(color: colors.border),
+            borderSide: BorderSide.none,
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: AppRadius.brMd,
-            borderSide: BorderSide(color: colors.brand),
+            borderSide: BorderSide.none,
           ),
         ),
       ),

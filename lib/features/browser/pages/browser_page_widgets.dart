@@ -362,7 +362,10 @@ extension _BrowserPageWidgets on _BrowserPageState {
       tooltip: tooltip,
       child: Image.asset(
         "assets/browser/$assetName.png",
-        color: color,
+        // Toolbar PNGs are white with alpha; tint them to the theme text color
+        // so they stay legible in both light and dark modes (matching the
+        // Material icon buttons and add.png in the address bar).
+        color: color ?? _mainTextColor(),
         width: 20.0,
         height: 20.0,
       ),

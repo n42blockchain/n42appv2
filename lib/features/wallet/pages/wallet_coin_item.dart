@@ -25,12 +25,20 @@ class WalletCoinItem extends ConsumerWidget {
     required this.itemKey,
     required this.group,
     this.visibilityState = 'visible',
+    this.transparentBackground = false,
+    this.showDivider = true,
   }) : super(key: ValueKey(itemKey));
 
   final CoinModel coinInfo;
   final String itemKey;
   final String group;
   final String visibilityState;
+
+  /// 嵌入 V3 分组卡片时透明承载水波纹，由外层卡片提供背景。
+  final bool transparentBackground;
+
+  /// 分组卡片内的行分隔线由外层统一绘制，行自身不画全宽 0.5px 边。
+  final bool showDivider;
 
   static final _oCcy = NumberFormat('#,##0.00', 'en_US');
   static final _regular = Regular();
@@ -180,18 +188,24 @@ class WalletCoinItem extends ConsumerWidget {
       ),
       child: Container(
         key: ValueKey('wallet_coin_surface_$itemKey'),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: AppColorTokens.of(context).border.withValues(alpha: 0.55),
-              width: 0.5,
-            ),
-          ),
-        ),
+        decoration: showDivider
+            ? BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(
+                    color: AppColorTokens.of(context).border.withValues(
+                      alpha: 0.55,
+                    ),
+                    width: 0.5,
+                  ),
+                ),
+              )
+            : null,
         // Material 承接卡面色，InkWell ripple 画在卡面之上——
         // 此前 InkWell 在不透明卡片下方，按压态完全不可见（§5 红线）。
         child: Material(
-          color: AppColorTokens.of(context).bgBase,
+          color: transparentBackground
+              ? Colors.transparent
+              : AppColorTokens.of(context).bgBase,
           borderRadius: AppRadius.brMd,
           child: InkWell(
             key: ValueKey('wallet_coin_open_$itemKey'),
@@ -208,7 +222,10 @@ class WalletCoinItem extends ConsumerWidget {
             },
             borderRadius: AppRadius.brMd,
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.space6,
+                vertical: 10,
+              ),
               child: Row(
                 children: [
                   _CoinIcon(
@@ -412,8 +429,9 @@ class _CoinInfo extends StatelessWidget {
         }
         return Row(
           children: [
-            Expanded(flex: 5, child: market),
-            SizedBox(width: AppSpacing.space4),
+            // 左列价格与涨跌幅固定在同一行，避免窄屏因行内距换行抬高列表。
+            Expanded(flex: 6, child: market),
+            SizedBox(width: AppSpacing.space2),
             Expanded(flex: 4, child: holdings),
           ],
         );

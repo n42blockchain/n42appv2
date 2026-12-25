@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_backup/backup_one.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_sheets.dart';
@@ -91,6 +92,19 @@ void main() {
 
     final context = tester.element(find.byType(BackupReminderBanner));
     final backupLabel = find.text(S.of(context).g_key_wallet_c36);
+    final button = tester.widget<AppButton>(
+      find.ancestor(of: backupLabel, matching: find.byType(AppButton)),
+    );
+    expect(button.variant, AppButtonVariant.primary);
+    expect(button.expand, isFalse);
+    expect(
+      tester.widget<Text>(backupLabel).style?.decoration,
+      isNot(TextDecoration.underline),
+    );
+    expect(
+      tester.getSize(find.byType(AppButton)).height,
+      greaterThanOrEqualTo(44),
+    );
     await tester.tap(backupLabel);
     await tester.pumpAndSettle();
 

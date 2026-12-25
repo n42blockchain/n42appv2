@@ -366,8 +366,11 @@ class BackupReminderBanner extends StatelessWidget {
               ),
             ],
           ),
-          InkWell(
-            onTap: () {
+          AppButton(
+            label: S.of(context).g_key_wallet_c36,
+            variant: AppButtonVariant.primary,
+            expand: false,
+            onPressed: () {
               if (!walletHasBackupableMnemonic(waValue.walletInfo)) {
                 ToastUtils.show(walletBackupPhraseUnavailableMessage);
                 return;
@@ -381,19 +384,6 @@ class BackupReminderBanner extends StatelessWidget {
                 ),
               );
             },
-            child: Container(
-              // ≥44.0 命中区（44dp 触控红线）
-              constraints: BoxConstraints(minHeight: AppTouch.target),
-              alignment: Alignment.centerRight,
-              child: Text(
-                S.of(context).g_key_wallet_c36,
-                style: AppTypography.bodyStrong.copyWith(
-                  color: AppColorTokens.of(context).brand,
-                  decoration: TextDecoration.underline,
-                  decorationColor: AppColorTokens.of(context).brand,
-                ),
-              ),
-            ),
           ),
         ],
       ),

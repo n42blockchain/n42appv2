@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/browser/api/browser_api.dart';
 import 'package:n42_wallet/features/browser/models/browser_collection_model.dart';
 import 'package:n42_wallet/features/browser/pages/browser_page.dart';
@@ -125,7 +126,11 @@ void main() {
         .setMockMethodCallHandler(toast, null);
   });
 
-  Future<void> open(WidgetTester tester, {double width = 390}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    double width = 390,
+    ThemeMode themeMode = ThemeMode.light,
+  }) async {
     tester.view.physicalSize = Size(width, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -133,6 +138,7 @@ void main() {
     await tester.pumpWidget(
       wrapForTest(
         const BrowserPage('https://first.example.test'),
+        themeMode: themeMode,
         overrides: [
           browserNotifierProvider.overrideWith((ref) => browser),
           wcpBridgeProvider.overrideWith((ref) => walletConnect),
@@ -311,6 +317,53 @@ void main() {
       );
       expect(hit.width, greaterThanOrEqualTo(44), reason: '$icon width');
       expect(hit.height, greaterThanOrEqualTo(44), reason: '$icon height');
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('main toolbar asset icons follow theme text color', (tester) async {
+    for (final themeMode in ThemeMode.values) {
+      await open(tester, themeMode: themeMode);
+      browser
+        ..canBack = true
+        ..canForward = true
+        ..notifyListeners();
+      await tester.pump();
+
+      final tokens = AppColorTokens.of(
+        tester.element(find.byType(BrowserPage)),
+      );
+      for (final asset in [
+        'close.png',
+        'refresh.png',
+        'arrow-left.png',
+        'arrow-right.png',
+        'star_border.png',
+        'note.png',
+        'setting.png',
+      ]) {
+        final image = tester.widget<Image>(_asset(asset));
+        expect(image.color, tokens.textPrimary, reason: '$asset ($themeMode)');
+      }
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.history)).color,
+        tokens.textPrimary,
+      );
+
+      // Disabled navigation buttons stay dimmed rather than washed out.
+      browser
+        ..canBack = false
+        ..canForward = false
+        ..notifyListeners();
+      await tester.pump();
+      expect(
+        tester.widget<Image>(_asset('arrow-left.png')).color,
+        tokens.textTertiary,
+      );
+      expect(
+        tester.widget<Image>(_asset('arrow-right.png')).color,
+        tokens.textTertiary,
+      );
     }
     expect(tester.takeException(), isNull);
   });

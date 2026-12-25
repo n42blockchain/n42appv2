@@ -138,62 +138,75 @@ class FeatureEntryHorizontal extends StatelessWidget {
       return height;
     }
 
-    return Container(
-      height: math.max(
-        64,
-        lineHeight(
-              AppTypography.caption.copyWith(fontWeight: FontWeight.w600),
-            ) +
-            lineHeight(AppTypography.captionSm) +
-            30,
-      ),
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-        children: [
-          // ENS 小卡片
-          _buildMiniCard(
-            automationKey: const ValueKey<String>('wallet_feature_ens'),
-            context: context,
-            icon: Icons.alternate_email_rounded,
-            title: ensName ?? 'ENS',
-            subtitle: ensName != null
-                ? S.of(context).g_key_ens_your_identity
-                : S.of(context).g_key_ens_register_now,
-            onTap: onEnsTap,
-            enabled: ensEnabled,
-            showBadge: ensName != null,
+    // 平板横屏下左侧 NavigationRail 占据 88dp，卡片宽度必须基于钱包内容区
+    // 而不是整屏宽度，否则双卡合计会溢出侧边栏宽度并产生横向滚动。
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final contentWidth = constraints.hasBoundedWidth
+            ? constraints.maxWidth
+            : MediaQuery.sizeOf(context).width;
+        return Container(
+          // 66pt 容纳 40pt 图标盒 + 8pt 上下内距 + 暗色 1px 卡片描边。
+          height: math.max(
+            66,
+            lineHeight(
+                  AppTypography.footnote.copyWith(fontWeight: FontWeight.w600),
+                ) +
+                lineHeight(AppTypography.captionSm) +
+                34,
           ),
-          SizedBox(width: AppSpacing.space4),
-          // AA 小卡片
-          _buildMiniCard(
-            automationKey: const ValueKey<String>(
-              'wallet_feature_smart_account',
-            ),
-            context: context,
-            icon: Icons.account_balance_wallet_outlined,
-            title: S.of(context).g_key_aa_smart_wallet,
-            subtitle: hasSmartAccount
-                ? (isSmartAccountDeployed
-                      ? S.of(context).g_key_aa_ready
-                      : S.of(context).g_key_aa_pending)
-                : S.of(context).g_key_aa_gasless,
-            onTap: onSmartAccountTap,
-            enabled: smartAccountEnabled,
-            showBadge: hasSmartAccount,
-            badgeColor: isSmartAccountDeployed
-                ? AppColorTokens.of(context).success
-                : AppColorTokens.of(context).warning,
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+            children: [
+              // ENS 小卡片
+              _buildMiniCard(
+                automationKey: const ValueKey<String>('wallet_feature_ens'),
+                context: context,
+                availableWidth: contentWidth,
+                icon: Icons.alternate_email_rounded,
+                title: ensName ?? 'ENS',
+                subtitle: ensName != null
+                    ? S.of(context).g_key_ens_your_identity
+                    : S.of(context).g_key_ens_register_now,
+                onTap: onEnsTap,
+                enabled: ensEnabled,
+                showBadge: ensName != null,
+              ),
+              SizedBox(width: AppSpacing.space6),
+              // AA 小卡片
+              _buildMiniCard(
+                automationKey: const ValueKey<String>(
+                  'wallet_feature_smart_account',
+                ),
+                context: context,
+                availableWidth: contentWidth,
+                icon: Icons.account_balance_wallet_outlined,
+                title: S.of(context).g_key_aa_smart_wallet,
+                subtitle: hasSmartAccount
+                    ? (isSmartAccountDeployed
+                          ? S.of(context).g_key_aa_ready
+                          : S.of(context).g_key_aa_pending)
+                    : S.of(context).g_key_aa_gasless,
+                onTap: onSmartAccountTap,
+                enabled: smartAccountEnabled,
+                showBadge: hasSmartAccount,
+                badgeColor: isSmartAccountDeployed
+                    ? AppColorTokens.of(context).success
+                    : AppColorTokens.of(context).warning,
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
   Widget _buildMiniCard({
     Key? automationKey,
     required BuildContext context,
+    required double availableWidth,
     required IconData icon,
     required String title,
     required String subtitle,
@@ -203,32 +216,31 @@ class FeatureEntryHorizontal extends StatelessWidget {
     Color? badgeColor,
   }) {
     final c = AppColorTokens.of(context);
-    final screenWidth = MediaQuery.sizeOf(context).width;
     // 等宽双卡填满一行；大字体下退化为整行单卡，保持内容不挤压。
     final cardWidth = MediaQuery.textScalerOf(context).scale(12) > 18
-        ? (screenWidth - AppSpacing.space8 * 2).clamp(160.0, 420.0)
-        : (screenWidth - AppSpacing.space8 * 3) / 2;
+        ? (availableWidth - AppSpacing.space8 * 2).clamp(160.0, 420.0)
+        : (availableWidth - AppSpacing.space8 * 2 - AppSpacing.space6) / 2;
     return SizedBox(
       width: cardWidth,
       child: AppCard(
         key: automationKey,
         onTap: onTap,
         padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space4,
-          vertical: AppSpacing.space2,
+          horizontal: AppSpacing.space6,
+          vertical: AppSpacing.space4,
         ),
         child: Opacity(
           opacity: enabled ? 1 : 0.55,
           child: Row(
             children: [
               Container(
-                width: AppSpacing.space16,
-                height: AppSpacing.space16,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   color: c.brandSubtle,
-                  borderRadius: AppRadius.brMd,
+                  borderRadius: AppRadius.brLg,
                 ),
-                child: Icon(icon, color: c.brand, size: AppSpacing.space8),
+                child: Icon(icon, color: c.brand, size: 20),
               ),
               SizedBox(width: AppSpacing.space4),
               Expanded(
@@ -243,7 +255,7 @@ class FeatureEntryHorizontal extends StatelessWidget {
                             title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.caption.copyWith(
+                            style: AppTypography.footnote.copyWith(
                               fontWeight: FontWeight.w600,
                               color: c.textPrimary,
                             ),
@@ -276,8 +288,8 @@ class FeatureEntryHorizontal extends StatelessWidget {
               ),
               Icon(
                 Icons.chevron_right_rounded,
-                size: AppSpacing.space8,
-                color: c.textTertiary,
+                size: 20,
+                color: c.textSecondary,
               ),
             ],
           ),
