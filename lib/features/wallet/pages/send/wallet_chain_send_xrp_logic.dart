@@ -114,9 +114,9 @@ mixin _XrpSendLogicMixin on ConsumerState<WalletChainSendXrp> {
     setState(() {
       load = Load.loading;
     });
-    final TokenViewApi tokenViewApi = TokenViewApi();
+    final ChainDataApi chainDataApi = ChainDataApi();
     final MessageModel mm =
-        await tokenViewApi.getGasPrice(
+        await chainDataApi.getGasPrice(
           widget.coinModel.config.blockchainType,
           widget.coinModel.config.coinType,
           isTest: widget.coinModel.isTest,

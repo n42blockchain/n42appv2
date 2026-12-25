@@ -7,7 +7,7 @@
 
 import 'dart:typed_data';
 
-import 'package:blockchain_utils/cbor/cbor.dart';
+import 'package:blockchain_utils/encoding/cbor/cbor.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/hardware_wallet/crypto/ur_codec.dart';
 import 'package:n42_wallet/features/hardware_wallet/crypto/ur_fountain.dart';

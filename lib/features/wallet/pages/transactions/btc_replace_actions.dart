@@ -9,7 +9,7 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/api/sender/btc_sender.dart';
 import 'package:n42_wallet/features/wallet/api/sender/chain_sender.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
@@ -81,7 +81,7 @@ class _BtcReplaceActionsState extends State<BtcReplaceActions> {
     final s = S.of(context);
     setState(() => _busy = true);
     try {
-      final market = await TokenViewApi().getUtxoFeeRate(
+      final market = await ChainDataApi().getUtxoFeeRate(
         widget.coinModel.config.coinType,
         isTest: widget.coinModel.isTest,
       );

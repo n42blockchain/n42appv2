@@ -21,9 +21,8 @@ class AABatchTransactionBody extends StatelessWidget {
   final PaymasterOption selectedPaymaster;
   final bool isEstimating;
   final bool isSending;
-  final BigInt? estimatedTotalGas;
   final String? estimateError;
-  final String Function() formatGasCost;
+  final String? gasCost;
 
   // callbacks
   final VoidCallback onShowTemplates;
@@ -40,9 +39,8 @@ class AABatchTransactionBody extends StatelessWidget {
     required this.selectedPaymaster,
     required this.isEstimating,
     required this.isSending,
-    required this.estimatedTotalGas,
     required this.estimateError,
-    required this.formatGasCost,
+    required this.gasCost,
     required this.onShowTemplates,
     required this.onAddOperation,
     required this.onSaveTemplate,
@@ -271,11 +269,11 @@ class AABatchTransactionBody extends StatelessWidget {
               _buildGasValue(context, isSponsored),
             ],
           ),
-          if (isSponsored && estimatedTotalGas != null) ...[
+          if (isSponsored && gasCost != null) ...[
             SizedBox(height: AppSpacing.space2),
             GasSponsorshipBadge(
               isSponsored: true,
-              savedAmount: formatGasCost(),
+              savedAmount: gasCost!,
             ),
           ],
         ],
@@ -292,9 +290,9 @@ class AABatchTransactionBody extends StatelessWidget {
         child: const CircularProgressIndicator(strokeWidth: 2),
       );
     }
-    if (estimatedTotalGas != null) {
+    if (gasCost != null) {
       return Text(
-        isSponsored ? S.of(context).g_key_aa_free : formatGasCost(),
+        isSponsored ? S.of(context).g_key_aa_free : gasCost!,
         style: AppTypography.bodySm.copyWith(
           fontWeight: FontWeight.w600,
           color: isSponsored

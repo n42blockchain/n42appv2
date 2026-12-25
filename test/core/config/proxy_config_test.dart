@@ -49,21 +49,21 @@ void main() {
         build: () => ProxyConfig.marketSearch,
         path: '/v1/market/search',
       ),
-      'tokenviewGasNextBlock': (
-        build: () => ProxyConfig.tokenviewGasNextBlock,
-        path: '/v1/tokenview/gas/nextblock',
+      'chainDataGasNextBlock': (
+        build: () => ProxyConfig.chainDataGasNextBlock,
+        path: '/v1/chain-data/gas/nextblock',
       ),
-      'tokenviewPendingStat': (
-        build: () => ProxyConfig.tokenviewPendingStat,
-        path: '/v1/tokenview/pendingstat',
+      'chainDataPendingStat': (
+        build: () => ProxyConfig.chainDataPendingStat,
+        path: '/v1/chain-data/pendingstat',
       ),
-      'tokenviewPendingTx': (
-        build: () => ProxyConfig.tokenviewPendingTx,
-        path: '/v1/tokenview/pending/tx',
+      'chainDataPendingTx': (
+        build: () => ProxyConfig.chainDataPendingTx,
+        path: '/v1/chain-data/pending/tx',
       ),
-      'tokenviewContractCreator': (
-        build: () => ProxyConfig.tokenviewContractCreator,
-        path: '/v1/tokenview/contract/creator',
+      'chainDataContractCreator': (
+        build: () => ProxyConfig.chainDataContractCreator,
+        path: '/v1/chain-data/contract/creator',
       ),
       'bundler': (
         build: () => ProxyConfig.bundler('8453'),

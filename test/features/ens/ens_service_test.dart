@@ -16,7 +16,7 @@ import 'package:n42_wallet/features/wallet/services/ens_service.dart';
 
 // ---------------------------------------------------------------------------
 // HttpOverrides that immediately reject all connections.
-// This makes TokenViewApi's extension methods (which use Dio -> dart:io)
+// This makes ChainDataApi's extension methods (which use Dio -> dart:io)
 // fail instantly instead of timing out, so _nsGet returns MessageModel.error().
 // ---------------------------------------------------------------------------
 
@@ -225,7 +225,7 @@ void main() {
   // ─────────────────────────────────────────────────────────────
   // EnsService.resolveName — forward resolution
   //
-  // TokenViewApi name-service methods are extension methods, so
+  // ChainDataApi name-service methods are extension methods, so
   // they cannot be overridden by a subclass stub.  We install
   // HttpOverrides with a 1 ms connection timeout so Dio fails
   // instantly.  The extension's _nsGet catches the error and

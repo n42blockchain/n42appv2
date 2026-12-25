@@ -5,9 +5,9 @@
 
 import 'dart:typed_data';
 
-import 'package:blockchain_utils/cbor/cbor.dart';
-import 'package:blockchain_utils/utils/binary/utils.dart';
-import 'package:blockchain_utils/uuid/uuid.dart';
+import 'package:blockchain_utils/encoding/cbor/cbor.dart';
+import 'package:blockchain_utils/utils/binary/src.dart';
+import 'package:blockchain_utils/utils/uuid/uuid.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 
 /// BC-UR (Uniform Resource) codec implementation
@@ -379,7 +379,7 @@ class EthSignRequest {
 
   static Uint8List _generateRequestId() {
     // Generate a UUID v4 as 16 raw bytes
-    final uuidStr = UUID.generateUUIDv4();
+    final uuidStr = UUID.v4();
     // UUID format: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
     final hex = uuidStr.replaceAll('-', '');
     return Uint8List.fromList(BytesUtils.fromHexString(hex));
@@ -409,7 +409,7 @@ class EthSignRequest {
     final components = <CborObject>[];
     for (final i in derivationPath) {
       components.add(CborIntValue(i & 0x7FFFFFFF));
-      components.add(CborBoleanValue(i & 0x80000000 != 0));
+      components.add(CborBooleanValue(i & 0x80000000 != 0));
     }
     final keypathMap = <CborObject, CborObject>{
       const CborIntValue(1): CborListValue.definite(components),

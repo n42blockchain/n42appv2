@@ -30,3 +30,6 @@ dependency_overrides:
   # Latest upstream still calls jcenter(), removed in Gradle 9.
   video_thumbnail:
     path: packages/video_thumbnail
+  # Keep Web3Auth 8 on CocoaPods until the full iOS SwiftPM migration is ready.
+  web3auth_flutter:
+    path: packages/web3auth_flutter

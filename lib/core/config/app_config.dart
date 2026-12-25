@@ -144,7 +144,7 @@ class AppConfig {
     'ipfsAddress': 'https://ipfs.io/ipfs/',
 
     // Wallet/Token API
-    'tokenViewUri': {
+    'walletDataUri': {
       'main': 'https://api.n42.world/wallet/',
       'test': 'https://5.78.28.90:9492/', // TODO(production): Replace with domain name
     },

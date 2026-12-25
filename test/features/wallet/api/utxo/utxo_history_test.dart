@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/network/base_http.dart';
 import 'package:n42_wallet/features/wallet/api/transaction_api.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/models/transaction/btc_tran_detail.dart';
 
 void main() {
@@ -166,7 +166,7 @@ void main() {
       final detail = (response.data as List<BtcTranDetail>).single;
       expect(detail.hash, tx);
       expect(detail.total, 41094511);
-      final api = TokenViewApi(utxoFetch: fetch);
+      final api = ChainDataApi(utxoFetch: fetch);
       expect((await api.getTxConfirmation('DASH', tx)).data, 11);
       expect((await api.getTxConfirmation('DASH', wrongTx)).error, isTrue);
       expect(calls, expected);

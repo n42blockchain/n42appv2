@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/pages/add_token/wallet_coin_token_add2.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
@@ -10,7 +10,7 @@ import 'package:n42_wallet/generated/l10n.dart';
 
 import '../../../../helpers/widget_test_helpers.dart';
 
-class _TokenApi extends TokenViewApi {
+class _TokenApi extends ChainDataApi {
   _TokenApi(this.result);
 
   final MessageModel result;
@@ -88,7 +88,7 @@ void main() {
                 MaterialPageRoute<Object?>(
                   builder: (_) => WalletCoinTokenAdd2(
                     coin,
-                    tokenViewApi: api,
+                    chainDataApi: api,
                     onAddToken: (token) => store.added.add(token),
                     onRemoveToken: (token) => store.removed.add(token),
                   ),

@@ -69,7 +69,7 @@ RED 测试发现 `saveWalletInfo` 扩展方法会捕获并吞掉安全存储错�
 本轮分三次独立提交，新增 8 项真实页面/Provider 路径测试，测试数据和平台通道均为合成内容。
 
 - 账户隔离：通过真实 `WalletActionProvider.getWalletInfo()` 和模拟安全存储，验证新登录账户创建自己的 `Account1`，且 `AstranetWallet` 旧记录保留。临时恢复旧匿名钱包迁移逻辑时测试按预期失败，恢复隔离实现后通过。
-- 资产发现：两个 widget 测试覆盖 Ethereum/Solana 合成 USDC 结果、搜索及所选网络筛选，以及 API 错误提示并结束 loading。`WalletCoinAddAll` 增加可选 `TokenViewApi` 注入；生产调用仍使用默认 API，没有发出网络请求。
+- 资产发现：两个 widget 测试覆盖 Ethereum/Solana 合成 USDC 结果、搜索及所选网络筛选，以及 API 错误提示并结束 loading。`WalletCoinAddAll` 增加可选 `ChainDataApi` 注入；生产调用仍使用默认 API，没有发出网络请求。
 - 助记词导入：五个 widget 测试覆盖空剪贴板启动、空格/tab/换行规范化、无效词组、重复钱包拒绝、进入密码设置页和等待校验时离页。手动输入和剪贴板文本现在共用任意连续空白折叠逻辑。
 
 | 文件 | 上轮覆盖 | 本轮覆盖 | 本轮行数变化 |

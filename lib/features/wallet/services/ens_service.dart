@@ -7,7 +7,7 @@ import 'dart:async';
 
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/services/ens_resolution_models.dart';
 
 export 'package:n42_wallet/features/wallet/services/ens_resolution_models.dart';
@@ -34,7 +34,7 @@ Map<String, dynamic>? _ensServiceMapValue(dynamic value) {
 ///
 /// **缓存策略**：.n42 转让即时生效，不缓存其正反向结果。
 class EnsService {
-  final TokenViewApi _tokenViewApi;
+  final ChainDataApi _chainDataApi;
 
   /// 正向解析缓存 (name → EnsResolutionResult)
   final Map<String, _CacheEntry<EnsResolutionResult>> _forwardCache = {};
@@ -51,8 +51,8 @@ class EnsService {
   /// 全部支持的域名后缀（向后兼容的公开常量）
   static const ensSuffixes = EnsProtocolUtils.allSuffixes;
 
-  EnsService({TokenViewApi? tokenViewApi})
-    : _tokenViewApi = tokenViewApi ?? TokenViewApi();
+  EnsService({ChainDataApi? chainDataApi})
+    : _chainDataApi = chainDataApi ?? ChainDataApi();
 
   // ── 公开静态工具方法 ──────────────────────────────────────────────────────
 
@@ -220,7 +220,7 @@ class EnsService {
   Future<EnsTextRecords?> getTextRecords(String domainName) async {
     if (detectProtocol(domainName) == DomainProtocol.n42) return null;
     try {
-      final result = await _tokenViewApi.getEnsTextRecords(domainName);
+      final result = await _chainDataApi.getEnsTextRecords(domainName);
       if (!result.error && result.data != null) {
         final data = _ensServiceMapValue(result.data) ?? <String, dynamic>{};
         return EnsTextRecords(
@@ -326,7 +326,7 @@ class EnsService {
   /// N42 Name Service 正向解析
   Future<EnsResolutionResult?> _resolveWithN42(String domain) =>
       _resolveForward(
-        apiCall: () => _tokenViewApi.getN42EnsResolve(domain),
+        apiCall: () => _chainDataApi.getN42EnsResolve(domain),
         domain: domain,
         sourceChain: 'N42',
         protocol: DomainProtocol.n42,
@@ -336,7 +336,7 @@ class EnsService {
   /// Ethereum Name Service 正向解析
   Future<EnsResolutionResult?> _resolveWithEns(String domain) =>
       _resolveForward(
-        apiCall: () => _tokenViewApi.getEnsResolve(domain),
+        apiCall: () => _chainDataApi.getEnsResolve(domain),
         domain: domain,
         sourceChain: 'ETH',
         protocol: DomainProtocol.ens,
@@ -355,7 +355,7 @@ class EnsService {
     final ticker = EnsProtocolUtils.coinTypeToUdTicker(preferredChain);
     if (preferredChain != null && ticker == null) return Future.value();
     return _resolveForward(
-      apiCall: () => _tokenViewApi.getUdResolve(domain, ticker: ticker),
+      apiCall: () => _chainDataApi.getUdResolve(domain, ticker: ticker),
       domain: domain,
       sourceChain: 'UD',
       protocol: DomainProtocol.unstoppableDomains,
@@ -368,7 +368,7 @@ class EnsService {
   /// [domain] — .sns 或 .sol 域名
   Future<EnsResolutionResult?> _resolveWithSns(String domain) =>
       _resolveForward(
-        apiCall: () => _tokenViewApi.getSnsResolve(domain),
+        apiCall: () => _chainDataApi.getSnsResolve(domain),
         domain: domain,
         sourceChain: 'SNS',
         protocol: DomainProtocol.sns,
@@ -378,12 +378,12 @@ class EnsService {
   // ── 私有：各协议反向解析 ────────────────────────────────────────────────
 
   Future<String?> _reverseResolveN42(String address) => _fetchStringResult(
-    () => _tokenViewApi.getN42ReverseResolve(address),
+    () => _chainDataApi.getN42ReverseResolve(address),
     'N42 reverse',
   );
 
   Future<String?> _reverseResolveEns(String address) => _fetchStringResult(
-    () => _tokenViewApi.getEnsReverseResolve(address),
+    () => _chainDataApi.getEnsReverseResolve(address),
     'ENS reverse',
   );
 
@@ -391,20 +391,20 @@ class EnsService {
     final ticker = EnsProtocolUtils.coinTypeToUdTicker(coinType);
     if (ticker == null) return Future.value();
     return _fetchStringResult(
-      () => _tokenViewApi.getUdReverseResolve(address, ticker: ticker),
+      () => _chainDataApi.getUdReverseResolve(address, ticker: ticker),
       'UD reverse',
     );
   }
 
   Future<String?> _reverseResolveSns(String address) => _fetchStringResult(
-    () => _tokenViewApi.getSnsReverseResolve(address),
+    () => _chainDataApi.getSnsReverseResolve(address),
     'SNS reverse',
   );
 
   // ── 私有：头像 ────────────────────────────────────────────────────────────
 
   Future<String?> _fetchEnsAvatar(String domainName) => _fetchStringResult(
-    () => _tokenViewApi.getEnsAvatar(domainName),
+    () => _chainDataApi.getEnsAvatar(domainName),
     'avatar fetch',
   );
 

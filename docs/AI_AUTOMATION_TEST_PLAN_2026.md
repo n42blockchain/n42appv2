@@ -48,7 +48,7 @@ AI 可以判断页面是否可见、按钮是否可点、文案和截图是否�
 | W-05 | 逐链验地址、余额、收款、发送入口：ETH/BTC/SOL/TRX 为 P0；TON/APT/SUI/ALGO/DOT 为 P1；其余已配置链抽样。 | `sender_factory.dart`、各 `*_sender.dart` | 部分 | UT, AI-3；每条真实发送人工安全 |
 | W-06 | Token 列表刷新、网络筛选、排序、Pin/隐藏、手动添加、搜索和返回；名称不得截断，重置筛选一次完成。 | `wallet_page.dart`、`wallet_action_provider_token.dart`、`wallet_action_provider_sort.dart` | 可用 | IT, AI-1 |
 | W-07 | 价格和余额刷新：稳定币/USDT 价格不能沿用缓存的错误资产价格；网络失败显示刷新/重试和时间，不把旧值伪装为最新。 | `market_api.dart`、`market_api_payload_utils.dart` | 条件 | UT, IT, AI-1（mock）；真实源人工复核 |
-| W-08 | N42 原生币为 `N`；`S Coin`/`SCoin` 是 11x 系统、发行在 N42 链的 Token，必须按合约/链识别，不能显示为 ETH；转入历史与 explorer 一致。 | `tokenview_*`、`aggregated_token.dart` | 部分 | UT, AI-3；需确认正式合约和索引服务 |
+| W-08 | N42 原生币为 `N`；`S Coin`/`SCoin` 是 11x 系统、发行在 N42 链的 Token，必须按合约/链识别，不能显示为 ETH；转入历史与 explorer 一致。 | `chain-data_*`、`aggregated_token.dart` | 部分 | UT, AI-3；需确认正式合约和索引服务 |
 | W-09 | 收款页：链 Tab、二维码、复制、分享、地址完整展示、扫描入口和空金额均可用；分享 URI 包含正确链/地址。 | `wallet_receive_qr_content.dart`、`eip681.dart` | 可用 | UT, IT, AI-1；分享目标人工-iOS |
 | W-10 | 收款金额：空金额表示付款方输入；预填金额表示付款方可见并按 URI 付款。只接受当前资产 `decimals` 范围内的小数（常见 EVM 资产最多 18 位）。 | `decimal_amount.dart`、`eip681.dart` | 可用 | UT, IT, AI-1 |
 | W-11 | 扫码付款：扫描 EIP-681/BIP21/普通地址，链和资产不匹配时阻止或明确警告；相机拒权可恢复。 | `scan_page.dart`、收款/发送页 | 可用 | IT, AI-1；人工-iOS 相机 |

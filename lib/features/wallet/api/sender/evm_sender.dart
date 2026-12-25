@@ -21,7 +21,7 @@ import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
 import 'package:n42_wallet/features/utils/data_utils.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/chain_eip1559.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/l1_data_fee.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
@@ -37,7 +37,7 @@ import 'chain_sender.dart';
 /// Handles ETH, BNB, MATIC, AVAX, FTM, CELO, ONE, OP, ARB, BASE, etc.
 class EvmSender implements ChainSender {
   final Map<String, dynamic>? _defaultChainConfig;
-  final _tokenViewApi = TokenViewApi();
+  final _chainDataApi = ChainDataApi();
   final Trustdart _trustdart;
   final _dataUtils = DataUtils();
   final Object? Function() _ownerIdentity;
@@ -80,6 +80,11 @@ class EvmSender implements ChainSender {
     }
   }
 
+  static bool _matchesEvmAddress(String? providerAddress, String walletAddress) =>
+      providerAddress != null &&
+      EthereumAddress.fromHex(providerAddress.trim()) ==
+          EthereumAddress.fromHex(walletAddress.trim());
+
   EvmSender({
     Map<String, dynamic>? chainConfig,
     Trustdart? trustdart,
@@ -120,8 +125,7 @@ class EvmSender implements ChainSender {
           if (provider == null ||
               provider.providerId != providerId ||
               !provider.isLoggedIn ||
-              provider.currentAddress?.toLowerCase() !=
-                  walletAddress.toLowerCase()) {
+              !_matchesEvmAddress(provider.currentAddress, walletAddress)) {
             return Future.value(
               const SendResult.fail('Sign in to the selected MPC wallet'),
             );
@@ -179,10 +183,11 @@ class EvmSender implements ChainSender {
               _mpcSigner.isCurrent() &&
               _mpcSigner.provider.isLoggedIn &&
               mpcAddress != null &&
-              _mpcSigner.provider.currentAddress?.toLowerCase() ==
-                  mpcAddress.toLowerCase() &&
-              mpcAddress.toLowerCase() ==
-                  params.fromAddress.trim().toLowerCase();
+              _matchesEvmAddress(
+                _mpcSigner.provider.currentAddress,
+                mpcAddress,
+              ) &&
+              _matchesEvmAddress(mpcAddress, params.fromAddress);
         }
         return _ownerIdentity() == owner &&
             (params.privateKey != null ||
@@ -298,7 +303,7 @@ class EvmSender implements ChainSender {
     BigInt balance = BigInt.zero;
     if (isContract) {
       final mm =
-          await _tokenViewApi.getBalance(
+          await _chainDataApi.getBalance(
             BlockchainType.Ethereum.name,
             coinType,
             params.fromAddress,
@@ -316,7 +321,7 @@ class EvmSender implements ChainSender {
 
     // Get chain balance for gas
     final mmchain =
-        await _tokenViewApi.getBalance(
+        await _chainDataApi.getBalance(
           BlockchainType.Ethereum.name,
           coinType,
           params.fromAddress,
@@ -333,7 +338,7 @@ class EvmSender implements ChainSender {
 
     // Get gas price
     final mmg =
-        await _tokenViewApi.getGasPrice(
+        await _chainDataApi.getGasPrice(
           BlockchainType.Ethereum.name,
           coinType,
           isTest: params.isTest,
@@ -389,7 +394,7 @@ class EvmSender implements ChainSender {
       return const SendResult.fail('Invalid transaction data');
     }
     // Estimate the same calldata the native signer will use.
-    final estimateMm = await _tokenViewApi.getGasEstimateEthV2(
+    final estimateMm = await _chainDataApi.getGasEstimateEthV2(
       params.fromAddress,
       params.toAddress,
       gasPrice,
@@ -579,7 +584,7 @@ class EvmSender implements ChainSender {
     }
 
     final sendMm =
-        await _tokenViewApi.sendTx(
+        await _chainDataApi.sendTx(
           BlockchainType.Ethereum.name,
           coinType,
           signStr,
@@ -650,7 +655,7 @@ class EvmSender implements ChainSender {
     if (nonceOverride != null) {
       nonceBig = nonceOverride;
     } else {
-      final mmn = await _tokenViewApi.getTransactionCountEth(
+      final mmn = await _chainDataApi.getTransactionCountEth(
         coinType,
         fromAddress,
         netMode: isTest ? 'test' : 'main',

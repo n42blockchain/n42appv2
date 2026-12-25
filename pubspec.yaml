@@ -2,7 +2,7 @@ name: n42_wallet
 description: "N42 Wallet - Enterprise cryptocurrency wallet application"
 publish_to: 'none'
 
-version: 2.5.5+2026112092
+version: 2.5.5+2026122401
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -72,7 +72,7 @@ dependencies:
   crypto: ^3.0.7
   decimal: ^3.2.6
   pointycastle: ^4.0.0
-  blockchain_utils: ^7.1.0
+  blockchain_utils: ^8.0.1
   reown_walletkit: ^1.5.1
   reown_sign: ^1.4.1
   reown_core: ^1.5.1

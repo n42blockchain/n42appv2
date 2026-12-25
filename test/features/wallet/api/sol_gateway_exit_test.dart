@@ -1,7 +1,7 @@
 import 'package:fast_base58/fast_base58.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/sol_api.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/models/transation_record_model.dart';
 import 'package:n42_wallet/features/wallet/provider/transaction_state_resolver.dart';
 
@@ -71,7 +71,7 @@ void main() {
     ),
   ]) {
     test('wallet Solana token balance: $label', () async {
-      final api = TokenViewApi(
+      final api = ChainDataApi(
         solApi: SolApi(
           request: (url, body, {required enableRetry}) async {
             expect(url, 'https://api.testnet.solana.com');
@@ -98,7 +98,7 @@ void main() {
   }
 
   test('wallet Solana broadcast uses the selected RPC without retry', () async {
-    final api = TokenViewApi(
+    final api = ChainDataApi(
       solApi: SolApi(
         request: (url, body, {required enableRetry}) async {
           expect(url, 'https://api.testnet.solana.com');

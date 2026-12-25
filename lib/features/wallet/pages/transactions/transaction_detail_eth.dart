@@ -9,7 +9,7 @@ import 'package:n42_wallet/features/sqlite/app_database.dart';
 import 'package:n42_wallet/features/wallet/data/transaction_record_dao.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/eth_api.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/api/sender/sender_factory.dart';
 import 'package:n42_wallet/features/wallet/api/sender/chain_sender.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
@@ -99,7 +99,7 @@ class _TransactionDetailEthState extends State<TransactionDetailEth> {
 
   late final EthAPI ethAPI = EthAPI();
   late final AppDatabase db = AppDatabase();
-  late final TokenViewApi tokenViewApi = TokenViewApi();
+  late final ChainDataApi chainDataApi = ChainDataApi();
 
   TextEditingController searchEditingController = TextEditingController();
   Load load = Load.finish;
@@ -136,6 +136,7 @@ class _TransactionDetailEthState extends State<TransactionDetailEth> {
     _pollingTimer?.cancel();
     transactionInfo = null;
     transactionInfoReceipt = null;
+    _receiptLookupFailed = false;
     resultStr = "Pending";
     errorMessage = "";
     final normalizedTxHash = normalizeEvmTransactionHashInput(
@@ -197,6 +198,7 @@ class _TransactionDetailEthState extends State<TransactionDetailEth> {
 
   Map<String, dynamic>? transactionInfo;
   Map<String, dynamic>? transactionInfoReceipt;
+  bool _receiptLookupFailed = false;
   String resultStr = "Pending";
   String value = '';
   String gasPrice = '';
@@ -276,8 +278,10 @@ class _TransactionDetailEthState extends State<TransactionDetailEth> {
   /// 链上拿到原交易数据（含 nonce/gasPrice）。
   bool get _canReplace =>
       owner &&
+      !_receiptLookupFailed &&
       transactionInfo != null &&
       transactionInfoReceipt == null &&
+      transactionInfo!['blockHash'] == null &&
       (transactionInfo!['nonce'] != null) &&
       // 合约创建交易(to=null)不支持加速——重放会把 initcode 发给自己地址
       (transactionInfo!['to'] != null);
@@ -290,7 +294,7 @@ class _TransactionDetailEthState extends State<TransactionDetailEth> {
   /// - 取消：0 值自转，仅为占用同一 nonce 使原交易作废。
   Future<void> _replaceTx(bool isCancel) async {
     final info = transactionInfo;
-    if (info == null || _replacing) return;
+    if (info == null || _replacing || !_canReplace) return;
 
     final origNonce = hexToInt(info['nonce'] ?? '0x0');
     final origGasPrice = hexToInt(info['gasPrice'] ?? '0x0');
@@ -396,7 +400,8 @@ class _TransactionDetailEthState extends State<TransactionDetailEth> {
             );
     } catch (_) {
       if (!mounted || generation != _requestGeneration) return;
-      errorMessage = 'Receipt lookup failed';
+      _receiptLookupFailed = true;
+      errorMessage = S.of(context).g_key_error_19;
       _startPolling(generation);
       return;
     }
@@ -405,15 +410,19 @@ class _TransactionDetailEthState extends State<TransactionDetailEth> {
     // Transport failures are not evidence that a previously observed receipt
     // disappeared. Only a successful null response returns it to pending.
     if (rData.error != false) {
-      errorMessage = data.toString();
+      _receiptLookupFailed = true;
+      errorMessage = S.of(context).g_key_error_19;
     } else if (data == null) {
+      final hadReceipt = transactionInfoReceipt != null;
+      _receiptLookupFailed = false;
       transactionInfoReceipt = null;
       resultStr = 'Pending';
       errorMessage = '';
-      transactionInfo?['blockHash'] = null;
+      if (hadReceipt) transactionInfo?['blockHash'] = null;
     } else if (data is Map<String, dynamic> &&
         _isReceiptSuccess(data['status']) != null &&
         (data['transactionHash'] == null || data['transactionHash'] == hash)) {
+      _receiptLookupFailed = false;
       transactionInfoReceipt = data;
       resultStr = _isReceiptSuccess(data['status'])! ? 'Success' : 'Failed';
       errorMessage = '';
@@ -421,6 +430,7 @@ class _TransactionDetailEthState extends State<TransactionDetailEth> {
         transactionInfo?['blockHash'] = data['blockHash'];
       }
     } else {
+      _receiptLookupFailed = true;
       errorMessage = 'Invalid transaction receipt';
     }
     // Continue observing while the detail page is open, including after the

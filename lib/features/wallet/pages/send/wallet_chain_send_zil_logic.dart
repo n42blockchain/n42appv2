@@ -37,8 +37,8 @@ mixin _ZilSendLogicMixin on ConsumerState<WalletChainSendZil> {
   Load load = Load.loading;
   Load gasLimitLoad = Load.finish;
 
-  TokenViewApi? _logicTokenViewApi;
-  TokenViewApi get tokenViewApi => _logicTokenViewApi ??= TokenViewApi();
+  ChainDataApi? _logicChainDataApi;
+  ChainDataApi get chainDataApi => _logicChainDataApi ??= ChainDataApi();
 
   Future<void> initData() async {
     final coin = widget.coinModel.coin;

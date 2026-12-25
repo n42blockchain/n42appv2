@@ -9,7 +9,7 @@ import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/btc_api.dart';
-import 'package:n42_wallet/features/wallet/api/token_view_api.dart';
+import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/wallet/utils/validation/signature_validator.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
@@ -21,7 +21,7 @@ import 'package:n42_wallet/features/wallet/utils/transaction/utxo_order.dart';
 
 /// Bitcoin-family sender: BTC, LTC, DOGE, BCH, DASH.
 class BtcSender implements ChainSender {
-  final _tokenViewApi = TokenViewApi();
+  final _chainDataApi = ChainDataApi();
   final _trustdart = Trustdart();
 
   @override
@@ -41,7 +41,7 @@ class BtcSender implements ChainSender {
     // Get fee rate — use caller-provided value when available (skips API call)
     final int averageValue =
         params.btcFeeRate ??
-        await _tokenViewApi.getUtxoFeeRate(coinType, isTest: isTestNet);
+        await _chainDataApi.getUtxoFeeRate(coinType, isTest: isTestNet);
 
     final valuePrice = ethToWeiString(params.amountDecimalString, 8);
     final bool allValue;
@@ -54,7 +54,7 @@ class BtcSender implements ChainSender {
     } else {
       // Fetch balance and UTXOs from scratch
       final mmb =
-          await _tokenViewApi.getBalance(
+          await _chainDataApi.getBalance(
             BlockchainType.Bitcoin.name,
             coinType,
             fromAddress,
@@ -184,7 +184,7 @@ class BtcSender implements ChainSender {
 
     // Broadcast
     final sendMm =
-        await _tokenViewApi.sendTx(
+        await _chainDataApi.sendTx(
           BlockchainType.Bitcoin.name,
           coinType,
           signStr,
@@ -230,7 +230,7 @@ class BtcSender implements ChainSender {
     required int inputVBytes,
     bool isTest = false,
   }) async {
-    final mm = await _tokenViewApi.getUTXOBtc(
+    final mm = await _chainDataApi.getUTXOBtc(
       coinType,
       address,
       pageSize: pageSize,

@@ -17,6 +17,5 @@ class WalletEnvExampleTest(unittest.TestCase):
         self.assertEqual(values['ETH_RPC_URL'], 'https://ethereum-rpc.publicnode.com')
         self.assertEqual(values['N42_TESTNET_RPC'], 'https://testrpc2.n42.world')
         self.assertEqual(values['MINING_RPC_URL'], 'https://rpc.n42.world')
-        self.assertNotIn('TOKENVIEW_API_KEY', values)
         self.assertEqual(values['N42_NATIVE_AUTH_URL'], 'https://n42.world')
         self.assertEqual(values['N42_CHAT_FACEBOOK_IOS_ENABLED'], 'true')

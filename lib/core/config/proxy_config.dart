@@ -58,14 +58,14 @@ class ProxyConfig {
   static String get marketSearch => '$_normalizedBaseUrl/v1/market/search';
 
   // ==================== Chain data (legacy proxy routes) ====================
-  static String get tokenviewGasNextBlock =>
-      '$_normalizedBaseUrl/v1/tokenview/gas/nextblock';
-  static String get tokenviewPendingStat =>
-      '$_normalizedBaseUrl/v1/tokenview/pendingstat';
-  static String get tokenviewPendingTx =>
-      '$_normalizedBaseUrl/v1/tokenview/pending/tx';
-  static String get tokenviewContractCreator =>
-      '$_normalizedBaseUrl/v1/tokenview/contract/creator';
+  static String get chainDataGasNextBlock =>
+      '$_normalizedBaseUrl/v1/chain-data/gas/nextblock';
+  static String get chainDataPendingStat =>
+      '$_normalizedBaseUrl/v1/chain-data/pendingstat';
+  static String get chainDataPendingTx =>
+      '$_normalizedBaseUrl/v1/chain-data/pending/tx';
+  static String get chainDataContractCreator =>
+      '$_normalizedBaseUrl/v1/chain-data/contract/creator';
 
   // ==================== Bundler (API key protection, low volume) ====================
   static String bundler(String chainId) =>
