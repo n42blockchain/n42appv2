@@ -2,7 +2,7 @@ name: n42_wallet
 description: "N42 Wallet - Enterprise cryptocurrency wallet application"
 publish_to: 'none'
 
-version: 2.5.5+2026122402
+version: 2.5.5+2026122403
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -116,7 +116,7 @@ dependencies:
   package_info_plus: ^10.2.2
 
   # === Notifications ===
-  flutter_local_notifications: ^22.3.1
+  flutter_local_notifications: ^23.2.0
   flutter_new_badger: ^2.0.0
 
   # === Deep Links ===
@@ -148,7 +148,7 @@ dependencies:
   n42_chat:
     git:
       url: https://github.com/n42blockchain/n42_chat
-      ref: 01f0108691baf57975c0d4ce33f89932549d6cf6
+      ref: c3be288cb016b08e1afc6e45a97f755a6ec914de
     #path: /Users/jiangyiwei/Desktop/n42_chat
 
   # === Live Streaming (features/live, 复用 n42_chat 自部署 LiveKit) ===
