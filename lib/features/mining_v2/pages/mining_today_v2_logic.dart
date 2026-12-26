@@ -145,6 +145,14 @@ mixin _MiningTodayV2LogicMixin on ConsumerState<MiningTodayV2> {
                                 maxLines: 1,
                               ),
                             ),
+                            if (isSelected) ...[
+                              const Spacer(),
+                              Icon(
+                                Icons.check_rounded,
+                                size: 22,
+                                color: walletColor,
+                              ),
+                            ],
                           ],
                         ),
                       ),

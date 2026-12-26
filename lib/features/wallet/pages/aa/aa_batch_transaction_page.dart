@@ -53,6 +53,7 @@ class _AABatchTransactionPageState extends State<AABatchTransactionPage> {
   PaymasterOption _selectedPaymaster = PaymasterOption.none;
 
   bool _isEstimating = false;
+  int _estimateRequest = 0;
   bool _isSending = false;
 
   /// 真实 Gas 估算结果（单位：wei）
@@ -180,6 +181,8 @@ class _AABatchTransactionPageState extends State<AABatchTransactionPage> {
   // ── Gas Estimation ─────────────────────────────────────────────────────────
 
   Future<void> _estimateGas() async {
+    final request = ++_estimateRequest;
+    _isEstimating = false;
     if (_operations.isEmpty) {
       setState(_clearGasEstimation);
       return;
@@ -199,7 +202,7 @@ class _AABatchTransactionPageState extends State<AABatchTransactionPage> {
       final estimation = await _handler.estimateGas(
         _buildTransferParams(calls),
       );
-      if (!mounted) return;
+      if (!mounted || request != _estimateRequest) return;
 
       final hasError = estimation.errorMessage?.isNotEmpty == true;
       setState(() {
@@ -210,7 +213,7 @@ class _AABatchTransactionPageState extends State<AABatchTransactionPage> {
             : formatAaGasCost(estimation.gasLimit, estimation.gasPrice) ?? '-';
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || request != _estimateRequest) return;
       setState(() {
         _isEstimating = false;
         _estimateError = e.toString();
@@ -222,6 +225,13 @@ class _AABatchTransactionPageState extends State<AABatchTransactionPage> {
   // ── Send Batch ─────────────────────────────────────────────────────────────
 
   Future<void> _sendBatch() async {
+    // Sponsorship is not wired up. Refuse, as the single transfer does, rather
+    // than charge the user for gas they were told is covered.
+    if (_selectedPaymaster.type != PaymasterType.none) {
+      _showErrorSnackBar(S.of(context).g_key_aa_paymaster_unavailable);
+      setState(() => _selectedPaymaster = PaymasterOption.none);
+      return;
+    }
     final calls = _validateAndBuildCalls(onError: _showErrorSnackBar);
     if (calls == null) return;
 
@@ -283,9 +293,9 @@ class _AABatchTransactionPageState extends State<AABatchTransactionPage> {
   void _clearAll() {
     setState(() {
       _operations.clear();
-      _gasCost = null;
-      _estimateError = null;
+      _clearGasEstimation();
     });
+    _estimateGas();
   }
 
   // ── Template ───────────────────────────────────────────────────────────────
@@ -322,7 +332,7 @@ class _AABatchTransactionPageState extends State<AABatchTransactionPage> {
           hint: s.g_key_aa_batch_template_name_hint,
         ),
         confirmText: s.g_key_159,
-        cancelText: s.g_key_9,
+        cancelText: s.g_key_79,
       );
 
       if (confirmed == true && nameController.text.trim().isNotEmpty) {
@@ -367,6 +377,7 @@ class _AABatchTransactionPageState extends State<AABatchTransactionPage> {
     showAppSheet(
       context,
       builder: (context) => AddOperationSheet(
+        loadDecimals: _handler.erc20Decimals,
         onAdd: (operation) {
           if (!mounted) return;
           setState(() => _operations.add(operation));

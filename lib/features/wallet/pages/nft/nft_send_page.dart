@@ -18,6 +18,7 @@ import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/nft_model.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 
 /// NFT 发送页
 ///
@@ -136,200 +137,138 @@ class _NftSendPageState extends State<NftSendPage> {
 
   @override
   Widget build(BuildContext context) {
-    final blueColor = AppColorTokens.of(context).brand;
-    final textColor = AppColorTokens.of(context).textPrimary;
-    final subtitleColor = AppColorTokens.of(context).textSubtitle;
+    final l10n = S.of(context);
+    final c = AppColorTokens.of(context);
 
     return Scaffold(
-      appBar: AppBarWidget(text: S.of(context).g_key_nft_send),
-      // Scrolls when the content (larger text, small screens) does not fit;
-      // the Spacer still pins the actions to the bottom otherwise.
-      body: CustomScrollView(
-        slivers: [
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: SafeArea(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(height: AppSpacing.space8),
-
-                      // NFT 简要信息
-                      _buildNftInfo(context, textColor, subtitleColor),
-
-                      SizedBox(height: AppSpacing.space8),
-
-                      // 收款地址
-                      Text(
-                        S.of(context).g_key_38, // To
-                        style: AppTypography.body.copyWith(
-                          color: subtitleColor,
-                        ),
-                      ),
-                      SizedBox(height: AppSpacing.space2),
-                      TextFormField(
-                        controller: _addressCtrl,
-                        decoration: InputDecoration(
-                          hintText: S.of(context).g_key_41,
-                          hintStyle: AppTypography.bodySm.copyWith(
-                            color: subtitleColor,
-                          ),
-                          suffixIcon: IconButton(
-                            tooltip: S.of(context).g_key_166,
-                            icon: Icon(Icons.paste, color: blueColor),
-                            onPressed: () async {
-                              final data = await Clipboard.getData(
-                                'text/plain',
-                              );
-                              if (!mounted) return;
-                              if (data?.text != null) {
-                                _addressCtrl.text = data!.text!;
-                              }
-                            },
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: AppRadius.brSm,
-                          ),
-                        ),
-                        style: AppTypography.bodySm.copyWith(color: textColor),
-                        validator: (v) {
-                          if (v == null || v.trim().isEmpty) {
-                            return S.of(context).g_key_41;
+      appBar: AppBarWidget(text: l10n.g_key_nft_send),
+      bottomNavigationBar: PageActionBar(
+        child: AppButton(
+          label: l10n.g_key_48,
+          onPressed: _sending ? null : _send,
+          loading: _sending,
+        ),
+      ),
+      body: Form(
+        key: _formKey,
+        child: ListView(
+          padding: EdgeInsets.all(AppSpacing.space8),
+          children: [
+            _buildNftInfo(c),
+            SizedBox(height: AppSpacing.space12),
+            TextFormField(
+              controller: _addressCtrl,
+              enabled: !_sending,
+              // The whole address stays visible while it is checked.
+              minLines: 1,
+              maxLines: 4,
+              keyboardType: TextInputType.text,
+              decoration: sectionFieldDecoration(
+                context,
+                label: l10n.g_key_38,
+                hint: l10n.g_key_41,
+                suffix: IconButton(
+                  tooltip: l10n.g_key_166,
+                  icon: Icon(Icons.paste, color: c.brand),
+                  onPressed: _sending
+                      ? null
+                      : () async {
+                          final data = await Clipboard.getData('text/plain');
+                          if (!mounted) return;
+                          if (data?.text != null) {
+                            _addressCtrl.text = data!.text!;
                           }
-                          return null;
                         },
-                      ),
-
-                      // ERC1155 数量字段
-                      if (nft.isErc1155) ...[
-                        SizedBox(height: AppSpacing.space6),
-                        Text(
-                          S.of(context).g_key_nft_quantity,
-                          style: AppTypography.body.copyWith(
-                            color: subtitleColor,
-                          ),
-                        ),
-                        SizedBox(height: AppSpacing.space2),
-                        TextFormField(
-                          controller: _quantityCtrl,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                          decoration: InputDecoration(
-                            hintText: '1 ~ ${nft.balance}',
-                            hintStyle: AppTypography.bodySm.copyWith(
-                              color: subtitleColor,
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: AppRadius.brSm,
-                            ),
-                          ),
-                          style: AppTypography.bodySm.copyWith(
-                            color: textColor,
-                          ),
-                          validator: (v) {
-                            final n = int.tryParse(v ?? '');
-                            if (n == null || n <= 0) {
-                              return S.of(context).g_key_t_43;
-                            }
-                            if (n > nft.balance) return S.of(context).g_key_47;
-                            return null;
-                          },
-                        ),
-                      ],
-
-                      const Spacer(),
-
-                      // 发送按钮
-                      AppButton(
-                        label: S.of(context).g_key_48,
-                        onPressed: _sending ? null : _send,
-                        loading: _sending,
-                      ),
-                      SizedBox(height: AppSpacing.space8),
-                    ],
-                  ),
                 ),
               ),
+              style: AppTypography.body.copyWith(color: c.textPrimary),
+              validator: (v) {
+                if (v == null || v.trim().isEmpty) {
+                  return S.of(context).g_key_41;
+                }
+                return null;
+              },
             ),
-          ),
-        ],
+            if (nft.isErc1155) ...[
+              SizedBox(height: AppSpacing.space8),
+              TextFormField(
+                controller: _quantityCtrl,
+                enabled: !_sending,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: sectionFieldDecoration(
+                  context,
+                  label: l10n.g_key_nft_quantity,
+                  hint: '1 ~ ${nft.balance}',
+                ),
+                style: AppTypography.body.copyWith(color: c.textPrimary),
+                validator: (v) {
+                  final n = int.tryParse(v ?? '');
+                  if (n == null || n <= 0) {
+                    return S.of(context).g_key_t_43;
+                  }
+                  if (n > nft.balance) return S.of(context).g_key_47;
+                  return null;
+                },
+              ),
+              SizedBox(height: AppSpacing.space4),
+              Text(
+                '${l10n.g_key_nft_balance}: ${nft.balance}',
+                style: AppTypography.footnote.copyWith(color: c.textSecondary),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildNftInfo(
-    BuildContext context,
-    Color textColor,
-    Color subtitleColor,
-  ) {
-    final blueColor = AppColorTokens.of(context).brand;
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: blueColor.withAlpha(15),
-        borderRadius: AppRadius.brMd,
-      ),
+  Widget _buildNftInfo(AppColorTokens c) {
+    final placeholder = ColoredBox(
+      color: c.disabledBg,
+      child: Icon(Icons.image_outlined, size: 28, color: c.textTertiary),
+    );
+    return AppCard(
+      padding: EdgeInsets.all(AppSpacing.space6),
       child: Row(
         children: [
-          // 缩略图
           ClipRRect(
-            borderRadius: AppRadius.brSm,
-            child: nft.imageUrl != null && nft.imageUrl!.isNotEmpty
-                ? Image.network(
-                    nft.imageUrl!,
-                    width: 40.0,
-                    height: 40.0,
-                    // Decode at display size, not the full-resolution image.
-                    cacheWidth: (40.0 * MediaQuery.devicePixelRatioOf(context))
-                        .round(),
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stack) =>
-                        _imgPlaceholder(blueColor),
-                  )
-                : _imgPlaceholder(blueColor),
+            borderRadius: AppRadius.brLg,
+            child: SizedBox.square(
+              dimension: 72,
+              child: nft.imageUrl != null && nft.imageUrl!.isNotEmpty
+                  ? Image.network(
+                      nft.imageUrl!,
+                      // Decode at display size, not the full-resolution image.
+                      cacheWidth: (72 * MediaQuery.devicePixelRatioOf(context))
+                          .round(),
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stack) => placeholder,
+                    )
+                  : placeholder,
+            ),
           ),
-          SizedBox(width: AppSpacing.space4),
-          // 名称 + Token ID
+          SizedBox(width: AppSpacing.space6),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   nft.name,
-                  style: AppTypography.body.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: textColor,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.headline.copyWith(color: c.textPrimary),
                 ),
                 SizedBox(height: AppSpacing.space2),
                 Text(
                   '${S.of(context).g_key_nft_token_id}: #${nft.tokenId}',
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                  style: AppTypography.caption.copyWith(color: subtitleColor),
+                  style: AppTypography.footnote.copyWith(
+                    color: c.textSecondary,
+                  ),
                 ),
               ],
             ),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _imgPlaceholder(Color blueColor) {
-    return Container(
-      width: 40.0,
-      height: 40.0,
-      color: blueColor.withAlpha(30),
-      child: Icon(Icons.image_outlined, size: 20.0, color: blueColor),
     );
   }
 }

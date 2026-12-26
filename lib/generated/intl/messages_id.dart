@@ -1947,10 +1947,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Jangan simpan ke email, notepad, disk jaringan, atau perangkat lunak obrolan yang tidak aman.",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "Silakan gunakan transmisi jaringan",
+      "Jangan kirim melalui jaringan",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "Pastikan untuk mentransmisikannya melalui alat jaringan, Setelah peretas mendapatkannya, akan menyebabkan kerugian ekonomi yang tidak dapat diperbaiki",
+      "Jangan pernah mengirimnya lewat alat jaringan. Jika peretas mendapatkannya, kerugian tidak dapat dipulihkan.",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage(
       "Gunakan alat untuk menyimpan",
@@ -2026,10 +2026,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Hubungkan Perangkat Baru",
     ),
     "g_key_hw_connect_new_keystone": MessageLookupByLibrary.simpleMessage(
-      "Celah udara dengan Keystone (QR)",
+      "Hubungkan Keystone (QR)",
     ),
     "g_key_hw_connect_new_ledger": MessageLookupByLibrary.simpleMessage(
-      "Hubungkan Buku Besar (Bluetooth)",
+      "Hubungkan Ledger (Bluetooth)",
     ),
     "g_key_hw_connect_new_trezor": MessageLookupByLibrary.simpleMessage(
       "Hubungkan Trezor (USB)",
@@ -2046,7 +2046,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_hw_go_back": MessageLookupByLibrary.simpleMessage("Kembali"),
     "g_key_hw_import_failed": m24,
     "g_key_hw_keystone_connect_title": MessageLookupByLibrary.simpleMessage(
-      "Hubungkan Batu Kunci",
+      "Hubungkan Keystone",
     ),
     "g_key_hw_keystone_scan_request_hint": MessageLookupByLibrary.simpleMessage(
       "Pindai kode QR ini dengan perangkat Keystone Anda untuk menandatangani transaksi",

@@ -1,6 +1,7 @@
+import 'package:n42_wallet/features/browser/pages/browser_collection_form.dart';
 import 'package:n42_wallet/features/browser/pages/browser_collection_list.dart';
+import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
-import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/browser/api/browser_api.dart';
@@ -17,15 +18,11 @@ class BrowserCollection extends StatefulWidget {
 
 class BrowserCollectionState extends State<BrowserCollection> {
   final TextEditingController titleEditingController = TextEditingController();
-  final FocusNode titleNode = FocusNode();
   final TextEditingController urlEditingController = TextEditingController();
-  final FocusNode urlNode = FocusNode();
   final TextEditingController descEditingController = TextEditingController();
-  final FocusNode descNode = FocusNode();
 
   String titleErrorMessage = "";
   String urlErrorMessage = "";
-  String descErrorMessage = "";
   bool _saving = false;
 
   @override
@@ -39,12 +36,12 @@ class BrowserCollectionState extends State<BrowserCollection> {
     if (_saving) return;
     final title = titleEditingController.text.trim();
     if (title == "") {
-      setState(() => titleErrorMessage = S.of(context).g_browser_key4);
+      setState(() => titleErrorMessage = S.of(context).g_browser_key7);
       return;
     }
     final url = urlEditingController.text.trim();
     if (url == "") {
-      setState(() => urlErrorMessage = S.of(context).g_browser_key4);
+      setState(() => urlErrorMessage = S.of(context).g_browser_key1);
       return;
     }
     final desc = descEditingController.text;
@@ -72,176 +69,36 @@ class BrowserCollectionState extends State<BrowserCollection> {
     titleEditingController.dispose();
     urlEditingController.dispose();
     descEditingController.dispose();
-    titleNode.dispose();
-    urlNode.dispose();
-    descNode.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        centerTitle: false,
-        title: Text(
-          S.of(context).g_browser_key5,
-          style: AppTypography.title.copyWith(
-            color: AppColorTokens.of(context).textPrimary,
-          ),
-        ),
+      appBar: AppBarWidget(
+        text: S.of(context).g_browser_key5,
         actions: [
-          Tooltip(
-            message: S.of(context).g_browser_key3,
-            child: InkWell(
-              onTap: () async {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => BrowserCollectionList(type: 1),
-                  ),
-                );
-              },
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 15.0),
-                alignment: Alignment.center,
-                child: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: Icon(
-                    Icons.list_alt,
-                    color: AppColorTokens.of(context).brand,
-                  ),
-                ),
+          IconButton(
+            tooltip: S.of(context).g_browser_key3,
+            icon: const Icon(Icons.list_alt),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => BrowserCollectionList(type: 1),
               ),
             ),
           ),
         ],
       ),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    titleWidget(),
-                    urlWidget(),
-                    descWidget(),
-                    SizedBox(height: 60.0),
-                  ],
-                ),
-              ),
-            ),
-            Positioned(bottom: 0, left: 0, right: 0, child: saveWidget()),
-          ],
-        ),
+      body: BrowserCollectionForm(
+        title: titleEditingController,
+        url: urlEditingController,
+        desc: descEditingController,
+        titleError: titleErrorMessage,
+        urlError: urlErrorMessage,
+        saving: _saving,
+        onSave: _saveUrl,
       ),
-    );
-  }
-
-  /// Shared form field builder to eliminate repetition across title/url/desc.
-  Widget _buildFormField({
-    required String label,
-    required String hintText,
-    required TextEditingController controller,
-    required FocusNode focusNode,
-    required FocusNode nextFocusNode,
-    required String errorMessage,
-    int maxLines = 1,
-  }) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space8,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            height: 20.0,
-            child: Text(
-              label,
-              style: AppTypography.body.copyWith(
-                color: AppColorTokens.of(context).textSubtitle,
-              ),
-            ),
-          ),
-          Container(
-            alignment: Alignment.center,
-            padding: EdgeInsets.only(left: AppSpacing.space8),
-            margin: EdgeInsets.only(top: 10.0),
-            decoration: BoxDecoration(
-              borderRadius: AppRadius.brMd,
-              color: AppColorTokens.of(context).bgSurface,
-            ),
-            child: TextField(
-              style: TextStyle(color: AppColorTokens.of(context).textPrimary),
-              controller: controller,
-              focusNode: focusNode,
-              textInputAction: TextInputAction.next,
-              keyboardType: TextInputType.text,
-              decoration: InputDecoration(
-                hintText: hintText,
-                border: InputBorder.none,
-                errorBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-              ),
-              maxLines: maxLines,
-              onSubmitted: (_) {
-                FocusScope.of(context).requestFocus(nextFocusNode);
-              },
-            ),
-          ),
-          if (errorMessage.isNotEmpty)
-            Text(
-              errorMessage,
-              style: AppTypography.caption.copyWith(
-                color: AppColorTokens.of(context).danger,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget titleWidget() => _buildFormField(
-    label: S.of(context).g_browser_key6,
-    hintText: S.of(context).g_browser_key7,
-    controller: titleEditingController,
-    focusNode: titleNode,
-    nextFocusNode: urlNode,
-    errorMessage: titleErrorMessage,
-  );
-
-  Widget urlWidget() => _buildFormField(
-    label: S.of(context).g_browser_key8,
-    hintText: S.of(context).g_browser_key1,
-    controller: urlEditingController,
-    focusNode: urlNode,
-    nextFocusNode: descNode,
-    errorMessage: urlErrorMessage,
-  );
-
-  Widget descWidget() => _buildFormField(
-    label: S.of(context).g_browser_key9,
-    hintText: S.of(context).g_browser_key10,
-    controller: descEditingController,
-    focusNode: descNode,
-    nextFocusNode: titleNode,
-    errorMessage: descErrorMessage,
-    maxLines: 5,
-  );
-
-  Widget saveWidget() {
-    return Container(
-      // minHeight, not height: a fixed 74px box squeezed the 44pt button
-      // to 42pt@375 / 31pt@320.
-      constraints: BoxConstraints(minHeight: 74.0),
-      width: double.infinity,
-      color: AppColorTokens.of(context).bgBase,
-      padding: EdgeInsets.all(AppSpacing.space8),
-      child: AppButton(label: S.of(context).g_key_115, onPressed: _saveUrl),
     );
   }
 }

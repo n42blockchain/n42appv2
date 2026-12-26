@@ -3,18 +3,26 @@
 // Apache License 2.0 and MIT License.
 // See LICENSE file in the project root for full license information.
 
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/utils/feature_address_utils.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/batch_operation_item.dart';
-import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 
 class AddOperationSheet extends StatefulWidget {
   final ValueChanged<BatchOperation> onAdd;
 
-  const AddOperationSheet({super.key, required this.onAdd});
+  /// Reads the contract's own decimals. The same symbol has different decimals
+  /// on different chains (USDT: 6 on Ethereum, 18 on BSC), so never guess.
+  final Future<int?> Function(String tokenAddress) loadDecimals;
+
+  const AddOperationSheet({
+    super.key,
+    required this.onAdd,
+    required this.loadDecimals,
+  });
 
   @override
   State<AddOperationSheet> createState() => _AddOperationSheetState();
@@ -32,6 +40,7 @@ class _AddOperationSheetState extends State<AddOperationSheet> {
   String? _amountError;
   String? _tokenAddressError;
   String? _calldataError;
+  bool _adding = false;
 
   static const _ethLikeTokens = ['ETH', 'BNB', 'MATIC', 'AVAX', 'ARB'];
   @override
@@ -66,8 +75,8 @@ class _AddOperationSheetState extends State<AddOperationSheet> {
 
     if (_selectedType == BatchOperationType.transfer ||
         _selectedType == BatchOperationType.approve) {
-      final amount = double.tryParse(_amountController.text.trim());
-      if (amount == null || amount <= 0) {
+      final amount = Decimal.tryParse(_amountController.text.trim());
+      if (amount == null || amount <= Decimal.zero) {
         setState(() => _amountError = S.of(context).g_key_134);
         valid = false;
       }
@@ -96,33 +105,52 @@ class _AddOperationSheetState extends State<AddOperationSheet> {
     return valid;
   }
 
-  void _add() {
-    if (!_validateInputs()) return;
+  Future<void> _add() async {
+    if (_adding || !_validateInputs()) return;
 
     final to = _toController.text.trim();
-    final amount = double.tryParse(_amountController.text.trim()) ?? 0;
-    const decimals = 18;
-    final amountWei = ethToWeiString(amount.toString(), 18);
-    final isCustom = _selectedType == BatchOperationType.custom;
+    final type = _selectedType;
+    final token = _selectedToken;
+    final tokenAddress = _tokenAddressController.text.trim();
+    final customData = _calldataController.text.trim();
+    final amount =
+        Decimal.tryParse(_amountController.text.trim()) ?? Decimal.zero;
+    final isCustom = type == BatchOperationType.custom;
 
     final isErc20 =
-        _selectedType == BatchOperationType.transfer &&
-        !_ethLikeTokens.contains(_selectedToken) &&
-        _tokenAddressController.text.trim().isNotEmpty;
+        type == BatchOperationType.transfer &&
+        !_ethLikeTokens.contains(token) &&
+        tokenAddress.isNotEmpty;
 
-    final needsTokenAddress =
-        isErc20 || _selectedType == BatchOperationType.approve;
+    final needsTokenAddress = isErc20 || type == BatchOperationType.approve;
+
+    var decimals = 18;
+    if (needsTokenAddress) {
+      setState(() => _adding = true);
+      final loaded = await widget.loadDecimals(tokenAddress);
+      if (!mounted) return;
+      setState(() => _adding = false);
+      if (loaded == null) {
+        setState(
+          () => _tokenAddressError = S.of(context).g_ui3_token_contract_invalid,
+        );
+        return;
+      }
+      decimals = loaded;
+    }
+    if (!isCustom && amount.scale > decimals) {
+      setState(() => _amountError = S.of(context).g_key_134);
+      return;
+    }
 
     final operation = BatchOperation(
-      type: _selectedType,
+      type: type,
       targetAddress: to,
-      tokenSymbol: isCustom ? null : _selectedToken,
-      tokenAddress: needsTokenAddress
-          ? _tokenAddressController.text.trim()
-          : null,
-      amount: isCustom ? null : amountWei,
+      tokenSymbol: isCustom ? null : token,
+      tokenAddress: needsTokenAddress ? tokenAddress : null,
+      amount: isCustom ? null : amount.shift(decimals).toBigInt(),
       decimals: isCustom ? null : decimals,
-      customData: isCustom ? _calldataController.text.trim() : null,
+      customData: isCustom ? customData : null,
     );
 
     widget.onAdd(operation);
@@ -136,7 +164,7 @@ class _AddOperationSheetState extends State<AddOperationSheet> {
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
       child: Padding(
-        padding: EdgeInsets.all(AppSpacing.space6),
+        padding: EdgeInsets.all(AppSpacing.space8),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -149,9 +177,9 @@ class _AddOperationSheetState extends State<AddOperationSheet> {
                   color: AppColorTokens.of(context).textPrimary,
                 ),
               ),
-              SizedBox(height: AppSpacing.space4),
+              SizedBox(height: AppSpacing.space8),
               _buildTypeSelector(context),
-              SizedBox(height: AppSpacing.space4),
+              SizedBox(height: AppSpacing.space8),
               AppTextField(
                 controller: _toController,
                 label: S.of(context).g_key_38,
@@ -159,10 +187,10 @@ class _AddOperationSheetState extends State<AddOperationSheet> {
                 errorText: _toError,
                 onChanged: (_) => setState(() => _toError = null),
               ),
-              SizedBox(height: AppSpacing.space4),
+              SizedBox(height: AppSpacing.space8),
               if (_selectedType != BatchOperationType.custom) ...[
                 _buildTokenSelector(context),
-                SizedBox(height: AppSpacing.space4),
+                SizedBox(height: AppSpacing.space8),
                 if (!_ethLikeTokens.contains(_selectedToken) ||
                     _selectedType == BatchOperationType.approve) ...[
                   AppTextField(
@@ -172,7 +200,7 @@ class _AddOperationSheetState extends State<AddOperationSheet> {
                     errorText: _tokenAddressError,
                     onChanged: (_) => setState(() => _tokenAddressError = null),
                   ),
-                  SizedBox(height: AppSpacing.space4),
+                  SizedBox(height: AppSpacing.space8),
                 ],
                 AppTextField(
                   controller: _amountController,
@@ -201,10 +229,10 @@ class _AddOperationSheetState extends State<AddOperationSheet> {
               SizedBox(height: AppSpacing.space6),
               AppButton(
                 label: S.of(context).g_key_159,
-                variant: AppButtonVariant.warning,
+                loading: _adding,
                 onPressed: _add,
               ),
-              SizedBox(height: AppSpacing.space4),
+              SizedBox(height: AppSpacing.space8),
             ],
           ),
         ),
@@ -218,13 +246,14 @@ class _AddOperationSheetState extends State<AddOperationSheet> {
       children: [
         Text(
           S.of(context).g_key_nft_type,
-          style: AppTypography.caption.copyWith(
-            color: AppColorTokens.of(context).textSubtitle,
+          style: AppTypography.subheadline.copyWith(
+            color: AppColorTokens.of(context).textSecondary,
           ),
         ),
         SizedBox(height: AppSpacing.space2),
         Wrap(
-          spacing: AppSpacing.space2,
+          spacing: AppSpacing.space4,
+          runSpacing: AppSpacing.space4,
           children: BatchOperationType.values.map((type) {
             final isSelected = _selectedType == type;
             return AppFilterChip(
@@ -244,7 +273,7 @@ class _AddOperationSheetState extends State<AddOperationSheet> {
       initialValue: _selectedToken,
       decoration: InputDecoration(
         labelText: S.of(context).g_ui3_token,
-        border: OutlineInputBorder(borderRadius: AppRadius.brMd),
+        border: OutlineInputBorder(borderRadius: AppRadius.brLg),
       ),
       items: tokens
           .map((t) => DropdownMenuItem(value: t, child: Text(t)))

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:n42_wallet/core/app/app_globals.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
@@ -138,6 +138,15 @@ class TransactionRecordItemProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Pending transfers are followed app-wide (result toast, balance refresh),
+  /// but not while nobody can see the app; the next tick catches up.
+  bool get _inBackground => switch (WidgetsBinding.instance.lifecycleState) {
+    AppLifecycleState.hidden ||
+    AppLifecycleState.paused ||
+    AppLifecycleState.detached => true,
+    _ => false,
+  };
+
   void timerStart() {
     if (_disposed || (_timer != null && _timer!.isActive)) return;
     // Keep this latch local to the timer: a replaced timer must not unlock or
@@ -145,6 +154,7 @@ class TransactionRecordItemProvider with ChangeNotifier {
     var running = false;
     _timer = Timer.periodic(const Duration(seconds: 10), (timer) async {
       if (running || _disposed || !identical(timer, _timer)) return;
+      if (_inBackground) return;
       running = true;
       final session = _session;
       try {
@@ -175,6 +185,7 @@ class TransactionRecordItemProvider with ChangeNotifier {
     var running = false;
     _timerBtc = Timer.periodic(const Duration(seconds: 180), (timer) async {
       if (running || _disposed || !identical(timer, _timerBtc)) return;
+      if (_inBackground) return;
       running = true;
       final session = _session;
       try {

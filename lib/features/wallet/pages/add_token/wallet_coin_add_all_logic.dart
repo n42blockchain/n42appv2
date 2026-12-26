@@ -181,24 +181,27 @@ extension _WalletCoinAddAllLogic on _WalletCoinAddAllState {
     }
   }
 
-  Future<void> seachCoin() async {
-    if (inputEditingController.text.isNotEmpty || networkIndex != -1) {
-      try {
-        coinlistSeach = [];
-        final inputStr = inputEditingController.text.toLowerCase();
-        for (final m in coinlist) {
-          if (networkName != "" && networkName != m['chain_name']) continue;
-          final symbol = m['coin_name'].toString().toLowerCase();
-          final fullname = m['fullname'].toString().toLowerCase();
-          if (symbol.contains(inputStr) || fullname.contains(inputStr)) {
-            coinlistSeach.add(m);
-          }
-        }
-      } catch (e) {
-        ToastUtils.show(e.toString());
-      }
+  void _onSearchChanged(String text) {
+    _searchDebounce?.cancel();
+    if (text.isEmpty) {
+      seachCoin();
+      return;
     }
-    updateView();
+    _searchDebounce = Timer(const Duration(milliseconds: 300), seachCoin);
+  }
+
+  Future<void> seachCoin() async {
+    _searchDebounce?.cancel();
+    final query = inputEditingController.text.trim().toLowerCase();
+    updateView(() {
+      _filtering = query.isNotEmpty || networkIndex != -1;
+      if (!_filtering) return;
+      coinlistSeach = _visibleCoins.where((m) {
+        if (networkName != "" && networkName != m['chain_name']) return false;
+        return m['coin_name'].toString().toLowerCase().contains(query) ||
+            m['fullname'].toString().toLowerCase().contains(query);
+      }).toList();
+    });
   }
 
   Future<bool> addressCheck(String addr) async {

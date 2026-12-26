@@ -10,6 +10,7 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/hardware_wallet/models/hardware_wallet_models.dart';
 import 'package:n42_wallet/features/hardware_wallet/provider/hardware_wallet_provider.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 
 /// Trezor USB 连接页面
 ///
@@ -57,7 +58,9 @@ class _TrezorConnectPageState extends State<TrezorConnectPage>
       _errorMessage = null;
       _statusMessage = S.of(context).g_key_hw_trezor_connecting;
     });
-    _pulseController.repeat(reverse: true);
+    if (!MediaQuery.disableAnimationsOf(context)) {
+      _pulseController.repeat(reverse: true);
+    }
 
     final device = await widget.provider.connectTrezor();
 
@@ -89,71 +92,50 @@ class _TrezorConnectPageState extends State<TrezorConnectPage>
     return Scaffold(
       appBar: AppBarWidget(text: s.g_key_hw_trezor_connect_title),
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(AppSpacing.space8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // 设备图标区域
-              Expanded(child: Center(child: _buildDeviceIcon())),
-
-              // 步骤说明
-              _buildStepsCard(context, s),
-              SizedBox(height: AppSpacing.space6),
-
-              // 状态信息
-              if (_statusMessage != null) ...[
-                _buildStatusRow(
-                  context,
-                  _statusMessage!,
-                  AppColorTokens.of(context).brand,
-                ),
-                SizedBox(height: AppSpacing.space4),
-              ],
-              if (_errorMessage != null) ...[
-                _buildStatusRow(
-                  context,
-                  _errorMessage!,
-                  AppColorTokens.of(context).danger,
-                  isError: true,
-                ),
-                SizedBox(height: AppSpacing.space4),
-              ],
-
-              // 连接按钮
-              _buildConnectButton(context, s),
-              SizedBox(height: AppSpacing.space6),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDeviceIcon() {
-    final blueColor = AppColorTokens.of(context).brand;
-    final mainText = AppColorTokens.of(context).textPrimary;
-    final size = 80.0;
-
-    return ScaleTransition(
-      scale: _pulseAnimation,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: AppColorTokens.of(context).brandSubtle,
-          borderRadius: AppRadius.brLg,
-        ),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.usb, size: AppSpacing.space16, color: blueColor),
-            SizedBox(height: AppSpacing.space4),
-            Text(
-              'Trezor',
-              style: AppTypography.body.copyWith(
-                fontWeight: FontWeight.w600,
-                color: mainText,
+            Expanded(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(AppSpacing.space8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(height: AppSpacing.space8),
+                    Center(
+                      child: ScaleTransition(
+                        scale: _pulseAnimation,
+                        child: const SectionIcon(Icons.usb, size: 96),
+                      ),
+                    ),
+                    SizedBox(height: AppSpacing.space12),
+                    Text(
+                      s.g_key_hw_trezor_usb_hint,
+                      textAlign: TextAlign.center,
+                      style: AppTypography.subheadline.copyWith(
+                        color: AppColorTokens.of(context).textSecondary,
+                      ),
+                    ),
+                    SizedBox(height: AppSpacing.space12),
+                    SectionGroup(
+                      indent: 60,
+                      children: [
+                        for (final (i, text) in _stepTexts.indexed)
+                          _buildStep(context, '${i + 1}', text),
+                      ],
+                    ),
+                    if (_statusMessage != null || _errorMessage != null) ...[
+                      SizedBox(height: AppSpacing.space6),
+                      _buildStatus(context),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            PageActionBar(
+              child: AppButton(
+                label: s.g_key_hw_connect_new_trezor,
+                onPressed: _isConnecting ? null : _connectTrezor,
+                loading: _isConnecting,
               ),
             ),
           ],
@@ -162,26 +144,16 @@ class _TrezorConnectPageState extends State<TrezorConnectPage>
     );
   }
 
-  Widget _buildStepsCard(BuildContext context, S s) {
-    final itemBg = AppColorTokens.of(context).bgSurface;
-    final mainText = AppColorTokens.of(context).textPrimary;
-
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(color: itemBg, borderRadius: AppRadius.brMd),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            s.g_key_hw_trezor_usb_hint,
-            style: AppTypography.bodySm.copyWith(color: mainText),
-          ),
-          SizedBox(height: AppSpacing.space4),
-          ..._stepTexts.indexed.map(
-            (e) => _buildStep(context, '${e.$1 + 1}', e.$2),
-          ),
-        ],
-      ),
+  Widget _buildStatus(BuildContext context) {
+    final c = AppColorTokens.of(context);
+    final error = _errorMessage;
+    if (error != null) {
+      return SectionNote(error, tone: c.danger, icon: Icons.error_outline);
+    }
+    return SectionNote(
+      _statusMessage!,
+      tone: _isConnecting ? null : c.success,
+      icon: _isConnecting ? Icons.usb : Icons.check_circle_outline,
     );
   }
 
@@ -194,110 +166,31 @@ class _TrezorConnectPageState extends State<TrezorConnectPage>
   ];
 
   Widget _buildStep(BuildContext context, String number, String text) {
-    final blueColor = AppColorTokens.of(context).brand;
-    final circleSize = AppSpacing.space8;
-
+    final c = AppColorTokens.of(context);
     return Padding(
-      padding: EdgeInsets.only(bottom: 6.0),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space6,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: circleSize,
-            height: circleSize,
-            decoration: BoxDecoration(
-              color: blueColor.withAlpha(40),
-              shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: Text(
-                number,
-                style: AppTypography.caption.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: blueColor,
-                ),
-              ),
+          SizedBox(
+            width: 32,
+            child: Text(
+              number,
+              style: AppTypography.headline.copyWith(color: c.brandOnTint),
             ),
           ),
-          SizedBox(width: AppSpacing.space4),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(top: AppSpacing.space2),
-              child: Text(
-                text,
-                style: AppTypography.caption.copyWith(
-                  color: AppColorTokens.of(context).textSubtitle,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatusRow(
-    BuildContext context,
-    String message,
-    Color color, {
-    bool isError = false,
-  }) {
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: AppRadius.brSm,
-      ),
-      child: Row(
-        children: [
-          if (_isConnecting)
-            SizedBox(
-              width: 10.0,
-              height: 10.0,
-              child: CircularProgressIndicator(strokeWidth: 2, color: color),
-            )
-          else
-            Icon(
-              isError ? Icons.error_outline : Icons.check_circle,
-              color: color,
-              size: AppSpacing.space6,
-            ),
-          SizedBox(width: AppSpacing.space4),
+          SizedBox(width: AppSpacing.space6),
           Expanded(
             child: Text(
-              message,
-              style: AppTypography.caption.copyWith(color: color),
+              text,
+              style: AppTypography.subheadline.copyWith(color: c.textPrimary),
             ),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildConnectButton(BuildContext context, S s) {
-    final c = AppColorTokens.of(context);
-    final spinnerSize = AppSpacing.space6;
-
-    return AppButton(
-      label: s.g_key_hw_connect_new_trezor,
-      onPressed: _isConnecting ? null : _connectTrezor,
-      child: _isConnecting
-          ? Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: spinnerSize,
-                  height: spinnerSize,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: c.onBrandFill,
-                  ),
-                ),
-                SizedBox(width: AppSpacing.space4),
-                Text(s.g_key_hw_trezor_connecting, style: AppTypography.body),
-              ],
-            )
-          : null,
     );
   }
 }

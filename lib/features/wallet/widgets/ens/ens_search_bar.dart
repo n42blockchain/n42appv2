@@ -30,18 +30,12 @@ class EnsSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = AppColorTokens.of(context);
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        color: c.bgSurface,
-        boxShadow: [
-          BoxShadow(
-            color: AppColorTokens.shadow.withValues(alpha: 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        AppSpacing.space4,
+        AppSpacing.space8,
+        AppSpacing.space4,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,7 +46,7 @@ class EnsSearchBar extends StatelessWidget {
               padding: EdgeInsets.only(top: AppSpacing.space2),
               child: Text(
                 S.of(context).g_key_ens_invalid_name,
-                style: AppTypography.caption.copyWith(
+                style: AppTypography.footnote.copyWith(
                   color: AppColorTokens.of(context).danger,
                 ),
               ),
@@ -65,8 +59,8 @@ class EnsSearchBar extends StatelessWidget {
   Widget _buildInputRow(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgBase,
-        borderRadius: AppRadius.brMd,
+        color: AppColorTokens.of(context).bgSurface,
+        borderRadius: AppRadius.brLg,
       ),
       child: Row(
         children: [
@@ -74,7 +68,7 @@ class EnsSearchBar extends StatelessWidget {
           Icon(
             Icons.search,
             color: AppColorTokens.of(context).textSubtitle,
-            size: 14.0,
+            size: 20,
           ),
           SizedBox(width: AppSpacing.space4),
           Expanded(
@@ -97,7 +91,7 @@ class EnsSearchBar extends StatelessWidget {
                 focusedErrorBorder: InputBorder.none,
                 disabledBorder: InputBorder.none,
                 contentPadding: EdgeInsets.symmetric(
-                  vertical: AppSpacing.space4,
+                  vertical: AppSpacing.space6,
                 ),
               ),
             ),

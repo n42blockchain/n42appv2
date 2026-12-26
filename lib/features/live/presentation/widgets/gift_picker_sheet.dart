@@ -33,7 +33,7 @@ class _GiftPickerSheetState extends ConsumerState<GiftPickerSheet> {
   @override
   Widget build(BuildContext context) {
     final c = AppColorTokens.of(context);
-    final coins = ref.watch(myCoinsProvider(widget.roomId)).asData?.value ?? 0;
+    final coins = ref.watch(myCoinsProvider(widget.roomId)).asData?.value;
     final economy = ref.read(giftEconomyProvider);
 
     return Padding(
@@ -58,7 +58,7 @@ class _GiftPickerSheetState extends ConsumerState<GiftPickerSheet> {
               Icon(Icons.monetization_on, color: c.warning, size: 18),
               SizedBox(width: AppSpacing.space2),
               Text(
-                '$coins',
+                '${coins ?? '—'}',
                 style: AppTypography.bodyStrong.copyWith(color: c.textPrimary),
               ),
               SizedBox(width: AppSpacing.space4),
@@ -103,6 +103,14 @@ class _GiftPickerSheetState extends ConsumerState<GiftPickerSheet> {
         ..showSnackBar(
           SnackBar(content: Text(S.of(context).g_ui3_live_coins_insufficient)),
         );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _sending = false);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(S.of(context).g_ui3_send_failed_retry)),
+        );
     }
   }
 }
@@ -118,13 +126,12 @@ class _GiftTile extends StatelessWidget {
     final c = AppColorTokens.of(context);
     return InkWell(
       onTap: onTap,
-      borderRadius: AppRadius.brMd,
+      borderRadius: AppRadius.brLg,
       // Ink keeps the pressed ripple visible above the tile fill.
       child: Ink(
         decoration: BoxDecoration(
           color: c.bgElevated,
-          borderRadius: AppRadius.brMd,
-          border: Border.all(color: c.border),
+          borderRadius: AppRadius.brLg,
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -143,7 +150,7 @@ class _GiftTile extends StatelessWidget {
                 SizedBox(width: AppSpacing.space2),
                 Text(
                   '${gift.coinPrice}',
-                  style: AppTypography.captionSm.copyWith(color: c.warning),
+                  style: AppTypography.captionSm.copyWith(color: c.textPrimary),
                 ),
               ],
             ),

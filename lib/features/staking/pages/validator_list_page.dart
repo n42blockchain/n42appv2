@@ -8,10 +8,15 @@ import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/staking/models/staking_models.dart';
+import 'package:n42_wallet/features/staking/pages/staking_ui_helpers.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 
 /// 验证者排序方式
 enum ValidatorSortBy { apy, commission, totalStaked, name }
+
+/// "—" when the rate is unknown (0 is how an unknown rate is stored).
+String formatValidatorApy(Validator v) =>
+    v.apy > 0 ? '${v.apy.toStringAsFixed(1)}%' : '—';
 
 /// 验证者列表页面
 ///
@@ -37,12 +42,6 @@ class _ValidatorListPageState extends State<ValidatorListPage> {
   List<Validator> _filteredValidators = [];
   ValidatorSortBy _sortBy = ValidatorSortBy.apy;
   bool _sortAscending = false;
-
-  // ── Theme color helpers ───────────────────────────────────────────────
-  Color _itemBgColor() => AppColorTokens.of(context).bgSurface;
-  Color _mainTextColor() => AppColorTokens.of(context).textPrimary;
-  Color _subtitleColor() => AppColorTokens.of(context).textSubtitle;
-  Color _blueColor() => AppColorTokens.of(context).brand;
 
   @override
   void initState() {
@@ -128,7 +127,6 @@ class _ValidatorListPageState extends State<ValidatorListPage> {
                           context,
                           validator,
                           isSelected,
-                          index + 1,
                         );
                       },
                     ),
@@ -140,112 +138,61 @@ class _ValidatorListPageState extends State<ValidatorListPage> {
   }
 
   Widget _buildSearchBar(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.all(AppSpacing.space8),
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: _itemBgColor(),
-        borderRadius: AppRadius.brMd,
-      ),
-      child: TextField(
+    return Padding(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      child: AppTextField(
         controller: _searchController,
-        decoration: InputDecoration(
-          hintText: S.of(context).g_key_stake_search_validator,
-          hintStyle: TextStyle(color: AppColorTokens.of(context).textTertiary),
-          border: InputBorder.none,
-          prefixIcon: Icon(Icons.search, color: _subtitleColor()),
-          suffixIcon: _searchController.text.isNotEmpty
-              ? IconButton(
-                  tooltip: S.of(context).g_a11y_clear_search,
-                  icon: const Icon(Icons.clear),
-                  onPressed: () {
-                    _searchController.clear();
-                    _filterValidators('');
-                  },
-                )
-              : null,
-        ),
+        hint: S.of(context).g_key_stake_search_validator,
+        prefix: const Icon(Icons.search),
+        suffix: _searchController.text.isNotEmpty
+            ? IconButton(
+                tooltip: S.of(context).g_a11y_clear_search,
+                icon: const Icon(Icons.clear),
+                onPressed: () {
+                  _searchController.clear();
+                  _filterValidators('');
+                },
+              )
+            : null,
         onChanged: _filterValidators,
       ),
     );
   }
 
   Widget _buildSortBar(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-      child: Wrap(
-        spacing: AppSpacing.space2,
-        runSpacing: AppSpacing.space2,
-        crossAxisAlignment: WrapCrossAlignment.center,
+    final s = S.of(context);
+    Widget chip(String label, ValidatorSortBy by) => Padding(
+      padding: EdgeInsets.only(right: AppSpacing.space4),
+      child: Row(
         children: [
-          Text(
-            S.of(context).g_key_stake_sort_by,
-            style: AppTypography.caption.copyWith(color: _subtitleColor()),
+          AppFilterChip(
+            label: label,
+            selected: _sortBy == by,
+            onSelected: (_) => _changeSortBy(by),
           ),
-          _buildSortChip(
-            context,
-            S.of(context).g_key_stake_apy,
-            ValidatorSortBy.apy,
-          ),
-          _buildSortChip(
-            context,
-            S.of(context).g_key_stake_commission,
-            ValidatorSortBy.commission,
-          ),
-          _buildSortChip(
-            context,
-            S.of(context).g_key_stake_staked,
-            ValidatorSortBy.totalStaked,
-          ),
+          if (_sortBy == by)
+            Icon(
+              _sortAscending ? Icons.arrow_upward : Icons.arrow_downward,
+              size: 16,
+              color: AppColorTokens.of(context).textSecondary,
+            ),
         ],
       ),
     );
-  }
-
-  Widget _buildSortChip(
-    BuildContext context,
-    String label,
-    ValidatorSortBy sortBy,
-  ) {
-    final isSelected = _sortBy == sortBy;
-
-    // 44pt hit area (with ripple) around the unchanged ~24pt chip.
-    return AppTapArea(
-      onTap: () => _changeSortBy(sortBy),
-      borderRadius: AppRadius.brMd,
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space4,
-          vertical: AppSpacing.space2,
-        ),
-        decoration: BoxDecoration(
-          // brandFill keeps the white label at >= 4.5:1.
-          color: isSelected
-              ? AppColorTokens.of(context).brandFill
-              : _itemBgColor(),
-          borderRadius: AppRadius.brMd,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              style: AppTypography.caption.copyWith(
-                color: isSelected
-                    ? AppColorTokens.of(context).onBrandFill
-                    : _mainTextColor(),
-              ),
-            ),
-            if (isSelected) ...[
-              SizedBox(width: AppSpacing.space2),
-              Icon(
-                _sortAscending ? Icons.arrow_upward : Icons.arrow_downward,
-                size: 10.0,
-                color: AppColorTokens.of(context).onBrandFill,
-              ),
-            ],
-          ],
-        ),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        0,
+        AppSpacing.space4,
+        AppSpacing.space4,
+      ),
+      child: Row(
+        children: [
+          chip(s.g_key_stake_apy, ValidatorSortBy.apy),
+          chip(s.g_key_stake_commission, ValidatorSortBy.commission),
+          chip(s.g_key_stake_staked, ValidatorSortBy.totalStaked),
+        ],
       ),
     );
   }
@@ -261,194 +208,80 @@ class _ValidatorListPageState extends State<ValidatorListPage> {
     BuildContext context,
     Validator validator,
     bool isSelected,
-    int rank,
   ) {
-    final blue = _blueColor();
-    final textColor = _mainTextColor();
-    final logoSize = AppSpacing.space12;
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: AppSpacing.space2),
-      child: AppCard(
-        onTap: () => Navigator.pop(context, validator),
-        padding: EdgeInsets.all(AppSpacing.space4),
-        child: Row(
+    final c = AppColorTokens.of(context);
+    final note = AppTypography.footnote.copyWith(color: c.textSecondary);
+    return Material(
+      color: isSelected ? c.brandSubtle : Colors.transparent,
+      borderRadius: AppRadius.brXl,
+      clipBehavior: Clip.antiAlias,
+      child: StakingRow(
+        leading: _buildValidatorLogo(context, validator),
+        title: validator.name.isEmpty
+            ? shortenStakingAddress(validator.address)
+            : validator.name,
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 排名
-            Container(
-              width: 20.0,
-              height: 20.0,
-              decoration: BoxDecoration(
-                color: rank <= 3 ? _getRankColor(rank) : blue.withAlpha(50),
-                shape: BoxShape.circle,
-              ),
-              child: Center(
-                child: Text(
-                  '$rank',
-                  style: AppTypography.caption.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: rank <= 3
-                        ? AppColorTokens.of(context).onBrandFill
-                        : textColor,
-                  ),
-                ),
-              ),
+            Text(shortenStakingAddress(validator.address), style: note),
+            Text(
+              '${S.of(context).g_key_stake_commission} ${validator.commission.toStringAsFixed(1)}%',
+              style: note,
             ),
-
-            SizedBox(width: AppSpacing.space4),
-
-            // 验证者 Logo
-            ClipRRect(
-              borderRadius: AppRadius.brLg,
-              child: validator.logoUri.isNotEmpty
-                  ? Image.network(
-                      validator.logoUri,
-                      width: logoSize,
-                      height: logoSize,
-                      // Decode at display size, not the full-resolution logo.
-                      cacheWidth:
-                          (logoSize * MediaQuery.devicePixelRatioOf(context))
-                              .round(),
-                      cacheHeight:
-                          (logoSize * MediaQuery.devicePixelRatioOf(context))
-                              .round(),
-                      errorBuilder: (_, _, _) =>
-                          _buildDefaultValidatorLogo(context, validator),
-                    )
-                  : _buildDefaultValidatorLogo(context, validator),
-            ),
-
-            SizedBox(width: AppSpacing.space4),
-
-            // 验证者信息
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          validator.name,
-                          style: AppTypography.body.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: textColor,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (validator.isActive)
-                        Container(
-                          width: 6.0,
-                          height: 6.0,
-                          decoration: BoxDecoration(
-                            color: AppColorTokens.of(context).success,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                    ],
-                  ),
-                  SizedBox(height: AppSpacing.space2),
-                  Text(
-                    shortenStakingAddress(validator.address),
-                    style: AppTypography.caption.copyWith(
-                      color: _subtitleColor(),
-                    ),
-                  ),
-                  SizedBox(height: AppSpacing.space2),
-                  Row(
-                    children: [
-                      _buildInfoChip(
-                        context,
-                        'APY',
-                        '${validator.apy.toStringAsFixed(1)}%',
-                        AppColorTokens.of(context).success,
-                      ),
-                      SizedBox(width: AppSpacing.space2),
-                      _buildInfoChip(
-                        context,
-                        'Fee',
-                        '${validator.commission.toStringAsFixed(1)}%',
-                        AppColorTokens.of(context).warning,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-
-            // 选中标记
-            if (isSelected)
-              Icon(Icons.check_circle, color: blue, size: AppSpacing.space8),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildDefaultValidatorLogo(BuildContext context, Validator validator) {
-    final size = AppSpacing.space12;
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(color: _blueColor(), shape: BoxShape.circle),
-      child: Center(
-        child: Text(
-          validator.name.substring(0, 1).toUpperCase(),
-          style: AppTypography.caption.copyWith(
-            color: AppColorTokens.of(context).onBrandFill,
-            fontWeight: FontWeight.w600,
-          ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  formatValidatorApy(validator),
+                  style: AppTypography.headline.copyWith(
+                    color: validator.apy > 0
+                        ? c.textOnTintOf(c.success, alpha: 0)
+                        : c.textSecondary,
+                  ),
+                ),
+                Text(S.of(context).g_key_stake_apy, style: note),
+              ],
+            ),
+            if (isSelected) ...[
+              SizedBox(width: AppSpacing.space4),
+              Icon(Icons.check_circle, color: c.brandOnTint, size: 20),
+            ],
+          ],
         ),
+        onTap: () => Navigator.pop(context, validator),
       ),
     );
   }
 
-  Widget _buildInfoChip(
-    BuildContext context,
-    String label,
-    String value,
-    Color color,
-  ) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space2,
-        vertical: AppSpacing.space2,
+  Widget _buildValidatorLogo(BuildContext context, Validator validator) {
+    final c = AppColorTokens.of(context);
+    final letter = Container(
+      width: 40,
+      height: 40,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: c.brandSubtle, shape: BoxShape.circle),
+      child: Text(
+        validator.name.isEmpty
+            ? '?'
+            : validator.name.characters.first.toUpperCase(),
+        style: AppTypography.headline.copyWith(color: c.brandOnTint),
       ),
-      decoration: BoxDecoration(
-        color: color.withAlpha(20),
-        borderRadius: AppRadius.brSm,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            label,
-            style: AppTypography.captionSm.copyWith(
-              fontWeight: FontWeight.w400,
-              color: _subtitleColor(),
-            ),
-          ),
-          SizedBox(width: AppSpacing.space2),
-          Text(
-            value,
-            style: AppTypography.captionSm.copyWith(
-              fontWeight: FontWeight.w600,
-              color: color,
-            ),
-          ),
-        ],
+    );
+    if (validator.logoUri.isEmpty) return letter;
+    return ClipOval(
+      child: Image.network(
+        validator.logoUri,
+        width: 40,
+        height: 40,
+        // Decode at display size, not the full-resolution logo.
+        cacheWidth: (40 * MediaQuery.devicePixelRatioOf(context)).round(),
+        errorBuilder: (_, _, _) => letter,
       ),
     );
   }
-
-  static const _rankColors = {
-    1: Color(0xFFFFD700), // Gold
-    2: Color(0xFFBEBEBE), // Silver
-    3: Color(0xFFCD7F32), // Bronze
-  };
-
-  Color _getRankColor(int rank) =>
-      _rankColors[rank] ?? AppColorTokens.of(context).textTertiary;
 }

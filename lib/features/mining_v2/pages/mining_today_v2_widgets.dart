@@ -83,11 +83,11 @@ mixin _MiningTodayV2WidgetsMixin
   Widget buildTestnetWarning(BuildContext context) {
     return Container(
       alignment: Alignment.center,
-      padding: EdgeInsets.all(AppSpacing.space8),
-      margin: EdgeInsets.only(top: AppSpacing.space8),
+      padding: EdgeInsets.all(AppSpacing.space6),
+      margin: EdgeInsets.all(AppSpacing.space8),
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).dangerBg,
-        borderRadius: AppRadius.brSm,
+        borderRadius: AppRadius.brLg,
       ),
       child: Text(
         S.of(context).g_mining_key_74,
@@ -99,147 +99,26 @@ mixin _MiningTodayV2WidgetsMixin
     );
   }
 
-  /// 顶部渐变 Banner：展示挖矿状态摘要
-  Widget buildMiningBanner(BuildContext context, MiningV2Provider mpValue) {
-    final isActive = mpValue.miningStatus == true;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final c = AppColorTokens.of(context);
-    final statusColor = isActive ? c.success : c.warning;
-
-    return Container(
-      margin: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space4,
-      ),
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space6,
-        vertical: AppSpacing.space4,
-      ),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: isDark
-              ? [const Color(0xFF0F1D38), const Color(0xFF1A0B3B)]
-              : [const Color(0xFF1565C0), const Color(0xFF5E35B1)],
-        ),
-        borderRadius: AppRadius.brLg,
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF1565C0).withAlpha(isDark ? 50 : 70),
-            blurRadius: 20,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 36.0,
-            height: 36.0,
-            decoration: BoxDecoration(
-              color: Colors.white.withAlpha(18),
-              borderRadius: AppRadius.brMd,
-            ),
-            child: Icon(
-              Icons.developer_board_rounded,
-              color: Colors.white.withAlpha(220),
-              size: 19.0,
-            ),
-          ),
-          SizedBox(width: AppSpacing.space4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  S.of(context).g_home_key3,
-                  style: AppTypography.caption.copyWith(
-                    color: Colors.white.withAlpha(160),
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                SizedBox(height: AppSpacing.space2),
-                Row(
-                  children: [
-                    Container(
-                      width: AppSpacing.space2,
-                      height: AppSpacing.space2,
-                      margin: EdgeInsets.only(right: AppSpacing.space2),
-                      decoration: BoxDecoration(
-                        color: statusColor,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: statusColor.withAlpha(120),
-                            blurRadius: 6,
-                            spreadRadius: 1,
-                          ),
-                        ],
-                      ),
-                    ),
-                    Flexible(
-                      child: Text(
-                        isActive
-                            ? S.current.g_key_193
-                            : S.current.g_mining_key_47,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.body.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                S.of(context).g_key_29,
-                style: AppTypography.captionSm.copyWith(
-                  color: Colors.white.withAlpha(140),
-                ),
-              ),
-              SizedBox(height: AppSpacing.space2),
-              Text(
-                mpValue.depositsEnable ?? false
-                    ? '${mpValue.balanceInBeacon} N'
-                    : '${mpValue.walletNBalance.toStringAsFixed(2)} N',
-                style: AppTypography.bodySm.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   /// 柱状图展示历史7天挖矿数据
   Widget buildBarChart(BuildContext context, MiningV2Provider mpValue) {
+    final c = AppColorTokens.of(context);
     return ChartHistogram(
       isLoading: mpValue.isLoading7DayData,
       titleModel: TitleModel(),
       barChartModel: mpValue.isShowDefaultBar
           ? BarChartModel(
-              bgColor: const Color.fromRGBO(25, 118, 249, 0.08),
-              fgColor: const Color.fromRGBO(25, 118, 249, 0.22),
-              fgColorMax: const Color.fromRGBO(25, 118, 249, 0.22),
-              touchColor: const Color.fromRGBO(25, 118, 249, 0.3),
+              bgColor: c.brandSubtle,
+              fgColor: c.brandSubtle,
+              fgColorMax: c.brandSubtle,
+              touchColor: c.brandSubtle,
               width: 10.0,
               values: [10, 10, 10, 10, 10, 10, 10],
             )
           : BarChartModel(
-              bgColor: const Color.fromRGBO(25, 118, 249, 0.1),
-              fgColor: const Color.fromRGBO(25, 118, 249, 1),
-              fgColorMax: const Color.fromRGBO(50, 215, 75, 1),
-              touchColor: Colors.yellowAccent,
+              bgColor: c.brandSubtle,
+              fgColor: c.brand,
+              fgColorMax: c.brand,
+              touchColor: c.warning,
               width: 10.0,
               values: mpValue.barChartValues,
             ),
@@ -260,50 +139,56 @@ mixin _MiningTodayV2WidgetsMixin
     );
   }
 
-  /// 数据面板行（今日/昨日收益 + 总收益/总价值）
+  /// 收益面板（今日/昨日收益 + 总收益/总价值）
   Widget buildDataBroadRows(BuildContext context, MiningV2Provider mpValue) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            MiningDataBroad(
-              titleText: S.of(context).g_mining_key_10,
-              value:
-                  "${dataUtils.formatNum(mpValue.todayCycleRewardsValue, 6)} ${CoinType.N.name}",
-              imagePath: "assets/mining/broad_bg_4.png",
-            ),
-            SizedBox(width: AppSpacing.space4),
-            MiningDataBroad(
-              titleText: S.of(context).g_mining_key_11,
-              value:
-                  "${dataUtils.formatNum(mpValue.yesterdayCycleRewardsValue, 6)} ${CoinType.N.name}",
-              imagePath: "assets/mining/broad_bg_4.png",
-              tipsText: S.of(context).g_mining_key_12,
-              showTips: true,
-            ),
-          ],
-        ),
-        SizedBox(height: AppSpacing.space4),
-        Row(
-          children: [
-            MiningDataBroad(
-              titleText: S.of(context).g_mining_key_13,
-              value:
-                  '${dataUtils.formatNum(mpValue.miningTotalRevenue, 6)} ${CoinType.N.name}',
-              imagePath: "assets/mining/broad_bg_1.png",
-            ),
-            SizedBox(width: AppSpacing.space4),
-            MiningDataBroad(
-              titleText: S.of(context).g_mining_key_14,
-              value:
-                  "\$${NumberFormat("#,##0.0#", "en_US").format((mpValue.nPrice * mpValue.miningTotalRevenue))}",
-              imagePath: "assets/mining/broad_bg_2.png",
-              tipsText: S.of(context).g_mining_key_15,
-              showTips: true,
-            ),
-          ],
-        ),
-      ],
+    final s = S.of(context);
+    // A staked wallet has rewards; until they are read they are unknown.
+    final unknown = mpValue.depositsEnable == true && mpValue.isShowDefaultBar;
+    String amount(double value) =>
+        unknown ? '—' : '${dataUtils.formatNum(value, 6)} ${CoinType.N.name}';
+    final cells = [
+      MiningDataBroad(
+        titleText: s.g_mining_key_10,
+        value: amount(mpValue.todayCycleRewardsValue),
+      ),
+      MiningDataBroad(
+        titleText: s.g_mining_key_11,
+        value: amount(mpValue.yesterdayCycleRewardsValue),
+        tipsText: s.g_mining_key_12,
+        showTips: true,
+      ),
+      MiningDataBroad(
+        titleText: s.g_mining_key_13,
+        value: amount(mpValue.miningTotalRevenue),
+      ),
+      MiningDataBroad(
+        titleText: s.g_mining_key_14,
+        value: unknown || mpValue.nPrice == 0
+            ? '—'
+            : "\$${NumberFormat("#,##0.0#", "en_US").format((mpValue.nPrice * mpValue.miningTotalRevenue))}",
+        tipsText: s.g_mining_key_15,
+        showTips: true,
+      ),
+    ];
+    final single = MediaQuery.textScalerOf(context).scale(1) > 1.2;
+    return AppCard(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final gap = AppSpacing.space6;
+          return Wrap(
+            spacing: gap,
+            runSpacing: gap,
+            children: [
+              for (final cell in cells)
+                SizedBox(
+                  width: single ? box.maxWidth : (box.maxWidth - gap) / 2,
+                  child: cell,
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -316,16 +201,18 @@ mixin _MiningTodayV2WidgetsMixin
     return Column(
       children: [
         if (mpValue.showRedemption == true && mpValue.redeem == false)
-          Container(
-            height: AppTouch.target,
-            width: double.infinity,
-            margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-            child: AppButton(
-              label: S.of(context).g_mining_key_77,
-              loading: isLoading,
-              onPressed: () {
-                if (!isLoading) unLockAstMining();
-              },
+          Padding(
+            padding: EdgeInsets.only(top: AppSpacing.space8),
+            child: AppCard(
+              padding: EdgeInsets.zero,
+              child: AppButton(
+                variant: AppButtonVariant.text,
+                label: S.of(context).g_mining_key_77,
+                loading: isLoading,
+                onPressed: () {
+                  if (!isLoading) unLockAstMining();
+                },
+              ),
             ),
           ),
         if (mpValue.depositsEnable == true && mpValue.showRedemption == false)
@@ -339,14 +226,25 @@ mixin _MiningTodayV2WidgetsMixin
   }
 
   Widget _buildOrangeTip(String text) {
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      width: double.infinity,
-      child: Text(
-        text,
-        style: AppTypography.caption.copyWith(
-          color: AppColorTokens.of(context).warning,
-        ),
+    final c = AppColorTokens.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        AppSpacing.space8,
+        AppSpacing.space8,
+        0,
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.schedule_rounded, size: 18, color: c.warning),
+          SizedBox(width: AppSpacing.space4),
+          Expanded(
+            child: Text(
+              text,
+              style: AppTypography.footnote.copyWith(color: c.textSecondary),
+            ),
+          ),
+        ],
       ),
     );
   }

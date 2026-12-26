@@ -14,6 +14,7 @@ import 'package:n42_wallet/features/mining_v3/mining_v3_providers.dart';
 import 'package:n42_wallet/features/mining_v3/widgets/mining_v3_block_sheet.dart';
 import 'package:n42_wallet/features/mining_v3/widgets/mining_v3_connection_sheet.dart';
 import 'package:n42_wallet/features/mining_v3/widgets/mining_v3_dashboard.dart';
+import 'package:n42_wallet/features/mining_v3/widgets/mining_v3_live.dart';
 
 class MiningV3Page extends ConsumerStatefulWidget {
   const MiningV3Page({super.key});
@@ -104,20 +105,24 @@ class _MiningV3PageState extends ConsumerState<MiningV3Page> {
   Widget build(BuildContext context) {
     final engine = ref.watch(miningV3EngineProvider);
     final scaffold = Scaffold.maybeOf(context);
-    return MiningV3Dashboard(
+    return MiningV3Live(
       engine: engine,
-      endpoint: _endpoint,
-      autoNode: _selection == miningV3AutoNodeId,
-      loading: _loading,
-      // The home navigation overlays the tab content on narrow screens.
-      bottomInset: ResponsiveUtils.useSideNavigation(context)
-          ? 0
-          : kBottomNavigationBarHeight +
-                MediaQuery.textScalerOf(context).scale(AppSpacing.space8),
-      onToggle: _loading ? null : () => _toggle(engine),
-      onSettings: () => _settings(engine),
-      onBlock: (block) => _block(engine, block),
-      onMenu: scaffold?.hasDrawer == true ? scaffold!.openDrawer : null,
+      select: (engine) => engine.viewKey,
+      builder: (context) => MiningV3Dashboard(
+        engine: engine,
+        endpoint: _endpoint,
+        autoNode: _selection == miningV3AutoNodeId,
+        loading: _loading,
+        // The home navigation overlays the tab content on narrow screens.
+        bottomInset: ResponsiveUtils.useSideNavigation(context)
+            ? 0
+            : kBottomNavigationBarHeight +
+                  MediaQuery.textScalerOf(context).scale(AppSpacing.space8),
+        onToggle: _loading ? null : () => _toggle(engine),
+        onSettings: () => _settings(engine),
+        onBlock: (block) => _block(engine, block),
+        onMenu: scaffold?.hasDrawer == true ? scaffold!.openDrawer : null,
+      ),
     );
   }
 }

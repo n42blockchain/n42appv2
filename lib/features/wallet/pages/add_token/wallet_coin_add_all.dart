@@ -6,7 +6,6 @@ import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/features/component/pages/scan_page.dart';
 import 'package:n42_wallet/features/utils/regular.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/eth_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/ton_api.dart';
@@ -15,8 +14,9 @@ import 'package:n42_wallet/features/wallet/utils/chain/ton_address.dart';
 import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/features/widgets/empty.dart';
-import 'package:n42_wallet/features/widgets/image_network.dart';
+import 'package:n42_wallet/features/wallet/pages/add_token/token_list_widgets.dart';
+import 'package:n42_wallet/features/wallet/widgets/transaction_rows_skeleton.dart';
+import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/widgets/sheet_bottom.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -59,9 +59,14 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
   int importType = 0;
   bool showImportWidget = false;
   List<dynamic> coinlist = [];
+  // Rows of coinlist that are listed; the rest only serve lookups.
+  List<dynamic> _visibleCoins = [];
   List<dynamic> coinlistSeach = [];
   List<dynamic> coinlistToken = [];
   Load load = Load.finish;
+  Timer? _searchDebounce;
+  // Whether coinlistSeach (query or network filter applied) is on screen.
+  bool _filtering = false;
 
   String addSymbol = "";
   bool isEdit = false;
@@ -104,14 +109,15 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
 
   @override
   void initState() {
-    getChainList();
+    super.initState();
     inputEditingController.text = widget.seachStr;
     init();
-    super.initState();
+    getChainList();
   }
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _contractDebounce?.cancel();
     inputEditingController.dispose();
     tokenEditingController.dispose();
@@ -122,8 +128,6 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
     decimalFocusNode.dispose();
     super.dispose();
   }
-
-  Color _color(AppThemeKeys key) => AppColorTokens.resolve(context, key.name);
 
   void updateView([VoidCallback? action]) {
     if (!mounted) return;
@@ -154,12 +158,12 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
         _pageBack();
       },
       child: Scaffold(
-        backgroundColor: _color(AppThemeKeys.backGroundColor),
-        appBar: AppBar(
-          // The whole title block opens the network picker: the 22pt
-          // network line alone was too short to tap.
-          title: InkWell(
+        appBar: AppBarWidget(
+          // The whole title block opens the network picker: the network line
+          // alone was too short to tap.
+          titleWidget: InkWell(
             onTap: showChangeNetwork,
+            borderRadius: AppRadius.brSm,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: AppTouch.minTarget),
               child: Column(
@@ -167,24 +171,29 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
                 children: [
                   Text(
                     S.of(context).g_token_m_key_3,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: AppTypography.headline.copyWith(
-                      color: _color(AppThemeKeys.mainTextColor),
+                      color: AppColorTokens.of(context).textPrimary,
                     ),
                   ),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        _currentNetworkLabel,
-                        style: AppTypography.headline.copyWith(
-                          fontWeight: FontWeight.w400,
-                          color: _color(AppThemeKeys.mainBlueColor),
+                      Flexible(
+                        child: Text(
+                          _currentNetworkLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.footnote.copyWith(
+                            color: AppColorTokens.of(context).textSecondary,
+                          ),
                         ),
                       ),
                       Icon(
-                        Icons.arrow_drop_down_sharp,
-                        size: 20.0,
-                        color: _color(AppThemeKeys.mainBlueColor),
+                        Icons.keyboard_arrow_down_rounded,
+                        size: 16,
+                        color: AppColorTokens.of(context).textSecondary,
                       ),
                     ],
                   ),
@@ -192,20 +201,6 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
               ),
             ),
           ),
-          backgroundColor: _color(AppThemeKeys.backGroundColor),
-          actions: [
-            Container(
-              alignment: Alignment.center,
-              margin: EdgeInsets.only(right: AppSpacing.space8),
-              child: SizedBox(
-                height: 20.0,
-                width: 20.0,
-                child: load == Load.loading
-                    ? CircularProgressIndicator()
-                    : SizedBox(),
-              ),
-            ),
-          ],
         ),
         body: SafeArea(
           // Tapping outside a field closes the keyboard; not a button, so no
@@ -213,191 +208,50 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: closeKeyboard,
-            child: Column(
-              children: [
-                tagWidget(),
-                Expanded(
-                  child: Stack(
-                    children: [
-                      _buildTabContent(
-                        visible: importType == 0,
-                        child: Column(
-                          children: [
-                            _buildSearchBar(),
-                            Expanded(child: coinListWidget()),
-                          ],
-                        ),
-                      ),
-                      _buildTabContent(
-                        visible: importType == 1,
-                        child: coinListTokenWidget(),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(height: AppSpacing.space4),
+                  tagWidget(),
+                  SizedBox(height: AppSpacing.space6),
+                  if (importType == 0) ...[
+                    TokenSearchField(
+                      controller: inputEditingController,
+                      onChanged: _onSearchChanged,
+                      onSubmitted: seachCoin,
+                    ),
+                    SizedBox(height: AppSpacing.space8),
+                    Expanded(child: coinListWidget()),
+                  ] else
+                    Expanded(child: coinListTokenWidget()),
+                ],
+              ),
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildTabContent({required bool visible, required Widget child}) {
-    return Positioned(
-      top: AppSpacing.space2,
-      left: AppSpacing.space8,
-      right: AppSpacing.space8,
-      bottom: 18.0,
-      child: Visibility(visible: visible, child: child),
-    );
-  }
-
-  Widget _buildSearchBar() {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 10.0),
-      margin: EdgeInsets.symmetric(vertical: 10.0),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10.0),
-        color: _color(AppThemeKeys.itemBgColor),
-      ),
-      // No max height: the field grows with Dynamic Type instead of clipping.
-      constraints: BoxConstraints(minHeight: 50.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: TextField(
-              controller: inputEditingController,
-              style: AppTypography.headline.copyWith(
-                color: _color(AppThemeKeys.mainTextColor),
-                fontWeight: FontWeight.w400,
-              ),
-              textInputAction: TextInputAction.search,
-              keyboardType: TextInputType.text,
-              decoration: InputDecoration(
-                contentPadding: EdgeInsets.symmetric(
-                  vertical: AppSpacing.space6,
-                ),
-                isCollapsed: true,
-                hintText: S.of(context).g_key_163,
-                hintStyle: AppTypography.headline.copyWith(
-                  color: _color(AppThemeKeys.itemSubtitleTextColor),
-                  fontWeight: FontWeight.w400,
-                ),
-                // The container supplies the surface; every decorator state
-                // must stay borderless, including enabledBorder (the app
-                // theme adds a global outline that otherwise shows here).
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                errorBorder: InputBorder.none,
-                focusedErrorBorder: InputBorder.none,
-                disabledBorder: InputBorder.none,
-              ),
-              onChanged: (_) {},
-              onSubmitted: (_) => seachCoin(),
-            ),
-          ),
-          // 30pt pill, 44pt hit area; Ink keeps the splash visible on it.
-          // Transparent Material: the field fill would hide the Ink pill.
-          Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: () {
-                closeKeyboard();
-                seachCoin();
-              },
-              borderRadius: BorderRadius.circular(30.0),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: AppTouch.minTarget,
-                ),
-                child: Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: Ink(
-                    padding: EdgeInsets.symmetric(horizontal: 10.0),
-                    height: 30.0,
-                    decoration: BoxDecoration(
-                      color: AppColorTokens.of(context).brandFill,
-                      borderRadius: BorderRadius.circular(30.0),
-                    ),
-                    child: Center(
-                      widthFactor: 1,
-                      child: Text(
-                        S.of(context).search,
-                        style: AppTypography.bodySm.copyWith(
-                          color: _color(AppThemeKeys.mainButtonTextColor),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
 
   Widget tagWidget() {
-    return Container(
-      // 50pt at 375pt, never below 44pt at narrower widths.
-      height: AppTouch.scaled(100.0),
-      width: double.infinity,
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            width: 0.5,
-            color: _color(AppThemeKeys.itemBorderColor),
+    return Wrap(
+      spacing: AppSpacing.space4,
+      runSpacing: AppSpacing.space4,
+      children: [
+        for (final (index, label) in [
+          (0, S.of(context).search),
+          (1, S.of(context).g_token_m_key_5),
+        ])
+          AppFilterChip(
+            label: label,
+            selected: importType == index,
+            onSelected: (_) {
+              if (importType != index) setState(() => importType = index);
+            },
           ),
-        ),
-      ),
-      child: Row(
-        children: [
-          _buildTab(index: 0, label: S.of(context).search),
-          _buildTab(index: 1, label: S.of(context).g_token_m_key_5),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTab({required int index, required String label}) {
-    final bool selected = importType == index;
-
-    return Expanded(
-      child: InkWell(
-        onTap: selected ? null : () => setState(() => importType = index),
-        child: Container(
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                width: 1.0,
-                color: _color(
-                  selected
-                      ? AppThemeKeys.mainBlueColor
-                      : AppThemeKeys.itemLineColor,
-                ),
-              ),
-            ),
-          ),
-          child: Text(
-            label,
-            style: AppTypography.headline.copyWith(
-              color: _color(
-                selected
-                    ? AppThemeKeys.mainBlueColor
-                    : AppThemeKeys.mainTextColor,
-              ),
-              fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-            ),
-          ),
-        ),
-      ),
+      ],
     );
   }
 }

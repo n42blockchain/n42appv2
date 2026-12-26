@@ -1,8 +1,10 @@
 // Copyright 2021-2026 N42 Inc. All rights reserved.
 import 'dart:math';
 
+import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/aa/models/smart_account.dart';
@@ -119,7 +121,7 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
           Expanded(
             child: ListView(
               controller: scrollController,
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
               children: _buildFormBody(context),
             ),
           ),
@@ -141,10 +143,14 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
         : null;
 
     return [
-      Text(S.of(context).g_key_aa_session_keys_desc),
-      SizedBox(height: AppSpacing.space4),
+      Text(
+        S.of(context).g_key_aa_session_keys_desc,
+        style: AppTypography.subheadline.copyWith(
+          color: AppColorTokens.of(context).textSecondary,
+        ),
+      ),
+      SizedBox(height: AppSpacing.space8),
       _buildSectionHeader('1. ${S.of(context).g_key_aa_session_select_preset}'),
-      SizedBox(height: AppSpacing.space4),
       SessionKeyPresetCards(
         selected: _preset,
         onChanged: (p) => setState(() {
@@ -152,20 +158,17 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
           _riskConfirmed = false;
         }),
       ),
-      SizedBox(height: AppSpacing.space6),
+      SizedBox(height: AppSpacing.space12),
       _buildSectionHeader('2. ${S.of(context).g_key_aa_session_dapp_label}'),
-      SizedBox(height: AppSpacing.space4),
       _buildLabelField(),
-      SizedBox(height: AppSpacing.space6),
+      SizedBox(height: AppSpacing.space12),
       _buildSectionHeader('3. ${S.of(context).g_key_aa_session_expiry}'),
-      SizedBox(height: AppSpacing.space4),
       _buildExpiryChips(),
       if (_preset == SessionKeyPermission.transfer) ...[
-        SizedBox(height: AppSpacing.space6),
+        SizedBox(height: AppSpacing.space12),
         _buildSectionHeader(
           '4. ${S.of(context).g_key_aa_session_amount_limit}',
         ),
-        SizedBox(height: AppSpacing.space4),
         SessionKeyAmountLimit(
           amountCtrl: _amountCtrl,
           selectedToken: _amountToken,
@@ -174,7 +177,7 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
           onTokenChanged: (t) => setState(() => _amountToken = t),
         ),
       ],
-      SizedBox(height: AppSpacing.space6),
+      SizedBox(height: AppSpacing.space12),
       SessionKeyRiskSummary(
         preset: _preset,
         dappLabel: dappStr,
@@ -188,14 +191,14 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
         value: _riskConfirmed,
         onChanged: (v) => setState(() => _riskConfirmed = v ?? false),
       ),
-      SizedBox(height: AppSpacing.space6),
+      SizedBox(height: AppSpacing.space12),
     ];
   }
 
   Widget _buildTitle(BuildContext context) {
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space6,
+        horizontal: AppSpacing.space8,
         vertical: AppSpacing.space4,
       ),
       child: Row(
@@ -219,15 +222,7 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
     );
   }
 
-  Widget _buildSectionHeader(String title) {
-    return Text(
-      title,
-      style: AppTypography.bodySm.copyWith(
-        fontWeight: FontWeight.w600,
-        color: AppColorTokens.of(context).textPrimary,
-      ),
-    );
-  }
+  Widget _buildSectionHeader(String title) => SectionTitle(title);
 
   Widget _buildLabelField() {
     return AppTextField(
@@ -239,8 +234,8 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
 
   Widget _buildExpiryChips() {
     return Wrap(
-      spacing: AppSpacing.space2,
-      runSpacing: AppSpacing.space2,
+      spacing: AppSpacing.space4,
+      runSpacing: AppSpacing.space4,
       children: _expiryOptions.map((opt) {
         return AppFilterChip(
           label: _expiryI18n(opt.duration),
@@ -253,14 +248,11 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
 
   Widget _buildCreateButton() {
     final canCreate = _riskConfirmed && !_isSaving;
-    return Padding(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      child: SafeArea(
-        child: AppButton(
-          label: S.of(context).g_key_aa_create_session,
-          onPressed: canCreate ? _submit : null,
-          loading: _isSaving,
-        ),
+    return PageActionBar(
+      child: AppButton(
+        label: S.of(context).g_key_aa_create_session,
+        onPressed: canCreate ? _submit : null,
+        loading: _isSaving,
       ),
     );
   }
@@ -278,9 +270,9 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
     if (_preset == SessionKeyPermission.transfer &&
         !_noLimit &&
         _amountCtrl.text.isNotEmpty) {
-      final parsed = double.tryParse(_amountCtrl.text);
-      if (parsed != null && parsed > 0) {
-        spendingLimit = BigInt.from((parsed * 1e18).toInt());
+      final parsed = Decimal.tryParse(_amountCtrl.text.trim());
+      if (parsed != null && parsed > Decimal.zero) {
+        spendingLimit = parsed.shift(18).toBigInt();
       }
     }
 

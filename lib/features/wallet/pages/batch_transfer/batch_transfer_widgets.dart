@@ -25,42 +25,24 @@ class BatchInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      child: AppCard(
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    S.of(context).g_ui_token_value(tokenSymbol),
-                    style: AppTypography.body.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: AppColorTokens.of(context).textPrimary,
-                    ),
-                  ),
-                  SizedBox(height: AppSpacing.space2),
-                  Text(
-                    // Splitting a sentence by spaces breaks CJK; use a label.
-                    '${S.of(context).g_key_aa_chain}: $chainSymbol',
-                    style: AppTypography.caption.copyWith(
-                      color: AppColorTokens.of(context).textSubtitle,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (supportsMulticall)
-              const AppBadge(
-                label: 'Multicall',
-                tone: AppBadgeTone.success,
-                icon: Icons.flash_on,
-              ),
-          ],
+    final c = AppColorTokens.of(context);
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            // Splitting a sentence by spaces breaks CJK; use labels.
+            '${S.of(context).g_ui_token_value(tokenSymbol)}  '
+            '${S.of(context).g_key_aa_chain}: $chainSymbol',
+            style: AppTypography.footnote.copyWith(color: c.textSecondary),
+          ),
         ),
-      ),
+        if (supportsMulticall)
+          const AppBadge(
+            label: 'Multicall',
+            tone: AppBadgeTone.neutral,
+            icon: Icons.flash_on,
+          ),
+      ],
     );
   }
 }
@@ -88,74 +70,58 @@ class BatchAddItemForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-      child: AppCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              S.of(context).g_key_batch_add_recipient,
-              style: AppTypography.bodySm.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppColorTokens.of(context).textPrimary,
-              ),
+    final c = AppColorTokens.of(context);
+    return AppCard(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            S.of(context).g_key_batch_add_recipient,
+            style: AppTypography.headline.copyWith(color: c.textPrimary),
+          ),
+          SizedBox(height: AppSpacing.space6),
+          AppTextField(
+            controller: addressController,
+            hint: '0x...',
+            label: S.of(context).g_key_address,
+            suffix: IconButton(
+              icon: const Icon(Icons.paste),
+              onPressed: onPasteAddress,
+              tooltip: S.of(context).g_key_166,
             ),
-            SizedBox(height: AppSpacing.space4),
-
-            AppTextField(
-              controller: addressController,
-              hint: '0x...',
-              label: S.of(context).g_key_address,
-              suffix: IconButton(
-                icon: const Icon(Icons.paste),
-                onPressed: onPasteAddress,
-                tooltip: S.of(context).g_key_166,
-              ),
-            ),
-            SizedBox(height: AppSpacing.space4),
-
-            Row(
-              children: [
-                Expanded(
-                  child: AppTextField(
-                    controller: amountController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    hint: '0.0',
-                    label: S.of(context).g_key_44,
-                    suffix: Padding(
-                      padding: EdgeInsets.only(right: AppSpacing.space4),
-                      child: Text(
-                        tokenSymbol,
-                        style: AppTypography.caption.copyWith(
-                          color: AppColorTokens.of(context).textSubtitle,
-                        ),
-                      ),
-                    ),
+          ),
+          SizedBox(height: AppSpacing.space6),
+          Row(
+            children: [
+              Expanded(
+                child: AppTextField(
+                  controller: amountController,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
                   ),
+                  hint: '0.0',
+                  label: '${S.of(context).g_key_44} ($tokenSymbol)',
                 ),
-                SizedBox(width: AppSpacing.space4),
-                Expanded(
-                  child: AppTextField(
-                    controller: memoController,
-                    hint: S.of(context).g_ui_optional,
-                    label: S.of(context).g_ui_memo,
-                  ),
+              ),
+              SizedBox(width: AppSpacing.space6),
+              Expanded(
+                child: AppTextField(
+                  controller: memoController,
+                  hint: S.of(context).g_ui_optional,
+                  label: S.of(context).g_ui_memo,
                 ),
-              ],
-            ),
-            SizedBox(height: AppSpacing.space4),
-
-            AppButton(
-              label: S.of(context).g_key_159,
-              onPressed: onAdd,
-              icon: Icons.add,
-              variant: AppButtonVariant.secondary,
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+          SizedBox(height: AppSpacing.space6),
+          AppButton(
+            label: S.of(context).g_key_159,
+            onPressed: onAdd,
+            icon: Icons.add,
+            variant: AppButtonVariant.secondary,
+          ),
+        ],
       ),
     );
   }

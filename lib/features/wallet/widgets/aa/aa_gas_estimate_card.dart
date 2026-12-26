@@ -26,35 +26,38 @@ class AAGasEstimateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final subtitle = AppColorTokens.of(context).textSubtitle;
-    final label = Text(
-      title,
-      overflow: TextOverflow.ellipsis,
-      style: AppTypography.caption.copyWith(color: subtitle),
-    );
+    final c = AppColorTokens.of(context);
     return AppCard(
-      padding: EdgeInsets.all(AppSpacing.space4),
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Flexible(
-                child: icon == null
-                    ? label
-                    : Row(
-                        children: [
-                          Icon(icon, size: AppSpacing.space6, color: subtitle),
-                          SizedBox(width: AppSpacing.space2),
-                          Flexible(child: label),
-                        ],
+              if (icon != null) ...[
+                Icon(icon, size: 20, color: c.textSecondary),
+                SizedBox(width: AppSpacing.space4),
+              ],
+              Expanded(
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppSpacing.space8,
+                  children: [
+                    Text(
+                      title,
+                      style: AppTypography.subheadline.copyWith(
+                        color: c.textSecondary,
                       ),
+                    ),
+                    _buildValue(context, c.textSecondary),
+                  ],
+                ),
               ),
-              _buildValue(context, subtitle),
             ],
           ),
           if (isSponsored && cost != null) ...[
-            SizedBox(height: AppSpacing.space2),
+            SizedBox(height: AppSpacing.space4),
             GasSponsorshipBadge(isSponsored: true, savedAmount: cost),
           ],
         ],
@@ -65,20 +68,26 @@ class AAGasEstimateCard extends StatelessWidget {
   Widget _buildValue(BuildContext context, Color subtitle) {
     if (isEstimating) {
       return const SizedBox.square(
-        dimension: 10,
+        dimension: 20,
         child: CircularProgressIndicator(strokeWidth: 2),
       );
     }
     final value = cost;
     if (value == null) {
-      return Text('-', style: AppTypography.bodySm.copyWith(color: subtitle));
+      return Text(
+        '-',
+        style: AppTypography.subheadline.copyWith(color: subtitle),
+      );
     }
     final colors = AppColorTokens.of(context);
     return Text(
       isSponsored ? S.of(context).g_key_aa_free : value,
-      style: AppTypography.bodySm.copyWith(
+      textAlign: TextAlign.end,
+      style: AppTypography.headline.copyWith(
         fontWeight: FontWeight.w600,
-        color: isSponsored ? colors.success : colors.textPrimary,
+        color: isSponsored
+            ? colors.textOnTintOf(colors.success, alpha: 0.12)
+            : colors.textPrimary,
       ),
     );
   }

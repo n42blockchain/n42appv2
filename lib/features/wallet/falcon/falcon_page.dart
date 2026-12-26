@@ -3,6 +3,9 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:web3dart/web3dart.dart' show bytesToHex, keccak256;
 
@@ -30,6 +33,7 @@ class _FalconPageState extends State<FalconPage> {
   FalconVault? vault;
   Uint8List? publicKey;
   String? status;
+  bool statusOk = false;
   bool libraryUnavailable = false;
   bool busy = false;
   final fields = <String, TextEditingController>{
@@ -82,6 +86,7 @@ class _FalconPageState extends State<FalconPage> {
     setState(() {
       busy = true;
       status = null;
+      statusOk = false;
       libraryUnavailable = false;
       output = null;
     });
@@ -218,150 +223,232 @@ class _FalconPageState extends State<FalconPage> {
   }
 
   @override
-  Widget build(BuildContext context) => !widget.isOwnerCurrent()
-      ? Scaffold(
-          appBar: AppBar(title: const Text('Falcon-512')),
-          body: Center(child: Text(S.of(context).g_ui3_falcon_owner_changed)),
-        )
-      : Scaffold(
-          appBar: AppBar(title: const Text('Falcon-512')),
-          body: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Text(S.of(context).g_ui3_falcon_notice),
-              if (libraryUnavailable)
-                Text(S.of(context).g_ui3_falcon_library_unavailable),
-              if (status != null) Text(status!),
-              if (publicKey == null)
-                FilledButton(
-                  onPressed: busy || vault == null
-                      ? null
-                      : () => run(() async {
-                          await vault!.create();
-                          final p = await vault!.publicKey();
-                          if (mounted && widget.isOwnerCurrent()) {
-                            setState(() => publicKey = p);
-                          }
-                        }),
-                  child: Text(S.of(context).g_ui3_falcon_create_account),
-                ),
-              if (publicKey != null)
-                SelectableText(
-                  S
-                      .of(context)
-                      .g_ui3_falcon_public_key(
-                        bytesToHex(publicKey!, include0x: true),
-                      ),
-                ),
-              for (final name in [
-                'rpc',
-                'chainId',
-                'recipient',
-                'valueWei',
-                'nonce',
-                'gas',
-                'tipCap',
-                'feeCap',
-              ])
-                TextField(
-                  controller: fields[name],
-                  decoration: InputDecoration(labelText: name),
-                  enabled: !busy,
-                ),
-              FilledButton(
-                onPressed: busy || publicKey == null
-                    ? null
-                    : () => run(() => sign()),
-                child: Text(S.of(context).g_ui3_falcon_review_sign_offline),
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final c = AppColorTokens.of(context);
+    if (!widget.isOwnerCurrent()) {
+      return Scaffold(
+        appBar: AppBarWidget(text: 'Falcon-512'),
+        body: AppEmptyState(
+          icon: Icons.switch_account_outlined,
+          title: s.g_ui3_falcon_owner_changed,
+        ),
+      );
+    }
+    return Scaffold(
+      appBar: AppBarWidget(text: 'Falcon-512'),
+      body: SafeArea(
+        child: ListView(
+          padding: EdgeInsets.all(AppSpacing.space8),
+          children: [
+            SectionNote(
+              s.g_ui3_falcon_notice,
+              tone: c.warning,
+              icon: Icons.warning_amber_rounded,
+            ),
+            if (libraryUnavailable) ...[
+              SizedBox(height: AppSpacing.space6),
+              SectionNote(
+                s.g_ui3_falcon_library_unavailable,
+                tone: c.danger,
+                icon: Icons.error_outline,
               ),
-              FilledButton(
-                onPressed: busy || publicKey == null
-                    ? null
-                    : () => run(() => sign(send: true)),
-                child: Text(S.of(context).g_ui3_falcon_review_send),
-              ),
-              TextButton(
-                onPressed: busy || publicKey == null
-                    ? null
-                    : () => run(() => sign(recover: true)),
-                child: Text(S.of(context).g_ui3_falcon_query_previous),
-              ),
-              TextField(
-                controller: fields['backupPassword'],
-                obscureText: true,
-                decoration: InputDecoration(
-                  labelText: S.of(context).g_ui3_falcon_backup_password,
-                ),
-                enabled: !busy,
-              ),
-              TextButton(
-                onPressed: busy || publicKey == null
-                    ? null
-                    : () => run(() async {
-                        final blob = await vault!.backup(
-                          fields['backupPassword']!.text,
-                        );
-                        if (mounted && widget.isOwnerCurrent()) {
-                          setState(() => output = blob);
-                        }
-                      }),
-                child: Text(S.of(context).g_ui3_falcon_export_backup),
-              ),
-              TextField(
-                controller: fields['backupBlob'],
-                maxLines: 3,
-                decoration: InputDecoration(
-                  labelText: S.of(context).g_ui3_falcon_backup_to_restore,
-                ),
-                enabled: !busy,
-              ),
-              TextButton(
-                onPressed: busy || publicKey != null
-                    ? null
-                    : () => run(() async {
-                        await vault!.restore(
-                          fields['backupBlob']!.text,
-                          fields['backupPassword']!.text,
-                        );
-                        final p = await vault!.publicKey();
-                        if (mounted && widget.isOwnerCurrent()) {
-                          setState(() => publicKey = p);
-                        }
-                      }),
-                child: Text(S.of(context).g_ui3_falcon_restore_account),
-              ),
-              TextButton(
-                onPressed: busy || publicKey == null
-                    ? null
-                    : () => run(() async {
-                        await vault!.verifyBackup(
-                          fields['backupBlob']!.text,
-                          fields['backupPassword']!.text,
-                        );
-                        if (mounted && widget.isOwnerCurrent()) {
-                          setState(
-                            () => status = S
-                                .of(context)
-                                .g_ui3_falcon_backup_verified,
-                          );
-                        }
-                      }),
-                child: Text(S.of(context).g_ui3_falcon_verify_backup),
-              ),
-              if (output != null) ...[
-                SelectableText(output!),
-                TextButton(
-                  onPressed: () {
-                    if (busy || !widget.isOwnerCurrent()) return;
-                    final result = output;
-                    if (result != null) {
-                      Clipboard.setData(ClipboardData(text: result));
-                    }
-                  },
-                  child: Text(S.of(context).g_ui3_falcon_copy_result),
-                ),
-              ],
             ],
-          ),
-        );
+            if (status != null) ...[
+              SizedBox(height: AppSpacing.space6),
+              SectionNote(
+                status!,
+                tone: statusOk ? c.success : c.danger,
+                icon: statusOk
+                    ? Icons.check_circle_outline
+                    : Icons.error_outline,
+              ),
+            ],
+            SizedBox(height: AppSpacing.space12),
+            if (publicKey == null)
+              ..._buildSetup(s)
+            else ...[
+              ..._buildAccount(s, c),
+              SizedBox(height: AppSpacing.space12),
+              ..._buildTransaction(s),
+              SizedBox(height: AppSpacing.space12),
+              ..._buildBackup(s),
+            ],
+            if (output != null) ..._buildOutput(s, c),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget get _gap => SizedBox(height: AppSpacing.space6);
+
+  /// Create or restore: the only things possible without a key.
+  List<Widget> _buildSetup(S s) => [
+    AppButton(
+      label: s.g_ui3_falcon_create_account,
+      onPressed: busy || vault == null
+          ? null
+          : () => run(() async {
+              await vault!.create();
+              final p = await vault!.publicKey();
+              if (mounted && widget.isOwnerCurrent()) {
+                setState(() => publicKey = p);
+              }
+            }),
+    ),
+    SizedBox(height: AppSpacing.space12),
+    SectionTitle(s.g_ui3_asset_restore),
+    _backupBlobField(s),
+    _gap,
+    _backupPasswordField(s),
+    _gap,
+    AppButton(
+      label: s.g_ui3_falcon_restore_account,
+      variant: AppButtonVariant.secondary,
+      onPressed: busy || vault == null
+          ? null
+          : () => run(() async {
+              await vault!.restore(
+                fields['backupBlob']!.text,
+                fields['backupPassword']!.text,
+              );
+              final p = await vault!.publicKey();
+              if (mounted && widget.isOwnerCurrent()) {
+                setState(() => publicKey = p);
+              }
+            }),
+    ),
+  ];
+
+  List<Widget> _buildAccount(S s, AppColorTokens c) => [
+    AppCard(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      child: SelectableText(
+        s.g_ui3_falcon_public_key(bytesToHex(publicKey!, include0x: true)),
+        // The key is 1,794 characters long; it scrolls inside the card.
+        maxLines: 4,
+        style: AppTypography.footnote.copyWith(color: c.textPrimary),
+      ),
+    ),
+  ];
+
+  List<Widget> _buildTransaction(S s) => [
+    SectionTitle(s.g_coin_key_1),
+    for (final name in [
+      'rpc',
+      'chainId',
+      'recipient',
+      'valueWei',
+      'nonce',
+      'gas',
+      'tipCap',
+      'feeCap',
+    ]) ...[
+      AppTextField(
+        controller: fields[name],
+        label: name,
+        keyboardType: name == 'rpc'
+            ? TextInputType.url
+            : name == 'recipient'
+            ? null
+            : TextInputType.number,
+        enabled: !busy,
+      ),
+      _gap,
+    ],
+    AppButton(
+      label: s.g_ui3_falcon_review_send,
+      onPressed: busy ? null : () => run(() => sign(send: true)),
+    ),
+    _gap,
+    AppButton(
+      label: s.g_ui3_falcon_review_sign_offline,
+      variant: AppButtonVariant.secondary,
+      onPressed: busy ? null : () => run(() => sign()),
+    ),
+    AppButton(
+      label: s.g_ui3_falcon_query_previous,
+      variant: AppButtonVariant.text,
+      onPressed: busy ? null : () => run(() => sign(recover: true)),
+    ),
+  ];
+
+  List<Widget> _buildBackup(S s) => [
+    SectionTitle(s.g_key_wallet_c38),
+    _backupPasswordField(s),
+    _gap,
+    AppButton(
+      label: s.g_ui3_falcon_export_backup,
+      variant: AppButtonVariant.secondary,
+      onPressed: busy
+          ? null
+          : () => run(() async {
+              final blob = await vault!.backup(fields['backupPassword']!.text);
+              if (mounted && widget.isOwnerCurrent()) {
+                setState(() => output = blob);
+              }
+            }),
+    ),
+    SizedBox(height: AppSpacing.space12),
+    _backupBlobField(s),
+    _gap,
+    AppButton(
+      label: s.g_ui3_falcon_verify_backup,
+      variant: AppButtonVariant.secondary,
+      onPressed: busy
+          ? null
+          : () => run(() async {
+              await vault!.verifyBackup(
+                fields['backupBlob']!.text,
+                fields['backupPassword']!.text,
+              );
+              if (mounted && widget.isOwnerCurrent()) {
+                setState(() {
+                  status = S.of(context).g_ui3_falcon_backup_verified;
+                  statusOk = true;
+                });
+              }
+            }),
+    ),
+  ];
+
+  Widget _backupPasswordField(S s) => AppTextField(
+    controller: fields['backupPassword'],
+    obscure: true,
+    label: s.g_ui3_falcon_backup_password,
+    enabled: !busy,
+  );
+
+  Widget _backupBlobField(S s) => AppTextField(
+    controller: fields['backupBlob'],
+    label: s.g_ui3_falcon_backup_to_restore,
+    enabled: !busy,
+  );
+
+  List<Widget> _buildOutput(S s, AppColorTokens c) => [
+    SizedBox(height: AppSpacing.space12),
+    AppCard(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      child: SelectableText(
+        output!,
+        maxLines: 8,
+        minLines: 1,
+        style: AppTypography.footnote.copyWith(color: c.textPrimary),
+      ),
+    ),
+    _gap,
+    AppButton(
+      label: s.g_ui3_falcon_copy_result,
+      icon: Icons.copy,
+      variant: AppButtonVariant.secondary,
+      onPressed: () {
+        if (busy || !widget.isOwnerCurrent()) return;
+        final result = output;
+        if (result != null) {
+          Clipboard.setData(ClipboardData(text: result));
+        }
+      },
+    ),
+  ];
 }

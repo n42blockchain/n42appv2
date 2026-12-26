@@ -21,7 +21,11 @@ mixin _AASendLogicMixin on State<AASendPage> {
   /// 现改为查智能账户地址的真实链上余额。
   BigInt? nativeBalance;
 
+  Timer? _estimateDebounce;
+  int _estimateRequest = 0;
+
   void disposeLogic() {
+    _estimateDebounce?.cancel();
     toController.dispose();
     amountController.dispose();
     toFocusNode.dispose();
@@ -111,8 +115,35 @@ mixin _AASendLogicMixin on State<AASendPage> {
     );
   }
 
+  bool get _hasInput =>
+      toController.text.isNotEmpty && amountController.text.isNotEmpty;
+
+  /// Waits for a pause in typing, and blocks sending until the estimate that
+  /// belongs to the current input has arrived.
+  void onInputChanged() {
+    _estimateRequest++;
+    _estimateDebounce?.cancel();
+    setState(() => isEstimating = _hasInput);
+    if (!_hasInput) return;
+    _estimateDebounce = Timer(const Duration(milliseconds: 400), estimateGas);
+  }
+
+  Future<void> pickFromAddressBook() async {
+    final address = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AddressBookList(coinName: _chainSymbol()),
+      ),
+    );
+    if (!mounted || address == null) return;
+    toController.text = address;
+    onInputChanged();
+  }
+
   Future<void> estimateGas() async {
-    if (toController.text.isEmpty || amountController.text.isEmpty) return;
+    _estimateDebounce?.cancel();
+    final request = ++_estimateRequest;
+    if (!_hasInput) return;
 
     setState(() => isEstimating = true);
 
@@ -130,13 +161,13 @@ mixin _AASendLogicMixin on State<AASendPage> {
       final estimator = AAGasEstimator(bundler);
       final result = await estimator.estimate(estimationOp);
 
-      if (!mounted) return;
+      if (!mounted || request != _estimateRequest) return;
       setState(() {
         estimatedGas = result.totalGas;
         maxFeePerGas = BigInt.from(defaultMaxFeePerGas);
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || request != _estimateRequest) return;
       setState(() {
         estimatedGas = BigInt.from(150000);
         maxFeePerGas = BigInt.from(defaultMaxFeePerGas);
@@ -145,7 +176,9 @@ mixin _AASendLogicMixin on State<AASendPage> {
         SnackBar(content: Text(S.of(context).g_key_aa_gas_estimate_failed)),
       );
     } finally {
-      if (mounted) setState(() => isEstimating = false);
+      if (mounted && request == _estimateRequest) {
+        setState(() => isEstimating = false);
+      }
     }
   }
 

@@ -111,16 +111,14 @@ class _DeFiPositionsSectionState extends State<DeFiPositionsSection> {
             children: [
               Text(
                 S.of(context).g_audit_defi_positions,
-                style: AppTypography.body.copyWith(
-                  fontWeight: FontWeight.w600,
+                style: AppTypography.headline.copyWith(
                   color: AppColorTokens.of(context).textPrimary,
                 ),
               ),
               Text(
                 fmtUsd(portfolio.totalUsdValue),
-                style: AppTypography.body.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColorTokens.of(context).brand,
+                style: AppTypography.headline.copyWith(
+                  color: AppColorTokens.of(context).textPrimary,
                 ),
               ),
             ],

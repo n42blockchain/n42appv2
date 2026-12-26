@@ -34,6 +34,10 @@ class EnsAddressSection extends StatelessWidget {
           SizedBox(height: AppSpacing.space4),
           TextField(
             controller: controller,
+            // The whole address stays visible.
+            minLines: 1,
+            maxLines: 3,
+            keyboardType: TextInputType.text,
             decoration: InputDecoration(
               hintText: '0x...',
               prefixIcon: const Icon(
@@ -41,7 +45,7 @@ class EnsAddressSection extends StatelessWidget {
                 size: 20,
               ),
               border: OutlineInputBorder(
-                borderRadius: AppRadius.brMd,
+                borderRadius: AppRadius.brLg,
                 borderSide: BorderSide(
                   color: AppColorTokens.of(context).border,
                 ),
@@ -62,7 +66,7 @@ class EnsAddressSection extends StatelessWidget {
                     )
                   : null,
             ),
-            style: AppTypography.caption.copyWith(fontFamily: 'monospace'),
+            style: AppTypography.subheadline,
             onChanged: (_) => onChanged(),
           ),
         ],
@@ -120,13 +124,13 @@ class _RecordField extends StatelessWidget {
         decoration: InputDecoration(
           labelText: _labelFor(context, recordKey),
           prefixIcon: Icon(_iconFor(recordKey), size: 20),
-          border: OutlineInputBorder(borderRadius: AppRadius.brMd),
+          border: OutlineInputBorder(borderRadius: AppRadius.brLg),
           contentPadding: EdgeInsets.symmetric(
             horizontal: AppSpacing.space4,
             vertical: AppSpacing.space4,
           ),
         ),
-        style: AppTypography.bodySm,
+        style: AppTypography.body,
       ),
     );
   }
@@ -161,7 +165,7 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      AppCard(padding: EdgeInsets.all(AppSpacing.space4), child: child);
+      AppCard(padding: EdgeInsets.all(AppSpacing.space8), child: child);
 }
 
 class _SectionHeader extends StatelessWidget {

@@ -204,7 +204,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Should have horizontal scroll
-      expect(find.byType(ListView), findsOneWidget);
+      expect(find.byType(SingleChildScrollView), findsOneWidget);
 
       // Should show ENS icon
       expect(find.byIcon(Icons.alternate_email_rounded), findsOneWidget);

@@ -87,7 +87,7 @@ void main() {
     await tester.pumpWidget(
       wrapForTest(SwapAstPriceWidget(youPay: pay, getCoinModel: CoinModel())),
     );
-    expect(find.textContaining('??'), findsOneWidget);
+    expect(find.textContaining('—'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

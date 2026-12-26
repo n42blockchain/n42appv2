@@ -1414,14 +1414,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "2. Перейдите на вкладку NFT.",
     ),
     "g_key_burn_nft_step3": MessageLookupByLibrary.simpleMessage(
-      "3. Выберите NFT, который хотите записать.",
+      "3. Выберите NFT, который хотите сжечь",
     ),
     "g_key_burn_nft_step4": MessageLookupByLibrary.simpleMessage(
-      "4. Нажмите кнопку «Записать».",
+      "4. Нажмите кнопку «Сжечь»",
     ),
     "g_key_burn_nft_steps": MessageLookupByLibrary.simpleMessage("Шаги:"),
     "g_key_burn_nft_tip": MessageLookupByLibrary.simpleMessage(
-      "Чтобы записать NFT, перейдите на страницу сведений о NFT и нажмите кнопку «Записать».",
+      "Чтобы сжечь NFT, перейдите на страницу сведений о NFT и нажмите кнопку «Сжечь».",
     ),
     "g_key_chain_presets": MessageLookupByLibrary.simpleMessage(
       "Популярные сети (нажмите, чтобы заполнить)",
@@ -1991,10 +1991,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Не сохраняйте в небезопасных почтовых ящиках, блокнотах, облачных хранилищах или мессенджерах.",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "Используйте сетевую передачу",
+      "Не передавайте его по сети",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "Обязательно передавайте через сетевые инструменты. При перехвате хакерами это приведёт к невосполнимым финансовым потерям",
+      "Никогда не передавайте его через сетевые инструменты. Если он попадёт к хакерам, потери будут необратимы.",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage(
       "Используйте инструменты для хранения",
@@ -2076,13 +2076,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Подключить новое устройство",
     ),
     "g_key_hw_connect_new_keystone": MessageLookupByLibrary.simpleMessage(
-      "Воздушный зазор с Keystone (QR)",
+      "Подключить Keystone (QR)",
     ),
     "g_key_hw_connect_new_ledger": MessageLookupByLibrary.simpleMessage(
-      "Подключить Леджер (Bluetooth)",
+      "Подключить Ledger (Bluetooth)",
     ),
     "g_key_hw_connect_new_trezor": MessageLookupByLibrary.simpleMessage(
-      "Подключите Трезор (USB)",
+      "Подключить Trezor (USB)",
     ),
     "g_key_hw_connected": MessageLookupByLibrary.simpleMessage("Подключено"),
     "g_key_hw_connecting": MessageLookupByLibrary.simpleMessage(
@@ -2094,7 +2094,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_hw_go_back": MessageLookupByLibrary.simpleMessage("Назад"),
     "g_key_hw_import_failed": m24,
     "g_key_hw_keystone_connect_title": MessageLookupByLibrary.simpleMessage(
-      "Подключить Кистоун",
+      "Подключить Keystone",
     ),
     "g_key_hw_keystone_scan_request_hint": MessageLookupByLibrary.simpleMessage(
       "Отсканируйте этот QR-код с помощью устройства Keystone, чтобы подписать транзакцию.",
@@ -2103,9 +2103,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Наведите камеру на QR-код, отображаемый на вашем устройстве Keystone.",
     ),
     "g_key_hw_keystone_scan_response_title":
-        MessageLookupByLibrary.simpleMessage(
-          "Сканировать трапецеидальную подпись",
-        ),
+        MessageLookupByLibrary.simpleMessage("Сканировать подпись Keystone"),
     "g_key_hw_keystone_scan_xpub_hint": MessageLookupByLibrary.simpleMessage(
       "Отсканируйте QR-код на своем устройстве Keystone, чтобы импортировать учетные записи.",
     ),
@@ -2149,7 +2147,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Не удалось подключиться к Трезору. Убедитесь, что USB подключен.",
     ),
     "g_key_hw_trezor_connect_title": MessageLookupByLibrary.simpleMessage(
-      "Подключить Трезор",
+      "Подключить Trezor",
     ),
     "g_key_hw_trezor_connected": MessageLookupByLibrary.simpleMessage(
       "Трезор успешно подключился",
@@ -2298,9 +2296,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_nft_balance": MessageLookupByLibrary.simpleMessage("Баланс"),
     "g_key_nft_burn_confirm": MessageLookupByLibrary.simpleMessage(
-      "Это действие необратимо. NFT будет отправлен на адрес записи.",
+      "Это действие необратимо. NFT будет отправлен на адрес сжигания.",
     ),
-    "g_key_nft_burn_title": MessageLookupByLibrary.simpleMessage("Запись NFT"),
+    "g_key_nft_burn_title": MessageLookupByLibrary.simpleMessage("Сжечь NFT"),
     "g_key_nft_collection": MessageLookupByLibrary.simpleMessage("Коллекция"),
     "g_key_nft_contract": MessageLookupByLibrary.simpleMessage("Контракт"),
     "g_key_nft_description": MessageLookupByLibrary.simpleMessage("Описание"),
@@ -2374,7 +2372,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Обнаружен высокий риск",
     ),
     "g_key_security_goplus_powered_by": MessageLookupByLibrary.simpleMessage(
-      "ГоПлюс",
+      "GoPlus",
     ),
     "g_key_security_goplus_safe": MessageLookupByLibrary.simpleMessage(
       "Контракт проверен, безопасен",
@@ -4142,7 +4140,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Войдите в свой аккаунт в социальной сети, чтобы создать безопасный MPC-кошелёк. Ваш закрытый ключ делится на зашифрованные части — не нужно беспокоиться о потере семантической фразы.",
     ),
     "g_ui_mpc_no_phrase": MessageLookupByLibrary.simpleMessage(
-      "Семейная фраза не требуется",
+      "Сид-фраза не требуется",
     ),
     "g_ui_mpc_security": MessageLookupByLibrary.simpleMessage(
       "Работает на основе MPC-TSS. Ваш ключ делится на 3 зашифрованные части, распределённые между вашим устройством, нашими серверами и резервной копией восстановления.",

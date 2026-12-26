@@ -156,7 +156,7 @@ class _EnsCreateSubdomainSheetState extends State<EnsCreateSubdomainSheet> {
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(AppSpacing.space6),
+          padding: EdgeInsets.all(AppSpacing.space8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -216,7 +216,8 @@ class _EnsCreateSubdomainSheetState extends State<EnsCreateSubdomainSheet> {
         '$label.${widget.parentName}',
         style: AppTypography.bodySm.copyWith(
           fontWeight: FontWeight.w600,
-          color: widget.domainChain.color,
+          color: AppColorTokens.of(context)
+              .textOnTintOf(widget.domainChain.color),
         ),
       ),
     );
@@ -233,7 +234,7 @@ class _EnsCreateSubdomainSheetState extends State<EnsCreateSubdomainSheet> {
         hintText: S.of(context).g_key_ens_subdomain_label_hint,
         errorText: _labelError,
         border: OutlineInputBorder(
-          borderRadius: AppRadius.brMd,
+          borderRadius: AppRadius.brLg,
           borderSide: BorderSide(color: AppColorTokens.of(context).border),
         ),
         suffixText: '.${widget.parentName}',
@@ -254,11 +255,11 @@ class _EnsCreateSubdomainSheetState extends State<EnsCreateSubdomainSheet> {
         hintText: S.of(context).g_key_ens_subdomain_owner_hint,
         errorText: _ownerError,
         border: OutlineInputBorder(
-          borderRadius: AppRadius.brMd,
+          borderRadius: AppRadius.brLg,
           borderSide: BorderSide(color: AppColorTokens.of(context).border),
         ),
       ),
-      style: AppTypography.caption,
+      style: AppTypography.subheadline,
     );
   }
 

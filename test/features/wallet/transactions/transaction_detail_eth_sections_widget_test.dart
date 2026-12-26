@@ -408,4 +408,64 @@ void main() {
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
+
+  testWidgets('contract creation without a recipient still loads', (
+    tester,
+  ) async {
+    _setPhoneViewport(tester);
+    await tester.pumpWidget(
+      _app(
+        TransactionDetailEth(
+          _coin(),
+          _hash,
+          recordLoaderForTesting: (_, _) async => [_record()],
+          transactionLookupForTesting: (
+            hash, {
+            required coinType,
+            required isTest,
+          }) async => _result({...tx(hash), 'to': null}),
+          receiptLookupForTesting: (
+            _, {
+            required coinType,
+            required isTest,
+          }) async => _result({'status': '0x1'}),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Success'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('receipt polling pauses while the app is in the background', (
+    tester,
+  ) async {
+    var calls = 0;
+    await mountReceipt(tester, (_, {required coinType, required isTest}) async {
+      calls++;
+      return _result({'status': '0x1'});
+    });
+    expect(calls, 1);
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pump(const Duration(minutes: 1));
+    expect(calls, 1);
+    for (final state in [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    expect(calls, 2);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 }

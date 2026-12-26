@@ -44,7 +44,7 @@ void main() {
     final l10n = await openPage(tester, []);
 
     expect(find.text(l10n.g_key_nft_no_items), findsOneWidget);
-    expect(find.text('0 selected'), findsOneWidget);
+    expect(find.text('0/0'), findsOneWidget);
     expect(
       tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
       isNull,
@@ -72,7 +72,7 @@ void main() {
     expect(find.text('Missing contract'), findsNothing);
     expect(find.text('Missing token id'), findsNothing);
     expect(find.text('Unsupported standard'), findsNothing);
-    expect(find.text('0/2 submitted'), findsOneWidget);
+    expect(find.text('0/2'), findsOneWidget);
     expect(find.text(l10n.g_key_41), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -88,7 +88,7 @@ void main() {
     // The same copy is also the field's placeholder, so validation produces
     // the second visible instance as the inline error.
     expect(find.text(l10n.g_key_41), findsNWidgets(2));
-    expect(find.text('0/1 submitted'), findsOneWidget);
+    expect(find.text('0/1'), findsOneWidget);
     expect(find.byIcon(Icons.sync), findsNothing);
     expect(find.byIcon(Icons.check_circle), findsNothing);
     expect(tester.takeException(), isNull);

@@ -209,6 +209,33 @@ void main() {
     );
   }
 
+  testWidgets('an unlimited approval is flagged and its payload is not cut', (
+    tester,
+  ) async {
+    final data = '0x095ea7b3${'1' * 64}${'f' * 64}${'0' * 600}';
+    final provider = _Provider()
+      ..walletConnectState = WalletConnectState.transactionOK
+      ..actionDataMap = {
+        'signType': 'transaction',
+        'network': 'Sepolia',
+        'from': '0x1111',
+        'to': '0x2222',
+        'data': data,
+        'value': '0x14d1120d7b160000', // 1.5 * 10^18
+      };
+    await mount(tester, provider);
+    expect(tester.takeException(), isNull);
+    expect(find.text(S.current.g_tx_risk_danger), findsOneWidget);
+    expect(find.text('1.5'), findsOneWidget);
+    expect(find.text(S.current.g_key_78).hitTestable(), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text(data),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(tester.widget<Text>(find.text(data)).maxLines, isNull);
+  });
+
   testWidgets('loading overlay intercepts the underlying disconnect control', (
     tester,
   ) async {

@@ -38,19 +38,21 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
     super.initState();
     _orderModel = widget.orderModel;
     final int tsMs = (_orderModel.created ?? 0) * 1000;
-    createStr = dformat.formatDate(DateTime.fromMillisecondsSinceEpoch(tsMs), [
-      dformat.yyyy,
-      '/',
-      dformat.mm,
-      '/',
-      dformat.dd,
-      ' ',
-      dformat.am,
-      ' ',
-      dformat.hh,
-      ':',
-      dformat.nn,
-    ]);
+    createStr = tsMs == 0
+        ? '—'
+        : dformat.formatDate(DateTime.fromMillisecondsSinceEpoch(tsMs), [
+            dformat.yyyy,
+            '/',
+            dformat.mm,
+            '/',
+            dformat.dd,
+            ' ',
+            dformat.am,
+            ' ',
+            dformat.hh,
+            ':',
+            dformat.nn,
+          ]);
     _loadOrderDetail();
   }
 
@@ -114,96 +116,95 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
 
   Widget processingWidget() {
     final tokens = AppColorTokens.of(context);
-    final mainText = tokens.textPrimary;
-    final subtitle = tokens.textSubtitle;
-    final divider = tokens.border;
     final int state = _orderModel.orderState ?? 0;
     final String pair =
         "${_orderModel.payCoin ?? 'USDT'}/${_orderModel.type == 1 ? "NFT" : CoinType.N.name}";
+    final num? orderNum = _orderModel.orderNum;
 
-    return Padding(
+    return ListView(
       padding: EdgeInsets.all(AppSpacing.space8),
-      child: Column(
-        children: [
-          Padding(
-            padding: EdgeInsets.only(bottom: AppSpacing.space12),
-            child: AppCard(
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.space6,
-                vertical: AppSpacing.space4,
+      children: [
+        AppCard(
+          padding: EdgeInsets.all(AppSpacing.space8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                pair,
+                style: AppTypography.bodySm.copyWith(
+                  color: tokens.textSecondary,
+                ),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        pair,
-                        style: AppTypography.body.copyWith(color: mainText),
-                      ),
-                      Expanded(
-                        child: Text(
-                          "+${_orderModel.orderNum}",
-                          style: AppTypography.body.copyWith(color: mainText),
-                          textAlign: TextAlign.right,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    runSpacing: AppSpacing.space2,
-                    children: [
-                      Text(
-                        createStr,
-                        style: AppTypography.caption.copyWith(color: subtitle),
-                      ),
-                      AppBadge(
-                        label: stateStr,
-                        tone: stateTone,
-                        icon: iconData,
-                      ),
-                    ],
-                  ),
-                ],
+              SizedBox(height: AppSpacing.space2),
+              Text(
+                orderNum == null ? '—' : '+$orderNum',
+                style: AppTypography.displayLg.copyWith(
+                  color: tokens.textPrimary,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
-            ),
+              SizedBox(height: AppSpacing.space6),
+              AppBadge(label: stateStr, tone: stateTone, icon: iconData),
+              SizedBox(height: AppSpacing.space4),
+              Text(
+                createStr,
+                style: AppTypography.bodySm.copyWith(
+                  color: tokens.textSecondary,
+                ),
+              ),
+            ],
           ),
-          SizedBox(
-            height: 150.0,
-            width: double.infinity,
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 20.0,
-                  child: Column(
-                    children: [
-                      _stepIcon(state >= 3, divider),
-                      _stepDivider(divider),
-                      _stepIcon(state == 3 || state == 4, divider),
-                      _stepDivider(divider),
-                      Padding(
-                        padding: EdgeInsets.only(bottom: AppSpacing.space4),
-                        child: _stepIconRaw(state == 5, divider),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(width: AppSpacing.space8),
+        ),
+        SizedBox(height: AppSpacing.space6),
+        AppCard(
+          padding: EdgeInsets.all(AppSpacing.space8),
+          child: Column(
+            children: [
+              _step(_orderModel.payCoin ?? 'USDT', state >= 3),
+              _step(S.of(context).g_swap_key_35, state == 3 || state == 4),
+              _step(S.of(context).g_key_191, state == 5, last: true),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _step(String title, bool completed, {bool last = false}) {
+    final tokens = AppColorTokens.of(context);
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Column(
+            children: [
+              Icon(
+                completed ? Icons.check_circle : Icons.radio_button_unchecked,
+                color: completed ? tokens.success : tokens.textSubtitle,
+                size: 20.0,
+              ),
+              if (!last)
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      pRowWidget(_orderModel.payCoin ?? 'USDT'),
-                      SizedBox(height: AppSpacing.space16),
-                      pRowWidget("Swap"),
-                      SizedBox(height: AppSpacing.space16),
-                      pRowWidget(S.of(context).g_key_191),
-                    ],
+                  child: VerticalDivider(
+                    width: 20.0,
+                    thickness: 1,
+                    color: tokens.border,
                   ),
                 ),
-              ],
+            ],
+          ),
+          SizedBox(width: AppSpacing.space6),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: last ? 0 : AppSpacing.space12),
+              child: Text(
+                title,
+                style: AppTypography.bodySm.copyWith(
+                  color: completed ? tokens.textPrimary : tokens.textSecondary,
+                  fontWeight: completed ? FontWeight.w600 : null,
+                ),
+              ),
             ),
           ),
         ],
@@ -211,138 +212,89 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
     );
   }
 
-  Widget _stepIcon(bool completed, Color dividerColor) {
-    return SizedBox(
-      height: 20.0,
-      width: 20.0,
-      child: _stepIconRaw(completed, dividerColor),
-    );
-  }
-
-  Widget _stepIconRaw(bool completed, Color dividerColor) {
-    return Icon(
-      completed ? Icons.check_circle : Icons.radio_button_unchecked,
-      color: completed ? AppColorTokens.of(context).success : dividerColor,
-      size: 20.0,
-    );
-  }
-
-  Expanded _stepDivider(Color color) {
-    return Expanded(
-      child: VerticalDivider(
-        width: 20.0,
-        indent: 0,
-        endIndent: 0,
-        color: color,
-      ),
-    );
-  }
-
-  Widget pRowWidget(String title) {
-    return Expanded(
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: Text(
-          title,
-          style: AppTypography.body.copyWith(
-            color: AppColorTokens.of(context).textPrimary,
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget successWidget() {
-    final mainText = AppColorTokens.of(context).textPrimary;
+    final tokens = AppColorTokens.of(context);
     final s = S.of(context);
+    String known(num? value) => value == null ? '—' : '$value';
 
-    return Column(
+    return ListView(
+      padding: EdgeInsets.all(AppSpacing.space8),
       children: [
-        Container(
-          height: 150.0,
-          alignment: Alignment.bottomCenter,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-                child: RichText(
-                  text: TextSpan(
-                    text: '${_orderModel.orderPrice}',
-                    style: AppTypography.titleLg.copyWith(color: mainText),
-                    children: [
-                      TextSpan(
-                        text: CoinType.N.name,
-                        style: AppTypography.caption.copyWith(color: mainText),
-                      ),
-                    ],
+        SizedBox(height: AppSpacing.space8),
+        Center(
+          child: Text.rich(
+            TextSpan(
+              text: known(_orderModel.orderPrice),
+              style: AppTypography.displayXl.copyWith(
+                color: tokens.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+              children: [
+                TextSpan(
+                  text: CoinType.N.name,
+                  style: AppTypography.bodySm.copyWith(
+                    color: tokens.textPrimary,
                   ),
                 ),
-              ),
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-                child: AppBadge(
-                  label: stateStr,
-                  tone: stateTone,
-                  icon: iconData,
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: AppSpacing.space2,
-                  horizontal: 100.0,
-                ),
-                child: Text(
-                  s.g_key_tran_6,
-                  style: AppTypography.caption.copyWith(color: mainText),
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-        Divider(
-          height: AppSpacing.space16,
-          color: AppColorTokens.of(context).border,
+        SizedBox(height: AppSpacing.space4),
+        Center(
+          child: AppBadge(label: stateStr, tone: stateTone, icon: iconData),
         ),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+        SizedBox(height: AppSpacing.space4),
+        Text(
+          s.g_key_tran_6,
+          style: AppTypography.bodySm.copyWith(color: tokens.textSecondary),
+          textAlign: TextAlign.center,
+        ),
+        SizedBox(height: AppSpacing.space12),
+        AppCard(
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.space8,
+            vertical: AppSpacing.space6,
+          ),
           child: Column(
             children: [
               _rowWidget(
                 s.g_key_tran_7,
-                "${_orderModel.payNum} ${_orderModel.payCoin ?? 'USDT'}",
+                "${known(_orderModel.payNum)} ${_orderModel.payCoin ?? 'USDT'}",
               ),
               _rowWidget(
                 s.g_key_tran_8,
-                "${_orderModel.orderNum} ${CoinType.N.name}",
+                "${known(_orderModel.orderNum)} ${CoinType.N.name}",
               ),
               _rowWidget(s.g_key_wallet_k25, createStr),
             ],
           ),
         ),
-        const Spacer(),
       ],
     );
   }
 
   Widget _rowWidget(String title, String value) {
+    final tokens = AppColorTokens.of(context);
     return Padding(
       padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: AppTypography.body.copyWith(
-              color: AppColorTokens.of(context).textSecondary,
-            ),
-          ),
           Expanded(
             child: Text(
+              title,
+              style: AppTypography.bodySm.copyWith(color: tokens.textSecondary),
+            ),
+          ),
+          SizedBox(width: AppSpacing.space4),
+          Expanded(
+            flex: 2,
+            child: Text(
               value,
-              style: AppTypography.body.copyWith(
-                color: AppColorTokens.of(context).textPrimary,
+              style: AppTypography.bodySm.copyWith(
+                color: tokens.textPrimary,
+                fontWeight: FontWeight.w600,
               ),
               textAlign: TextAlign.end,
             ),

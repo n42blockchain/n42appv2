@@ -299,46 +299,41 @@ class _GoLivePageState extends State<GoLivePage> {
             ),
           ),
           Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.videocam,
-                  color: AppColorTokens.onOverlaySecondary,
-                  size: 64,
-                ),
-                SizedBox(height: AppSpacing.space12),
-                if (_error != null) ...[
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppSpacing.space12,
-                    ),
-                    child: Text(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.space12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.videocam,
+                    color: AppColorTokens.onOverlaySecondary,
+                    size: 64,
+                  ),
+                  if (_error != null) ...[
+                    SizedBox(height: AppSpacing.space8),
+                    Text(
                       _error!,
                       textAlign: TextAlign.center,
                       style: AppTypography.body.copyWith(
                         color: AppColorTokens.dangerOnOverlay,
                       ),
                     ),
-                  ),
-                  SizedBox(height: AppSpacing.space8),
+                  ],
                 ],
-                FilledButton.icon(
-                  onPressed: _starting ? null : _startLive,
-                  icon: _starting
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.fiber_manual_record),
-                  label: Text(
-                    _starting
-                        ? S.of(context).g_ui3_live_starting
-                        : S.of(context).g_ui3_live_start,
-                  ),
-                ),
-              ],
+              ),
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: EdgeInsets.all(AppSpacing.space8),
+              child: AppButton(
+                label: _starting
+                    ? S.of(context).g_ui3_live_starting
+                    : S.of(context).g_ui3_live_start,
+                loading: _starting,
+                onPressed: _starting ? null : _startLive,
+              ),
             ),
           ),
         ],
@@ -361,35 +356,38 @@ class _GoLivePageState extends State<GoLivePage> {
         if (_roomId != null) GiftOverlay(roomId: _roomId!),
 
         // 顶部：roomId（可分享）+ 在线人数 + 结束
-        SafeArea(
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space4,
-              vertical: AppSpacing.space2,
-            ),
-            child: Row(
-              children: [
-                Expanded(child: _RoomIdChip(roomId: _roomId ?? '')),
-                if (_roomId != null) _EarningsBadge(roomId: _roomId!),
-                if (_video.listenable != null)
-                  ListenableBuilder(
-                    listenable: _video.listenable!,
-                    builder: (context, _) => OnlineBadge(
-                      count: _video.participantCount,
-                      margin: EdgeInsets.symmetric(
-                        horizontal: AppSpacing.space4,
+        Align(
+          alignment: Alignment.topCenter,
+          child: SafeArea(
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.space4,
+                vertical: AppSpacing.space2,
+              ),
+              child: Row(
+                children: [
+                  Expanded(child: _RoomIdChip(roomId: _roomId ?? '')),
+                  if (_roomId != null) _EarningsBadge(roomId: _roomId!),
+                  if (_video.listenable != null)
+                    ListenableBuilder(
+                      listenable: _video.listenable!,
+                      builder: (context, _) => OnlineBadge(
+                        count: _video.participantCount,
+                        margin: EdgeInsets.symmetric(
+                          horizontal: AppSpacing.space4,
+                        ),
                       ),
                     ),
+                  IconButton(
+                    tooltip: S.of(context).g_ui3_live_end,
+                    icon: const Icon(
+                      Icons.stop_circle,
+                      color: AppColorTokens.dangerOnOverlay,
+                    ),
+                    onPressed: _endLive,
                   ),
-                IconButton(
-                  tooltip: S.of(context).g_ui3_live_end,
-                  icon: const Icon(
-                    Icons.stop_circle,
-                    color: AppColorTokens.dangerOnOverlay,
-                  ),
-                  onPressed: _endLive,
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -618,7 +616,7 @@ class _EarningsBadge extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final earnings = ref.watch(giftEarningsProvider(roomId)).asData?.value ?? 0;
+    final earnings = ref.watch(giftEarningsProvider(roomId)).asData?.value;
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.space4,
@@ -638,7 +636,7 @@ class _EarningsBadge extends ConsumerWidget {
           ),
           SizedBox(width: AppSpacing.space2),
           Text(
-            '$earnings',
+            '${earnings ?? '—'}',
             style: AppTypography.captionSm.copyWith(
               color: AppColorTokens.onOverlayPrimary,
             ),

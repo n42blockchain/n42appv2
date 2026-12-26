@@ -5,12 +5,14 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/earn/provider/earn_provider.dart';
 import 'package:n42_wallet/features/earn/pages/earn_page_logic.dart';
 import 'package:n42_wallet/features/earn/pages/earn_page_widgets.dart';
 import 'package:n42_wallet/features/earn/pages/earn_page_sections.dart';
 import 'package:n42_wallet/features/earn/pages/earn_page_products.dart';
+import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/features/widgets/app_home_top_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 
@@ -44,48 +46,45 @@ class _EarnPageState extends ConsumerState<EarnPage>
   @override
   Widget build(BuildContext context) {
     final earnState = ref.watch(earnProvider);
+    // The page stays alive in the home tabs: follow wallet switches, so one
+    // wallet's positions are never shown for another.
+    ref.listen(
+      wapBridgeProvider.select(
+        (w) => EarnPageLogicMixin.stakingAccounts(w.coinList),
+      ),
+      (previous, next) => previous?.address == next.address
+          ? updateStakedPrices()
+          : loadStakedData(),
+    );
+    final gap = SizedBox(height: AppSpacing.space12);
     return Scaffold(
       body: SafeArea(
         child: RefreshIndicator(
-          onRefresh: () async {
-            loadStakedData();
-            await ref.read(earnProvider.notifier).refreshApys();
-          },
-          child: CustomScrollView(
+          onRefresh: () => Future.wait([
+            loadStakedData(),
+            ref.read(earnProvider.notifier).refreshApys(),
+          ]),
+          child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              // 顶部栏
-              SliverToBoxAdapter(
-                child: AppHomeTopBar(
-                  title: S.of(context).g_key_earn_title,
-                  onLeftImageClick: () {
-                    Scaffold.of(context).openDrawer();
-                  },
-                  onLeftImageUri: "assets/img/menu.png",
-                ),
+            children: [
+              AppHomeTopBar(
+                title: S.of(context).g_key_earn_title,
+                onLeftImageClick: () => Scaffold.of(context).openDrawer(),
+                onLeftImageUri: "assets/img/menu.png",
               ),
-
-              // 总收益卡片
-              SliverToBoxAdapter(child: buildEarningsCard(context, earnState)),
-
-              // 主要功能区
-              SliverToBoxAdapter(child: buildMainFeatures(context, earnState)),
-
-              // 快捷工具区
-              SliverToBoxAdapter(child: buildQuickTools(context)),
-
-              // 已质押/活跃产品（始终显示，空时展示引导入口）
-              SliverToBoxAdapter(
-                child: buildActiveProducts(context, earnState),
-              ),
-
-              // 推荐产品（实时 APY）
-              SliverToBoxAdapter(
-                child: buildRecommendedProducts(context, earnState),
-              ),
-
-              // 底部间距
-              SliverToBoxAdapter(child: SizedBox(height: 60.0)),
+              SizedBox(height: AppSpacing.space6),
+              buildEarningsCard(context, earnState, onRetry: loadStakedData),
+              SizedBox(height: AppSpacing.space8),
+              buildMainFeatures(context, earnState),
+              gap,
+              buildRecommendedProducts(context, earnState),
+              gap,
+              buildActiveProducts(context, earnState, onRetry: loadStakedData),
+              gap,
+              buildMoreFeatures(context),
+              gap,
+              buildQuickTools(context),
+              SizedBox(height: AppSpacing.space16),
             ],
           ),
         ),

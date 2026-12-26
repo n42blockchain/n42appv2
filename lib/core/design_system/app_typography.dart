@@ -23,6 +23,15 @@ abstract final class AppTypography {
     letterSpacing: tracking,
   );
 
+  /// The one leading amount of an overview page. Digits share one width so a
+  /// refreshed value does not shift.
+  static TextStyle get hero => _style(
+    44,
+    52,
+    -0.5,
+    FontWeight.w700,
+  ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+
   static TextStyle get displayXl => _style(34, 41, 0.38, FontWeight.w700);
   static TextStyle get displayLg => _style(28, 34, 0.36);
   static TextStyle get titleLg => _style(22, 28, 0.35);

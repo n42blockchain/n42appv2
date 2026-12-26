@@ -1951,10 +1951,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "کسی بھی میل باکس، نوٹ پیڈ، نیٹ ورک ڈسک یا چیٹ سافٹ ویئر میں محفوظ نہ کریں جو محفوظ نہ ہو۔",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "براہ کرم نیٹ ورک ٹرانسمیشن کا استعمال کریں۔",
+      "اسے نیٹ ورک پر نہ بھیجیں",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "براہ کرم اسے نیٹ ورک ٹولز کے ذریعے منتقل کرنا یقینی بنائیں، ایک بار جب ہیکرز اسے حاصل کر لیں تو اس سے ناقابل تلافی معاشی نقصان ہو گا۔",
+      "اسے کبھی بھی نیٹ ورک ٹولز کے ذریعے نہ بھیجیں۔ ہیکرز کو مل جائے تو نقصان پورا نہیں ہو سکتا۔",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage(
       "بچانے کے لیے ٹولز استعمال کریں۔",
@@ -2034,13 +2034,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "نیا آلہ مربوط کریں۔",
     ),
     "g_key_hw_connect_new_keystone": MessageLookupByLibrary.simpleMessage(
-      "Keystone (QR) کے ساتھ ایئر گیپ",
+      "Keystone کو جوڑیں (QR)",
     ),
     "g_key_hw_connect_new_ledger": MessageLookupByLibrary.simpleMessage(
-      "کنیکٹ لیجر (بلوٹوتھ)",
+      "Ledger کو جوڑیں (Bluetooth)",
     ),
     "g_key_hw_connect_new_trezor": MessageLookupByLibrary.simpleMessage(
-      "Trezor (USB) سے جڑیں",
+      "Trezor کو جوڑیں (USB)",
     ),
     "g_key_hw_connected": MessageLookupByLibrary.simpleMessage("جڑا ہوا"),
     "g_key_hw_connecting": MessageLookupByLibrary.simpleMessage(
@@ -2052,7 +2052,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_hw_go_back": MessageLookupByLibrary.simpleMessage("واپس جاؤ"),
     "g_key_hw_import_failed": m24,
     "g_key_hw_keystone_connect_title": MessageLookupByLibrary.simpleMessage(
-      "کی اسٹون کو جوڑیں۔",
+      "Keystone کو جوڑیں",
     ),
     "g_key_hw_keystone_scan_request_hint": MessageLookupByLibrary.simpleMessage(
       "لین دین پر دستخط کرنے کے لیے اس QR کوڈ کو اپنے Keystone ڈیوائس سے اسکین کریں۔",
@@ -2062,7 +2062,7 @@ class MessageLookup extends MessageLookupByLibrary {
           "اپنے کی اسٹون ڈیوائس پر دکھائے جانے والے QR کوڈ کی طرف اپنے کیمرے کو پوائنٹ کریں۔",
         ),
     "g_key_hw_keystone_scan_response_title":
-        MessageLookupByLibrary.simpleMessage("کی اسٹون دستخط اسکین کریں۔"),
+        MessageLookupByLibrary.simpleMessage("Keystone دستخط اسکین کریں"),
     "g_key_hw_keystone_scan_xpub_hint": MessageLookupByLibrary.simpleMessage(
       "اکاؤنٹس درآمد کرنے کے لیے اپنے Keystone ڈیوائس سے QR کوڈ اسکین کریں۔",
     ),
@@ -2108,7 +2108,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Trezor سے منسلک ہونے میں ناکام۔ یقینی بنائیں کہ USB منسلک ہے۔",
     ),
     "g_key_hw_trezor_connect_title": MessageLookupByLibrary.simpleMessage(
-      "Trezor کو جوڑیں۔",
+      "Trezor کو جوڑیں",
     ),
     "g_key_hw_trezor_connected": MessageLookupByLibrary.simpleMessage(
       "Trezor کامیابی سے منسلک ہو گیا۔",
@@ -2333,7 +2333,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "ہائی رسک کا پتہ چلا",
     ),
     "g_key_security_goplus_powered_by": MessageLookupByLibrary.simpleMessage(
-      "گو پلس",
+      "GoPlus",
     ),
     "g_key_security_goplus_safe": MessageLookupByLibrary.simpleMessage(
       "کنٹریکٹ تصدیق شدہ محفوظ",

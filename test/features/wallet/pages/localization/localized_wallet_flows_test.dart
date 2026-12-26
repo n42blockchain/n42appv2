@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/wallet/pages/batch_transfer/csv_import_page.dart';
@@ -88,10 +89,18 @@ void main() {
           'address,amount\n0xINVALID,1',
         );
         await tester.pumpAndSettle();
-        await tester.tap(find.text(s.g_ui_import_valid(1)));
+        // The row is flagged while typing and not counted as importable.
+        expect(find.text(s.g_key_batch_invalid_address(2)), findsOneWidget);
+        await tester.tap(find.text(s.g_ui_import_valid(0)));
         await tester.pumpAndSettle();
         expect(find.text(s.g_ui_validation_issues), findsOneWidget);
-        expect(find.text(s.g_key_batch_invalid_address(2)), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(AppDialog),
+            matching: find.text(s.g_key_batch_invalid_address(2)),
+          ),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
       },
     );

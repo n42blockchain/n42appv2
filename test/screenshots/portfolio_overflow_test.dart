@@ -1,7 +1,7 @@
 // Copyright 2021-2026 N42 Inc. All rights reserved.
 //
 // portfolio 模块在 2026-06-19 做了「整模块均匀 2× 放大」（原半尺寸 -> 设计基准）。
-// 放大后紧凑行存在溢出风险（HoldingRow 三列、MoverRow 右两段、SummaryCard 并排）。
+// 放大后紧凑行存在溢出风险（HoldingRow 三列、MoverRow 右两段、PortfolioSummary）。
 // 本测试在【窄屏 360 宽】+【双主题】下用【最坏数据】（超长 symbol / 大金额）pump
 // 这些行，断言无 RenderFlex 溢出；同时落盘 PNG 到 out/ 供人工目检。
 //
@@ -123,61 +123,27 @@ Future<Object?> _renderRow(
 void main() {
   setUpAll(_loadFont);
 
-  Widget holding(Color text) => HoldingRow(
-    record: _worstRecord,
-    rank: 11,
-    totalValue: 1300000,
-    pnlFn: calcPnl,
-    fmtUsd: fmtUsd,
-    accentColor: text,
-    textColor: text,
-    sliceColor: portfolioSliceColors.first,
-  );
+  const holding = HoldingRow(record: _worstRecord, totalValue: 1300000);
 
-  Widget mover(Color text) => MoverRow(
+  const mover = MoverRow(
     label: 'Top Losers / 最大跌幅',
-    records: const [_worstRecord, _worstRecord, _worstRecord],
-    pnlFn: calcPnl,
-    fmtUsd: fmtUsd,
-    textColor: text,
+    records: [_worstRecord, _worstRecord, _worstRecord],
   );
 
-  Widget summaries(Color text, Color bg) => Row(
-    children: [
-      Expanded(
-        child: SummaryCard(
-          label: '24h 变化',
-          value: '-\$1,234,567.89',
-          subValue: '-98.76%',
-          valueColor: text,
-          itemBg: bg,
-          textColor: text,
-          icon: Icons.trending_down,
-        ),
-      ),
-      SizedBox(width: 12),
-      Expanded(
-        child: SummaryCard(
-          label: '总成本',
-          value: '\$9,876,543.21',
-          subValue: '+12.34%',
-          valueColor: text,
-          itemBg: bg,
-          textColor: text,
-          icon: Icons.savings_outlined,
-        ),
-      ),
-    ],
+  const summary = PortfolioSummary(
+    totalValue: 9876543.21,
+    change: -1234567.89,
+    changePercent: -98.76,
+    unpriced: 2,
   );
 
   for (final dark in [false, true]) {
     final mode = dark ? 'dark' : 'light';
 
     testWidgets('HoldingRow no overflow ($mode)', (tester) async {
-      final text = dark ? Colors.white : Colors.black;
       final ex = await _renderRow(
         tester,
-        holding(text),
+        holding,
         'portfolio_holding_$mode',
         dark: dark,
       );
@@ -185,26 +151,23 @@ void main() {
     });
 
     testWidgets('MoverRow no overflow ($mode)', (tester) async {
-      final text = dark ? Colors.white : Colors.black;
       final ex = await _renderRow(
         tester,
-        mover(text),
+        mover,
         'portfolio_mover_$mode',
         dark: dark,
       );
       expect(ex, isNull, reason: 'MoverRow overflow in $mode: $ex');
     });
 
-    testWidgets('SummaryCard pair no overflow ($mode)', (tester) async {
-      final text = dark ? Colors.white : Colors.black;
-      final bg = dark ? const Color(0xFF16181F) : const Color(0xFFFFFFFF);
+    testWidgets('PortfolioSummary no overflow ($mode)', (tester) async {
       final ex = await _renderRow(
         tester,
-        summaries(text, bg),
+        summary,
         'portfolio_summary_$mode',
         dark: dark,
       );
-      expect(ex, isNull, reason: 'SummaryCard overflow in $mode: $ex');
+      expect(ex, isNull, reason: 'PortfolioSummary overflow in $mode: $ex');
     });
   }
 }

@@ -9,6 +9,8 @@ import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/earn/provider/earn_provider.dart';
 import 'package:n42_wallet/features/staking/models/staking_models.dart';
+import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
+import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/pages/ast_swap/swap_ast_home.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
@@ -20,41 +22,45 @@ mixin EarnPageLogicMixin on ConsumerState<EarnPage> {
   static final _trailingZeros = RegExp(r'0+$');
   static final _trailingDot = RegExp(r'\.$');
 
-  void loadStakedData() {
-    final wap = ref.read(wapBridgeProvider);
-    String? ethAddr, solAddr, atomAddr;
-    double ethPrice = 0.0, solPrice = 0.0, atomPrice = 0.0;
-    for (final cm in wap.coinList) {
-      final coinType = cm.coin['coinType'] as String? ?? '';
-      final addr = cm.address?.toString() ?? '';
-      if (addr.isEmpty) continue;
-      if (coinType == 'ETH' && ethAddr == null) {
-        ethAddr = addr;
-        ethPrice = cm.coinPrice;
-      }
-      if (coinType == 'SOL' && solAddr == null) {
-        solAddr = addr;
-        solPrice = cm.coinPrice;
-      }
-      if (coinType == 'ATOM' && atomAddr == null) {
-        atomAddr = addr;
-        atomPrice = cm.coinPrice;
-      }
-    }
+  /// First address and price per staking chain, in ETH / SOL / ATOM order.
+  /// Records compare by value, so `select` on it only fires on real changes.
+  static ({(String?, String?, String?) address, (double, double, double) price})
+  stakingAccounts(List<CoinModel> coins) {
+    CoinModel? find(String coinType) => coins
+        .where(
+          (cm) =>
+              cm.config.coinType == coinType &&
+              (cm.address?.toString() ?? '').isNotEmpty,
+        )
+        .firstOrNull;
+    final eth = find('ETH'), sol = find('SOL'), atom = find('ATOM');
+    return (
+      address: (
+        eth?.address?.toString(),
+        sol?.address?.toString(),
+        atom?.address?.toString(),
+      ),
+      price: (eth?.coinPrice ?? 0, sol?.coinPrice ?? 0, atom?.coinPrice ?? 0),
+    );
+  }
+
+  void updateStakedPrices() {
+    final (eth, sol, atom) = stakingAccounts(
+      ref.read(wapBridgeProvider).coinList,
+    ).price;
     ref
         .read(earnProvider.notifier)
-        .updateCoinPrices(
-          ethPrice: ethPrice,
-          solPrice: solPrice,
-          atomPrice: atomPrice,
-        );
-    ref
+        .updateCoinPrices(ethPrice: eth, solPrice: sol, atomPrice: atom);
+  }
+
+  Future<void> loadStakedData() {
+    updateStakedPrices();
+    final (eth, sol, atom) = stakingAccounts(
+      ref.read(wapBridgeProvider).coinList,
+    ).address;
+    return ref
         .read(earnProvider.notifier)
-        .loadPositions(
-          ethAddress: ethAddr,
-          solAddress: solAddr,
-          atomAddress: atomAddr,
-        );
+        .loadPositions(ethAddress: eth, solAddress: sol, atomAddress: atom);
   }
 
   String get walletAddress {
@@ -162,19 +168,6 @@ mixin EarnPageLogicMixin on ConsumerState<EarnPage> {
 
   // ─── 工具方法 ────────────────────────────────────────────────────────────────
 
-  Color chainColor(StakingChainType chainType) {
-    switch (chainType) {
-      case StakingChainType.ethereum:
-        return const Color(0xFF627EEA);
-      case StakingChainType.solana:
-        return const Color(0xFF9945FF);
-      case StakingChainType.cosmos:
-        return const Color(0xFF232A52);
-      case StakingChainType.polkadot:
-        return const Color(0xFFE6007A);
-    }
-  }
-
   /// 将最小单位 BigInt 按链精度换算，格式化为可读字符串（最多 6 位有效小数）
   String formatBigIntForChain(
     BigInt raw,
@@ -188,19 +181,5 @@ mixin EarnPageLogicMixin on ConsumerState<EarnPage> {
         .replaceAll(_trailingZeros, '')
         .replaceAll(_trailingDot, '');
     return '$formatted $symbol';
-  }
-
-  /// 根据链类型返回实时 APY（apyLoading 时降级到默认值）
-  double liveApy(EarnState earnState, StakingChainType chainType) {
-    switch (chainType) {
-      case StakingChainType.ethereum:
-        return earnState.ethApy;
-      case StakingChainType.solana:
-        return earnState.solApy;
-      case StakingChainType.cosmos:
-        return earnState.atomApy;
-      case StakingChainType.polkadot:
-        return 0.0;
-    }
   }
 }

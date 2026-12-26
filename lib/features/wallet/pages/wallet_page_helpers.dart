@@ -156,22 +156,14 @@ class WalletSkeletonCoinRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: AppColorTokens.of(context).border.withValues(alpha: 0.55),
-            width: 0.5,
-          ),
-        ),
-      ),
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            width: 36,
-            height: 36,
-            margin: EdgeInsets.only(right: AppSpacing.space4),
+            width: 40,
+            height: 40,
+            margin: EdgeInsets.only(right: AppSpacing.space6),
             decoration: BoxDecoration(
               color: shimmerColor,
               shape: BoxShape.circle,
@@ -181,7 +173,7 @@ class WalletSkeletonCoinRow extends StatelessWidget {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final scaler = MediaQuery.textScalerOf(context);
-                final lineHeight = scaler.scale(20) + scaler.scale(18) + 2;
+                final lineHeight = scaler.scale(22) + scaler.scale(18) + 2;
                 final stacked = walletAssetRowUsesStackedLayout(
                   context,
                   constraints.maxWidth,

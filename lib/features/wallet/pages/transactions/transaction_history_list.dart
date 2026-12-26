@@ -11,6 +11,7 @@ import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/models/btc_transaction_recode_model.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
+import 'package:n42_wallet/features/wallet/widgets/transaction_rows_skeleton.dart';
 import 'package:n42_wallet/features/wallet/widgets/wallet_chain_info_transactions_item.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:path_provider/path_provider.dart';
@@ -110,21 +111,28 @@ class _TransactionHistoryListState extends State<_TransactionHistoryView>
     return Column(
       children: [
         Padding(
-          padding: EdgeInsets.all(AppSpacing.space8),
-          child: Text(s.g_history_local_scope, style: AppTypography.caption),
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.space8,
+            vertical: AppSpacing.space4,
+          ),
+          child: Text(
+            s.g_history_local_scope,
+            style: AppTypography.footnote.copyWith(
+              color: AppColorTokens.of(context).textSecondary,
+            ),
+          ),
         ),
         Expanded(
           child: RefreshIndicator(
             onRefresh: loadAll,
-            child: ListView.separated(
+            child: ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: EdgeInsets.all(AppSpacing.space8),
               itemCount: items.length + 1,
-              separatorBuilder: (_, _) => SizedBox(height: AppSpacing.space8),
               itemBuilder: (ctx, i) {
                 if (i == items.length) {
                   if (isLoading || _isLoadingMore) {
-                    return const Center(child: CircularProgressIndicator());
+                    return TransactionRowsSkeleton(rows: items.isEmpty ? 6 : 1);
                   }
                   if (_loadFailed) {
                     return AppEmptyState(

@@ -18,22 +18,29 @@ class EnsRegistrationSteps extends StatelessWidget {
   /// 当前步骤: 0=初始, 1=提交中, 2=等待中, 3=注册中, 4=完成, -1=失败
   final int currentStep;
 
-  const EnsRegistrationSteps({super.key, required this.currentStep});
+  /// Step that went wrong when [currentStep] is -1.
+  final int failedStep;
+
+  const EnsRegistrationSteps({
+    super.key,
+    required this.currentStep,
+    this.failedStep = 1,
+  });
 
   @override
   Widget build(BuildContext context) {
     return AppCard(
-      padding: EdgeInsets.all(AppSpacing.space4),
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Column(
         children: [
           // 步骤连接线
           Row(
             children: [
-              _buildStepCircle(context, 1, S.of(context).g_key_ens_step_1),
+              _buildStepCircle(context, 1),
               _buildConnector(context, currentStep >= 2),
-              _buildStepCircle(context, 2, S.of(context).g_key_ens_step_2),
+              _buildStepCircle(context, 2),
               _buildConnector(context, currentStep >= 4),
-              _buildStepCircle(context, 3, S.of(context).g_key_ens_step_3),
+              _buildStepCircle(context, 3),
             ],
           ),
           SizedBox(height: AppSpacing.space4),
@@ -43,7 +50,7 @@ class EnsRegistrationSteps extends StatelessWidget {
               Expanded(
                 child: Text(
                   S.of(context).g_key_ens_commit,
-                  style: AppTypography.caption.copyWith(
+                  style: AppTypography.footnote.copyWith(
                     color: _getStepColor(context, 1),
                     fontWeight: currentStep == 1
                         ? FontWeight.w600
@@ -55,7 +62,7 @@ class EnsRegistrationSteps extends StatelessWidget {
               Expanded(
                 child: Text(
                   S.of(context).g_key_ens_wait,
-                  style: AppTypography.caption.copyWith(
+                  style: AppTypography.footnote.copyWith(
                     color: _getStepColor(context, 2),
                     fontWeight: currentStep == 2
                         ? FontWeight.w600
@@ -67,7 +74,7 @@ class EnsRegistrationSteps extends StatelessWidget {
               Expanded(
                 child: Text(
                   S.of(context).g_key_ens_register,
-                  style: AppTypography.caption.copyWith(
+                  style: AppTypography.footnote.copyWith(
                     color: _getStepColor(context, 3),
                     fontWeight: currentStep == 3
                         ? FontWeight.w600
@@ -83,7 +90,7 @@ class EnsRegistrationSteps extends StatelessWidget {
     );
   }
 
-  Widget _buildStepCircle(BuildContext context, int step, String number) {
+  Widget _buildStepCircle(BuildContext context, int step) {
     final isActive = _isStepActive(step);
     final isCompleted = _isStepCompleted(step);
     final isFailed = currentStep == -1;
@@ -92,7 +99,7 @@ class EnsRegistrationSteps extends StatelessWidget {
     Color fgColor;
     IconData? icon;
 
-    if (isFailed && step == _getFailedStep()) {
+    if (isFailed && step == failedStep) {
       bgColor = AppColorTokens.of(context).danger;
       fgColor = AppColorTokens.of(context).onBrandFill;
       icon = Icons.close;
@@ -111,14 +118,14 @@ class EnsRegistrationSteps extends StatelessWidget {
     return Expanded(
       child: Center(
         child: Container(
-          width: 22.0,
-          height: 22.0,
+          width: 32,
+          height: 32,
           decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle),
           child: Center(
             child: icon != null
                 ? Icon(icon, size: AppSpacing.space6, color: fgColor)
                 : Text(
-                    number,
+                    '$step',
                     style: AppTypography.caption.copyWith(
                       fontWeight: FontWeight.w600,
                       color: fgColor,
@@ -160,7 +167,7 @@ class EnsRegistrationSteps extends StatelessWidget {
   }
 
   bool _isStepCompleted(int step) {
-    if (currentStep == -1) return false;
+    if (currentStep == -1) return step < failedStep;
     switch (step) {
       case 1:
         return currentStep >= 2;
@@ -173,12 +180,6 @@ class EnsRegistrationSteps extends StatelessWidget {
     }
   }
 
-  int _getFailedStep() {
-    // 根据实际失败点返回
-    // 简化处理：假设在当前步骤失败
-    return 1; // 默认在第一步失败
-  }
-
   Color _getStepColor(BuildContext context, int step) {
     if (_isStepCompleted(step)) {
       return AppColorTokens.of(context).success;
@@ -186,7 +187,7 @@ class EnsRegistrationSteps extends StatelessWidget {
     if (_isStepActive(step)) {
       return AppColorTokens.of(context).brand;
     }
-    if (currentStep == -1 && step == _getFailedStep()) {
+    if (currentStep == -1 && step == failedStep) {
       return AppColorTokens.of(context).danger;
     }
     return AppColorTokens.of(context).textSubtitle;

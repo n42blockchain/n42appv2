@@ -131,12 +131,11 @@ mixin BridgeHomeLogicMixin on ConsumerState<BridgeHomePage> {
         return null;
       }
 
-      final fromChainId =
-          provider.fromChain?.chainId ?? BridgeChainIds.ethereum;
-      final chainSymbol = getChainSymbol(fromChainId);
-
-      final coinInfo = walletProvider.walletMap[chainSymbol];
-      if (coinInfo == null) {
+      final chainSymbol = getChainSymbol(provider.fromChain?.chainId ?? 0);
+      final coinInfo = chainSymbol == null
+          ? null
+          : walletProvider.walletMap[chainSymbol];
+      if (chainSymbol == null || coinInfo == null) {
         _showSnack(context, S.of(context).g_key_bridge_chain_not_supported);
         return null;
       }
@@ -231,7 +230,9 @@ mixin BridgeHomeLogicMixin on ConsumerState<BridgeHomePage> {
     BridgeChainIds.fantom: 'FTM',
   };
 
-  String getChainSymbol(int chainId) => _chainSymbols[chainId] ?? 'ETH';
+  /// Null for a chain the wallet has no coin for. Never fall back to ETH: the
+  /// transaction would be signed and sent on Ethereum instead.
+  String? getChainSymbol(int chainId) => _chainSymbols[chainId];
 
   // ─── 工具方法 ────────────────────────────────────────────────────────────────
 
@@ -277,6 +278,7 @@ mixin BridgeHomeLogicMixin on ConsumerState<BridgeHomePage> {
                 : tokens
                       .where(
                         (t) =>
+                            t.address.toLowerCase() == query ||
                             t.symbol.toLowerCase().contains(query) ||
                             t.name.toLowerCase().contains(query),
                       )
@@ -296,10 +298,7 @@ mixin BridgeHomeLogicMixin on ConsumerState<BridgeHomePage> {
                     ),
                     child: Text(
                       S.of(context).g_key_bridge_select_token,
-                      style: AppTypography.headline.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: c.textPrimary,
-                      ),
+                      style: AppTypography.title.copyWith(color: c.textPrimary),
                     ),
                   ),
                   Padding(
@@ -331,67 +330,79 @@ mixin BridgeHomeLogicMixin on ConsumerState<BridgeHomePage> {
                             title: S.of(context).g_key_132,
                           )
                         : ListView.separated(
-                            padding: EdgeInsets.all(AppSpacing.space8),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: AppSpacing.space8,
+                            ),
                             itemCount: filtered.length,
-                            separatorBuilder: (_, _) =>
-                                SizedBox(height: AppSpacing.space4),
+                            separatorBuilder: (_, _) => Divider(
+                              height: 0.5,
+                              indent: 36 + AppSpacing.space6,
+                              color: c.border,
+                            ),
                             itemBuilder: (context, index) {
                               final token = filtered[index];
                               final isSelected =
                                   selected?.address == token.address;
-                              return AppCard(
+                              return InkWell(
                                 onTap: () => Navigator.pop(context, token),
-                                padding: EdgeInsets.all(AppSpacing.space4),
-                                child: Row(
-                                  children: [
-                                    ClipRRect(
-                                      borderRadius: AppRadius.brPill,
-                                      child: token.logoUri.isNotEmpty
-                                          ? Image.network(
-                                              token.logoUri,
-                                              width: 32.0,
-                                              height: 32.0,
-                                              errorBuilder: (ctx, err, stack) =>
-                                                  _TokenFallback(
-                                                    symbol: token.symbol,
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    minHeight: 64,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      ClipRRect(
+                                        borderRadius: AppRadius.brPill,
+                                        child: token.logoUri.isNotEmpty
+                                            ? Image.network(
+                                                token.logoUri,
+                                                width: 36.0,
+                                                height: 36.0,
+                                                cacheWidth: 108,
+                                                errorBuilder:
+                                                    (ctx, err, stack) =>
+                                                        _TokenFallback(
+                                                          symbol: token.symbol,
+                                                        ),
+                                              )
+                                            : _TokenFallback(
+                                                symbol: token.symbol,
+                                              ),
+                                      ),
+                                      SizedBox(width: AppSpacing.space6),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              token.symbol,
+                                              style: AppTypography.body
+                                                  .copyWith(
+                                                    fontWeight: FontWeight.w600,
+                                                    color: c.textPrimary,
                                                   ),
-                                            )
-                                          : _TokenFallback(
-                                              symbol: token.symbol,
                                             ),
-                                    ),
-                                    SizedBox(width: AppSpacing.space4),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            token.symbol,
-                                            style: AppTypography.body.copyWith(
-                                              fontWeight: FontWeight.w600,
-                                              color: c.textPrimary,
+                                            Text(
+                                              token.name,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: AppTypography.footnote
+                                                  .copyWith(
+                                                    color: c.textSubtitle,
+                                                  ),
                                             ),
-                                          ),
-                                          Text(
-                                            token.name,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: AppTypography.captionSm
-                                                .copyWith(
-                                                  color: c.textSubtitle,
-                                                ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                    if (isSelected)
-                                      Icon(
-                                        Icons.check_circle_rounded,
-                                        color: c.success,
-                                        size: 20.0,
-                                      ),
-                                  ],
+                                      if (isSelected)
+                                        Icon(
+                                          Icons.check_circle_rounded,
+                                          color: c.brandOnTint,
+                                          size: 20.0,
+                                        ),
+                                    ],
+                                  ),
                                 ),
                               );
                             },
@@ -417,8 +428,8 @@ class _TokenFallback extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColorTokens.of(context);
     return Container(
-      width: 32.0,
-      height: 32.0,
+      width: 36.0,
+      height: 36.0,
       alignment: Alignment.center,
       decoration: BoxDecoration(color: c.brandSubtle, shape: BoxShape.circle),
       child: Text(

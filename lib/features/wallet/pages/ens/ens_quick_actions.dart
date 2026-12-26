@@ -36,7 +36,7 @@ class EnsQuickActions extends StatelessWidget {
           child: _ActionButton(
             icon: Icons.autorenew,
             label: S.of(context).g_key_ens_renew,
-            color: c.success,
+            color: c.brand,
             onTap: onRenew,
           ),
         ),
@@ -45,7 +45,7 @@ class EnsQuickActions extends StatelessWidget {
           child: _ActionButton(
             icon: Icons.star,
             label: S.of(context).g_key_ens_set_primary,
-            color: c.warning,
+            color: c.brand,
             onTap: onSetPrimary,
           ),
         ),
@@ -93,18 +93,19 @@ class _ActionButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: AppSpacing.space12,
-            height: AppSpacing.space12,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
               color: isDisabled ? c.disabledBg : color.withValues(alpha: 0.12),
-              borderRadius: AppRadius.brMd,
+              shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 16, color: foreground),
+            child: Icon(icon, size: 22, color: foreground),
           ),
           SizedBox(height: AppSpacing.space2),
           Text(
             label,
-            style: AppTypography.caption.copyWith(
+            textAlign: TextAlign.center,
+            style: AppTypography.footnote.copyWith(
               fontWeight: FontWeight.w500,
               color: isDisabled ? c.textTertiary : c.textPrimary,
             ),

@@ -3,6 +3,7 @@
 // Apache License 2.0 and MIT License.
 // See LICENSE file in the project root for full license information.
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -11,6 +12,7 @@ import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/widgets/ens_address_display.dart';
 import 'package:n42_wallet/features/widgets/prompt_widget.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 
 /// NFT 信息展示板
 ///
@@ -29,7 +31,6 @@ class NftInfoBoard extends StatelessWidget {
   final int? inscriptionNumber; // BTC Ordinals 铭文编号
   final String? collectionName;
   final Widget? mediaWidget; // 自定义媒体区域（视频播放器等）
-  final GestureTapCallback? sendTap;
   final GestureTapCallback? receiveTap;
   final GestureTapCallback? browserTap;
   final GestureTapCallback? burnTap;
@@ -49,393 +50,138 @@ class NftInfoBoard extends StatelessWidget {
     this.inscriptionNumber,
     this.collectionName,
     this.mediaWidget,
-    this.sendTap,
     this.receiveTap,
     this.browserTap,
     this.burnTap,
   });
 
-  // ── 主题色辅助方法 ─────────────────────────────────────────────────────
-  Color _mainTextColor(BuildContext context) =>
-      AppColorTokens.of(context).textPrimary;
-
-  Color _subtitleColor(BuildContext context) =>
-      AppColorTokens.of(context).textSubtitle;
-
-  Color _blueColor(BuildContext context) => AppColorTokens.of(context).brand;
-
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.all(AppSpacing.space8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // NFT 媒体区域（图片或视频播放器）
-          if (mediaWidget != null) ...[
-            ClipRRect(
-              borderRadius: AppRadius.brMd,
-              child: SizedBox(
-                width: double.infinity,
-                height: 160.0,
-                child: mediaWidget!,
-              ),
-            ),
-            SizedBox(height: AppSpacing.space4),
-            // 标题 + 合约（媒体独占一行时横向展示）
-            _buildTitleSection(context),
-          ] else ...[
-            // 默认：图片和标题左右布局
-            _buildNftHeader(context),
-          ],
-
-          SizedBox(height: AppSpacing.space4),
-
-          // 地址信息
-          _buildAddressRow(context),
-
-          SizedBox(height: AppSpacing.space2),
-
-          // Collection 名称
-          if (collectionName != null && collectionName!.isNotEmpty)
-            _buildInfoRow(
-              context,
-              S.of(context).g_key_nft_collection,
-              collectionName!,
-            ),
-
-          // Token ID
-          if (tokenId != null && tokenId!.isNotEmpty)
-            _buildInfoRow(
-              context,
-              S.of(context).g_key_nft_token_id,
-              '#$tokenId',
-            ),
-
-          // NFT 类型
-          if (nftType != null && nftType!.isNotEmpty)
-            _buildInfoRow(context, S.of(context).g_key_nft_type, nftType!),
-
-          // ERC1155 数量
-          if (nftType == 'ERC1155' && balance != null)
-            _buildInfoRow(context, S.of(context).g_key_nft_balance, balance!),
-
-          // Ordinals 铭文编号
-          if (inscriptionNumber != null)
-            _buildInfoRow(
-              context,
-              S.of(context).g_key_nft_inscription,
-              inscriptionNumber.toString(),
-            ),
-
-          // 地板价
-          if (floorPriceDisplay != null) ...[
-            SizedBox(height: AppSpacing.space2),
-            _buildFloorPriceRow(context),
-          ],
-
-          // 描述
-          if (description != null && description!.isNotEmpty) ...[
-            SizedBox(height: AppSpacing.space4),
-            _buildDescriptionSection(context),
-          ],
-
-          SizedBox(height: AppSpacing.space8),
-
-          // 操作按钮
-          _buildActionButtons(context),
-        ],
-      ),
-    );
-  }
-
-  // ── Header: 图片 + 标题 横向布局 ──────────────────────────────────────────
-  Widget _buildNftHeader(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // NFT 图片
-        ClipRRect(
-          borderRadius: AppRadius.brMd,
-          child: imageUrl != null && imageUrl!.isNotEmpty
-              ? Image.network(
-                  imageUrl!,
-                  width: 60.0,
-                  height: 60.0,
-                  fit: BoxFit.cover,
-                  errorBuilder: (ctx, error, stackTrace) =>
-                      _buildPlaceholderImage(context),
-                )
-              : _buildPlaceholderImage(context),
+    final s = S.of(context);
+    final c = AppColorTokens.of(context);
+    final facts = [
+      if (floorPriceDisplay != null)
+        FactRow(label: s.g_key_nft_floor_price, value: floorPriceDisplay!),
+      if (nftType == 'ERC1155' && balance != null)
+        FactRow(label: s.g_key_nft_balance, value: balance!),
+      if (tokenId != null && tokenId!.isNotEmpty)
+        FactRow(label: s.g_key_nft_token_id, value: '#$tokenId'),
+      if (nftType != null && nftType!.isNotEmpty)
+        FactRow(label: s.g_key_nft_type, value: nftType!),
+      if (inscriptionNumber != null)
+        FactRow(
+          label: s.g_key_nft_inscription,
+          value: inscriptionNumber.toString(),
         ),
-
-        SizedBox(width: AppSpacing.space4),
-
-        // NFT 名称和合约
-        Expanded(child: _buildTitleSection(context)),
-      ],
-    );
-  }
-
-  Widget _buildTitleSection(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          tokenName ?? 'NFT #${tokenId ?? "Unknown"}',
-          style: AppTypography.title.copyWith(
-            fontWeight: FontWeight.w600,
-            color: _mainTextColor(context),
-          ),
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-        ),
-        SizedBox(height: AppSpacing.space2),
-        if (contractAddress != null)
-          AppTapArea(
-            onTap: () => _copyToClipboard(context, contractAddress!),
-            borderRadius: AppRadius.brSm,
-            child: Row(
-              children: [
-                Flexible(
-                  child: Text(
-                    '${S.of(context).g_key_nft_contract}: ${_shortenAddress(contractAddress!)}',
-                    style: AppTypography.caption.copyWith(
-                      color: _subtitleColor(context),
-                    ),
-                  ),
-                ),
-                SizedBox(width: AppSpacing.space2),
-                Icon(
-                  Icons.copy,
-                  size: AppSpacing.space6,
-                  color: _blueColor(context),
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _buildPlaceholderImage(BuildContext context) {
-    return Container(
-      width: 60.0,
-      height: 60.0,
-      decoration: BoxDecoration(
-        color: _blueColor(context).withAlpha(30),
-        borderRadius: AppRadius.brMd,
-      ),
-      child: Icon(Icons.image, size: 30.0, color: _blueColor(context)),
-    );
-  }
-
-  Widget _buildAddressRow(BuildContext context) {
-    return EnsAddressDisplay(
-      address: address ?? '',
-      coinType: coinType ?? 'ETH',
-      style: EnsDisplayStyle.compact,
-      showAvatar: true,
-      showCopy: true,
-      fontSize: AppTypography.footnote.fontSize,
-    );
-  }
-
-  Widget _buildInfoRow(BuildContext context, String label, String value) {
-    return Padding(
-      padding: EdgeInsets.only(top: AppSpacing.space2),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '$label: ',
-            style: AppTypography.bodySm.copyWith(
-              color: _subtitleColor(context),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: AppTypography.bodySm.copyWith(
-                fontWeight: FontWeight.w500,
-                color: _mainTextColor(context),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFloorPriceRow(BuildContext context) {
-    final blueColor = _blueColor(context);
-    return Container(
-      margin: EdgeInsets.only(top: AppSpacing.space2),
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space2,
-      ),
-      decoration: BoxDecoration(
-        color: blueColor.withAlpha(15),
-        borderRadius: AppRadius.brSm,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.trending_down_rounded,
-            size: AppSpacing.space6,
-            color: blueColor,
-          ),
-          SizedBox(width: AppSpacing.space2),
-          Flexible(
-            child: Text(
-              '${S.of(context).g_key_nft_floor_price}: $floorPriceDisplay',
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.caption.copyWith(
-                fontWeight: FontWeight.w600,
-                color: blueColor,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDescriptionSection(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          S.of(context).g_key_nft_description,
-          style: AppTypography.bodySm.copyWith(
-            fontWeight: FontWeight.w600,
-            color: _mainTextColor(context),
+      if (contractAddress != null && contractAddress!.isNotEmpty)
+        FactRow(
+          label: s.g_key_nft_contract,
+          value: contractAddress!,
+          stacked: true,
+          trailing: IconButton(
+            tooltip: MaterialLocalizations.of(context).copyButtonLabel,
+            icon: Icon(Icons.copy, size: 20, color: c.textSecondary),
+            onPressed: () => _copyToClipboard(context, contractAddress!),
           ),
         ),
-        SizedBox(height: AppSpacing.space2),
-        Text(
-          description!,
-          style: AppTypography.caption.copyWith(
-            color: _subtitleColor(context),
-            height: 1.5,
-          ),
-          maxLines: 6,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildActionButtons(BuildContext context) {
-    final blueColor = _blueColor(context);
-    final actions = [
-      (S.of(context).g_key_48, Icons.send, sendTap), // Send
-      (S.of(context).g_key_33, Icons.qr_code, receiveTap), // Receive
-      (S.of(context).g_key_196, Icons.open_in_browser, browserTap), // Browser
     ];
-
-    return Column(
-      children: [
-        // 主要操作按钮（发送、接收、浏览器）
-        Row(
-          children: [
-            for (var i = 0; i < actions.length; i++) ...[
-              if (i > 0) SizedBox(width: AppSpacing.space4),
+    return Padding(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ClipRRect(
+            borderRadius: AppRadius.brXl,
+            child: AspectRatio(
+              aspectRatio: mediaWidget != null ? 16 / 9 : 1,
+              child: mediaWidget ?? _buildImage(context),
+            ),
+          ),
+          SizedBox(height: AppSpacing.space8),
+          if (collectionName != null && collectionName!.isNotEmpty)
+            Text(
+              collectionName!,
+              style: AppTypography.subheadline.copyWith(color: c.textSecondary),
+            ),
+          Text(
+            tokenName ?? 'NFT #${tokenId ?? "—"}',
+            style: AppTypography.titleLg.copyWith(color: c.textPrimary),
+          ),
+          SizedBox(height: AppSpacing.space8),
+          Row(
+            children: [
               Expanded(
-                child: _buildActionButton(
-                  context,
-                  actions[i].$1,
-                  actions[i].$2,
-                  blueColor,
-                  actions[i].$3,
+                child: RoundAction(
+                  icon: Icons.qr_code,
+                  label: s.g_key_33,
+                  onTap: receiveTap,
+                ),
+              ),
+              Expanded(
+                child: RoundAction(
+                  icon: Icons.open_in_browser,
+                  label: s.g_key_196,
+                  onTap: browserTap,
                 ),
               ),
             ],
+          ),
+          SizedBox(height: AppSpacing.space12),
+          EnsAddressDisplay(
+            address: address ?? '',
+            coinType: coinType ?? 'ETH',
+            style: EnsDisplayStyle.compact,
+            showAvatar: true,
+            showCopy: true,
+            fontSize: AppTypography.footnote.fontSize,
+          ),
+          if (facts.isNotEmpty) ...[
+            SizedBox(height: AppSpacing.space6),
+            SectionGroup(indent: AppSpacing.space8, children: facts),
           ],
-        ),
-        SizedBox(height: AppSpacing.space4),
-        // 销毁按钮（独立一行，红色警告风格）
-        if (burnTap != null)
-          SizedBox(width: double.infinity, child: _buildBurnButton(context)),
-      ],
-    );
-  }
-
-  Widget _buildActionButton(
-    BuildContext context,
-    String label,
-    IconData icon,
-    Color color,
-    GestureTapCallback? onTap,
-  ) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: AppRadius.brMd,
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          vertical: AppSpacing.space4,
-          horizontal: AppSpacing.space4,
-        ),
-        decoration: BoxDecoration(
-          color: color.withAlpha(20),
-          borderRadius: AppRadius.brMd,
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: color, size: 18.0),
-            SizedBox(height: AppSpacing.space2),
+          if (description != null && description!.isNotEmpty) ...[
+            SizedBox(height: AppSpacing.space12),
+            SectionTitle(s.g_key_nft_description),
             Text(
-              label,
-              style: AppTypography.caption.copyWith(
-                fontWeight: FontWeight.w500,
-                color: color,
+              description!,
+              style: AppTypography.subheadline.copyWith(color: c.textSecondary),
+            ),
+          ],
+          if (burnTap != null) ...[
+            SizedBox(height: AppSpacing.space12),
+            TextButton.icon(
+              onPressed: burnTap,
+              style: TextButton.styleFrom(
+                foregroundColor: c.danger,
+                minimumSize: Size.fromHeight(AppTouch.target),
+              ),
+              icon: const Icon(Icons.local_fire_department, size: 20),
+              label: Text(
+                s.g_key_nft_burn_title,
+                style: AppTypography.subheadline,
               ),
             ),
           ],
-        ),
+        ],
       ),
     );
   }
 
-  Widget _buildBurnButton(BuildContext context) {
-    final dangerColor = AppColorTokens.of(context).danger;
-    return InkWell(
-      onTap: burnTap,
-      borderRadius: AppRadius.brMd,
-      child: Container(
-        constraints: BoxConstraints(minHeight: AppTouch.minTarget),
-        padding: EdgeInsets.symmetric(
-          vertical: AppSpacing.space4,
-          horizontal: AppSpacing.space4,
-        ),
-        decoration: BoxDecoration(
-          color: dangerColor.withAlpha(15),
-          borderRadius: AppRadius.brMd,
-          border: Border.all(color: dangerColor.withAlpha(50), width: 1),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.local_fire_department,
-              color: dangerColor,
-              size: AppSpacing.space8,
-            ),
-            SizedBox(width: AppSpacing.space2),
-            Flexible(
-              child: Text(
-                S.of(context).g_key_nft_burn_title,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.body.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: dangerColor,
-                ),
-              ),
-            ),
-          ],
-        ),
+  Widget _buildImage(BuildContext context) {
+    final c = AppColorTokens.of(context);
+    final placeholder = ColoredBox(
+      color: c.disabledBg,
+      child: Icon(Icons.image_outlined, size: 48, color: c.textTertiary),
+    );
+    if (imageUrl == null || imageUrl!.isEmpty) return placeholder;
+    return LayoutBuilder(
+      builder: (context, box) => CachedNetworkImage(
+        imageUrl: imageUrl!,
+        fit: BoxFit.cover,
+        memCacheWidth: (box.maxWidth * MediaQuery.devicePixelRatioOf(context))
+            .ceil(),
+        placeholder: (context, url) => placeholder,
+        errorWidget: (context, url, error) => placeholder,
       ),
     );
   }
@@ -447,10 +193,5 @@ class NftInfoBoard extends StatelessWidget {
       child: successViewV1(S.of(context).copy),
       duration: 3,
     );
-  }
-
-  String _shortenAddress(String address) {
-    if (address.length <= 14) return address;
-    return '${address.substring(0, 8)}...${address.substring(address.length - 6)}';
   }
 }

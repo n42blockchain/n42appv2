@@ -5,7 +5,6 @@ mixin _TonSendLogicMixin on ConsumerState<WalletChainSendTon> {
   CoinModel? chainModel;
 
   late final Regular regular = Regular();
-  late final DataUtils dataUtils = DataUtils();
 
   final TextEditingController toTextEditingController = TextEditingController();
   final TextEditingController valueTextEditingController =
@@ -451,28 +450,5 @@ mixin _TonSendLogicMixin on ConsumerState<WalletChainSendTon> {
 
   void closeKeyboard() {
     FocusScope.of(context).unfocus();
-  }
-
-  void scanQR() => performScanQR(
-    context,
-    controller: toTextEditingController,
-    onAddress: toAddressCheck,
-  );
-
-  void pasteAddress() => performPasteAddress(
-    context,
-    controller: toTextEditingController,
-    onAddress: toAddressCheck,
-  );
-
-  void searchToAddressWidget() {
-    showAddressPickerSheet(
-      context,
-      coinModel: widget.coinModel,
-      onAddressSelected: (addr) {
-        toTextEditingController.text = addr;
-        toAddressCheck(addr);
-      },
-    );
   }
 }

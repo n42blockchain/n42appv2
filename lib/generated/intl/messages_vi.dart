@@ -1337,7 +1337,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Kiếm phần thưởng",
     ),
     "g_key_btc_stake_step4_desc": MessageLookupByLibrary.simpleMessage(
-      "Khi hết thời gian khóa, hãy ghi vBTC của bạn để nhận lại BTC ban đầu.",
+      "Khi hết thời gian khóa, hãy đốt vBTC của bạn để nhận lại BTC ban đầu.",
     ),
     "g_key_btc_stake_step4_title": MessageLookupByLibrary.simpleMessage(
       "Đổi sau khi mở khóa",
@@ -1353,14 +1353,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "2. Chuyển đến tab NFT",
     ),
     "g_key_burn_nft_step3": MessageLookupByLibrary.simpleMessage(
-      "3. Chọn NFT bạn muốn ghi",
+      "3. Chọn NFT bạn muốn đốt",
     ),
     "g_key_burn_nft_step4": MessageLookupByLibrary.simpleMessage(
-      "4. Nhấn nút \"Ghi\"",
+      "4. Nhấn nút \"Đốt\"",
     ),
     "g_key_burn_nft_steps": MessageLookupByLibrary.simpleMessage("Các bước:"),
     "g_key_burn_nft_tip": MessageLookupByLibrary.simpleMessage(
-      "Để ghi NFT, vui lòng truy cập trang chi tiết NFT và nhấn vào nút \"Ghi\".",
+      "Để đốt NFT, vui lòng truy cập trang chi tiết NFT và nhấn nút \"Đốt\".",
     ),
     "g_key_chain_presets": MessageLookupByLibrary.simpleMessage(
       "Các mạng phổ biến (chạm để điền)",
@@ -1920,10 +1920,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Không lưu vào bất kỳ hộp thư, ghi chú, ổ đĩa mạng hoặc phần mềm chat không an toàn.",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "Vui lòng sử dụng truyền tải mạng",
+      "Không gửi qua mạng",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "Hãy chắc chắn truyền tải qua các công cụ mạng. Khi hacker có được, sẽ gây ra tổn thất kinh tế không thể khắc phục",
+      "Tuyệt đối không gửi bằng công cụ mạng. Nếu tin tặc lấy được, tổn thất không thể khôi phục.",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage(
       "Sử dụng công cụ để lưu",
@@ -2001,10 +2001,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Kết nối thiết bị mới",
     ),
     "g_key_hw_connect_new_keystone": MessageLookupByLibrary.simpleMessage(
-      "Khe hở không khí với Keystone (QR)",
+      "Kết nối Keystone (QR)",
     ),
     "g_key_hw_connect_new_ledger": MessageLookupByLibrary.simpleMessage(
-      "Kết nối sổ cái (Bluetooth)",
+      "Kết nối Ledger (Bluetooth)",
     ),
     "g_key_hw_connect_new_trezor": MessageLookupByLibrary.simpleMessage(
       "Kết nối Trezor (USB)",
@@ -2218,9 +2218,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_nft_balance": MessageLookupByLibrary.simpleMessage("Số dư"),
     "g_key_nft_burn_confirm": MessageLookupByLibrary.simpleMessage(
-      "Hành động này là không thể đảo ngược. NFT sẽ được gửi đến địa chỉ ghi.",
+      "Hành động này không thể hoàn tác. NFT sẽ được gửi đến địa chỉ đốt.",
     ),
-    "g_key_nft_burn_title": MessageLookupByLibrary.simpleMessage("Ghi NFT"),
+    "g_key_nft_burn_title": MessageLookupByLibrary.simpleMessage("Đốt NFT"),
     "g_key_nft_collection": MessageLookupByLibrary.simpleMessage("Bộ sưu tập"),
     "g_key_nft_contract": MessageLookupByLibrary.simpleMessage("hợp đồng"),
     "g_key_nft_description": MessageLookupByLibrary.simpleMessage("Mô tả"),

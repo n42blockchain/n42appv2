@@ -1399,14 +1399,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "2. Przejdź do zakładki NFT",
     ),
     "g_key_burn_nft_step3": MessageLookupByLibrary.simpleMessage(
-      "3. Wybierz NFT, który chcesz nagrać",
+      "3. Wybierz NFT, który chcesz spalić",
     ),
     "g_key_burn_nft_step4": MessageLookupByLibrary.simpleMessage(
-      "4. Naciśnij przycisk „Nagraj”.",
+      "4. Naciśnij przycisk „Spal”",
     ),
     "g_key_burn_nft_steps": MessageLookupByLibrary.simpleMessage("Kroki:"),
     "g_key_burn_nft_tip": MessageLookupByLibrary.simpleMessage(
-      "Aby nagrać NFT, przejdź do strony szczegółów NFT i naciśnij przycisk „Nagraj”.",
+      "Aby spalić NFT, przejdź do strony szczegółów NFT i naciśnij przycisk „Spal”.",
     ),
     "g_key_chain_presets": MessageLookupByLibrary.simpleMessage(
       "Popularne sieci (dotknij, aby wypełnić)",
@@ -1970,10 +1970,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Nie zapisuj w żadnej skrzynce pocztowej, notatniku, dysku sieciowym ani komunikatorze, który nie jest bezpieczny.",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "Proszę użyć transmisji sieciowej",
+      "Nie wysyłaj go przez sieć",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "Upewnij się, że przesyłasz go za pomocą narzędzi sieciowych. Gdy hakerzy go zdobędą, spowoduje to nieodwracalne straty ekonomiczne",
+      "Nigdy nie wysyłaj go narzędziami sieciowymi. Jeśli zdobędą go hakerzy, straty nie da się odzyskać.",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage(
       "Użyj narzędzi do zapisania",
@@ -2053,13 +2053,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Podłącz nowe urządzenie",
     ),
     "g_key_hw_connect_new_keystone": MessageLookupByLibrary.simpleMessage(
-      "Szczelina powietrzna z Keystone (QR)",
+      "Połącz Keystone (QR)",
     ),
     "g_key_hw_connect_new_ledger": MessageLookupByLibrary.simpleMessage(
-      "Połącz księgę rachunkową (Bluetooth)",
+      "Połącz Ledger (Bluetooth)",
     ),
     "g_key_hw_connect_new_trezor": MessageLookupByLibrary.simpleMessage(
-      "Podłącz Trezora (USB)",
+      "Połącz Trezor (USB)",
     ),
     "g_key_hw_connected": MessageLookupByLibrary.simpleMessage("Połączono"),
     "g_key_hw_connecting": MessageLookupByLibrary.simpleMessage("Łączenie..."),
@@ -2069,7 +2069,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_hw_go_back": MessageLookupByLibrary.simpleMessage("Powrót"),
     "g_key_hw_import_failed": m24,
     "g_key_hw_keystone_connect_title": MessageLookupByLibrary.simpleMessage(
-      "Podłącz Keystone\'a",
+      "Połącz Keystone",
     ),
     "g_key_hw_keystone_scan_request_hint": MessageLookupByLibrary.simpleMessage(
       "Zeskanuj ten kod QR za pomocą urządzenia Keystone, aby podpisać transakcję",
@@ -2125,7 +2125,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Nie udało się połączyć z Trezorem. Upewnij się, że USB jest podłączone.",
     ),
     "g_key_hw_trezor_connect_title": MessageLookupByLibrary.simpleMessage(
-      "Połącz Trezora",
+      "Połącz Trezor",
     ),
     "g_key_hw_trezor_connected": MessageLookupByLibrary.simpleMessage(
       "Trezor połączył się pomyślnie",
@@ -2276,9 +2276,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_nft_balance": MessageLookupByLibrary.simpleMessage("Równowaga"),
     "g_key_nft_burn_confirm": MessageLookupByLibrary.simpleMessage(
-      "To działanie jest nieodwracalne. NFT zostanie wysłany na adres nagrania.",
+      "To działanie jest nieodwracalne. NFT zostanie wysłany na adres spalania.",
     ),
-    "g_key_nft_burn_title": MessageLookupByLibrary.simpleMessage("Spalić NFT"),
+    "g_key_nft_burn_title": MessageLookupByLibrary.simpleMessage("Spal NFT"),
     "g_key_nft_collection": MessageLookupByLibrary.simpleMessage("Kolekcja"),
     "g_key_nft_contract": MessageLookupByLibrary.simpleMessage("Umowa"),
     "g_key_nft_description": MessageLookupByLibrary.simpleMessage("Opis"),

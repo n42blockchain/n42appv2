@@ -2027,10 +2027,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "సురక్షితం కాని మెయిల్‌బాక్స్, నోట్‌ప్యాడ్, నెట్‌వర్క్ డిస్క్ లేదా చాట్ సాఫ్ట్‌వేర్‌లో సేవ్ చేయవద్దు.",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "దయచేసి నెట్‌వర్క్ ప్రసారాన్ని ఉపయోగించండి",
+      "దీన్ని నెట్‌వర్క్ ద్వారా పంపవద్దు",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "దయచేసి దీన్ని నెట్‌వర్క్ సాధనాల ద్వారా ప్రసారం చేయాలని నిర్ధారించుకోండి, ఒకసారి హ్యాకర్లు దాన్ని పొందినట్లయితే, అది కోలుకోలేని ఆర్థిక నష్టాలను కలిగిస్తుంది",
+      "నెట్‌వర్క్ సాధనాల ద్వారా దీన్ని ఎప్పుడూ పంపవద్దు. హ్యాకర్లకు దొరికితే నష్టాన్ని తిరిగి పొందలేరు.",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage(
       "సేవ్ చేయడానికి సాధనాలను ఉపయోగించండి",
@@ -2108,13 +2108,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "కొత్త పరికరాన్ని కనెక్ట్ చేయండి",
     ),
     "g_key_hw_connect_new_keystone": MessageLookupByLibrary.simpleMessage(
-      "కీస్టోన్‌తో గాలి-గ్యాప్ (QR)",
+      "Keystone ని కనెక్ట్ చేయండి (QR)",
     ),
     "g_key_hw_connect_new_ledger": MessageLookupByLibrary.simpleMessage(
-      "కనెక్ట్ లెడ్జర్ (బ్లూటూత్)",
+      "Ledger ని కనెక్ట్ చేయండి (Bluetooth)",
     ),
     "g_key_hw_connect_new_trezor": MessageLookupByLibrary.simpleMessage(
-      "కనెక్ట్ ట్రెజర్ (USB)",
+      "Trezor ని కనెక్ట్ చేయండి (USB)",
     ),
     "g_key_hw_connected": MessageLookupByLibrary.simpleMessage(
       "కనెక్ట్ చేయబడింది",
@@ -2130,7 +2130,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_hw_go_back": MessageLookupByLibrary.simpleMessage("వెనక్కి వెళ్ళు"),
     "g_key_hw_import_failed": m24,
     "g_key_hw_keystone_connect_title": MessageLookupByLibrary.simpleMessage(
-      "కీస్టోన్‌ని కనెక్ట్ చేయండి",
+      "Keystone ని కనెక్ట్ చేయండి",
     ),
     "g_key_hw_keystone_scan_request_hint": MessageLookupByLibrary.simpleMessage(
       "లావాదేవీపై సంతకం చేయడానికి మీ కీస్టోన్ పరికరంతో ఈ QR కోడ్‌ని స్కాన్ చేయండి",
@@ -2140,7 +2140,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_hw_keystone_scan_response_title":
         MessageLookupByLibrary.simpleMessage(
-          "కీస్టోన్ సంతకాన్ని స్కాన్ చేయండి",
+          "Keystone సంతకాన్ని స్కాన్ చేయండి",
         ),
     "g_key_hw_keystone_scan_xpub_hint": MessageLookupByLibrary.simpleMessage(
       "ఖాతాలను దిగుమతి చేయడానికి మీ కీస్టోన్ పరికరం నుండి QR కోడ్‌ని స్కాన్ చేయండి",
@@ -2187,7 +2187,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Trezorకి కనెక్ట్ చేయడంలో విఫలమైంది. USB కనెక్ట్ చేయబడిందని నిర్ధారించుకోండి.",
     ),
     "g_key_hw_trezor_connect_title": MessageLookupByLibrary.simpleMessage(
-      "Trezorని కనెక్ట్ చేయండి",
+      "Trezor ని కనెక్ట్ చేయండి",
     ),
     "g_key_hw_trezor_connected": MessageLookupByLibrary.simpleMessage(
       "Trezor విజయవంతంగా కనెక్ట్ చేయబడింది",
@@ -2414,7 +2414,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "అధిక ప్రమాదం గుర్తించబడింది",
     ),
     "g_key_security_goplus_powered_by": MessageLookupByLibrary.simpleMessage(
-      "గోప్లస్",
+      "GoPlus",
     ),
     "g_key_security_goplus_safe": MessageLookupByLibrary.simpleMessage(
       "కాంట్రాక్ట్ వెరిఫైడ్ సేఫ్",

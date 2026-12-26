@@ -1143,7 +1143,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "報酬を獲得する",
     ),
     "g_key_btc_stake_step4_desc": MessageLookupByLibrary.simpleMessage(
-      "ロック期間が終了したら、vBTC を書き込み、元の BTC を取り戻します。",
+      "ロック期間が終了したら、vBTC を焼却して元の BTC を取り戻します。",
     ),
     "g_key_btc_stake_step4_title": MessageLookupByLibrary.simpleMessage(
       "ロック解除後に引き換える",
@@ -1359,7 +1359,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_ens_my_domains": MessageLookupByLibrary.simpleMessage("私のドメイン"),
     "g_key_ens_name": MessageLookupByLibrary.simpleMessage("ENS名"),
     "g_key_ens_new_expiry": MessageLookupByLibrary.simpleMessage("新しい有効期限"),
-    "g_key_ens_new_owner": MessageLookupByLibrary.simpleMessage("新しい所有者の住所"),
+    "g_key_ens_new_owner": MessageLookupByLibrary.simpleMessage("新しい所有者のアドレス"),
     "g_key_ens_no_domains": MessageLookupByLibrary.simpleMessage(
       "まだドメインがありません",
     ),
@@ -1468,7 +1468,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_ens_transfer_success": MessageLookupByLibrary.simpleMessage("転送成功"),
     "g_key_ens_transfer_warning": MessageLookupByLibrary.simpleMessage(
-      "転送は元に戻せません。新しい所有者の住所が正しいことを確認してください。",
+      "転送は元に戻せません。新しい所有者のアドレスが正しいことを確認してください。",
     ),
     "g_key_ens_try_another": MessageLookupByLibrary.simpleMessage(
       "別の名前を試してください",
@@ -1564,10 +1564,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "安全でないメール、メモ帳、ネットワークドライブ、チャットソフトウェアには保存しないでください。",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "ネットワーク転送を使用してください",
+      "ネットワークで送信しないでください",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "ネットワークツールを通じて転送してください。ハッカーに取得されると、取り返しのつかない経済的損失が発生します",
+      "ネットワークツールでは絶対に送信しないでください。ハッカーに取得されると、損失は取り戻せません。",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage("ツールを使用して保存"),
     "g_key_ex_keystore_confirm_risk": MessageLookupByLibrary.simpleMessage(
@@ -1627,13 +1627,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "新しいデバイスを接続する",
     ),
     "g_key_hw_connect_new_keystone": MessageLookupByLibrary.simpleMessage(
-      "キーストーン付きエアギャップ (QR)",
+      "Keystone を接続 (QR)",
     ),
     "g_key_hw_connect_new_ledger": MessageLookupByLibrary.simpleMessage(
-      "台帳の接続 (Bluetooth)",
+      "Ledger を接続 (Bluetooth)",
     ),
     "g_key_hw_connect_new_trezor": MessageLookupByLibrary.simpleMessage(
-      "Trezor を接続する (USB)",
+      "Trezor を接続 (USB)",
     ),
     "g_key_hw_connected": MessageLookupByLibrary.simpleMessage("接続済み"),
     "g_key_hw_connecting": MessageLookupByLibrary.simpleMessage("接続中..."),
@@ -1643,7 +1643,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_hw_go_back": MessageLookupByLibrary.simpleMessage("戻る"),
     "g_key_hw_import_failed": m24,
     "g_key_hw_keystone_connect_title": MessageLookupByLibrary.simpleMessage(
-      "キーストーンを接続する",
+      "Keystone を接続",
     ),
     "g_key_hw_keystone_scan_request_hint": MessageLookupByLibrary.simpleMessage(
       "Keystone デバイスでこの QR コードをスキャンして、トランザクションに署名します",
@@ -1653,7 +1653,7 @@ class MessageLookup extends MessageLookupByLibrary {
           "Keystone デバイスに表示されている QR コードにカメラを向けます。",
         ),
     "g_key_hw_keystone_scan_response_title":
-        MessageLookupByLibrary.simpleMessage("キーストーン署名のスキャン"),
+        MessageLookupByLibrary.simpleMessage("Keystone の署名をスキャン"),
     "g_key_hw_keystone_scan_xpub_hint": MessageLookupByLibrary.simpleMessage(
       "Keystone デバイスから QR コードをスキャンしてアカウントをインポートします",
     ),
@@ -1693,7 +1693,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Trezor への接続に失敗しました。 USB が接続されていることを確認してください。",
     ),
     "g_key_hw_trezor_connect_title": MessageLookupByLibrary.simpleMessage(
-      "トレザーを接続する",
+      "Trezor を接続",
     ),
     "g_key_hw_trezor_connected": MessageLookupByLibrary.simpleMessage(
       "Trezor は正常に接続されました",
@@ -1824,9 +1824,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_nft_balance": MessageLookupByLibrary.simpleMessage("バランス"),
     "g_key_nft_burn_confirm": MessageLookupByLibrary.simpleMessage(
-      "この操作は元に戻せません。 NFT は書き込みアドレスに送信されます。",
+      "この操作は元に戻せません。NFT は焼却アドレスに送信されます。",
     ),
-    "g_key_nft_burn_title": MessageLookupByLibrary.simpleMessage("NFTを書き込む"),
+    "g_key_nft_burn_title": MessageLookupByLibrary.simpleMessage("NFTを焼却"),
     "g_key_nft_collection": MessageLookupByLibrary.simpleMessage("コレクション"),
     "g_key_nft_contract": MessageLookupByLibrary.simpleMessage("契約書"),
     "g_key_nft_description": MessageLookupByLibrary.simpleMessage("説明"),
@@ -1892,7 +1892,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "高リスクが検出されました",
     ),
     "g_key_security_goplus_powered_by": MessageLookupByLibrary.simpleMessage(
-      "ゴープラス",
+      "GoPlus",
     ),
     "g_key_security_goplus_safe": MessageLookupByLibrary.simpleMessage(
       "契約確認済みの金庫",
@@ -3184,7 +3184,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "N42Wallet バックアップ",
     ),
     "g_ui_backup_warning": MessageLookupByLibrary.simpleMessage(
-      "このバックアップにはプライベートキー / ミスノニック、ウォレットパスワード、ウォレット設定が含まれます。バックアップファイルとパスワードを安全に保管してください。誰とも共有しないでください。",
+      "このバックアップにはプライベートキー / ニーモニック、ウォレットパスワード、ウォレット設定が含まれます。バックアップファイルとパスワードを安全に保管してください。誰とも共有しないでください。",
     ),
     "g_ui_balance_value": m102,
     "g_ui_base_fee_value": m103,
@@ -3267,7 +3267,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_mempool": MessageLookupByLibrary.simpleMessage("メモポール"),
     "g_ui_message": MessageLookupByLibrary.simpleMessage("メッセージ"),
     "g_ui_min_balance_value": m114,
-    "g_ui_mnemonic_wallet": MessageLookupByLibrary.simpleMessage("ミスノニックウォレット"),
+    "g_ui_mnemonic_wallet": MessageLookupByLibrary.simpleMessage("ニーモニックウォレット"),
     "g_ui_mpc_intro": MessageLookupByLibrary.simpleMessage(
       "ソーシャルアカウントでログインして、安全なMPCウォレットを作成します。あなたの秘密鍵は暗号化されたシェアに分割され、シードフレーズを紛失する心配がありません。",
     ),

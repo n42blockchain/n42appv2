@@ -106,7 +106,7 @@ mixin BridgeExecutionMixin on ChangeNotifier {
           'fromAmount': _parseAmount(_fromAmount, _fromToken!.decimals),
           'fromAddress': fromAddress,
           'toAddress': toAddress,
-          'slippage': _slippage,
+          'slippage': slippageFraction(_slippage),
         },
       };
 

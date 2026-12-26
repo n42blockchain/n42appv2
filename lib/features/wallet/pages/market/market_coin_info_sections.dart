@@ -23,11 +23,8 @@ Widget buildCoinInfoHeader(
   final colors = AppColorTokens.of(context);
   final textColor = colors.textPrimary;
   final subColor = colors.textSecondary;
-  final iconSize = 22.0;
   // >=44.0（44dp 触控红线）
   final touchSize = AppTouch.target;
-  // 头部次操作按钮：视觉略小，命中区仍由 AppTapArea 保证 >=44dp
-  final actionSize = AppTouch.scaled(64);
   final symbol = (coin['coin'] ?? '').toString().toUpperCase();
   final name = (coin['name'] ?? '').toString();
   final subtitle = <String>[if (rank > 0) '#$rank', ?updatedLabel].join(' · ');
@@ -41,24 +38,15 @@ Widget buildCoinInfoHeader(
     return AppTapArea(
       onTap: onTap,
       tooltip: tooltip,
-      minSize: actionSize,
       customBorder: const CircleBorder(),
-      child: Container(
-        width: actionSize,
-        height: actionSize,
-        decoration: BoxDecoration(
-          color: colors.bgSurface,
-          shape: BoxShape.circle,
-        ),
-        child: Icon(icon, size: iconSize * 0.8, color: color),
-      ),
+      child: Icon(icon, size: 24, color: color),
     );
   }
 
-  return SizedBox(
-    height: AppTouch.scaled(100),
+  return ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 56),
     child: Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
       child: Row(
         children: [
           AppTapArea(
@@ -68,20 +56,16 @@ Widget buildCoinInfoHeader(
             child: SizedBox(
               width: touchSize,
               height: touchSize,
-              child: Icon(
-                Icons.arrow_back_ios,
-                color: textColor,
-                size: iconSize,
-              ),
+              child: Icon(Icons.arrow_back_ios, color: textColor, size: 22),
             ),
           ),
           SizedBox(width: AppSpacing.space2),
           CoinInfoAvatar(
             imageUrl: coin['image']?.toString() ?? '',
             symbol: symbol,
-            size: touchSize - AppSpacing.space8,
+            size: 32,
           ),
-          SizedBox(width: AppSpacing.space2),
+          SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -92,9 +76,8 @@ Widget buildCoinInfoHeader(
                     Flexible(
                       child: Text(
                         symbol,
-                        style: AppTypography.title.copyWith(
+                        style: AppTypography.headline.copyWith(
                           color: textColor,
-                          fontWeight: FontWeight.w600,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -105,7 +88,7 @@ Widget buildCoinInfoHeader(
                       Flexible(
                         child: Text(
                           name,
-                          style: AppTypography.captionSm.copyWith(
+                          style: AppTypography.footnote.copyWith(
                             color: subColor,
                           ),
                           maxLines: 1,
@@ -115,13 +98,13 @@ Widget buildCoinInfoHeader(
                     ],
                   ],
                 ),
-                SizedBox(height: 1.0),
-                Text(
-                  subtitle,
-                  style: AppTypography.captionSm.copyWith(color: subColor),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                if (subtitle.isNotEmpty)
+                  Text(
+                    subtitle,
+                    style: AppTypography.footnote.copyWith(color: subColor),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
               ],
             ),
           ),
@@ -152,18 +135,22 @@ Widget buildCoinInfoHeader(
 Widget buildCoinPriceSection(
   BuildContext context, {
   required Map<String, dynamic> coin,
-  required double priceChange24h,
+  required double? priceChange24h,
   required double high24h,
   required double low24h,
   required Regular regular,
 }) {
   final colors = AppColorTokens.of(context);
-  final isUp = priceChange24h >= 0;
+  final isUp = (priceChange24h ?? 0) >= 0;
   final price = toDouble(coin['price']);
-  final pctColor = isUp ? colors.success : colors.danger;
-  final textColor = colors.textPrimary;
-  final subColor = colors.textSecondary;
-  final hasRange = high24h > 0 && low24h > 0 && high24h >= low24h;
+  final pctColor = priceChange24h == null
+      ? colors.textSecondary
+      : (isUp ? colors.success : colors.danger);
+  final rangeStyle = AppTypography.footnote.copyWith(
+    color: colors.textSecondary,
+  );
+  // Without a price the marker would claim the coin trades at its low.
+  final hasRange = price > 0 && high24h > 0 && low24h > 0 && high24h >= low24h;
   final progress = hasRange
       ? ((price - low24h) / (high24h - low24h)).clamp(0.0, 1.0)
       : 0.0;
@@ -173,64 +160,64 @@ Widget buildCoinPriceSection(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.space6,
           children: [
-            Expanded(
-              child: Text(
-                price > 0 ? '\$${fmtPrice(price)}' : '—',
-                style: AppTypography.displayLg.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: textColor,
-                ),
-                maxLines: 2,
+            Text(
+              price > 0 ? '\$${fmtPrice(price)}' : '—',
+              style: AppTypography.displayXl.copyWith(
+                color: colors.textPrimary,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
-            SizedBox(width: AppSpacing.space4),
-            AppBadge(
-              label:
-                  '${isUp ? '+' : ''}${regular.formartNum(priceChange24h, 2, isCrop: true)}%',
-              tone: isUp ? AppBadgeTone.success : AppBadgeTone.danger,
-            ),
+            if (priceChange24h != null)
+              AppBadge(
+                label:
+                    '${isUp ? '+' : ''}${regular.formartNum(priceChange24h, 2, isCrop: true)}%',
+                tone: isUp ? AppBadgeTone.success : AppBadgeTone.danger,
+              ),
           ],
         ),
         if (hasRange) ...[
           SizedBox(height: AppSpacing.space6),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: AppSpacing.space6,
             children: [
               Text(
-                'Low \$${fmtPrice(low24h)}',
-                style: AppTypography.captionSm.copyWith(color: subColor),
+                '${S.of(context).g_market_low_24h} \$${fmtPrice(low24h)}',
+                style: rangeStyle,
               ),
               Text(
-                'High \$${fmtPrice(high24h)}',
-                style: AppTypography.captionSm.copyWith(color: subColor),
+                '${S.of(context).g_market_high_24h} \$${fmtPrice(high24h)}',
+                style: rangeStyle,
               ),
             ],
           ),
           SizedBox(height: AppSpacing.space2),
           LayoutBuilder(
             builder: (context, constraints) {
-              final maxLeft = (constraints.maxWidth - 8).clamp(0.0, 1.0e9);
+              final maxLeft = (constraints.maxWidth - 10).clamp(0.0, 1.0e9);
               final left = (progress * maxLeft).toDouble();
               return SizedBox(
-                height: AppSpacing.space2,
+                height: 10,
                 child: Stack(
                   alignment: Alignment.centerLeft,
                   children: [
                     Container(
-                      height: 1.5,
+                      height: 4,
                       width: double.infinity,
                       decoration: BoxDecoration(
-                        color: AppColorTokens.of(context).border.withAlpha(70),
-                        borderRadius: BorderRadius.circular(1.0),
+                        color: colors.disabledBg,
+                        borderRadius: AppRadius.brPill,
                       ),
                     ),
                     Positioned(
                       left: left,
                       child: Container(
-                        width: AppSpacing.space2,
-                        height: AppSpacing.space2,
+                        width: 10,
+                        height: 10,
                         decoration: BoxDecoration(
                           color: pctColor,
                           shape: BoxShape.circle,
@@ -266,42 +253,45 @@ Widget buildPnlCard(
   final currentPrice = toDouble(coin['price']);
   final pnlUsd = summary.pnlUsd(currentPrice);
   final pnlPct = summary.pnlPct(currentPrice);
-  final isProfit = pnlUsd >= 0;
-  final pnlColor = isProfit ? colors.success : colors.danger;
+  // No market price: the result is unknown, not a total loss.
+  final hasPrice = currentPrice > 0;
+  final sign = pnlUsd >= 0 ? '+' : '-';
+  final pnlColor = !hasPrice
+      ? subColor
+      : (pnlUsd >= 0 ? colors.success : colors.danger);
 
   return Padding(
-    padding: EdgeInsets.symmetric(
-      horizontal: AppSpacing.space8,
-      vertical: AppSpacing.space2,
+    padding: EdgeInsets.fromLTRB(
+      AppSpacing.space8,
+      AppSpacing.space12,
+      AppSpacing.space8,
+      0,
     ),
     child: AppCard(
-      padding: EdgeInsets.all(AppSpacing.space6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Text(
-                s.g_pnl_cost_basis,
-                style: AppTypography.bodySm.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: textColor,
-                ),
+              Expanded(
+                child: coinInfoSectionTitle(context, s.g_pnl_cost_basis),
               ),
-              const Spacer(),
               AppTapArea(
                 tooltip: S.of(context).g_key_159,
                 onTap: onAddTrade,
                 child: Icon(
                   Icons.add_circle_outline,
                   color: accentColor,
-                  size: 18.0,
+                  size: 24,
                 ),
               ),
             ],
           ),
           SizedBox(height: AppSpacing.space4),
-          Row(
+          // Cells wrap instead of cutting an amount off.
+          Wrap(
+            spacing: AppSpacing.space12,
+            runSpacing: AppSpacing.space6,
             children: [
               pnlStat(
                 s.g_pnl_avg_cost,
@@ -309,18 +299,17 @@ Widget buildPnlCard(
                 textColor,
                 subColor,
               ),
-              SizedBox(width: AppSpacing.space4),
               pnlStat(
                 s.g_pnl_quantity,
                 fmtQty(summary.totalQty),
                 textColor,
                 subColor,
               ),
-              SizedBox(width: AppSpacing.space4),
               pnlStat(
                 s.g_pnl_unrealized,
-                '${isProfit ? '+' : ''}\$${fmtPrice(pnlUsd.abs())}  '
-                '${isProfit ? '+' : ''}${pnlPct.toStringAsFixed(2)}%',
+                hasPrice
+                    ? '$sign\$${fmtPrice(pnlUsd.abs())}  ${fmtPct(pnlPct)}'
+                    : '— ${s.g_wallet_prices_unavailable}',
                 pnlColor,
                 subColor,
               ),
@@ -339,51 +328,22 @@ Widget buildPeriodSelector(
   required int selectedIndex,
   required ValueChanged<int> onChanged,
 }) {
-  final colors = AppColorTokens.of(context);
-
   return Padding(
-    padding: EdgeInsets.symmetric(
-      horizontal: AppSpacing.space8,
-      vertical: AppSpacing.space4,
+    padding: EdgeInsets.fromLTRB(
+      AppSpacing.space8,
+      AppSpacing.space6,
+      AppSpacing.space8,
+      0,
     ),
-    child: SegmentedButton<int>(
-      showSelectedIcon: false,
-      segments: List<ButtonSegment<int>>.generate(periodLabels.length, (i) {
-        return ButtonSegment<int>(
-          value: i,
-          label: Text(
-            periodLabels[i],
-            key: ValueKey<String>('coin_period_${periodLabels[i]}'),
-          ),
-        );
-      }),
-      selected: {selectedIndex},
-      onSelectionChanged: (values) {
-        if (values.isEmpty) return;
-        onChanged(values.first);
-      },
-      style: ButtonStyle(
-        visualDensity: VisualDensity.compact,
-        tapTargetSize: MaterialTapTargetSize.padded,
-        padding: WidgetStateProperty.all(
-          EdgeInsets.symmetric(horizontal: AppSpacing.space2),
-        ),
-        backgroundColor: WidgetStateProperty.resolveWith((states) {
-          return states.contains(WidgetState.selected)
-              ? colors.brandFill
-              : colors.bgSurface;
-        }),
-        foregroundColor: WidgetStateProperty.resolveWith((states) {
-          return states.contains(WidgetState.selected)
-              ? colors.onBrandFill
-              : colors.textSecondary;
-        }),
-        // V3: no outline; fill color separates the selected period.
-        side: WidgetStateProperty.all(BorderSide.none),
-        shape: WidgetStateProperty.all(
-          RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-        ),
-      ),
+    child: CoinInfoSegments(
+      expand: true,
+      labels: periodLabels,
+      itemKeys: [
+        for (final label in periodLabels)
+          ValueKey<String>('coin_period_$label'),
+      ],
+      selectedIndex: selectedIndex,
+      onChanged: onChanged,
     ),
   );
 }
@@ -418,62 +378,59 @@ Widget buildMarketStatsCard(
 
   return coinInfoCard(
     context,
-    child: Padding(
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: coinInfoMetricCard(
-                  context,
-                  label: s.g_key_m_2,
-                  value: marketCap > 0
-                      ? '\$${regular.getMoneyAbbreviation(marketCap)}'
-                      : '—',
-                ),
+    child: Column(
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: coinInfoMetricCard(
+                context,
+                label: s.g_key_m_2,
+                value: marketCap > 0
+                    ? '\$${regular.getMoneyAbbreviation(marketCap)}'
+                    : '—',
               ),
-              SizedBox(width: AppSpacing.space4),
-              Expanded(
-                child: coinInfoMetricCard(
-                  context,
-                  label: s.g_key_m_3,
-                  value: volume24h > 0
-                      ? '\$${regular.getMoneyAbbreviation(volume24h)}'
-                      : '—',
-                ),
+            ),
+            SizedBox(width: AppSpacing.space4),
+            Expanded(
+              child: coinInfoMetricCard(
+                context,
+                label: s.g_key_m_3,
+                value: volume24h > 0
+                    ? '\$${regular.getMoneyAbbreviation(volume24h)}'
+                    : '—',
               ),
-            ],
-          ),
-          SizedBox(height: AppSpacing.space4),
-          Row(
-            children: [
-              Expanded(
-                child: coinInfoMetricCard(
-                  context,
-                  label: s.g_key_m_5,
-                  value: circSup > 0
-                      ? '${regular.getMoneyAbbreviation(circSup)} $symbol'
-                      : '—',
-                  caption: circSup > 0 ? 'of $totalText' : null,
-                  progress: circSup > 0 ? circRatio : null,
-                ),
+            ),
+          ],
+        ),
+        SizedBox(height: AppSpacing.space8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: coinInfoMetricCard(
+                context,
+                label: s.g_key_m_5,
+                value: circSup > 0
+                    ? '${regular.getMoneyAbbreviation(circSup)} $symbol'
+                    : '—',
+                caption: circSup > 0 ? '/ $totalText' : null,
+                progress: circSup > 0 ? circRatio : null,
               ),
-              SizedBox(width: AppSpacing.space4),
-              Expanded(
-                child: coinInfoMetricCard(
-                  context,
-                  label: s.g_market_fdv,
-                  value: fdv > 0
-                      ? '\$${regular.getMoneyAbbreviation(fdv)}'
-                      : '—',
-                  caption: fdvCaption.isEmpty ? null : fdvCaption,
-                ),
+            ),
+            SizedBox(width: AppSpacing.space4),
+            Expanded(
+              child: coinInfoMetricCard(
+                context,
+                label: s.g_market_fdv,
+                value: fdv > 0 ? '\$${regular.getMoneyAbbreviation(fdv)}' : '—',
+                caption: fdvCaption.isEmpty ? null : fdvCaption,
               ),
-            ],
-          ),
-        ],
-      ),
+            ),
+          ],
+        ),
+      ],
     ),
   );
 }
@@ -520,10 +477,7 @@ Widget buildDepthDataCard(
   return coinInfoCard(
     context,
     title: s.g_market_depth,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: withDividers(context, rows),
-    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: rows),
   );
 }
 
@@ -543,7 +497,7 @@ Widget buildAboutSection(
   final colors = AppColorTokens.of(context);
 
   return Container(
-    margin: EdgeInsets.only(top: AppSpacing.space6, left: hPad, right: hPad),
+    margin: EdgeInsets.only(top: AppSpacing.space12, left: hPad, right: hPad),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -559,7 +513,7 @@ Widget buildAboutSection(
             children: [
               Text(
                 desc,
-                style: AppTypography.bodySm.copyWith(
+                style: AppTypography.subheadline.copyWith(
                   color: colors.textSecondary,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -578,7 +532,8 @@ Widget buildAboutSection(
                     child: Text(
                       s.g_key_m_7,
                       // Text-safe brand shade (system blue is 4.0:1).
-                      style: AppTypography.body.copyWith(
+                      style: AppTypography.subheadline.copyWith(
+                        fontWeight: FontWeight.w600,
                         color: AppColorTokens.of(context).brandOnTint,
                       ),
                     ),
@@ -601,18 +556,12 @@ Widget buildCoinInfoActionBar(
   required VoidCallback onTrade,
 }) {
   final s = S.of(context);
-  final colors = AppColorTokens.of(context);
-
-  return Container(
-    decoration: BoxDecoration(
-      color: colors.bgSurface,
-      border: Border(
-        top: BorderSide(color: colors.border.withAlpha(40), width: 0.5),
-      ),
-    ),
-    padding: EdgeInsets.symmetric(
-      horizontal: AppSpacing.space8,
-      vertical: AppSpacing.space4,
+  return Padding(
+    padding: EdgeInsets.fromLTRB(
+      AppSpacing.space8,
+      AppSpacing.space4,
+      AppSpacing.space8,
+      AppSpacing.space8,
     ),
     child: AppButton(
       label: s.g_pnl_add_trade,

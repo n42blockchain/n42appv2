@@ -56,6 +56,74 @@ class CoinInfoAvatar extends StatelessWidget {
   }
 }
 
+/// Neutral segmented control. Leaves the accent to the page's main button.
+class CoinInfoSegments extends StatelessWidget {
+  const CoinInfoSegments({
+    super.key,
+    required this.labels,
+    required this.selectedIndex,
+    required this.onChanged,
+    this.expand = false,
+    this.itemKeys,
+  });
+
+  final List<String> labels;
+  final int selectedIndex;
+  final ValueChanged<int> onChanged;
+
+  /// Fills the width with equal segments.
+  final bool expand;
+  final List<Key>? itemKeys;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColorTokens.of(context);
+    Widget item(int i) {
+      final selected = i == selectedIndex;
+      return Semantics(
+        key: itemKeys?[i],
+        button: true,
+        selected: selected,
+        child: InkWell(
+          onTap: () => onChanged(i),
+          borderRadius: AppRadius.brPill,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: AppTouch.minTarget),
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: selected ? colors.bgSurface : Colors.transparent,
+              borderRadius: AppRadius.brPill,
+            ),
+            child: Text(
+              labels[i],
+              style: AppTypography.footnote.copyWith(
+                color: selected ? colors.textPrimary : colors.textSecondary,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: colors.disabledBg,
+        borderRadius: AppRadius.brPill,
+      ),
+      child: Row(
+        mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+        children: [
+          for (var i = 0; i < labels.length; i++)
+            if (expand) Expanded(child: item(i)) else item(i),
+        ],
+      ),
+    );
+  }
+}
+
 /// A themed rounded card with optional [title] rendered above [child].
 Widget coinInfoCard(
   BuildContext context, {
@@ -64,14 +132,14 @@ Widget coinInfoCard(
 }) {
   return Padding(
     padding: EdgeInsets.only(
-      top: AppSpacing.space6,
+      top: AppSpacing.space12,
       left: AppSpacing.space8,
       right: AppSpacing.space8,
     ),
     child: AppCard(
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space2,
+        vertical: AppSpacing.space6,
       ),
       child: title != null
           ? Column(
@@ -94,19 +162,18 @@ Widget coinInfoCard(
 
 Widget coinInfoSectionTitle(BuildContext context, String title) => Text(
   title,
-  style: AppTypography.body.copyWith(
+  style: AppTypography.headline.copyWith(
     color: AppColorTokens.of(context).textPrimary,
-    fontWeight: FontWeight.w600,
   ),
 );
 
-TextStyle _labelStyle(BuildContext context) =>
-    AppTypography.body.copyWith(color: AppColorTokens.of(context).textPrimary);
+TextStyle _labelStyle(BuildContext context) => AppTypography.subheadline
+    .copyWith(color: AppColorTokens.of(context).textSecondary);
 
 /// A label-value row with accent-colored value text.
 Widget coinInfoStatRow(BuildContext context, String label, String value) {
-  return SizedBox(
-    height: 40.0,
+  return ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 40),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -124,8 +191,9 @@ Widget coinInfoStatRow(BuildContext context, String label, String value) {
             value,
             textAlign: TextAlign.end,
             maxLines: 2,
-            style: AppTypography.body.copyWith(
+            style: AppTypography.subheadline.copyWith(
               color: AppColorTokens.of(context).textPrimary,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -134,7 +202,7 @@ Widget coinInfoStatRow(BuildContext context, String label, String value) {
   );
 }
 
-/// A compact metric tile used by the market stats card.
+/// A compact metric used by the market stats card.
 Widget coinInfoMetricCard(
   BuildContext context, {
   required String label,
@@ -143,64 +211,43 @@ Widget coinInfoMetricCard(
   double? progress,
 }) {
   final colors = AppColorTokens.of(context);
-  return Container(
-    padding: EdgeInsets.all(AppSpacing.space4),
-    decoration: BoxDecoration(
-      color: colors.bgBase,
-      borderRadius: AppRadius.brMd,
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        label,
+        style: AppTypography.footnote.copyWith(color: colors.textSecondary),
+      ),
+      Text(
+        value,
+        style: AppTypography.headline.copyWith(color: colors.textPrimary),
+      ),
+      if (caption != null && caption.isNotEmpty)
         Text(
-          label,
-          style: AppTypography.captionSm.copyWith(color: colors.textSecondary),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+          caption,
+          style: AppTypography.footnote.copyWith(color: colors.textSecondary),
         ),
-        SizedBox(height: AppSpacing.space2),
-        Text(
-          value,
-          style: AppTypography.body.copyWith(
-            color: colors.textPrimary,
-            fontWeight: FontWeight.w600,
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        if (caption != null && caption.isNotEmpty) ...[
-          SizedBox(height: 1.0),
-          Text(
-            caption,
-            style: AppTypography.captionSm.copyWith(
-              color: colors.textSecondary,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-        if (progress != null)
-          Padding(
-            padding: EdgeInsets.only(top: AppSpacing.space2),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(1.0),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 1.5,
-                color: colors.brand,
-                backgroundColor: colors.border.withAlpha(60),
-              ),
+      if (progress != null)
+        Padding(
+          padding: EdgeInsets.only(top: AppSpacing.space2),
+          child: ClipRRect(
+            borderRadius: AppRadius.brPill,
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 4,
+              color: colors.brand,
+              backgroundColor: colors.disabledBg,
             ),
           ),
-      ],
-    ),
+        ),
+    ],
   );
 }
 
 /// A label-percentage row where value color reflects positive/negative trend.
 Widget coinInfoStatRowColored(BuildContext context, String label, double pct) {
-  return SizedBox(
-    height: 40.0,
+  return ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 40),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -214,9 +261,9 @@ Widget coinInfoStatRowColored(BuildContext context, String label, double pct) {
         ),
         Text(
           fmtPct(pct),
-          style: AppTypography.body.copyWith(
+          style: AppTypography.subheadline.copyWith(
             color: pctColor(pct, context),
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ],
@@ -226,21 +273,11 @@ Widget coinInfoStatRowColored(BuildContext context, String label, double pct) {
 
 /// A vertically stacked label/value cell used inside the P&L card.
 Widget pnlStat(String label, String value, Color valueColor, Color labelColor) {
-  return Expanded(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: AppTypography.captionSm.copyWith(color: labelColor)),
-        SizedBox(height: AppSpacing.space2),
-        Text(
-          value,
-          style: AppTypography.caption.copyWith(
-            fontWeight: FontWeight.w600,
-            color: valueColor,
-          ),
-          overflow: TextOverflow.ellipsis,
-        ),
-      ],
-    ),
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(label, style: AppTypography.footnote.copyWith(color: labelColor)),
+      Text(value, style: AppTypography.headline.copyWith(color: valueColor)),
+    ],
   );
 }

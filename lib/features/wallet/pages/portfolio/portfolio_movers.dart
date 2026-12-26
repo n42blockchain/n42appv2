@@ -7,110 +7,54 @@ import 'package:flutter/material.dart';
 
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/pages/portfolio/portfolio_models.dart';
-import 'package:n42_wallet/features/widgets/image_network.dart'
-    show ImageNetWork;
 
 // ─── Mover row ────────────────────────────────────────────────────────────────
 
 class MoverRow extends StatelessWidget {
   final String label;
   final List<CoinRecord> records;
-  final double Function(double, double) pnlFn;
-  final String Function(double) fmtUsd;
-  final Color textColor;
 
-  const MoverRow({
-    super.key,
-    required this.label,
-    required this.records,
-    required this.pnlFn,
-    required this.fmtUsd,
-    required this.textColor,
-  });
+  const MoverRow({super.key, required this.label, required this.records});
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorTokens.of(context);
     final isGainer = records.isNotEmpty && records.first.percentage >= 0;
-    final labelColor = isGainer
-        ? AppColorTokens.of(context).success
-        : AppColorTokens.of(context).danger;
+    final valueStyle = AppTypography.subheadline.copyWith(
+      color: c.textPrimary,
+      fontWeight: FontWeight.w600,
+    );
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Icon(
-              isGainer
-                  ? Icons.arrow_upward_rounded
-                  : Icons.arrow_downward_rounded,
-              size: 13.0,
-              color: labelColor,
-            ),
-            SizedBox(width: AppSpacing.space2),
-            Text(
-              label,
-              style: AppTypography.caption.copyWith(
-                fontWeight: FontWeight.w600,
-                color: labelColor,
-              ),
-            ),
-          ],
+        Text(
+          label,
+          style: AppTypography.footnote.copyWith(color: c.textSecondary),
         ),
-        SizedBox(height: AppSpacing.space2),
         for (final r in records)
           Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
+            padding: EdgeInsets.only(top: AppSpacing.space4),
             child: Row(
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadius.lg),
-                  child: r.icon.isNotEmpty
-                      ? ImageNetWork(
-                          imageUrl: r.icon,
-                          width: AppSpacing.space12,
-                          height: AppSpacing.space12,
-                        )
-                      : Container(
-                          width: AppSpacing.space12,
-                          height: AppSpacing.space12,
-                          color: textColor.withAlpha(30),
-                          child: Icon(
-                            Icons.currency_bitcoin,
-                            size: 14.0,
-                            color: textColor.withAlpha(100),
-                          ),
-                        ),
-                ),
-                SizedBox(width: AppSpacing.space4),
                 Expanded(
-                  child: Text(
-                    r.symbol.toUpperCase(),
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.bodySm.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: textColor,
-                    ),
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: AppSpacing.space4,
+                    children: [
+                      Text(r.symbol.toUpperCase(), style: valueStyle),
+                      Text(
+                        fmtPnl(calcPnl(r.value, r.percentage)),
+                        style: valueStyle,
+                      ),
+                    ],
                   ),
                 ),
                 SizedBox(width: AppSpacing.space4),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      '${r.percentage >= 0 ? '+' : ''}${r.percentage.toStringAsFixed(2)}%',
-                      style: AppTypography.bodySm.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: labelColor,
-                      ),
-                    ),
-                    Text(
-                      fmtUsd(pnlFn(r.value, r.percentage)),
-                      style: AppTypography.caption.copyWith(
-                        color: labelColor.withAlpha(200),
-                      ),
-                    ),
-                  ],
+                AppBadge(
+                  label: fmtPercent(r.percentage),
+                  tone: isGainer ? AppBadgeTone.success : AppBadgeTone.danger,
                 ),
               ],
             ),

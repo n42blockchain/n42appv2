@@ -247,8 +247,11 @@ extension _BrowserPageWidgets on _BrowserPageState {
             bValue.getBrowserSetting();
           },
         ),
-        if (ref.watch(wcpBridgeProvider).walletConnectState ==
-            WalletConnectState.connect)
+        if (ref.watch(
+          wcpBridgeProvider.select(
+            (w) => w.walletConnectState == WalletConnectState.connect,
+          ),
+        ))
           _buildWalletConnectButton(),
       ]),
     );
@@ -362,7 +365,7 @@ extension _BrowserPageWidgets on _BrowserPageState {
       tooltip: tooltip,
       child: Image.asset(
         "assets/browser/$assetName.png",
-        color: color,
+        color: color ?? _mainTextColor(),
         width: 20.0,
         height: 20.0,
       ),

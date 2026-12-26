@@ -4,93 +4,52 @@ part of 'mining_node_detail_page.dart';
 
 /// Extracted widget builders and helpers for [MiningNodeDetailPage].
 mixin _MiningNodeDetailWidgets on ConsumerState<MiningNodeDetailPage> {
-  Color _themeColor(BuildContext context, AppThemeKeys key) {
-    return AppColorTokens.resolve(context, key.name);
-  }
-
-  Widget _buildTwoColumnCards(
+  Widget _buildFigures(
     BuildContext context,
     MiningV2Provider mpValue,
     FullNodeEntity node,
-    bool isDark,
   ) {
-    return Row(
-      children: [
-        Expanded(
-          child: _buildInfoCard(
-            context,
-            isDark,
-            icon: Icons.account_balance_wallet_outlined,
-            label: S.of(context).g_key_29,
-            value: '${mpValue.balanceInBeacon} ${CoinType.N.name}',
-          ),
-        ),
-        SizedBox(width: AppSpacing.space4),
-        Expanded(
-          child: _buildInfoCard(
-            context,
-            isDark,
-            icon: Icons.timer_outlined,
-            label: S.of(context).g_ui3_uptime,
-            value: '${node.uptimePercentage.toStringAsFixed(1)}%',
-            valueColor: _uptimeColor(context, node.uptimePercentage),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildInfoCard(
-    BuildContext context,
-    bool isDark, {
-    required IconData icon,
-    required String label,
-    required String value,
-    Color? valueColor,
-  }) {
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: _cardDecoration(context, isDark),
-      child: Column(
+    final unknown = mpValue.beaconUnknown;
+    return AppCard(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(
-                icon,
-                size: 14.0,
-                color: _themeColor(context, AppThemeKeys.mainBlueColor),
-              ),
-              SizedBox(width: AppSpacing.space2),
-              Expanded(
-                child: Text(
-                  label,
-                  style: AppTypography.caption.copyWith(
-                    color: _themeColor(
-                      context,
-                      AppThemeKeys.itemSubtitleTextColor,
-                    ),
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: AppSpacing.space4),
-          Text(
-            value,
-            style: AppTypography.body.copyWith(
-              color:
-                  valueColor ??
-                  _themeColor(context, AppThemeKeys.mainTextColor),
-              fontWeight: FontWeight.w600,
+          Expanded(
+            child: _buildFigure(
+              context,
+              S.of(context).g_key_29,
+              unknown ? '—' : '${mpValue.balanceInBeacon} ${CoinType.N.name}',
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          ),
+          SizedBox(width: AppSpacing.space8),
+          Expanded(
+            child: _buildFigure(
+              context,
+              S.of(context).g_ui3_uptime,
+              unknown ? '—' : '${node.uptimePercentage.toStringAsFixed(1)}%',
+            ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildFigure(BuildContext context, String label, String value) {
+    final c = AppColorTokens.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppTypography.footnote.copyWith(color: c.textSecondary),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: AppTypography.titleLg.copyWith(color: c.textPrimary),
+        ),
+      ],
     );
   }
 
@@ -98,18 +57,18 @@ mixin _MiningNodeDetailWidgets on ConsumerState<MiningNodeDetailPage> {
     BuildContext context,
     MiningV2Provider mpValue,
     FullNodeEntity node,
-    bool isDark,
   ) {
     final dateFormat = DateFormat('yyyy-MM-dd HH:mm:ss');
+    final activatedAt = mpValue.activationTime;
 
-    return Container(
-      decoration: _cardDecoration(context, isDark),
+    return AppCard(
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
           _buildListTile(
             context,
             label: S.of(context).g_ui3_activation_time,
-            value: dateFormat.format(node.activatedAt),
+            value: activatedAt == null ? '—' : dateFormat.format(activatedAt),
           ),
           _divider(context),
           _buildListTileWidget(
@@ -140,17 +99,11 @@ mixin _MiningNodeDetailWidgets on ConsumerState<MiningNodeDetailPage> {
     return _buildListTileWidget(
       context,
       label: label,
-      trailing: Flexible(
-        child: Text(
-          value,
-          style: AppTypography.caption.copyWith(
-            color:
-                valueColor ?? _themeColor(context, AppThemeKeys.mainTextColor),
-            fontWeight: FontWeight.w500,
-          ),
-          textAlign: TextAlign.end,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+      trailing: Text(
+        value,
+        textAlign: TextAlign.end,
+        style: AppTypography.bodySm.copyWith(
+          color: valueColor ?? AppColorTokens.of(context).textPrimary,
         ),
       ),
     );
@@ -163,23 +116,28 @@ mixin _MiningNodeDetailWidgets on ConsumerState<MiningNodeDetailPage> {
   }) {
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space4,
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space6,
       ),
       child: Row(
         children: [
-          Flexible(
+          Expanded(
+            flex: 2,
             child: Text(
               label,
-              style: AppTypography.caption.copyWith(
-                color: _themeColor(context, AppThemeKeys.itemSubtitleTextColor),
+              style: AppTypography.bodySm.copyWith(
+                color: AppColorTokens.of(context).textSecondary,
               ),
-              overflow: TextOverflow.ellipsis,
-              maxLines: 1,
             ),
           ),
-          const Spacer(),
-          trailing,
+          SizedBox(width: AppSpacing.space4),
+          Expanded(
+            flex: 3,
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: trailing,
+            ),
+          ),
         ],
       ),
     );
@@ -198,11 +156,11 @@ mixin _MiningNodeDetailWidgets on ConsumerState<MiningNodeDetailPage> {
           dot: true,
         ),
         WebSocketState.connecting => SizedBox(
-          width: 10.0,
-          height: 10.0,
+          width: 16.0,
+          height: 16.0,
           child: CircularProgressIndicator(
             strokeWidth: 2,
-            color: _themeColor(context, AppThemeKeys.mainBlueColor),
+            color: AppColorTokens.of(context).brand,
           ),
         ),
         WebSocketState.disconnected => AppBadge(
@@ -214,10 +172,11 @@ mixin _MiningNodeDetailWidgets on ConsumerState<MiningNodeDetailPage> {
 
   Widget _divider(BuildContext context) {
     return Divider(
-      height: 1,
-      indent: 10.0,
-      endIndent: 10.0,
-      color: _themeColor(context, AppThemeKeys.dividerColor),
+      height: 0.5,
+      thickness: 0.5,
+      indent: AppSpacing.space8,
+      endIndent: 0,
+      color: AppColorTokens.of(context).border,
     );
   }
 
@@ -228,15 +187,12 @@ mixin _MiningNodeDetailWidgets on ConsumerState<MiningNodeDetailPage> {
     // Redemption button: show when activated and not yet requested
     if (mpValue.showRedemption == true && mpValue.redeem == false) {
       final isLoading = mpValue.exitDepositLoad == Load.loading;
-      return SizedBox(
-        height: AppTouch.target,
-        child: AppButton(
-          label: S.of(context).g_mining_key_77,
-          loading: isLoading,
-          onPressed: () {
-            if (!isLoading) _showUnlockDialog(context, mpValue);
-          },
-        ),
+      return AppButton(
+        label: S.of(context).g_mining_key_77,
+        loading: isLoading,
+        onPressed: () {
+          if (!isLoading) _showUnlockDialog(context, mpValue);
+        },
       );
     }
 
@@ -256,8 +212,8 @@ mixin _MiningNodeDetailWidgets on ConsumerState<MiningNodeDetailPage> {
   Widget _hintText(BuildContext context, String text) {
     return Text(
       text,
-      style: AppTypography.body.copyWith(
-        color: _themeColor(context, AppThemeKeys.textColorOrange),
+      style: AppTypography.footnote.copyWith(
+        color: AppColorTokens.of(context).textSecondary,
       ),
       textAlign: TextAlign.center,
     );
@@ -272,9 +228,7 @@ mixin _MiningNodeDetailWidgets on ConsumerState<MiningNodeDetailPage> {
           content: SingleChildScrollView(
             child: Text(
               S.current.g_mining_key20,
-              style: TextStyle(
-                color: _themeColor(context, AppThemeKeys.mainTextColor),
-              ),
+              style: TextStyle(color: AppColorTokens.of(context).textPrimary),
             ),
           ),
           actions: [
@@ -303,36 +257,11 @@ mixin _MiningNodeDetailWidgets on ConsumerState<MiningNodeDetailPage> {
     );
   }
 
-  BoxDecoration _cardDecoration(BuildContext context, bool isDark) {
-    return BoxDecoration(
-      color: _themeColor(context, AppThemeKeys.itemBgColor),
-      borderRadius: AppRadius.brMd,
-      border: Border.all(
-        color: isDark
-            ? Colors.white.withValues(alpha: 0.06)
-            : Colors.black.withValues(alpha: 0.04),
-        width: 1,
-      ),
-      boxShadow: [
-        BoxShadow(
-          color: isDark
-              ? Colors.black.withValues(alpha: 0.18)
-              : Colors.black.withValues(alpha: 0.05),
-          blurRadius: 10,
-          offset: const Offset(0, 3),
-        ),
-      ],
-    );
-  }
-
-  Color _statusColor(BuildContext context, NodeStatus status) {
-    final c = AppColorTokens.of(context);
-    return switch (status) {
-      NodeStatus.online => c.success,
-      NodeStatus.offline || NodeStatus.error => c.danger,
-      NodeStatus.syncing => c.warning,
-    };
-  }
+  AppBadgeTone _statusTone(NodeStatus status) => switch (status) {
+    NodeStatus.online => AppBadgeTone.success,
+    NodeStatus.offline || NodeStatus.error => AppBadgeTone.danger,
+    NodeStatus.syncing => AppBadgeTone.warning,
+  };
 
   String _statusLabel(BuildContext context, NodeStatus status) =>
       switch (status) {
@@ -340,11 +269,4 @@ mixin _MiningNodeDetailWidgets on ConsumerState<MiningNodeDetailPage> {
         NodeStatus.offline || NodeStatus.error => S.of(context).g_mining_key_47,
         NodeStatus.syncing => S.of(context).g_mining_key_102,
       };
-
-  Color _uptimeColor(BuildContext context, double pct) {
-    final c = AppColorTokens.of(context);
-    if (pct >= 90) return c.success;
-    if (pct >= 60) return c.warning;
-    return c.danger;
-  }
 }

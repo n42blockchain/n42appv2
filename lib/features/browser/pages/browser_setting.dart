@@ -40,86 +40,61 @@ class _BrowserSettingState extends State<BrowserSetting> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorTokens.of(context);
+    final s = S.of(context);
+    final title = AppTypography.body.copyWith(color: c.textPrimary);
     return Scaffold(
-      appBar: AppBarWidget(text: S.of(context).g_browser_key11),
+      appBar: AppBarWidget(text: s.g_browser_key11),
       body: SafeArea(
-        child: Container(
+        child: ListView(
           padding: EdgeInsets.all(AppSpacing.space8),
-          child: Column(
-            children: [
-              SizedBox(
-                height: 50.0,
-                width: double.infinity,
-                child: Row(
+          children: [
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: Material(
+                type: MaterialType.transparency,
+                borderRadius: AppRadius.brXl,
+                clipBehavior: Clip.antiAlias,
+                child: Column(
                   children: [
-                    Expanded(
-                      flex: 1,
-                      child: Text(
-                        S.of(context).g_browser_key13,
-                        style: AppTypography.body.copyWith(
-                          color: AppColorTokens.of(context).textPrimary,
-                        ),
-                        textAlign: TextAlign.left,
-                      ),
-                    ),
-                    Switch.adaptive(
+                    SwitchListTile.adaptive(
+                      contentPadding: AppSpacing.pageHorizontal,
+                      title: Text(s.g_browser_key13, style: title),
                       value: browser['connectDApp'] == true,
-                      activeTrackColor: AppColorTokens.of(context).brand,
-                      onChanged: (value) {
-                        setBrowserConnectDApp(value);
-                      },
+                      activeTrackColor: c.brandFill,
+                      onChanged: setBrowserConnectDApp,
                     ),
+                    if (widget.webViewController != null) ...[
+                      Divider(
+                        height: 1,
+                        indent: AppSpacing.space8,
+                        color: c.border,
+                      ),
+                      ListTile(
+                        contentPadding: AppSpacing.pageHorizontal,
+                        title: Text(s.g_browser_key12, style: title),
+                        trailing: Icon(
+                          Icons.cleaning_services_sharp,
+                          size: 20,
+                          color: c.textSecondary,
+                        ),
+                        onTap: () async {
+                          final confirmed = await AppDialog.confirm(
+                            context,
+                            title: s.g_browser_key12,
+                            message: s.g_ui3_clear_browser_cache_confirm,
+                            danger: true,
+                          );
+                          if (!confirmed) return;
+                          await widget.webViewController!.clearLocalStorage();
+                        },
+                      ),
+                    ],
                   ],
                 ),
               ),
-              Divider(
-                height: 0.5,
-                indent: 0,
-                endIndent: 0,
-                color: AppColorTokens.of(context).border,
-              ),
-              if (widget.webViewController != null)
-                InkWell(
-                  onTap: () async {
-                    final confirmed = await AppDialog.confirm(
-                      context,
-                      title: S.of(context).g_browser_key12,
-                      message: S.of(context).g_ui3_clear_browser_cache_confirm,
-                      danger: true,
-                    );
-                    if (!confirmed) return;
-                    await widget.webViewController!.clearLocalStorage();
-                  },
-                  child: SizedBox(
-                    height: AppTouch.scaled(100),
-                    width: double.infinity,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          flex: 1,
-                          child: Text(
-                            S.of(context).g_browser_key12,
-                            style: AppTypography.body.copyWith(
-                              color: AppColorTokens.of(context).textPrimary,
-                            ),
-                            textAlign: TextAlign.left,
-                          ),
-                        ),
-                        Container(
-                          height: AppSpacing.space12,
-                          width: AppSpacing.space12,
-                          margin: EdgeInsets.only(right: AppSpacing.space8),
-                          child: Icon(
-                            Icons.cleaning_services_sharp,
-                            color: AppColorTokens.of(context).textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

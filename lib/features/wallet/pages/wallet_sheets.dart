@@ -388,9 +388,7 @@ class BackupReminderBanner extends StatelessWidget {
               child: Text(
                 S.of(context).g_key_wallet_c36,
                 style: AppTypography.bodyStrong.copyWith(
-                  color: AppColorTokens.of(context).brand,
-                  decoration: TextDecoration.underline,
-                  decorationColor: AppColorTokens.of(context).brand,
+                  color: AppColorTokens.of(context).brandOnTint,
                 ),
               ),
             ),

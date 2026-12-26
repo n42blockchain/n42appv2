@@ -23,9 +23,6 @@ mixin _BtcSendLogicMixin on ConsumerState<WalletChainSendBtc> {
   Regular? _logicRegular;
   Regular get regular => _logicRegular ??= Regular();
 
-  DataUtils? _logicDataUtils;
-  DataUtils get dataUtils => _logicDataUtils ??= DataUtils();
-
   ChainDataApi? _logicChainDataApi;
   ChainDataApi get chainDataApi => _logicChainDataApi ??= ChainDataApi();
 

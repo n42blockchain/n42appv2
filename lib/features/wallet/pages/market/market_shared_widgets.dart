@@ -53,34 +53,8 @@ class _CoinTile extends StatelessWidget {
     return int.tryParse(r.toString());
   }
 
-  double get _price => switch (source) {
-    _CoinSource.trending =>
-      double.tryParse(
-            (coin['data']?['price'] ?? '')
-                .toString()
-                .replaceAll(r'$', '')
-                .replaceAll(',', ''),
-          ) ??
-          0.0,
-    _CoinSource.search => 0.0,
-    _CoinSource.watchlist => _toDouble(coin['price']),
-  };
-
-  double get _pct24h => switch (source) {
-    _CoinSource.trending => _toDouble(
-      coin['data']?['price_change_percentage_24h']?['usd'],
-    ),
-    _CoinSource.search => 0.0,
-    _CoinSource.watchlist => _toDouble(coin['price_change_per_24h']),
-  };
-
-  static double _toDouble(dynamic v) {
-    if (v is num) return v.toDouble();
-    return double.tryParse(v?.toString() ?? '') ?? 0.0;
-  }
-
   Widget _coinAvatar(BuildContext context, String url, String symbol) {
-    final size = AppSpacing.space12;
+    const size = 40.0;
     final tokens = AppColorTokens.of(context);
     final initial = symbol.trim().isEmpty
         ? '?'
@@ -95,7 +69,7 @@ class _CoinTile extends StatelessWidget {
       child: Center(
         child: Text(
           initial,
-          style: AppTypography.caption.copyWith(
+          style: AppTypography.headline.copyWith(
             color: tokens.brandOnTint,
             fontWeight: FontWeight.w600,
           ),
@@ -124,52 +98,28 @@ class _CoinTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = AppColorTokens.of(context);
-    final textColor = tokens.textPrimary;
-    final subColor = tokens.textSecondary;
-    final isPositive = _pct24h >= 0;
-    final showPrice = source != _CoinSource.search;
+    final price = source.priceOf(coin);
+    final change = source.changeOf(coin);
+    final detailStyle = AppTypography.footnote.copyWith(
+      color: tokens.textSecondary,
+    );
 
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space2,
+      padding: EdgeInsets.only(
+        left: AppSpacing.space8,
+        right: AppSpacing.space8,
+        bottom: AppSpacing.space4,
       ),
       child: AppCard(
         onTap: onTap,
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space4,
-          vertical: AppSpacing.space2,
+        padding: EdgeInsetsDirectional.only(
+          start: AppSpacing.space6,
+          top: AppSpacing.space6,
+          bottom: AppSpacing.space6,
         ),
         child: Row(
           children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                _coinAvatar(context, _imageUrl, _symbol),
-                if (_rank != null)
-                  Positioned(
-                    left: -AppSpacing.space2,
-                    top: -AppSpacing.space2,
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: AppSpacing.space2,
-                        vertical: 0.5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: tokens.disabledBg,
-                        borderRadius: AppRadius.brSm,
-                      ),
-                      child: Text(
-                        '#$_rank',
-                        style: AppTypography.captionSm.copyWith(
-                          color: textColor.withAlpha(180),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+            _coinAvatar(context, _imageUrl, _symbol),
             SizedBox(width: AppSpacing.space6),
             Expanded(
               child: Column(
@@ -180,51 +130,63 @@ class _CoinTile extends StatelessWidget {
                     message: _name,
                     child: Text(
                       _name,
-                      style: AppTypography.caption.copyWith(
+                      style: AppTypography.subheadline.copyWith(
                         fontWeight: FontWeight.w600,
-                        color: textColor,
+                        color: tokens.textPrimary,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  SizedBox(height: 1.5),
-                  Text(
-                    _symbol.toUpperCase(),
-                    style: AppTypography.captionSm.copyWith(
-                      fontWeight: FontWeight.w400,
-                      color: subColor,
-                    ),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          _symbol.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: detailStyle,
+                        ),
+                      ),
+                      if (_rank != null) ...[
+                        SizedBox(width: AppSpacing.space2),
+                        Text('#$_rank', style: detailStyle),
+                      ],
+                    ],
                   ),
                 ],
               ),
             ),
-            if (showPrice) ...[
+            if (source != _CoinSource.search) ...[
               SizedBox(width: AppSpacing.space4),
+              // Only a price longer than this is scaled down, never cut off.
               ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: 52.0),
+                constraints: const BoxConstraints(maxWidth: 128),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerRight,
+                  alignment: AlignmentDirectional.centerEnd,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        _price > 0 ? '\$${_formatPrice(_price)}' : '--',
-                        style: AppTypography.caption.copyWith(
+                        price == null
+                            ? '—'
+                            : '\$${formatMarketPriceDisplay(price)}',
+                        style: AppTypography.subheadline.copyWith(
                           fontFeatures: const [FontFeature.tabularFigures()],
                           fontWeight: FontWeight.w600,
-                          color: textColor,
+                          color: tokens.textPrimary,
                         ),
                       ),
-                      SizedBox(height: 1.5),
-                      AppBadge(
-                        label:
-                            '${isPositive ? '+' : ''}${_pct24h.toStringAsFixed(2)}%',
-                        tone: isPositive
-                            ? AppBadgeTone.success
-                            : AppBadgeTone.danger,
-                      ),
+                      if (change == null)
+                        Text('—', style: detailStyle)
+                      else
+                        AppBadge(
+                          label: fmtPct(change),
+                          tone: change >= 0
+                              ? AppBadgeTone.success
+                              : AppBadgeTone.danger,
+                        ),
                     ],
                   ),
                 ),
@@ -238,8 +200,8 @@ class _CoinTile extends StatelessWidget {
                   alertActive
                       ? Icons.notifications_active_rounded
                       : Icons.notifications_none_rounded,
-                  color: alertActive ? tokens.brand : subColor,
-                  size: 14.0,
+                  color: alertActive ? tokens.brand : tokens.textSecondary,
+                  size: 20,
                 ),
               ),
             AppTapArea(
@@ -247,18 +209,16 @@ class _CoinTile extends StatelessWidget {
               onTap: () => onToggleWatchlist(_symbol),
               child: Icon(
                 inWatchlist ? Icons.star_rounded : Icons.star_outline_rounded,
-                color: inWatchlist ? AppColorTokens.highlight : subColor,
-                size: 15.0,
+                color: inWatchlist
+                    ? AppColorTokens.highlight
+                    : tokens.textSecondary,
+                size: 20,
               ),
             ),
           ],
         ),
       ),
     );
-  }
-
-  String _formatPrice(double price) {
-    return formatMarketPriceDisplay(price);
   }
 }
 
@@ -302,12 +262,9 @@ class _EmptyState extends StatelessWidget {
     if (onRefresh != null) {
       body = RefreshIndicator(
         onRefresh: onRefresh!,
-        child: SingleChildScrollView(
+        child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          child: SizedBox(
-            height: MediaQuery.of(context).size.height * 0.6,
-            child: body,
-          ),
+          slivers: [SliverFillRemaining(hasScrollBody: false, child: body)],
         ),
       );
     }
@@ -316,70 +273,49 @@ class _EmptyState extends StatelessWidget {
   }
 }
 
-class _CoinTileSkeleton extends StatelessWidget {
-  const _CoinTileSkeleton();
+class _RowsSkeleton extends StatelessWidget {
+  const _RowsSkeleton();
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    physics: const NeverScrollableScrollPhysics(),
+    padding: EdgeInsets.all(AppSpacing.space8),
+    child: const TransactionRowsSkeleton(rows: 8),
+  );
+}
+
+/// First row of a coin list: how fresh the prices are, and why they could not
+/// be refreshed when the last request failed.
+class _ListHeader extends StatelessWidget {
+  const _ListHeader({this.updatedLabel, this.error, this.child});
+
+  final String? updatedLabel;
+  final String? error;
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) {
-    final fill = AppColorTokens.of(context).border.withAlpha(50);
+    final label = [
+      if (error != null) S.of(context).g_key_5,
+      ?updatedLabel,
+    ].join(' · ');
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space2,
-      ),
-      child: AppCard(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space4,
-          vertical: AppSpacing.space2,
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: AppSpacing.space12,
-              height: AppSpacing.space12,
-              decoration: BoxDecoration(color: fill, shape: BoxShape.circle),
-            ),
-            SizedBox(width: AppSpacing.space6),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 48.0,
-                    height: AppSpacing.space2,
-                    decoration: BoxDecoration(
-                      color: fill,
-                      borderRadius: AppRadius.brSm,
-                    ),
-                  ),
-                  SizedBox(height: AppSpacing.space2),
-                  Container(
-                    width: AppSpacing.space12,
-                    height: AppSpacing.space2,
-                    decoration: BoxDecoration(
-                      color: fill,
-                      borderRadius: AppRadius.brSm,
-                    ),
-                  ),
-                ],
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ?child,
+          if (label.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
+              child: Text(
+                label,
+                style: AppTypography.footnote.copyWith(
+                  color: AppColorTokens.of(context).textSecondary,
+                ),
               ),
             ),
-            Container(
-              width: 36.0,
-              height: AppSpacing.space2,
-              decoration: BoxDecoration(
-                color: fill,
-                borderRadius: AppRadius.brSm,
-              ),
-            ),
-            SizedBox(width: AppSpacing.space6),
-            Container(
-              width: AppSpacing.space6,
-              height: AppSpacing.space6,
-              decoration: BoxDecoration(color: fill, shape: BoxShape.circle),
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -394,71 +330,46 @@ class _FearGreedStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = AppColorTokens.of(context);
-    final level = data.level;
-    final color = Color(level.colorValue);
 
     return AppCard(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space6,
-        vertical: AppSpacing.space4,
-      ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            level.emoji,
-            style: AppTypography.caption.copyWith(fontWeight: FontWeight.w400),
+            S.of(context).g_ui_fear_greed,
+            style: AppTypography.footnote.copyWith(color: tokens.textSecondary),
           ),
-          SizedBox(width: AppSpacing.space4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  S.of(context).g_ui_fear_greed,
-                  style: AppTypography.captionSm.copyWith(
-                    color: tokens.textSecondary,
-                    fontWeight: FontWeight.w400,
-                  ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                '${data.value}',
+                style: AppTypography.displayLg.copyWith(
+                  color: tokens.textPrimary,
+                  fontWeight: FontWeight.w600,
                 ),
-                SizedBox(height: 1.0),
-                Text(
-                  '${data.classification} · ${data.value}',
-                  style: AppTypography.caption.copyWith(
-                    color: color,
+              ),
+              SizedBox(width: AppSpacing.space4),
+              Expanded(
+                child: Text(
+                  data.classification,
+                  style: AppTypography.subheadline.copyWith(
+                    color: tokens.textPrimary,
                     fontWeight: FontWeight.w600,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          SizedBox(width: AppSpacing.space6),
-          SizedBox(
-            width: 36.0,
-            height: AppSpacing.space2,
-            child: Stack(
-              children: [
-                Container(
-                  decoration: BoxDecoration(
-                    color: tokens.border.withAlpha(60),
-                    borderRadius: AppRadius.brPill,
-                  ),
-                ),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: FractionallySizedBox(
-                    widthFactor: (data.value / 100).clamp(0.0, 1.0),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: color,
-                        borderRadius: AppRadius.brPill,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+          SizedBox(height: AppSpacing.space4),
+          ClipRRect(
+            borderRadius: AppRadius.brPill,
+            child: LinearProgressIndicator(
+              value: data.value / 100,
+              minHeight: 6,
+              color: Color(data.level.colorValue),
+              backgroundColor: tokens.disabledBg,
             ),
           ),
         ],

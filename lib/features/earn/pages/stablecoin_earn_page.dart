@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/earn/utils/stablecoin_earn_utils.dart';
+import 'package:n42_wallet/features/staking/pages/staking_ui_helpers.dart';
 import 'package:n42_wallet/features/wallet/pages/lending/aave_service.dart';
 import 'package:n42_wallet/features/wallet/pages/lending/lending_page.dart';
 
@@ -57,6 +58,9 @@ class _StablecoinEarnPageState extends State<StablecoinEarnPage> {
   bool _loading = true;
   List<_StablecoinEarnEntry> _entries = const [];
 
+  /// Some chains failed: the list below is real but incomplete.
+  bool _partial = false;
+
   /// null = 上次加载成功（即使确实没有稳定币市场）；非 null = 加载失败原因。
   /// 这样空态能区分「真的没数据」和「请求挂了」，不再静默吞错。
   String? _loadError;
@@ -101,6 +105,7 @@ class _StablecoinEarnPageState extends State<StablecoinEarnPage> {
     setState(() {
       _entries = flat;
       _loadError = loadError;
+      _partial = errors.isNotEmpty;
       _loading = false;
     });
   }
@@ -123,7 +128,10 @@ class _StablecoinEarnPageState extends State<StablecoinEarnPage> {
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? ListView(
+              padding: EdgeInsets.all(AppSpacing.space8),
+              children: const [StakingSkeleton(rows: 6)],
+            )
           : RefreshIndicator(onRefresh: _load, child: _buildBody(context)),
     );
   }
@@ -147,7 +155,7 @@ class _StablecoinEarnPageState extends State<StablecoinEarnPage> {
         AppEmptyState(
           icon: Icons.cloud_off_outlined,
           title: S.of(context).g_key_5,
-          message: _loadError,
+          message: S.of(context).g_iap_check_network,
           action: AppButton(
             label: S.of(context).g_key_retry,
             expand: false,
@@ -166,112 +174,70 @@ class _StablecoinEarnPageState extends State<StablecoinEarnPage> {
   }
 
   Widget _buildList(BuildContext context) {
-    final tokens = AppColorTokens.of(context);
-    final best = _entries.first.reserve.supplyApy;
-    return ListView(
+    final c = AppColorTokens.of(context);
+    final s = S.of(context);
+    final note = AppTypography.footnote.copyWith(color: c.textSecondary);
+    return ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.all(10.0),
-      children: [
-        // 顶部说明 + 最佳 APY
-        AppCard(
-          padding: EdgeInsets.all(AppSpacing.space4),
-          child: Row(
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space8),
+      itemCount: _entries.length + 1,
+      itemBuilder: (context, index) {
+        if (index > 0) return _buildEntry(context, _entries[index - 1]);
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.space8,
+            0,
+            AppSpacing.space8,
+            AppSpacing.space12,
+          ),
+          child: Column(
             children: [
-              Expanded(
-                child: Text(
-                  S.of(context).g_key_earn_stablecoin_desc,
-                  style: AppTypography.bodySm.copyWith(
-                    color: tokens.textSubtitle,
-                  ),
-                ),
+              Text(s.g_key_earn_best_apy, style: note),
+              Text(
+                '${_entries.first.reserve.supplyApy.toStringAsFixed(2)}%',
+                style: AppTypography.hero.copyWith(color: c.textPrimary),
               ),
-              SizedBox(width: AppSpacing.space2),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    S.of(context).g_key_earn_best_apy,
-                    style: AppTypography.captionSm.copyWith(
-                      color: tokens.textSubtitle,
-                    ),
-                  ),
-                  Text(
-                    '${best.toStringAsFixed(2)}%',
-                    style: AppTypography.headline.copyWith(
-                      color: tokens.success,
-                    ),
-                  ),
-                ],
+              Text(
+                _partial ? s.g_iap_check_network : s.g_key_earn_stablecoin_desc,
+                textAlign: TextAlign.center,
+                style: note,
               ),
             ],
           ),
-        ),
-        SizedBox(height: AppSpacing.space4),
-        ..._entries.map((e) => _buildEntry(context, e)),
-      ],
+        );
+      },
     );
   }
 
   Widget _buildEntry(BuildContext context, _StablecoinEarnEntry e) {
-    final tokens = AppColorTokens.of(context);
-    return Padding(
-      padding: EdgeInsets.only(bottom: AppSpacing.space2),
-      child: AppCard(
-        padding: EdgeInsets.all(AppSpacing.space4),
-        child: Row(
+    final c = AppColorTokens.of(context);
+    final s = S.of(context);
+    final note = AppTypography.footnote.copyWith(color: c.textSecondary);
+    return Material(
+      type: MaterialType.transparency,
+      child: StakingRow(
+        icon: Icons.attach_money_rounded,
+        title: e.reserve.symbol,
+        subtitle: Text(
+          '${e.chainName} · TVL ${_formatUsd(e.reserve.totalLiquidityUsd)}',
+          style: note,
+        ),
+        trailing: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Container(
-              width: 22.0,
-              height: 22.0,
-              decoration: BoxDecoration(
-                color: tokens.success.withValues(alpha: 0.12),
-                borderRadius: AppRadius.brSm,
-              ),
-              child: Icon(
-                Icons.attach_money,
-                color: tokens.success,
-                size: AppSpacing.space6,
+            Text(
+              '${e.reserve.supplyApy.toStringAsFixed(2)}% APY',
+              style: AppTypography.headline.copyWith(
+                color: c.textOnTintOf(c.success, alpha: 0),
               ),
             ),
-            SizedBox(width: AppSpacing.space2),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    e.reserve.symbol,
-                    style: AppTypography.bodyStrong.copyWith(
-                      color: tokens.textPrimary,
-                    ),
-                  ),
-                  Text(
-                    '${e.chainName} · TVL ${_formatUsd(e.reserve.totalLiquidityUsd)}',
-                    style: AppTypography.caption.copyWith(
-                      color: tokens.textSubtitle,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  '${e.reserve.supplyApy.toStringAsFixed(2)}% APY',
-                  style: AppTypography.bodyStrong.copyWith(
-                    color: tokens.success,
-                  ),
-                ),
-                SizedBox(height: AppSpacing.space2),
-                AppButton(
-                  label: S.of(context).g_key_earn_stablecoin_deposit,
-                  expand: false,
-                  onPressed: () => _openLending(e.chainId),
-                ),
-              ],
+            Text(
+              s.g_key_earn_stablecoin_deposit,
+              style: note.copyWith(color: c.brandOnTint),
             ),
           ],
         ),
+        onTap: () => _openLending(e.chainId),
       ),
     );
   }

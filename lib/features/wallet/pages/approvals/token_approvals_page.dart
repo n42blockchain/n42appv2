@@ -52,10 +52,8 @@ class _TokenApprovalsPageState extends State<TokenApprovalsPage> {
   }
 
   Future<void> _scan() async {
-    setState(() {
-      _approvals = null;
-      _failed = false;
-    });
+    // A pull to refresh keeps the list; only a first load shows the skeleton.
+    if (_failed) setState(() => _failed = false);
     try {
       final result = widget.tokens.isEmpty
           ? <TokenApproval>[]
@@ -143,56 +141,117 @@ class _TokenApprovalsPageState extends State<TokenApprovalsPage> {
       appBar: AppBarWidget(text: s.g_ui3_approvals_title),
       body: RefreshIndicator(
         onRefresh: _scan,
-        child: ListView(
+        child: ListView.separated(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.all(AppSpacing.space8),
-          children: [
-            Text(
-              s.g_ui3_approvals_scope,
-              style: AppTypography.bodySm.copyWith(color: colors.textSubtitle),
-            ),
-            SizedBox(height: AppSpacing.space6),
-            if (_failed)
-              Text(
-                s.g_ui3_approvals_failed,
-                style: AppTypography.body.copyWith(color: colors.danger),
-              )
-            else if (approvals == null)
-              const Center(child: CircularProgressIndicator())
-            else if (approvals.isEmpty)
-              Text(
-                s.g_ui3_approvals_empty,
-                style: AppTypography.body.copyWith(color: colors.textPrimary),
-              )
-            else
-              for (final a in approvals)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text('${a.token.symbol} → ${a.spenderName}'),
-                  subtitle: Text(
-                    '${_amount(a, s)}\n${a.spender}',
-                    style: AppTypography.caption.copyWith(
-                      color: a.isUnlimited
-                          ? colors.danger
-                          : colors.textSubtitle,
-                    ),
-                  ),
-                  isThreeLine: true,
-                  trailing: _revoking == '${a.token.address}:${a.spender}'
-                      ? const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : OutlinedButton(
-                          onPressed: _revoking == null
-                              ? () => _revoke(a)
-                              : null,
-                          child: Text(s.g_ui3_approvals_revoke),
-                        ),
+          itemCount: _failed || approvals == null || approvals.isEmpty
+              ? 2
+              : approvals.length + 1,
+          separatorBuilder: (_, _) => SizedBox(height: AppSpacing.space6),
+          itemBuilder: (context, index) {
+            if (index == 0) {
+              return Text(
+                s.g_ui3_approvals_scope,
+                style: AppTypography.bodySm.copyWith(
+                  color: colors.textSecondary,
                 ),
-          ],
+              );
+            }
+            if (_failed) {
+              return AppEmptyState(
+                icon: Icons.cloud_off_outlined,
+                title: s.g_ui3_approvals_failed,
+                action: AppButton(
+                  label: s.g_key_retry,
+                  expand: false,
+                  onPressed: _scan,
+                ),
+              );
+            }
+            if (approvals == null) return _buildSkeleton(colors);
+            if (approvals.isEmpty) {
+              return AppEmptyState(
+                icon: Icons.verified_user_outlined,
+                title: s.g_ui3_approvals_empty,
+              );
+            }
+            return _buildApproval(approvals[index - 1], s, colors);
+          },
         ),
       ),
     );
   }
+
+  Widget _buildApproval(TokenApproval a, S s, AppColorTokens colors) {
+    final busy = _revoking == '${a.token.address}:${a.spender}';
+    return AppCard(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '${a.token.symbol} → ${a.spenderName}',
+            style: AppTypography.bodyStrong.copyWith(color: colors.textPrimary),
+          ),
+          SizedBox(height: AppSpacing.space4),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: a.isUnlimited
+                ? AppBadge(
+                    label: _amount(a, s),
+                    tone: AppBadgeTone.danger,
+                    icon: Icons.warning_amber_rounded,
+                  )
+                : Text(
+                    _amount(a, s),
+                    style: AppTypography.bodySm.copyWith(
+                      color: colors.textPrimary,
+                    ),
+                  ),
+          ),
+          SizedBox(height: AppSpacing.space4),
+          Text(
+            a.spender,
+            style: AppTypography.footnote.copyWith(color: colors.textSecondary),
+          ),
+          SizedBox(height: AppSpacing.space6),
+          AppButton(
+            label: s.g_ui3_approvals_revoke,
+            variant: AppButtonVariant.secondary,
+            loading: busy,
+            onPressed: _revoking == null ? () => _revoke(a) : null,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSkeleton(AppColorTokens colors) => Semantics(
+    label: S.of(context).g_key_106,
+    child: Column(
+      children: [
+        for (var i = 0; i < 3; i++) ...[
+          AppCard(
+            padding: EdgeInsets.all(AppSpacing.space8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final width in const [180.0, 72.0, 260.0])
+                  Container(
+                    width: width,
+                    height: 14,
+                    margin: EdgeInsets.symmetric(vertical: AppSpacing.space2),
+                    decoration: BoxDecoration(
+                      color: colors.disabledBg,
+                      borderRadius: AppRadius.brSm,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          SizedBox(height: AppSpacing.space6),
+        ],
+      ],
+    ),
+  );
 }

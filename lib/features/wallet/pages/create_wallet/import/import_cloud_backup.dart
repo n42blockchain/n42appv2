@@ -10,15 +10,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/wallet/utils/wallet_backup_crypto.dart';
 import 'package:n42_wallet/features/wallet/utils/wallet_backup_payload.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/features/widgets/comm_input.dart';
-import 'package:n42_wallet/features/widgets/container_widget.dart';
+import 'package:n42_wallet/features/wallet/widgets/wallet_flow_widgets.dart';
 
 /// 从 iCloud Drive / Google Drive 加密备份文件导入钱包。
 ///
@@ -178,7 +176,10 @@ class _ImportCloudBackupState extends ConsumerState<ImportCloudBackup> {
         } catch (e) {
           if (!ownsRestore()) rethrow;
           skipped++;
-          AppLogger.w('ImportCloudBackup', 'skipping wallet payload: $e');
+          AppLogger.w(
+            'ImportCloudBackup',
+            'skipping wallet payload: ${e.runtimeType}',
+          );
         }
       }
 
@@ -209,175 +210,56 @@ class _ImportCloudBackupState extends ConsumerState<ImportCloudBackup> {
     }
   }
 
-  Color _color(AppThemeKeys key) => AppColorTokens.resolve(context, key.name);
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBarWidget(text: S.of(context).g_ui_backup_import),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Positioned.fill(child: _buildBody()),
-            Positioned(bottom: 0, left: 0, right: 0, child: _buildBottomBar()),
-          ],
+    final s = S.of(context);
+    return WalletFlowPage(
+      appBar: AppBarWidget(text: s.g_ui_backup_import),
+      description: s.g_ui_backup_restore_hint,
+      actions: [
+        AppButton(
+          label: s.g_ui_backup_import_wallets,
+          onPressed: _import,
+          loading: _load == Load.loading,
         ),
-      ),
-    );
-  }
-
-  Widget _buildBody() {
-    return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: 10.0,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            S.of(context).g_ui_backup_restore_hint,
-            style: AppTypography.body.copyWith(
-              color: _color(AppThemeKeys.itemSubtitleTextColor),
-            ),
-          ),
-          SizedBox(height: 20.0),
-
-          _label(S.of(context).g_ui_backup_file),
-          SizedBox(height: AppSpacing.space4),
-          containerStyle1(
-            context,
-            padding: EdgeInsets.symmetric(horizontal: 10.0, vertical: 10.0),
-            margin: EdgeInsets.only(bottom: AppSpacing.space8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _selectedFileName ?? S.of(context).g_ui_backup_no_file,
-                    style: AppTypography.body.copyWith(
-                      color: _color(
-                        _selectedFileName != null
-                            ? AppThemeKeys.mainTextColor
-                            : AppThemeKeys.itemSubtitleTextColor,
-                      ),
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                SizedBox(width: AppSpacing.space4),
-                _chip(S.of(context).g_key_dex_select_token, onTap: _pickFile),
-              ],
-            ),
-            onTap: _pickFile,
-          ),
-
-          _label(S.of(context).g_ui_backup_password),
-          containerStyle1(
-            context,
-            height: 60.0,
-            padding: EdgeInsets.symmetric(horizontal: 10.0),
-            margin: EdgeInsets.symmetric(vertical: 10.0),
-            child: CommInput(
-              type: InputFieldType.password,
-              hintText: S.of(context).g_ui_backup_restore_password_hint,
-              controller: _passwordController,
-              maxLines: 1,
-              style: AppTypography.bodySm.copyWith(
-                color: _color(AppThemeKeys.mainTextColor),
-              ),
-            ),
-          ),
-
-          if (_error.isNotEmpty) ...[
-            Container(
-              padding: EdgeInsets.all(10.0),
-              decoration: BoxDecoration(
-                color: _color(AppThemeKeys.errorBgColor),
-                borderRadius: BorderRadius.circular(AppSpacing.space2),
-              ),
-              child: Text(
-                _error,
-                style: AppTypography.bodySm.copyWith(
-                  color: _color(AppThemeKeys.errorTextColor),
-                ),
-              ),
-            ),
-            SizedBox(height: AppSpacing.space4),
-          ],
-
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                Icons.shield_outlined,
-                size: AppSpacing.space8,
-                color: _color(AppThemeKeys.mainBlueColor),
-              ),
-              SizedBox(width: 6.0),
-              Expanded(
-                child: Text(
-                  S.of(context).g_ui_backup_encryption_hint,
-                  style: AppTypography.caption.copyWith(
-                    color: _color(AppThemeKeys.itemSubtitleTextColor),
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          // Room for the bottom bar: 48pt button + padding.
-          SizedBox(height: kMinInteractiveDimension + 30.0),
-        ],
-      ),
-    );
-  }
-
-  Widget _label(String text) => Text(
-    text,
-    style: AppTypography.headline.copyWith(
-      color: _color(AppThemeKeys.mainTextColor),
-      fontWeight: FontWeight.w600,
-    ),
-  );
-
-  Widget _chip(String text, {required VoidCallback onTap}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space6,
-          vertical: 6.0,
-        ),
-        decoration: BoxDecoration(
-          color: AppColorTokens.of(context).brandFill,
-          borderRadius: AppRadius.brMd,
-        ),
-        child: Text(
-          text,
-          style: AppTypography.bodySm.copyWith(
-            color: AppColorTokens.of(context).onBrandFill,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBottomBar() {
-    final bool isLoading = _load == Load.loading;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+      ],
       children: [
-        Divider(height: 0.5),
-        // No fixed height: a 148px box clamped the button to 38pt at 320pt.
-        Container(
-          padding: EdgeInsets.all(AppSpacing.space8),
-          width: double.infinity,
-          color: _color(AppThemeKeys.backGroundColor),
-          child: AppButton(
-            label: S.of(context).g_ui_backup_import_wallets,
-            onPressed: () => _import(),
-            loading: isLoading,
-          ),
+        WalletRowGroup(
+          label: s.g_ui_backup_file,
+          children: [
+            WalletRow(
+              leading: const WalletRowIcon(Icons.description_outlined),
+              title: _selectedFileName ?? s.g_ui_backup_no_file,
+              trailing: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 140),
+                child: Text(
+                  s.g_key_dex_select_token,
+                  textAlign: TextAlign.end,
+                  style: AppTypography.bodySm.copyWith(
+                    color: AppColorTokens.of(context).brandOnTint,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              onTap: _pickFile,
+            ),
+          ],
+        ),
+        SizedBox(height: AppSpacing.space8),
+        WalletFormField(
+          label: s.g_ui_backup_password,
+          hint: s.g_ui_backup_restore_password_hint,
+          secret: true,
+          controller: _passwordController,
+        ),
+        if (_error.isNotEmpty) ...[
+          SizedBox(height: AppSpacing.space8),
+          WalletNotice(_error, tone: WalletNoticeTone.danger),
+        ],
+        SizedBox(height: AppSpacing.space8),
+        WalletNotice(
+          s.g_ui_backup_encryption_hint,
+          icon: Icons.shield_outlined,
         ),
       ],
     );

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 
 /// 批量操作类型
 enum BatchOperationType { transfer, approve, swap, custom }
@@ -121,155 +122,43 @@ class BatchOperationItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final opColor = _getOperationColor(context);
-    final subtitleColor = AppColorTokens.of(context).textSubtitle;
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: AppSpacing.space2),
-      child: AppCard(
-        padding: EdgeInsets.all(AppSpacing.space4),
-        child: Row(
-          children: [
-            // 序号
-            Container(
-              width: AppSpacing.space8,
-              height: AppSpacing.space8,
-              decoration: BoxDecoration(
-                color: opColor.withAlpha(20),
-                borderRadius: AppRadius.brSm,
-              ),
-              child: Center(
-                child: Text(
-                  '${index + 1}',
-                  style: AppTypography.captionSm.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: opColor,
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(width: AppSpacing.space4),
-
-            // 操作类型图标
-            _buildOperationIcon(opColor),
-            SizedBox(width: AppSpacing.space4),
-
-            // 操作详情
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        _getOperationTitle(context),
-                        style: AppTypography.bodySm.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: AppColorTokens.of(context).textPrimary,
-                        ),
-                      ),
-                      if (operation.amount != null &&
-                          operation.tokenSymbol != null) ...[
-                        SizedBox(width: AppSpacing.space2),
-                        AppBadge(
-                          label:
-                              '${operation.formattedAmount} ${operation.tokenSymbol}',
-                          tone: AppBadgeTone.neutral,
-                        ),
-                      ],
-                    ],
-                  ),
-                  SizedBox(height: AppSpacing.space2),
-                  Text(
-                    _shortenAddress(operation.targetAddress),
-                    style: AppTypography.caption.copyWith(
-                      fontFamily: 'monospace',
-                      color: subtitleColor,
-                    ),
-                  ),
-                  if (operation.description != null) ...[
-                    SizedBox(height: AppSpacing.space2),
-                    Text(
-                      operation.description!,
-                      style: AppTypography.captionSm.copyWith(
-                        color: subtitleColor,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-
-            // 操作按钮
-            if (isEditable) ...[
-              if (onEdit != null)
-                _buildActionButton(
-                  onPressed: onEdit!,
-                  icon: Icons.edit,
-                  tooltip: S.of(context).Edit,
-                  color: AppColorTokens.of(context).brand,
-                ),
-              if (onRemove != null)
-                _buildActionButton(
-                  onPressed: onRemove!,
-                  icon: Icons.delete_outline,
-                  tooltip: S.of(context).g_key_113,
-                  color: AppColorTokens.of(context).danger,
-                ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildOperationIcon(Color opColor) {
-    return Container(
-      width: AppSpacing.space6,
-      height: AppSpacing.space6,
-      decoration: BoxDecoration(
-        color: opColor.withAlpha(20),
-        borderRadius: AppRadius.brMd,
-      ),
-      child: Icon(_getOperationIcon(), size: AppSpacing.space6, color: opColor),
-    );
-  }
-
-  Widget _buildActionButton({
-    required VoidCallback onPressed,
-    required IconData icon,
-    required Color color,
-    required String tooltip,
-  }) {
-    return IconButton(
-      onPressed: onPressed,
-      tooltip: tooltip,
-      icon: Icon(icon, size: AppSpacing.space6, color: color),
-      constraints: BoxConstraints(
-        minWidth: AppTouch.target,
-        minHeight: AppTouch.target,
-      ),
-      padding: EdgeInsets.zero,
-    );
-  }
-
-  IconData _getOperationIcon() => switch (operation.type) {
-    BatchOperationType.transfer => Icons.send,
-    BatchOperationType.approve => Icons.check_circle_outline,
-    BatchOperationType.swap => Icons.swap_horiz,
-    BatchOperationType.custom => Icons.code,
-  };
-
-  Color _getOperationColor(BuildContext context) {
     final c = AppColorTokens.of(context);
-    return switch (operation.type) {
-      BatchOperationType.transfer => c.brand,
-      BatchOperationType.approve => c.success,
-      BatchOperationType.swap => c.warning,
-      BatchOperationType.custom => c.info,
-    };
+    final amount = operation.amount != null && operation.tokenSymbol != null
+        ? '${operation.formattedAmount} ${operation.tokenSymbol}'
+        : null;
+    return SectionRow(
+      icon: switch (operation.type) {
+        BatchOperationType.transfer => Icons.arrow_upward_rounded,
+        BatchOperationType.approve => Icons.check_circle_outline,
+        BatchOperationType.swap => Icons.swap_horiz,
+        BatchOperationType.custom => Icons.code,
+      },
+      title: '${index + 1}. ${_getOperationTitle(context)}',
+      detail: amount,
+      subtitle: [
+        _shortenAddress(operation.targetAddress),
+        ?operation.description,
+      ].join('\n'),
+      trailing: isEditable
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (onEdit != null)
+                  IconButton(
+                    onPressed: onEdit,
+                    tooltip: S.of(context).Edit,
+                    icon: Icon(Icons.edit, color: c.textSecondary),
+                  ),
+                if (onRemove != null)
+                  IconButton(
+                    onPressed: onRemove,
+                    tooltip: S.of(context).g_key_113,
+                    icon: Icon(Icons.delete_outline, color: c.danger),
+                  ),
+              ],
+            )
+          : null,
+    );
   }
 
   String _getOperationTitle(BuildContext context) => switch (operation.type) {

@@ -14,7 +14,6 @@ import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_manage/keystore/keystore_export_utils.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet/utils/btc_message_signer.dart';
 
 /// 支持主动消息签名的非 EVM 链（CoinType 名）。
@@ -69,8 +68,6 @@ class _MessageSignPageState extends State<MessageSignPage> {
   final TextEditingController _controller = TextEditingController();
   String? _signature;
   bool _signing = false;
-
-  Color _c(AppThemeKeys key) => AppColorTokens.resolve(context, key.name);
 
   @override
   void dispose() {
@@ -179,71 +176,48 @@ class _MessageSignPageState extends State<MessageSignPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_key_msgsign_title),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(AppSpacing.space16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _accountCard(),
-              SizedBox(height: AppSpacing.space16),
-              _messageField(),
-              SizedBox(height: AppSpacing.space12),
-              _warningBanner(),
-              SizedBox(height: AppSpacing.space16),
-              _signButton(),
-              if (_signature != null) ...[
-                SizedBox(height: AppSpacing.space16),
-                _resultCard(),
-              ],
-            ],
-          ),
+      body: ListView(
+        padding: EdgeInsets.all(AppSpacing.space8),
+        children: [
+          _warningBanner(),
+          SizedBox(height: AppSpacing.space6),
+          _accountCard(),
+          SizedBox(height: AppSpacing.space6),
+          _messageField(),
+          if (_signature != null) ...[
+            SizedBox(height: AppSpacing.space6),
+            _resultCard(),
+          ],
+        ],
+      ),
+      bottomNavigationBar: SafeArea(
+        minimum: EdgeInsets.all(AppSpacing.space8),
+        child: AppButton(
+          label: S.of(context).g_key_msgsign_btn,
+          loading: _signing,
+          onPressed: _onSign,
         ),
       ),
     );
   }
 
   Widget _accountCard() {
-    final addr = widget.model.address ?? '';
-    final shortAddr = addr.length > 16
-        ? '${addr.substring(0, 8)}…${addr.substring(addr.length - 6)}'
-        : addr;
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(AppSpacing.space12),
-      decoration: BoxDecoration(
-        color: _c(AppThemeKeys.itemBgColor),
-        borderRadius: AppRadius.brMd,
-      ),
+    final c = AppColorTokens.of(context);
+    return AppCard(
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Flexible(
-                child: Text(
-                  widget.walletInfo.walletName ?? '',
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.bodyStrong.copyWith(
-                    color: _c(AppThemeKeys.mainTextColor),
-                  ),
-                ),
-              ),
-              SizedBox(width: AppSpacing.space6),
-              Text(
-                '· ${widget.model.config.name}',
-                style: AppTypography.body.copyWith(
-                  color: _c(AppThemeKeys.itemSubtitleTextColor),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: AppSpacing.space4),
           Text(
-            shortAddr,
-            style: AppTypography.bodySm.copyWith(
-              color: _c(AppThemeKeys.itemSubtitleTextColor),
-            ),
+            '${widget.walletInfo.walletName ?? ''} · '
+            '${widget.model.config.name}',
+            style: AppTypography.bodyStrong.copyWith(color: c.textPrimary),
+          ),
+          SizedBox(height: AppSpacing.space2),
+          // In full: this is the identity that signs.
+          Text(
+            widget.model.address ?? '—',
+            style: AppTypography.bodySm.copyWith(color: c.textSecondary),
           ),
         ],
       ),
@@ -251,58 +225,50 @@ class _MessageSignPageState extends State<MessageSignPage> {
   }
 
   Widget _messageField() {
-    return Container(
-      decoration: BoxDecoration(
-        color: _c(AppThemeKeys.itemBgColor),
-        borderRadius: AppRadius.brMd,
-      ),
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space12,
-        vertical: AppSpacing.space8,
-      ),
+    final c = AppColorTokens.of(context);
+    return AppCard(
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: TextField(
         controller: _controller,
-        maxLines: 6,
-        minLines: 4,
-        style: AppTypography.body.copyWith(
-          color: _c(AppThemeKeys.mainTextColor),
-        ),
+        maxLines: 10,
+        minLines: 5,
+        // A signature belongs to the exact text it was made for.
+        onChanged: (_) {
+          if (_signature != null) setState(() => _signature = null);
+        },
+        style: AppTypography.body.copyWith(color: c.textPrimary),
         decoration: InputDecoration(
           isCollapsed: true,
+          filled: false,
+          // Clear every state: the global theme would add a second outline.
           border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
           hintText: S.of(context).g_key_msgsign_input_hint,
-          hintStyle: AppTypography.body.copyWith(
-            color: _c(AppThemeKeys.mainTextColor4),
-          ),
+          hintStyle: AppTypography.body.copyWith(color: c.textTertiary),
         ),
       ),
     );
   }
 
   Widget _warningBanner() {
+    final c = AppColorTokens.of(context);
+    final color = c.textOnTintOf(c.warning);
     return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(AppSpacing.space12),
+      padding: EdgeInsets.all(AppSpacing.space6),
       decoration: BoxDecoration(
-        color: _c(AppThemeKeys.errorBgColor),
-        borderRadius: AppRadius.brMd,
+        color: c.warning.withValues(alpha: 0.12),
+        borderRadius: AppRadius.brLg,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.warning_amber_rounded,
-            size: 20,
-            color: _c(AppThemeKeys.textColorOrange),
-          ),
-          SizedBox(width: AppSpacing.space8),
+          Icon(Icons.warning_amber_rounded, size: 20, color: color),
+          SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Text(
               S.of(context).g_key_msgsign_warning,
-              // Orange text on the red tint is ~2:1; the icon keeps the hue.
-              style: AppTypography.bodySm.copyWith(
-                color: _c(AppThemeKeys.mainTextColor),
-              ),
+              style: AppTypography.bodySm.copyWith(color: c.textPrimary),
             ),
           ),
         ],
@@ -310,35 +276,26 @@ class _MessageSignPageState extends State<MessageSignPage> {
     );
   }
 
-  Widget _signButton() {
-    return SizedBox(
-      width: double.infinity,
-      child: AppButton(
-        label: S.of(context).g_key_msgsign_btn,
-        loading: _signing,
-        onPressed: _onSign,
-      ),
-    );
-  }
-
   Widget _resultCard() {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(AppSpacing.space12),
-      decoration: BoxDecoration(
-        color: _c(AppThemeKeys.itemBgColor),
-        borderRadius: AppRadius.brMd,
+    final c = AppColorTokens.of(context);
+    return AppCard(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        AppSpacing.space4,
+        AppSpacing.space4,
+        AppSpacing.space8,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                S.of(context).g_key_msgsign_result,
-                style: AppTypography.headline.copyWith(
-                  color: _c(AppThemeKeys.mainTextColor),
+              Expanded(
+                child: Text(
+                  S.of(context).g_key_msgsign_result,
+                  style: AppTypography.bodyStrong.copyWith(
+                    color: c.textPrimary,
+                  ),
                 ),
               ),
               AppTapArea(
@@ -347,17 +304,14 @@ class _MessageSignPageState extends State<MessageSignPage> {
                 child: Icon(
                   Icons.copy_rounded,
                   size: 20,
-                  color: _c(AppThemeKeys.mainBlueColor),
+                  color: c.textSecondary,
                 ),
               ),
             ],
           ),
-          SizedBox(height: AppSpacing.space6),
           SelectableText(
             _signature ?? '',
-            style: AppTypography.bodySm.copyWith(
-              color: _c(AppThemeKeys.mainTextColor),
-            ),
+            style: AppTypography.bodySm.copyWith(color: c.textPrimary),
           ),
         ],
       ),

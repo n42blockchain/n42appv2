@@ -7,6 +7,7 @@ import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
 import 'market_coin_info_helpers.dart';
+import 'market_coin_info_widgets.dart';
 
 // ─── chart section ─────────────────────────────────────────────────────────
 
@@ -21,11 +22,16 @@ Widget buildChartSection(
   required ValueChanged<CoinChartType> onChartTypeChanged,
   required Future<void> Function() onRetry,
 }) {
-  final chartH = 180.0;
+  const chartH = 220.0;
   final colors = AppColorTokens.of(context);
 
   return Padding(
-    padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+    padding: EdgeInsets.fromLTRB(
+      AppSpacing.space8,
+      AppSpacing.space8,
+      AppSpacing.space8,
+      0,
+    ),
     child: AppCard(
       padding: EdgeInsets.zero,
       child: Column(
@@ -33,22 +39,24 @@ Widget buildChartSection(
         children: [
           Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space4,
-              vertical: AppSpacing.space2,
+              horizontal: AppSpacing.space8,
+              vertical: AppSpacing.space4,
             ),
             child: Row(
               children: [
-                Text(
-                  S.of(context).g_key_dex_price_chart,
-                  style: AppTypography.bodySm.copyWith(
-                    color: colors.textPrimary,
-                    fontWeight: FontWeight.w600,
+                Expanded(
+                  child: Text(
+                    S.of(context).g_key_dex_price_chart,
+                    style: AppTypography.headline.copyWith(
+                      color: colors.textPrimary,
+                    ),
                   ),
                 ),
-                const Spacer(),
-                _chartTypeToggle(
-                  type: chartType,
-                  onChanged: onChartTypeChanged,
+                CoinInfoSegments(
+                  // No localized names yet.
+                  labels: const ['Candle', 'Line'],
+                  selectedIndex: chartType.index,
+                  onChanged: (i) => onChartTypeChanged(CoinChartType.values[i]),
                 ),
               ],
             ),
@@ -57,10 +65,7 @@ Widget buildChartSection(
             height: chartH,
             child: ClipRRect(
               borderRadius: BorderRadius.vertical(
-                bottom: Radius.elliptical(
-                  AppRadius.brXl.topLeft.x,
-                  AppRadius.brXl.topLeft.y,
-                ),
+                bottom: AppRadius.brXl.bottomLeft,
               ),
               child: _resolveChartChild(
                 context,
@@ -105,54 +110,6 @@ Widget _resolveChartChild(
     ohlcData: data,
     volumeData: ohlcvData.isNotEmpty ? volumeData : const [],
     height: height,
-  );
-}
-
-Widget _chartTypeToggle({
-  required CoinChartType type,
-  required ValueChanged<CoinChartType> onChanged,
-}) {
-  return Builder(
-    builder: (context) {
-      final colors = AppColorTokens.of(context);
-      Widget item(String label, CoinChartType value) {
-        final selected = type == value;
-        return InkWell(
-          onTap: () => onChanged(value),
-          borderRadius: AppRadius.brPill,
-          child: Container(
-            constraints: BoxConstraints(minHeight: AppTouch.target),
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: selected ? colors.brandFill : Colors.transparent,
-              borderRadius: AppRadius.brPill,
-            ),
-            child: Text(
-              label,
-              style: AppTypography.captionSm.copyWith(
-                color: selected ? colors.onBrandFill : colors.textSecondary,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-              ),
-            ),
-          ),
-        );
-      }
-
-      return Container(
-        decoration: BoxDecoration(
-          color: colors.disabledBg,
-          borderRadius: AppRadius.brPill,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            item('Candle', CoinChartType.candle),
-            item('Line', CoinChartType.line),
-          ],
-        ),
-      );
-    },
   );
 }
 
@@ -201,7 +158,7 @@ Widget _chartError({
             children: [
               Icon(
                 Icons.show_chart_rounded,
-                size: 16.0,
+                size: 24,
                 color: colors.textSecondary,
               ),
               SizedBox(height: AppSpacing.space4),
@@ -254,16 +211,37 @@ class CoinPriceChart extends StatefulWidget {
 }
 
 class _CoinPriceChartState extends State<CoinPriceChart> {
-  int? _hoverIndex;
+  final _hoverIndex = ValueNotifier<int?>(null);
+  late (double, double) _range = _priceRange();
+
+  @override
+  void didUpdateWidget(CoinPriceChart oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.ohlcData, widget.ohlcData)) _range = _priceRange();
+  }
+
+  @override
+  void dispose() {
+    _hoverIndex.dispose();
+    super.dispose();
+  }
+
+  (double, double) _priceRange() {
+    var lowest = double.infinity;
+    var highest = double.negativeInfinity;
+    for (final p in widget.ohlcData) {
+      lowest = min(lowest, p.low);
+      highest = max(highest, p.high);
+    }
+    return (lowest, highest);
+  }
 
   void _updateHover(double dx, double width) {
     if (width <= 0 || widget.ohlcData.isEmpty) return;
-    final index = (dx / width * widget.ohlcData.length).floor().clamp(
+    _hoverIndex.value = (dx / width * widget.ohlcData.length).floor().clamp(
       0,
       widget.ohlcData.length - 1,
     );
-    if (index == _hoverIndex) return;
-    setState(() => _hoverIndex = index);
   }
 
   @override
@@ -278,26 +256,34 @@ class _CoinPriceChartState extends State<CoinPriceChart> {
           onTapDown: (d) => _updateHover(d.localPosition.dx, width),
           onHorizontalDragUpdate: (d) =>
               _updateHover(d.localPosition.dx, width),
-          onHorizontalDragEnd: (_) => setState(() => _hoverIndex = null),
+          onHorizontalDragEnd: (_) => _hoverIndex.value = null,
           child: Stack(
             children: [
-              widget.chartType == CoinChartType.candle
-                  ? CandlestickChart(
-                      ohlcData: widget.ohlcData,
-                      volumeData: widget.volumeData,
-                      height: widget.height,
-                      volumeHeightRatio: widget.volumeData.isEmpty ? 0 : 0.22,
-                      upColor: colors.success,
-                      downColor: colors.danger,
-                      gridColor: colors.border.withAlpha(50),
-                      labelColor: colors.textSecondary,
-                      // Opaque chip so candles never bleed through the price axis.
-                      labelBackgroundColor: colors.bgSurface,
-                      labelFontSize: 10,
-                    )
-                  : _LineChart(data: widget.ohlcData, height: widget.height),
-              if (_hoverIndex != null && width > 0)
-                _buildCrosshair(width, colors),
+              // Own layer: moving the crosshair must not repaint the candles.
+              RepaintBoundary(
+                child: widget.chartType == CoinChartType.candle
+                    ? CandlestickChart(
+                        ohlcData: widget.ohlcData,
+                        volumeData: widget.volumeData,
+                        height: widget.height,
+                        volumeHeightRatio: widget.volumeData.isEmpty ? 0 : 0.22,
+                        upColor: colors.success,
+                        downColor: colors.danger,
+                        gridColor: colors.border.withAlpha(50),
+                        labelColor: colors.textSecondary,
+                        // Opaque chip so candles never bleed through the
+                        // price axis.
+                        labelBackgroundColor: colors.bgSurface,
+                        labelFontSize: 10,
+                      )
+                    : _LineChart(data: widget.ohlcData, height: widget.height),
+              ),
+              ValueListenableBuilder(
+                valueListenable: _hoverIndex,
+                builder: (context, index, _) => index == null || width <= 0
+                    ? const SizedBox.shrink()
+                    : _buildCrosshair(index, width, colors),
+              ),
             ],
           ),
         );
@@ -305,20 +291,15 @@ class _CoinPriceChartState extends State<CoinPriceChart> {
     );
   }
 
-  Widget _buildCrosshair(double width, AppColorTokens colors) {
-    final index = _hoverIndex!.clamp(0, widget.ohlcData.length - 1);
+  Widget _buildCrosshair(int hovered, double width, AppColorTokens colors) {
+    final index = hovered.clamp(0, widget.ohlcData.length - 1);
     final point = widget.ohlcData[index];
     final slotWidth = width / widget.ohlcData.length;
     final x = (index + 0.5) * slotWidth;
     final volumeRatio = widget.volumeData.isEmpty ? 0.0 : 0.22;
     final chartHeight = widget.height * (1 - volumeRatio);
 
-    var lowest = point.low;
-    var highest = point.high;
-    for (final p in widget.ohlcData) {
-      lowest = min(lowest, p.low);
-      highest = max(highest, p.high);
-    }
+    final (lowest, highest) = _range;
     final pad = (highest - lowest) * 0.05;
     final floor = lowest - pad;
     final ceil = highest + pad;
@@ -356,13 +337,6 @@ class _CoinPriceChartState extends State<CoinPriceChart> {
               decoration: BoxDecoration(
                 color: colors.bgElevated,
                 borderRadius: AppRadius.brSm,
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColorTokens.shadow.withValues(alpha: 0.08),
-                    offset: const Offset(0, 2),
-                    blurRadius: 8,
-                  ),
-                ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

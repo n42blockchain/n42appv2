@@ -98,6 +98,19 @@ mixin StakingHomePageLogicMixin on State<StakingHomePage> {
 
   // ─── Helpers ──────────────────────────────────────────────────────────────
 
+  /// Mean live rate of the active positions; null when any rate is unknown.
+  double? get averageLiveApy {
+    final active = provider.activePositions;
+    if (active.isEmpty) return null;
+    var sum = 0.0;
+    for (final p in active) {
+      final apy = liveApys[p.protocol.id];
+      if (apy == null) return null;
+      sum += apy;
+    }
+    return sum / active.length;
+  }
+
   // 链符号 -> 精度映射
   static const _chainDecimals = {'ETH': 18, 'SOL': 9, 'ATOM': 6, 'DOT': 10};
 

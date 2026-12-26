@@ -5,7 +5,7 @@ import 'package:n42_wallet/features/browser/pages/browser_page.dart';
 import 'package:n42_wallet/features/home/api/version_api.dart';
 import 'package:n42_wallet/features/home/models/version_info_model.dart';
 import 'package:n42_wallet/features/home/widgets/check_version_alert.dart';
-import 'package:n42_wallet/features/home/widgets/nav_setting_item.dart';
+import 'package:n42_wallet/features/home/widgets/setting_group.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:flutter/material.dart';
@@ -24,6 +24,9 @@ class _AboutAppState extends State<AboutApp> {
   String? appVersion;
   int developerModeClickNum = 0;
   bool findNewVersion = false;
+
+  /// Set once the server answered, so "latest version" is never a guess.
+  bool versionChecked = false;
   VersionInfoModel? versionInfo;
 
   @override
@@ -55,10 +58,11 @@ class _AboutAppState extends State<AboutApp> {
 
       final serverCode = versionInfo!.versionCode;
       final localCode = int.tryParse(packageInfo.buildNumber) ?? 0;
-      if (serverCode != null && serverCode > localCode) {
-        findNewVersion = true;
-        if (mounted) setState(() {});
-      }
+      if (serverCode == null || !mounted) return;
+      setState(() {
+        versionChecked = true;
+        findNewVersion = serverCode > localCode;
+      });
     } catch (e) {
       AppLogger.w('AboutApp', 'failed to check app version: $e');
     }
@@ -81,36 +85,46 @@ class _AboutAppState extends State<AboutApp> {
           child: Column(
             children: [
               _buildVersion(),
-              if (LocalPaymentLabHost.isEnabled)
-                _buildLabRow(
-                  context,
-                  icon: Icons.science_outlined,
-                  title: 'Local payment lab',
-                  subtitle: 'Synthetic test funds only',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const LocalPaymentLabHost(),
+              if (LocalPaymentLabHost.isEnabled) ...[
+                SettingGroup(
+                  children: [
+                    SettingRow(
+                      icon: Icons.science_outlined,
+                      title: 'Local payment lab',
+                      subtitle: 'Synthetic test funds only',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const LocalPaymentLabHost(),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              if (LocalPaymentLabHost.isEnabled)
-                _buildLabRow(
-                  context,
-                  icon: Icons.redeem_outlined,
-                  title: 'Local red packet lab',
-                  subtitle: 'Synthetic test funds only',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          const LocalPaymentLabHost(redPackets: true),
+                    SettingRow(
+                      icon: Icons.redeem_outlined,
+                      title: 'Local red packet lab',
+                      subtitle: 'Synthetic test funds only',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              const LocalPaymentLabHost(redPackets: true),
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              SizedBox(height: AppSpacing.space6),
-              _buildWebsiteSection(),
-              SizedBox(height: AppSpacing.space8),
+                SizedBox(height: AppSpacing.space12),
+              ],
+              SettingGroup(
+                children: [
+                  SettingRow(
+                    icon: Icons.language,
+                    title: S.of(context).g_key_m_9,
+                    onTap: () => _openBrowser(AppConfig.apiUrl['n42Browser']!),
+                  ),
+                ],
+              ),
+              SizedBox(height: AppSpacing.space12),
               _buildSocialSection(),
-              SizedBox(height: AppSpacing.space8),
+              SizedBox(height: AppSpacing.space12),
             ],
           ),
         ),
@@ -118,86 +132,7 @@ class _AboutAppState extends State<AboutApp> {
     );
   }
 
-  Widget _buildNavContainer({required List<Widget> children}) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-      child: AppCard(
-        padding: EdgeInsets.zero,
-        child: Column(children: children),
-      ),
-    );
-  }
-
-  Widget _buildLabRow(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    final tokens = AppColorTokens.of(context);
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-      child: AppCard(
-        onTap: onTap,
-        padding: EdgeInsets.all(AppSpacing.space4),
-        child: Row(
-          children: [
-            Container(
-              width: AppSpacing.space12,
-              height: AppSpacing.space12,
-              decoration: BoxDecoration(
-                color: tokens.brandSubtle,
-                borderRadius: AppRadius.brMd,
-              ),
-              child: Icon(icon, color: tokens.brand, size: 14.0),
-            ),
-            SizedBox(width: AppSpacing.space4),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTypography.body.copyWith(
-                      color: tokens.textPrimary,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: AppTypography.caption.copyWith(
-                      color: tokens.textSubtitle,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: AppSpacing.space6,
-              color: tokens.textTertiary,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildWebsiteSection() {
-    return _buildNavContainer(
-      children: [
-        NavSettingItem(
-          path: "assets/home/about/w.png",
-          action: S.of(context).g_key_m_9,
-          callback: () => _openBrowser(AppConfig.apiUrl['n42Browser']!),
-        ),
-      ],
-    );
-  }
-
   Widget _buildSocialSection() {
-    final blueColor = AppColorTokens.of(context).brand;
     final s = S.of(context);
 
     final socialLinks = [
@@ -224,53 +159,49 @@ class _AboutAppState extends State<AboutApp> {
       ("bsky", "Bluesky", "https://bsky.app/profile/n42blockchain.bsky.social"),
     ];
 
-    return _buildNavContainer(
-      children: [
-        for (final (icon, label, url) in socialLinks)
-          NavSettingItem(
-            path: "assets/home/about/$icon.png",
-            action: label,
-            callback: () => _openBrowser(url),
-            imgColor: blueColor,
-          ),
-      ],
+    return AppCard(
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final largeText = MediaQuery.textScalerOf(context).scale(13) > 16;
+          final width = box.maxWidth / (largeText ? 3 : 4);
+          return Wrap(
+            children: [
+              for (final (icon, label, url) in socialLinks)
+                SizedBox(
+                  width: width,
+                  child: _SocialLink(
+                    asset: "assets/home/about/$icon.png",
+                    label: label,
+                    onTap: () => _openBrowser(url),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 
   Widget _buildVersion() {
-    return Container(
-      padding: EdgeInsets.only(
-        top: AppSpacing.space6,
-        bottom: AppSpacing.space12,
-      ),
-      child: Row(
+    final c = AppColorTokens.of(context);
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space12),
+      child: Column(
         children: [
-          Image.asset(
-            "assets/home/about/about_logo.png",
-            width: 51.0,
-            fit: BoxFit.cover,
+          Image.asset("assets/home/about/about_logo.png", width: 64.0),
+          SizedBox(height: AppSpacing.space6),
+          Text(
+            AppConfig.apiUrl['n42Browser'],
+            textAlign: TextAlign.center,
+            style: AppTypography.headline.copyWith(color: c.textPrimary),
           ),
-          SizedBox(width: AppSpacing.space4),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                AppConfig.apiUrl['n42Browser'],
-                style: AppTypography.headline.copyWith(
-                  color: AppColorTokens.of(context).textPrimary,
-                ),
-              ),
-              SizedBox(height: AppSpacing.space2),
-              Text(
-                "v ${appVersion ?? ""}",
-                style: AppTypography.body.copyWith(
-                  color: AppColorTokens.of(context).textSecondary,
-                ),
-              ),
-              SizedBox(height: AppSpacing.space2),
-              _buildNewVersionIndicator(),
-            ],
+          SizedBox(height: AppSpacing.space2),
+          Text(
+            appVersion == null ? '—' : 'v $appVersion',
+            style: AppTypography.bodySm.copyWith(color: c.textSecondary),
           ),
+          if (versionChecked) _buildNewVersionIndicator(),
         ],
       ),
     );
@@ -278,10 +209,13 @@ class _AboutAppState extends State<AboutApp> {
 
   Widget _buildNewVersionIndicator() {
     if (!findNewVersion) {
-      return Text(
-        S.of(context).g_key_v_k4,
-        style: AppTypography.bodySm.copyWith(
-          color: AppColorTokens.of(context).textSecondary,
+      return Padding(
+        padding: EdgeInsets.only(top: AppSpacing.space2),
+        child: Text(
+          S.of(context).g_key_v_k4,
+          style: AppTypography.bodySm.copyWith(
+            color: AppColorTokens.of(context).textSecondary,
+          ),
         ),
       );
     }
@@ -306,6 +240,47 @@ class _AboutAppState extends State<AboutApp> {
         "${S.of(context).g_key_v_k3}(v${versionInfo!.versionName})",
         style: AppTypography.bodySm.copyWith(
           color: AppColorTokens.of(context).brandOnTint,
+        ),
+      ),
+    );
+  }
+}
+
+class _SocialLink extends StatelessWidget {
+  const _SocialLink({
+    required this.asset,
+    required this.label,
+    required this.onTap,
+  });
+
+  final String asset;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColorTokens.of(context);
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadius.brLg,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.space2,
+            vertical: AppSpacing.space6,
+          ),
+          child: Column(
+            children: [
+              Image.asset(asset, width: 24, height: 24, color: c.textPrimary),
+              SizedBox(height: AppSpacing.space4),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: AppTypography.footnote.copyWith(color: c.textSecondary),
+              ),
+            ],
+          ),
         ),
       ),
     );

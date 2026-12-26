@@ -1,10 +1,13 @@
 part of 'csv_import_page.dart';
 
+typedef _RowCheck = ({int valid, List<String> errors});
+
 /// CSV validation, import logic and shared state for [_CsvImportPageState].
 mixin _CsvValidationMixin on State<CsvImportPage> {
   final TextEditingController _textController = TextEditingController();
-  int _validLineCount = 0;
-  bool _docExpanded = false;
+  static const _maxRows = 200;
+  String _checkedText = '';
+  _RowCheck _check = (valid: 0, errors: const []);
 
   bool get _hasContent => _textController.text.trim().isNotEmpty;
 
@@ -22,22 +25,20 @@ mixin _CsvValidationMixin on State<CsvImportPage> {
     final rawContent = _textController.text.trim();
     if (rawContent.isEmpty) return;
 
-    final dataLines = _filterDataLines(rawContent);
-    if (dataLines.isEmpty) {
+    if (_filterDataLines(rawContent).isEmpty) {
       _showSnack(S.of(context).g_ui_csv_no_data);
       return;
     }
-
-    final hasHeader = _isHeaderLine(dataLines[0]);
-    final rows = hasHeader ? dataLines.skip(1).toList() : dataLines;
+    final data = _dataRows(rawContent);
+    final rows = data.rows;
 
     if (rows.isEmpty) {
       _showSnack(S.of(context).g_ui_csv_header_only);
       return;
     }
-    if (rows.length > 200) {
+    if (rows.length > _maxRows) {
       _showSnack(
-        S.of(context).g_key_batch_max_recipients(200),
+        S.of(context).g_key_batch_max_recipients(_maxRows),
         color: AppColorTokens.of(context).warning,
         // White on orange is ~2.2:1; use the dark warning label.
         textColor: AppColorTokens.of(context).onWarningFill,
@@ -45,44 +46,54 @@ mixin _CsvValidationMixin on State<CsvImportPage> {
       return;
     }
 
-    final errors = <String>[];
-    final seenAddresses = <String>{};
-    int validCount = 0;
-
-    for (var i = 0; i < rows.length; i++) {
-      final lineNum = i + (hasHeader ? 2 : 1);
-      final parts = rows[i].split(',');
-
-      if (parts.length < 2) {
-        errors.add(S.of(context).g_ui_csv_missing_fields(lineNum));
-        continue;
-      }
-
-      final address = parts[0].trim();
-      final amount = parts[1].trim();
-
-      if (!_evmAddressRegex.hasMatch(address)) {
-        errors.add(S.of(context).g_key_batch_invalid_address(lineNum));
-        continue;
-      }
-      if (!_isValidAmount(amount)) {
-        errors.add(S.of(context).g_key_batch_invalid_amount(lineNum));
-        continue;
-      }
-
-      final normalizedAddr = address.toLowerCase();
-      if (seenAddresses.contains(normalizedAddr)) {
-        errors.add(S.of(context).g_key_batch_duplicate_address(lineNum));
-      }
-      seenAddresses.add(normalizedAddr);
-      validCount++;
-    }
-
-    if (errors.isEmpty) {
+    final check = _checkRows(data);
+    if (check.errors.isEmpty) {
       Navigator.pop(context, rawContent);
       return;
     }
-    _showValidationDialog(validCount, errors, rawContent);
+    _showValidationDialog(check.valid, check.errors, rawContent);
+  }
+
+  ({List<String> rows, bool hasHeader}) _dataRows(String text) {
+    final lines = _filterDataLines(text);
+    final hasHeader = lines.isNotEmpty && _isHeaderLine(lines[0]);
+    return (
+      rows: hasHeader ? lines.skip(1).toList() : lines,
+      hasHeader: hasHeader,
+    );
+  }
+
+  /// Checks each row the way the import will read it.
+  _RowCheck _checkRows(({List<String> rows, bool hasHeader}) data) {
+    final s = S.of(context);
+    final errors = <String>[];
+    final seenAddresses = <String>{};
+    var valid = 0;
+
+    for (final (i, row) in data.rows.indexed) {
+      final lineNum = i + (data.hasHeader ? 2 : 1);
+      final parts = row.split(',');
+      if (parts.length < 2) {
+        errors.add(s.g_ui_csv_missing_fields(lineNum));
+        continue;
+      }
+      final address = parts[0].trim();
+      if (!_evmAddressRegex.hasMatch(address)) {
+        errors.add(s.g_key_batch_invalid_address(lineNum));
+        continue;
+      }
+      try {
+        BatchTransferItem.fromCsvRow(row, i, widget.decimals);
+      } on FormatException {
+        errors.add(s.g_key_batch_invalid_amount(lineNum));
+        continue;
+      }
+      if (!seenAddresses.add(address.toLowerCase())) {
+        errors.add(s.g_key_batch_duplicate_address(lineNum));
+      }
+      valid++;
+    }
+    return (valid: valid, errors: errors);
   }
 
   List<String> _filterDataLines(String rawContent) {
@@ -104,13 +115,6 @@ mixin _CsvValidationMixin on State<CsvImportPage> {
   }
 
   static final _evmAddressRegex = RegExp(r'^0x[a-fA-F0-9]{40}$');
-
-  bool _isValidAmount(String amount) {
-    final value = double.tryParse(
-      amount.replaceAll(',', '').replaceAll(' ', ''),
-    );
-    return value != null && value > 0;
-  }
 
   /// Clearing the pasted CSV cannot be undone, so ask first.
   Future<void> _clearInput() async {
@@ -171,6 +175,26 @@ mixin _CsvValidationMixin on State<CsvImportPage> {
     }
   }
 
+  Widget _issueRow(String message) {
+    final c = AppColorTokens.of(context);
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.space4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.error_outline, size: AppSpacing.space8, color: c.danger),
+          SizedBox(width: AppSpacing.space4),
+          Expanded(
+            child: Text(
+              message,
+              style: AppTypography.footnote.copyWith(color: c.textPrimary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showValidationDialog(
     int validCount,
     List<String> errors,
@@ -204,25 +228,12 @@ mixin _CsvValidationMixin on State<CsvImportPage> {
                   ),
                 ),
                 SizedBox(height: AppSpacing.space4),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 180),
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: errors.length > 5 ? 5 : errors.length,
-                    itemBuilder: (_, index) => Padding(
-                      padding: EdgeInsets.only(bottom: AppSpacing.space2),
-                      child: Text(
-                        errors[index],
-                        style: AppTypography.caption.copyWith(color: c.danger),
-                      ),
-                    ),
-                  ),
-                ),
+                for (final error in errors.take(5)) _issueRow(error),
                 if (errors.length > 5)
                   Text(
                     S.of(context).g_ui_validation_more(errors.length - 5),
-                    style: AppTypography.caption.copyWith(
-                      color: c.textSubtitle,
+                    style: AppTypography.footnote.copyWith(
+                      color: c.textSecondary,
                     ),
                   ),
               ],

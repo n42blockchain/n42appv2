@@ -31,35 +31,34 @@ class _SwapAstSelectChainState extends State<SwapAstSelectChain> {
           onTap: () {
             Navigator.pop(context, sm);
           },
-          child: Container(
-            height: 63.0,
-            width: double.infinity,
-            alignment: Alignment.centerLeft,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 64),
             child: Row(
               children: [
-                Container(
-                  height: 26.0,
-                  width: 26.0,
-                  margin: EdgeInsets.only(right: AppSpacing.space2),
+                ClipOval(
                   child: ImageNetWork(
                     imageUrl: sm.uri ?? "",
+                    width: 36,
+                    height: 36,
                     placeholder: "assets/img/list_default.png",
                   ),
                 ),
+                SizedBox(width: AppSpacing.space6),
                 Expanded(
                   flex: 1,
                   child: Text(
                     sm.payCoin ?? "",
                     style: AppTypography.body.copyWith(
                       color: AppColorTokens.of(context).textPrimary,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
                 SizedBox(width: AppSpacing.space2),
                 Text(
-                  "${sm.payChain}",
-                  style: AppTypography.body.copyWith(
-                    color: AppColorTokens.of(context).textSubtitle,
+                  sm.payChain ?? '—',
+                  style: AppTypography.bodySm.copyWith(
+                    color: AppColorTokens.of(context).textSecondary,
                   ),
                 ),
               ],
@@ -70,8 +69,7 @@ class _SwapAstSelectChainState extends State<SwapAstSelectChain> {
       separatorBuilder: (context, int index) {
         return Divider(
           height: 0.5,
-          indent: 0,
-          endIndent: 0,
+          indent: 36 + AppSpacing.space6,
           color: AppColorTokens.of(context).border,
         );
       },

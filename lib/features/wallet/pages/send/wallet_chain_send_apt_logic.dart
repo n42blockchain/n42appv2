@@ -104,9 +104,6 @@ mixin _AptSendLogicMixin on ConsumerState<WalletChainSendApt> {
   Regular? _logicRegular;
   Regular get regular => _logicRegular ??= Regular();
 
-  DataUtils? _logicDataUtils;
-  DataUtils get dataUtils => _logicDataUtils ??= DataUtils();
-
   final NumberFormat oCcy = NumberFormat('#,##0.00########', 'en_US');
   final TextEditingController toTextEditingController = TextEditingController();
   final TextEditingController valueTextEditingController =
@@ -513,16 +510,5 @@ mixin _AptSendLogicMixin on ConsumerState<WalletChainSendApt> {
 
   void closeKeyboard() {
     FocusScope.of(context).unfocus();
-  }
-
-  void searchToAddressWidget() {
-    showAddressPickerSheet(
-      context,
-      coinModel: widget.coinModel,
-      onAddressSelected: (addr) {
-        toTextEditingController.text = addr;
-        toAddressCheck(addr);
-      },
-    );
   }
 }

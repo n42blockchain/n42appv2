@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/ai_assistant/domain/wallet_snapshot.dart';
 import 'package:n42_wallet/features/ai_assistant/presentation/wallet_assistant_page.dart';
+import 'package:n42_wallet/generated/l10n.dart';
 
 import '../../helpers/widget_test_helpers.dart';
 
@@ -110,5 +111,23 @@ void main() {
     await tester.tap(find.byIcon(Icons.arrow_upward_rounded));
     await tester.pumpAndSettle();
     expect(find.textContaining('AI chat is unavailable'), findsOneWidget);
+  });
+
+  testWidgets('assets without a price are a dash, not zero dollars', (
+    tester,
+  ) async {
+    await _pumpAssistant(
+      tester,
+      const WalletSnapshot(
+        assets: [WalletAsset(symbol: 'N', balance: '25', usdValue: 0)],
+      ),
+    );
+    expect(find.text('—'), findsOneWidget);
+    expect(find.text(S.current.g_wallet_prices_unavailable), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(ActionChip, 'Portfolio'));
+    await tester.pumpAndSettle();
+    expect(find.text('Total value: —\nN: 25 (—)'), findsOneWidget);
+    expect(find.textContaining('\$0.00'), findsNothing);
   });
 }

@@ -8,9 +8,10 @@ import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/models/batch_transfer_model.dart';
 import 'package:n42_wallet/features/wallet/provider/batch_transfer_provider.dart';
+import 'package:n42_wallet/features/wallet/widgets/segmented_address.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
-/// 转账列表（含空状态提示）
+/// 转账列表（含空状态提示），作为 sliver 与表单同屏滚动
 class BatchTransferList extends StatelessWidget {
   final BatchTransferProvider provider;
   final String tokenSymbol;
@@ -25,60 +26,46 @@ class BatchTransferList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (provider.items.isEmpty) {
-      return _buildEmpty(context);
-    }
-    return ListView.builder(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space2,
-      ),
-      itemCount: provider.items.length,
-      itemBuilder: (context, index) {
-        final item = provider.items[index];
-        return BatchTransferListItem(
-          item: item,
-          index: index,
-          tokenSymbol: tokenSymbol,
-          formatAmount: provider.formatAmount,
-          onDismiss: () => provider.removeItem(index),
-        );
-      },
-    );
-  }
-
-  Widget _buildEmpty(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.list_alt,
-            size: 40.0,
-            color: AppColorTokens.of(context).textSubtitle,
-          ),
-          SizedBox(height: AppSpacing.space4),
-          Text(
-            S.of(context).g_key_batch_recipients,
-            style: AppTypography.body.copyWith(
-              color: AppColorTokens.of(context).textSubtitle,
-            ),
-          ),
-          SizedBox(height: AppSpacing.space2),
-          AppButton(
-            label: S.of(context).g_key_batch_import_csv,
+    final s = S.of(context);
+    final items = provider.items;
+    if (items.isEmpty) {
+      return SliverToBoxAdapter(
+        child: AppEmptyState(
+          icon: Icons.list_alt,
+          title: s.g_key_batch_recipients,
+          message: s.g_key_batch_send_multiple,
+          action: AppButton(
+            label: s.g_key_batch_import_csv,
             onPressed: onImportCsv,
             icon: Icons.upload_file,
             variant: AppButtonVariant.text,
             expand: false,
           ),
-        ],
+        ),
+      );
+    }
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        AppSpacing.space4,
+        AppSpacing.space8,
+        AppSpacing.space8,
+      ),
+      sliver: SliverList.builder(
+        itemCount: items.length,
+        itemBuilder: (context, index) => BatchTransferListItem(
+          item: items[index],
+          index: index,
+          tokenSymbol: tokenSymbol,
+          formatAmount: provider.formatAmount,
+          onDismiss: () => provider.removeItem(index),
+        ),
       ),
     );
   }
 }
 
-/// 单条转账记录（可左滑删除）
+/// 单条转账记录（左滑或点删除按钮移除）
 class BatchTransferListItem extends StatelessWidget {
   final BatchTransferItem item;
   final int index;
@@ -95,105 +82,92 @@ class BatchTransferListItem extends StatelessWidget {
     required this.onDismiss,
   });
 
+  // Removing a recipient has no undo: ask first.
+  Future<bool> _confirmRemove(BuildContext context) => AppDialog.confirm(
+    context,
+    title: S.of(context).g_key_113,
+    message: shortenAddress(item.toAddress),
+    confirmText: S.of(context).g_key_113,
+    danger: true,
+  );
+
   @override
   Widget build(BuildContext context) {
-    return Dismissible(
-      key: Key(item.id),
-      direction: DismissDirection.endToStart,
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: EdgeInsets.only(right: 10.0),
-        color: AppColorTokens.of(context).danger,
-        child: Icon(
-          Icons.delete,
-          color: AppColorTokens.of(context).onBrandFill,
-        ),
-      ),
-      // Removing a recipient has no undo: confirm the swipe first.
-      confirmDismiss: (_) => AppDialog.confirm(
-        context,
-        title: S.of(context).g_key_113,
-        message: shortenAddress(item.toAddress),
-        confirmText: S.of(context).g_key_113,
-        danger: true,
-      ),
-      onDismissed: (_) => onDismiss(),
-      child: Container(
-        margin: EdgeInsets.only(bottom: AppSpacing.space2),
-        padding: EdgeInsets.all(AppSpacing.space4),
-        decoration: BoxDecoration(
-          color: AppColorTokens.of(context).bgSurface,
-          borderRadius: AppRadius.brSm,
-        ),
-        child: Row(
-          children: [
-            _buildIndexBadge(context),
-            SizedBox(width: AppSpacing.space4),
-            _buildAddressColumn(context),
-            _buildAmountColumn(context),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildIndexBadge(BuildContext context) {
-    return Container(
-      width: AppSpacing.space8,
-      height: AppSpacing.space8,
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).brand.withAlpha(30),
-        shape: BoxShape.circle,
-      ),
-      child: Center(
-        child: Text(
-          '${index + 1}',
-          style: AppTypography.caption.copyWith(
-            fontWeight: FontWeight.w600,
-            color: AppColorTokens.of(context).brandOnTint,
+    final c = AppColorTokens.of(context);
+    final secondary = AppTypography.footnote.copyWith(color: c.textSecondary);
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.space4),
+      child: Dismissible(
+        key: Key(item.id),
+        direction: DismissDirection.endToStart,
+        background: Container(
+          alignment: AlignmentDirectional.centerEnd,
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.space12),
+          decoration: BoxDecoration(
+            color: c.dangerFill,
+            borderRadius: AppRadius.brXl,
           ),
+          child: Icon(Icons.delete_outline, color: c.onBrandFill),
         ),
-      ),
-    );
-  }
-
-  Widget _buildAddressColumn(BuildContext context) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            shortenAddress(item.toAddress),
-            style: AppTypography.bodySm.copyWith(
-              fontWeight: FontWeight.w500,
-              color: AppColorTokens.of(context).textPrimary,
-            ),
+        confirmDismiss: (_) => _confirmRemove(context),
+        onDismissed: (_) => onDismiss(),
+        child: AppCard(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.space8,
+            AppSpacing.space4,
+            AppSpacing.space2,
+            AppSpacing.space8,
           ),
-          if (item.memo != null && item.memo!.isNotEmpty)
-            Text(
-              item.memo!,
-              style: AppTypography.caption.copyWith(
-                color: AppColorTokens.of(context).textSubtitle,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: AppTouch.target),
+                      child: Row(
+                        children: [
+                          Text('${index + 1}', style: secondary),
+                          SizedBox(width: AppSpacing.space6),
+                          Expanded(
+                            child: Text(
+                              '${formatAmount(item.amount)} $tokenSymbol',
+                              style: AppTypography.headline.copyWith(
+                                color: c.textPrimary,
+                              ),
+                            ),
+                          ),
+                          // Every row starts as pending; only news is shown.
+                          if (item.status != BatchTransferStatus.pending)
+                            BatchStatusBadge(status: item.status),
+                        ],
+                      ),
+                    ),
+                    SegmentedAddress(item.toAddress),
+                    if (item.memo != null && item.memo!.isNotEmpty) ...[
+                      SizedBox(height: AppSpacing.space2),
+                      Text(item.memo!, style: secondary),
+                    ],
+                  ],
+                ),
               ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAmountColumn(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Text(
-          '${formatAmount(item.amount)} $tokenSymbol',
-          style: AppTypography.bodySm.copyWith(
-            fontWeight: FontWeight.w600,
-            color: AppColorTokens.of(context).textPrimary,
+              IconButton(
+                tooltip: S.of(context).g_key_113,
+                constraints: BoxConstraints(
+                  minWidth: AppTouch.target,
+                  minHeight: AppTouch.target,
+                ),
+                icon: Icon(Icons.close, size: 20, color: c.textSecondary),
+                onPressed: () async {
+                  if (await _confirmRemove(context)) onDismiss();
+                },
+              ),
+            ],
           ),
         ),
-        BatchStatusBadge(status: item.status),
-      ],
+      ),
     );
   }
 }

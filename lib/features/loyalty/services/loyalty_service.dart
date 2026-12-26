@@ -22,13 +22,14 @@ class LoyaltyService {
   Future<LoyaltySnapshot> load(String walletAddress) async {
     // account/tasks 撑起页面主体，失败必须冒泡让用户看到错误状态；其余四项
     // 只是补充分区，任一子服务抖动不该连带把签到入口一起打没。
+    final failed = <String>{};
     final results = await Future.wait<dynamic>([
       _get('/account', walletAddress),
       _get('/tasks', walletAddress),
-      _getOptional('/rewards', walletAddress),
-      _getOptional('/history', walletAddress),
-      _getOptional('/referral/list', walletAddress),
-      _getOptional('/leaderboard', walletAddress),
+      _getOptional('/rewards', walletAddress, failed),
+      _getOptional('/history', walletAddress, failed),
+      _getOptional('/referral/list', walletAddress, failed),
+      _getOptional('/leaderboard', walletAddress, failed),
     ]);
 
     return LoyaltySnapshot(
@@ -36,28 +37,57 @@ class LoyaltyService {
       tasks: _listData(results[1])
           .map(LoyaltyTask.fromJson)
           .toList(growable: false),
-      rewards: _optionalList(results[2], LoyaltyReward.fromJson),
-      history: _optionalList(results[3], LoyaltyHistoryItem.fromJson),
-      referrals: _optionalList(results[4], LoyaltyReferral.fromJson),
-      leaderboard: _optionalList(results[5], LoyaltyLeaderboardEntry.fromJson),
+      rewards: _optionalList(
+        '/rewards',
+        results[2],
+        LoyaltyReward.fromJson,
+        failed,
+      ),
+      history: _optionalList(
+        '/history',
+        results[3],
+        LoyaltyHistoryItem.fromJson,
+        failed,
+      ),
+      referrals: _optionalList(
+        '/referral/list',
+        results[4],
+        LoyaltyReferral.fromJson,
+        failed,
+      ),
+      leaderboard: _optionalList(
+        '/leaderboard',
+        results[5],
+        LoyaltyLeaderboardEntry.fromJson,
+        failed,
+      ),
+      failedSections: failed,
     );
   }
 
-  Future<dynamic> _getOptional(String path, String walletAddress) async {
+  Future<dynamic> _getOptional(
+    String path,
+    String walletAddress,
+    Set<String> failed,
+  ) async {
     try {
       return await _get(path, walletAddress);
     } catch (_) {
+      failed.add(path);
       return const <dynamic>[];
     }
   }
 
   static List<T> _optionalList<T>(
+    String path,
     dynamic response,
     T Function(Map<String, dynamic>) fromJson,
+    Set<String> failed,
   ) {
     try {
       return _listData(response).map(fromJson).toList(growable: false);
     } catch (_) {
+      failed.add(path);
       return <T>[];
     }
   }

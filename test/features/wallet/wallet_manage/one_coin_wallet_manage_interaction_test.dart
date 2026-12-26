@@ -330,6 +330,23 @@ void main() {
     await finishToast(tester);
   });
 
+  testWidgets('private key export uses the selected account path', (
+    tester,
+  ) async {
+    await open(tester, _Fixture());
+    await tap(tester, find.text(S.current.g_key_ex_keystore_19));
+    await tester.enterText(
+      find.byType(TextField),
+      'synthetic-wallet-password',
+    );
+    await tap(tester, find.text(S.current.g_key_78));
+    final request = nativeCalls.singleWhere((c) => c.method == 'getPrivateKey');
+    // The page shows and exports account 2, not the coin's default account 0.
+    expect((request.arguments as Map)['path'], "m/44'/0'/0'/0/2");
+    nativeCalls.clear();
+    await finishToast(tester);
+  });
+
   testWidgets('new-password export prompt cancels without secret operations', (
     tester,
   ) async {

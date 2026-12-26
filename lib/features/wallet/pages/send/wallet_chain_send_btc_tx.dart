@@ -328,15 +328,4 @@ mixin _BtcSendTxMixin on _BtcSendLogicMixin {
   void closeKeyboard() {
     FocusScope.of(context).unfocus();
   }
-
-  void searchToAddressWidget() {
-    showAddressPickerSheet(
-      context,
-      coinModel: widget.coinModel,
-      onAddressSelected: (addr) {
-        toTextEditingController.text = addr;
-        toAddressCheck(addr);
-      },
-    );
-  }
 }

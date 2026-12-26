@@ -1383,14 +1383,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "2. NFT sekmesine gidin",
     ),
     "g_key_burn_nft_step3": MessageLookupByLibrary.simpleMessage(
-      "3. Yazdırmak istediğiniz NFT\'yi seçin",
+      "3. Yakmak istediğiniz NFT\'yi seçin",
     ),
     "g_key_burn_nft_step4": MessageLookupByLibrary.simpleMessage(
-      "4. \"Yaz\" düğmesine dokunun",
+      "4. \"Yak\" düğmesine dokunun",
     ),
     "g_key_burn_nft_steps": MessageLookupByLibrary.simpleMessage("Adımlar:"),
     "g_key_burn_nft_tip": MessageLookupByLibrary.simpleMessage(
-      "Bir NFT yazmak için lütfen NFT ayrıntıları sayfasına gidin ve \"Yaz\" düğmesine dokunun.",
+      "Bir NFT yakmak için lütfen NFT ayrıntıları sayfasına gidin ve \"Yak\" düğmesine dokunun.",
     ),
     "g_key_chain_presets": MessageLookupByLibrary.simpleMessage(
       "Popüler ağlar (doldurmak için dokunun)",
@@ -1938,10 +1938,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Güvenli olmayan herhangi bir e-posta, not defteri, ağ sürücüsü veya sohbet yazılımına kaydetmeyin.",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "Lütfen ağ iletimi kullanın",
+      "Ağ üzerinden göndermeyin",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "Lütfen ağ araçları aracılığıyla ilettiğinizden emin olun, Hackerlar elde ederse, onarılamaz ekonomik kayıplara neden olur",
+      "Ağ araçlarıyla asla göndermeyin. Bilgisayar korsanları ele geçirirse kayıp geri alınamaz.",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage(
       "Kaydetmek için araçlar kullanın",
@@ -2015,7 +2015,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Yeni Cihaz Bağla",
     ),
     "g_key_hw_connect_new_keystone": MessageLookupByLibrary.simpleMessage(
-      "Keystone\'lu hava boşluğu (QR)",
+      "Keystone\'u bağlayın (QR)",
     ),
     "g_key_hw_connect_new_ledger": MessageLookupByLibrary.simpleMessage(
       "Ledger\'ı bağlayın (Bluetooth)",
@@ -2234,9 +2234,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_nft_balance": MessageLookupByLibrary.simpleMessage("Bakiye"),
     "g_key_nft_burn_confirm": MessageLookupByLibrary.simpleMessage(
-      "Bu eylem geri döndürülemez. NFT yazma adresine gönderilecektir.",
+      "Bu eylem geri döndürülemez. NFT yakma adresine gönderilecektir.",
     ),
-    "g_key_nft_burn_title": MessageLookupByLibrary.simpleMessage("NFT\'yi yaz"),
+    "g_key_nft_burn_title": MessageLookupByLibrary.simpleMessage("NFT\'yi yak"),
     "g_key_nft_collection": MessageLookupByLibrary.simpleMessage("Koleksiyon"),
     "g_key_nft_contract": MessageLookupByLibrary.simpleMessage("Sözleşme"),
     "g_key_nft_description": MessageLookupByLibrary.simpleMessage("Açıklama"),

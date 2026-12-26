@@ -26,10 +26,6 @@ extension _BrowserPageTabs on _BrowserPageState {
     final title = bValue.wInfoList[index]['title'] as String? ?? '';
     final openUrl = bValue.wInfoList[index]['openUrl'] as String? ?? '';
     final host = Uri.tryParse(openUrl)?.host ?? '';
-    final letter = host.isNotEmpty
-        ? host.replaceFirst('www.', '')[0].toUpperCase()
-        : '?';
-
     return Dismissible(
       key: ValueKey('tab_${bValue.wvcList[index].hashCode}'),
       direction: DismissDirection.up,
@@ -51,201 +47,96 @@ extension _BrowserPageTabs on _BrowserPageState {
             bValue.wListShow(index);
           },
           borderRadius: AppRadius.brLg,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+          child: Ink(
             decoration: BoxDecoration(
               borderRadius: AppRadius.brXl,
               color: isActive
                   ? AppColorTokens.of(context).brandSubtle
                   : AppColorTokens.of(context).bgSurface,
-              border: Theme.of(context).brightness == Brightness.dark
-                  ? Border.all(color: AppColorTokens.of(context).border)
-                  : null,
-              boxShadow: Theme.of(context).brightness == Brightness.dark
-                  ? null
-                  : [
-                      BoxShadow(
-                        color: AppColorTokens.shadow.withValues(alpha: 0.08),
-                        offset: const Offset(0, 2),
-                        blurRadius: 8,
-                      ),
-                    ],
             ),
-            clipBehavior: Clip.hardEdge,
-            child: Stack(
-              children: [
-                Positioned.fill(child: _buildTabPreview(bValue, index)),
-                Positioned.fill(
-                  child: Container(
-                    color: AppColorTokens.overlay.withValues(alpha: 0.2),
-                  ),
-                ),
-                _buildTabCardHeader(
-                  bValue,
-                  index,
-                  isActive,
-                  title,
-                  host,
-                  letter,
-                ),
-              ],
-            ),
+            child: _buildTabPreview(bValue, index, isActive, title, host),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildTabPreview(BrowserProvider bValue, int index) {
-    final info = bValue.wInfoList[index];
-    final openUrl = info['openUrl'] as String? ?? '';
-    final title = info['title'] as String? ?? '';
-    final host = Uri.tryParse(openUrl)?.host ?? '';
-    final progress = (info['progress'] as num?)?.toDouble() ?? 0;
-    final isLoading = info['load'] == true;
-    final subtitleColor = AppColorTokens.of(context).textSubtitle;
-    final accentColor = AppColorTokens.of(context).brand;
-
-    return Container(
-      color: AppColorTokens.of(context).bgSurface,
-      padding: EdgeInsets.all(AppSpacing.space4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(height: AppSpacing.space12),
-          Container(
-            height: 45.0,
-            decoration: BoxDecoration(
-              borderRadius: AppRadius.brMd,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [accentColor.withAlpha(28), accentColor.withAlpha(10)],
-              ),
-            ),
-            alignment: Alignment.center,
-            child: Icon(Icons.language, size: 20.0, color: accentColor),
-          ),
-          SizedBox(height: AppSpacing.space4),
-          Text(
-            title.isNotEmpty ? title : host,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.caption.copyWith(
-              color: AppColorTokens.of(context).textPrimary,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          SizedBox(height: AppSpacing.space2),
-          Text(
-            openUrl,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.captionSm.copyWith(color: subtitleColor),
-          ),
-          const Spacer(),
-          if (isLoading)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(499.5),
-              child: LinearProgressIndicator(
-                minHeight: AppSpacing.space2,
-                value: progress > 0 ? progress : null,
-                backgroundColor: accentColor.withAlpha(20),
-                color: accentColor,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTabCardHeader(
+  Widget _buildTabPreview(
     BrowserProvider bValue,
     int index,
     bool isActive,
     String title,
     String host,
-    String letter,
   ) {
-    return Positioned(
-      top: 0,
-      left: 0,
-      right: 0,
-      child: Container(
-        color: AppColorTokens.of(context).bgBase,
-        padding: EdgeInsets.symmetric(
-          vertical: AppSpacing.space2,
-          horizontal: AppSpacing.space4,
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: AppSpacing.space8,
-              height: AppSpacing.space8,
-              decoration: BoxDecoration(
-                color: isActive
-                    ? AppColorTokens.of(context).brand
-                    : AppColorTokens.of(context).textSubtitle,
-                borderRadius: AppRadius.brSm,
+    final c = AppColorTokens.of(context);
+    final info = bValue.wInfoList[index];
+    final openUrl = info['openUrl'] as String? ?? '';
+    final progress = (info['progress'] as num?)?.toDouble() ?? 0;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(AppSpacing.space6, 0, 0, AppSpacing.space6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                isActive ? Icons.check_circle : Icons.language,
+                size: 20,
+                color: isActive ? c.brandOnTint : c.textSecondary,
               ),
-              alignment: Alignment.center,
-              child: Text(
-                letter,
-                style: AppTypography.captionSm.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            SizedBox(width: AppSpacing.space2),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    title.isNotEmpty ? title : host,
-                    style: AppTypography.captionSm.copyWith(
-                      color: AppColorTokens.of(context).textPrimary,
-                      fontWeight: isActive
-                          ? FontWeight.w600
-                          : FontWeight.normal,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (title.isNotEmpty && host.isNotEmpty)
-                    Text(
-                      host,
-                      style: AppTypography.captionSm.copyWith(
-                        color: AppColorTokens.of(context).textSubtitle,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                ],
-              ),
-            ),
-            // 44pt hit area around the unchanged 18pt close icon.
-            AppTapArea(
-              onTap: () {
-                bValue.wListDelete(index);
-              },
-              tooltip: S.of(context).g_a11y_close,
-              child: Container(
-                width: 18.0,
-                height: 18.0,
-                padding: EdgeInsets.all(AppSpacing.space2),
+              const Spacer(),
+              AppTapArea(
+                onTap: () => bValue.wListDelete(index),
+                tooltip: S.of(context).g_a11y_close,
                 child: Image.asset(
                   "assets/browser/close.png",
-                  color: AppColorTokens.of(context).textPrimary,
+                  color: c.textPrimary,
                   width: 14.0,
                   height: 14.0,
                 ),
               ),
+            ],
+          ),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(right: AppSpacing.space6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title.isNotEmpty ? title : host,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.headline.copyWith(
+                      color: c.textPrimary,
+                    ),
+                  ),
+                  SizedBox(height: AppSpacing.space2),
+                  Flexible(
+                    child: Text(
+                      openUrl,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.footnote.copyWith(
+                        color: c.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ],
-        ),
+          ),
+          if (info['load'] == true)
+            Padding(
+              padding: EdgeInsets.only(right: AppSpacing.space6),
+              child: LinearProgressIndicator(
+                value: progress > 0 ? progress : null,
+                backgroundColor: c.disabledBg,
+                color: c.brandFill,
+              ),
+            ),
+        ],
       ),
     );
   }

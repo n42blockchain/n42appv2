@@ -19,7 +19,6 @@ import 'package:url_launcher/url_launcher.dart';
 /// 功能：
 /// - 下拉刷新轮询 pending/inProgress 交易
 /// - 点击交易哈希跳转区块链浏览器
-/// - 状态 badge 带动画旋转（进行中）
 class BridgeHistoryPage extends StatefulWidget {
   final BridgeProvider provider;
   const BridgeHistoryPage({super.key, required this.provider});
@@ -100,38 +99,24 @@ class _BridgeHistoryPageState extends State<BridgeHistoryPage> {
     return Padding(
       padding: EdgeInsets.only(bottom: AppSpacing.space4),
       child: AppCard(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space6,
-          vertical: AppSpacing.space4,
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.space8,
+          AppSpacing.space6,
+          AppSpacing.space8,
+          AppSpacing.space4,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 图标 + 链路线 + 时间 + 状态徽章
+            // 链路线 + 时间 + 状态徽章
             Row(
               children: [
-                Container(
-                  width: 36.0,
-                  height: 36.0,
-                  decoration: BoxDecoration(
-                    color: c.brand.withValues(alpha: 0.12),
-                    borderRadius: AppRadius.brMd,
-                  ),
-                  child: Icon(
-                    Icons.swap_horiz,
-                    color: c.brandOnTint,
-                    size: 20.0,
-                  ),
-                ),
-                SizedBox(width: AppSpacing.space4),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         routeText,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: AppTypography.body.copyWith(
                           fontWeight: FontWeight.w600,
                           color: c.textPrimary,
@@ -140,7 +125,7 @@ class _BridgeHistoryPageState extends State<BridgeHistoryPage> {
                       SizedBox(height: AppSpacing.space2),
                       Text(
                         _dateFormat.format(tx.createdAt),
-                        style: AppTypography.caption.copyWith(
+                        style: AppTypography.footnote.copyWith(
                           color: c.textSubtitle,
                         ),
                       ),
@@ -151,9 +136,7 @@ class _BridgeHistoryPageState extends State<BridgeHistoryPage> {
               ],
             ),
 
-            SizedBox(height: AppSpacing.space4),
-            Divider(height: 1, color: c.border.withAlpha(60)),
-            SizedBox(height: AppSpacing.space4),
+            SizedBox(height: AppSpacing.space6),
 
             // 源 → 目标
             _buildTransferRow(context, tx),
@@ -173,7 +156,7 @@ class _BridgeHistoryPageState extends State<BridgeHistoryPage> {
                     child: Text(
                       tx.bridgeTool!,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.caption.copyWith(
+                      style: AppTypography.footnote.copyWith(
                         color: c.textSubtitle,
                       ),
                     ),
@@ -191,15 +174,13 @@ class _BridgeHistoryPageState extends State<BridgeHistoryPage> {
             ),
 
             // 目标链 tx hash（完成后才有）
-            if (hasDestTx) ...[
-              SizedBox(height: AppSpacing.space2),
+            if (hasDestTx)
               _buildTxHashRow(
                 context,
                 label: 'Dest',
                 hash: tx.destinationTxHash!,
                 chainId: tx.toChainId,
               ),
-            ],
 
             // 进行中时显示手动刷新按钮
             if (isPending) ...[
@@ -221,68 +202,42 @@ class _BridgeHistoryPageState extends State<BridgeHistoryPage> {
     );
   }
 
+  /// The route above already names both chains; this row carries the amounts.
   Widget _buildTransferRow(BuildContext context, BridgeTransaction tx) {
-    return Row(
+    final c = AppColorTokens.of(context);
+    final style = AppTypography.body.copyWith(
+      fontWeight: FontWeight.w600,
+      color: c.textPrimary,
+    );
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpacing.space4,
       children: [
-        // 源链
-        Expanded(
-          child: _buildChainColumn(
-            context,
-            chainName: BridgeChainIds.getChainName(tx.fromChainId),
-            amountText: '${tx.fromAmount} ${tx.fromToken.symbol}',
-            alignment: CrossAxisAlignment.start,
-          ),
-        ),
-
-        // 箭头
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-          child: Icon(
-            Icons.arrow_forward,
-            color: AppColorTokens.of(context).brand,
-            size: AppSpacing.space8,
-          ),
-        ),
-
-        // 目标链
-        Expanded(
-          child: _buildChainColumn(
-            context,
-            chainName: BridgeChainIds.getChainName(tx.toChainId),
-            amountText: '${tx.toAmount} ${tx.toToken.symbol}',
-            alignment: CrossAxisAlignment.end,
-          ),
+        Text('${tx.fromAmount} ${tx.fromToken.symbol}', style: style),
+        Icon(Icons.arrow_forward, color: c.textSecondary, size: 18),
+        Text(
+          '${_displayAmount(tx.toAmount, tx.toToken.decimals)} '
+          '${tx.toToken.symbol}',
+          style: style,
         ),
       ],
     );
   }
 
-  /// 链信息列（链名 + 金额），源链/目标链共用
-  Widget _buildChainColumn(
-    BuildContext context, {
-    required String chainName,
-    required String amountText,
-    required CrossAxisAlignment alignment,
-  }) {
-    final subtitleColor = AppColorTokens.of(context).textSubtitle;
-    final mainColor = AppColorTokens.of(context).textPrimary;
-    return Column(
-      crossAxisAlignment: alignment,
-      children: [
-        Text(
-          chainName,
-          style: AppTypography.caption.copyWith(color: subtitleColor),
-        ),
-        SizedBox(height: AppSpacing.space2),
-        Text(
-          amountText,
-          style: AppTypography.body.copyWith(
-            fontWeight: FontWeight.w600,
-            color: mainColor,
-          ),
-        ),
-      ],
-    );
+  /// The provider stores the received amount in base units (the route output),
+  /// while the sent amount is what the user typed.
+  static String _displayAmount(String amount, int decimals) {
+    final raw = amount.contains('.') ? null : BigInt.tryParse(amount);
+    if (raw == null || decimals <= 0) return amount;
+    final digits = raw.toString().padLeft(decimals + 1, '0');
+    final split = digits.length - decimals;
+    final fraction = digits.substring(split).replaceAll(RegExp(r'0+$'), '');
+    final whole = digits.substring(0, split);
+    if (fraction.isEmpty) return whole;
+    // Six places like the quote, unless that would hide the whole amount.
+    final short = fraction.length > 6 ? fraction.substring(0, 6) : fraction;
+    final hidden = whole == '0' && int.parse(short) == 0;
+    return '$whole.${hidden ? fraction : short}';
   }
 
   /// 可点击的交易哈希行，点击跳转区块链浏览器
@@ -295,26 +250,27 @@ class _BridgeHistoryPageState extends State<BridgeHistoryPage> {
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
     // brandOnTint: link text at >= 4.5:1 (plain brand is ~4.0:1).
     final blueColor = AppColorTokens.of(context).brandOnTint;
+    final hasExplorer = _explorerUrl(chainId, hash) != null;
     return AppTapArea(
-      onTap: () => _openExplorer(chainId, hash),
+      onTap: hasExplorer ? () => _openExplorer(chainId, hash) : null,
       borderRadius: AppRadius.brSm,
       child: Row(
         children: [
           Text(
             '$label: ',
-            style: AppTypography.caption.copyWith(color: subtitleColor),
+            style: AppTypography.footnote.copyWith(color: subtitleColor),
           ),
           Expanded(
             child: Text(
               shortenHashForDisplay(hash, prefixLen: 8),
-              style: AppTypography.caption.copyWith(
-                color: blueColor,
-                decoration: TextDecoration.underline,
+              style: AppTypography.footnote.copyWith(
+                color: hasExplorer ? blueColor : subtitleColor,
               ),
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          Icon(Icons.open_in_new, size: AppSpacing.space6, color: blueColor),
+          if (hasExplorer)
+            Icon(Icons.open_in_new, size: 16, color: subtitleColor),
         ],
       ),
     );
@@ -348,24 +304,13 @@ class _BridgeHistoryPageState extends State<BridgeHistoryPage> {
       ),
     };
 
-    if (status == BridgeTransactionStatus.inProgress) {
-      return AppBadge(
-        label: text,
-        tone: tone,
-        leading: _SpinningIcon(
-          icon: icon,
-          color: AppColorTokens.of(context).info,
-          size: 14,
-        ),
-      );
-    }
     return AppBadge(label: text, tone: tone, icon: icon);
   }
 
   // ─── 工具方法 ─────────────────────────────────────────────────────────────
 
-  /// 根据 chainId 返回区块链浏览器 URL
-  String _explorerUrl(int chainId, String txHash) {
+  /// 根据 chainId 返回区块链浏览器 URL；未知链返回 null，不指向错误的浏览器。
+  String? _explorerUrl(int chainId, String txHash) {
     final base = switch (chainId) {
       BridgeChainIds.ethereum => 'https://etherscan.io/tx',
       BridgeChainIds.bsc => 'https://bscscan.com/tx',
@@ -377,60 +322,17 @@ class _BridgeHistoryPageState extends State<BridgeHistoryPage> {
       BridgeChainIds.linea => 'https://lineascan.build/tx',
       BridgeChainIds.scroll => 'https://scrollscan.com/tx',
       BridgeChainIds.zksync => 'https://explorer.zksync.io/tx',
-      _ => 'https://etherscan.io/tx',
+      _ => null,
     };
-    return '$base/$txHash';
+    return base == null ? null : '$base/$txHash';
   }
 
   Future<void> _openExplorer(int chainId, String txHash) async {
-    if (txHash.isEmpty) return;
-    final uri = Uri.parse(_explorerUrl(chainId, txHash));
+    final url = _explorerUrl(chainId, txHash);
+    if (txHash.isEmpty || url == null) return;
+    final uri = Uri.parse(url);
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
-  }
-}
-
-// ─── 旋转 Icon（进行中状态）──────────────────────────────────────────────────
-
-class _SpinningIcon extends StatefulWidget {
-  final IconData icon;
-  final Color color;
-  final double size;
-  const _SpinningIcon({
-    required this.icon,
-    required this.color,
-    required this.size,
-  });
-
-  @override
-  State<_SpinningIcon> createState() => _SpinningIconState();
-}
-
-class _SpinningIconState extends State<_SpinningIcon>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _ctrl;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 2),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return RotationTransition(
-      turns: _ctrl,
-      child: Icon(widget.icon, color: widget.color, size: widget.size),
-    );
   }
 }

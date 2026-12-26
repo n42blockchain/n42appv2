@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -37,6 +38,19 @@ class ImageNetWork extends StatelessWidget {
     this.fit = BoxFit.cover,
   });
 
+  /// Largest useful decode width in physical pixels. A remote logo or NFT can
+  /// be thousands of pixels wide, and a decoded image costs 4 bytes per pixel.
+  /// With only a box to fill, the doubled side keeps cover-cropped 2:1 images
+  /// sharp.
+  int _decodeWidth(BuildContext context) {
+    final side = math.max(width ?? 0, height ?? 0);
+    final screen = MediaQuery.sizeOf(context).width;
+    final logical = side > 0 && side.isFinite
+        ? math.min(side * 2, screen)
+        : screen;
+    return (logical * MediaQuery.devicePixelRatioOf(context)).ceil();
+  }
+
   @override
   Widget build(BuildContext context) {
     if (imageUrl.startsWith('assets/')) {
@@ -66,6 +80,7 @@ class ImageNetWork extends StatelessWidget {
         width: width,
         height: height,
         fit: fit,
+        memCacheWidth: _decodeWidth(context),
         placeholder: (context, String url) {
           return placeholderImage;
         },

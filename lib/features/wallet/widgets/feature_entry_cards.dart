@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -126,31 +124,13 @@ class FeatureEntryHorizontal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    double lineHeight(TextStyle style) {
-      final painter = TextPainter(
-        text: TextSpan(text: 'Ag', style: style),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-        maxLines: 1,
-      )..layout();
-      final height = painter.height.ceilToDouble();
-      painter.dispose();
-      return height;
-    }
-
-    return Container(
-      height: math.max(
-        64,
-        lineHeight(
-              AppTypography.caption.copyWith(fontWeight: FontWeight.w600),
-            ) +
-            lineHeight(AppTypography.captionSm) +
-            30,
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space2,
       ),
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+      child: Row(
         children: [
           // ENS 小卡片
           _buildMiniCard(
@@ -207,15 +187,15 @@ class FeatureEntryHorizontal extends StatelessWidget {
     // 等宽双卡填满一行；大字体下退化为整行单卡，保持内容不挤压。
     final cardWidth = MediaQuery.textScalerOf(context).scale(12) > 18
         ? (screenWidth - AppSpacing.space8 * 2).clamp(160.0, 420.0)
-        : (screenWidth - AppSpacing.space8 * 3) / 2;
+        : (screenWidth - AppSpacing.space8 * 2 - AppSpacing.space4) / 2;
     return SizedBox(
       width: cardWidth,
       child: AppCard(
         key: automationKey,
         onTap: onTap,
         padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space4,
-          vertical: AppSpacing.space2,
+          horizontal: AppSpacing.space6,
+          vertical: AppSpacing.space4,
         ),
         child: Opacity(
           opacity: enabled ? 1 : 0.55,

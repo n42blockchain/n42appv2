@@ -70,6 +70,10 @@ class WalletAssistantEngine {
 
   // ── 确定性回答（可单测）──
 
+  /// An unknown amount is a dash, never \$0.00.
+  static String usdText(double? value) =>
+      value == null ? '—' : '\$${value.toStringAsFixed(2)}';
+
   String balanceAnswer(WalletSnapshot s) {
     if (s.assets.isEmpty) {
       return 'No assets found on ${s.chainName ?? 'this wallet'}.';
@@ -82,13 +86,13 @@ class WalletAssistantEngine {
   }
 
   String portfolioAnswer(WalletSnapshot s) {
-    final total = '\$${s.totalUsd.toStringAsFixed(2)}';
+    final total = usdText(s.knownTotalUsd);
     if (s.assets.isEmpty) return 'Total value: $total (no assets).';
     final lines = s.assets
         .take(5)
         .map(
           (a) =>
-              '${a.symbol}: ${a.balance} (\$${a.usdValue.toStringAsFixed(2)})',
+              '${a.symbol}: ${a.balance} (${usdText(a.hasPrice ? a.usdValue : null)})',
         )
         .join('\n');
     return 'Total value: $total\n$lines';

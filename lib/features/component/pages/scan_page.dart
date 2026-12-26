@@ -210,7 +210,8 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
       ),
       body: SafeArea(
         child: _checkingPermission
-            ? const Center(child: CircularProgressIndicator())
+            // Black like the preview that follows, so nothing flashes.
+            ? const ColoredBox(color: Colors.black, child: SizedBox.expand())
             : _cameraAllowed && controller != null
             ? _buildScanner(controller)
             : _buildPermissionDenied(),
@@ -238,11 +239,8 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
                   width: size,
                   height: size,
                   decoration: BoxDecoration(
-                    border: Border.all(
-                      color: AppColorTokens.of(context).brand,
-                      width: 1.0,
-                    ),
-                    borderRadius: BorderRadius.circular(AppSpacing.space4),
+                    border: Border.all(color: Colors.white, width: 3),
+                    borderRadius: AppRadius.brXl,
                   ),
                 ),
               ),
@@ -254,24 +252,17 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
   }
 
   Widget _buildPermissionDenied() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+    return AppEmptyState(
+      icon: Icons.no_photography_outlined,
+      title: S.of(context).g_key_195,
+      action: Column(
         children: [
-          Text(
-            S.of(context).g_key_195,
-            style: AppTypography.body.copyWith(
-              color: AppColorTokens.of(context).textPrimary,
-            ),
-          ),
-          SizedBox(height: AppSpacing.space6),
-          TextButton(
+          AppButton(label: S.of(context).g_face_5, onPressed: _openSettings),
+          SizedBox(height: AppSpacing.space4),
+          AppButton(
+            label: S.of(context).g_key_retry,
+            variant: AppButtonVariant.text,
             onPressed: _checkCameraPermission,
-            child: Text(S.of(context).g_key_retry),
-          ),
-          TextButton(
-            onPressed: _openSettings,
-            child: Text(S.of(context).g_face_5),
           ),
         ],
       ),

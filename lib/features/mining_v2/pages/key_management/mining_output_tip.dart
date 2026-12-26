@@ -11,7 +11,7 @@ class MiningOutputTip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final c = AppColorTokens.of(context);
 
     return PopScope(
       canPop: false,
@@ -29,87 +29,40 @@ class MiningOutputTip extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(
-                  child: Container(
-                    width: 60.0,
-                    height: 60.0,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          AppColorTokens.of(context).warning
-                              .withValues(alpha: 0.2),
-                          AppColorTokens.of(context).warning
-                              .withValues(alpha: 0.1),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: Icon(
-                        Icons.shield_outlined,
-                        size: 28.0,
-                        color: AppColorTokens.of(context).warning,
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(height: AppSpacing.space12),
+                Icon(Icons.shield_outlined, size: 40, color: c.warning),
+                SizedBox(height: AppSpacing.space8),
                 Text(
                   S.of(context).g_mining_key_90,
-                  style: AppTypography.titleLg.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppColorTokens.of(context).textPrimary,
-                    height: 1.3,
-                  ),
+                  style: AppTypography.titleLg.copyWith(color: c.textPrimary),
                 ),
-                SizedBox(height: 18.0),
-                Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.all(AppSpacing.space6),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.04)
-                        : AppColorTokens.of(context).textTertiary
-                              .withValues(alpha: 0.04),
-                    borderRadius: AppRadius.brMd,
-                    border: Border.all(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.08)
-                          : Colors.black.withValues(alpha: 0.06),
-                      width: 1,
-                    ),
-                  ),
+                SizedBox(height: AppSpacing.space12),
+                AppCard(
+                  padding: EdgeInsets.all(AppSpacing.space8),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildTipItem(
                         context,
                         Icons.key,
                         S.of(context).g_mining_key_91,
-                        const Color(0xFF5C6BC0),
                       ),
-                      SizedBox(height: AppSpacing.space4),
+                      SizedBox(height: AppSpacing.space8),
                       _buildTipItem(
                         context,
                         Icons.folder_special_outlined,
                         S.of(context).g_mining_key_92,
-                        const Color(0xFF26A69A),
                       ),
-                      SizedBox(height: AppSpacing.space4),
+                      SizedBox(height: AppSpacing.space8),
                       _buildTipItem(
                         context,
                         Icons.no_photography_outlined,
                         S.of(context).g_mining_key_93,
-                        const Color(0xFFFF6B4A),
                       ),
-                      SizedBox(height: AppSpacing.space4),
+                      SizedBox(height: AppSpacing.space8),
                       _buildTipItem(
                         context,
                         Icons.warning_amber_rounded,
                         S.of(context).g_mining_key_94,
-                        AppColorTokens.of(context).danger,
+                        color: c.danger,
                       ),
                     ],
                   ),
@@ -144,31 +97,19 @@ class MiningOutputTip extends StatelessWidget {
   Widget _buildTipItem(
     BuildContext context,
     IconData icon,
-    String text,
-    Color color,
-  ) {
+    String text, {
+    Color? color,
+  }) {
+    final c = AppColorTokens.of(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 22.0,
-          height: 22.0,
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.12),
-            borderRadius: AppRadius.brSm,
-          ),
-          child: Center(
-            child: Icon(icon, size: AppSpacing.space6, color: color),
-          ),
-        ),
-        SizedBox(width: AppSpacing.space4),
+        Icon(icon, size: 22, color: color ?? c.textSecondary),
+        SizedBox(width: AppSpacing.space6),
         Expanded(
           child: Text(
             text,
-            style: AppTypography.body.copyWith(
-              height: 1.5,
-              color: AppColorTokens.of(context).textPrimary,
-            ),
+            style: AppTypography.bodySm.copyWith(color: c.textPrimary),
           ),
         ),
       ],

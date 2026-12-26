@@ -15,7 +15,6 @@ import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/pages/send/unified_send_page.dart';
 import 'package:n42_wallet/features/wallet/pages/transactions/transaction_detail_eth.dart';
-import 'package:n42_wallet/features/wallet/pages/transactions/transaction_history_list.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_backup/backup_one.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_backup/backup_flow_utils.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_chain_info_actions.dart';
@@ -25,7 +24,7 @@ import 'package:n42_wallet/features/wallet/utils/browser/browser_address.dart';
 import 'package:n42_wallet/features/wallet/utils/browser/browser_token_address.dart';
 import 'package:n42_wallet/features/wallet/widgets/wallet_chain_info_board.dart';
 import 'package:n42_wallet/features/wallet/widgets/wallet_coin_market_preview.dart';
-import 'package:n42_wallet/features/wallet/widgets/wallet_chain_info_transactions_item.dart';
+import 'package:n42_wallet/features/wallet/widgets/wallet_chain_info_history.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/widgets/dialog_widget/tips_dialog_7.dart';
 import 'package:flutter/material.dart';
@@ -181,7 +180,6 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
       wap.walletMap[widget.coinModel.config.coinType]['isTest'] = isTest;
       widget.coinModel.isTest = isTest;
       await wap.saveWalletInfo(wap.walletInfo, wap.walletIndex);
-      await fetchCoinBalance(widget.coinModel, wap);
       widget.coinModel.address = null;
       await buildCoinWallet(widget.coinModel, wap);
       await fetchCoinBalance(widget.coinModel, wap);
@@ -219,22 +217,32 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
     super.dispose();
   }
 
+  // The remote endpoint always returns its first page, so scrolling only pages
+  // the local records; asking again on every scroll tick repeated the request.
   void _onScroll() {
-    final maxScroll = _scrollController.position.maxScrollExtent;
-    final pixel = _scrollController.position.pixels;
-    if (pixel > maxScroll - 200) {
+    final position = _scrollController.position;
+    if (position.pixels > position.maxScrollExtent - 200) {
       getTransactionData(Load.nextPage);
-      getTransactionDataNetwork(Load.nextPage);
     }
+  }
+
+  Future<void> _refresh() async {
+    await Future.wait([
+      getTransactionData(Load.refresh),
+      getTransactionDataNetwork(Load.refresh),
+      fetchCoinBalance(widget.coinModel, _walletProvider),
+    ]);
+    if (mounted) setState(() {});
   }
 
   void _initData() {
     final cm = widget.coinModel;
-    final coin = cm.coin;
     final config = cm.config;
     final isContract = config.isContract;
 
     if (isContract) {
+      _tokenName = config.name;
+      _tokenSymbol = config.miniName;
       final wap = ref.read(wapBridgeProvider);
       final cIndex = wap.coinModels.indexWhere(
         (e) =>
@@ -242,12 +250,10 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
             !e.config.isContract &&
             e.isTest == cm.isTest,
       );
-      if (cIndex < 0) return;
-      _chainCoinModel = wap.coinModels[cIndex];
-      _chainName = _chainCoinModel!.config.name;
-      _chainSymbol = _chainCoinModel!.config.miniName;
-      _tokenName = config.name;
-      _tokenSymbol = config.miniName;
+      // Without its parent chain the token still has a balance and a history.
+      _chainCoinModel = cIndex < 0 ? null : wap.coinModels[cIndex];
+      _chainName = _chainCoinModel?.config.name ?? config.coinType;
+      _chainSymbol = _chainCoinModel?.config.miniName ?? config.coinType;
       browserUrl = getBrowserTokenAddress(
         config.coinType,
         cm.address,
@@ -266,7 +272,7 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
 
     marketInfo = ref
         .read(wapBridgeProvider)
-        .getCoinPriceWithUnitAll(coin['unit']);
+        .getCoinPriceWithUnitAll(config.unit);
     getTransactionData(Load.refresh);
     getTransactionDataNetwork(Load.refresh);
   }
@@ -276,26 +282,24 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
   @override
   Widget build(BuildContext context) {
     final c = AppColorTokens.of(context);
-    final textColor = c.textPrimary;
-    final blueColor = c.brand;
     final cm = widget.coinModel;
+    final chainTitle = '$_chainSymbol ($_chainName)';
 
     return Scaffold(
       appBar: AppBarWidget(
         titleWidget: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(
-              '$_chainSymbol ($_chainName)',
-              style: AppTypography.title.copyWith(color: textColor),
+              _tokenSymbol == null ? chainTitle : '$_tokenSymbol($_tokenName)',
+              style: AppTypography.headline.copyWith(color: c.textPrimary),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             if (_tokenSymbol != null)
               Text(
-                '$_tokenSymbol($_tokenName)',
-                style: AppTypography.caption.copyWith(color: textColor),
+                chainTitle,
+                style: AppTypography.footnote.copyWith(color: c.textSecondary),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -313,86 +317,35 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
                 right: AppSpacing.space8,
                 left: AppSpacing.space4,
               ),
-              child: Image.asset(
-                'assets/wallet/w_actions.png',
-                color: blueColor,
-              ),
+              child: Image.asset('assets/wallet/w_actions.png', color: c.brand),
             ),
           ),
         ],
       ),
       body: SafeArea(
         child: RefreshIndicator(
-          onRefresh: () async {
-            await getTransactionData(Load.refresh);
-            await getTransactionDataNetwork(Load.refresh);
-            await fetchCoinBalance(cm, _walletProvider);
-            if (!mounted) return;
-            setState(() {});
-          },
-          backgroundColor: AppColorTokens.of(context).bgSurface,
-          color: AppColorTokens.of(context).brand,
-          displacement: 36.0,
-          child: ListView(
+          onRefresh: _refresh,
+          child: CustomScrollView(
             controller: _scrollController,
-            padding: EdgeInsets.zero,
-            children: [
-              if (aggregatedTokenForCoin(widget.coinModel) != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: AppButton(
-                      key: const ValueKey('asset_network_balances'),
-                      label: S.of(context).g_aggregate_network_balances,
-                      icon: Icons.account_tree_outlined,
-                      variant: AppButtonVariant.text,
-                      expand: false,
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              WalletAggregateDetailPage(coin: widget.coinModel),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              WalletChainInfoBoard(
-                address: cm.address,
-                coinType: cm.config.coinType,
-                balanceStr:
-                    '${cm.balanceStringAll()}${cm.coin['unit'].toString().toUpperCase()}',
-                balanceDollarStr: '\$${cm.valueString()}',
-                marketValueStr: '\$${cm.coinPriceString()}',
-                lockAmountStr: null,
-                xmlLockInfoTap: null,
-                sendTap: handleSend,
-                receiveTap: handleReceive,
-                browserTap: () {
-                  InAppBrowser.open(context, browserUrl);
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverToBoxAdapter(child: _buildOverview(cm)),
+              ...walletChainHistorySlivers(
+                context,
+                coinModel: cm,
+                isBtc: cm.config.blockchainType == BlockchainType.Bitcoin.name,
+                transactions: transactionList,
+                loading: load != Load.finish || historySyncing,
+                failed: historyFailed,
+                onRetry: () {
+                  getTransactionData(Load.refresh);
+                  getTransactionDataNetwork(Load.refresh);
                 },
+                onBack: () => getTransactionData(Load.refresh),
+                action: cm.config.blockchainType == BlockchainType.Ethereum.name
+                    ? _buildSearchAction(cm)
+                    : null,
               ),
-              // HD wallets imported from elsewhere may hold BTC on addresses
-              // this app does not manage; say so instead of showing 0.
-              if (cm.config.coinType == CoinType.BTC.name &&
-                  (cm.privateKey ?? '').isEmpty &&
-                  (globalWapAdapter.walletInfo.mnemonic ?? '').isNotEmpty)
-                BtcOtherAddressesBanner(
-                  coinModel: cm,
-                  mnemonic: globalWapAdapter.walletInfo.mnemonic!,
-                ),
-              if ((marketInfo?['coin_gecko_id'] ?? '').toString().isNotEmpty)
-                WalletCoinMarketPreview(
-                  geckoId: marketInfo!['coin_gecko_id'].toString(),
-                  priceChange24h:
-                      (marketInfo!['price_change_per_24h'] as num?)
-                          ?.toDouble() ??
-                      0,
-                  marketInfo: marketInfo!,
-                ),
-              Divider(height: 1, color: AppColorTokens.of(context).border),
-              _buildTransactionHeader(),
-              _buildTransactionsWidget(),
             ],
           ),
         ),
@@ -400,89 +353,68 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
     );
   }
 
-  Widget _buildTransactionHeader() {
-    final cm = widget.coinModel;
-    final isEth = cm.config.blockchainType == BlockchainType.Ethereum.name;
-    final c = AppColorTokens.of(context);
-
-    return Container(
-      alignment: Alignment.centerLeft,
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-      margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              S.of(context).g_coin_key_1,
-              style: AppTypography.body.copyWith(color: c.textPrimary),
-            ),
-          ),
-          if (isEth)
-            AppTapArea(
-              tooltip: S.of(context).search,
-              onTap: () async {
-                final Widget page = TransactionDetailEth(cm, '');
-                final r = await Navigator.push<bool>(
-                  context,
-                  MaterialPageRoute(builder: (_) => page),
-                );
-                if (!mounted) return;
-                if (r == true) getTransactionData(Load.refresh);
-              },
-              child: Container(
-                height: AppSpacing.space12,
-                width: AppSpacing.space12,
-                padding: EdgeInsets.all(AppSpacing.space2),
-                child: Icon(Icons.search, color: c.brand),
+  Widget _buildOverview(CoinModel cm) {
+    final geckoId = (marketInfo?['coin_gecko_id'] ?? '').toString();
+    return Column(
+      children: [
+        WalletChainInfoBoard(
+          address: cm.address,
+          coinType: cm.config.coinType,
+          iconUrl: cm.config.icon,
+          balanceStr:
+              '${cm.balanceStringAll()} ${cm.config.unit.toUpperCase()}',
+          balanceDollarStr: assetValueText(cm),
+          marketValueStr: assetUnitPriceText(cm),
+          balanceStale: cm.loadError,
+          lockAmountStr: null,
+          xmlLockInfoTap: null,
+          sendTap: handleSend,
+          receiveTap: handleReceive,
+          browserTap: () => InAppBrowser.open(context, browserUrl),
+        ),
+        if (aggregatedTokenForCoin(cm) != null)
+          AppButton(
+            key: const ValueKey('asset_network_balances'),
+            label: S.of(context).g_aggregate_network_balances,
+            icon: Icons.account_tree_outlined,
+            variant: AppButtonVariant.text,
+            expand: false,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => WalletAggregateDetailPage(coin: cm),
               ),
             ),
-        ],
-      ),
+          ),
+        // HD wallets imported from elsewhere may hold BTC on addresses
+        // this app does not manage; say so instead of showing 0.
+        if (cm.config.coinType == CoinType.BTC.name &&
+            (cm.privateKey ?? '').isEmpty &&
+            (globalWapAdapter.walletInfo.mnemonic ?? '').isNotEmpty)
+          BtcOtherAddressesBanner(
+            coinModel: cm,
+            mnemonic: globalWapAdapter.walletInfo.mnemonic!,
+          ),
+        if (geckoId.isNotEmpty)
+          WalletCoinMarketPreview(
+            geckoId: geckoId,
+            priceChange24h:
+                (marketInfo!['price_change_per_24h'] as num?)?.toDouble() ?? 0,
+            marketInfo: marketInfo!,
+          ),
+      ],
     );
   }
 
-  Widget _buildTransactionsWidget() {
-    if (transactionList.isEmpty) {
-      return AppEmptyState(
-        icon: Icons.receipt_long_outlined,
-        title: S.of(context).g_key_132,
+  Widget _buildSearchAction(CoinModel cm) => AppTapArea(
+    tooltip: S.of(context).search,
+    onTap: () async {
+      final r = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(builder: (_) => TransactionDetailEth(cm, '')),
       );
-    }
-
-    final cm = widget.coinModel;
-    final isBtc = cm.config.blockchainType == BlockchainType.Bitcoin.name;
-
-    return ListView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-      itemCount: transactionList.length + 1,
-      itemBuilder: (context, int index) {
-        if (index == transactionList.length) {
-          return Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-            child: AppButton(
-              label: S.of(context).g_mining_key_49,
-              variant: AppButtonVariant.text,
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => TransactionHistoryList(cm),
-                  ),
-                );
-              },
-            ),
-          );
-        }
-
-        return WalletChainInfoTransactionsItem(
-          coinModel: cm,
-          type: isBtc ? 0 : 1,
-          transactionModel: transactionList[index],
-          onBack: () => getTransactionData(Load.refresh),
-        );
-      },
-    );
-  }
+      if (!mounted) return;
+      if (r == true) getTransactionData(Load.refresh);
+    },
+    child: Icon(Icons.search, color: AppColorTokens.of(context).brand),
+  );
 }

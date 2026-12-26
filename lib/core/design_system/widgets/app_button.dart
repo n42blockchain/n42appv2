@@ -10,7 +10,7 @@ enum AppButtonVariant {
   /// 品牌填充（主操作）。
   primary,
 
-  /// 描边（次操作）。
+  /// 中性浅底（次操作）。
   secondary,
 
   /// 无底（弱操作）。
@@ -61,7 +61,7 @@ class AppButton extends StatelessWidget {
     final onTap = disabled ? null : onPressed;
 
     final shape = RoundedRectangleBorder(borderRadius: AppRadius.brLg);
-    final minSize = Size(expand ? double.infinity : 44, 44);
+    final minSize = Size(expand ? double.infinity : 44, expand ? 50 : 44);
 
     final Widget child =
         this.child ??
@@ -111,7 +111,8 @@ class AppButton extends StatelessWidget {
           shape: shape,
           minimumSize: minSize,
           textStyle: AppTypography.headline,
-          side: BorderSide(color: c.border),
+          backgroundColor: c.disabledBg,
+          side: BorderSide.none,
           foregroundColor: c.textPrimary,
         ),
         child: child,

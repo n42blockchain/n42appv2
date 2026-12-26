@@ -71,7 +71,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Standard'), findsOneWidget);
-    expect(find.byIcon(Icons.edit), findsOneWidget);
+    expect(find.byIcon(Icons.edit_outlined), findsOneWidget);
     expect(
       find.byWidgetPredicate(
         (widget) =>
@@ -83,7 +83,7 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.byIcon(Icons.edit));
+    await tester.tap(find.byIcon(Icons.edit_outlined));
     await tester.pumpAndSettle();
     expect(tapped, isTrue);
     expect(tester.takeException(), isNull);
@@ -152,7 +152,7 @@ void main() {
             widget.maxLines == 2 &&
             widget.overflow == TextOverflow.ellipsis,
       ),
-      findsOneWidget,
+      findsNWidgets(3),
     );
   });
 
@@ -177,7 +177,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     final evmCard = tester.getRect(find.byType(InkWell).at(0));
-    final evmEdit = tester.getRect(find.byIcon(Icons.edit));
+    final evmEdit = tester.getRect(find.byIcon(Icons.edit_outlined));
     expect(evmEdit.right, closeTo(evmCard.right - 16, 2));
 
     final nonEvmCard = tester.getRect(find.byType(InkWell).at(1));

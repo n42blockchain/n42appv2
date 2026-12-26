@@ -19,6 +19,7 @@ class _LocalAuth extends LocalAuthPlatform {
   bool canCheck = true;
   bool authenticated = true;
   List<BiometricType> enrolled = [BiometricType.fingerprint];
+  LocalAuthExceptionCode? error;
   int authenticationCalls = 0;
 
   @override
@@ -37,6 +38,7 @@ class _LocalAuth extends LocalAuthPlatform {
     AuthenticationOptions options = const AuthenticationOptions(),
   }) async {
     authenticationCalls++;
+    if (error case final code?) throw LocalAuthException(code: code);
     return authenticated;
   }
 }
@@ -248,6 +250,19 @@ void main() {
       expect(results, [true]);
     },
   );
+
+  testWidgets('a canceled biometric prompt shows a failure', (tester) async {
+    // local_auth 3.x throws on cancel instead of returning false.
+    auth.error = LocalAuthExceptionCode.userCanceled;
+    final results = await openVerification(tester, security: {'face': true});
+
+    await tester.tap(find.text(S.current.Verification));
+    await tester.pumpAndSettle();
+
+    expect(find.text(S.current.g_lock_key6), findsAtLeastNWidgets(1));
+    expect(results, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'gesture feedback rejects a wrong pattern then confirms the saved one',

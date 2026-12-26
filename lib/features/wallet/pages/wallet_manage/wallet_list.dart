@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 
 import 'package:flutter_slidable/flutter_slidable.dart';
-import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/wallet/widgets/wallet_flow_widgets.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_manage/wallet_manage.dart';
@@ -11,7 +11,6 @@ import 'package:n42_wallet/features/wallet/pages/wallet_manage/wallet_manage_fla
 import 'package:n42_wallet/features/wallet/widgets/create_wallet_button.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/widgets/dialog_widget/tips_dialog_4.dart';
-import 'package:n42_wallet/features/widgets/loading_page.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -32,7 +31,6 @@ class WalletList extends ConsumerStatefulWidget {
 class _WalletListState extends ConsumerState<WalletList>
     with _WalletListActionsMixin, _WalletListTilesMixin {
   List<WalletInfo> walletList = [];
-  Load load = Load.finish;
   String? _selectedTag;
   List<String> _cachedTags = [];
 
@@ -75,37 +73,23 @@ class _WalletListState extends ConsumerState<WalletList>
   }
 
   Widget _buildTagFilter() {
-    final tags = _cachedTags;
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space2,
-      ),
-      child: SizedBox(
-        height: AppTouch.target,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          children: [
+    return SizedBox(
+      // Chips grow with the text size, so the strip must as well.
+      height: MediaQuery.textScalerOf(context).scale(AppTouch.target),
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: AppSpacing.pageHorizontal,
+        children: [
+          for (final tag in [null, ..._cachedTags])
             Padding(
-              padding: const EdgeInsets.only(right: 8),
+              padding: EdgeInsets.only(right: AppSpacing.space4),
               child: AppFilterChip(
-                label: S.of(context).g_audit_all,
-                selected: _selectedTag == null,
-                onSelected: (_) => setState(() => _selectedTag = null),
+                label: tag ?? S.of(context).g_audit_all,
+                selected: _selectedTag == tag,
+                onSelected: (_) => setState(() => _selectedTag = tag),
               ),
             ),
-            ...tags.map(
-              (tag) => Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: AppFilterChip(
-                  label: tag,
-                  selected: _selectedTag == tag,
-                  onSelected: (_) => setState(() => _selectedTag = tag),
-                ),
-              ),
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -127,38 +111,12 @@ class _WalletListState extends ConsumerState<WalletList>
         ],
       ),
       body: SafeArea(
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (_cachedTags.isNotEmpty) _buildTagFilter(),
-                    Padding(
-                      padding: EdgeInsets.only(
-                        top: 10.0,
-                        bottom: AppSpacing.space2,
-                        left: AppSpacing.space8,
-                      ),
-                      child: Text(
-                        S.of(context).g_key_ex_keystore_13,
-                        style: AppTypography.headline.copyWith(
-                          color: AppColorTokens.of(context).textPrimary,
-                        ),
-                      ),
-                    ),
-                    _buildList(),
-                  ],
-                ),
-              ),
-            ),
-            Positioned.fill(
-              child: Visibility(
-                visible: load == Load.loading,
-                child: LoadingPage(),
-              ),
-            ),
+        child: CustomScrollView(
+          slivers: [
+            if (_cachedTags.isNotEmpty)
+              SliverToBoxAdapter(child: _buildTagFilter()),
+            _buildList(),
+            SliverToBoxAdapter(child: SizedBox(height: AppSpacing.space12)),
           ],
         ),
       ),

@@ -11,27 +11,17 @@ extension _WalletCoinAddAllNetworkDialog on _WalletCoinAddAllState {
     sheetBottom(
       context,
       "",
-      Column(
-        children: [
-          Container(
-            constraints: BoxConstraints(maxHeight: 300.0),
-            child: ListView.separated(
-              itemCount: itemCount,
-              separatorBuilder: (context, index) => Divider(
-                height: 0.1,
-                indent: 0,
-                endIndent: 0,
-                color: AppColorTokens.of(context).border,
-              ),
-              itemBuilder: (context, int index) {
-                if (importType == 0 && index == 0) {
-                  return _buildAllNetworkItem(networkIndex == -1);
-                }
-                return _buildChainItem(context, index);
-              },
-            ),
-          ),
-        ],
+      SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.5,
+        child: ListView.builder(
+          itemCount: itemCount,
+          itemBuilder: (context, int index) {
+            if (importType == 0 && index == 0) {
+              return _buildAllNetworkItem(networkIndex == -1);
+            }
+            return _buildChainItem(context, index);
+          },
+        ),
       ),
     );
   }
@@ -91,11 +81,8 @@ extension _WalletCoinAddAllNetworkDialog on _WalletCoinAddAllState {
         : (coinSymbol.isEmpty ? '--' : coinSymbol);
     final nameStr = isN42 ? "N42" : coinName;
     final image = isN42
-        ? Image.asset('assets/img/ast.png')
-        : ImageNetWork(
-            imageUrl: iconUrl,
-            placeholder: "assets/img/list_default.png",
-          );
+        ? Image.asset('assets/img/ast.png', width: 36, height: 36)
+        : TokenIcon(iconUrl, size: 36);
 
     return _networkRowWrapper(
       onTap: () {
@@ -105,8 +92,8 @@ extension _WalletCoinAddAllNetworkDialog on _WalletCoinAddAllState {
       },
       child: Row(
         children: [
-          SizedBox(width: 26.0, height: 26.0, child: image),
-          SizedBox(width: AppSpacing.space2),
+          image,
+          SizedBox(width: AppSpacing.space6),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,8 +108,8 @@ extension _WalletCoinAddAllNetworkDialog on _WalletCoinAddAllState {
                 ),
                 Text(
                   nameStr,
-                  style: AppTypography.body.copyWith(
-                    color: AppColorTokens.of(context).textSubtitle,
+                  style: AppTypography.footnote.copyWith(
+                    color: AppColorTokens.of(context).textSecondary,
                   ),
                 ),
               ],
@@ -140,20 +127,16 @@ extension _WalletCoinAddAllNetworkDialog on _WalletCoinAddAllState {
   }) {
     return InkWell(
       onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          vertical: AppSpacing.space8,
-          horizontal: AppSpacing.space4,
-        ),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              width: 0.5,
-              color: AppColorTokens.of(context).border,
-            ),
+      borderRadius: AppRadius.brMd,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            vertical: AppSpacing.space4,
+            horizontal: AppSpacing.space4,
           ),
+          child: child,
         ),
-        child: child,
       ),
     );
   }

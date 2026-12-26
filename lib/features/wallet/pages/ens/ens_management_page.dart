@@ -347,7 +347,7 @@ class _EnsManagementPageState extends State<EnsManagementPage> {
         child: Stack(
           children: [
             SingleChildScrollView(
-              padding: EdgeInsets.all(AppSpacing.space6),
+              padding: EdgeInsets.all(AppSpacing.space8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

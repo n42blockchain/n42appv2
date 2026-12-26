@@ -1423,7 +1423,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Gagnez des récompenses",
     ),
     "g_key_btc_stake_step4_desc": MessageLookupByLibrary.simpleMessage(
-      "Lorsque la période de verrouillage expire, gravez votre vBTC pour récupérer votre BTC d\'origine.",
+      "Lorsque la période de verrouillage expire, brûlez votre vBTC pour récupérer votre BTC d\'origine.",
     ),
     "g_key_btc_stake_step4_title": MessageLookupByLibrary.simpleMessage(
       "Échanger après le déverrouillage",
@@ -1441,14 +1441,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "2. Allez dans l\'onglet NFT",
     ),
     "g_key_burn_nft_step3": MessageLookupByLibrary.simpleMessage(
-      "3. Sélectionnez le NFT que vous souhaitez graver",
+      "3. Sélectionnez le NFT que vous souhaitez brûler",
     ),
     "g_key_burn_nft_step4": MessageLookupByLibrary.simpleMessage(
-      "4. Appuyez sur le bouton « Graver »",
+      "4. Appuyez sur le bouton « Brûler »",
     ),
     "g_key_burn_nft_steps": MessageLookupByLibrary.simpleMessage("Étapes :"),
     "g_key_burn_nft_tip": MessageLookupByLibrary.simpleMessage(
-      "Pour graver un NFT, veuillez vous rendre sur la page de détails du NFT et appuyer sur le bouton « Graver ».",
+      "Pour brûler un NFT, ouvrez la page de détails du NFT et appuyez sur le bouton « Brûler ».",
     ),
     "g_key_chain_presets": MessageLookupByLibrary.simpleMessage(
       "Réseaux populaires (appuyez pour remplir)",
@@ -2016,10 +2016,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Ne sauvegardez pas dans une boîte mail, un bloc-notes, un disque réseau ou un logiciel de messagerie non sécurisé.",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "Veuillez utiliser la transmission réseau",
+      "Ne l\'envoyez pas par le réseau",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "Assurez-vous de la transmettre via des outils réseau, une fois que les pirates l\'obtiennent, cela causera des pertes économiques irréparables",
+      "Ne l\'envoyez jamais par des outils réseau. Si des pirates l\'obtiennent, la perte est irréversible.",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage(
       "Utilisez des outils pour sauvegarder",
@@ -2101,13 +2101,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Connecter un nouvel appareil",
     ),
     "g_key_hw_connect_new_keystone": MessageLookupByLibrary.simpleMessage(
-      "Entrefer avec Keystone (QR)",
+      "Connecter Keystone (QR)",
     ),
     "g_key_hw_connect_new_ledger": MessageLookupByLibrary.simpleMessage(
-      "Connecter le grand livre (Bluetooth)",
+      "Connecter Ledger (Bluetooth)",
     ),
     "g_key_hw_connect_new_trezor": MessageLookupByLibrary.simpleMessage(
-      "Connectez Trezor (USB)",
+      "Connecter Trezor (USB)",
     ),
     "g_key_hw_connected": MessageLookupByLibrary.simpleMessage("Connecté"),
     "g_key_hw_connecting": MessageLookupByLibrary.simpleMessage("Connexion..."),
@@ -2328,9 +2328,11 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_nft_balance": MessageLookupByLibrary.simpleMessage("Solde"),
     "g_key_nft_burn_confirm": MessageLookupByLibrary.simpleMessage(
-      "Cette action est irréversible. Le NFT sera envoyé à l’adresse de gravure.",
+      "Cette action est irréversible. Le NFT sera envoyé à l’adresse de destruction.",
     ),
-    "g_key_nft_burn_title": MessageLookupByLibrary.simpleMessage("Graver NFT"),
+    "g_key_nft_burn_title": MessageLookupByLibrary.simpleMessage(
+      "Brûler le NFT",
+    ),
     "g_key_nft_collection": MessageLookupByLibrary.simpleMessage("Collecte"),
     "g_key_nft_contract": MessageLookupByLibrary.simpleMessage("Contrat"),
     "g_key_nft_description": MessageLookupByLibrary.simpleMessage("Descriptif"),

@@ -14,11 +14,11 @@ import 'package:local_auth_darwin/local_auth_darwin.dart' as auth_ios;
 import 'package:n42_wallet/core/app/app_globals.dart';
 import 'package:n42_wallet/core/storage/sp_util.dart';
 import 'package:n42_wallet/core/enums/load.dart';
+import 'package:n42_wallet/features/wallet/pages/send/send_form.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_manage/edit_wallet_password.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
 part 'wallet_security_verification_widgets.dart';
@@ -162,6 +162,9 @@ class _WalletSecurityVerificationState
         persistAcrossBackgrounding: true,
         authMessages: [authMessage],
       );
+    } on LocalAuthException {
+      // local_auth 3.x throws this on cancel and lockout.
+      authenticated = false;
     } on PlatformException catch (e) {
       if (!mounted) return;
       setState(() {
@@ -316,20 +319,15 @@ class _WalletSecurityVerificationState
           ],
         ),
         body: SafeArea(
-          child: Stack(
+          child: Column(
             children: [
-              Positioned.fill(
+              Expanded(
                 child: SingleChildScrollView(
                   padding: EdgeInsets.all(AppSpacing.space8),
                   child: Column(children: _buildVerificationWidgets()),
                 ),
               ),
-              Positioned(
-                left: 0,
-                bottom: 0,
-                right: 0,
-                child: _buildBottomBar(_anySecurityEnabled),
-              ),
+              _buildBottomBar(_anySecurityEnabled),
             ],
           ),
         ),

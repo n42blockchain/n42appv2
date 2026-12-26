@@ -5,6 +5,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/pages/ens/ens_chain_config.dart';
@@ -140,26 +141,13 @@ class _SubdomainItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
     final mainTextColor = AppColorTokens.of(context).textPrimary;
-    final iconSize = 20.0;
 
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 6.0),
       child: Row(
         children: [
-          Container(
-            width: iconSize,
-            height: iconSize,
-            decoration: BoxDecoration(
-              color: domainChain.color.withAlpha(20),
-              borderRadius: AppRadius.brMd,
-            ),
-            child: Icon(
-              Icons.subdirectory_arrow_right,
-              size: 10.0,
-              color: domainChain.color,
-            ),
-          ),
-          SizedBox(width: 6.0),
+          SectionIcon(Icons.subdirectory_arrow_right, tone: domainChain.color),
+          SizedBox(width: AppSpacing.space6),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,15 +172,15 @@ class _SubdomainItem extends StatelessWidget {
           ),
           IconButton(
             tooltip: S.of(context).g_key_119,
-            icon: const Icon(Icons.copy_outlined, size: 18),
+            icon: const Icon(Icons.copy_outlined, size: 20),
             onPressed: () => onCopy(sub),
             color: subtitleColor,
           ),
           IconButton(
             tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
-            icon: const Icon(Icons.delete_outline, size: 18),
+            icon: const Icon(Icons.delete_outline, size: 20),
             onPressed: () => onDelete(sub),
-            color: AppColorTokens.of(context).danger.withAlpha(180),
+            color: AppColorTokens.of(context).danger,
           ),
         ],
       ),
@@ -207,5 +195,5 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      AppCard(padding: EdgeInsets.all(AppSpacing.space4), child: child);
+      AppCard(padding: EdgeInsets.all(AppSpacing.space8), child: child);
 }

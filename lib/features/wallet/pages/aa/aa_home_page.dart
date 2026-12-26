@@ -17,6 +17,7 @@ import 'package:n42_wallet/features/wallet/pages/aa/session_key_manage_page.dart
 import 'package:n42_wallet/features/wallet/utils/feature_address_utils.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/smart_account_card.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 
 part 'aa_home_page_widgets.dart';
 
@@ -162,34 +163,43 @@ class _AAHomePageState extends State<AAHomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final gap = SizedBox(height: AppSpacing.space12);
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_key_aa_title),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(AppSpacing.space6),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              buildHeaderCard(),
-              SizedBox(height: AppSpacing.space6),
-              buildFeatureCards(),
-              SizedBox(height: AppSpacing.space6),
-              buildAdvancedFeatures(),
-              SizedBox(height: AppSpacing.space6),
-              buildAccountsSection(),
-            ],
-          ),
-        ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: navigateToCreateAccount,
-        backgroundColor: AppColorTokens.of(context).brandFill,
-        icon: Icon(Icons.add, color: AppColorTokens.of(context).onBrandFill),
-        label: Text(
-          S.of(context).g_key_aa_create_account,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: AppColorTokens.of(context).onBrandFill),
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(AppSpacing.space8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: accounts.isEmpty
+                      ? [
+                          buildBenefits(),
+                          gap,
+                          buildAccountsSection(),
+                          gap,
+                          buildActions(),
+                        ]
+                      : [
+                          buildAccountsSection(),
+                          gap,
+                          buildActions(),
+                          gap,
+                          buildBenefits(),
+                        ],
+                ),
+              ),
+            ),
+            PageActionBar(
+              child: AppButton(
+                label: S.of(context).g_key_aa_create_account,
+                icon: Icons.add,
+                onPressed: navigateToCreateAccount,
+              ),
+            ),
+          ],
         ),
       ),
     );

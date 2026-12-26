@@ -16,35 +16,14 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: AppTypography.body.copyWith(
-        color: AppColorTokens.of(context).textSubtitle,
+      style: AppTypography.footnote.copyWith(
+        color: AppColorTokens.of(context).textSecondary,
       ),
     );
   }
 }
 
-/// 错误提示行（空字符串时隐藏）
-class _ErrorMessage extends StatelessWidget {
-  const _ErrorMessage(this.message);
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    if (message.isEmpty) return const SizedBox.shrink();
-    return Align(
-      alignment: Alignment.centerRight,
-      child: Text(
-        message,
-        style: AppTypography.bodySm.copyWith(
-          color: AppColorTokens.of(context).danger,
-        ),
-        textAlign: TextAlign.end,
-      ),
-    );
-  }
-}
-
-/// 胶囊形主色按钮
+/// 胶囊形次级按钮：the filled style is reserved for the confirm button.
 class _PillButton extends StatelessWidget {
   const _PillButton({required this.label, required this.onTap});
   final String label;
@@ -59,19 +38,17 @@ class _PillButton extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(
           vertical: AppSpacing.space2,
-          horizontal: AppSpacing.space4,
+          horizontal: AppSpacing.space6,
         ),
         decoration: BoxDecoration(
-          color: AppColorTokens.of(context).brandFill,
+          color: AppColorTokens.of(context).brandSubtle,
           borderRadius: AppRadius.brXl,
         ),
         child: Text(
           label,
-          style: AppTypography.caption.copyWith(
-            color: AppColorTokens.resolve(
-              context,
-              AppThemeKeys.mainButtonTextColor.name,
-            ),
+          style: AppTypography.subheadline.copyWith(
+            color: AppColorTokens.of(context).brandOnTint,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ),
@@ -82,7 +59,7 @@ class _PillButton extends StatelessWidget {
 /// 统一输入框背景装饰
 BoxDecoration _inputBoxDecoration(BuildContext context) {
   return BoxDecoration(
-    borderRadius: AppRadius.brSm,
+    borderRadius: AppRadius.brLg,
     color: AppColorTokens.of(context).bgSurface,
   );
 }
@@ -106,14 +83,12 @@ class _SetupPromptRow extends StatelessWidget {
         Expanded(
           child: Text(
             message,
-            style: AppTypography.bodySm.copyWith(
-              // Text-safe brand shade (plain brand is ~3.6-4.2:1 here).
-              color: AppColorTokens.of(context).brandOnTint,
+            style: AppTypography.subheadline.copyWith(
+              color: AppColorTokens.of(context).textPrimary,
             ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
           ),
         ),
+        SizedBox(width: AppSpacing.space4),
         _PillButton(label: buttonLabel, onTap: onSetup),
       ],
     );
@@ -125,92 +100,98 @@ class _SetupPromptRow extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 extension _SecurityVerificationBuild on _WalletSecurityVerificationState {
-  // 按优先级排列：已启用的安全项插入头部，未启用的追加到末尾
+  // 已启用的验证项在前，未启用的引导行在后；each group keeps its order.
   List<Widget> _buildVerificationWidgets() {
+    final face = securityMap['face'] == true;
+    final gesture = securityMap['gesture'] == true;
+    final google = securityMap['google'] == true;
+    final sections = [
+      (
+        showWalletPassword,
+        _WalletPasswordSection(
+          showPasswordInput: showWalletPassword,
+          pwdController: pwdTextEditingController,
+          obscure: obscure,
+          pwdErrorMessage: pwdErrorMessage,
+          onToggleObscure: () => setState(() => obscure = !obscure),
+          onSetupPassword: pushEditWallet,
+          onEditingComplete: closeKeyboard,
+        ),
+      ),
+      (
+        face,
+        _FaceSection(
+          enabled: face,
+          faceCheck: faceCheck,
+          faceErrorMessage: faceErrorMessage,
+          onVerify: faceVerification,
+          onSetup: pushSetting,
+        ),
+      ),
+      (
+        gesture,
+        _GestureSection(
+          enabled: gesture,
+          gesturePwd: securityMap['gesturePwd'] as String? ?? '',
+          gestureCheck: gestureCheck,
+          gestureErrorMessage: gestureErrorMessage,
+          onComplete: gestureVerification,
+          onSetup: pushSetting,
+        ),
+      ),
+      (
+        google,
+        _GoogleAuthSection(
+          enabled: google,
+          verified: googleAuthCheck == 1,
+          errorMessage: googleAuthErrorMessage,
+          onVerify: googleAuthVerify,
+          onSetup: pushSetting,
+        ),
+      ),
+    ];
     return [
-      _WalletPasswordSection(
-        showPasswordInput: showWalletPassword,
-        pwdController: pwdTextEditingController,
-        obscure: obscure,
-        pwdErrorMessage: pwdErrorMessage,
-        onToggleObscure: () => setState(() => obscure = !obscure),
-        onSetupPassword: pushEditWallet,
-        onEditingComplete: closeKeyboard,
-      ),
-      _FaceSection(
-        enabled: securityMap['face'] == true,
-        faceCheck: faceCheck,
-        faceErrorMessage: faceErrorMessage,
-        onVerify: faceVerification,
-        onSetup: pushSetting,
-      ),
-      _GestureSection(
-        enabled: securityMap['gesture'] == true,
-        gesturePwd: securityMap['gesturePwd'] as String? ?? '',
-        gestureCheck: gestureCheck,
-        gestureErrorMessage: gestureErrorMessage,
-        onComplete: gestureVerification,
-        onSetup: pushSetting,
-      ),
-      _GoogleAuthSection(
-        enabled: securityMap['google'] == true,
-        verified: googleAuthCheck == 1,
-        errorMessage: googleAuthErrorMessage,
-        onVerify: googleAuthVerify,
-        onSetup: pushSetting,
-      ),
-      SizedBox(height: AppSpacing.space12),
+      for (final (enabled, section) in sections)
+        if (enabled) section,
+      for (final (enabled, section) in sections)
+        if (!enabled) section,
     ];
   }
 
   Widget _buildBottomBar(bool anyEnabled) {
-    final h88 = AppTouch.target;
-    final pad30 = AppSpacing.space8;
-
-    Color themeColor(String key) => AppColorTokens.resolve(context, key);
-
-    return Column(
-      children: [
-        Divider(height: 0.5, indent: 0, endIndent: 0),
-        Container(
-          // Grows past the design height so the 44pt button is never clipped.
-          constraints: BoxConstraints(minHeight: 74.0),
-          padding: EdgeInsets.all(pad30),
-          color: themeColor(AppThemeKeys.backGroundColor.name),
-          child: Row(
-            children: [
-              Expanded(
-                child: SizedBox(
-                  height: h88,
-                  child: AppButton(
-                    label: S.of(context).g_key_79,
-                    variant: AppButtonVariant.secondary,
-                    onPressed: load == Load.loading
-                        ? null
-                        : () {
-                            closeKeyboard();
-                            Navigator.pop(context, false);
-                          },
-                  ),
-                ),
-              ),
-              SizedBox(width: pad30),
-              Expanded(
-                child: SizedBox(
-                  height: h88,
-                  child: AppButton(
-                    label: S.of(context).g_key_78,
-                    onPressed: (load == Load.finish && anyEnabled)
-                        ? _onConfirm
-                        : null,
-                    loading: load == Load.loading,
-                  ),
-                ),
-              ),
-            ],
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        AppSpacing.space4,
+        AppSpacing.space8,
+        AppSpacing.space8,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: AppButton(
+              label: S.of(context).g_key_79,
+              variant: AppButtonVariant.secondary,
+              onPressed: load == Load.loading
+                  ? null
+                  : () {
+                      closeKeyboard();
+                      Navigator.pop(context, false);
+                    },
+            ),
           ),
-        ),
-      ],
+          SizedBox(width: AppSpacing.space6),
+          Expanded(
+            child: AppButton(
+              label: S.of(context).g_key_78,
+              onPressed: (load == Load.finish && anyEnabled)
+                  ? _onConfirm
+                  : null,
+              loading: load == Load.loading,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

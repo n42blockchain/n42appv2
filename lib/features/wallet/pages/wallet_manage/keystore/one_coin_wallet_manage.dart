@@ -13,7 +13,8 @@ import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/features/widgets/comm_input.dart';
+import 'package:n42_wallet/features/wallet/widgets/wallet_flow_widgets.dart';
+import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:n42_wallet/shared/widgets/tips_dialog_3.dart';
 import 'package:n42_wallet/features/widgets/dialog_widget/tips_dialog_4.dart';
 import 'package:n42_wallet/features/widgets/sheet_bottom.dart';
@@ -170,7 +171,7 @@ class _OneCoinWalletManageState extends ConsumerState<OneCoinWalletManage>
 
   @override
   void showChangeAddress() {
-    final Map<String, dynamic> paths = widget.model.coin['path'];
+    final paths = widget.model.config.pathMap ?? const <String, dynamic>{};
     // Taproot addresses are only derived for BTC mainnet; offering the type
     // on testnet would leave the account without an address.
     final keyList = paths.keys
@@ -212,54 +213,27 @@ class _OneCoinWalletManageState extends ConsumerState<OneCoinWalletManage>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBarWidget(text: S.of(context).g_key_110),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    _buildWalletInfo(),
-                    if (!widget.walletInfo.watchOnly &&
-                        messageSignSupported(widget.model))
-                      _buildSignMessageEntry(),
-                    if (!widget.walletInfo.watchOnly &&
-                        widget.walletInfo.privateKey == null)
-                      _buildExport(),
-                    // Keeps the last section clear of the bottom bar.
-                    SizedBox(
-                      height: kMinInteractiveDimension + AppSpacing.space8 * 2,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: Column(
-                children: [
-                  Divider(height: 0.5, indent: 0, endIndent: 0),
-                  // No fixed height: a 148px box clamped the button to
-                  // 42pt (32pt at 320pt width).
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.all(AppSpacing.space8),
-                    color: AppColorTokens.of(context).bgBase,
-                    child: AppButton(
-                      label: S.of(context).g_key_115,
-                      onPressed: saveCoin,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+    final s = S.of(context);
+    return WalletFlowPage(
+      appBar: AppBarWidget(text: s.g_key_110),
+      actions: [AppButton(label: s.g_key_115, onPressed: saveCoin)],
+      children: [
+        _buildWalletInfo(),
+        if (_hasMnemonic) ...[
+          SizedBox(height: AppSpacing.space12),
+          _buildPathSection(),
+        ],
+        if (!widget.walletInfo.watchOnly &&
+            messageSignSupported(widget.model)) ...[
+          SizedBox(height: AppSpacing.space12),
+          _buildSignMessageEntry(),
+        ],
+        if (!widget.walletInfo.watchOnly &&
+            widget.walletInfo.privateKey == null) ...[
+          SizedBox(height: AppSpacing.space12),
+          _buildExport(),
+        ],
+      ],
     );
   }
 }

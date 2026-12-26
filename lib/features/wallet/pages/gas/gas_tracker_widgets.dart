@@ -30,7 +30,7 @@ class _AlertsOverviewSheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppSpacing.space6),
+          top: Radius.circular(AppRadius.sheet),
         ),
       ),
       padding: EdgeInsets.only(
@@ -99,7 +99,7 @@ class _AlertsOverviewSheet extends StatelessWidget {
               ),
         trailing: Icon(
           hasAlert ? Icons.notifications_active : Icons.notifications_none,
-          color: hasAlert ? n.color : subtitleText,
+          color: hasAlert ? AppColorTokens.of(context).brand : subtitleText,
           size: 18.0,
         ),
         onTap: () => onNetworkTap(n),
@@ -242,7 +242,7 @@ class _AlertConfigSheetState extends State<_AlertConfigSheet> {
         decoration: BoxDecoration(
           color: bgColor,
           borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppSpacing.space6),
+            top: Radius.circular(AppRadius.sheet),
           ),
         ),
         padding: EdgeInsets.only(

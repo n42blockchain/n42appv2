@@ -15,225 +15,99 @@ mixin _StakeViewsMixin
   // ── Protocol info card ──────────────────────────────────────────────────
 
   Widget _buildProtocolInfoCard(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _provider,
-      builder: (context, _) {
-        final provider = _provider;
-        final c = AppColorTokens.of(context);
-        Color shade(Color color) => Color.alphaBlend(
-          AppColorTokens.overlay.withValues(
-            alpha: color.computeLuminance() > .25 ? .6 : .2,
-          ),
-          color,
-        );
-        return Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.space8,
-            vertical: AppSpacing.space4,
-          ),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [shade(c.brand), shade(AppColorTokens.brandOnOverlay)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: AppRadius.brXl,
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.space6,
-                vertical: AppSpacing.space6,
-              ),
-              child: Row(
-                children: [
-                  // Logo
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(14.0),
-                    child: widget.protocol.logoUri.isNotEmpty
-                        ? Image.network(
-                            widget.protocol.logoUri,
-                            width: 28.0,
-                            height: 28.0,
-                            errorBuilder: (context, error, stackTrace) =>
-                                _buildDefaultLogo(),
-                          )
-                        : _buildDefaultLogo(),
-                  ),
-                  SizedBox(width: AppSpacing.space4),
-
-                  // Protocol info
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                widget.protocol.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.headline.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColorTokens.onOverlayPrimary,
-                                ),
-                              ),
-                            ),
-                            if (widget.protocol.isLiquid) ...[
-                              SizedBox(width: AppSpacing.space2),
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.space2,
-                                  vertical: AppSpacing.space2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColorTokens.overlay.withValues(
-                                    alpha: 0.24,
-                                  ),
-                                  borderRadius: AppRadius.brPill,
-                                ),
-                                child: Text(
-                                  S.of(context).g_key_stake_liquid_tag,
-                                  style: AppTypography.captionSm.copyWith(
-                                    color: AppColorTokens.onOverlayPrimary,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                        SizedBox(height: AppSpacing.space2),
-                        Text(
-                          widget.protocol.isLiquid
-                              ? S.of(context).g_key_stake_liquid_staking_label
-                              : S
-                                    .of(context)
-                                    .g_key_stake_d_unbond(
-                                      widget.protocol.unbondingPeriodDays
-                                          .toString(),
-                                    ),
-                          style: AppTypography.caption.copyWith(
-                            color: AppColorTokens.onOverlaySecondary,
-                          ),
-                        ),
-                      ],
+    final s = S.of(context);
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space4,
+      ),
+      child: StakingGroup(
+        children: [
+          StakingRow(
+            leading: stakingLogo(context, widget.protocol),
+            title: widget.protocol.name,
+            subtitle: Text(
+              widget.protocol.isLiquid
+                  ? s.g_key_stake_liquid_staking_label
+                  : s.g_key_stake_d_unbond(
+                      widget.protocol.unbondingPeriodDays.toString(),
                     ),
-                  ),
-
-                  // APY — the headline number, wrapped in a soft chip so it reads
-                  // as the key selling point at a glance.
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppSpacing.space4,
-                      vertical: AppSpacing.space2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColorTokens.overlay.withValues(alpha: 0.24),
-                      borderRadius: AppRadius.brMd,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          '${provider.currentApy.toStringAsFixed(1)}%',
-                          style: AppTypography.displayLg.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: AppColorTokens.onOverlayPrimary,
-                          ),
-                        ),
-                        Text(
-                          S.of(context).g_key_stake_apy,
-                          style: AppTypography.caption.copyWith(
-                            color: AppColorTokens.onOverlaySecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+              style: AppTypography.footnote.copyWith(
+                color: AppColorTokens.of(context).textSecondary,
               ),
             ),
+            trailing: ListenableBuilder(
+              listenable: _provider,
+              builder: (context, _) => _buildApy(context),
+            ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 
-  Widget _buildDefaultLogo() {
-    return Container(
-      width: 28.0,
-      height: 28.0,
-      decoration: BoxDecoration(
-        color: AppColorTokens.overlay.withValues(alpha: 0.24),
-        shape: BoxShape.circle,
-      ),
-      child: Center(
-        child: Text(
-          widget.protocol.chainSymbol.substring(0, 1),
-          style: AppTypography.bodyStrong.copyWith(
-            color: AppColorTokens.onOverlayPrimary,
-            fontWeight: FontWeight.w600,
+  Widget _buildApy(BuildContext context) {
+    final c = AppColorTokens.of(context);
+    final s = S.of(context);
+    final live = _provider.apyIsLive;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(
+          live ? '${_provider.currentApy.toStringAsFixed(1)}%' : '—',
+          style: AppTypography.titleLg.copyWith(
+            color: live ? c.textOnTintOf(c.success, alpha: 0) : c.textSecondary,
           ),
         ),
-      ),
+        Text(
+          live
+              ? s.g_key_stake_apy
+              : _provider.state == StakingState.loading
+              ? s.g_key_stake_updating
+              : s.g_key_ens_unavailable,
+          style: AppTypography.footnote.copyWith(color: c.textSecondary),
+        ),
+      ],
     );
   }
 
   // ── Tab bar ─────────────────────────────────────────────────────────────
 
-  Widget _buildTabBar(BuildContext context) {
-    final c = AppColorTokens.of(context);
-    // Segmented capsule instead of a full-width underline tab bar. It stays
-    // in sync with the TabController (including swipes) via ListenableBuilder,
-    // so TabBarView and the selector never disagree.
-    return Padding(
-      padding: AppSpacing.pageHorizontal,
-      child: ListenableBuilder(
-        listenable: _tabController,
-        builder: (context, _) {
-          return SegmentedButton<int>(
-            segments: [
-              ButtonSegment(
-                value: 0,
-                label: Text(S.of(context).g_key_stake_stake),
-              ),
-              ButtonSegment(
-                value: 1,
-                label: Text(S.of(context).g_key_stake_unstake),
-              ),
+  Widget _buildTabBar(BuildContext context) => stakingTabBar(
+    context,
+    _tabController,
+    [S.of(context).g_key_stake_stake, S.of(context).g_key_stake_unstake],
+  );
+
+  /// Scrolling form with its action pinned below, above the safe area.
+  Widget _buildForm(BuildContext context, List<Widget> fields, Widget action) {
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            padding: EdgeInsets.all(AppSpacing.space8),
+            children: fields,
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.space8,
+            AppSpacing.space4,
+            AppSpacing.space8,
+            AppSpacing.space8,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_errorMessage.isNotEmpty) ...[
+                _buildErrorBanner(context),
+                SizedBox(height: AppSpacing.space6),
+              ],
+              action,
             ],
-            selected: {_tabController.index},
-            showSelectedIcon: false,
-            onSelectionChanged: (selection) {
-              _tabController.animateTo(selection.first);
-            },
-            style: ButtonStyle(
-              backgroundColor: WidgetStateProperty.resolveWith((states) {
-                return states.contains(WidgetState.selected)
-                    ? c.brandFill
-                    : c.bgSurface;
-              }),
-              foregroundColor: WidgetStateProperty.resolveWith((states) {
-                return states.contains(WidgetState.selected)
-                    ? c.onBrandFill
-                    : c.textSecondary;
-              }),
-              textStyle: WidgetStateProperty.all(
-                AppTypography.body.copyWith(fontWeight: FontWeight.w600),
-              ),
-              side: WidgetStateProperty.all(BorderSide.none),
-              padding: WidgetStateProperty.all(
-                EdgeInsets.symmetric(
-                  horizontal: AppSpacing.space8,
-                  vertical: AppSpacing.space4,
-                ),
-              ),
-            ),
-          );
-        },
-      ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -244,43 +118,27 @@ mixin _StakeViewsMixin
       listenable: _provider,
       builder: (context, _) {
         final provider = _provider;
-        return SingleChildScrollView(
-          padding: EdgeInsets.all(AppSpacing.space8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Validator selector (if needed)
-              if (_needsValidator()) ...[
-                _buildSectionTitle(
-                  context,
-                  S.of(context).g_key_stake_select_validator,
-                ),
-                SizedBox(height: AppSpacing.space4),
-                _buildValidatorSelector(context, provider),
-                SizedBox(height: AppSpacing.space6),
-              ],
+        return _buildForm(context, [
+          // Validator selector (if needed)
+          if (_needsValidator()) ...[
+            _buildSectionTitle(
+              context,
+              S.of(context).g_key_stake_select_validator,
+            ),
+            SizedBox(height: AppSpacing.space4),
+            _buildValidatorSelector(context, provider),
+            SizedBox(height: AppSpacing.space6),
+          ],
 
-              // Amount input (label and balance are rendered inside it)
-              _buildAmountInput(context),
-              SizedBox(height: AppSpacing.space4),
-              _buildQuickAmountButtons(context),
-              SizedBox(height: AppSpacing.space6),
+          // Amount input (label and balance are rendered inside it)
+          _buildAmountInput(context),
+          SizedBox(height: AppSpacing.space4),
+          _buildQuickAmountButtons(context),
+          SizedBox(height: AppSpacing.space6),
 
-              // Stake estimate
-              _buildStakeEstimate(context, provider),
-              SizedBox(height: AppSpacing.space6),
-
-              // Error message
-              if (_errorMessage.isNotEmpty) ...[
-                _buildErrorBanner(context),
-                SizedBox(height: AppSpacing.space6),
-              ],
-
-              // Stake button
-              _buildStakeButton(context, provider),
-            ],
-          ),
-        );
+          // Stake estimate
+          _buildStakeEstimate(context, provider),
+        ], _buildStakeButton(context, provider));
       },
     );
   }
@@ -299,51 +157,34 @@ mixin _StakeViewsMixin
         }
 
         // Non-liquid staking (SOL / ATOM): show positions + unstake actions
-        return SingleChildScrollView(
-          padding: EdgeInsets.all(AppSpacing.space8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Unbonding warning
-              _buildUnbondingWarning(context),
+        return _buildForm(context, [
+          // Unbonding warning
+          _buildUnbondingWarning(context),
 
-              SizedBox(height: AppSpacing.space6),
+          SizedBox(height: AppSpacing.space6),
 
-              // Active positions list
-              _buildSectionTitle(
-                context,
-                S.of(context).g_key_stake_select_position,
-              ),
-              SizedBox(height: AppSpacing.space4),
-              _buildPositionSelector(context),
-
-              // Partial unbond amount input (ATOM only)
-              if (_selectedPosition != null &&
-                  widget.protocol.chainType == StakingChainType.cosmos) ...[
-                SizedBox(height: AppSpacing.space6),
-                _buildSectionTitle(
-                  context,
-                  S.of(context).g_key_stake_amount_unstake,
-                ),
-                SizedBox(height: AppSpacing.space4),
-                _buildUnstakeAmountInput(context),
-                SizedBox(height: AppSpacing.space4),
-                _buildQuickUnstakeButtons(context),
-              ],
-
-              SizedBox(height: AppSpacing.space6),
-
-              // Error message
-              if (_errorMessage.isNotEmpty) ...[
-                _buildErrorBanner(context),
-                SizedBox(height: AppSpacing.space6),
-              ],
-
-              // Unstake button
-              _buildUnstakeButton(context, provider),
-            ],
+          // Active positions list
+          _buildSectionTitle(
+            context,
+            S.of(context).g_key_stake_select_position,
           ),
-        );
+          SizedBox(height: AppSpacing.space4),
+          _buildPositionSelector(context),
+
+          // Partial unbond amount input (ATOM only)
+          if (_selectedPosition != null &&
+              widget.protocol.chainType == StakingChainType.cosmos) ...[
+            SizedBox(height: AppSpacing.space6),
+            _buildSectionTitle(
+              context,
+              S.of(context).g_key_stake_amount_unstake,
+            ),
+            SizedBox(height: AppSpacing.space4),
+            _buildUnstakeAmountInput(context),
+            SizedBox(height: AppSpacing.space4),
+            _buildQuickUnstakeButtons(context),
+          ],
+        ], _buildUnstakeButton(context, provider));
       },
     );
   }
@@ -365,7 +206,9 @@ mixin _StakeViewsMixin
           Expanded(
             child: Text(
               _errorMessage,
-              style: AppTypography.caption.copyWith(color: c.danger),
+              style: AppTypography.footnote.copyWith(
+                color: c.textOnTintOf(c.danger),
+              ),
             ),
           ),
         ],

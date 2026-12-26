@@ -9,7 +9,13 @@ import '../../services/live_chat_service.dart';
 /// 直播广场。提供：① 输入 roomId 进房；② 从 Matrix 公共目录发现正在直播的
 /// 公开房间；③ 开始直播。
 class LiveHomePage extends StatefulWidget {
-  const LiveHomePage({super.key});
+  const LiveHomePage({
+    super.key,
+    @visibleForTesting this.chatServiceForTesting,
+  });
+
+  @visibleForTesting
+  final LiveChatService? chatServiceForTesting;
 
   @override
   State<LiveHomePage> createState() => _LiveHomePageState();
@@ -17,7 +23,8 @@ class LiveHomePage extends StatefulWidget {
 
 class _LiveHomePageState extends State<LiveHomePage> {
   final TextEditingController _roomController = TextEditingController();
-  final LiveChatService _chat = LiveChatService();
+  late final LiveChatService _chat =
+      widget.chatServiceForTesting ?? LiveChatService();
   List<LiveRoomSummary>? _rooms;
   bool _loadingRooms = false;
   String? _roomsError;
@@ -77,8 +84,14 @@ class _LiveHomePageState extends State<LiveHomePage> {
           ),
         ],
       ),
-      body: Padding(
-        padding: EdgeInsets.all(AppSpacing.space8),
+      body: SafeArea(
+        top: false,
+        minimum: EdgeInsets.fromLTRB(
+          AppSpacing.space8,
+          AppSpacing.space8,
+          AppSpacing.space8,
+          0,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -100,14 +113,17 @@ class _LiveHomePageState extends State<LiveHomePage> {
                 ),
               ],
             ),
-            SizedBox(height: AppSpacing.space8),
+            SizedBox(height: AppSpacing.space12),
             Row(
               children: [
-                Text(
-                  l10n.g_ui3_live_list,
-                  style: AppTypography.headline.copyWith(color: c.textPrimary),
+                Expanded(
+                  child: Text(
+                    l10n.g_ui3_live_list,
+                    style: AppTypography.headline.copyWith(
+                      color: c.textPrimary,
+                    ),
+                  ),
                 ),
-                const Spacer(),
                 AppButton(
                   variant: AppButtonVariant.text,
                   expand: false,
@@ -130,27 +146,19 @@ class _LiveHomePageState extends State<LiveHomePage> {
     final c = AppColorTokens.of(context);
     final l10n = S.of(context);
 
+    if (_loadingRooms && (_rooms == null || _roomsError != null)) {
+      return const _RoomListSkeleton();
+    }
     if (_roomsError != null) {
-      return Center(
-        child: Padding(
-          padding: EdgeInsets.all(AppSpacing.space12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                l10n.g_ui3_live_load_failed('$_roomsError'),
-                textAlign: TextAlign.center,
-                style: AppTypography.bodySm.copyWith(color: c.danger),
-              ),
-              SizedBox(height: AppSpacing.space8),
-              AppButton(
-                label: l10n.g_key_bridge_refresh,
-                variant: AppButtonVariant.secondary,
-                expand: false,
-                onPressed: _loadRooms,
-              ),
-            ],
-          ),
+      return AppEmptyState(
+        icon: Icons.cloud_off_outlined,
+        title: l10n.g_key_5,
+        message: _roomsError,
+        action: AppButton(
+          label: l10n.g_key_retry,
+          variant: AppButtonVariant.secondary,
+          expand: false,
+          onPressed: _loadRooms,
         ),
       );
     }
@@ -180,77 +188,134 @@ class _LiveHomePageState extends State<LiveHomePage> {
         ),
       );
     }
-    return ListView.builder(
-      padding: EdgeInsets.only(bottom: AppSpacing.space4),
-      itemCount: rooms.length,
-      itemBuilder: (context, i) {
-        final r = rooms[i];
-        return Padding(
-          padding: EdgeInsets.only(bottom: AppSpacing.space4),
-          child: AppCard(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space4,
-              vertical: AppSpacing.space2,
-            ),
-            onTap: () => _enterRoom(r.id),
-            child: ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: CircleAvatar(
-                backgroundColor: c.brandSubtle,
-                child: Icon(Icons.live_tv, color: c.brandOnTint),
-              ),
-              title: Text(
-                r.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.body.copyWith(color: c.textPrimary),
-              ),
-              subtitle: Text(
-                l10n.g_ui3_live_viewers(r.memberCount),
-                style: AppTypography.footnote.copyWith(color: c.textSecondary),
-              ),
-              trailing: const _LiveBadge(),
-            ),
+    return CustomScrollView(
+      slivers: [
+        DecoratedSliver(
+          decoration: BoxDecoration(
+            color: c.bgSurface,
+            borderRadius: AppRadius.brXl,
           ),
-        );
-      },
+          sliver: SliverList.separated(
+            itemCount: rooms.length,
+            separatorBuilder: (_, _) => Divider(
+              height: 0.5,
+              thickness: 0.5,
+              indent: 40 + AppSpacing.space8 + AppSpacing.space6,
+              endIndent: 0,
+              color: c.border,
+            ),
+            itemBuilder: (context, i) =>
+                _RoomRow(room: rooms[i], onTap: () => _enterRoom(rooms[i].id)),
+          ),
+        ),
+        SliverToBoxAdapter(child: SizedBox(height: AppSpacing.space8)),
+      ],
     );
   }
 }
 
-/// 直播中徽标（红点 + LIVE）。
-class _LiveBadge extends StatelessWidget {
-  const _LiveBadge();
+class _RoomRow extends StatelessWidget {
+  const _RoomRow({required this.room, required this.onTap});
+
+  final LiveRoomSummary room;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final danger = AppColorTokens.of(context).danger;
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space2,
+    final c = AppColorTokens.of(context);
+    final l10n = S.of(context);
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadius.brXl,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.space8,
+            vertical: AppSpacing.space6,
+          ),
+          child: Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: c.brandSubtle,
+                child: Icon(Icons.live_tv, color: c.brandOnTint),
+              ),
+              SizedBox(width: AppSpacing.space6),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      room.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.body.copyWith(color: c.textPrimary),
+                    ),
+                    Text(
+                      l10n.g_ui3_live_viewers(room.memberCount),
+                      style: AppTypography.footnote.copyWith(
+                        color: c.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: AppSpacing.space4),
+              AppBadge(
+                label: l10n.g_key_badge_live,
+                tone: AppBadgeTone.danger,
+                dot: true,
+              ),
+            ],
+          ),
+        ),
       ),
+    );
+  }
+}
+
+/// Three still rows in the shape of the list.
+class _RoomListSkeleton extends StatelessWidget {
+  const _RoomListSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColorTokens.of(context);
+    Widget bar(double width) => Container(
+      width: width,
+      height: 12,
+      margin: EdgeInsets.symmetric(vertical: AppSpacing.space2),
       decoration: BoxDecoration(
-        color: danger.withValues(alpha: 0.15),
-        borderRadius: AppRadius.brPill,
+        color: c.disabledBg,
+        borderRadius: AppRadius.brSm,
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(color: danger, shape: BoxShape.circle),
-          ),
-          SizedBox(width: AppSpacing.space2),
-          Text(
-            S.of(context).g_key_badge_live,
-            style: AppTypography.captionSm.copyWith(
-              color: danger,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
+    );
+    return Align(
+      alignment: Alignment.topCenter,
+      child: AppCard(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.space8,
+          vertical: AppSpacing.space4,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < 3; i++)
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
+                child: Row(
+                  children: [
+                    CircleAvatar(backgroundColor: c.disabledBg),
+                    SizedBox(width: AppSpacing.space6),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [bar(160), bar(80)],
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

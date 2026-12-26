@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/wallet/widgets/wallet_flow_widgets.dart';
 import 'package:n42_wallet/features/wallet/pages/create_wallet/create_mpc_wallet.dart';
 import 'package:n42_wallet/features/wallet/pages/create_wallet/import/import_cloud_backup.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_manage/add_watch_wallet_page.dart';
@@ -33,178 +34,93 @@ class _CreateWalletButtonState extends State<CreateWalletButton> {
 
   @override
   Widget build(BuildContext context) {
-    final blueColor = AppColorTokens.of(context).brand;
-    final mainText = AppColorTokens.of(context).textPrimary;
-    final subtitleText = AppColorTokens.of(context).textSubtitle;
-    final dividerColor = AppColorTokens.of(context).border;
     final s = S.of(context);
-
-    final fullDivider = Divider(
-      height: 0.5,
-      indent: 0,
-      endIndent: 0,
-      color: dividerColor,
-    );
-    final indentedDivider = Divider(
-      height: 0.5,
-      indent: AppSpacing.space8,
-      endIndent: AppSpacing.space8,
-      color: dividerColor,
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // 标题
-        Container(
-          height: 40.0,
-          width: double.infinity,
-          alignment: Alignment.centerLeft,
-          child: Text(
-            s.g_key_wallet_c32,
-            style: AppTypography.title.copyWith(
-              color: mainText,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-        fullDivider,
-
-        // 创建钱包
-        _buildMenuItem(
-          icon: Icons.create_new_folder_outlined,
-          title: s.g_key_7,
-          subtitle: s.g_key_wallet_c33,
-          blueColor: blueColor,
-          subtitleColor: subtitleText,
-          onTap: () =>
-              _navigateAndCallback(Navigator.pushNamed(context, '/CreateOne')),
-        ),
-        indentedDivider,
-
-        // MPC 无助记词创建
-        _buildMenuItem(
-          icon: Icons.shield_outlined,
-          title: s.g_ui_mpc_no_phrase,
-          subtitle: s.g_ui_mpc_intro,
-          blueColor: blueColor,
-          subtitleColor: subtitleText,
-          onTap: () => _navigateAndCallback(
-            Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => const CreateMpcWallet())),
-          ),
-        ),
-        indentedDivider,
-
-        // 导入助记词
-        _buildMenuItem(
-          icon: Icons.import_contacts,
-          title: s.g_token_m_key_9,
-          subtitle: s.w_key_8,
-          blueColor: blueColor,
-          subtitleColor: subtitleText,
-          onTap: () =>
-              _navigateAndCallback(Navigator.pushNamed(context, '/ImportOne')),
-        ),
-        indentedDivider,
-
-        // 导入 Keystore
-        _buildMenuItem(
-          icon: Icons.key,
-          title: s.g_key_keystore_22,
-          subtitle: s.g_key_ex_keystore_15,
-          blueColor: blueColor,
-          subtitleColor: subtitleText,
-          onTap: () => _navigateAndCallback(
-            Navigator.of(context)
-                .push(MaterialPageRoute(builder: (_) => ImportKeystore())),
-          ),
-        ),
-        indentedDivider,
-
-        // iCloud / Google Drive 加密备份导入
-        _buildMenuItem(
-          icon: Icons.cloud_download_outlined,
-          title: s.g_ui_backup_import,
-          subtitle: s.g_ui_backup_restore_hint,
-          blueColor: blueColor,
-          subtitleColor: subtitleText,
-          onTap: () => _navigateAndCallback(
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const ImportCloudBackup()),
-            ),
-          ),
-        ),
-        indentedDivider,
-
-        // 观察钱包
-        _buildMenuItem(
-          icon: Icons.visibility_outlined,
-          title: s.g_key_watch_wallet,
-          subtitle: s.g_key_watch_wallet_desc,
-          blueColor: blueColor,
-          subtitleColor: subtitleText,
-          onTap: () => _navigateAndCallback(
-            Navigator.of(context).push<bool>(
-              MaterialPageRoute(builder: (_) => const AddWatchWalletPage()),
-            ),
-          ),
-        ),
-        indentedDivider,
-
-        // 导入私钥
-        _buildMenuItem(
-          icon: Icons.key,
-          title: s.g_key_209,
-          subtitle: s.g_key_209,
-          blueColor: blueColor,
-          subtitleColor: subtitleText,
-          onTap: () => _navigateAndCallback(
-            Navigator.pushNamed(context, '/ImportPrivatekey'),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildMenuItem({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required Color blueColor,
-    required Color subtitleColor,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space8,
-          vertical: AppSpacing.space4,
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: blueColor, size: AppSpacing.space12),
-            SizedBox(width: AppSpacing.space4),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTypography.title.copyWith(color: blueColor),
-                  ),
-                  Text(
-                    subtitle,
-                    style: AppTypography.bodySm.copyWith(color: subtitleColor),
-                  ),
-                ],
+    return SingleChildScrollView(
+      padding: EdgeInsets.only(bottom: AppSpacing.space8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: AppSpacing.pageHorizontal,
+            child: Text(
+              s.g_key_wallet_c32,
+              style: AppTypography.titleLg.copyWith(
+                color: AppColorTokens.of(context).textPrimary,
+                fontWeight: FontWeight.w700,
               ),
             ),
-          ],
-        ),
+          ),
+          SizedBox(height: AppSpacing.space4),
+          // 创建钱包
+          WalletRow(
+            leading: const WalletRowIcon(Icons.create_new_folder_outlined),
+            title: s.g_key_7,
+            subtitle: s.g_key_wallet_c33,
+            onTap: () => _navigateAndCallback(
+              Navigator.pushNamed(context, '/CreateOne'),
+            ),
+          ),
+          // MPC 无助记词创建
+          WalletRow(
+            leading: const WalletRowIcon(Icons.shield_outlined),
+            title: s.g_ui_mpc_no_phrase,
+            subtitle: s.g_ui_mpc_intro,
+            onTap: () => _navigateAndCallback(
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const CreateMpcWallet()),
+              ),
+            ),
+          ),
+          // 导入助记词
+          WalletRow(
+            leading: const WalletRowIcon(Icons.import_contacts),
+            title: s.g_token_m_key_9,
+            subtitle: s.w_key_8,
+            onTap: () => _navigateAndCallback(
+              Navigator.pushNamed(context, '/ImportOne'),
+            ),
+          ),
+          // 导入 Keystore
+          WalletRow(
+            leading: const WalletRowIcon(Icons.key),
+            title: s.g_key_keystore_22,
+            subtitle: s.g_key_ex_keystore_15,
+            onTap: () => _navigateAndCallback(
+              Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => ImportKeystore())),
+            ),
+          ),
+          // iCloud / Google Drive 加密备份导入
+          WalletRow(
+            leading: const WalletRowIcon(Icons.cloud_download_outlined),
+            title: s.g_ui_backup_import,
+            subtitle: s.g_ui_backup_restore_hint,
+            onTap: () => _navigateAndCallback(
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ImportCloudBackup()),
+              ),
+            ),
+          ),
+          // 观察钱包
+          WalletRow(
+            leading: const WalletRowIcon(Icons.visibility_outlined),
+            title: s.g_key_watch_wallet,
+            subtitle: s.g_key_watch_wallet_desc,
+            onTap: () => _navigateAndCallback(
+              Navigator.of(context).push<bool>(
+                MaterialPageRoute(builder: (_) => const AddWatchWalletPage()),
+              ),
+            ),
+          ),
+          // 导入私钥
+          WalletRow(
+            leading: const WalletRowIcon(Icons.key),
+            title: s.g_key_209,
+            onTap: () => _navigateAndCallback(
+              Navigator.pushNamed(context, '/ImportPrivatekey'),
+            ),
+          ),
+        ],
       ),
     );
   }

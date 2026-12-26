@@ -43,7 +43,7 @@ class AppTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColorTokens.of(context);
     OutlineInputBorder border(Color color) => OutlineInputBorder(
-      borderRadius: AppRadius.brMd,
+      borderRadius: AppRadius.brLg,
       borderSide: BorderSide(color: color),
     );
 
@@ -64,10 +64,10 @@ class AppTextField extends StatelessWidget {
         suffixIcon: suffix,
         isDense: false,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 12,
+          horizontal: 16,
+          vertical: 14,
         ),
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: const BoxConstraints(minHeight: 50),
         suffixIconConstraints: const BoxConstraints(
           minWidth: 44,
           minHeight: 44,

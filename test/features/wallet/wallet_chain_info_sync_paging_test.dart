@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,7 @@ import 'package:n42_wallet/features/wallet/models/transaction/common_response_it
 import 'package:n42_wallet/features/wallet/models/transation_record_model.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_chain_info_sync.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
+import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 class _TestDatabase extends AppDatabase {
@@ -55,6 +58,12 @@ class _SyncHarnessState extends ConsumerState<_SyncHarness>
 
   @override
   CoinModel getCoinModel() => coin;
+
+  Future<MessageModel> Function()? remote;
+
+  @override
+  Future<MessageModel> fetchRemoteHistory(CoinModel coinModel) =>
+      remote?.call() ?? super.fetchRemoteHistory(coinModel);
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();
@@ -386,4 +395,54 @@ void main() {
       expect(state.load, Load.finish);
     },
   );
+
+  testWidgets('rows of the previous network are dropped after a switch', (
+    tester,
+  ) async {
+    final coin = coinFor('APT', 'Aptos');
+    final state = await mountHarness(tester, coin: coin);
+    final reply = Completer<MessageModel>();
+    state.remote = () => reply.future;
+
+    final pending = state.getTransactionDataNetwork(Load.refresh);
+    expect(state.historySyncing, isTrue);
+    coin.isTest = true;
+    reply.complete(
+      MessageModel()
+        ..error = false
+        ..data = [
+          CommonResponseItemModel()
+            ..hash = 'mainnet'
+            ..timeStamp = '30'
+            ..value = '1'
+            ..from = 'FROM'
+            ..to = 'TO',
+        ],
+    );
+    await tester.runAsync(() async {
+      await pending;
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    });
+
+    final rows = await tester.runAsync(
+      () => db.selectTransationRecordTxHash('mainnet', '0xabc'),
+    );
+    expect(rows, isEmpty);
+    expect(state.historySyncing, isFalse);
+  });
+
+  testWidgets('a failed remote request is remembered until it succeeds', (
+    tester,
+  ) async {
+    final state = await mountHarness(tester, coin: coinFor('APT', 'Aptos'));
+    state.remote = () async => MessageModel()..error = true;
+    await state.getTransactionDataNetwork(Load.refresh);
+    expect(state.historyFailed, isTrue);
+
+    state.remote = () async => MessageModel()
+      ..error = false
+      ..data = const <CommonResponseItemModel>[];
+    await tester.runAsync(() => state.getTransactionDataNetwork(Load.refresh));
+    expect(state.historyFailed, isFalse);
+  });
 }

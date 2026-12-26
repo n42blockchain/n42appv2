@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/sqlite/app_database.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_chain_info.dart';
@@ -111,6 +112,10 @@ void main() {
     HttpOverrides.global = previousHttpOverrides;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(toastChannel, null);
+    // singleInstance: this is the handle the page opened.
+    final file = (await AppDatabase().database).path;
+    final db = await databaseFactory.openDatabase(file);
+    await db.close();
     await databaseDirectory.delete(recursive: true);
   });
 
@@ -125,7 +130,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.pump(const Duration(milliseconds: 100));
+    // The local history query and the rejected request finish in real time.
+    for (var i = 0; i < 10; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     await tester.pumpAndSettle();
   }
 

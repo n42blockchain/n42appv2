@@ -1,16 +1,13 @@
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/wallet/pages/create_wallet/create/create_three.dart';
 import 'package:n42_wallet/features/wallet/pages/create_wallet/create_finish.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/shared/widgets/tips_dialog_3.dart';
+import 'package:n42_wallet/features/wallet/widgets/wallet_flow_widgets.dart';
 import 'package:flutter/material.dart';
 
 import 'package:n42_wallet/features/wallet/pages/wallet_backup/backup_flow_utils.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-
-part 'create_two_widgets.dart';
 
 class CreateTwo extends StatefulWidget {
   final WalletInfo wInfo;
@@ -20,24 +17,20 @@ class CreateTwo extends StatefulWidget {
   State<CreateTwo> createState() => _CreateTwoState();
 }
 
-class _CreateTwoState extends State<CreateTwo> with _CreateTwoWidgetsMixin {
+class _CreateTwoState extends State<CreateTwo> {
   late final Trustdart _trustdart = Trustdart();
 
-  @override
   bool showMnemonic = false;
 
   /// 助记词
-  @override
   String mnemonicWords = '';
   bool _generating = true;
   int _generation = 0;
 
-  @override
   bool get mnemonicReady =>
       !_generating && mnemonicWordsList.length == mnemonicWordsCount;
 
-  @override
-  var mnemonicWordsList = [];
+  List<String> mnemonicWordsList = const [];
 
   int mnemonicWordsCount = 12;
 
@@ -46,7 +39,7 @@ class _CreateTwoState extends State<CreateTwo> with _CreateTwoWidgetsMixin {
     setState(() {
       mnemonicWordsCount = value;
       mnemonicWords = '';
-      mnemonicWordsList = [];
+      mnemonicWordsList = const [];
       showMnemonic = false;
       _generating = true;
     });
@@ -70,213 +63,95 @@ class _CreateTwoState extends State<CreateTwo> with _CreateTwoWidgetsMixin {
     resetMnemonicWordsCount();
   }
 
-  // ─── Build ────────────────────────────────────────────────────────────
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _buildProgressDot(active: true),
-            SizedBox(width: AppSpacing.space4),
-            _buildProgressDot(active: true),
-            SizedBox(width: AppSpacing.space4),
-            _buildProgressDot(active: false),
-            SizedBox(width: AppSpacing.space4),
-            _buildProgressDot(active: false),
-          ],
-        ),
-        actions: [SizedBox(width: 65.0)],
-        leadingWidth: 65.0,
-      ),
-      // The bottom bar sizes to its content (it grows with Dynamic Type), so
-      // it sits below the scroll view instead of floating over it.
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildTitle(),
-                    _buildSubtitle(),
-                    _buildWordCountSelector(),
-                    SizedBox(height: AppSpacing.space12),
-                    if (_generating)
-                      const Center(child: CircularProgressIndicator())
-                    else if (!mnemonicReady)
-                      Column(
-                        children: [
-                          Text(S.of(context).g_key_3),
-                          AppButton(
-                            label: S.of(context).g_swap_key_6,
-                            onPressed: () => resetMnemonicWordsCount(
-                              value: mnemonicWordsCount,
-                            ),
-                          ),
-                        ],
-                      )
-                    else
-                      buildGridView(),
-                    _buildWarningRow(
-                      S.of(context).g_key_wallet_c41,
-                      topMargin: 20.0,
+    final s = S.of(context);
+    return WalletFlowPage(
+      appBar: walletStepAppBar(context, step: 2, total: 4),
+      title: s.g_key_wallet_c39,
+      description: s.g_key_wallet_c40,
+      actions: [
+        AppButton(
+          label: s.g_key_wallet_c43,
+          onPressed: mnemonicReady && showMnemonic
+              ? () {
+                  widget.wInfo.mnemonic = mnemonicWords;
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => CreateThree(widget.wInfo),
                     ),
-                    _buildWarningRow(S.of(context).g_key_wallet_c42),
-                    SizedBox(height: AppSpacing.space8),
-                  ],
-                ),
+                  );
+                }
+              : null,
+        ),
+        AppButton(
+          label: s.g_key_wallet_c18,
+          onPressed: mnemonicReady ? showSkipWidget : null,
+          variant: AppButtonVariant.text,
+        ),
+      ],
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: AppSpacing.space4,
+          children: [
+            for (final count in const [12, 24])
+              AppFilterChip(
+                label: '$count',
+                selected: mnemonicWordsCount == count,
+                onSelected: (_) => resetMnemonicWordsCount(value: count),
               ),
-            ),
-            _buildBottomBar(),
           ],
         ),
-      ),
-    );
-  }
-
-  // ─── Small Build Helpers ──────────────────────────────────────────────
-
-  Widget _buildProgressDot({required bool active}) {
-    return Container(
-      height: AppSpacing.space2,
-      width: AppTouch.target,
-      decoration: BoxDecoration(
-        borderRadius: AppRadius.brSm,
-        color: AppColorTokens.resolve(
-          context,
-          active
-              ? AppThemeKeys.mainBlueColor.name
-              : AppThemeKeys.dividerColor.name,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTitle() {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.space8),
-      child: Text(
-        S.of(context).g_key_wallet_c39,
-        style: AppTypography.displayLg.copyWith(
-          color: AppColorTokens.of(context).textPrimary,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSubtitle() {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 30.0),
-      child: Text(
-        S.of(context).g_key_wallet_c40,
-        style: AppTypography.body.copyWith(
-          color: AppColorTokens.of(context).textPrimary,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildWordCountSelector() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        _buildWordCountButton(12),
-        SizedBox(width: AppSpacing.space12),
-        _buildWordCountButton(24),
+        SizedBox(height: AppSpacing.space8),
+        _buildPhrase(s),
+        SizedBox(height: AppSpacing.space8),
+        WalletNotice(s.g_key_wallet_c42, tone: WalletNoticeTone.warning),
+        SizedBox(height: AppSpacing.space4),
+        WalletNotice(s.g_key_wallet_c41, tone: WalletNoticeTone.warning),
       ],
     );
   }
 
-  Widget _buildWordCountButton(int count) {
-    final isSelected = mnemonicWordsCount == count;
-    // No fixed height: AppButton enforces its own 44pt minimum, and a smaller
-    // box clips the label.
-    return SizedBox(
-      width: 82.0,
-      child: AppButton(
-        label: "$count",
-        variant: isSelected
-            ? AppButtonVariant.primary
-            : AppButtonVariant.secondary,
-        expand: false,
-        onPressed: () => resetMnemonicWordsCount(value: count),
-      ),
-    );
+  Widget _buildPhrase(S s) {
+    if (_generating) return MnemonicSkeleton(count: mnemonicWordsCount);
+    if (!mnemonicReady) {
+      return AppEmptyState(
+        icon: Icons.error_outline_rounded,
+        title: s.g_key_3,
+        action: AppButton(
+          label: s.g_swap_key_6,
+          variant: AppButtonVariant.secondary,
+          onPressed: () => resetMnemonicWordsCount(value: mnemonicWordsCount),
+        ),
+      );
+    }
+    if (showMnemonic) return MnemonicWordGrid(words: mnemonicWordsList);
+    return MnemonicCover(onReveal: () => setState(() => showMnemonic = true));
   }
 
-  Widget _buildWarningRow(String text, {double topMargin = 0}) {
-    return Container(
-      margin: EdgeInsets.only(top: topMargin),
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.warning_amber,
-            color: AppColorTokens.of(context).textPrimary,
-            size: 20.0,
-          ),
-          SizedBox(width: AppSpacing.space2),
-          Expanded(
-            child: Text(
-              text,
-              style: AppTypography.body.copyWith(
-                color: AppColorTokens.of(context).textPrimary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
+  Future<void> showSkipWidget() async {
+    if (!mnemonicReady) return;
+    final selectedMnemonic = mnemonicWords;
+    final s = S.of(context);
+    final flag = await AppDialog.show(
+      context,
+      title: '${s.g_key_wallet_c18}?',
+      message: s.g_key_wallet_c19,
+      confirmText: s.g_mining_key62,
+      cancelText: s.g_key_79,
+      barrierDismissible: false,
     );
-  }
-
-  Widget _buildBottomBar() {
-    return ColoredBox(
-      color: AppColorTokens.of(context).bgBase,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Divider(height: 1, indent: 0, endIndent: 0),
-          Container(
-            padding: EdgeInsets.all(AppSpacing.space8),
-            width: double.infinity,
-            color: AppColorTokens.of(context).bgBase,
-            child: AppButton(
-              label: S.of(context).g_key_wallet_c43,
-              onPressed: mnemonicReady && showMnemonic
-                  ? () {
-                      widget.wInfo.mnemonic = mnemonicWords;
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => CreateThree(widget.wInfo),
-                        ),
-                      );
-                    }
-                  : null,
-            ),
-          ),
-          Container(
-            padding: EdgeInsets.only(bottom: AppSpacing.space8),
-            width: double.infinity,
-            color: AppColorTokens.of(context).bgBase,
-            child: AppButton(
-              label: S.of(context).g_key_wallet_c18,
-              onPressed: mnemonicReady ? showSkipWidget : null,
-              variant: AppButtonVariant.text,
-            ),
-          ),
-        ],
-      ),
-    );
+    if (!mounted || !mnemonicReady || mnemonicWords != selectedMnemonic) return;
+    if (flag == true) {
+      widget.wInfo.mnemonic = mnemonicWords;
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => CreateFinish(wInfo: widget.wInfo),
+        ),
+      );
+    }
   }
 }

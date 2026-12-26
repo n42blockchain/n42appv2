@@ -230,4 +230,18 @@ void main() {
     expect(service.connectionState, HardwareWalletConnectionState.disconnected);
     expect(service.connectedDevice, isNull);
   });
+
+  test('the shared service still works after a page released it', () async {
+    // The hardware wallet page releases the service each time it closes.
+    await service.dispose();
+
+    final states = <HardwareWalletConnectionState>[];
+    final subscription = LedgerService().connectionStateStream.listen(
+      states.add,
+    );
+    addTearDown(subscription.cancel);
+    await LedgerService().startScan();
+    await Future<void>.delayed(Duration.zero);
+    expect(states, [HardwareWalletConnectionState.scanning]);
+  });
 }

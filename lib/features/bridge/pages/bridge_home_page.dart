@@ -15,7 +15,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// 跨链桥主页面
 class BridgeHomePage extends ConsumerStatefulWidget {
-  const BridgeHomePage({super.key});
+  @visibleForTesting
+  final BridgeProvider? providerForTesting;
+
+  const BridgeHomePage({super.key, this.providerForTesting});
 
   @override
   ConsumerState<BridgeHomePage> createState() => _BridgeHomePageState();
@@ -26,7 +29,7 @@ class _BridgeHomePageState extends ConsumerState<BridgeHomePage>
   @override
   void initState() {
     super.initState();
-    bridgeProvider = BridgeProvider();
+    bridgeProvider = widget.providerForTesting ?? BridgeProvider();
     // 注册状态变化回调（在终态时弹出通知）
     bridgeProvider.onStatusChanged = handleStatusChange;
     bridgeProvider.initialize();
@@ -47,18 +50,12 @@ class _BridgeHomePageState extends ConsumerState<BridgeHomePage>
       appBar: AppBarWidget(
         text: S.of(context).g_key_bridge_title,
         actions: [
-          Center(
-            child: AppTapArea(
-              onTap: openHistory,
-              tooltip: S.of(context).g_key_bridge_history,
-              child: Container(
-                margin: EdgeInsets.only(right: AppSpacing.space4),
-                child: Icon(
-                  Icons.history,
-                  color: AppColorTokens.of(context).brand,
-                  size: AppSpacing.space12,
-                ),
-              ),
+          IconButton(
+            onPressed: openHistory,
+            tooltip: S.of(context).g_key_bridge_history,
+            icon: Icon(
+              Icons.history,
+              color: AppColorTokens.of(context).textSecondary,
             ),
           ),
         ],
@@ -74,27 +71,27 @@ class _BridgeHomePageState extends ConsumerState<BridgeHomePage>
                   child: SingleChildScrollView(
                     padding: EdgeInsets.all(AppSpacing.space8),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // From / To 共用一张 V3 兑换卡，中间以分割线 + 方向按钮连接
-                        buildExchangeCard(context, provider),
-
-                        SizedBox(height: AppSpacing.space6),
-
-                        // 滑点选择器（有报价后显示）
-                        if (provider.quoteResponse?.hasRoutes == true) ...[
-                          buildSlippageSelector(context, provider),
-                          SizedBox(height: AppSpacing.space6),
-                        ],
-
-                        // 全部路由对比卡（有报价时显示）
-                        if (provider.quoteResponse != null)
-                          buildAllRoutesSection(context, provider),
-
-                        // 错误提示
-                        if (provider.errorMessage != null)
-                          buildErrorMessage(context, provider),
-                      ],
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: provider.chains.isEmpty
+                          ? [buildChainsPlaceholder(context, provider)]
+                          : [
+                              buildExchangeCard(context, provider),
+                              if (hasVisibleError(provider)) ...[
+                                SizedBox(height: AppSpacing.space6),
+                                buildErrorMessage(context, provider),
+                              ],
+                              SizedBox(height: AppSpacing.space6),
+                              buildSlippageSelector(context, provider),
+                              if (provider.state ==
+                                  BridgeState.loadingQuotes) ...[
+                                SizedBox(height: AppSpacing.space12),
+                                buildRouteSkeleton(context),
+                              ],
+                              if (provider.quoteResponse != null) ...[
+                                SizedBox(height: AppSpacing.space12),
+                                buildAllRoutesSection(context, provider),
+                              ],
+                            ],
                     ),
                   ),
                 ),

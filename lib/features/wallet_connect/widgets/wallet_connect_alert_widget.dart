@@ -6,7 +6,9 @@ import 'package:n42_wallet/core/security/tx_risk_analyzer.dart';
 import 'package:n42_wallet/core/security/tx_simulation_result.dart';
 import 'package:n42_wallet/features/wallet/services/tx_simulation_service.dart';
 import 'package:n42_wallet/features/wallet/api/chain_data_enhanced_api.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
+import 'package:n42_wallet/features/wallet/utils/decimal_amount.dart';
+import 'package:n42_wallet/core/security/dapp_security_service.dart';
+import 'package:n42_wallet/features/widgets/dapp_security_badge.dart';
 import 'package:n42_wallet/features/wallet_connect/provider/wallet_connect_provider.dart';
 import 'package:n42_wallet/features/wallet_connect/widgets/tx_risk_banner_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -19,6 +21,52 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:n42_wallet/features/wallet_connect/presentation/providers/wallet_connect_providers.dart';
 import 'package:reown_walletkit/reown_walletkit.dart' as wallet_connect;
 import 'package:n42_wallet/generated/l10n.dart';
+
+/// Local risk analysis of a request: a pure function, no I/O.
+TxRiskAnalysis? walletConnectRiskAnalysis(Map<String, dynamic> request) {
+  final data = request['data'] as String?;
+  if (request['signType'] == 'transaction') {
+    return TxRiskAnalyzer.analyze(
+      calldata: data,
+      ethValue: request['value'] as String?,
+      toAddress: request['to'] as String?,
+    );
+  }
+  return switch (request['method']) {
+    'eth_signTypedData' || 'eth_signTypedData_v3' || 'eth_signTypedData_v4' =>
+      TxRiskAnalyzer.analyzeTypedData(data) ??
+          TxRiskAnalyzer.unavailableTypedPreview,
+    'personal_sign' => SignatureDecoder.decodePersonalSign(
+      data ?? '',
+    ).toRiskAnalysis(),
+    _ => null,
+  };
+}
+
+/// Parse a hex-encoded value string (e.g. "0x1a") to BigInt, returning null
+/// if the string is absent, zero, or unparseable.
+BigInt? _parseHexValue(dynamic raw) {
+  if (raw == null) return null;
+  final s = raw.toString();
+  if (s.isEmpty || s == '0x' || s == '0x0' || s == '0') return null;
+  try {
+    final clean = s.startsWith('0x') ? s.substring(2) : s;
+    final v = BigInt.parse(clean, radix: 16);
+    return v > BigInt.zero ? v : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Native coins sent along with an EVM contract call, or null. The risk banner
+/// only names the amount of a plain transfer.
+String? walletConnectCallAmount(Map<String, dynamic> request) {
+  final raw = request['value']?.toString() ?? '';
+  final value = raw.startsWith('0x') ? _parseHexValue(raw) : null;
+  final data = request['data']?.toString() ?? '';
+  if (value == null || data.isEmpty || data == '0x') return null;
+  return bigIntToDecimalString(value, 18);
+}
 
 /// WalletConnect signing confirmation bottom sheet.
 ///
@@ -112,45 +160,12 @@ class _WalletConnectAlertWidgetState
     if (mounted) setState(() => _simResult = result);
   }
 
-  /// Parse a hex-encoded value string (e.g. "0x1a") to BigInt, returning null
-  /// if the string is absent, zero, or unparseable.
-  BigInt? _parseHexValue(dynamic raw) {
-    if (raw == null) return null;
-    final s = raw.toString();
-    if (s.isEmpty || s == '0x' || s == '0x0' || s == '0') return null;
-    try {
-      final clean = s.startsWith('0x') ? s.substring(2) : s;
-      final v = BigInt.parse(clean, radix: 16);
-      return v > BigInt.zero ? v : null;
-    } catch (_) {
-      return null;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final isTransaction = widget.actionDataMap['signType'] == 'transaction';
     final data = widget.actionDataMap['data'] as String?;
 
-    // Compute risk analysis synchronously — pure function, no I/O
-    final TxRiskAnalysis? riskAnalysis;
-    if (isTransaction) {
-      riskAnalysis = TxRiskAnalyzer.analyze(
-        calldata: data,
-        ethValue: widget.actionDataMap['value'] as String?,
-        toAddress: widget.actionDataMap['to'] as String?,
-      );
-    } else {
-      riskAnalysis = switch (widget.actionDataMap['method']) {
-        'eth_signTypedData' || 'eth_signTypedData_v3' || 'eth_signTypedData_v4' =>
-          TxRiskAnalyzer.analyzeTypedData(data) ??
-              TxRiskAnalyzer.unavailableTypedPreview,
-        'personal_sign' => SignatureDecoder.decodePersonalSign(
-          data ?? '',
-        ).toRiskAnalysis(),
-        _ => null,
-      };
-    }
+    final riskAnalysis = walletConnectRiskAnalysis(widget.actionDataMap);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -167,11 +182,9 @@ class _WalletConnectAlertWidgetState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Data rows
-                if (isTransaction)
-                  _buildTransactionRows(context)
-                else
-                  _buildMessageRows(context),
+                // Risk first, then who is involved, then the raw request.
+                if (riskAnalysis != null)
+                  TxRiskBannerWidget(analysis: riskAnalysis),
 
                 // Address label + contract creator info
                 _buildSecurityInsights(context),
@@ -179,9 +192,12 @@ class _WalletConnectAlertWidgetState
                 // Simulation card — only for transactions
                 if (isTransaction) TxSimulationCard(result: _simResult),
 
-                if (riskAnalysis != null)
-                  TxRiskBannerWidget(analysis: riskAnalysis),
-                if (!isTransaction && data != null && data.isNotEmpty)
+                // Data rows
+                if (isTransaction)
+                  _buildTransactionRows(context)
+                else
+                  _buildMessageRows(context),
+                if (data != null && data.isNotEmpty && data != '0x')
                   SigningPayloadDetails(payload: data),
               ],
             ),
@@ -197,28 +213,57 @@ class _WalletConnectAlertWidgetState
   // ── Header ──────────────────────────────────────────────────────────────────
 
   Widget _buildHeader(BuildContext context) {
-    return SizedBox(
-      height: 40.0,
-      width: double.infinity,
+    final c = AppColorTokens.of(context);
+    final url = widget.metadata.url;
+    final host = Uri.tryParse(url)?.host ?? '';
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        AppSpacing.space4,
+        AppSpacing.space8,
+        AppSpacing.space6,
+      ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          ImageNetWork(
-            imageUrl: widget.metadata.icons.isNotEmpty
-                ? widget.metadata.icons[0]
-                : '',
-            height: 30.0,
-            width: 30.0,
-            placeholder: 'assets/img/list_default.png',
-          ),
-          SizedBox(width: AppSpacing.space2),
-          Text(
-            widget.metadata.name,
-            style: AppTypography.body.copyWith(
-              color: AppColorTokens.of(context).textPrimary,
+          ClipOval(
+            child: ImageNetWork(
+              imageUrl: widget.metadata.icons.isNotEmpty
+                  ? widget.metadata.icons[0]
+                  : '',
+              height: 40.0,
+              width: 40.0,
+              placeholder: 'assets/img/list_default.png',
             ),
           ),
+          SizedBox(width: AppSpacing.space6),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.metadata.name,
+                  style: AppTypography.bodyStrong.copyWith(
+                    color: c.textPrimary,
+                  ),
+                ),
+                if (url.isNotEmpty)
+                  Text(
+                    // Whole host: a cut-off domain can be spoofed.
+                    host.isEmpty ? url : host,
+                    style: AppTypography.bodySm.copyWith(
+                      color: c.textSecondary,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (url.isNotEmpty) ...[
+            SizedBox(width: AppSpacing.space4),
+            DAppSecurityBadge(
+              info: DAppSecurityService.check(url),
+              showReason: false,
+            ),
+          ],
         ],
       ),
     );
@@ -229,13 +274,16 @@ class _WalletConnectAlertWidgetState
   Widget _buildTitle(BuildContext context, bool isTransaction) {
     final s = S.of(context);
     return Container(
-      height: 30.0,
       width: double.infinity,
-      alignment: Alignment.centerLeft,
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        0,
+        AppSpacing.space8,
+        AppSpacing.space4,
+      ),
       child: Text(
         isTransaction ? s.s_key_3 : s.g_connect_key12,
-        style: AppTypography.body.copyWith(
+        style: AppTypography.titleLg.copyWith(
           fontWeight: FontWeight.w600,
           color: AppColorTokens.of(context).textPrimary,
         ),
@@ -265,15 +313,18 @@ class _WalletConnectAlertWidgetState
     ]);
   }
 
-  /// Build labeled data rows with dividers between them.
+  /// Build labeled data rows.
   Widget _buildDataRows(BuildContext context, List<(String, String)> fields) {
     final children = <Widget>[];
     for (var i = 0; i < fields.length; i++) {
-      if (i > 0) children.add(_divider(context));
       final (label, key) = fields[i];
       children.add(
         _itemWidget(context, label, widget.actionDataMap[key] ?? ''),
       );
+    }
+    final amount = walletConnectCallAmount(widget.actionDataMap);
+    if (amount != null) {
+      children.insert(1, _itemWidget(context, S.of(context).g_key_44, amount));
     }
     return Column(children: children);
   }
@@ -316,35 +367,23 @@ class _WalletConnectAlertWidgetState
     return Container(
       width: double.infinity,
       padding: EdgeInsets.only(
-        bottom: 18.0,
-        top: AppSpacing.space4,
+        bottom: AppSpacing.space8,
+        top: AppSpacing.space6,
         left: AppSpacing.space8,
         right: AppSpacing.space8,
-      ),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgBase,
-        border: Border(
-          top: BorderSide(color: AppColorTokens.of(context).border, width: 1),
-        ),
       ),
       child: Row(
         children: [
           Expanded(
-            child: SizedBox(
-              height: AppTouch.target,
-              child: AppButton(
-                label: cancelLabel,
-                variant: AppButtonVariant.secondary,
-                onPressed: onCancel,
-              ),
+            child: AppButton(
+              label: cancelLabel,
+              variant: AppButtonVariant.secondary,
+              onPressed: onCancel,
             ),
           ),
-          SizedBox(width: AppSpacing.space4),
+          SizedBox(width: AppSpacing.space6),
           Expanded(
-            child: SizedBox(
-              height: AppTouch.target,
-              child: AppButton(label: confirmLabel, onPressed: onConfirm),
-            ),
+            child: AppButton(label: confirmLabel, onPressed: onConfirm),
           ),
         ],
       ),
@@ -352,13 +391,6 @@ class _WalletConnectAlertWidgetState
   }
 
   // ── Shared helpers ────────────────────────────────────────────────────────────
-
-  Widget _divider(BuildContext context) => Divider(
-    height: 0.5,
-    indent: AppSpacing.space8,
-    endIndent: AppSpacing.space8,
-    color: AppColorTokens.of(context).border,
-  );
 
   Widget _itemWidget(BuildContext context, String title, String value) {
     return Container(
@@ -371,18 +403,15 @@ class _WalletConnectAlertWidgetState
         children: [
           Text(
             title,
-            style: AppTypography.body.copyWith(
-              color: AppColorTokens.resolve(
-                context,
-                AppThemeKeys.ff888888.name,
-              ),
+            style: AppTypography.bodySm.copyWith(
+              color: AppColorTokens.of(context).textSecondary,
             ),
           ),
           SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Text(
               value,
-              style: AppTypography.body.copyWith(
+              style: AppTypography.bodySm.copyWith(
                 color: AppColorTokens.of(context).textPrimary,
               ),
               maxLines: 5,

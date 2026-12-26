@@ -4,7 +4,6 @@ import 'package:n42_wallet/features/mining_v1/pages/mining_settings.dart';
 import 'package:n42_wallet/features/mining_v1/pages/summary_page.dart';
 import 'package:n42_wallet/features/mining_v1/pages/today_mining_page.dart';
 import 'package:n42_wallet/features/mining_v1/provider/mining_v1_providers.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
 import 'package:n42_wallet/features/widgets/app_home_top_bar.dart';
@@ -37,6 +36,8 @@ class _MiningIndexState extends State<MiningIndex>
     super.initState();
     _tabController = TabController(length: tabs.length, vsync: this);
     _tabController.addListener(() {
+      // Fires again when the swipe settles; only a new index needs a build.
+      if (selectIndex == _tabController.index) return;
       setState(() {
         selectIndex = _tabController.index;
       });
@@ -117,10 +118,10 @@ class _MiningIndexState extends State<MiningIndex>
               Container(
                 alignment: Alignment.center,
                 padding: EdgeInsets.all(AppSpacing.space8),
-                margin: EdgeInsets.only(top: AppSpacing.space8),
+                margin: EdgeInsets.all(AppSpacing.space8),
                 decoration: BoxDecoration(
                   color: AppColorTokens.of(context).dangerBg,
-                  borderRadius: AppRadius.brSm,
+                  borderRadius: AppRadius.brLg,
                 ),
                 child: Text(
                   S.of(context).g_mining_key_74,
@@ -158,17 +159,14 @@ class _MiningIndexState extends State<MiningIndex>
                   decoration: BoxDecoration(
                     borderRadius: AppRadius.brXl,
                     color: isSelected
-                        ? AppColorTokens.of(context).brand
+                        ? AppColorTokens.of(context).brandFill
                         : AppColorTokens.of(context).bgSurface,
                   ),
                   child: Text(
                     tabs[i],
                     style: TextStyle(
                       color: isSelected
-                          ? AppColorTokens.resolve(
-                              context,
-                              AppThemeKeys.mainWhiteColor.name,
-                            )
+                          ? AppColorTokens.of(context).onBrandFill
                           : AppColorTokens.of(context).textSubtitle,
                     ),
                   ),

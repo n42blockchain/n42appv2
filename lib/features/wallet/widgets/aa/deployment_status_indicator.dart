@@ -25,8 +25,8 @@ class DeploymentStatusIndicator extends StatelessWidget {
     final leading = _buildStatusIcon(context);
     if (!showLabel) {
       return Container(
-        width: AppSpacing.space6,
-        height: AppSpacing.space6,
+        width: 24.0,
+        height: 24.0,
         decoration: BoxDecoration(
           color: _getStatusColor(context).withValues(alpha: 0.12),
           borderRadius: AppRadius.brPill,
@@ -54,13 +54,13 @@ class DeploymentStatusIndicator extends StatelessWidget {
       case SmartAccountState.notDeployed:
         return Icon(
           Icons.radio_button_unchecked,
-          size: AppSpacing.space4,
+          size: 12.0,
           color: _getStatusColor(context),
         );
       case SmartAccountState.deploying:
         return SizedBox(
-          width: AppSpacing.space4,
-          height: AppSpacing.space4,
+          width: 12.0,
+          height: 12.0,
           child: CircularProgressIndicator(
             strokeWidth: 2,
             valueColor: AlwaysStoppedAnimation(_getStatusColor(context)),
@@ -69,15 +69,11 @@ class DeploymentStatusIndicator extends StatelessWidget {
       case SmartAccountState.deployed:
         return Icon(
           Icons.check_circle,
-          size: AppSpacing.space4,
+          size: 12.0,
           color: _getStatusColor(context),
         );
       case SmartAccountState.error:
-        return Icon(
-          Icons.error,
-          size: AppSpacing.space4,
-          color: _getStatusColor(context),
-        );
+        return Icon(Icons.error, size: 12.0, color: _getStatusColor(context));
     }
   }
 

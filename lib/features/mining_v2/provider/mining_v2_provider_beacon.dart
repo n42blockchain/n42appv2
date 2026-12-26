@@ -186,9 +186,14 @@ mixin _MiningBeaconMixin on _MiningStateMixin {
     withdrawalTimer = null;
   }
 
+  /// The wallet whose rewards are being loaded.
+  String? _rewardsOwner;
+
   @override
   Future<void> getMiningWithdrawalsDaily() async {
-    if (isLoading7DayData) return;
+    // Only a load for the same wallet makes this one redundant.
+    if (isLoading7DayData && _rewardsOwner == address) return;
+    final owner = _rewardsOwner = address;
     final DateTime today = DateTime.now();
     final DateTime tomorrow = today.add(const Duration(days: 1));
     final DateTime yesterday = today.add(const Duration(days: -1));
@@ -199,8 +204,9 @@ mixin _MiningBeaconMixin on _MiningStateMixin {
     try {
       MessageModel rmm = await mining.getMiningWithdrawalsDaily(
         tomorrowStr[0],
-        address ?? "",
+        owner ?? "",
       );
+      if (address != owner) return;
       if (rmm.error == false) {
         taskList = rmm.data;
         final List<String> todayStr = _getTimeFormat(today);
@@ -221,16 +227,19 @@ mixin _MiningBeaconMixin on _MiningStateMixin {
       }
 
       MessageModel rmms = await mining.getMiningWithdrawalsDailySummary(
-        address ?? "",
+        owner ?? "",
       );
+      if (address != owner) return;
       if (rmms.error == false) {
         miningTotalRevenue = toEther(rmms.data, 18).toDouble();
       }
     } catch (e, st) {
       AppLogger.w('MiningBeacon', 'getMiningWithdrawalsDaily: $e\n$st');
     } finally {
-      isLoading7DayData = false;
-      notifyListeners();
+      if (_rewardsOwner == owner) {
+        isLoading7DayData = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -242,6 +251,7 @@ mixin _MiningBeaconMixin on _MiningStateMixin {
   }
 
   void _get7DaysValue(DateTime date) {
+    barChartTitle = [];
     for (int i = 0; i < kMiningHistoryDays; i++) {
       DateTime d1 = date.add(Duration(days: -(6 - i)));
       final List<String> d1Str = _getTimeFormat(d1);
@@ -283,7 +293,7 @@ mixin _MiningBeaconMixin on _MiningStateMixin {
             S.current.g_mining_key_23,
             "${barChartValues[i].toInt()}",
             S.current.g_mining_key_13,
-            "${toEther(barChartValues2[i], 16)} ${CoinType.N.name}",
+            "${toEther(barChartValues2[i], 18)} ${CoinType.N.name}",
           ],
           styles: [normalStyle, boldStyle, normalStyle, boldStyle],
         ),

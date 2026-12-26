@@ -11,6 +11,7 @@ import 'package:n42_wallet/features/wallet/widgets/aa/batch_operation_item.dart'
 import 'package:n42_wallet/features/wallet/widgets/aa/aa_gas_estimate_card.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/paymaster_option_card.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 
 /// AA 批量交易页面的主体 UI
 ///
@@ -68,28 +69,31 @@ class AABatchTransactionBody extends StatelessWidget {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.all(AppSpacing.space6),
+                padding: EdgeInsets.all(AppSpacing.space8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _buildInfoCard(context),
-                    SizedBox(height: AppSpacing.space6),
+                    SizedBox(height: AppSpacing.space12),
                     _buildOperationsList(context),
-                    SizedBox(height: AppSpacing.space4),
+                    SizedBox(height: AppSpacing.space6),
                     _buildAddButton(context),
                     if (operations.isNotEmpty) ...[
-                      SizedBox(height: AppSpacing.space4),
                       _buildSaveTemplateButton(context),
-                      SizedBox(height: AppSpacing.space6),
+                      SizedBox(height: AppSpacing.space8),
+                      SectionTitle(S.of(context).g_key_aa_gas_payment),
                       _buildPaymasterSection(context),
                       SizedBox(height: AppSpacing.space6),
                       _buildGasSection(context),
                       if (estimateError != null) ...[
-                        SizedBox(height: AppSpacing.space2),
-                        _buildEstimateErrorRow(context),
+                        SizedBox(height: AppSpacing.space6),
+                        SectionNote(
+                          estimateError!,
+                          tone: AppColorTokens.of(context).warning,
+                          icon: Icons.warning_amber_rounded,
+                        ),
                       ],
                     ],
-                    SizedBox(height: AppSpacing.space6),
                   ],
                 ),
               ),
@@ -102,69 +106,39 @@ class AABatchTransactionBody extends StatelessWidget {
   }
 
   Widget _buildInfoCard(BuildContext context) {
-    final c = AppColorTokens.of(context);
-    return AppCard(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.layers, size: AppSpacing.space6, color: c.warning),
-              SizedBox(width: AppSpacing.space4),
-              Flexible(
-                child: Text(
-                  S.of(context).g_key_aa_batch_transaction,
-                  style: AppTypography.body.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppColorTokens.of(context).textPrimary,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
+    final s = S.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          s.g_key_aa_batch_description,
+          style: AppTypography.subheadline.copyWith(
+            color: AppColorTokens.of(context).textSecondary,
           ),
-          SizedBox(height: AppSpacing.space4),
-          Text(
-            S.of(context).g_key_aa_batch_description,
-            style: AppTypography.caption.copyWith(
-              color: AppColorTokens.of(context).textSubtitle,
-            ),
-          ),
-          SizedBox(height: AppSpacing.space4),
-          _buildFeatureRow(
-            context,
-            Icons.savings,
-            S.of(context).g_key_aa_batch_save_gas,
-          ),
-          _buildFeatureRow(
-            context,
-            Icons.bolt,
-            S.of(context).g_key_aa_batch_atomic,
-          ),
-        ],
-      ),
+        ),
+        SizedBox(height: AppSpacing.space6),
+        _buildFeatureRow(
+          context,
+          Icons.savings_outlined,
+          s.g_key_aa_batch_save_gas,
+        ),
+        _buildFeatureRow(context, Icons.bolt, s.g_key_aa_batch_atomic),
+      ],
     );
   }
 
   Widget _buildFeatureRow(BuildContext context, IconData icon, String text) {
+    final c = AppColorTokens.of(context);
     return Padding(
-      padding: EdgeInsets.only(bottom: AppSpacing.space2),
+      padding: EdgeInsets.only(bottom: AppSpacing.space4),
       child: Row(
         children: [
-          Icon(
-            icon,
-            size: AppSpacing.space4,
-            color: AppColorTokens.of(context).warning,
-          ),
-          SizedBox(width: AppSpacing.space2),
-          Flexible(
+          Icon(icon, size: 20, color: c.brandOnTint),
+          SizedBox(width: AppSpacing.space6),
+          Expanded(
             child: Text(
               text,
-              style: AppTypography.caption.copyWith(
-                color: AppColorTokens.of(context).textSubtitle,
-              ),
-              overflow: TextOverflow.ellipsis,
+              style: AppTypography.subheadline.copyWith(color: c.textPrimary),
             ),
           ),
         ],
@@ -187,34 +161,25 @@ class AABatchTransactionBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        SectionTitle(
+          '${S.of(context).g_key_aa_operations} (${operations.length})',
+          trailing: AppButton(
+            label: S.of(context).g_key_batch_clear_all,
+            variant: AppButtonVariant.text,
+            expand: false,
+            onPressed: onClearAll,
+          ),
+        ),
+        SectionGroup(
           children: [
-            Flexible(
-              child: Text(
-                '${S.of(context).g_key_aa_operations} (${operations.length})',
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.bodySm.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColorTokens.of(context).textPrimary,
-                ),
+            for (final (i, operation) in operations.indexed)
+              BatchOperationItem(
+                operation: operation,
+                index: i,
+                onRemove: () => onRemoveOperation(i),
               ),
-            ),
-            AppButton(
-              label: S.of(context).g_key_batch_clear_all,
-              variant: AppButtonVariant.text,
-              expand: false,
-              onPressed: onClearAll,
-            ),
           ],
         ),
-        SizedBox(height: AppSpacing.space4),
-        for (int i = 0; i < operations.length; i++)
-          BatchOperationItem(
-            operation: operations[i],
-            index: i,
-            onRemove: () => onRemoveOperation(i),
-          ),
       ],
     );
   }
@@ -239,11 +204,14 @@ class AABatchTransactionBody extends StatelessWidget {
   }
 
   Widget _buildPaymasterSection(BuildContext context) {
-    // The card owns the tap so its ink stays visible.
-    return PaymasterOptionCard(
-      option: selectedPaymaster,
-      isSelected: true,
-      onTap: onShowPaymaster,
+    return SectionGroup(
+      children: [
+        PaymasterOptionCard(
+          option: selectedPaymaster,
+          isSelected: true,
+          onTap: onShowPaymaster,
+        ),
+      ],
     );
   }
 
@@ -254,53 +222,16 @@ class AABatchTransactionBody extends StatelessWidget {
     cost: gasCost,
   );
 
-  Widget _buildEstimateErrorRow(BuildContext context) {
-    return Row(
-      children: [
-        Icon(
-          Icons.warning_amber_rounded,
-          color: AppColorTokens.of(context).warning,
-          size: 16,
-        ),
-        SizedBox(width: AppSpacing.space2),
-        Expanded(
-          child: Text(
-            estimateError!,
-            style: AppTypography.captionSm.copyWith(
-              color: AppColorTokens.of(context).warning,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildBottomBar(BuildContext context) {
     final canSend = operations.isNotEmpty && !isEstimating && !isSending;
 
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        boxShadow: [
-          BoxShadow(
-            color: AppColorTokens.shadow.withValues(alpha: 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        child: AppButton(
-          label: isSending
-              ? S.of(context).g_key_aa_batch_submitting
-              : '${S.of(context).g_key_aa_execute_batch} (${operations.length})',
-          variant: AppButtonVariant.warning,
-          onPressed: canSend ? onSendBatch : null,
-          loading: isSending,
-        ),
+    return PageActionBar(
+      child: AppButton(
+        label: isSending
+            ? S.of(context).g_key_aa_batch_submitting
+            : '${S.of(context).g_key_aa_execute_batch} (${operations.length})',
+        onPressed: canSend ? onSendBatch : null,
+        loading: isSending,
       ),
     );
   }

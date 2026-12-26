@@ -51,6 +51,8 @@ class _WalletAggregateDetailPageState
     final aggregate = this.aggregate;
     final wallet = ref.watch(wapBridgeProvider);
     final s = S.of(context);
+    final c = AppColorTokens.of(context);
+    final secondary = AppTypography.footnote.copyWith(color: c.textSecondary);
     final active =
         aggregate != null &&
         wallet.isWalletReady &&
@@ -105,30 +107,40 @@ class _WalletAggregateDetailPageState
                 padding: EdgeInsets.all(AppSpacing.space8),
                 children: [
                   Text(
-                    s.g_aggregate_network_balances,
-                    style: AppTypography.title,
-                  ),
-                  SizedBox(height: AppSpacing.space4),
-                  Text(
                     !complete
                         ? s.g_aggregate_known_balance
                         : s.g_key_nft_balance,
-                    style: AppTypography.caption,
+                    textAlign: TextAlign.center,
+                    style: secondary,
+                  ),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: SelectableText(
+                      !hasKnownBalance
+                          ? '—'
+                          : '${aggregate.balanceStringForAddresses(currentAddresses)} ${aggregate.tokenConfig.symbol}',
+                      key: const ValueKey('aggregate_total'),
+                      maxLines: 1,
+                      style: AppTypography.hero.copyWith(color: c.textPrimary),
+                    ),
                   ),
                   SizedBox(height: AppSpacing.space2),
-                  SelectableText(
-                    !hasKnownBalance
-                        ? '—'
-                        : '${aggregate.balanceStringForAddresses(currentAddresses)} ${aggregate.tokenConfig.symbol}',
-                    key: const ValueKey('aggregate_total'),
-                    style: AppTypography.titleLg,
-                  ),
-                  SizedBox(height: AppSpacing.space4),
                   Text(
                     s.g_aggregate_mainnet_note,
-                    style: AppTypography.caption,
+                    textAlign: TextAlign.center,
+                    style: secondary,
                   ),
-                  SizedBox(height: AppSpacing.space8),
+                  SizedBox(height: AppSpacing.space12),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      s.g_aggregate_network_balances,
+                      style: AppTypography.headline.copyWith(
+                        color: c.textPrimary,
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: AppSpacing.space6),
                   for (final config in aggregate.tokenConfig.chains)
                     _NetworkBalance(
                       aggregate: aggregate,
@@ -158,6 +170,8 @@ class _NetworkBalance extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
+    final c = AppColorTokens.of(context);
+    final secondary = AppTypography.footnote.copyWith(color: c.textSecondary);
     final status = aggregate.statusFor(config.chainSymbol);
     final chain = wallet.aggregateMainChain(aggregate, config.chainSymbol);
     final stored = aggregate.getChainBalance(config.chainSymbol);
@@ -177,17 +191,29 @@ class _NetworkBalance extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(bottom: AppSpacing.space6),
       child: AppCard(
-        padding: EdgeInsets.all(AppSpacing.space6),
+        padding: EdgeInsets.all(AppSpacing.space8),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(config.chainSymbol, style: AppTypography.bodyStrong),
-            SizedBox(height: AppSpacing.space6),
-            SelectableText(
-              balance == null
-                  ? '—'
-                  : '${bigIntToDecimalString(balance.balance, balance.decimals)} ${aggregate.tokenConfig.symbol}',
-              key: ValueKey('aggregate_balance_${config.chainSymbol}'),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: AppSpacing.space8,
+              children: [
+                Text(
+                  config.chainSymbol,
+                  style: AppTypography.headline.copyWith(color: c.textPrimary),
+                ),
+                SelectableText(
+                  balance == null
+                      ? '—'
+                      : '${bigIntToDecimalString(balance.balance, balance.decimals)} ${aggregate.tokenConfig.symbol}',
+                  key: ValueKey('aggregate_balance_${config.chainSymbol}'),
+                  style: AppTypography.headline.copyWith(
+                    color: c.textPrimary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
             ),
             if (label.isNotEmpty)
               Padding(
@@ -195,19 +221,23 @@ class _NetworkBalance extends StatelessWidget {
                 child: Text(
                   label,
                   key: ValueKey('aggregate_status_${config.chainSymbol}'),
-                  style: AppTypography.caption,
+                  style: secondary,
                 ),
               ),
             SizedBox(height: AppSpacing.space6),
-            Text(s.g_key_nft_contract, style: AppTypography.captionSm),
-            SelectableText(config.contract, style: AppTypography.caption),
+            Text(s.g_key_nft_contract, style: secondary),
+            SelectableText(
+              config.contract,
+              style: secondary.copyWith(color: c.textPrimary),
+            ),
             if (chain != null) ...[
               SizedBox(height: AppSpacing.space4),
-              Text(s.g_key_address, style: AppTypography.captionSm),
+              Text(s.g_key_address, style: secondary),
               SelectableText(
                 chain.address.toString(),
-                style: AppTypography.caption,
+                style: secondary.copyWith(color: c.textPrimary),
               ),
+              SizedBox(height: AppSpacing.space2),
               Wrap(
                 spacing: AppSpacing.space4,
                 children: [

@@ -35,12 +35,11 @@ mixin BridgeHomeSectionsMixin
       children: [
         Text(
           S.of(context).g_key_bridge_route,
-          style: AppTypography.body.copyWith(
-            fontWeight: FontWeight.w600,
+          style: AppTypography.headline.copyWith(
             color: AppColorTokens.of(context).textPrimary,
           ),
         ),
-        SizedBox(height: AppSpacing.space4),
+        SizedBox(height: AppSpacing.space6),
         ...response.routes.map((r) => _buildRouteCard(context, provider, r)),
       ],
     );
@@ -54,7 +53,6 @@ mixin BridgeHomeSectionsMixin
   ) {
     final isSelected = provider.selectedRoute?.id == route.id;
     final c = AppColorTokens.of(context);
-    final selectedColor = c.brand;
 
     // 标签优先级：RECOMMENDED > FASTEST > CHEAPEST
     AppBadgeTone? tagTone;
@@ -88,12 +86,10 @@ mixin BridgeHomeSectionsMixin
         padding: EdgeInsets.zero,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: EdgeInsets.all(AppSpacing.space4),
+          padding: EdgeInsets.all(AppSpacing.space8),
           decoration: BoxDecoration(
             borderRadius: AppRadius.brXl,
-            color: isSelected
-                ? selectedColor.withValues(alpha: 0.08)
-                : Colors.transparent,
+            color: isSelected ? c.brandSubtle : Colors.transparent,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,19 +102,20 @@ mixin BridgeHomeSectionsMixin
                       borderRadius: AppRadius.brSm,
                       child: Image.network(
                         route.steps.first.toolLogoUri,
-                        width: AppSpacing.space8,
-                        height: AppSpacing.space8,
+                        width: 20,
+                        height: 20,
+                        cacheWidth: 60,
                         errorBuilder: (ctx, err, stack) =>
-                            Icon(Icons.link, size: AppSpacing.space8),
+                            Icon(Icons.link, size: 20, color: c.textSecondary),
                       ),
                     )
                   else
-                    Icon(Icons.link, size: AppSpacing.space8),
-                  SizedBox(width: AppSpacing.space2),
+                    Icon(Icons.link, size: 20, color: c.textSecondary),
+                  SizedBox(width: AppSpacing.space4),
                   Expanded(
                     child: Text(
                       protocols.isNotEmpty ? protocols : route.id,
-                      style: AppTypography.body.copyWith(
+                      style: AppTypography.bodySm.copyWith(
                         fontWeight: FontWeight.w600,
                         color: AppColorTokens.of(context).textPrimary,
                       ),
@@ -130,19 +127,20 @@ mixin BridgeHomeSectionsMixin
                     AppBadge(label: tagLabel, tone: tagTone),
                   if (isSelected)
                     Padding(
-                      padding: EdgeInsets.only(left: AppSpacing.space2),
+                      padding: EdgeInsets.only(left: AppSpacing.space4),
                       child: Icon(
                         Icons.check_circle,
-                        color: selectedColor,
-                        size: AppSpacing.space8,
+                        color: c.brandOnTint,
+                        size: 20,
                       ),
                     ),
                 ],
               ),
 
-              SizedBox(height: AppSpacing.space4),
+              SizedBox(height: AppSpacing.space6),
 
               Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Expanded(
                     child: Column(
@@ -150,22 +148,23 @@ mixin BridgeHomeSectionsMixin
                       children: [
                         Text(
                           S.of(context).g_key_bridge_estimated_receive,
-                          style: AppTypography.caption.copyWith(
-                            color: AppColorTokens.of(context).textSubtitle,
+                          style: AppTypography.footnote.copyWith(
+                            color: c.textSecondary,
                           ),
                         ),
                         SizedBox(height: AppSpacing.space2),
                         Text(
                           '$receiveAmt ${provider.toToken?.symbol ?? ''}',
-                          style: AppTypography.body.copyWith(
+                          style: AppTypography.titleLg.copyWith(
                             fontWeight: FontWeight.w600,
                             color: AppColorTokens.of(context).textPrimary,
                           ),
                         ),
                         Text(
-                          'Min: $minReceive ${provider.toToken?.symbol ?? ''}',
-                          style: AppTypography.caption.copyWith(
-                            color: AppColorTokens.of(context).textSubtitle,
+                          '${S.of(context).g_key_dex_min_received} '
+                          '$minReceive ${provider.toToken?.symbol ?? ''}',
+                          style: AppTypography.footnote.copyWith(
+                            color: c.textSecondary,
                           ),
                         ),
                       ],
@@ -181,7 +180,13 @@ mixin BridgeHomeSectionsMixin
                         gasCost,
                       ),
                       SizedBox(height: AppSpacing.space2),
-                      _infoChip(context, Icons.access_time, '~$minutes min'),
+                      _infoChip(
+                        context,
+                        Icons.access_time,
+                        minutes > 0
+                            ? '~${S.of(context).g_pred_minutes(minutes)}'
+                            : '—',
+                      ),
                     ],
                   ),
                 ],
@@ -204,8 +209,8 @@ mixin BridgeHomeSectionsMixin
                       ),
                       child: Text(
                         '${step.fromToken.symbol} → ${step.toToken.symbol} via ${step.toolName}',
-                        style: AppTypography.captionSm.copyWith(
-                          color: AppColorTokens.of(context).textSubtitle,
+                        style: AppTypography.footnote.copyWith(
+                          color: c.textSecondary,
                         ),
                       ),
                     );
@@ -223,16 +228,12 @@ mixin BridgeHomeSectionsMixin
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          icon,
-          size: AppSpacing.space6,
-          color: AppColorTokens.of(context).textSubtitle,
-        ),
+        Icon(icon, size: 14, color: AppColorTokens.of(context).textSecondary),
         SizedBox(width: AppSpacing.space2),
         Text(
           text,
-          style: AppTypography.caption.copyWith(
-            color: AppColorTokens.of(context).textSubtitle,
+          style: AppTypography.footnote.copyWith(
+            color: AppColorTokens.of(context).textSecondary,
           ),
         ),
       ],
@@ -241,24 +242,43 @@ mixin BridgeHomeSectionsMixin
 
   // ─── 错误信息 ────────────────────────────────────────────────────────────────
 
+  /// An empty route list explains itself in the routes section.
+  bool hasVisibleError(BridgeProvider provider) =>
+      provider.errorMessage != null &&
+      provider.quoteResponse?.hasRoutes != false;
+
+  /// Provider messages are fixed English text; show the localized meaning.
+  String _errorText(BuildContext context, BridgeProvider provider) {
+    final s = S.of(context);
+    final message = provider.errorMessage!;
+    return switch (message) {
+      'Failed to get quote' => s.g_key_dex_quote_failed,
+      'Invalid amount' || 'Invalid amount format' => s.g_ui3_invalid_amount,
+      'Bridge selection changed' => s.g_audit_quote_changed,
+      _ when provider.quoteResponse == null =>
+        '${s.g_key_dex_quote_failed} · $message',
+      _ => message,
+    };
+  }
+
   Widget buildErrorMessage(BuildContext context, BridgeProvider provider) {
     final c = AppColorTokens.of(context);
+    final color = c.textOnTintOf(c.danger);
     return Container(
-      margin: EdgeInsets.only(top: AppSpacing.space4),
       padding: EdgeInsets.all(AppSpacing.space6),
       decoration: BoxDecoration(
         color: c.dangerBg,
-        borderRadius: AppRadius.brMd,
+        borderRadius: AppRadius.brLg,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.error_outline, color: c.danger, size: AppSpacing.space8),
+          Icon(Icons.error_outline, color: color, size: 18),
           SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Text(
-              provider.errorMessage!,
-              style: AppTypography.bodySm.copyWith(color: c.danger),
+              _errorText(context, provider),
+              style: AppTypography.bodySm.copyWith(color: color),
             ),
           ),
         ],
@@ -266,11 +286,76 @@ mixin BridgeHomeSectionsMixin
     );
   }
 
+  /// Before the chain list arrives there is nothing to fill in.
+  Widget buildChainsPlaceholder(BuildContext context, BridgeProvider provider) {
+    if (provider.state == BridgeState.error) {
+      return Padding(
+        padding: EdgeInsets.only(top: AppSpacing.space16),
+        child: AppEmptyState(
+          icon: Icons.cloud_off_outlined,
+          title: S.of(context).g_key_5,
+          message: S.of(context).g_iap_check_network,
+          action: AppButton(
+            label: S.of(context).g_key_retry,
+            expand: false,
+            onPressed: provider.loadChains,
+          ),
+        ),
+      );
+    }
+    return Semantics(
+      label: S.of(context).g_key_106,
+      child: AppCard(
+        padding: EdgeInsets.all(AppSpacing.space8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < 2; i++) ...[
+              _skeletonBar(context, 130, 28),
+              SizedBox(height: AppSpacing.space6),
+              _skeletonBar(context, 180, 32),
+              if (i == 0) SizedBox(height: AppSpacing.space16),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget buildRouteSkeleton(BuildContext context) => Semantics(
+    label: S.of(context).g_key_106,
+    child: AppCard(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _skeletonBar(context, 90, 16),
+          SizedBox(height: AppSpacing.space6),
+          _skeletonBar(context, 170, 26),
+          SizedBox(height: AppSpacing.space4),
+          _skeletonBar(context, 130, 14),
+        ],
+      ),
+    ),
+  );
+
+  Widget _skeletonBar(BuildContext context, double width, double height) =>
+      Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          color: AppColorTokens.of(context).disabledBg,
+          borderRadius: AppRadius.brSm,
+        ),
+      );
+
   // ─── 底部按钮 ────────────────────────────────────────────────────────────────
 
   Widget buildBottomButton(BuildContext context, BridgeProvider provider) {
     final isLoading =
         provider.state == BridgeState.loadingQuotes ||
+        provider.state == BridgeState.approving ||
+        provider.state == BridgeState.loadingTransaction ||
         provider.state == BridgeState.executing;
 
     final canGetQuote =
@@ -282,6 +367,8 @@ mixin BridgeHomeSectionsMixin
 
     final canExecute = provider.selectedRoute != null;
 
+    if (provider.chains.isEmpty) return const SizedBox.shrink();
+
     final c = AppColorTokens.of(context);
     return Container(
       padding: EdgeInsets.fromLTRB(
@@ -290,12 +377,7 @@ mixin BridgeHomeSectionsMixin
         AppSpacing.space8,
         AppSpacing.space4,
       ),
-      decoration: BoxDecoration(
-        color: c.bgBase,
-        border: Border(
-          top: BorderSide(color: c.border.withAlpha(60), width: 0.5),
-        ),
-      ),
+      color: c.bgBase,
       child: AppButton(
         label: isLoading
             ? '${S.of(context).g_key_106}...'
@@ -303,7 +385,7 @@ mixin BridgeHomeSectionsMixin
             ? S.of(context).g_key_bridge_title
             : S.of(context).g_key_bridge_get_quote,
         loading: isLoading,
-        onPressed: isLoading
+        onPressed: isLoading || !canGetQuote
             ? null
             : () => onButtonPressed(context, provider, canGetQuote, canExecute),
       ),

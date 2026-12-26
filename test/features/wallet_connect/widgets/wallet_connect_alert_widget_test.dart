@@ -113,6 +113,19 @@ void main() {
     },
   );
 
+  testWidgets('a contract call shows the native amount it carries', (
+    tester,
+  ) async {
+    await openSheet(tester, {
+      ...request(true),
+      'data': '0x12345678',
+      'value': '0x14d1120d7b160000', // 1.5 * 10^18
+    });
+    expect(find.text(S.current.g_key_44), findsOneWidget);
+    expect(find.text('1.5'), findsOneWidget);
+    expect(find.text('dapp.example.test'), findsOneWidget);
+  });
+
   for (final transaction in [false, true]) {
     for (final confirm in [false, true]) {
       testWidgets(

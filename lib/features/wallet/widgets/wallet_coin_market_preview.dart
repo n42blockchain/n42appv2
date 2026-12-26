@@ -80,13 +80,20 @@ class _WalletCoinMarketPreviewState extends State<WalletCoinMarketPreview> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading || _prices.length < 2) return const SizedBox.shrink();
-
-    final textColor = AppColorTokens.of(context).textPrimary;
-    final subtitleColor = AppColorTokens.of(context).textSubtitle;
-    final isUp = widget.priceChange24h >= 0;
     final c = AppColorTokens.of(context);
-    final trendColor = isUp ? c.success : c.danger;
+    final trendColor = widget.priceChange24h >= 0 ? c.success : c.danger;
+    // The card keeps one height while the chart loads, so the transactions
+    // below it do not jump. A failed chart only hides the line.
+    final Widget chart = _loading
+        ? DecoratedBox(
+            decoration: BoxDecoration(
+              color: c.disabledBg,
+              borderRadius: AppRadius.brMd,
+            ),
+          )
+        : _prices.length < 2
+        ? const SizedBox.shrink()
+        : RepaintBoundary(child: _buildSparkline(trendColor));
 
     return Padding(
       padding: EdgeInsets.symmetric(
@@ -95,32 +102,34 @@ class _WalletCoinMarketPreviewState extends State<WalletCoinMarketPreview> {
       ),
       child: AppCard(
         onTap: _navigateToMarketCoinInfo,
-        padding: EdgeInsets.all(AppSpacing.space6),
+        padding: EdgeInsets.all(AppSpacing.space8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Row 1: Sparkline + 24h change badge
             Row(
               children: [
-                Expanded(child: _buildSparkline(trendColor)),
-                SizedBox(width: AppSpacing.space4),
+                Expanded(
+                  child: Text(
+                    S.of(context).g_ui_view_market,
+                    style: AppTypography.headline.copyWith(
+                      color: c.textPrimary,
+                    ),
+                  ),
+                ),
                 _buildChangeBadge(),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: c.textSecondary,
+                ),
               ],
             ),
+            if (_loading || _prices.length >= 2) ...[
+              SizedBox(height: AppSpacing.space6),
+              SizedBox(height: 40, width: double.infinity, child: chart),
+            ],
             SizedBox(height: AppSpacing.space6),
-            // Row 2: Market Cap | 24h Volume
-            _buildMetricsRow(subtitleColor, textColor),
-            SizedBox(height: AppSpacing.space2),
-            // Bottom: link
-            Align(
-              alignment: Alignment.centerRight,
-              child: AppButton(
-                label: S.of(context).g_ui_view_market,
-                variant: AppButtonVariant.text,
-                expand: false,
-                onPressed: _navigateToMarketCoinInfo,
-              ),
-            ),
+            _buildMetricsRow(c.textSecondary, c.textPrimary),
           ],
         ),
       ),
@@ -132,35 +141,32 @@ class _WalletCoinMarketPreviewState extends State<WalletCoinMarketPreview> {
     final maxY = _prices.reduce((a, b) => a > b ? a : b);
     final padding = (maxY - minY) * 0.1 + 0.001;
 
-    return SizedBox(
-      height: 30.0,
-      child: LineChart(
-        LineChartData(
-          minY: minY - padding,
-          maxY: maxY + padding,
-          gridData: const FlGridData(show: false),
-          titlesData: const FlTitlesData(show: false),
-          borderData: FlBorderData(show: false),
-          lineTouchData: const LineTouchData(enabled: false),
-          lineBarsData: [
-            LineChartBarData(
-              spots: _prices
-                  .asMap()
-                  .entries
-                  .map((e) => FlSpot(e.key.toDouble(), e.value))
-                  .toList(),
-              isCurved: true,
-              curveSmoothness: 0.3,
-              color: trendColor,
-              barWidth: 1.5,
-              dotData: const FlDotData(show: false),
-              belowBarData: BarAreaData(
-                show: true,
-                color: trendColor.withAlpha(20),
-              ),
+    return LineChart(
+      LineChartData(
+        minY: minY - padding,
+        maxY: maxY + padding,
+        gridData: const FlGridData(show: false),
+        titlesData: const FlTitlesData(show: false),
+        borderData: FlBorderData(show: false),
+        lineTouchData: const LineTouchData(enabled: false),
+        lineBarsData: [
+          LineChartBarData(
+            spots: _prices
+                .asMap()
+                .entries
+                .map((e) => FlSpot(e.key.toDouble(), e.value))
+                .toList(),
+            isCurved: true,
+            curveSmoothness: 0.3,
+            color: trendColor,
+            barWidth: 1.5,
+            dotData: const FlDotData(show: false),
+            belowBarData: BarAreaData(
+              show: true,
+              color: trendColor.withAlpha(20),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -179,17 +185,17 @@ class _WalletCoinMarketPreviewState extends State<WalletCoinMarketPreview> {
     final marketCap = widget.marketInfo['market_cap'];
     final volume24h = widget.marketInfo['volume_24h'];
 
-    return Row(
+    return Wrap(
+      spacing: AppSpacing.space12,
+      runSpacing: AppSpacing.space4,
       children: [
-        if (marketCap != null) ...[
+        if (marketCap != null)
           _buildMetric(
             S.of(context).g_key_m_2,
             _formatLargeNumber(marketCap),
             subtitleColor,
             textColor,
           ),
-          SizedBox(width: AppSpacing.space6),
-        ],
         if (volume24h != null)
           _buildMetric(
             S.of(context).g_ui_volume_24h,
@@ -210,19 +216,10 @@ class _WalletCoinMarketPreviewState extends State<WalletCoinMarketPreview> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: AppTypography.captionSm.copyWith(
-            fontWeight: FontWeight.w400,
-            color: labelColor,
-          ),
-        ),
+        Text(label, style: AppTypography.footnote.copyWith(color: labelColor)),
         Text(
           value,
-          style: AppTypography.caption.copyWith(
-            fontWeight: FontWeight.w500,
-            color: valueColor,
-          ),
+          style: AppTypography.subheadline.copyWith(color: valueColor),
         ),
       ],
     );
@@ -235,8 +232,9 @@ class _WalletCoinMarketPreviewState extends State<WalletCoinMarketPreview> {
     } else if (value is String) {
       v = num.tryParse(value) ?? 0;
     } else {
-      return '--';
+      return '—';
     }
+    if (v <= 0) return '—';
     if (v >= 1e12) return '\$${(v / 1e12).toStringAsFixed(2)}T';
     if (v >= 1e9) return '\$${(v / 1e9).toStringAsFixed(2)}B';
     if (v >= 1e6) return '\$${(v / 1e6).toStringAsFixed(2)}M';

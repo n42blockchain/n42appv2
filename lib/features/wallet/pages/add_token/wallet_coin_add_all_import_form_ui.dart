@@ -7,11 +7,6 @@ part of 'wallet_coin_add_all.dart';
 /// Contains: addressWidget, symbolWidget, decimalWidget,
 /// _buildContractStateWidget.
 extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
-  // ── 主题色快捷取色 ──────────────────────────────────────────
-  Color _formColor(String key) => AppColorTokens.resolve(context, key);
-
-  // ── 通用组件 ────────────────────────────────────────────────
-
   /// 带标签、输入框和可选错误信息的表单行
   Widget _formField({
     required String label,
@@ -24,8 +19,7 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
     ValueChanged<String>? onChanged,
     List<Widget> trailing = const [],
   }) {
-    final Color mainText = _formColor(AppThemeKeys.mainTextColor.name);
-    final Color hintColor = _formColor(AppThemeKeys.itemSubtitleTextColor.name);
+    final c = AppColorTokens.of(context);
     // Plain style without a `height` multiplier: the non-collapsed decorator
     // handles vertical centering, and a height multiplier would offset the hint.
     final TextStyle fieldStyle = TextStyle(
@@ -33,25 +27,28 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
       fontFamily: AppTypography.headline.fontFamily,
       fontWeight: FontWeight.w400,
       letterSpacing: AppTypography.headline.letterSpacing,
-      color: mainText,
+      color: c.textPrimary,
     );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: AppTypography.body.copyWith(color: mainText)),
+        Text(
+          label,
+          style: AppTypography.footnote.copyWith(color: c.textSecondary),
+        ),
         Container(
           alignment: Alignment.center,
-          padding: EdgeInsets.only(
-            left: AppSpacing.space8,
-            right: AppSpacing.space2,
+          padding: EdgeInsetsDirectional.only(
+            start: AppSpacing.space8,
+            end: AppSpacing.space2,
           ),
-          margin: EdgeInsets.only(top: 10.0),
+          margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.all(Radius.circular(AppSpacing.space2)),
-            color: _formColor(AppThemeKeys.itemBgColor.name),
+            borderRadius: AppRadius.brLg,
+            color: c.bgSurface,
           ),
-          height: AppTouch.target,
+          constraints: const BoxConstraints(minHeight: 50),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -64,7 +61,7 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
                   keyboardType: keyboardType,
                   decoration: InputDecoration(
                     hintText: hintText,
-                    hintStyle: fieldStyle.copyWith(color: hintColor),
+                    hintStyle: fieldStyle.copyWith(color: c.textSecondary),
                     // Fill the whole grey field surface, with no decorator
                     // box drawn on top of it in any focus/error state.
                     border: InputBorder.none,
@@ -91,9 +88,7 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
             alignment: Alignment.centerLeft,
             child: Text(
               errorMessage,
-              style: AppTypography.caption.copyWith(
-                color: _formColor(AppThemeKeys.errorTextColor.name),
-              ),
+              style: AppTypography.footnote.copyWith(color: c.danger),
             ),
           ),
       ],
@@ -103,10 +98,8 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
   // ── 公共 API ────────────────────────────────────────────────
 
   Widget addressWidget() {
-    final Color blueColor = _formColor(AppThemeKeys.mainBlueColor.name);
-
     return Container(
-      margin: EdgeInsets.symmetric(vertical: AppSpacing.space8),
+      margin: EdgeInsets.symmetric(vertical: AppSpacing.space6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -128,68 +121,28 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
                 onTap: scanQR,
                 tooltip: S.of(context).g_key_4,
                 customBorder: const CircleBorder(),
-                child: Container(
-                  width: 30.0,
-                  height: 30.0,
-                  padding: EdgeInsets.all(AppSpacing.space2),
-                  child: Image.asset(
-                    "assets/wallet/scan.png",
-                    color: blueColor,
-                  ),
+                child: Icon(
+                  Icons.qr_code_scanner_rounded,
+                  size: 20,
+                  color: AppColorTokens.of(context).textPrimary,
                 ),
               ),
               // 粘贴按钮
-              // Transparent Material: the field fill would hide the Ink pill.
-              Material(
-                type: MaterialType.transparency,
-                child: InkWell(
-                  onTap: () async {
-                    final cd = await Clipboard.getData(Clipboard.kTextPlain);
-                    if (!mounted) return;
-                    final text = cd?.text;
-                    if (text != null && text != "null") {
-                      tokenEditingController.text = text;
-                      addressCheck(text);
-                      updateView();
-                    }
-                  },
-                  borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                  // 30pt pill, 44pt hit area. Ink keeps the splash visible on
-                  // the fill; brandFill carries white text at 4.5:1.
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: AppTouch.minTarget,
-                    ),
-                    child: Center(
-                      widthFactor: 1,
-                      heightFactor: 1,
-                      child: Padding(
-                        padding: EdgeInsets.only(left: AppSpacing.space2),
-                        child: Ink(
-                          height: 30.0,
-                          padding: EdgeInsets.symmetric(horizontal: 10.0),
-                          decoration: BoxDecoration(
-                            color: AppColorTokens.of(context).brandFill,
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(30.0),
-                            ),
-                          ),
-                          child: Center(
-                            widthFactor: 1,
-                            child: Text(
-                              S.of(context).g_key_166,
-                              style: AppTypography.bodySm.copyWith(
-                                color: _formColor(
-                                  AppThemeKeys.mainWhiteColor.name,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+              AppButton(
+                label: S.of(context).g_key_166,
+                variant: AppButtonVariant.text,
+                expand: false,
+                onPressed: () async {
+                  final cd = await Clipboard.getData(Clipboard.kTextPlain);
+                  if (!mounted) return;
+                  final text = cd?.text;
+                  if (text != null && text != "null") {
+                    tokenEditingController.text = text;
+                    // Same path as typing: drops the previous token's
+                    // symbol and decimals, then looks the contract up.
+                    _onContractAddressChanged(text);
+                  }
+                },
               ),
             ],
           ),
@@ -203,9 +156,16 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
   Widget _buildContractStateWidget() {
     if (_contractState.isEmpty) return const SizedBox.shrink();
 
-    final double iconSize = AppSpacing.space6;
+    const double iconSize = 16;
     final double gap = AppSpacing.space2;
-    final Color errorColor = _formColor(AppThemeKeys.errorTextColor.name);
+    final c = AppColorTokens.of(context);
+    final Color errorColor = c.danger;
+    final Color warningColor = AppContrast.ensure(c.warning, [
+      c.bgBase,
+    ], darken: Theme.of(context).brightness != Brightness.dark);
+    final Color successColor = AppContrast.ensure(c.success, [
+      c.bgBase,
+    ], darken: Theme.of(context).brightness != Brightness.dark);
 
     final content = switch (_contractState) {
       'loading' => Row(
@@ -213,53 +173,39 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
           SizedBox(
             width: AppSpacing.space6,
             height: AppSpacing.space6,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: _formColor(AppThemeKeys.mainBlueColor.name),
-            ),
+            child: CircularProgressIndicator(strokeWidth: 2, color: c.brand),
           ),
-          SizedBox(width: 6.0),
+          SizedBox(width: gap),
           Text(
             S.of(context).g_ui_token_lookup,
-            style: AppTypography.caption.copyWith(
-              color: _formColor(AppThemeKeys.itemSubtitleTextColor.name),
-            ),
+            style: AppTypography.footnote.copyWith(color: c.textSecondary),
           ),
         ],
       ),
       'found' => Row(
         children: [
-          Icon(
-            Icons.check_circle_outline,
-            color: AppColorTokens.of(context).success,
-            size: iconSize,
-          ),
+          Icon(Icons.check_circle_outline, color: successColor, size: iconSize),
           SizedBox(width: gap),
           Expanded(
             child: Text(
               S.of(context).g_ui_token_found(_contractHint),
-              style: AppTypography.caption.copyWith(
-                color: AppColorTokens.of(context).success,
-              ),
+              style: AppTypography.footnote.copyWith(color: successColor),
             ),
           ),
         ],
       ),
-      'notFound' => () {
-        final orange = _formColor(AppThemeKeys.textColorOrange.name);
-        return Row(
-          children: [
-            Icon(Icons.info_outline, color: orange, size: iconSize),
-            SizedBox(width: gap),
-            Expanded(
-              child: Text(
-                S.of(context).g_ui_token_manual,
-                style: AppTypography.caption.copyWith(color: orange),
-              ),
+      'notFound' => Row(
+        children: [
+          Icon(Icons.info_outline, color: warningColor, size: iconSize),
+          SizedBox(width: gap),
+          Expanded(
+            child: Text(
+              S.of(context).g_ui_token_manual,
+              style: AppTypography.footnote.copyWith(color: warningColor),
             ),
-          ],
-        );
-      }(),
+          ),
+        ],
+      ),
       // A failed lookup used to render nothing. When the field already has a
       // specific validation message it is shown there instead, to avoid a
       // duplicate line.
@@ -272,7 +218,7 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
                   Expanded(
                     child: Text(
                       S.of(context).g_key_error_3,
-                      style: AppTypography.caption.copyWith(color: errorColor),
+                      style: AppTypography.footnote.copyWith(color: errorColor),
                     ),
                   ),
                 ],
@@ -281,7 +227,10 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
       _ => const SizedBox.shrink(),
     };
 
-    return Padding(padding: EdgeInsets.only(top: 6.0), child: content);
+    return Padding(
+      padding: EdgeInsets.only(top: AppSpacing.space2),
+      child: content,
+    );
   }
 
   Widget symbolWidget() {
@@ -299,7 +248,7 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
 
   Widget decimalWidget() {
     return Container(
-      margin: EdgeInsets.symmetric(vertical: AppSpacing.space8),
+      margin: EdgeInsets.symmetric(vertical: AppSpacing.space6),
       child: _formField(
         label: S.of(context).g_token_m_key_8,
         controller: decimalEditingController,

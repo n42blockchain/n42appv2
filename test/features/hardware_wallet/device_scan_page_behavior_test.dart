@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/hardware_wallet/models/hardware_wallet_models.dart';
 import 'package:n42_wallet/features/hardware_wallet/pages/device_scan_page.dart';
 import 'package:n42_wallet/features/hardware_wallet/provider/hardware_wallet_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/widget_test_helpers.dart';
 
@@ -16,6 +18,7 @@ class _FakeHardwareWalletProvider extends Fake
   bool scanning = false;
   String? error;
   int scanStarts = 0;
+  int scanStops = 0;
   String? scanError;
 
   void _notify() {
@@ -51,6 +54,7 @@ class _FakeHardwareWalletProvider extends Fake
 
   @override
   Future<void> stopScan() async {
+    scanStops++;
     scanning = false;
     _notify();
   }
@@ -163,5 +167,66 @@ void main() {
     expect(find.text('Bluetooth scan failed'), findsOneWidget);
     expect(find.text('No devices found'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('leaving the page stops the scan', (tester) async {
+    await setPhoneSize(tester);
+    final provider = _FakeHardwareWalletProvider();
+    await tester.pumpWidget(
+      wrapForTest(Scaffold(body: DeviceScanPage(provider: provider))),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(provider.scanning, isTrue);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(provider.scanStops, 1);
+    expect(provider.listeners, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('leaving during the permission prompt never starts a scan', (
+    tester,
+  ) async {
+    await setPhoneSize(tester);
+    final provider = _FakeHardwareWalletProvider();
+    final permission = Completer<bool>();
+    provider.permissions = () => permission.future;
+    await tester.pumpWidget(
+      wrapForTest(Scaffold(body: DeviceScanPage(provider: provider))),
+    );
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    permission.complete(true);
+    await tester.pump();
+    expect(provider.scanStarts, 0);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a scan that times out is no longer reported as running', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    for (final name in ['hardware_wallet', 'hardware_wallet/scan']) {
+      messenger.setMockMethodCallHandler(
+        MethodChannel(name),
+        (_) async => null,
+      );
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(MethodChannel(name), null),
+      );
+    }
+    final provider = HardwareWalletProvider();
+    addTearDown(provider.dispose);
+    await provider.startScan();
+    expect(provider.isScanning, isTrue);
+
+    await tester.pump(const Duration(seconds: 16));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+    expect(provider.isScanning, isFalse);
   });
 }

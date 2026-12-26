@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:n42_wallet/core/app/app_globals.dart';
 import 'package:n42_wallet/features/component/pages/setting_share.dart';
+import 'package:n42_wallet/features/home/widgets/setting_group.dart';
 import 'package:n42_wallet/features/wallet/services/ens_service.dart';
 
 import 'package:n42_wallet/shared/domain/entities/user_info.dart';
@@ -47,60 +48,32 @@ class _PersonalSettingState extends State<PersonalSetting> {
     }
   }
 
-  // ── 样式辅助 ────────────────────────────────────────────────────
-
-  BoxDecoration get _bottomBorder => BoxDecoration(
-    border: Border(
-      bottom: BorderSide(width: 0.5, color: AppColorTokens.of(context).border),
-    ),
-  );
-
-  Widget _buildFieldLabel(String text) {
-    return Padding(
-      padding: EdgeInsets.only(top: 20.0),
-      child: Text(
-        text,
-        style: AppTypography.body.copyWith(
-          // Brand label text needs the 4.5:1 shade on the page background.
-          color: AppColorTokens.of(context).brandOnTint,
-        ),
-      ),
-    );
-  }
-
-  // ── Build ──────────────────────────────────────────────────────
-
   @override
   Widget build(BuildContext context) {
+    final hasInvite = (userInfo?.inviteCode ?? '').isNotEmpty;
+    final hasAddress = (userInfo?.walletAddr ?? '').isNotEmpty;
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBarWidget(text: S.of(context).personalInformation),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+          child: Column(
+            children: [
+              buildAvatar(),
+              SettingGroup(
+                dividerIndent: AppSpacing.space8,
                 children: [
-                  buildAvatar(),
-                  _buildFieldLabel(S.of(context).login_email),
-                  buildEmailRow(),
-                  if ((userInfo?.inviteCode ?? '').isNotEmpty) ...[
-                    _buildFieldLabel(S.of(context).g_referral_invite_code),
-                    buildInviteCodeRow(),
-                  ],
-                  _buildFieldLabel(S.of(context).g_key_uuid),
-                  buildUuidRow(),
-                  if ((userInfo?.walletAddr ?? '').isNotEmpty) ...[
-                    _buildFieldLabel(S.of(context).g_key_ens_name),
-                    buildEnsRow(),
-                  ],
+                  _buildField(S.of(context).login_email, userInfo?.email),
+                  if (hasInvite) buildInviteCodeRow(),
+                  _buildField(S.of(context).g_key_uuid, userInfo?.uuid),
+                  if (hasAddress) buildEnsRow(),
                 ],
               ),
-            ),
+              SizedBox(height: AppSpacing.space12),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

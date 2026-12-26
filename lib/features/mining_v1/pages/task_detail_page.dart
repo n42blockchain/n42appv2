@@ -4,6 +4,7 @@ import 'package:n42_wallet/features/mining_v1/pages/mining_task_list_utils.dart'
 import 'package:n42_wallet/features/mining_v1/widgets/nav_show_data_item.dart';
 import 'package:n42_wallet/features/utils/data_utils.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/features/utils/toast_utils.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/widgets/loading.dart';
@@ -43,7 +44,9 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
       });
       final data = await MiningApi.getTaskDetail(widget.blockNumber);
       if (!mounted) return;
-      taskDetailResponse = data["result"];
+      taskDetailResponse = data?["result"];
+    } catch (err) {
+      AppLogger.w('TaskDetail', 'getTaskDetail err: $err');
     } finally {
       if (mounted) {
         setState(() {
@@ -69,6 +72,15 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
       ),
       body: isLoading
           ? const Loading()
+          : taskDetailResponse == null
+          ? AppEmptyState(
+              icon: Icons.error_outline_rounded,
+              title: S.of(context).g_key_5,
+              action: AppButton(
+                label: S.of(context).g_key_retry,
+                onPressed: initData,
+              ),
+            )
           : Container(
               padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
               child: Column(
@@ -151,7 +163,7 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
 
                   NavShowDataItem(
                     "miner",
-                    dataUtils.addressFarmat(taskDetailResponse?["miner"]),
+                    dataUtils.addressFarmat(taskDetailResponse?["miner"] ?? ''),
                   ),
                   NavShowDataItem(
                     "block number",

@@ -262,4 +262,38 @@ void main() {
     expect(find.text(S.current.g_ui_token_manual), findsOneWidget);
     expect(toasts, isEmpty);
   });
+
+  testWidgets('pasting another contract drops the previous token fields', (
+    tester,
+  ) async {
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async => call.method == 'Clipboard.getData'
+          ? <String, dynamic>{'text': '0xother-token'}
+          : null,
+    );
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    await openPage(tester, [
+      _chainEntry(tokens: [_tokenEntry()]),
+    ]);
+    await openImportForm(tester);
+    await tester.enterText(find.byType(TextField).at(0), '0xsynthetic-usdc');
+    await tester.pump(const Duration(milliseconds: 801));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(S.current.g_key_166));
+    await tester.pump();
+
+    String field(int i) =>
+        tester.widget<TextField>(find.byType(TextField).at(i)).controller!.text;
+    expect(field(0), '0xother-token');
+    // Importing with the old values would show amounts in the wrong scale.
+    expect(field(1), isEmpty);
+    expect(field(2), isEmpty);
+    await tester.pumpWidget(const SizedBox());
+  });
 }

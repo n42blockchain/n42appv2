@@ -12,12 +12,6 @@ String _swapFeeString(dynamic value, {String fallback = ''}) {
   return value.toString();
 }
 
-int _swapFeeInt(dynamic value, {int fallback = 0}) {
-  if (value is int) return value;
-  if (value is num) return value.toInt();
-  return int.tryParse(value?.toString() ?? '') ?? fallback;
-}
-
 /// 矿工费详情面板，显示链余额、Gas Price、Gas Limit 和预估总费用。
 class SwapAstMinerFeeWidget extends StatelessWidget {
   final CoinModel? payCoinModel;
@@ -42,21 +36,20 @@ class SwapAstMinerFeeWidget extends StatelessWidget {
         ? configCoinType
         : CoinType.N.name;
     final feeStrings = _buildFeeStrings(context, title);
+    // Zero means the gas price has not been read yet, not a free transfer.
+    final known = gasPrice > BigInt.zero;
 
-    final tokens = AppColorTokens.of(context);
     final rows = <Widget>[
       _buildFeeRow(
         context,
         label: S.of(context).g_key_29,
         value:
-            '${payCoinModel!.balanceStringAll()} ${payCoinModel!.coin['unit'] ?? ""}',
-        // Text-safe brand shade; plain brand on a card tint is ~3:1.
-        valueColor: tokens.brandOnTint,
+            '${payCoinModel!.balanceStringAll()} ${payCoinModel!.config.unit}',
       ),
       _buildFeeRow(
         context,
         label: S.of(context).g_key_t_15,
-        value: feeStrings.gasPriceStr,
+        value: known ? feeStrings.gasPriceStr : '—',
       ),
       if (feeStrings.gasLimitStr != null)
         _buildFeeRow(
@@ -67,34 +60,19 @@ class SwapAstMinerFeeWidget extends StatelessWidget {
       _buildFeeRow(
         context,
         label: S.of(context).g_key_t_16,
-        value: feeStrings.totalGasPriceStr,
+        value: known ? feeStrings.totalGasPriceStr : '—',
         valueColor: feeStrings.totalGasPriceColor,
         emphasize: true,
         showWarningIcon: feeStrings.insufficient,
       ),
     ];
 
-    // Insert hairline dividers between rows for even, predictable rhythm.
-    final withDividers = <Widget>[];
-    for (var i = 0; i < rows.length; i++) {
-      if (i > 0) {
-        withDividers.add(Divider(color: tokens.border, height: 1));
-      }
-      withDividers.add(rows[i]);
-    }
-
-    return Padding(
-      padding: AppSpacing.pageHorizontal,
-      child: SizedBox(
-        width: double.infinity,
-        child: AppCard(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.space8,
-            vertical: AppSpacing.space4,
-          ),
-          child: Column(children: withDividers),
-        ),
+    return AppCard(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space4,
       ),
+      child: Column(children: rows),
     );
   }
 
@@ -102,27 +80,25 @@ class SwapAstMinerFeeWidget extends StatelessWidget {
     final String blockchainType = _swapFeeString(
       payCoinModel!.config.blockchainType,
     );
-    final int decimals = _swapFeeInt(
-      payCoinModel!.coin['decimals'],
-      fallback: 18,
-    );
+    final int decimals = payCoinModel!.config.decimals == 0
+        ? 18
+        : payCoinModel!.config.decimals;
     Color totalGasPriceColor = AppColorTokens.of(context).textPrimary;
     bool insufficient = false;
 
     if (blockchainType == BlockchainType.Ethereum.name) {
-      final String unit = _swapFeeString(
-        payCoinModel!.coin['unit'],
-        fallback: title,
-      );
+      final String unit = payCoinModel!.config.unit.isEmpty
+          ? title
+          : payCoinModel!.config.unit;
       if (totalGasPrice > payCoinModel!.balance) {
         totalGasPriceColor = AppColorTokens.of(context).danger;
         insufficient = true;
       }
       return _FeeStrings(
         totalGasPriceStr:
-            '${dec.Decimal.parse(toEther(totalGasPrice.toString(), decimals).toString())}$unit',
+            '${dec.Decimal.parse(toEther(totalGasPrice.toString(), decimals).toString())} $unit',
         gasPriceStr:
-            '${dec.Decimal.parse(toGWei(gasPrice.toString()).toString())}Gwei',
+            '${dec.Decimal.parse(toGWei(gasPrice.toString()).toString())} Gwei',
         totalGasPriceColor: totalGasPriceColor,
         gasLimitStr: gas.toString(),
         insufficient: insufficient,
@@ -163,23 +139,21 @@ class SwapAstMinerFeeWidget extends StatelessWidget {
     bool showWarningIcon = false,
   }) {
     final tokens = AppColorTokens.of(context);
-    final labelStyle = (emphasize ? AppTypography.body : AppTypography.bodySm)
-        .copyWith(
-          color: emphasize ? tokens.textPrimary : tokens.textSubtitle,
-          fontWeight: emphasize ? FontWeight.w600 : FontWeight.normal,
-        );
-    final valueStyle = (emphasize ? AppTypography.body : AppTypography.bodySm)
-        .copyWith(
-          color: valueColor ?? tokens.textPrimary,
-          fontWeight: emphasize ? FontWeight.w600 : FontWeight.normal,
-        );
+    final labelStyle = AppTypography.bodySm.copyWith(
+      color: tokens.textSecondary,
+    );
+    final valueStyle = AppTypography.bodySm.copyWith(
+      color: valueColor ?? tokens.textPrimary,
+      fontWeight: emphasize ? FontWeight.w600 : FontWeight.normal,
+    );
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: labelStyle),
-          const Spacer(),
+          Flexible(child: Text(label, style: labelStyle)),
+          SizedBox(width: AppSpacing.space4),
           // 余额不足不只靠红色：补 error 图标（规范 §5 红线）。
           if (showWarningIcon) ...[
             Icon(
@@ -190,12 +164,7 @@ class SwapAstMinerFeeWidget extends StatelessWidget {
             SizedBox(width: AppSpacing.space2),
           ],
           Flexible(
-            child: Text(
-              value,
-              style: valueStyle,
-              textAlign: TextAlign.right,
-              overflow: TextOverflow.ellipsis,
-            ),
+            child: Text(value, style: valueStyle, textAlign: TextAlign.end),
           ),
         ],
       ),

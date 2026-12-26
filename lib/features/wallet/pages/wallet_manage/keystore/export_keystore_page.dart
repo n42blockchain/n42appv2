@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/wallet/widgets/wallet_flow_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -27,13 +28,15 @@ class _ExportKeystorePageState extends State<ExportKeystorePage> {
   static const int _kAutoClrSeconds = 60;
 
   Timer? _clipTimer;
-  int _countdown = 0;
 
-  bool get _isCopied => _countdown > 0;
+  /// Seconds until the clipboard is wiped; listened to by the action area
+  /// only, so a tick does not rebuild the page.
+  final _countdown = ValueNotifier(0);
 
   @override
   void dispose() {
     _stopTimer();
+    _countdown.dispose();
     Clipboard.setData(const ClipboardData(text: ''));
     super.dispose();
   }
@@ -46,14 +49,14 @@ class _ExportKeystorePageState extends State<ExportKeystorePage> {
 
   void _startClearCountdown() {
     _stopTimer();
-    setState(() => _countdown = _kAutoClrSeconds);
+    _countdown.value = _kAutoClrSeconds;
     _clipTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) {
         timer.cancel();
         return;
       }
-      if (_countdown > 1) {
-        setState(() => _countdown--);
+      if (_countdown.value > 1) {
+        _countdown.value--;
       } else {
         _clearClipboard(fromTimer: true);
       }
@@ -69,145 +72,64 @@ class _ExportKeystorePageState extends State<ExportKeystorePage> {
     _stopTimer();
     Clipboard.setData(const ClipboardData(text: ''));
     if (!mounted) return;
-    setState(() => _countdown = 0);
+    _countdown.value = 0;
     if (!fromTimer) ToastUtils.show(S.of(context).g_key_ex_keystore_12);
   }
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-
-    final pad30 = AppSpacing.space8;
-    // 48pt button + padding; a 148px bar clamped the button to 38pt at
-    // 320pt width.
-    final bottomBarHeight = kMinInteractiveDimension + pad30 * 2;
-
-    return Scaffold(
+    final c = AppColorTokens.of(context);
+    return WalletFlowPage(
       appBar: AppBarWidget(text: s.g_key_ex_keystore),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.all(pad30),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildItem(s.g_key_ex_keystore_5, s.g_key_ex_keystore_6),
-                    _buildItem(s.g_key_ex_keystore_7, s.g_key_ex_keystore_8),
-                    _buildItem(s.g_key_ex_keystore_9, s.g_key_ex_keystore_10),
-                    SizedBox(height: 20.0),
-                    _buildKeystoreBox(),
-                    if (_isCopied) ...[
-                      SizedBox(height: AppSpacing.space2),
-                      _ClipboardCountdownHint(
-                        seconds: _countdown,
-                        textColor: AppColorTokens.of(context).textSecondary,
-                      ),
-                    ],
-                    SizedBox(height: bottomBarHeight),
-                  ],
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Divider(height: 0.5),
-                  Container(
-                    height: bottomBarHeight,
-                    width: double.infinity,
-                    padding: EdgeInsets.all(pad30),
-                    color: AppColorTokens.of(context).bgBase,
-                    child: _isCopied
-                        ? AppButton(
-                            label: '${s.g_key_ex_keystore_12} (${_countdown}s)',
-                            onPressed: _clearClipboard,
-                          )
-                        : AppButton(
-                            label: s.g_key_119,
-                            onPressed: _copyToClipboard,
-                          ),
+      actions: [
+        ValueListenableBuilder(
+          valueListenable: _countdown,
+          builder: (context, seconds, _) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (seconds > 0)
+                Padding(
+                  padding: EdgeInsets.only(bottom: AppSpacing.space6),
+                  child: WalletNotice(
+                    s.g_ui_clipboard_clear(seconds),
+                    icon: Icons.timer_outlined,
                   ),
-                ],
+                ),
+              AppButton(
+                label: seconds > 0
+                    ? '${s.g_key_ex_keystore_12} (${seconds}s)'
+                    : s.g_key_119,
+                onPressed: seconds > 0 ? _clearClipboard : _copyToClipboard,
               ),
+            ],
+          ),
+        ),
+      ],
+      children: [
+        // g_key_ex_keystore_7 / _8 are left out: they tell the user to send
+        // the keystore over the network, the opposite of safe advice.
+        WalletRowGroup(
+          children: [
+            WalletRow(
+              leading: const WalletRowIcon(Icons.cloud_off_rounded),
+              title: s.g_key_ex_keystore_5,
+              subtitle: s.g_key_ex_keystore_6,
+            ),
+            WalletRow(
+              leading: const WalletRowIcon(Icons.password_rounded),
+              title: s.g_key_ex_keystore_9,
+              subtitle: s.g_key_ex_keystore_10,
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildKeystoreBox() {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppSpacing.space4),
-        color: AppColorTokens.of(context).bgSurface,
-      ),
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space6,
-      ),
-      margin: EdgeInsets.symmetric(vertical: AppSpacing.space6),
-      child: Text(
-        widget.keystoreJson,
-        style: AppTypography.body.copyWith(
-          color: AppColorTokens.of(context).textItem,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildItem(String title, String action) {
-    final mainTextColor = AppColorTokens.of(context).textPrimary;
-
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 10.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: AppTypography.headline.copyWith(
-              color: mainTextColor,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          SizedBox(height: 6.0),
-          Text(
-            action,
-            style: AppTypography.body.copyWith(color: mainTextColor),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// 剪贴板倒计时提示文字。
-class _ClipboardCountdownHint extends StatelessWidget {
-  final int seconds;
-  final Color textColor;
-
-  const _ClipboardCountdownHint({
-    required this.seconds,
-    required this.textColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(Icons.timer_outlined, size: AppSpacing.space8, color: textColor),
-        SizedBox(width: AppSpacing.space2),
-        Expanded(
+        SizedBox(height: AppSpacing.space12),
+        WalletGroupLabel(s.g_key_ex_keystore_17),
+        AppCard(
+          padding: EdgeInsets.all(AppSpacing.space8),
           child: Text(
-            S.of(context).g_ui_clipboard_clear(seconds),
-            style: AppTypography.caption.copyWith(color: textColor),
+            widget.keystoreJson,
+            style: AppTypography.footnote.copyWith(color: c.textPrimary),
           ),
         ),
       ],

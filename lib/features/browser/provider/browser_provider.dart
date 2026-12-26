@@ -519,7 +519,7 @@ class BrowserProvider extends ChangeNotifier {
   }
 
   /// Last WC URI dispatched to [connectDAPPCallBack].  Used to deduplicate
-  /// rapid-fire events from both the JS channel and the clipboard poller.
+  /// rapid-fire events from both the JS channel and the clipboard check.
   /// Reset by [BrowserPage] when the WalletConnect sheet closes so that
   /// the same URI can be reused on a retry attempt.
   String? lastDispatchedWcUri;

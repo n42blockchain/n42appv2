@@ -204,7 +204,7 @@ class _MiningOutputPkState extends State<MiningOutputPk> {
                     padding: EdgeInsets.all(AppSpacing.space8),
                     decoration: BoxDecoration(
                       color: AppColorTokens.of(context).bgSurface,
-                      borderRadius: AppRadius.brMd,
+                      borderRadius: AppRadius.brXl,
                     ),
                     width: double.infinity,
                     child: Text(

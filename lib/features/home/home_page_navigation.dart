@@ -179,7 +179,6 @@ extension on _HomePageState {
     const iconSize = 22.0;
     const fontSize = 11.0;
     final borderWidth = isWide ? 0.5 : 0.4;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     List<Widget> bottomItems = [];
     if (Platform.isAndroid) {
       bottomItems = [
@@ -289,15 +288,6 @@ extension on _HomePageState {
           ),
         ),
         color: AppColorTokens.of(context).bgSurface,
-        boxShadow: [
-          BoxShadow(
-            color: isDark
-                ? Colors.black.withAlpha(60)
-                : Colors.black.withAlpha(12),
-            blurRadius: 16,
-            offset: const Offset(0, -4),
-          ),
-        ],
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,

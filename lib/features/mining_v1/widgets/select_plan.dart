@@ -1,5 +1,4 @@
 import 'package:n42_wallet/features/mining_v1/pages/select_mining_plans.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/widgets/button_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -24,16 +23,8 @@ class SelectPlan extends StatelessWidget {
       child: Container(
         height: 123.0,
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: <Color>[
-              AppColorTokens.of(context).brand.withValues(alpha: 0.65),
-              AppColorTokens.of(context).brand.withValues(alpha: 0.85),
-              AppColorTokens.of(context).brand,
-            ],
-            begin: Alignment.bottomLeft,
-            end: Alignment.topRight,
-          ),
-          borderRadius: AppRadius.brMd,
+          color: AppColorTokens.of(context).brandFill,
+          borderRadius: AppRadius.brXl,
         ),
         child: Stack(
           children: [
@@ -59,10 +50,7 @@ class SelectPlan extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       maxLines: 2,
                       style: AppTypography.body.copyWith(
-                        color: AppColorTokens.resolve(
-                          context,
-                          AppThemeKeys.mainWhiteColor.name,
-                        ),
+                        color: AppColorTokens.of(context).onBrandFill,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -74,14 +62,8 @@ class SelectPlan extends StatelessWidget {
                       context,
                       null,
                       buttonTitle,
-                      AppColorTokens.resolve(
-                        context,
-                        AppThemeKeys.mainWhiteColor.name,
-                      ),
-                      AppColorTokens.resolve(
-                        context,
-                        AppThemeKeys.mainButtonTextColor3.name,
-                      ),
+                      AppColorTokens.of(context).onBrandFill,
+                      AppColorTokens.of(context).brandFill,
                       fontSize: AppTypography.captionSm.fontSize!,
                       borderRadius: 28.0,
                       height: 28.0,

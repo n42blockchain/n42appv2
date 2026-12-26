@@ -14,7 +14,7 @@ class ASTMiningBoard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
+        borderRadius: AppRadius.brXl,
       ),
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
       child: Column(

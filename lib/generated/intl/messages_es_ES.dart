@@ -1990,10 +1990,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "No guarde en ningún buzón, bloc de notas, unidad de red o software de chat que no sea seguro.",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "Usar transmisión de red",
+      "No lo envíes por la red",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "Asegúrate de transmitirlo a través de herramientas de red. Una vez que los piratas informáticos lo obtengan, causará una pérdida económica irreparable",
+      "Nunca lo envíes con herramientas de red. Si los hackers lo obtienen, la pérdida es irrecuperable.",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage(
       "Usar herramientas de guardado",
@@ -2073,10 +2073,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Conectar nuevo dispositivo",
     ),
     "g_key_hw_connect_new_keystone": MessageLookupByLibrary.simpleMessage(
-      "Entrehierro con Keystone (QR)",
+      "Conectar Keystone (QR)",
     ),
     "g_key_hw_connect_new_ledger": MessageLookupByLibrary.simpleMessage(
-      "Conectar el libro mayor (Bluetooth)",
+      "Conectar Ledger (Bluetooth)",
     ),
     "g_key_hw_connect_new_trezor": MessageLookupByLibrary.simpleMessage(
       "Conectar Trezor (USB)",
@@ -2091,7 +2091,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_hw_go_back": MessageLookupByLibrary.simpleMessage("Volver"),
     "g_key_hw_import_failed": m24,
     "g_key_hw_keystone_connect_title": MessageLookupByLibrary.simpleMessage(
-      "Conectar piedra angular",
+      "Conectar Keystone",
     ),
     "g_key_hw_keystone_scan_request_hint": MessageLookupByLibrary.simpleMessage(
       "Escanea este código QR con tu dispositivo Keystone para firmar la transacción",
@@ -2144,7 +2144,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "No se pudo conectar con Trezor. Asegúrese de que el USB esté conectado.",
     ),
     "g_key_hw_trezor_connect_title": MessageLookupByLibrary.simpleMessage(
-      "Conecta Trezor",
+      "Conectar Trezor",
     ),
     "g_key_hw_trezor_connected": MessageLookupByLibrary.simpleMessage(
       "Trezor se conectó exitosamente",
@@ -2297,7 +2297,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_nft_balance": MessageLookupByLibrary.simpleMessage("Saldo"),
     "g_key_nft_burn_confirm": MessageLookupByLibrary.simpleMessage(
-      "Esta acción es irreversible. El NFT se enviará a la dirección de grabación.",
+      "Esta acción es irreversible. El NFT se enviará a la dirección de quema.",
     ),
     "g_key_nft_burn_title": MessageLookupByLibrary.simpleMessage("Quemar NFT"),
     "g_key_nft_collection": MessageLookupByLibrary.simpleMessage("Colección"),

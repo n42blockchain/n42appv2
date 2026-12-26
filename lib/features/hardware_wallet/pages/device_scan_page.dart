@@ -4,12 +4,15 @@ import 'package:n42_wallet/generated/l10n.dart';
 // Apache License 2.0 and MIT License.
 // See LICENSE file in the project root for full license information.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/hardware_wallet/models/hardware_wallet_models.dart';
 import 'package:n42_wallet/features/hardware_wallet/provider/hardware_wallet_provider.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 
 /// 设备扫描页面
 class DeviceScanPage extends StatefulWidget {
@@ -23,15 +26,7 @@ class DeviceScanPage extends StatefulWidget {
 class _DeviceScanPageState extends State<DeviceScanPage>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController;
-
-  /// 常用主题色快捷方法
-  Color _blueColor(BuildContext context) => AppColorTokens.of(context).brand;
-
-  Color _subtitleColor(BuildContext context) =>
-      AppColorTokens.of(context).textSubtitle;
-
-  Color _textColor(BuildContext context) =>
-      AppColorTokens.of(context).textPrimary;
+  String? _connectingId;
 
   @override
   void initState() {
@@ -40,6 +35,7 @@ class _DeviceScanPageState extends State<DeviceScanPage>
       duration: const Duration(seconds: 2),
       vsync: this,
     );
+    widget.provider.addListener(_syncAnimation);
 
     // 开始扫描
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -50,8 +46,22 @@ class _DeviceScanPageState extends State<DeviceScanPage>
 
   @override
   void dispose() {
+    widget.provider.removeListener(_syncAnimation);
+    // Bluetooth must not keep scanning once the page is gone.
+    if (widget.provider.isScanning) unawaited(widget.provider.stopScan());
     _animationController.dispose();
     super.dispose();
+  }
+
+  void _syncAnimation() {
+    if (!mounted) return;
+    final animate =
+        widget.provider.isScanning && !MediaQuery.disableAnimationsOf(context);
+    if (!animate) {
+      _animationController.stop();
+    } else if (!_animationController.isAnimating) {
+      _animationController.repeat();
+    }
   }
 
   Future<void> _startScan() async {
@@ -59,26 +69,24 @@ class _DeviceScanPageState extends State<DeviceScanPage>
 
     // 检查蓝牙权限
     final hasPermission = await provider.requestPermissions();
+    if (!mounted) return;
     if (!hasPermission) {
-      if (mounted) _showPermissionDialog();
+      _showPermissionDialog();
       return;
     }
 
     // 检查蓝牙是否可用
     final isAvailable = await provider.checkBluetoothAvailable();
+    if (!mounted) return;
     if (!isAvailable) {
-      if (mounted) _showBluetoothDisabledDialog();
+      _showBluetoothDisabledDialog();
       return;
     }
 
-    _animationController.repeat();
     await provider.startScan();
   }
 
-  void _stopScan() {
-    _animationController.stop();
-    widget.provider.stopScan();
-  }
+  void _stopScan() => widget.provider.stopScan();
 
   @override
   Widget build(BuildContext context) {
@@ -111,81 +119,41 @@ class _DeviceScanPageState extends State<DeviceScanPage>
     BuildContext context,
     HardwareWalletProvider provider,
   ) {
+    final s = S.of(context);
+    final c = AppColorTokens.of(context);
     final isScanning = provider.isScanning;
-    final blueColor = _blueColor(context);
 
-    return Container(
-      padding: EdgeInsets.all(20.0),
+    return Padding(
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Column(
         children: [
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              // 扫描波纹
-              if (isScanning)
-                ...List.generate(3, (index) {
-                  return AnimatedBuilder(
-                    animation: _animationController,
-                    builder: (context, child) {
-                      final value =
-                          (_animationController.value + index * 0.33) % 1.0;
-                      final size = (200 + value * 100) * 0.5;
-                      return Container(
-                        width: size,
-                        height: size,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: blueColor.withAlpha(
-                              (255 * (1 - value)).toInt(),
-                            ),
-                            width: 2,
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                }),
-
-              // 中心图标
-              Container(
-                width: 60.0,
-                height: 60.0,
-                decoration: BoxDecoration(
-                  color: blueColor.withAlpha(30),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.bluetooth_searching,
-                  size: 30.0,
-                  color: blueColor,
+          RepaintBoundary(
+            child: CustomPaint(
+              painter: isScanning
+                  ? _RipplePainter(_animationController, c.brand)
+                  : null,
+              child: SizedBox.square(
+                dimension: 144,
+                child: Center(
+                  child: SectionIcon(
+                    isScanning ? Icons.bluetooth_searching : Icons.bluetooth,
+                    size: 72,
+                  ),
                 ),
               ),
-            ],
-          ),
-
-          SizedBox(height: AppSpacing.space6),
-
-          Text(
-            isScanning
-                ? S.of(context).g_ui3_hw_searching
-                : S.of(context).g_ui3_hw_search_complete,
-            style: AppTypography.headline.copyWith(color: _textColor(context)),
-          ),
-
-          SizedBox(height: AppSpacing.space2),
-
-          Text(
-            isScanning
-                ? S.of(context).g_key_hw_ble_hint
-                : S
-                      .of(context)
-                      .g_ui3_hw_devices_found(
-                        provider.discoveredDevices.length,
-                      ),
-            style: AppTypography.caption.copyWith(
-              color: _subtitleColor(context),
             ),
+          ),
+          SizedBox(height: AppSpacing.space6),
+          Text(
+            isScanning ? s.g_ui3_hw_searching : s.g_ui3_hw_search_complete,
+            style: AppTypography.titleLg.copyWith(color: c.textPrimary),
+          ),
+          SizedBox(height: AppSpacing.space2),
+          Text(
+            isScanning
+                ? s.g_key_hw_ble_hint
+                : s.g_ui3_hw_devices_found(provider.discoveredDevices.length),
+            style: AppTypography.subheadline.copyWith(color: c.textSecondary),
             textAlign: TextAlign.center,
           ),
         ],
@@ -200,40 +168,28 @@ class _DeviceScanPageState extends State<DeviceScanPage>
     final devices = provider.discoveredDevices;
 
     if (devices.isEmpty) {
-      final subtitle = _subtitleColor(context);
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              provider.isScanning
-                  ? Icons.bluetooth_searching
-                  : Icons.bluetooth_disabled,
-              size: 30.0,
-              color: subtitle,
-            ),
-            SizedBox(height: AppSpacing.space4),
-            Text(
-              provider.errorMessage ??
-                  (provider.isScanning
-                      ? S.of(context).g_ui3_hw_searching
-                      : S.of(context).g_ui3_hw_no_devices),
-              style: AppTypography.body.copyWith(
-                color: provider.errorMessage == null
-                    ? subtitle
-                    : AppColorTokens.of(context).danger,
+      final error = provider.errorMessage;
+      return SingleChildScrollView(
+        padding: AppSpacing.pageHorizontal,
+        child: error == null && provider.isScanning
+            ? const SectionSkeleton(rows: 2)
+            : AppEmptyState(
+                icon: error == null
+                    ? Icons.bluetooth_disabled
+                    : Icons.error_outline,
+                title: error ?? S.of(context).g_ui3_hw_no_devices,
               ),
-            ),
-          ],
-        ),
       );
     }
 
-    return ListView.builder(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-      itemCount: devices.length,
-      itemBuilder: (context, index) =>
-          _buildDeviceItem(context, provider, devices[index]),
+    return SingleChildScrollView(
+      padding: AppSpacing.pageHorizontal,
+      child: SectionGroup(
+        children: [
+          for (final device in devices)
+            _buildDeviceItem(context, provider, device),
+        ],
+      ),
     );
   }
 
@@ -242,100 +198,42 @@ class _DeviceScanPageState extends State<DeviceScanPage>
     HardwareWalletProvider provider,
     BluetoothDeviceInfo device,
   ) {
+    final c = AppColorTokens.of(context);
     final isConnecting =
         provider.connectionState == HardwareWalletConnectionState.connecting;
-    final blueColor = _blueColor(context);
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: 6.0),
-      child: InkWell(
-        onTap: isConnecting
-            ? null
-            : () => _connectDevice(context, provider, device),
-        borderRadius: BorderRadius.circular(6.0),
-        // Ink paints the fill on the Material so the ripple stays visible.
-        child: Ink(
-          padding: EdgeInsets.all(10.0),
-          decoration: BoxDecoration(
-            color: AppColorTokens.of(context).bgSurface,
-            borderRadius: BorderRadius.circular(6.0),
-          ),
-          child: Row(
-            children: [
-              // 设备图标
-              Container(
-                width: 28.0,
-                height: 28.0,
-                decoration: BoxDecoration(
-                  color: blueColor.withAlpha(30),
-                  borderRadius: BorderRadius.circular(6.0),
-                ),
-                child: Icon(
-                  Icons.usb,
-                  color: blueColor,
-                  size: AppSpacing.space8,
-                ),
-              ),
-
-              SizedBox(width: AppSpacing.space4),
-
-              // 设备信息
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      device.name,
-                      style: AppTypography.bodyStrong.copyWith(
-                        color: _textColor(context),
-                      ),
+    return SectionRow(
+      icon: Icons.bluetooth,
+      title: device.name,
+      subtitle: device.isLedger
+          ? S.of(context).g_ui3_hw_ledger_device
+          : S.of(context).g_ui3_unknown,
+      onTap: isConnecting
+          ? null
+          : () => _connectDevice(context, provider, device),
+      trailing: isConnecting && _connectingId == device.id
+          ? const SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: 2,
+              children: [
+                for (var i = 0; i < 4; i++)
+                  Container(
+                    width: 4,
+                    height: 6.0 + i * 4,
+                    decoration: BoxDecoration(
+                      color: i < device.signalStrength
+                          ? c.brandOnTint
+                          : c.border,
+                      borderRadius: AppRadius.brSm,
                     ),
-                    SizedBox(height: 2.0),
-                    Row(
-                      children: [
-                        // 信号强度
-                        ...List.generate(4, (index) {
-                          return Container(
-                            width: AppSpacing.space2,
-                            height: (8 + index * 4) * 0.5,
-                            margin: EdgeInsets.only(right: 1.0),
-                            decoration: BoxDecoration(
-                              color: index < device.signalStrength
-                                  ? AppColorTokens.of(context).success
-                                  : AppColorTokens.of(context).textTertiary
-                                        .withAlpha(50),
-                              borderRadius: BorderRadius.circular(2),
-                            ),
-                          );
-                        }),
-                        SizedBox(width: AppSpacing.space2),
-                        Text(
-                          device.isLedger
-                              ? S.of(context).g_ui3_hw_ledger_device
-                              : S.of(context).g_ui3_unknown,
-                          style: AppTypography.caption.copyWith(
-                            color: _subtitleColor(context),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-
-              // 连接按钮
-              if (isConnecting)
-                SizedBox(
-                  width: AppSpacing.space8,
-                  height: AppSpacing.space8,
-                  child: const CircularProgressIndicator(strokeWidth: 2),
-                )
-              else
-                Icon(Icons.chevron_right, color: _subtitleColor(context)),
-            ],
-          ),
-        ),
-      ),
+                  ),
+              ],
+            ),
     );
   }
 
@@ -343,14 +241,13 @@ class _DeviceScanPageState extends State<DeviceScanPage>
     BuildContext context,
     HardwareWalletProvider provider,
   ) {
-    return Padding(
-      padding: EdgeInsets.all(AppSpacing.space8),
+    return PageActionBar(
       child: AppButton(
         label: provider.isScanning
             ? S.of(context).g_ui3_hw_stop_scan
             : S.of(context).g_ui3_hw_scan_again,
         variant: provider.isScanning
-            ? AppButtonVariant.warning
+            ? AppButtonVariant.secondary
             : AppButtonVariant.primary,
         onPressed: provider.isScanning ? _stopScan : _startScan,
       ),
@@ -363,6 +260,7 @@ class _DeviceScanPageState extends State<DeviceScanPage>
     BluetoothDeviceInfo device,
   ) async {
     _stopScan();
+    _connectingId = device.id;
 
     final success = await provider.connectDevice(device);
 
@@ -414,4 +312,31 @@ class _DeviceScanPageState extends State<DeviceScanPage>
       ),
     );
   }
+}
+
+/// Rings that travel outwards while a scan is running.
+class _RipplePainter extends CustomPainter {
+  _RipplePainter(this.progress, this.color) : super(repaint: progress);
+
+  final Animation<double> progress;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (var i = 0; i < 3; i++) {
+      final value = (progress.value + i / 3) % 1.0;
+      canvas.drawCircle(
+        size.center(Offset.zero),
+        36 + value * 36,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = color.withValues(alpha: 1 - value),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RipplePainter old) =>
+      old.color != color || old.progress != progress;
 }

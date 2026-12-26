@@ -2,12 +2,15 @@ import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
+import 'package:n42_wallet/features/mining_v2/widgets/n_level_widget.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 
 class MiningBoardWidget extends StatelessWidget {
   final int nNum;
-  final int cReward;
+
+  /// Null while it is loading or could not be read.
+  final int? cReward;
 
   const MiningBoardWidget({
     super.key,
@@ -17,300 +20,69 @@ class MiningBoardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
+    final s = S.of(context);
+    final c = AppColorTokens.of(context);
+    final divider = Divider(
+      height: 0.5,
+      thickness: 0.5,
+      indent: 0,
+      endIndent: 0,
+      color: c.border,
+    );
     return Container(
+      padding: EdgeInsets.all(AppSpacing.space8),
       decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-        boxShadow: isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 20,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+        color: c.bgSurface,
+        borderRadius: AppRadius.brXl,
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space8,
-              vertical: AppSpacing.space6,
-            ),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColorTokens.of(context).brand,
-                  AppColorTokens.of(context).brand.withValues(alpha: 0.8),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(10.0),
-                topRight: Radius.circular(10.0),
-              ),
-            ),
-            child: Text(
-              S.of(context).g_mining_key_62, // "Entry"
-              style: AppTypography.body.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+          Text(
+            s.g_mining_key_62, // "Entry"
+            style: AppTypography.headline.copyWith(color: c.textPrimary),
           ),
-          Padding(
-            padding: EdgeInsets.all(AppSpacing.space8),
-            child: Column(
-              children: [
-                _buildBoard(context),
-                SizedBox(height: AppSpacing.space12),
-                _buildItems(context),
-              ],
-            ),
+          SizedBox(height: AppSpacing.space8),
+          NLevelSummary(nNum: nNum),
+          SizedBox(height: AppSpacing.space8),
+          divider,
+          _buildItem(
+            c,
+            s.g_mining_key_33,
+            cReward == null
+                ? '—'
+                : "${toEther('$cReward', 9)} ${CoinType.N.name}",
           ),
+          divider,
+          _buildItem(c, s.g_mining_key_36, s.g_mining_key_72),
+          divider,
+          _buildItem(c, s.g_mining_key_34, s.g_mining_key_74),
         ],
       ),
     );
   }
 
-  Widget _buildBoard(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Row(
-      children: [
-        Container(
-          width: 90.0,
-          height: 90.0,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                const Color(0xFF4FACFE).withValues(alpha: 0.15),
-                const Color(0xFF00F2FE).withValues(alpha: 0.1),
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: AppRadius.brMd,
-          ),
-          padding: EdgeInsets.all(AppSpacing.space4),
-          child: Image.asset("assets/mining/ast_50.png", fit: BoxFit.contain),
-        ),
-        SizedBox(width: AppSpacing.space8),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(
-                    "$nNum",
-                    style: AppTypography.displayXl.copyWith(
-                      color: AppColorTokens.of(context).textPrimary,
-                    ),
-                  ),
-                  SizedBox(width: AppSpacing.space2),
-                  Text(
-                    CoinType.N.name,
-                    style: AppTypography.body.copyWith(
-                      color: AppColorTokens.of(context).textPrimary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: AppSpacing.space6),
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppSpacing.space4,
-                  vertical: AppSpacing.space2,
-                ),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.08)
-                      : AppColorTokens.of(context).brand
-                            .withValues(alpha: 0.08),
-                  borderRadius: AppRadius.brMd,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 14.0,
-                      height: 14.0,
-                      decoration: BoxDecoration(
-                        color: AppColorTokens.of(context).brandFill,
-                        borderRadius: AppRadius.brSm,
-                      ),
-                      child: Center(
-                        child: Image.asset(
-                          "assets/mining/lock.png",
-                          width: AppSpacing.space4,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: AppSpacing.space2),
-                    Flexible(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            S.of(context).g_mining_unlock_period,
-                            style: AppTypography.captionSm.copyWith(
-                              color: AppColorTokens.of(context).textSubtitle,
-                            ),
-                          ),
-                          Text(
-                            S.of(context).g_mining_unlockable_anytime,
-                            style: AppTypography.caption.copyWith(
-                              color: AppColorTokens.of(context).textPrimary,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildItems(BuildContext context) {
-    final rewardPerVerification =
-        "${toEther('$cReward', 9)} ${CoinType.N.name}";
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).textTertiary.withValues(alpha: 0.03),
-        borderRadius: AppRadius.brMd,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildItem(
-            context,
-            "assets/mining/medal-star.png",
-            S.current.g_mining_key_33,
-            rewardPerVerification,
-            const Color(0xFF5C6BC0),
-          ),
-          _buildDivider(context),
-          _buildItem(
-            context,
-            "assets/mining/flash.png",
-            S.current.g_mining_key_36,
-            S.of(context).g_mining_key_72,
-            const Color(0xFF26A69A),
-          ),
-          _buildDivider(context),
-          _buildItem(
-            context,
-            "assets/mining/grid-lock.png",
-            S.current.g_mining_key_34,
-            S.current.g_mining_key_74,
-            const Color(0xFFFF6B4A),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDivider(BuildContext context) {
-    return Divider(
-      color: AppColorTokens.of(context).border.withValues(alpha: 0.5),
-      height: 1,
-      indent: 35.0,
-      endIndent: AppSpacing.space4,
-    );
-  }
-
-  Widget _buildItem(
-    BuildContext context,
-    String iconPath,
-    String action,
-    String desc,
-    Color iconBgColor,
-  ) {
+  Widget _buildItem(AppColorTokens c, String label, String value) {
     return Padding(
-      padding: EdgeInsets.symmetric(
-        vertical: AppSpacing.space6,
-        horizontal: AppSpacing.space4,
-      ),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space6),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: AppSpacing.space12,
-            height: AppSpacing.space12,
-            decoration: BoxDecoration(
-              color: iconBgColor.withValues(alpha: 0.15),
-              borderRadius: AppRadius.brMd,
-            ),
-            child: Center(
-              child: Image.asset(
-                iconPath,
-                width: AppSpacing.space6,
-                height: AppSpacing.space6,
-                fit: BoxFit.contain,
-                color: iconBgColor,
-              ),
-            ),
-          ),
-          SizedBox(width: AppSpacing.space4),
           Expanded(
             flex: 2,
             child: Text(
-              action,
-              style: AppTypography.caption.copyWith(
-                color: AppColorTokens.of(context).textSubtitle,
-              ),
+              label,
+              style: AppTypography.footnote.copyWith(color: c.textSecondary),
             ),
           ),
+          SizedBox(width: AppSpacing.space6),
           Expanded(
             flex: 3,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Flexible(
-                  child: Text(
-                    desc,
-                    style: AppTypography.caption.copyWith(
-                      color: AppColorTokens.of(context).textPrimary,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    textAlign: TextAlign.right,
-                    maxLines: 2,
-                  ),
-                ),
-                SizedBox(width: AppSpacing.space2),
-                Container(
-                  width: AppSpacing.space6,
-                  height: AppSpacing.space6,
-                  decoration: BoxDecoration(
-                    color: AppColorTokens.of(context).success
-                        .withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.check,
-                    size: AppSpacing.space4,
-                    color: AppColorTokens.of(context).success,
-                  ),
-                ),
-              ],
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: AppTypography.footnote.copyWith(color: c.textPrimary),
             ),
           ),
         ],

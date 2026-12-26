@@ -12,6 +12,7 @@ import 'package:n42_wallet/features/wallet/pages/aa/aa_account_create_page.dart'
 import 'package:n42_wallet/features/wallet/pages/aa/aa_account_detail_page.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/smart_account_card.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 
 /// AA 账户列表页面
 class AAAccountListPage extends StatefulWidget {
@@ -108,6 +109,7 @@ class _AAAccountListPageState extends State<AAAccountListPage> {
 
   @override
   Widget build(BuildContext context) {
+    final accounts = _filteredAccounts;
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_key_aa_my_accounts),
       body: SafeArea(
@@ -115,65 +117,58 @@ class _AAAccountListPageState extends State<AAAccountListPage> {
           children: [
             _buildFilters(),
             Expanded(
-              child: _filteredAccounts.isEmpty
-                  ? _buildEmptyState()
-                  : _buildAccountList(),
+              child: accounts.isEmpty
+                  ? AppEmptyState(
+                      icon: Icons.account_balance_wallet_outlined,
+                      title: S.of(context).g_key_aa_no_accounts_filter,
+                    )
+                  : _buildAccountList(accounts),
+            ),
+            PageActionBar(
+              child: AppButton(
+                label: S.of(context).g_key_aa_create_account,
+                icon: Icons.add,
+                onPressed: _navigateToCreate,
+              ),
             ),
           ],
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _navigateToCreate,
-        backgroundColor: AppColorTokens.of(context).brandFill,
-        child: Icon(Icons.add, color: AppColorTokens.of(context).onBrandFill),
       ),
     );
   }
 
   Widget _buildFilters() {
-    return AppCard(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _buildChainChip('all', S.of(context).g_key_9),
-                _buildChainChip('ETH', 'Ethereum'),
-                _buildChainChip('BASE', 'Base'),
-                _buildChainChip('ARB', 'Arbitrum'),
-                _buildChainChip('OP', 'Optimism'),
-                _buildChainChip('MATIC', 'Polygon'),
-              ],
-            ),
+    final s = S.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildChipRow([
+          _buildChainChip('all', s.g_key_nft_filter_all),
+          _buildChainChip('ETH', 'Ethereum'),
+          _buildChainChip('BASE', 'Base'),
+          _buildChainChip('ARB', 'Arbitrum'),
+          _buildChainChip('OP', 'Optimism'),
+          _buildChainChip('MATIC', 'Polygon'),
+        ]),
+        SizedBox(height: AppSpacing.space4),
+        _buildChipRow([
+          _buildStatusChip(null, s.g_key_nft_filter_all),
+          _buildStatusChip(SmartAccountState.deployed, s.g_key_aa_deployed),
+          _buildStatusChip(
+            SmartAccountState.notDeployed,
+            s.g_key_aa_not_deployed,
           ),
-          SizedBox(height: AppSpacing.space4),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _buildStatusChip(null, S.of(context).g_key_9),
-                _buildStatusChip(
-                  SmartAccountState.deployed,
-                  S.of(context).g_key_aa_deployed,
-                ),
-                _buildStatusChip(
-                  SmartAccountState.notDeployed,
-                  S.of(context).g_key_aa_not_deployed,
-                ),
-                _buildStatusChip(
-                  SmartAccountState.deploying,
-                  S.of(context).g_key_aa_deploying,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+          _buildStatusChip(SmartAccountState.deploying, s.g_key_aa_deploying),
+        ]),
+      ],
     );
   }
+
+  Widget _buildChipRow(List<Widget> chips) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    padding: AppSpacing.pageHorizontal,
+    child: Row(spacing: AppSpacing.space4, children: chips),
+  );
 
   Widget _buildChainChip(String chain, String label) {
     return AppFilterChip(
@@ -191,28 +186,20 @@ class _AAAccountListPageState extends State<AAAccountListPage> {
     );
   }
 
-  Widget _buildEmptyState() {
-    return AppEmptyState(
-      icon: Icons.account_balance_wallet_outlined,
-      title: S.of(context).g_key_aa_no_accounts_filter,
-    );
-  }
-
-  Widget _buildAccountList() {
-    return ListView.builder(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      itemCount: _filteredAccounts.length,
-      itemBuilder: (context, index) {
-        final account = _filteredAccounts[index];
-        return Padding(
-          padding: EdgeInsets.only(bottom: 6.0),
-          child: SmartAccountCard(
-            account: account,
+  Widget _buildAccountList(List<SmartAccount> accounts) {
+    return ListView.separated(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      itemCount: accounts.length,
+      separatorBuilder: (_, _) => SizedBox(height: AppSpacing.space6),
+      itemBuilder: (context, index) => SectionGroup(
+        children: [
+          SmartAccountCard(
+            account: accounts[index],
             showDetails: true,
-            onTap: () => _navigateToDetail(account),
+            onTap: () => _navigateToDetail(accounts[index]),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 }

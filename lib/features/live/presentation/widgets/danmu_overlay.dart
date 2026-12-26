@@ -54,15 +54,18 @@ class _DanmuOverlayState extends State<DanmuOverlay> {
       builder: (context, snapshot) {
         final items = snapshot.data ?? const <LiveDanmu>[];
         _jumpToBottom();
-        return ConstrainedBox(
-          constraints: const BoxConstraints(maxHeight: 240),
-          child: ListView.builder(
-            controller: _scroll,
-            shrinkWrap: true,
-            physics: const ClampingScrollPhysics(),
-            padding: EdgeInsets.zero,
-            itemCount: items.length,
-            itemBuilder: (context, i) => _DanmuBubble(danmu: items[i]),
+        // Own layer: a new comment must not repaint the video underneath.
+        return RepaintBoundary(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 240),
+            child: ListView.builder(
+              controller: _scroll,
+              shrinkWrap: true,
+              physics: const ClampingScrollPhysics(),
+              padding: EdgeInsets.zero,
+              itemCount: items.length,
+              itemBuilder: (context, i) => _DanmuBubble(danmu: items[i]),
+            ),
           ),
         );
       },
@@ -77,34 +80,37 @@ class _DanmuBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.only(bottom: AppSpacing.space2, right: 60),
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space2,
-      ),
-      decoration: BoxDecoration(
-        // overlay(0.55) 提高视频上弹幕对比度（原 0.35 偏弱）。
-        color: AppColorTokens.overlay,
-        borderRadius: AppRadius.brMd,
-      ),
-      child: RichText(
-        text: TextSpan(
-          style: AppTypography.bodySm.copyWith(
-            color: AppColorTokens.onOverlayPrimary,
-          ),
-          children: [
-            TextSpan(
-              text: '${danmu.sender}：',
-              style: TextStyle(
-                color: danmu.isMe
-                    ? AppColorTokens.highlight
-                    : AppColorTokens.brandOnOverlay,
-                fontWeight: FontWeight.w600,
-              ),
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        margin: EdgeInsets.only(bottom: AppSpacing.space2, right: 60),
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.space4,
+          vertical: AppSpacing.space2,
+        ),
+        decoration: BoxDecoration(
+          // overlay(0.55) 提高视频上弹幕对比度（原 0.35 偏弱）。
+          color: AppColorTokens.overlay,
+          borderRadius: AppRadius.brLg,
+        ),
+        child: Text.rich(
+          TextSpan(
+            style: AppTypography.bodySm.copyWith(
+              color: AppColorTokens.onOverlayPrimary,
             ),
-            TextSpan(text: danmu.text),
-          ],
+            children: [
+              TextSpan(
+                text: '${danmu.sender}：',
+                style: TextStyle(
+                  color: danmu.isMe
+                      ? AppColorTokens.highlight
+                      : AppColorTokens.brandOnOverlay,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              TextSpan(text: danmu.text),
+            ],
+          ),
         ),
       ),
     );

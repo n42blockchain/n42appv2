@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart';
 import 'package:n42_wallet/features/wallet/api/sender/chain_sender.dart';
 import 'package:n42_wallet/features/wallet/api/dex_swap_api.dart';
+import 'package:n42_wallet/features/wallet/api/market_api.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/dex/dex_token_model.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
@@ -89,8 +90,32 @@ class _Sender extends ChainSender {
   }
 }
 
+class _Market implements MarketApi {
+  final requests = <(String, int, Completer<Map<String, List<double>>>)>[];
+
+  @override
+  Future<Map<String, List<double>>> getMarketChart(
+    String geckoId, {
+    int days = 1,
+  }) {
+    final result = Completer<Map<String, List<double>>>();
+    requests.add((geckoId, days, result));
+    return result.future;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _TokenApi extends DexSwapApi {
+  final result = Completer<MessageModel>();
+  @override
+  Future<MessageModel> getTokens(String chain, {String? q}) => result.future;
+}
+
 class _Fixture {
   final sender = _Sender();
+  final market = _Market();
   final user = TestCurrentUser();
   final api = _Api();
   final coin = CoinModel()
@@ -116,7 +141,7 @@ class _Fixture {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       wrapForTest(
-        DexSwapHome(api: api, senderForChain: (_) => sender),
+        DexSwapHome(api: api, senderForChain: (_) => sender, marketApi: market),
         overrides: [
           wapBridgeProvider.overrideWith((ref) => wap),
           currentUserProvider.overrideWith((ref) => user),
@@ -526,4 +551,102 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('leaving market mode drops a pending quote, returning requotes', (
+    tester,
+  ) async {
+    final f = _Fixture();
+    await f.mount(tester);
+    tester
+            .widget<DexTokenCard>(find.byType(DexTokenCard).first)
+            .controller!
+            .text =
+        '2';
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.text('Limit'));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(f.api.requests, isEmpty);
+    await tester.tap(find.text('Market'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(f.api.requests, hasLength(1));
+    f.api.requests.single.succeed();
+    await tester.pumpAndSettle();
+    expect(f.buttons(tester).quote, isNotNull);
+    await f.dispose(tester);
+  });
+
+  testWidgets('a late chart response never replaces the newer token chart', (
+    tester,
+  ) async {
+    final f = _Fixture();
+    await f.mount(tester);
+    DexPriceChart chart() => tester.widget(find.byType(DexPriceChart));
+    tester
+        .widget<DexAppBarActions>(find.byType(DexAppBarActions))
+        .onToggleChart();
+    await tester.pump();
+    expect(f.market.requests.single.$1, 'ethereum');
+    // Flipping the pair charts the new pay token.
+    tester.widget<DexSwapArrow>(find.byType(DexSwapArrow)).onTap();
+    await tester.pump();
+    expect(chart().tokenInSymbol, 'USDC');
+    expect(f.market.requests, hasLength(2));
+    f.market.requests.last.$3.complete({
+      'prices': [1, 1.01],
+    });
+    await tester.pump();
+    f.market.requests.first.$3.complete({
+      'prices': [3000, 3100],
+    });
+    await tester.pump();
+    expect(chart().chartPrices, [1, 1.01]);
+    expect(chart().chartLoading, isFalse);
+    await f.dispose(tester);
+  });
+
+  testWidgets('an expired quote is refreshed only while the page is visible', (
+    tester,
+  ) async {
+    final f = _Fixture();
+    await ready(tester, f);
+    Navigator.of(tester.element(find.byType(DexSwapHome)))
+        .push(MaterialPageRoute<void>(builder: (_) => const Scaffold()));
+    await tester.pumpAndSettle();
+    final dynamic state = tester.state(
+      find.byType(DexSwapHome, skipOffstage: false),
+    );
+    state.expireQuoteForTesting();
+    await tester.pump(const Duration(seconds: 2));
+    expect(f.api.requests, hasLength(1));
+    Navigator.of(state.context as BuildContext).pop();
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
+    expect(f.api.requests, hasLength(2));
+    await f.dispose(tester);
+  });
+
+  testWidgets('search typed before the token list arrives still filters it', (
+    tester,
+  ) async {
+    final api = _TokenApi();
+    await tester.pumpWidget(
+      wrapForTest(DexTokenSelect(chain: 'ETH', api: api)),
+    );
+    await tester.enterText(find.byType(TextField), 'usd');
+    api.result.complete(
+      MessageModel()
+        ..data = [
+          for (final symbol in ['USDC', 'WBTC'])
+            {
+              'address': '0x$symbol',
+              'symbol': symbol,
+              'name': 'Token $symbol',
+              'chain': 'ETH',
+            },
+        ],
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('USDC'), findsOneWidget);
+    expect(find.text('WBTC'), findsNothing);
+  });
 }

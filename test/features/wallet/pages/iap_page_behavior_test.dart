@@ -18,6 +18,7 @@ class _FakeInAppPurchasePlatform extends InAppPurchasePlatform {
   bool available = true;
   bool purchaseStarted = true;
   bool throwWhenPurchasing = false;
+  bool throwWhenQuerying = false;
   int availabilityRequests = 0;
   int restoreRequests = 0;
   Set<String>? queriedIds;
@@ -39,6 +40,7 @@ class _FakeInAppPurchasePlatform extends InAppPurchasePlatform {
     Set<String> identifiers,
   ) async {
     queriedIds = identifiers;
+    if (throwWhenQuerying) throw StateError('synthetic query failure');
     return ProductDetailsResponse(productDetails: products, notFoundIDs: []);
   }
 
@@ -149,6 +151,23 @@ void main() {
     expect(find.text('Four credits'), findsOneWidget);
     expect(store.queriedIds, isNotEmpty);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a store exception ends loading and offers a retry', (
+    tester,
+  ) async {
+    store.throwWhenQuerying = true;
+    await openPage(tester);
+    expect(find.text(S.current.g_iap_no_products), findsOneWidget);
+
+    store.throwWhenQuerying = false;
+    store.products = [
+      _product(id: 'ai.n42.www.n.4', title: 'Four credits', rawPrice: 4),
+    ];
+    await tester.tap(find.text(S.current.g_iap_retry));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump();
+    expect(find.text('Four credits'), findsOneWidget);
   });
 
   testWidgets('available products are ordered by their numeric prices', (

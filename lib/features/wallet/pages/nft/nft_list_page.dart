@@ -47,7 +47,8 @@ class _NftListPageState extends State<NftListPage> {
   List<NftModel> _nfts = [];
   _NftFilter _filter = _NftFilter.all;
   String _query = '';
-  String? _loadErrorMessage;
+  // Counted once per load; the check runs several patterns on every item.
+  int _spamCount = 0;
   // S4: 默认隐藏疑似垃圾/空投钓鱼 NFT。
   bool _hideSpam = true;
   // S4 v2: 按系列分组视图。
@@ -60,7 +61,9 @@ class _NftListPageState extends State<NftListPage> {
     super.initState();
     _load();
     _searchController.addListener(() {
-      setState(() => _query = _searchController.text.toLowerCase().trim());
+      final query = _searchController.text.toLowerCase().trim();
+      // The controller also fires for cursor moves.
+      if (query != _query) setState(() => _query = query);
     });
   }
 
@@ -84,8 +87,6 @@ class _NftListPageState extends State<NftListPage> {
     final coinType = FeatureAddressUtils.normalize(
       widget.coinModel.config.coinType,
     );
-    _loadErrorMessage = null;
-
     if (!FeatureAddressUtils.hasValue(address) ||
         !FeatureAddressUtils.hasValue(coinType)) {
       _future = Future.value(const <NftModel>[]);
@@ -93,21 +94,21 @@ class _NftListPageState extends State<NftListPage> {
       return;
     }
 
-    _future = _api
-        .fetchNfts(address, coinType)
-        .then((list) {
-          _updateView(() => _nfts = list);
-          return list;
-        })
-        .catchError((error, stackTrace) {
-          _loadErrorMessage = error.toString();
-          throw error;
-        });
+    _future = _api.fetchNfts(address, coinType).then((list) {
+      _updateView(() {
+        _nfts = list;
+        _spamCount = list
+            .where((n) => n.balance > 0 && NftGalleryUtils.isLikelySpam(n))
+            .length;
+      });
+      return list;
+    });
   }
 
   void _retry() {
     setState(() {
       _nfts = [];
+      _spamCount = 0;
       _selectionMode = false;
       _selectedNftKeys.clear();
       _load();
@@ -139,21 +140,13 @@ class _NftListPageState extends State<NftListPage> {
     return list;
   }
 
-  /// 当前过滤集合中被隐藏的垃圾 NFT 数量（用于角标提示）。
-  int get _spamCount {
-    final base = _nfts.where((n) => n.balance > 0).length;
-    final keptIfShown = _nfts
-        .where((n) => n.balance > 0 && !NftGalleryUtils.isLikelySpam(n))
-        .length;
-    return base - keptIfShown;
-  }
-
   bool get _hasOrdinals {
     final coinType = widget.coinModel.config.coinType;
     return coinType.toUpperCase() == 'BTC';
   }
 
-  List<NftModel> get _selectedNfts => _filtered
+  // From all items, so a filter change never drops part of the selection.
+  List<NftModel> get _selectedNfts => _nfts
       .where((nft) => _selectedNftKeys.contains(_selectionKey(nft)))
       .toList(growable: false);
 
@@ -248,7 +241,7 @@ class _NftListPageState extends State<NftListPage> {
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting &&
                     _nfts.isEmpty) {
-                  return const Center(child: CircularProgressIndicator());
+                  return buildLoading(context);
                 }
 
                 if (snapshot.hasError && _nfts.isEmpty) {

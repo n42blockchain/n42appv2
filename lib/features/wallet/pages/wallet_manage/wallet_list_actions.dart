@@ -28,7 +28,12 @@ mixin _WalletListActionsMixin on ConsumerState<WalletList> {
     }
     final controller = TextEditingController();
     try {
-      final flag = await tipsDialog4(context, null, controller: controller);
+      final flag = await tipsDialog4(
+        context,
+        null,
+        controller: controller,
+        awaitDismissal: true,
+      );
       if (!mounted) return;
       if (flag == true) {
         if (controller.text.trim() != info.password) {

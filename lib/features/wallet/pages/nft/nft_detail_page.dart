@@ -3,11 +3,11 @@
 // Apache License 2.0 and MIT License.
 // See LICENSE file in the project root for full license information.
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chewie/chewie.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/api/sender/chain_sender.dart';
 import 'package:n42_wallet/features/wallet/api/sender/nft_sender.dart';
@@ -20,6 +20,7 @@ import 'package:n42_wallet/features/wallet/pages/nft/nft_send_page.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_receive_qr.dart';
 import 'package:n42_wallet/features/wallet/widgets/nft_info_board.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 
@@ -199,21 +200,12 @@ class _NftDetailPageState extends State<NftDetailPage> {
   }
 
   // ── 视频 placeholder ───────────────────────────────────────────────────────
-  Widget _buildVideoPlaceholder() {
-    return Builder(
-      builder: (ctx) => Container(
-        color: AppColorTokens.resolve(
-          ctx,
-          AppThemeKeys.backGroundColor.name,
-        ).withAlpha(200),
-        child: Center(
-          child: CircularProgressIndicator(
-            color: AppColorTokens.resolve(ctx, AppThemeKeys.mainBlueColor.name),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _buildVideoPlaceholder() => Builder(
+    builder: (context) => ColoredBox(
+      color: AppColorTokens.of(context).disabledBg,
+      child: const Center(child: CircularProgressIndicator()),
+    ),
+  );
 
   Widget? _buildMediaWidget() {
     if (!nft.hasVideo) return null;
@@ -227,23 +219,22 @@ class _NftDetailPageState extends State<NftDetailPage> {
       children: [
         if (nft.imageUrl != null)
           Expanded(
-            child: Image.network(
-              nft.imageUrl!,
+            child: CachedNetworkImage(
+              imageUrl: nft.imageUrl!,
               fit: BoxFit.cover,
-              errorBuilder: (ctx, err, st) => const SizedBox(),
+              memCacheWidth:
+                  (MediaQuery.sizeOf(context).width *
+                          MediaQuery.devicePixelRatioOf(context))
+                      .ceil(),
+              errorWidget: (ctx, err, st) => const SizedBox(),
             ),
           ),
         Padding(
           padding: const EdgeInsets.all(8),
-          child: Builder(
-            builder: (ctx) => Text(
-              S.of(ctx).g_key_nft_no_video_support,
-              style: AppTypography.caption.copyWith(
-                color: AppColorTokens.resolve(
-                  ctx,
-                  AppThemeKeys.itemSubtitleTextColor.name,
-                ),
-              ),
+          child: Text(
+            S.of(context).g_key_nft_no_video_support,
+            style: AppTypography.footnote.copyWith(
+              color: AppColorTokens.of(context).textSecondary,
             ),
           ),
         ),
@@ -257,6 +248,13 @@ class _NftDetailPageState extends State<NftDetailPage> {
 
     return Scaffold(
       appBar: AppBarWidget(text: nft.name),
+      bottomNavigationBar: PageActionBar(
+        child: AppButton(
+          label: S.of(context).g_key_48,
+          loading: _burning,
+          onPressed: _burning ? null : _handleSend,
+        ),
+      ),
       body: Stack(
         children: [
           SingleChildScrollView(
@@ -274,7 +272,6 @@ class _NftDetailPageState extends State<NftDetailPage> {
               inscriptionNumber: nft.inscriptionNumber,
               collectionName: nft.collectionName,
               mediaWidget: mediaWidget,
-              sendTap: _handleSend,
               receiveTap: _handleReceive,
               browserTap: _handleBrowser,
               // Ordinals 不支持 burn

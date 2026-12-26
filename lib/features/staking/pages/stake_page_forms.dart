@@ -21,7 +21,7 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
 
     return AppCard(
       onTap: () => _navigateToValidatorList(context, provider),
-      padding: EdgeInsets.all(AppSpacing.space4),
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Row(
         children: [
           if (provider.selectedValidator != null) ...[
@@ -35,7 +35,7 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
                   ),
                   SizedBox(height: 2.0),
                   Text(
-                    '${S.of(context).g_key_stake_commission}: ${provider.selectedValidator!.commission.toStringAsFixed(1)}% | ${S.of(context).g_key_stake_apy}: ${provider.selectedValidator!.apy.toStringAsFixed(1)}%',
+                    '${S.of(context).g_key_stake_commission}: ${provider.selectedValidator!.commission.toStringAsFixed(1)}% | ${S.of(context).g_key_stake_apy}: ${formatValidatorApy(provider.selectedValidator!)}',
                     style: AppTypography.caption.copyWith(color: subtitleColor),
                   ),
                 ],
@@ -83,10 +83,10 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
               S
                   .of(context)
                   .g_pred_balance(
-                    _formatBigInt(_balance),
+                    _balance == null ? '—' : _formatBigInt(_balance!),
                     widget.protocol.chainSymbol,
                   ),
-              style: AppTypography.caption.copyWith(color: c.textSubtitle),
+              style: AppTypography.footnote.copyWith(color: c.textSecondary),
             ),
           ],
         ),
@@ -108,7 +108,7 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
                   inputFormatters: [
                     FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
                   ],
-                  style: AppTypography.displayLg.copyWith(color: mainText),
+                  style: AppTypography.displayXl.copyWith(color: mainText),
                   decoration: _borderlessInputDecoration(
                     hintText: '0.0',
                     hintStyle: TextStyle(color: c.textTertiary),
@@ -152,26 +152,24 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
     double percentage,
   ) {
     final c = AppColorTokens.of(context);
-    final isMax = percentage >= 1.0;
 
-    // Outlined chips read as secondary controls; MAX is the emphasized one.
     return Expanded(
       // 44pt hit area (with ripple) around the chip.
       child: AppTapArea(
-        onTap: () => _setQuickAmount(percentage),
+        onTap: _balance == null ? null : () => _setQuickAmount(percentage),
         borderRadius: AppRadius.brMd,
         child: Container(
           padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
           decoration: BoxDecoration(
-            color: isMax ? c.brandFill : c.disabledBg,
+            color: c.brandSubtle,
             borderRadius: AppRadius.brMd,
           ),
           child: Center(
             child: Text(
               label,
-              style: AppTypography.caption.copyWith(
-                fontWeight: FontWeight.w700,
-                color: isMax ? c.onBrandFill : c.textSecondary,
+              style: AppTypography.footnote.copyWith(
+                fontWeight: FontWeight.w600,
+                color: c.brandOnTint,
               ),
             ),
           ),
@@ -184,7 +182,7 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
   void _setQuickAmount(double percentage) {
     final decimals = _getDecimals();
     final scaledAmount =
-        _balance *
+        _balance! *
         BigInt.from((percentage * 1000).round()) ~/
         BigInt.from(1000);
     final divisor = BigInt.from(10).pow(decimals);
@@ -192,109 +190,53 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
     final fracPart = scaledAmount.remainder(divisor).abs();
     final fracStr = fracPart.toString().padLeft(decimals, '0');
     final displayFrac = fracStr.length > 6 ? fracStr.substring(0, 6) : fracStr;
-    _amountController.text = '$intPart.$displayFrac';
+    // Rebuild: the button label and state depend on the amount, and setting
+    // the controller does not fire onChanged.
+    setState(() {
+      _amountController.text = '$intPart.$displayFrac';
+      _errorMessage = '';
+    });
   }
 
   // ── Stake estimate ──────────────────────────────────────────────────────
 
   Widget _buildStakeEstimate(BuildContext context, StakingProvider provider) {
+    final s = S.of(context);
     final amountText = _amountController.text;
-    final amount = double.tryParse(amountText) ?? 0;
-    final yearlyReward = amount * provider.currentApy / 100;
-    final dailyReward = yearlyReward / 365;
-    final c = AppColorTokens.of(context);
+    final amount = double.tryParse(amountText);
+    final yearly = amount == null || !provider.apyIsLive
+        ? null
+        : amount * provider.currentApy / 100;
     final symbol = widget.protocol.chainSymbol;
-
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        color: c.bgSurface,
-        borderRadius: AppRadius.brMd,
-      ),
+    return AppCard(
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Rewards as two side-by-side metrics: the number is the hero, the
-          // caption underneath explains the period.
-          Row(
-            children: [
-              Expanded(
-                child: _buildRewardMetric(
-                  context,
-                  label: S.of(context).g_key_stake_estimated_daily,
-                  value: dailyReward.toStringAsFixed(6),
-                  unit: symbol,
-                ),
-              ),
-              SizedBox(width: AppSpacing.space4),
-              Expanded(
-                child: _buildRewardMetric(
-                  context,
-                  label: S.of(context).g_key_stake_estimated_yearly,
-                  value: yearlyReward.toStringAsFixed(4),
-                  unit: symbol,
-                ),
-              ),
-            ],
+          _buildEstimateRow(
+            context,
+            label: s.g_key_stake_estimated_daily,
+            value: yearly == null
+                ? '—'
+                : '≈ ${(yearly / 365).toStringAsFixed(6)} $symbol',
+          ),
+          SizedBox(height: AppSpacing.space6),
+          _buildEstimateRow(
+            context,
+            label: s.g_key_stake_estimated_yearly,
+            value: yearly == null
+                ? '—'
+                : '≈ ${yearly.toStringAsFixed(4)} $symbol',
           ),
           if (widget.protocol.isLiquid) ...[
             SizedBox(height: AppSpacing.space6),
-            Divider(color: c.border, height: 1),
-            SizedBox(height: AppSpacing.space6),
             _buildEstimateRow(
               context,
-              label: S.of(context).g_key_stake_you_receive,
-              value: '≈ $amountText ${widget.protocol.liquidTokenSymbol}',
-              valueColor: c.textPrimary,
+              label: s.g_key_stake_you_receive,
+              value: amount == null
+                  ? '—'
+                  : '≈ $amountText ${widget.protocol.liquidTokenSymbol}',
             ),
           ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRewardMetric(
-    BuildContext context, {
-    required String label,
-    required String value,
-    required String unit,
-  }) {
-    final c = AppColorTokens.of(context);
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(color: c.bgBase, borderRadius: AppRadius.brSm),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            overflow: TextOverflow.ellipsis,
-            maxLines: 1,
-            style: AppTypography.caption.copyWith(color: c.textSubtitle),
-          ),
-          SizedBox(height: AppSpacing.space2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                Text(
-                  value,
-                  style: AppTypography.title.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: c.success,
-                  ),
-                ),
-                SizedBox(width: AppSpacing.space2),
-                Text(
-                  unit,
-                  style: AppTypography.caption.copyWith(color: c.textSubtitle),
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );
@@ -304,31 +246,25 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
     BuildContext context, {
     required String label,
     required String value,
-    Color? valueColor,
   }) {
+    final c = AppColorTokens.of(context);
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: Text(
             label,
-            overflow: TextOverflow.ellipsis,
-            maxLines: 1,
-            style: AppTypography.bodySm.copyWith(
-              color: AppColorTokens.of(context).textSubtitle,
-            ),
+            style: AppTypography.subheadline.copyWith(color: c.textSecondary),
           ),
         ),
-        const SizedBox(width: 8),
-        Flexible(
+        SizedBox(width: AppSpacing.space4),
+        Expanded(
           child: Text(
             value,
             textAlign: TextAlign.end,
-            overflow: TextOverflow.ellipsis,
-            maxLines: 1,
-            style: AppTypography.bodySm.copyWith(
+            style: AppTypography.subheadline.copyWith(
               fontWeight: FontWeight.w600,
-              color: valueColor ?? AppColorTokens.of(context).success,
+              color: c.textPrimary,
             ),
           ),
         ),
@@ -367,7 +303,7 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
         Text(
           '${S.of(context).g_key_stake_min_stake}: ${widget.protocol.minStakeAmount} ${widget.protocol.chainSymbol}',
           textAlign: TextAlign.center,
-          style: AppTypography.caption.copyWith(color: c.textSubtitle),
+          style: AppTypography.footnote.copyWith(color: c.textSecondary),
         ),
       ],
     );

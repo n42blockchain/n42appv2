@@ -7,6 +7,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -216,22 +217,28 @@ class _EnsPurchasePageState extends State<EnsPurchasePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_key_ens_purchase_title),
+      bottomNavigationBar: PageActionBar(
+        child: EnsPurchaseActionButton(
+          currentStep: _currentStep,
+          onStart: _startRegistration,
+          onRetry: _retryRegistration,
+          onDone: () => Navigator.pop(context, true),
+        ),
+      ),
       // Keep the whole body clear of display cutouts (iPhone Duo right inset).
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(AppSpacing.space6),
+          padding: EdgeInsets.all(AppSpacing.space8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // 域名信息卡片
-              _buildDomainCard(),
-              SizedBox(height: AppSpacing.space6),
-
-              // 注册步骤指示器
-              EnsRegistrationSteps(currentStep: _currentStep),
-              SizedBox(height: AppSpacing.space6),
-
-              // 步骤内容
+              _buildDomain(),
+              SizedBox(height: AppSpacing.space12),
+              EnsRegistrationSteps(
+                currentStep: _currentStep,
+                failedStep: _commitResult == null ? 1 : 3,
+              ),
+              SizedBox(height: AppSpacing.space8),
               EnsPurchaseStepContent(
                 currentStep: _currentStep,
                 remainingSeconds: _remainingSeconds,
@@ -240,20 +247,10 @@ class _EnsPurchasePageState extends State<EnsPurchasePage> {
                 errorMessage: _errorMessage,
                 domainName: widget.name,
               ),
-              SizedBox(height: AppSpacing.space6),
-
-              // 价格信息
-              if (_currentStep >= 0 && _currentStep < 4)
+              if (_currentStep >= 0 && _currentStep < 4) ...[
+                SizedBox(height: AppSpacing.space8),
                 EnsPriceCard(price: widget.price),
-              SizedBox(height: AppSpacing.space8),
-
-              // 操作按钮
-              EnsPurchaseActionButton(
-                currentStep: _currentStep,
-                onStart: _startRegistration,
-                onRetry: _retryRegistration,
-                onDone: () => Navigator.pop(context, true),
-              ),
+              ],
             ],
           ),
         ),
@@ -261,35 +258,21 @@ class _EnsPurchasePageState extends State<EnsPurchasePage> {
     );
   }
 
-  Widget _buildDomainCard() {
+  Widget _buildDomain() {
     final s = S.of(context);
-    final subtitleColor = AppColorTokens.of(context).textSubtitle;
-    final yearLabel = widget.years == 1 ? s.g_key_ens_year : s.g_key_ens_years;
-
-    return AppCard(
-      child: Column(
-        children: [
-          Text(
-            '${widget.name}.eth',
-            style: AppTypography.titleLg.copyWith(
-              fontWeight: FontWeight.w600,
-              color: AppColorTokens.of(context).textPrimary,
-            ),
-          ),
-          SizedBox(height: AppSpacing.space2),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.access_time, size: 10.0, color: subtitleColor),
-              SizedBox(width: AppSpacing.space2),
-              Text(
-                '${widget.years} $yearLabel',
-                style: AppTypography.bodySm.copyWith(color: subtitleColor),
-              ),
-            ],
-          ),
-        ],
-      ),
+    final c = AppColorTokens.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${widget.name}.eth',
+          style: AppTypography.displayLg.copyWith(color: c.textPrimary),
+        ),
+        Text(
+          '${widget.years} ${widget.years == 1 ? s.g_key_ens_year : s.g_key_ens_years}',
+          style: AppTypography.subheadline.copyWith(color: c.textSecondary),
+        ),
+      ],
     );
   }
 }

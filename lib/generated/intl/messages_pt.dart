@@ -1407,14 +1407,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "2. Vá para a guia NFT",
     ),
     "g_key_burn_nft_step3": MessageLookupByLibrary.simpleMessage(
-      "3. Selecione o NFT que deseja gravar",
+      "3. Selecione o NFT que deseja queimar",
     ),
     "g_key_burn_nft_step4": MessageLookupByLibrary.simpleMessage(
-      "4. Toque no botão \"Gravar\"",
+      "4. Toque no botão \"Queimar\"",
     ),
     "g_key_burn_nft_steps": MessageLookupByLibrary.simpleMessage("Etapas:"),
     "g_key_burn_nft_tip": MessageLookupByLibrary.simpleMessage(
-      "Para gravar um NFT, vá para a página de detalhes do NFT e toque no botão \"Gravar\".",
+      "Para queimar um NFT, vá para a página de detalhes do NFT e toque no botão \"Queimar\".",
     ),
     "g_key_chain_presets": MessageLookupByLibrary.simpleMessage(
       "Redes populares (toque para preencher)",
@@ -1968,10 +1968,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Não salve em nenhum e-mail, bloco de notas, armazenamento em nuvem ou software de chat que não seja seguro.",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "Por favor, use transmissão de rede",
+      "Não o envie pela rede",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "Por favor, certifique-se de transmiti-lo através de ferramentas de rede. Uma vez que hackers o obtenham, causará perdas econômicas irreparáveis",
+      "Nunca o envie por ferramentas de rede. Se hackers o obtiverem, a perda é irrecuperável.",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage(
       "Use ferramentas para salvar",
@@ -2053,13 +2053,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Conecte novo dispositivo",
     ),
     "g_key_hw_connect_new_keystone": MessageLookupByLibrary.simpleMessage(
-      "Entreferro com Keystone (QR)",
+      "Conectar Keystone (QR)",
     ),
     "g_key_hw_connect_new_ledger": MessageLookupByLibrary.simpleMessage(
       "Conectar Ledger (Bluetooth)",
     ),
     "g_key_hw_connect_new_trezor": MessageLookupByLibrary.simpleMessage(
-      "Conecte o Trezor (USB)",
+      "Conectar Trezor (USB)",
     ),
     "g_key_hw_connected": MessageLookupByLibrary.simpleMessage("Conectado"),
     "g_key_hw_connecting": MessageLookupByLibrary.simpleMessage(
@@ -2281,7 +2281,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_nft_balance": MessageLookupByLibrary.simpleMessage("Equilíbrio"),
     "g_key_nft_burn_confirm": MessageLookupByLibrary.simpleMessage(
-      "Esta ação é irreversível. O NFT será enviado para o endereço de gravação.",
+      "Esta ação é irreversível. O NFT será enviado para o endereço de queima.",
     ),
     "g_key_nft_burn_title": MessageLookupByLibrary.simpleMessage("Queimar NFT"),
     "g_key_nft_collection": MessageLookupByLibrary.simpleMessage("Coleção"),
@@ -2355,7 +2355,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Alto risco detectado",
     ),
     "g_key_security_goplus_powered_by": MessageLookupByLibrary.simpleMessage(
-      "Go Plus",
+      "GoPlus",
     ),
     "g_key_security_goplus_safe": MessageLookupByLibrary.simpleMessage(
       "Contrato verificado como seguro",

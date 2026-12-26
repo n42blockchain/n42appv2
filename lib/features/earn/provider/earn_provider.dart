@@ -12,7 +12,8 @@ import 'package:n42_wallet/features/staking/api/sol_staking_api.dart';
 import 'package:n42_wallet/features/staking/models/staking_models.dart';
 import 'package:n42_wallet/features/staking/provider/staking_provider.dart';
 
-// ─── 静态默认 APY（API 失败时的降级值）───────────────────────────────────────
+// Reference APY per chain. Never shown to users: a chain whose rate could not
+// be fetched is listed in [EarnState.apyUnavailable].
 const double _kEthApyDefault = 4.0;
 const double _kSolApyDefault = 7.0;
 const double _kAtomApyDefault = 15.0;
@@ -43,6 +44,14 @@ class EarnState {
   final double solPriceUsd;
   final double atomPriceUsd;
 
+  /// Chains whose live APY could not be fetched; their APY field only holds the
+  /// built-in reference value.
+  final Set<StakingChainType> apyUnavailable;
+
+  /// True when a position lookup failed, so [activePositions] may be missing
+  /// entries.
+  final bool positionsIncomplete;
+
   const EarnState({
     this.ethApy = _kEthApyDefault,
     this.solApy = _kSolApyDefault,
@@ -53,6 +62,8 @@ class EarnState {
     this.ethPriceUsd = 0.0,
     this.solPriceUsd = 0.0,
     this.atomPriceUsd = 0.0,
+    this.apyUnavailable = const {},
+    this.positionsIncomplete = false,
   });
 
   EarnState copyWith({
@@ -65,6 +76,8 @@ class EarnState {
     double? ethPriceUsd,
     double? solPriceUsd,
     double? atomPriceUsd,
+    Set<StakingChainType>? apyUnavailable,
+    bool? positionsIncomplete,
   }) {
     return EarnState(
       ethApy: ethApy ?? this.ethApy,
@@ -76,6 +89,8 @@ class EarnState {
       ethPriceUsd: ethPriceUsd ?? this.ethPriceUsd,
       solPriceUsd: solPriceUsd ?? this.solPriceUsd,
       atomPriceUsd: atomPriceUsd ?? this.atomPriceUsd,
+      apyUnavailable: apyUnavailable ?? this.apyUnavailable,
+      positionsIncomplete: positionsIncomplete ?? this.positionsIncomplete,
     );
   }
 
@@ -132,6 +147,47 @@ class EarnState {
     return sum + amount * _chainPrice(p.protocol.chainType);
   });
 
+  /// USD value of all positions; null when it cannot be known because a price
+  /// is missing or a lookup failed.
+  double? get stakedUsd => _knownUsd((p) => p.stakedAmount);
+
+  /// Like [stakedUsd], for the rewards waiting to be claimed.
+  double? get pendingRewardsUsd => _knownUsd((p) => p.pendingRewards);
+
+  double? _knownUsd(BigInt Function(StakingPosition) amount) {
+    if (positionsIncomplete && activePositions.isEmpty) return null;
+    var sum = 0.0;
+    for (final p in activePositions) {
+      final raw = amount(p);
+      if (raw == BigInt.zero) continue;
+      final price = _chainPrice(p.protocol.chainType);
+      if (price <= 0) return null;
+      sum += tokenAmount(raw, p.protocol.chainType) * price;
+    }
+    return sum;
+  }
+
+  /// Live APY of [chainType] in percent, or null when it is not known.
+  double? liveApy(StakingChainType chainType) {
+    if (apyUnavailable.contains(chainType)) return null;
+    return switch (chainType) {
+      StakingChainType.ethereum => ethApy,
+      StakingChainType.solana => solApy,
+      StakingChainType.cosmos => atomApy,
+      StakingChainType.polkadot => null,
+    };
+  }
+
+  /// The highest APY that was really fetched, or null.
+  double? get bestLiveApy {
+    double? best;
+    for (final chain in StakingChainType.values) {
+      final apy = liveApy(chain);
+      if (apy != null && (best == null || apy > best)) best = apy;
+    }
+    return best;
+  }
+
   /// 所有推荐中最高 APY
   double get maxApy =>
       [ethApy, solApy, atomApy].reduce((a, b) => a > b ? a : b);
@@ -150,17 +206,18 @@ class EarnState {
 // ─── Notifier ────────────────────────────────────────────────────────────────
 
 class EarnNotifier extends StateNotifier<EarnState> {
-  EarnNotifier() : super(const EarnState()) {
+  EarnNotifier() : super(const EarnState(positionsLoading: true)) {
     _loadApys();
   }
 
   final EthStakingApi _ethApi = EthStakingApi();
   final SolStakingApi _solApi = SolStakingApi();
   final AtomStakingApi _atomApi = AtomStakingApi();
+  int _positionsRequest = 0;
 
   // ── APY 加载 ──────────────────────────────────────────────────────────────
 
-  /// 并发拉取三链 APY，单个失败时降级到静态默认值
+  /// 并发拉取三链 APY; chains that fail are listed in apyUnavailable.
   Future<void> _loadApys() async {
     state = state.copyWith(apyLoading: true);
 
@@ -175,11 +232,16 @@ class EarnNotifier extends StateNotifier<EarnState> {
       ethApy: results[0],
       solApy: results[1],
       atomApy: results[2],
+      apyUnavailable: {
+        if (results[0] == null) StakingChainType.ethereum,
+        if (results[1] == null) StakingChainType.solana,
+        if (results[2] == null) StakingChainType.cosmos,
+      },
       apyLoading: false,
     );
   }
 
-  Future<double> _fetchEthApy() async {
+  Future<double?> _fetchEthApy() async {
     try {
       final result = await _ethApi.getLidoApy();
       if (!result.error && result.data is double) {
@@ -188,10 +250,10 @@ class EarnNotifier extends StateNotifier<EarnState> {
     } catch (e) {
       AppLogger.w('EarnProvider', 'ETH APY error: $e');
     }
-    return _kEthApyDefault;
+    return null;
   }
 
-  Future<double> _fetchSolApy() async {
+  Future<double?> _fetchSolApy() async {
     try {
       final result = await _solApi.getEstimatedApy();
       if (!result.error && result.data is double) {
@@ -200,10 +262,10 @@ class EarnNotifier extends StateNotifier<EarnState> {
     } catch (e) {
       AppLogger.w('EarnProvider', 'SOL APY error: $e');
     }
-    return _kSolApyDefault;
+    return null;
   }
 
-  Future<double> _fetchAtomApy() async {
+  Future<double?> _fetchAtomApy() async {
     try {
       final result = await _atomApi.getInflationAndApy();
       if (!result.error && result.data is Map) {
@@ -214,7 +276,7 @@ class EarnNotifier extends StateNotifier<EarnState> {
     } catch (e) {
       AppLogger.w('EarnProvider', 'ATOM APY error: $e');
     }
-    return _kAtomApyDefault;
+    return null;
   }
 
   /// 手动刷新 APY（下拉刷新等场景使用）
@@ -248,58 +310,52 @@ class EarnNotifier extends StateNotifier<EarnState> {
   }) async {
     state = state.copyWith(positionsLoading: true);
 
-    // StakingProvider.loadUserPositions 每次调用都覆盖 _positions，
-    // 使用独立实例分别查询，按链顺序依次 accumulate。
-    final stakingProvider = StakingProvider();
-    final allPositions = <StakingPosition>[];
+    final request = ++_positionsRequest;
+    final chains = await Future.wait([
+      _loadChainPositions(ethAddress, StakingChainType.ethereum),
+      _loadChainPositions(solAddress, StakingChainType.solana),
+      _loadChainPositions(atomAddress, StakingChainType.cosmos),
+    ]);
 
-    await _loadChainPositions(
-      stakingProvider,
-      allPositions,
-      address: ethAddress,
-      chainType: StakingChainType.ethereum,
-    );
-
-    await _loadChainPositions(
-      stakingProvider,
-      allPositions,
-      address: solAddress,
-      chainType: StakingChainType.solana,
-    );
-
-    await _loadChainPositions(
-      stakingProvider,
-      allPositions,
-      address: atomAddress,
-      chainType: StakingChainType.cosmos,
-    );
-
-    if (!mounted) return;
+    // A newer load (another wallet) owns the state now.
+    if (!mounted || request != _positionsRequest) return;
     // 保留 active + unbonding 仓位，让用户看到正在解绑的资产
     state = state.copyWith(
-      activePositions: allPositions
+      activePositions: chains
+          .expand((c) => c.positions)
           .where(
             (p) =>
                 p.status == StakingPositionStatus.active ||
                 p.status == StakingPositionStatus.unbonding,
           )
           .toList(),
+      positionsIncomplete: chains.any((c) => c.failed),
       positionsLoading: false,
     );
   }
 
-  Future<void> _loadChainPositions(
-    StakingProvider provider,
-    List<StakingPosition> accumulator, {
-    required String? address,
-    required StakingChainType chainType,
-  }) async {
-    if (address == null || address.isEmpty) return;
+  Future<({List<StakingPosition> positions, bool failed})> _loadChainPositions(
+    String? address,
+    StakingChainType chainType,
+  ) async {
+    if (address == null || address.isEmpty) {
+      return (positions: <StakingPosition>[], failed: false);
+    }
+    // One provider per chain: each load overwrites the provider's positions.
+    final provider = StakingProvider();
     try {
       await provider.loadUserPositions(address, chainType);
-      accumulator.addAll(provider.positions);
+      return (
+        positions: provider.positions,
+        failed:
+            provider.positionsIncomplete ||
+            provider.state == StakingState.error,
+      );
     } catch (e) {
       AppLogger.w('EarnProvider', 'load ${chainType.name} positions error: $e');
+      return (positions: <StakingPosition>[], failed: true);
+    } finally {
+      provider.dispose();
     }
   }
 }

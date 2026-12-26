@@ -62,7 +62,9 @@ class _LikeBurstLayerState extends State<LikeBurstLayer> {
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
-      child: Stack(alignment: Alignment.bottomRight, children: _hearts),
+      child: RepaintBoundary(
+        child: Stack(alignment: Alignment.bottomRight, children: _hearts),
+      ),
     );
   }
 }
@@ -89,6 +91,10 @@ class _FloatingHeartState extends State<_FloatingHeart>
     vsync: this,
     duration: const Duration(milliseconds: 1400),
   );
+  late final Animation<double> _opacity = TweenSequence([
+    TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.0), weight: 15),
+    TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0), weight: 85),
+  ]).animate(_ctrl);
 
   @override
   void initState() {
@@ -109,21 +115,18 @@ class _FloatingHeartState extends State<_FloatingHeart>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (context, _) {
+      child: FadeTransition(
+        opacity: _opacity,
+        child: Padding(
+          padding: const EdgeInsets.only(right: 24, bottom: 90),
+          child: Icon(Icons.favorite, color: widget.color, size: 32),
+        ),
+      ),
+      builder: (context, child) {
         final t = _ctrl.value;
-        final opacity = t < 0.15 ? t / 0.15 : (1 - (t - 0.15) / 0.85);
-        return Padding(
-          padding: EdgeInsets.only(
-            right: 24 + widget.drift * t,
-            bottom: 90 + 220 * t,
-          ),
-          child: Opacity(
-            opacity: opacity.clamp(0, 1),
-            child: Transform.scale(
-              scale: 0.6 + 0.6 * t,
-              child: Icon(Icons.favorite, color: widget.color, size: 32),
-            ),
-          ),
+        return Transform.translate(
+          offset: Offset(-widget.drift * t, -220 * t),
+          child: Transform.scale(scale: 0.6 + 0.6 * t, child: child),
         );
       },
     );

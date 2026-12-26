@@ -20,12 +20,8 @@ class _NewsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (loading) {
-      return ListView.builder(
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: 5,
-        itemBuilder: (_, _) => const _NewsCardSkeleton(),
-      );
+    if (loading && articles.isEmpty) {
+      return const _RowsSkeleton();
     }
     if (articles.isEmpty) {
       return _EmptyState(
@@ -38,7 +34,10 @@ class _NewsTab extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: ListView.builder(
-        padding: EdgeInsets.only(top: AppSpacing.space2, bottom: 58.0),
+        padding: EdgeInsets.only(
+          top: AppSpacing.space4,
+          bottom: AppSpacing.space16,
+        ),
         itemCount: articles.length,
         itemBuilder: (_, i) => _NewsCard(article: articles[i]),
       ),
@@ -57,13 +56,13 @@ class _NewsCard extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: tokens.brandSubtle,
+        color: tokens.disabledBg,
         borderRadius: AppRadius.brMd,
       ),
       child: Icon(
         Icons.article_outlined,
-        color: tokens.brandOnTint,
-        size: 14.0,
+        color: tokens.textSecondary,
+        size: 24,
       ),
     );
     final url = article.imageUrl;
@@ -94,9 +93,10 @@ class _NewsCard extends StatelessWidget {
     final subColor = tokens.textSecondary;
 
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space2,
+      padding: EdgeInsets.only(
+        left: AppSpacing.space8,
+        right: AppSpacing.space8,
+        bottom: AppSpacing.space4,
       ),
       child: AppCard(
         onTap: () {
@@ -118,108 +118,17 @@ class _NewsCard extends StatelessWidget {
                 children: [
                   Text(
                     article.title,
-                    maxLines: 2,
+                    maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.caption.copyWith(
+                    style: AppTypography.subheadline.copyWith(
                       fontWeight: FontWeight.w600,
                       color: textColor,
-                      height: 1.35,
                     ),
                   ),
                   SizedBox(height: AppSpacing.space4),
-                  Row(
-                    children: [
-                      Flexible(
-                        child: AppBadge(
-                          label: article.sourceName,
-                          tone: AppBadgeTone.brand,
-                        ),
-                      ),
-                      SizedBox(width: AppSpacing.space4),
-                      Text(
-                        article.timeAgo(),
-                        style: AppTypography.captionSm.copyWith(
-                          color: subColor,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(width: AppSpacing.space4),
-            Container(
-              width: AppSpacing.space6,
-              height: AppSpacing.space6,
-              decoration: BoxDecoration(
-                color: tokens.bgBase,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.arrow_forward_ios, size: 7.0, color: subColor),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _NewsCardSkeleton extends StatelessWidget {
-  const _NewsCardSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = AppColorTokens.of(context);
-    final fill = tokens.border.withAlpha(50);
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space2,
-      ),
-      child: AppCard(
-        padding: EdgeInsets.all(AppSpacing.space6),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: AppSpacing.space16,
-              height: AppSpacing.space16,
-              decoration: BoxDecoration(
-                color: fill,
-                borderRadius: AppRadius.brMd,
-              ),
-            ),
-            SizedBox(width: AppSpacing.space6),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: double.infinity,
-                    height: AppSpacing.space2,
-                    decoration: BoxDecoration(
-                      color: fill,
-                      borderRadius: AppRadius.brSm,
-                    ),
-                  ),
-                  SizedBox(height: AppSpacing.space2),
-                  Container(
-                    width: 80.0,
-                    height: AppSpacing.space2,
-                    decoration: BoxDecoration(
-                      color: fill,
-                      borderRadius: AppRadius.brSm,
-                    ),
-                  ),
-                  SizedBox(height: AppSpacing.space4),
-                  Container(
-                    width: 36.0,
-                    height: AppSpacing.space2,
-                    decoration: BoxDecoration(
-                      color: fill,
-                      borderRadius: AppRadius.brSm,
-                    ),
+                  Text(
+                    '${article.sourceName} · ${article.timeAgo()}',
+                    style: AppTypography.footnote.copyWith(color: subColor),
                   ),
                 ],
               ),

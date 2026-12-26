@@ -41,22 +41,17 @@ class WalletCoinListSliver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SliverList(
-      delegate: SliverChildBuilderDelegate(
-        (context, _) => ValueListenableBuilder<String>(
-          valueListenable: searchQuery,
-          builder: (context, query, _) => _CoinListBody(
-            waValue: waValue,
-            smallAssetsThreshold: smallAssetsThreshold,
-            searchQuery: query,
-            discoveredTokens: discoveredTokens,
-            onDiscoveryDismiss: onDiscoveryDismiss,
-            onDiscoveryAdded: onDiscoveryAdded,
-            onShowAllTap: onShowAllTap,
-            coinItemBuilder: coinItemBuilder,
-          ),
-        ),
-        childCount: 1,
+    return ValueListenableBuilder<String>(
+      valueListenable: searchQuery,
+      builder: (context, query, _) => _CoinListBody(
+        waValue: waValue,
+        smallAssetsThreshold: smallAssetsThreshold,
+        searchQuery: query,
+        discoveredTokens: discoveredTokens,
+        onDiscoveryDismiss: onDiscoveryDismiss,
+        onDiscoveryAdded: onDiscoveryAdded,
+        onShowAllTap: onShowAllTap,
+        coinItemBuilder: coinItemBuilder,
       ),
     );
   }
@@ -86,7 +81,6 @@ class _CoinListBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = AppColorTokens.of(context).bgBase;
     final visibleCoins = waValue.coinList
         .where(
           (coin) => !{
@@ -110,99 +104,117 @@ class _CoinListBody extends StatelessWidget {
           }).toList();
     final showSkeleton = waValue.coinList.isEmpty && waValue.buildwallet;
 
-    return Container(
-      width: double.infinity,
-      alignment: Alignment.topCenter,
-      decoration: BoxDecoration(color: bgColor),
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-      margin: EdgeInsets.only(bottom: AppSpacing.space4),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (waValue.assetVisibilityRecords.isNotEmpty)
-            AppButton(
-              label: S.of(context).g_ui3_asset_hidden_reviewed,
-              icon: Icons.visibility_outlined,
-              variant: AppButtonVariant.text,
-              expand: false,
-              onPressed: () {
-                final owner = waValue.walletInfo;
-                AppDialog.show(
-                  context,
-                  title: S.of(context).g_ui3_asset_display_controls,
-                  cancelText: S.of(context).g_key_9,
-                  content: SizedBox(
-                    width: 360,
-                    child: ListView(
-                      shrinkWrap: true,
-                      children: [
-                        Text(S.of(context).g_ui3_asset_display_local_note),
-                        for (final entry in owner.assetVisibility.entries)
-                          if (entry.value is Map)
-                            ListTile(
-                              title: Text(
-                                '${entry.value['name'] ?? entry.key} · ${_assetStateLabel(context, entry.value['state'])}',
-                              ),
-                              subtitle: Text(
-                                '${entry.value['source']}\n${entry.value['updatedAt']}',
-                              ),
-                              trailing: AppButton(
-                                label: S.of(context).g_ui3_asset_restore,
-                                variant: AppButtonVariant.text,
-                                expand: false,
-                                onPressed: () async {
-                                  if (!identical(waValue.walletInfo, owner)) {
-                                    Navigator.pop(context);
-                                    return;
-                                  }
-                                  final saved = await waValue
-                                      .restoreAssetVisibility(entry.key);
-                                  if (!context.mounted) return;
-                                  if (!saved) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          S
-                                              .of(context)
-                                              .g_ui3_asset_restore_failed,
-                                        ),
-                                      ),
-                                    );
-                                    return;
-                                  }
-                                  Navigator.pop(context);
-                                },
-                              ),
-                            ),
-                      ],
-                    ),
-                  ),
-                );
-              },
+    final notices = [
+      if (waValue.assetVisibilityRecords.isNotEmpty)
+        AppButton(
+          label: S.of(context).g_ui3_asset_hidden_reviewed,
+          icon: Icons.visibility_outlined,
+          variant: AppButtonVariant.text,
+          expand: false,
+          onPressed: () {
+            final owner = waValue.walletInfo;
+            AppDialog.show(
+              context,
+              title: S.of(context).g_ui3_asset_display_controls,
+              cancelText: S.of(context).g_key_9,
+              content: SizedBox(
+                width: 360,
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    Text(S.of(context).g_ui3_asset_display_local_note),
+                    for (final entry in owner.assetVisibility.entries)
+                      if (entry.value is Map)
+                        ListTile(
+                          title: Text(
+                            '${entry.value['name'] ?? entry.key} · ${_assetStateLabel(context, entry.value['state'])}',
+                          ),
+                          subtitle: Text(
+                            '${entry.value['source']}\n${entry.value['updatedAt']}',
+                          ),
+                          trailing: AppButton(
+                            label: S.of(context).g_ui3_asset_restore,
+                            variant: AppButtonVariant.text,
+                            expand: false,
+                            onPressed: () async {
+                              if (!identical(waValue.walletInfo, owner)) {
+                                Navigator.pop(context);
+                                return;
+                              }
+                              final saved = await waValue
+                                  .restoreAssetVisibility(entry.key);
+                              if (!context.mounted) return;
+                              if (!saved) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      S.of(context).g_ui3_asset_restore_failed,
+                                    ),
+                                  ),
+                                );
+                                return;
+                              }
+                              Navigator.pop(context);
+                            },
+                          ),
+                        ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      if (discoveredTokens.isNotEmpty)
+        _DiscoveryBanner(
+          count: discoveredTokens.length,
+          discoveredTokens: discoveredTokens,
+          onDismiss: onDiscoveryDismiss,
+          onAdded: onDiscoveryAdded,
+        ),
+      if (!showSkeleton && displayList.isEmpty)
+        SizedBox(
+          height: 150.0,
+          child:
+              smallAssetsThreshold > 0 &&
+                  waValue.coinList.isNotEmpty &&
+                  normalizedQuery.isEmpty
+              ? _AllHiddenHint(onShowAll: onShowAllTap)
+              : _NoSearchResults(hasSearchQuery: normalizedQuery.isNotEmpty),
+        ),
+    ];
+
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        0,
+        AppSpacing.space8,
+        AppSpacing.space4,
+      ),
+      sliver: SliverMainAxisGroup(
+        slivers: [
+          if (notices.isNotEmpty)
+            SliverToBoxAdapter(child: Column(children: notices)),
+          if (showSkeleton || displayList.isNotEmpty)
+            DecoratedSliver(
+              decoration: BoxDecoration(
+                color: AppColorTokens.of(context).bgSurface,
+                borderRadius: AppRadius.brXl,
+              ),
+              sliver: SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.space6,
+                  AppSpacing.space2,
+                  AppSpacing.space2,
+                  AppSpacing.space2,
+                ),
+                sliver: showSkeleton
+                    ? const SliverToBoxAdapter(child: WalletCoinListSkeleton())
+                    : _CoinListView(
+                        list: displayList,
+                        coinItemBuilder: coinItemBuilder,
+                      ),
+              ),
             ),
-          if (discoveredTokens.isNotEmpty)
-            _DiscoveryBanner(
-              count: discoveredTokens.length,
-              discoveredTokens: discoveredTokens,
-              onDismiss: onDiscoveryDismiss,
-              onAdded: onDiscoveryAdded,
-            ),
-          if (showSkeleton) const WalletCoinListSkeleton(),
-          if (!showSkeleton && displayList.isEmpty)
-            Container(
-              height: 150.0,
-              color: bgColor,
-              child:
-                  smallAssetsThreshold > 0 &&
-                      waValue.coinList.isNotEmpty &&
-                      normalizedQuery.isEmpty
-                  ? _AllHiddenHint(onShowAll: onShowAllTap)
-                  : _NoSearchResults(
-                      hasSearchQuery: normalizedQuery.isNotEmpty,
-                    ),
-            ),
-          if (!showSkeleton && displayList.isNotEmpty)
-            _CoinListView(list: displayList, coinItemBuilder: coinItemBuilder),
         ],
       ),
     );
@@ -321,6 +333,7 @@ class _DiscoveryBanner extends StatelessWidget {
   }
 }
 
+/// Rows are built only as they scroll into view.
 class _CoinListView extends StatelessWidget {
   const _CoinListView({required this.list, required this.coinItemBuilder});
 
@@ -338,10 +351,7 @@ class _CoinListView extends StatelessWidget {
     final needsDivider = pinnedCount > 0 && pinnedCount < list.length;
     final itemCount = list.length + (needsDivider ? 1 : 0);
 
-    return ListView.builder(
-      padding: EdgeInsets.zero,
-      physics: const NeverScrollableScrollPhysics(),
-      shrinkWrap: true,
+    return SliverList.builder(
       itemCount: itemCount,
       itemBuilder: (context, index) {
         if (needsDivider && index == pinnedCount) {

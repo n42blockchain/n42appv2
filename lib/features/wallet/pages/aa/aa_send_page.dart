@@ -3,6 +3,7 @@
 // Apache License 2.0 and MIT License.
 // See LICENSE file in the project root for full license information.
 
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -13,11 +14,15 @@ import 'package:n42_wallet/features/wallet/api/sender/aa_transfer_handler.dart';
 import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/features/wallet/pages/aa/paymaster_select_page.dart';
+import 'package:n42_wallet/features/wallet/pages/address_book/address_book_list.dart';
+import 'package:n42_wallet/features/wallet/pages/send/send_utils.dart';
 import 'package:n42_wallet/features/wallet/pages/send/wallet_security_verification.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/aa_transaction_preview.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/aa_gas_estimate_card.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/paymaster_option_card.dart';
+import 'package:n42_wallet/features/wallet/widgets/aa/smart_account_card.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 
 part 'aa_send_page_logic.dart';
 part 'aa_send_page_widgets.dart';
@@ -58,35 +63,26 @@ class _AASendPageState extends State<AASendPage>
       body: SafeArea(
         child: Stack(
           children: [
-            SingleChildScrollView(
-              padding: EdgeInsets.all(AppSpacing.space6),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // 发送方信息
-                  buildFromSection(),
-                  SizedBox(height: AppSpacing.space6),
-
-                  // 接收方地址
-                  buildToSection(),
-                  SizedBox(height: AppSpacing.space6),
-
-                  // 金额输入
-                  buildAmountSection(),
-                  SizedBox(height: AppSpacing.space6),
-
-                  // Paymaster 选择
-                  buildPaymasterSection(),
-                  SizedBox(height: AppSpacing.space6),
-
-                  // Gas 估算
-                  buildGasSection(),
-                  SizedBox(height: AppSpacing.space8),
-
-                  // 发送按钮
-                  buildSendButton(),
-                ],
-              ),
+            Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.all(AppSpacing.space8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: AppSpacing.space12,
+                      children: [
+                        buildFromSection(),
+                        buildToSection(),
+                        buildAmountSection(),
+                        buildPaymasterSection(),
+                        buildGasSection(),
+                      ],
+                    ),
+                  ),
+                ),
+                PageActionBar(child: buildSendButton()),
+              ],
             ),
             if (isSending)
               Container(

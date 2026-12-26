@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/wallet/models/batch_transfer_model.dart';
 
 part 'csv_validation.dart';
 part 'csv_format_section.dart';
@@ -50,128 +51,133 @@ class _CsvImportPageState extends State<CsvImportPage>
   }
 
   void _updateStats() {
-    final lines = _filterDataLines(_textController.text);
-    final dataLines = lines.isNotEmpty && _isHeaderLine(lines[0])
-        ? lines.skip(1).toList()
-        : lines;
-    setState(() => _validLineCount = dataLines.length);
+    // The controller also fires on cursor moves; rows depend on text only.
+    if (_textController.text == _checkedText) return;
+    _checkedText = _textController.text;
+    setState(() => _check = _checkRows(_dataRows(_checkedText)));
   }
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
+    final c = AppColorTokens.of(context);
+    final secondary = AppTypography.footnote.copyWith(color: c.textSecondary);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(S.of(context).g_key_batch_import_csv),
-        actions: [
-          AppButton(
-            label: S.of(context).g_key_batch_done,
-            onPressed: _hasContent ? _importData : null,
-            variant: AppButtonVariant.text,
-            expand: false,
-          ),
-        ],
-      ),
+      appBar: AppBar(title: Text(s.g_key_batch_import_csv)),
       body: Column(
         children: [
-          _buildFormatSection(),
-          Expanded(child: _buildInputSection()),
+          Expanded(
+            child: CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.space8,
+                    AppSpacing.space4,
+                    AppSpacing.space8,
+                    AppSpacing.space6,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildActionRow(),
+                        SizedBox(height: AppSpacing.space4),
+                        _buildInput(),
+                        if (_hasContent) ...[
+                          SizedBox(height: AppSpacing.space6),
+                          Text(
+                            _check.valid + _check.errors.length > 200
+                                ? s.g_key_batch_max_recipients(200)
+                                : s.g_ui_validation_counts(
+                                    _check.valid,
+                                    _check.errors.length,
+                                  ),
+                            style: secondary,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                SliverPadding(
+                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+                  sliver: SliverList.builder(
+                    itemCount: _check.errors.length,
+                    itemBuilder: (_, index) => _issueRow(_check.errors[index]),
+                  ),
+                ),
+                SliverPadding(
+                  padding: EdgeInsets.all(AppSpacing.space8),
+                  sliver: SliverToBoxAdapter(child: _buildFormatSection()),
+                ),
+              ],
+            ),
+          ),
           _buildBottomBar(),
         ],
       ),
     );
   }
 
-  Widget _buildInputSection() {
-    final itemBg = AppColorTokens.of(context).bgSurface;
-    final subText = AppColorTokens.of(context).textSubtitle;
-    final mainText = AppColorTokens.of(context).textPrimary;
-
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-      decoration: BoxDecoration(color: itemBg, borderRadius: AppRadius.brMd),
+  Widget _buildInput() {
+    final c = AppColorTokens.of(context);
+    final style = AppTypography.footnote.copyWith(
+      fontFamily: 'monospace',
+      color: c.textPrimary,
+    );
+    return AppCard(
+      padding: EdgeInsets.zero,
       child: TextField(
         controller: _textController,
-        maxLines: null,
-        expands: true,
-        textAlignVertical: TextAlignVertical.top,
-        style: AppTypography.caption.copyWith(
-          fontFamily: 'monospace',
-          color: mainText,
-          height: 1.6,
-        ),
+        minLines: 8,
+        maxLines: 14,
+        style: style,
         decoration: InputDecoration(
           hintText:
               '# Comments start with #\n'
               'address,amount,memo\n'
               '0x1234...5678,1.0,Alice\n'
               '0xabcd...efgh,2.5,Bob',
-          hintStyle: AppTypography.caption.copyWith(
-            color: subText.withValues(alpha: 0.6),
-            height: 1.6,
-          ),
+          hintMaxLines: 6,
+          hintStyle: style.copyWith(color: c.textSecondary),
+          filled: false,
           border: InputBorder.none,
-          contentPadding: EdgeInsets.all(AppSpacing.space4),
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          contentPadding: EdgeInsets.all(AppSpacing.space8),
         ),
       ),
     );
   }
 
   Widget _buildBottomBar() {
-    final itemBg = AppColorTokens.of(context).bgSurface;
-    final subText = AppColorTokens.of(context).textSubtitle;
-
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: itemBg,
-        boxShadow: [
-          BoxShadow(
-            color: AppColorTokens.shadow.withValues(alpha: 0.06),
-            blurRadius: 8,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+    final s = S.of(context);
+    return SafeArea(
+      top: false,
+      minimum: EdgeInsets.only(bottom: AppSpacing.space8),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.space8,
+          AppSpacing.space4,
+          AppSpacing.space8,
+          0,
+        ),
+        child: Row(
           children: [
-            Wrap(
-              spacing: 12,
-              runSpacing: 4,
-              children: [
-                Text(
-                  S.of(context).g_ui_recipients_count(_validLineCount),
-                  style: AppTypography.caption.copyWith(color: subText),
-                ),
-                Text(
-                  S.of(context).g_ui_token_value(widget.tokenSymbol),
-                  style: AppTypography.caption.copyWith(color: subText),
-                ),
-              ],
+            Expanded(
+              child: AppButton(
+                label: s.g_key_batch_clear_all,
+                onPressed: _hasContent ? _clearInput : null,
+                variant: AppButtonVariant.secondary,
+              ),
             ),
-            SizedBox(height: AppSpacing.space4),
-
-            Row(
-              children: [
-                Expanded(
-                  child: AppButton(
-                    label: S.of(context).g_key_batch_clear_all,
-                    onPressed: _hasContent ? _clearInput : null,
-                    variant: AppButtonVariant.secondary,
-                  ),
-                ),
-                SizedBox(width: AppSpacing.space4),
-                Expanded(
-                  flex: 2,
-                  child: AppButton(
-                    label: S.of(context).g_ui_import_valid(_validLineCount),
-                    onPressed: _hasContent && _validLineCount > 0
-                        ? _importData
-                        : null,
-                  ),
-                ),
-              ],
+            SizedBox(width: AppSpacing.space6),
+            Expanded(
+              flex: 2,
+              child: AppButton(
+                label: s.g_ui_import_valid(_check.valid),
+                onPressed: _hasContent ? _importData : null,
+              ),
             ),
           ],
         ),

@@ -105,7 +105,7 @@ void main() {
     final l10n = S.of(tester.element(find.byType(AABatchTransactionBody)));
 
     expect(find.text('1.25 ETH'), findsOneWidget);
-    expect(find.text('Treasury payment'), findsOneWidget);
+    expect(find.textContaining('Treasury payment'), findsOneWidget);
     expect(find.text('Fee service unavailable'), findsOneWidget);
     expect(find.text('-'), findsOneWidget);
 
@@ -181,7 +181,7 @@ void main() {
 }
 
 Finder _submitButton() => find.byWidgetPredicate(
-  (w) => w is AppButton && w.variant == AppButtonVariant.warning,
+  (w) => w is AppButton && w.variant == AppButtonVariant.primary,
 );
 
 void _useViewport(WidgetTester tester) {

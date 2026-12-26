@@ -29,9 +29,9 @@ mixin _TransactionHistoryWidgetsMixin on _TransactionHistoryLogicMixin {
                   ),
                   SizedBox(height: AppSpacing.space2),
                   _buildDirectionSection(ctx, setSS, temp, (t) => temp = t),
-                  SizedBox(height: AppSpacing.space2),
+                  SizedBox(height: AppSpacing.space8),
                   _buildStatusSection(ctx, setSS, temp, (t) => temp = t),
-                  SizedBox(height: AppSpacing.space2),
+                  SizedBox(height: AppSpacing.space8),
                   _buildDateRangeSection(ctx, setSS, temp, (t) => temp = t),
                   SizedBox(height: AppSpacing.space4),
                   AppButton(
@@ -61,7 +61,9 @@ mixin _TransactionHistoryWidgetsMixin on _TransactionHistoryLogicMixin {
       children: [
         Text(
           S.of(ctx).g_key_filter,
-          style: AppTypography.captionSm.copyWith(fontWeight: FontWeight.w600),
+          style: AppTypography.title.copyWith(
+            color: AppColorTokens.of(ctx).textPrimary,
+          ),
         ),
         const Spacer(),
         AppButton(
@@ -77,7 +79,9 @@ mixin _TransactionHistoryWidgetsMixin on _TransactionHistoryLogicMixin {
   Widget _sectionLabel(String text) {
     return Text(
       text,
-      style: AppTypography.captionSm.copyWith(fontWeight: FontWeight.w600),
+      style: AppTypography.footnote.copyWith(
+        color: AppColorTokens.of(context).textSecondary,
+      ),
     );
   }
 
@@ -91,9 +95,10 @@ mixin _TransactionHistoryWidgetsMixin on _TransactionHistoryLogicMixin {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _sectionLabel(S.of(ctx).g_key_tx_filter_direction),
-        SizedBox(height: AppSpacing.space2),
+        SizedBox(height: AppSpacing.space4),
         Wrap(
-          spacing: AppSpacing.space2,
+          spacing: AppSpacing.space4,
+          runSpacing: AppSpacing.space4,
           children: [
             AppFilterChip(
               label: S.of(ctx).g_audit_all,
@@ -129,9 +134,10 @@ mixin _TransactionHistoryWidgetsMixin on _TransactionHistoryLogicMixin {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _sectionLabel(S.of(ctx).g_key_wallet_k33),
-        SizedBox(height: AppSpacing.space2),
+        SizedBox(height: AppSpacing.space4),
         Wrap(
-          spacing: AppSpacing.space2,
+          spacing: AppSpacing.space4,
+          runSpacing: AppSpacing.space4,
           children: [
             AppFilterChip(
               label: S.of(ctx).g_audit_all,
@@ -185,11 +191,11 @@ mixin _TransactionHistoryWidgetsMixin on _TransactionHistoryLogicMixin {
           contentPadding: EdgeInsets.zero,
           title: Text(
             dateText,
-            style: AppTypography.captionSm.copyWith(
-              fontWeight: FontWeight.w400,
+            style: AppTypography.subheadline.copyWith(
+              color: AppColorTokens.of(ctx).textPrimary,
             ),
           ),
-          trailing: Icon(Icons.calendar_today_outlined, size: AppRadius.md),
+          trailing: Icon(Icons.calendar_today_outlined, size: 20),
           onTap: () async {
             final range = await showDateRangePicker(
               context: ctx,
