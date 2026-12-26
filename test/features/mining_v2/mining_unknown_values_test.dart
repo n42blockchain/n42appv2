@@ -61,10 +61,30 @@ void main() {
         ..depositsEnable = true
         ..isShowDefaultBar = false
         ..barChartTitle = ['1', '2', '3', '4', '5', '6', '7']
-        ..miningTotalRevenue = 2.75,
+        ..miningTotalRevenue = 2.75
+        ..totalRevenueKnown = true,
     );
     expect(find.text('2.750000 N'), findsOneWidget);
     expect(find.text('\$0.0'), findsNothing);
+  });
+
+  testWidgets('an unread total or wallet balance is unknown', (tester) async {
+    await mount(
+      tester,
+      const MiningTodayV2(),
+      MiningV2Provider()
+        ..depositsEnable = true
+        ..isShowDefaultBar = false
+        ..barChartTitle = ['1', '2', '3', '4', '5', '6', '7']
+        ..todayCycleRewardsValue = 1
+        ..yesterdayCycleRewardsValue = 1
+        ..nPrice = 4,
+    );
+    expect(find.text('0.000000 N'), findsNothing);
+    expect(find.text('\$0.0'), findsNothing);
+
+    await mount(tester, const MiningTodayV2(), MiningV2Provider());
+    expect(find.text('0.00'), findsNothing);
   });
 
   testWidgets('an unread activation time is not shown as now', (tester) async {

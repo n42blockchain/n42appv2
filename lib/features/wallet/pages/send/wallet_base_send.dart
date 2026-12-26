@@ -213,11 +213,11 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
       to = m.to1;
       price = widget.isNft
           ? '${int.parse(m.priceDouble().toString())}'
-          : '${m.priceDouble()} $unit';
+          : '${toEther(m.price.toString(), m.coin['decimals'])} $unit';
     } else if (widget.btcTransactionRecodeModel case final btc?) {
       from = btc.address;
       to = btc.to1;
-      price = '${btc.priceDouble()} $unit';
+      price = '${toEther(btc.price.toString(), btc.coin['decimals'])} $unit';
     } else {
       from = '';
       to = '';

@@ -63,7 +63,9 @@ void main() {
 
   testWidgets('a section that failed is not shown as empty', (tester) async {
     final client = MockClient((request) async {
-      if (request.url.path == '/history') return http.Response('', 503);
+      if (const ['/history', '/referral/list'].contains(request.url.path)) {
+        return http.Response('', 503);
+      }
       final data = request.url.path == '/account' ? {'total_points': 5} : [];
       return http.Response(jsonEncode({'code': 200, 'data': data}), 200);
     });
@@ -77,6 +79,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Service unavailable'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
+
+    // Inviting needs no list.
+    await tester.tap(find.text('Referrals'));
+    await tester.pumpAndSettle();
+    expect(find.text('Invite friends'), findsOneWidget);
+    expect(find.text('Service unavailable'), findsOneWidget);
 
     service.dispose();
   });

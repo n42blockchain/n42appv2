@@ -47,6 +47,15 @@ void main() {
         expect(result.fields.any((f) => f.label == 'Value'), isTrue);
       });
 
+      test('a value without 0x is decimal, as signing reads it', () {
+        final result = TxRiskAnalyzer.analyze(
+          calldata: null,
+          ethValue: '1500000000000000000',
+        );
+        final value = result.fields.singleWhere((f) => f.label == 'Value');
+        expect(value.value, '1.5 ETH');
+      });
+
       test('native transfer with 0x0 value does not show Value field', () {
         final result = TxRiskAnalyzer.analyze(calldata: null, ethValue: '0x0');
         expect(result.fields.any((f) => f.label == 'Value'), isFalse);
@@ -328,19 +337,21 @@ void main() {
 
       test('EIP-2612 preview exposes token contract and signing chain', () {
         const contract = '0x1234567890abcdef1234567890abcdef12345678';
-        final result = TxRiskAnalyzer.analyzeTypedData(jsonEncode({
-          'primaryType': 'Permit',
-          'domain': {
-            'name': 'Token',
-            'verifyingContract': contract,
-            'chainId': 137,
-          },
-          'message': {
-            'spender': contract,
-            'value': '100',
-            'deadline': '1800000000',
-          },
-        }))!;
+        final result = TxRiskAnalyzer.analyzeTypedData(
+          jsonEncode({
+            'primaryType': 'Permit',
+            'domain': {
+              'name': 'Token',
+              'verifyingContract': contract,
+              'chainId': 137,
+            },
+            'message': {
+              'spender': contract,
+              'value': '100',
+              'deadline': '1800000000',
+            },
+          }),
+        )!;
         final fields = {
           for (final field in result.fields) field.label: field.value,
         };
@@ -395,24 +406,29 @@ void main() {
         expect(result.hasWarnings, isTrue);
       });
 
-      test('WalletConnect shows Permit2 allowance amounts and full spender', () {
-        const spender = '0x1234567890abcdef1234567890abcdef12345678';
-        final result = TxRiskAnalyzer.analyzeTypedData(
-          jsonEncode({
-            'primaryType': 'PermitSingle',
-            'domain': {'chainId': 1, 'verifyingContract': spender},
-            'message': {
-              'spender': spender,
-              'details': {'token': spender, 'amount': '0x${'f' * 40}'},
-            },
-          }),
-        )!;
-        final fields = {for (final field in result.fields) field.label: field.value};
-        expect(result.level, TxRiskLevel.danger);
-        expect(fields['spender'], spender);
-        expect(fields['Verifying Contract'], spender);
-        expect(fields['details.amount'], 'UNLIMITED');
-      });
+      test(
+        'WalletConnect shows Permit2 allowance amounts and full spender',
+        () {
+          const spender = '0x1234567890abcdef1234567890abcdef12345678';
+          final result = TxRiskAnalyzer.analyzeTypedData(
+            jsonEncode({
+              'primaryType': 'PermitSingle',
+              'domain': {'chainId': 1, 'verifyingContract': spender},
+              'message': {
+                'spender': spender,
+                'details': {'token': spender, 'amount': '0x${'f' * 40}'},
+              },
+            }),
+          )!;
+          final fields = {
+            for (final field in result.fields) field.label: field.value,
+          };
+          expect(result.level, TxRiskLevel.danger);
+          expect(fields['spender'], spender);
+          expect(fields['Verifying Contract'], spender);
+          expect(fields['details.amount'], 'UNLIMITED');
+        },
+      );
     });
 
     group('TxRiskAnalysis', () {

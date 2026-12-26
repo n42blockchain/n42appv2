@@ -826,62 +826,64 @@ class MnemonicConfirm extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColorTokens.of(context);
-    return Column(
-      children: [
-        _WordGrid(
-          count: words.length,
-          cell: (i) {
-            if (i >= picked.length) {
-              return _WordCell(number: i + 1, background: c.disabledBg);
-            }
-            final word = picked[i].word;
-            if (word == words[i]) {
-              return _WordCell(
-                number: i + 1,
-                word: word,
-                background: c.brandSubtle,
-                foreground: c.brandOnTint,
-              );
-            }
-            return Semantics(
-              button: true,
-              label: S.of(context).g_alert_remove,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onRemove(i),
-                child: _WordCell(
+    return ScreenCaptureGuard(
+      child: Column(
+        children: [
+          _WordGrid(
+            count: words.length,
+            cell: (i) {
+              if (i >= picked.length) {
+                return _WordCell(number: i + 1, background: c.disabledBg);
+              }
+              final word = picked[i].word;
+              if (word == words[i]) {
+                return _WordCell(
                   number: i + 1,
                   word: word,
-                  background: c.danger.withValues(alpha: 0.12),
-                  foreground: c.textOnTintOf(c.danger),
-                  icon: Icons.cancel_rounded,
+                  background: c.brandSubtle,
+                  foreground: c.brandOnTint,
+                );
+              }
+              return Semantics(
+                button: true,
+                label: S.of(context).g_alert_remove,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onRemove(i),
+                  child: _WordCell(
+                    number: i + 1,
+                    word: word,
+                    background: c.danger.withValues(alpha: 0.12),
+                    foreground: c.textOnTintOf(c.danger),
+                    icon: Icons.cancel_rounded,
+                  ),
                 ),
-              ),
-            );
-          },
-        ),
-        SizedBox(height: AppSpacing.space12),
-        _WordGrid(
-          count: pool.length,
-          columns: 3,
-          cell: (i) {
-            final item = pool[i];
-            return Semantics(
-              button: true,
-              selected: item.isSelected,
-              child: GestureDetector(
-                key: ValueKey(item),
-                onTap: () => onPick(item),
-                child: _WordCell(
-                  word: item.word,
-                  background: item.isSelected ? c.bgBase : null,
-                  foreground: item.isSelected ? c.textTertiary : null,
+              );
+            },
+          ),
+          SizedBox(height: AppSpacing.space12),
+          _WordGrid(
+            count: pool.length,
+            columns: 3,
+            cell: (i) {
+              final item = pool[i];
+              return Semantics(
+                button: true,
+                selected: item.isSelected,
+                child: GestureDetector(
+                  key: ValueKey(item),
+                  onTap: () => onPick(item),
+                  child: _WordCell(
+                    word: item.word,
+                    background: item.isSelected ? c.bgBase : null,
+                    foreground: item.isSelected ? c.textTertiary : null,
+                  ),
                 ),
-              ),
-            );
-          },
-        ),
-      ],
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }

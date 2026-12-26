@@ -230,6 +230,7 @@ class _MessageSignPageState extends State<MessageSignPage> {
       padding: EdgeInsets.all(AppSpacing.space8),
       child: TextField(
         controller: _controller,
+        readOnly: _signing,
         maxLines: 10,
         minLines: 5,
         // A signature belongs to the exact text it was made for.

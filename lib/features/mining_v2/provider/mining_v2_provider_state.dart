@@ -39,7 +39,8 @@ mixin _MiningStateMixin on ChangeNotifier {
   Map<String, dynamic>? miningData;
   bool redeem = false;
 
-  double walletNBalance = 0;
+  /// Null until it is read.
+  double? walletNBalance;
   double nPrice = 0;
 
   Load depositLoad = Load.finish;
@@ -47,6 +48,9 @@ mixin _MiningStateMixin on ChangeNotifier {
 
   List<MiningWithdrawalsDaily> taskList = [];
   double miningTotalRevenue = 0;
+
+  /// Whether [miningTotalRevenue] was read.
+  bool totalRevenueKnown = false;
   double todayCycleRewardsValue = 0;
   double yesterdayCycleRewardsValue = 0;
   List<double> barChartValues = [0, 0, 0, 0, 0, 0, 0];
@@ -136,6 +140,7 @@ mixin _MiningStateMixin on ChangeNotifier {
     miningKeypart = null;
     miningData = null;
     // The figures on screen belong to the previous wallet as well.
+    walletNBalance = null;
     balanceInBeacon = 0;
     inactivityScore = [0, 0, 0];
     inactivityScorePercentage = "0";
@@ -144,6 +149,7 @@ mixin _MiningStateMixin on ChangeNotifier {
     todayCycleRewardsValue = 0;
     yesterdayCycleRewardsValue = 0;
     miningTotalRevenue = 0;
+    totalRevenueKnown = false;
     isShowDefaultBar = true;
     notifyListeners();
   }

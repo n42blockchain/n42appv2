@@ -572,11 +572,11 @@ class AATransferHandler extends BaseTransferHandler {
     }
   }
 
-  /// Get RPC URL for the chain
   /// Decimals reported by the token contract, or null when it cannot be read.
   Future<int?> erc20Decimals(String contract) =>
       EthAPI.getErc20Decimals(contract, _getRpcUrl());
 
+  /// Get RPC URL for the chain
   String _getRpcUrl({bool isTest = false}) {
     final key = isTest ? 'service_test' : 'service';
     final base = resolveChainBaseInfo(getChainMap(_chainSymbol));

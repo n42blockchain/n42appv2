@@ -43,15 +43,15 @@ TxRiskAnalysis? walletConnectRiskAnalysis(Map<String, dynamic> request) {
   };
 }
 
-/// Parse a hex-encoded value string (e.g. "0x1a") to BigInt, returning null
+/// Parse a quantity the way signing does (hex with 0x, else decimal), returning null
 /// if the string is absent, zero, or unparseable.
 BigInt? _parseHexValue(dynamic raw) {
   if (raw == null) return null;
   final s = raw.toString();
   if (s.isEmpty || s == '0x' || s == '0x0' || s == '0') return null;
   try {
-    final clean = s.startsWith('0x') ? s.substring(2) : s;
-    final v = BigInt.parse(clean, radix: 16);
+    final hex = s.toLowerCase().startsWith('0x');
+    final v = BigInt.parse(hex ? s.substring(2) : s, radix: hex ? 16 : 10);
     return v > BigInt.zero ? v : null;
   } catch (_) {
     return null;
@@ -61,8 +61,7 @@ BigInt? _parseHexValue(dynamic raw) {
 /// Native coins sent along with an EVM contract call, or null. The risk banner
 /// only names the amount of a plain transfer.
 String? walletConnectCallAmount(Map<String, dynamic> request) {
-  final raw = request['value']?.toString() ?? '';
-  final value = raw.startsWith('0x') ? _parseHexValue(raw) : null;
+  final value = _parseHexValue(request['value']);
   final data = request['data']?.toString() ?? '';
   if (value == null || data.isEmpty || data == '0x') return null;
   return bigIntToDecimalString(value, 18);

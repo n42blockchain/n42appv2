@@ -230,7 +230,10 @@ mixin _AlgoSendLogicMixin on ConsumerState<WalletChainSendAlgo> {
     });
     closeKeyboard();
     amountCheck();
-    if (amountErrorMessage != "") return;
+    if (amountErrorMessage != "") {
+      _finishLoading();
+      return;
+    }
 
     final String? toAddr = await toAddressCheck(toTextEditingController.text);
     if (!mounted) return;

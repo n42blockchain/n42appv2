@@ -62,7 +62,11 @@ class EarnState {
     this.ethPriceUsd = 0.0,
     this.solPriceUsd = 0.0,
     this.atomPriceUsd = 0.0,
-    this.apyUnavailable = const {},
+    this.apyUnavailable = const {
+      StakingChainType.ethereum,
+      StakingChainType.solana,
+      StakingChainType.cosmos,
+    },
     this.positionsIncomplete = false,
   });
 

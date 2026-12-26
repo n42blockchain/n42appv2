@@ -120,7 +120,7 @@ class SendRecipientField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (showRecents)
+        if (showRecents && enabled)
           RecentAddressBar(
             coinType: coinType,
             onSelected: (address) {
@@ -180,6 +180,10 @@ class SendRecipientField extends StatelessWidget {
                   enabled: enabled,
                   hintText: s.g_key_155,
                   maxLines: 4,
+                  // The field wraps, but an address has no line breaks.
+                  inputFormatters: [
+                    FilteringTextInputFormatter.singleLineFormatter,
+                  ],
                   onEditingComplete: onEditingComplete,
                 ),
               ),

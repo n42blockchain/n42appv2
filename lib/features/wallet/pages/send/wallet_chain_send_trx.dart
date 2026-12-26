@@ -114,7 +114,7 @@ class _WalletChainSendTrxState extends ConsumerState<WalletChainSendTrx>
               widget.coinModel,
               chainModel,
               totalGasPrice,
-              allowZero: true,
+              allowZero: gasPrice > BigInt.zero,
             ),
             fiatText: sendFeeFiat(widget.coinModel, chainModel, totalGasPrice),
           ),

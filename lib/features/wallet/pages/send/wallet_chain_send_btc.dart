@@ -79,6 +79,9 @@ class _WalletChainSendBtcState extends ConsumerState<WalletChainSendBtc>
     initData();
   }
 
+  /// An amount is fixed only if it came along with the address.
+  bool get _amountEnabled => toTextFieldEnabel || widget.toAmount == null;
+
   @override
   void dispose() {
     _amountDebounce?.cancel();
@@ -117,8 +120,10 @@ class _WalletChainSendBtcState extends ConsumerState<WalletChainSendBtc>
           controller: valueTextEditingController,
           focusNode: valueNode,
           errorMessage: amountErrorMessage,
-          enabled: toTextFieldEnabel,
+          enabled: _amountEnabled,
           onChanged: (value) {
+            // A typed amount ends "send max", which would send everything.
+            _fee.maxPrice = 0;
             // Debounced so typing does not start a UTXO/native call per key.
             _amountDebounce?.cancel();
             _amountDebounce = Timer(
@@ -130,7 +135,7 @@ class _WalletChainSendBtcState extends ConsumerState<WalletChainSendBtc>
             amountCheck();
             FocusScope.of(context).requestFocus(toNode);
           },
-          onMax: toTextFieldEnabel ? maxTag : null,
+          onMax: _amountEnabled ? maxTag : null,
         ),
         costCard(),
         SendErrorWidget(

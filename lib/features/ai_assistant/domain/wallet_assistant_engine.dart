@@ -125,11 +125,12 @@ class WalletAssistantEngine {
     final assets = s.assets
         .take(10)
         .map(
-          (a) => '${a.symbol}=${a.balance}(\$${a.usdValue.toStringAsFixed(2)})',
+          (a) =>
+              '${a.symbol}=${a.balance}(${usdText(a.hasPrice ? a.usdValue : null)})',
         )
         .join(', ');
     return 'You are a read-only crypto wallet assistant. '
-        'Context: chain=${s.chainName ?? 'unknown'}, totalUsd=${s.totalUsd.toStringAsFixed(2)}, '
+        'Context: chain=${s.chainName ?? 'unknown'}, totalUsd=${usdText(s.knownTotalUsd)}, '
         'gasGwei=${s.gasGwei ?? 'n/a'}, assets=[$assets]. '
         'Answer concisely. You CANNOT sign or send transactions; only read and suggest. '
         'Never ask for private keys or seed phrases.';

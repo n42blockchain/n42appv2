@@ -234,13 +234,16 @@ class _SwapAstHomeState extends ConsumerState<SwapAstHome> {
   Future<void> init() async {
     if (load != Load.loading) setState(() => load = Load.loading);
     getAstChainModel();
-    final bool ok =
-        await getAstList() && await getCoinPrice() && await getGasPrice();
+    final bool listOk = await getAstList();
+    final pay = youPay;
+    final bool ok = listOk && await getCoinPrice() && await getGasPrice();
     if (!mounted) return;
-    if (ok) {
+    // Another chain was chosen meanwhile: its own requests continue.
+    final superseded = listOk && !identical(pay, youPay);
+    if (ok && !superseded) {
       estimateGasEth();
     }
-    load = ok ? Load.finish : Load.error;
+    load = ok || superseded ? Load.finish : Load.error;
     setState(() {});
   }
 

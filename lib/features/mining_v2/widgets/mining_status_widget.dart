@@ -27,7 +27,7 @@ class MiningStatusWidget extends StatelessWidget {
     const secondary = AppColorTokens.onOverlaySecondary;
     final balance = staked
         ? (mpValue.beaconUnknown ? '—' : '${mpValue.balanceInBeacon}')
-        : mpValue.walletNBalance.toStringAsFixed(2);
+        : mpValue.walletNBalance?.toStringAsFixed(2) ?? '—';
 
     return DecoratedBox(
       decoration: BoxDecoration(

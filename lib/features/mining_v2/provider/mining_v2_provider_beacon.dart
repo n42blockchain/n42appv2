@@ -232,6 +232,7 @@ mixin _MiningBeaconMixin on _MiningStateMixin {
       if (address != owner) return;
       if (rmms.error == false) {
         miningTotalRevenue = toEther(rmms.data, 18).toDouble();
+        totalRevenueKnown = true;
       }
     } catch (e, st) {
       AppLogger.w('MiningBeacon', 'getMiningWithdrawalsDaily: $e\n$st');

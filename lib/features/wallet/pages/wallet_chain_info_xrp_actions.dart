@@ -215,7 +215,9 @@ mixin WalletChainInfoXrpActionsMixin<T extends ConsumerStatefulWidget>
       MaterialPageRoute(
         builder: (context) => WalletReceiveQr(
           chainCoinModel ?? coinModel,
-          tokenCoinModel: chainCoinModel == null ? null : coinModel,
+          tokenCoinModel: chainCoinModel == null && !coinModel.config.isContract
+              ? null
+              : coinModel,
           allowChainSelection: false,
         ),
       ),

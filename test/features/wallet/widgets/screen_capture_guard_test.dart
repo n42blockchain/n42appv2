@@ -28,6 +28,22 @@ void main() {
     expect(calls, [true, false]);
   });
 
+  testWidgets('checking the words blocks capture as well', (tester) async {
+    await tester.pumpWidget(
+      wrapForTest(
+        MnemonicConfirm(
+          words: words,
+          picked: const [],
+          pool: const [],
+          onPick: (_) {},
+          onRemove: (_) {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(calls, [true]);
+  });
+
   testWidgets('replacing one word grid with another keeps the block', (
     tester,
   ) async {

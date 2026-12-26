@@ -133,7 +133,7 @@ mixin _BtcSendLogicMixin on ConsumerState<WalletChainSendBtc> {
     _fee.selectedRate = rate;
     byteFeeTextEditingController.text = rate.toString();
     setState(() {});
-    calculateGasFee();
+    _fee.maxPrice != 0 ? maxTag() : calculateGasFee();
   }
 
   String _btcSpeedLabel(NonEvmFeeSpeed speed) => switch (speed) {

@@ -136,6 +136,7 @@ void main() {
           ethApy: 5.26,
           solApy: 8.2,
           apyLoading: false,
+          apyUnavailable: const {},
         ),
       );
 

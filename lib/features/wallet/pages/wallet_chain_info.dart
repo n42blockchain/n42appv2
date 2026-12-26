@@ -153,7 +153,11 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
       MaterialPageRoute(
         builder: (context) => WalletReceiveQr(
           _chainCoinModel ?? widget.coinModel,
-          tokenCoinModel: _chainCoinModel == null ? null : widget.coinModel,
+          // Also without its chain, a token is never asked for as native coins.
+          tokenCoinModel:
+              _chainCoinModel == null && !widget.coinModel.config.isContract
+              ? null
+              : widget.coinModel,
           allowChainSelection: false,
         ),
       ),

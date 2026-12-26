@@ -161,7 +161,12 @@ class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
           child: TabBarView(
             children: [
               _TasksList(tasks: snapshot.tasks),
-              _section('/referral/list', _ReferralsList(snapshot.referrals)),
+              _ReferralsList(
+                snapshot.referrals,
+                onRetry: snapshot.failedSections.contains('/referral/list')
+                    ? _load
+                    : null,
+              ),
               _section('/history', _HistoryList(history: snapshot.history)),
               _section(
                 '/leaderboard',
@@ -307,21 +312,24 @@ class _TasksList extends StatelessWidget {
 }
 
 class _ReferralsList extends StatelessWidget {
-  const _ReferralsList(this.referrals);
+  const _ReferralsList(this.referrals, {this.onRetry});
   final List<LoyaltyReferral> referrals;
+
+  /// Given if the list couldn't be read. Inviting works without it.
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
       padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-      itemCount: referrals.length + 1,
+      itemCount: referrals.length + (onRetry == null ? 1 : 2),
       itemBuilder: (_, index) {
         if (index == 0) {
           return ListTile(
             leading: const Icon(Icons.ios_share_rounded),
             title: Text(S.of(context).g_key_loyalty_invite_friends),
             subtitle: Text(
-              referrals.isEmpty
+              referrals.isEmpty && onRetry == null
                   ? S.of(context).g_key_loyalty_no_referrals
                   : S.of(context).g_key_loyalty_invite_description,
             ),
@@ -330,6 +338,13 @@ class _ReferralsList extends StatelessWidget {
               context,
               MaterialPageRoute(builder: (_) => const SettingShare()),
             ),
+          );
+        }
+        if (index > referrals.length) {
+          return _LoyaltyStatusView(
+            icon: Icons.cloud_off_rounded,
+            title: S.of(context).g_key_loyalty_unavailable,
+            onRetry: onRetry,
           );
         }
         final referral = referrals[index - 1];

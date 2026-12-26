@@ -518,7 +518,13 @@ class _MarketPageState extends ConsumerState<MarketPage>
                   ),
                 ),
                 _WatchlistTab(
-                  coins: _watchlistCoins,
+                  coins: _watchlistCoins
+                      .where(
+                        (c) => _watchlistSymbols.contains(
+                          (c['coin'] ?? '').toString().toLowerCase(),
+                        ),
+                      )
+                      .toList(),
                   symbols: _watchlistSymbols,
                   loading: _watchlistLoading,
                   error: _watchlistError,

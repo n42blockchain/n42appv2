@@ -99,12 +99,11 @@ class _BrowserPageState extends ConsumerState<BrowserPage>
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     final text = data?.text?.trim();
     if (text == null || text.isEmpty) return;
-    if (text == _lastClipboardUri) return;
 
     final normalized = normalizeWalletConnectUriString(text);
-    if (normalized == null) return;
+    if (normalized == null || normalized == _lastClipboardUri) return;
 
-    _lastClipboardUri = text;
+    _lastClipboardUri = normalized;
     if (!mounted) return;
     _showWalletConnectSheet(normalized);
   }
@@ -140,6 +139,8 @@ class _BrowserPageState extends ConsumerState<BrowserPage>
     final bp = _browserProvider!;
     bp.connectDAPPCallBack = (String url) {
       if (!mounted) return;
+      // It is on the clipboard too, and must not open a second sheet from there.
+      if (url.isNotEmpty) _lastClipboardUri = url;
       _showWalletConnectSheet(url);
     };
     bp.phishingCallBack = (String url, VoidCallback proceed) {

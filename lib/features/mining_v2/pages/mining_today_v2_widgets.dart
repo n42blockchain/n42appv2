@@ -144,26 +144,28 @@ mixin _MiningTodayV2WidgetsMixin
     final s = S.of(context);
     // A staked wallet has rewards; until they are read they are unknown.
     final unknown = mpValue.depositsEnable == true && mpValue.isShowDefaultBar;
-    String amount(double value) =>
+    final totalUnknown =
+        mpValue.depositsEnable == true && !mpValue.totalRevenueKnown;
+    String amount(double value, bool unknown) =>
         unknown ? '—' : '${dataUtils.formatNum(value, 6)} ${CoinType.N.name}';
     final cells = [
       MiningDataBroad(
         titleText: s.g_mining_key_10,
-        value: amount(mpValue.todayCycleRewardsValue),
+        value: amount(mpValue.todayCycleRewardsValue, unknown),
       ),
       MiningDataBroad(
         titleText: s.g_mining_key_11,
-        value: amount(mpValue.yesterdayCycleRewardsValue),
+        value: amount(mpValue.yesterdayCycleRewardsValue, unknown),
         tipsText: s.g_mining_key_12,
         showTips: true,
       ),
       MiningDataBroad(
         titleText: s.g_mining_key_13,
-        value: amount(mpValue.miningTotalRevenue),
+        value: amount(mpValue.miningTotalRevenue, totalUnknown),
       ),
       MiningDataBroad(
         titleText: s.g_mining_key_14,
-        value: unknown || mpValue.nPrice == 0
+        value: totalUnknown || mpValue.nPrice == 0
             ? '—'
             : "\$${NumberFormat("#,##0.0#", "en_US").format((mpValue.nPrice * mpValue.miningTotalRevenue))}",
         tipsText: s.g_mining_key_15,

@@ -126,6 +126,15 @@ void main() {
     expect(find.text('dapp.example.test'), findsOneWidget);
   });
 
+  testWidgets('an amount without 0x is shown as it is signed', (tester) async {
+    await openSheet(tester, {
+      ...request(true),
+      'data': '0x12345678',
+      'value': '1500000000000000000',
+    });
+    expect(find.text('1.5'), findsOneWidget);
+  });
+
   for (final transaction in [false, true]) {
     for (final confirm in [false, true]) {
       testWidgets(

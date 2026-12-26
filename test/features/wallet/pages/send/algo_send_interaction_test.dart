@@ -150,6 +150,16 @@ void main() {
     },
   );
 
+  testWidgets('ALGO send without an amount leaves the form usable', (
+    tester,
+  ) async {
+    final state = await mount(tester);
+    state.valueTextEditingController.text = '';
+    await state.sendTransaction();
+    expect(state.amountErrorMessage, isNotEmpty);
+    expect(state.load, Load.finish);
+  });
+
   testWidgets('ALGO token amount cannot exceed the token balance', (
     tester,
   ) async {

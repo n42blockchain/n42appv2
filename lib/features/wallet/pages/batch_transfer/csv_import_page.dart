@@ -86,8 +86,11 @@ class _CsvImportPageState extends State<CsvImportPage>
                         if (_hasContent) ...[
                           SizedBox(height: AppSpacing.space6),
                           Text(
-                            _check.valid + _check.errors.length > 200
-                                ? s.g_key_batch_max_recipients(200)
+                            _dataRows(_checkedText).rows.length >
+                                    _CsvValidationMixin._maxRows
+                                ? s.g_key_batch_max_recipients(
+                                    _CsvValidationMixin._maxRows,
+                                  )
                                 : s.g_ui_validation_counts(
                                     _check.valid,
                                     _check.errors.length,

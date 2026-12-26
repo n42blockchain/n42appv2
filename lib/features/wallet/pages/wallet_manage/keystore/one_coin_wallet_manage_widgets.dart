@@ -8,6 +8,13 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
   set addrType(String? value);
   String? get pk;
   int get pathIndex;
+
+  /// Path of the address on the page. One that is picked but not saved doesn't
+  /// count.
+  String get _savedPath => getPathWithIndex(
+    coinPath ?? "",
+    widget.walletInfo.coinInfo![widget.model.config.coinType]['pathIndex'] ?? 0,
+  );
   List<dynamic> get pathList;
   Load get load;
   set load(Load value);
@@ -266,7 +273,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
         builder: (_) => MessageSignPage(
           walletInfo: widget.walletInfo,
           model: widget.model,
-          path: getPathWithIndex(coinPath ?? "", pathIndex),
+          path: _savedPath,
           mnemonic: mnemonic,
           pk: pk,
         ),
@@ -449,7 +456,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
     final pk = await Trustdart().getPrivateKey(
       mnemonic ?? "",
       widget.model.config.coinType,
-      getPathWithIndex(coinPath ?? "", pathIndex),
+      _savedPath,
     );
     if (!mounted) return;
     try {

@@ -102,11 +102,14 @@ void main() {
     api.answer('0xA', _oneN);
     await mining.getMiningWithdrawalsDaily();
     mining.balanceInBeacon = 32;
+    mining.walletNBalance = 100;
     mining.endWithdrawalTimer();
     mining.resetData();
     expect(mining.todayCycleRewardsValue, 0);
     expect(mining.miningTotalRevenue, 0);
     expect(mining.balanceInBeacon, 0);
+    expect(mining.walletNBalance, isNull);
+    expect(mining.totalRevenueKnown, isFalse);
     expect(mining.isShowDefaultBar, isTrue);
   });
 }
