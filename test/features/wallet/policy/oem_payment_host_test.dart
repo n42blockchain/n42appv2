@@ -19,6 +19,7 @@ void main() {
   late OemPaymentHost host;
   var now = 1, signed = 0, sent = 0, reviews = 0;
   var active = true, timeout = false;
+  var switchOnSend = false, failOnSend = false;
   var chain = '0x5e';
   final block = '0x${'b' * 64}';
   final word = '1'.padLeft(64, '0');
@@ -93,6 +94,13 @@ void main() {
     },
     broadcast: (raw) async {
       sent++;
+      if (switchOnSend) active = false;
+      if (failOnSend) {
+        throw const OemWalletException(
+          code: OemWalletErrorCode.rejected,
+          message: 'internal provider detail',
+        );
+      }
       if (timeout) throw TimeoutException('no ack');
       return bytesToHex(keccak256(hexToBytes(raw)), include0x: true);
     },
@@ -118,11 +126,35 @@ void main() {
     signed = sent = reviews = 0;
     now = 1;
     active = true;
-    timeout = false;
+    switchOnSend = failOnSend = timeout = false;
+    chain = '0x5e';
     reviewers = {'finance', 'director'};
     host = open();
   });
   tearDown(() => db.close());
+  test('withholds a late broadcast result after an account switch', () async {
+    switchOnSend = true;
+    await expectLater(pay(1), throwsA(isA<OemWalletException>()));
+    active = true;
+    expect(await host.reconcile(request(1)), isTrue);
+    expect([sent, signed], [1, 1]);
+  });
+  test(
+    'keeps provider details inside the host after broadcast fails',
+    () async {
+      failOnSend = true;
+      await expectLater(
+        pay(1),
+        throwsA(
+          isA<OemWalletException>().having(
+            (e) => e.message,
+            'message',
+            'Payment requires reconciliation',
+          ),
+        ),
+      );
+    },
+  );
   test(
     'distinct non-requesters, active account, limits and revocation',
     () async {

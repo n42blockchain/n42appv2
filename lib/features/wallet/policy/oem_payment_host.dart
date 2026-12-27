@@ -163,20 +163,32 @@ final class OemPaymentHost {
         'created': _now(),
       });
       if (!_active()) throw _denied;
-      if ((await _broadcast(raw)).toLowerCase() != hash) throw _unknown;
+      late final String acknowledged;
+      try {
+        acknowledged = await _broadcast(raw);
+      } catch (_) {
+        throw _unknown;
+      }
+      if (acknowledged.toLowerCase() != hash) throw _unknown;
       await _db.update(
         'oem_payments',
         {'status': 'submitted'},
         where: "scope=? AND request=? AND status='pending'",
         whereArgs: [scope, id],
       );
+      if (!_active()) throw _denied;
       return OemTransferResult(
         requestId: id,
         status: OemTransferStatus.submitted,
         transactionHash: hash,
       );
-    } on OemWalletException {
-      rethrow;
+    } on OemWalletException catch (error) {
+      if (identical(error, _denied) ||
+          identical(error, _duplicate) ||
+          identical(error, _unknown)) {
+        rethrow;
+      }
+      throw _unknown;
     } on StateError {
       final reserved = await _db.query(
         'signing_reservations',
@@ -231,6 +243,6 @@ final class OemPaymentHost {
       "WHERE scope=? AND request=? AND intent=? AND hash=?",
       [_now(), scope, request.requestId, intent, hash],
     );
-    return count == 1;
+    return count == 1 && _active();
   }
 }
