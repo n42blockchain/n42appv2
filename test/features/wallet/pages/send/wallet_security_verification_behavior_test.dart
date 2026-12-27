@@ -75,7 +75,7 @@ void main() {
     walletProvider.walletIndex = 0;
 
     await SPUtil().setSecurity({
-      'verification-test-user': {
+      AppGlobals.userInfo!.uuid!: {
         'face': false,
         'gesture': false,
         'gesturePwd': '',
@@ -127,6 +127,32 @@ void main() {
     tester.testTextInput.hide();
     await tester.pumpAndSettle();
   }
+
+  testWidgets(
+    '100 local accounts require their own password without remote services',
+    (tester) async {
+      for (var i = 0; i < 100; i++) {
+        AppGlobals.userInfo = UserInfo(uuid: 'offline-owner-$i');
+        final results = await openVerification(
+          tester,
+          walletPassword: 'fixture-$i',
+        );
+        final input = find.byType(TextField);
+        await tester.enterText(input, 'fixture-${(i + 1) % 100}');
+        await hideKeyboard(tester);
+        await tester.tap(find.text(S.current.g_key_78));
+        await tester.pumpAndSettle();
+        expect(results, isEmpty);
+        await tester.enterText(input, 'fixture-$i');
+        await hideKeyboard(tester);
+        await tester.tap(find.text(S.current.g_key_78));
+        await tester.pumpAndSettle();
+        expect(results, [true]);
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    },
+    timeout: const Timeout(Duration(minutes: 2)),
+  );
 
   testWidgets('offline approval rejects a changed local factor policy', (
     tester,
