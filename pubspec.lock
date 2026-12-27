@@ -2098,6 +2098,13 @@ packages:
       url: "https://github.com/n42blockchain/n42_chat"
     source: git
     version: "0.1.0"
+  n42_wallet_oem_sdk:
+    dependency: "direct main"
+    description:
+      path: "packages/n42_wallet_oem_sdk"
+      relative: true
+    source: path
+    version: "0.3.0"
   native_toolchain_c:
     dependency: transitive
     description:

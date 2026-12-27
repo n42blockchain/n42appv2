@@ -150,6 +150,9 @@ final class RestrictedSigner {
       '(scope TEXT, request TEXT, digest TEXT, amount TEXT, at INTEGER, nonce TEXT, '
       'PRIMARY KEY(scope, request), UNIQUE(scope, nonce))',
     );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS signing_window ON signing_reservations(scope, at)',
+    );
   }
 
   Future<String> sign(String requestId, RestrictedTransfer tx) async {
@@ -181,22 +184,29 @@ final class RestrictedSigner {
           tx.gasLimit * tx.gasPrice > p.maxFee) {
         throw StateError('Policy denied');
       }
+      // Duplicate protection covers all history, including expired windows.
+      for (final key in ['request', 'nonce']) {
+        final existing = await db.query(
+          'signing_reservations',
+          columns: ['at'],
+          where: 'scope = ? AND $key = ?',
+          whereArgs: [scope, key == 'request' ? requestId : '${tx.nonce}'],
+          limit: 1,
+        );
+        if (existing.isNotEmpty) {
+          throw StateError('Already reserved; reconcile without signing again');
+        }
+      }
       final reservations = await db.query(
         'signing_reservations',
-        where: 'scope = ?',
-        whereArgs: [scope],
+        columns: ['at', 'amount'],
+        where: 'scope = ? AND at > ?',
+        whereArgs: [scope, now - p.periodSeconds],
       );
       var spent = BigInt.zero;
       for (final r in reservations) {
-        final at = r['at'] as int;
-        if (at > now) throw StateError('Clock rollback');
-        if (r['request'] == requestId || r['nonce'] == '${tx.nonce}') {
-          throw StateError('Already reserved; reconcile without signing again');
-        }
-        // Rolling window, so policy changes cannot reset quota at a boundary.
-        if (at > now - p.periodSeconds) {
-          spent += BigInt.parse(r['amount'] as String);
-        }
+        if ((r['at'] as int) > now) throw StateError('Clock rollback');
+        spent += BigInt.parse(r['amount'] as String);
       }
       if (spent + tx.units > p.perPeriod) throw StateError('Period limit');
       await db.insert('signing_reservations', {

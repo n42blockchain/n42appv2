@@ -2,7 +2,7 @@ name: n42_wallet
 description: "N42 Wallet - Enterprise cryptocurrency wallet application"
 publish_to: 'none'
 
-version: 2.5.5+2026122407
+version: 2.5.5+2026122408
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -144,6 +144,9 @@ dependencies:
   # === V1 Mining Plugin ===
   flutter_mining:
     path: plugins/flutter_mining
+
+  n42_wallet_oem_sdk:
+    path: packages/n42_wallet_oem_sdk
 
   # === N42 Chat Module ===
   n42_chat:

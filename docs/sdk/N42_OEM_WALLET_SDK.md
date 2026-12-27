@@ -103,5 +103,32 @@ Before a partner build is distributed, record the following evidence.
 | Configuration | Bundle ID, package ID, chain ID and endpoints match the partner |
 | Device tests | At least one iOS and one Android device per partner |
 
-The current package tests cover contract validation only. They do not prove a
-host adapter, live RPC, payment service, hardware wallet, or real-device flow.
+## Host payment integration
+
+`lib/features/wallet/policy/oem_payment_host.dart` is an opt-in host adapter
+for transfers. It is not registered as a public RPC or automatic signing endpoint.
+Use a host-controlled encrypted database and call `OemPaymentHost.initialize`
+before installing a `SigningPolicy` through `SigningPolicyAdmin`. Use a stable
+scope per client, account, network and asset. Setting periodSeconds to 86400
+enforces a rolling 24-hour limit. Changing the scope resets its history.
+
+The host binds verified identities and a quorum, supplies fee and nonce data,
+and checks the current session and recovery or revocation state in isActive.
+The review callback must authenticate people for the exact displayed request
+and transaction. It returns distinct canonical IDs. The requester never counts.
+The host signer must sign only the reviewed transaction. Keep all callbacks
+and database access inside the trusted wallet. An OEM or agent may only
+propose a request. No enterprise identity service is included.
+
+The reservation survives a signing failure. Reconcile this case with the
+signer before any further action. The host stores a transaction hash before
+broadcast, an intent digest and reviewer IDs. After a lost acknowledgment
+call reconcile with the original request. This checks the chain, transaction,
+canonical block, transfer log for tokens, and confirmation depth using the
+wallet receipt verifier. A false result leaves the transfer unconfirmed.
+A confirmed result is a local record at the configured depth. The adapter
+does not monitor later reorganizations. The local records do not form
+a complete enterprise audit trail.
+
+The host tests use simulated approvals, signing, broadcast and RPC. They
+do not prove production service delivery or hardware wallet acceptance.
