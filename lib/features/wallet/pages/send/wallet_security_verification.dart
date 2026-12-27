@@ -2,6 +2,7 @@ import 'dart:io';
 
 import '../../models/wallet_info.dart';
 
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
@@ -12,7 +13,7 @@ import 'package:local_auth/local_auth.dart';
 import 'package:local_auth_android/local_auth_android.dart' as auth_android;
 import 'package:local_auth_darwin/local_auth_darwin.dart' as auth_ios;
 import 'package:n42_wallet/core/app/app_globals.dart';
-import 'package:n42_wallet/core/storage/sp_util.dart';
+import 'package:n42_wallet/core/storage/secure_preferences.dart';
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_manage/edit_wallet_password.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
@@ -46,6 +47,11 @@ class _WalletSecurityVerificationState
       TextEditingController();
 
   late final String _owner;
+  late final String _userId;
+  late final WalletInfo _target;
+  late final String? _walletId;
+  int _generation = 0;
+  bool _ready = false;
   bool obscure = true;
   String pwdErrorMessage = '';
   String faceErrorMessage = '';
@@ -69,6 +75,9 @@ class _WalletSecurityVerificationState
   void initState() {
     super.initState();
     _owner = AppGlobals.walletStorageUuid;
+    _userId = AppGlobals.userInfo?.uuid ?? '';
+    _target = _wallet;
+    _walletId = _target.walletUuid;
     initSecurity();
   }
 
@@ -78,20 +87,38 @@ class _WalletSecurityVerificationState
     super.dispose();
   }
 
-  Future<void> initSecurity() async {
-    final s = await SPUtil().getSecurity();
-    if (!mounted || _owner != AppGlobals.walletStorageUuid) return;
-    final userMap = s?[AppGlobals.userInfo?.uuid ?? ''];
-    if (userMap is Map<String, dynamic>) {
-      securityMap['face'] = userMap['face'] ?? false;
-      securityMap['gesture'] = userMap['gesture'] ?? false;
-      securityMap['gesturePwd'] = userMap['gesturePwd'] ?? '';
-      securityMap['google'] = userMap['google'] ?? false;
-      securityMap['googleSecret'] = userMap['googleSecret'] ?? '';
+  bool get _current {
+    if (!mounted ||
+        _owner != AppGlobals.walletStorageUuid ||
+        _userId != (AppGlobals.userInfo?.uuid ?? ''))
+      return false;
+    try {
+      return identical(_target, _wallet) && _walletId == _target.walletUuid;
+    } on StateError {
+      return false;
     }
-    if (!mounted) return;
-    showWalletPassword = (_wallet.password ?? '').isNotEmpty;
-    setState(() {});
+  }
+
+  Future<void> initSecurity() async {
+    final generation = ++_generation;
+    _ready = false;
+    faceCheck = gestureCheck = googleAuthCheck = 0;
+    pwdTextEditingController.clear();
+    try {
+      final factors = await SecurePreferences.instance.approvalFactors(_userId);
+      if (!_current || generation != _generation) return;
+      setState(() {
+        securityMap = factors;
+        showWalletPassword = (_target.password ?? '').isNotEmpty;
+        _ready = true;
+      });
+    } catch (_) {
+      if (mounted &&
+          generation == _generation &&
+          ModalRoute.of(context)?.isCurrent == true) {
+        Navigator.pop(context, false);
+      }
+    }
   }
 
   WalletInfo get _wallet =>
@@ -100,7 +127,7 @@ class _WalletSecurityVerificationState
   bool checkPwd() {
     final String pwdStr = pwdTextEditingController.text;
     final String oldPwdStr = _wallet.password ?? '';
-    final bool match = oldPwdStr == pwdStr;
+    final bool match = oldPwdStr.isNotEmpty && oldPwdStr == pwdStr;
     setState(() => pwdErrorMessage = match ? '' : S.of(context).g_key_t_34);
     return match;
   }
@@ -144,6 +171,7 @@ class _WalletSecurityVerificationState
   }
 
   Future<void> _authenticateWithBiometrics(LocalAuthentication auth) async {
+    final generation = _generation;
     bool authenticated;
     try {
       final authMessage = Platform.isIOS
@@ -162,15 +190,15 @@ class _WalletSecurityVerificationState
         persistAcrossBackgrounding: true,
         authMessages: [authMessage],
       );
-    } on PlatformException catch (e) {
-      if (!mounted) return;
+    } catch (_) {
+      if (!_current || generation != _generation) return;
       setState(() {
         faceCheck = 2;
-        faceErrorMessage = e.toString();
+        faceErrorMessage = S.of(context).g_lock_key6;
       });
       return;
     }
-    if (!mounted) return;
+    if (!_current || generation != _generation) return;
     setState(() {
       faceCheck = authenticated ? 1 : 2;
       faceErrorMessage = authenticated ? '' : S.of(context).g_lock_key6;
@@ -210,7 +238,7 @@ class _WalletSecurityVerificationState
 
   void gestureVerification(String value) {
     final pwd = securityMap['gesturePwd'] as String;
-    if (value == pwd) {
+    if (pwd.isNotEmpty && value == pwd) {
       setState(() {
         gestureCheck = 1;
         gestureErrorMessage = '';
@@ -246,9 +274,7 @@ class _WalletSecurityVerificationState
 
   Future<void> _onConfirm() async {
     closeKeyboard();
-    if (load == Load.loading ||
-        !_anySecurityEnabled ||
-        _owner != AppGlobals.walletStorageUuid) {
+    if (load == Load.loading || !_anySecurityEnabled || !_ready || !_current) {
       return;
     }
 
@@ -278,6 +304,25 @@ class _WalletSecurityVerificationState
 
     setState(() => load = Load.loading);
 
+    final generation = _generation;
+    Map<String, dynamic>? factors;
+    try {
+      factors = await SecurePreferences.instance.approvalFactors(_userId);
+    } catch (_) {
+      // An unavailable local store cannot authorize a wallet operation.
+    }
+    if (!mounted) return;
+    if (generation != _generation ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      _finishLoading();
+      return;
+    }
+    if (!_current ||
+        !mapEquals(securityMap, factors) ||
+        showWalletPassword != (_target.password ?? '').isNotEmpty) {
+      Navigator.pop(context, false);
+      return;
+    }
     if (showWalletPassword && !checkPwd()) {
       _finishLoading();
       return;

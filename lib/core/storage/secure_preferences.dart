@@ -156,7 +156,10 @@ class SecurePreferences {
     try {
       return jsonDecode(data) as Map<String, dynamic>;
     } catch (e) {
-      AppLogger.w('SecurePreferences', 'failed to decode $key: $e');
+      AppLogger.w(
+        'SecurePreferences',
+        'failed to decode $key: ${e.runtimeType}',
+      );
       return null;
     }
   }
@@ -222,6 +225,23 @@ class SecurePreferences {
   /// 保存安全设置
   Future<void> setSecurity(Map<String, dynamic> value) async {
     await _secureStorage.write(key: 'security', value: jsonEncode(value));
+  }
+
+  /// Approval must distinguish a first use from corrupt or inaccessible data.
+  Future<Map<String, dynamic>> approvalFactors(String userId) async {
+    final raw = await _secureStorage.read(key: 'security');
+    final settings = raw == null
+        ? <String, dynamic>{}
+        : jsonDecode(raw) as Map<String, dynamic>;
+    final factors = settings.containsKey(userId)
+        ? settings[userId] as Map<String, dynamic>
+        : <String, dynamic>{};
+    return {
+      for (final key in ['face', 'gesture', 'google'])
+        key: factors.containsKey(key) ? factors[key] as bool : false,
+      for (final key in ['gesturePwd', 'googleSecret'])
+        key: factors[key] as String? ?? '',
+    };
   }
 
   /// 获取安全设置

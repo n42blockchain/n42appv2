@@ -128,6 +128,45 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('offline approval rejects a changed local factor policy', (
+    tester,
+  ) async {
+    final results = await openVerification(tester, walletPassword: 'local');
+    await tester.enterText(find.byType(TextField), 'local');
+    await hideKeyboard(tester);
+    await SPUtil().setSecurity({
+      'verification-test-user': {'face': true},
+    });
+    await tester.tap(find.text(S.current.g_key_78));
+    await tester.pumpAndSettle();
+    expect(results, isNot(contains(true)));
+  });
+
+  testWidgets('offline approval rejects unreadable security settings', (
+    tester,
+  ) async {
+    final results = await openVerification(tester, walletPassword: 'local');
+    await tester.enterText(find.byType(TextField), 'local');
+    await hideKeyboard(tester);
+    FlutterSecureStorage.setMockInitialValues({'security': 'malformed'});
+    await tester.tap(find.text(S.current.g_key_78));
+    await tester.pumpAndSettle();
+    expect(results, isNot(contains(true)));
+  });
+
+  testWidgets('verification stays bound to the original wallet', (
+    tester,
+  ) async {
+    final target = WalletInfo(password: 'local')..walletUuid = 'one';
+    final results = await openVerification(tester, targetWallet: target);
+    await tester.enterText(find.byType(TextField), 'local');
+    await hideKeyboard(tester);
+    target.walletUuid = 'two';
+    await tester.tap(find.text(S.current.g_key_78));
+    await tester.pumpAndSettle();
+    expect(results, isNot(contains(true)));
+  });
+
   testWidgets(
     'disabled verification sections prompt setup and keep confirm disabled',
     (tester) async {
