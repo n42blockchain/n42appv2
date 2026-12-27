@@ -58,6 +58,15 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Review and send'),
+          )
+          .onPressed,
+      isNull,
+    );
+    expect(find.text('Falcon-512 · Address'), findsOneWidget);
     for (final entry in {
       'rpc': '',
       'recipient': '0x2222222222222222222222222222222222222222',
