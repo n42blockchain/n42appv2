@@ -9,6 +9,7 @@ import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet/aa/models/smart_account.dart';
 import 'package:n42_wallet/features/wallet/aa/repository/session_key_repository.dart';
 
+import '../../utils/decimal_amount.dart';
 import 'session_key_models.dart';
 import 'session_key_preset_cards.dart';
 import 'session_key_form_widgets.dart';
@@ -64,6 +65,21 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
   bool _noLimit = true;
   bool _riskConfirmed = false;
   bool _isSaving = false;
+
+  bool get _bounded => _preset == SessionKeyPermission.transfer && !_noLimit;
+
+  // SessionKeyData stores display limits at a fixed scale of 18. The host
+  // resolves token base units separately when constructing a transfer.
+  BigInt? get _limit {
+    final value = _amountCtrl.text;
+    if (!RegExp(r'^[0-9]{1,60}(?:[.][0-9]{1,18})?$').hasMatch(value)) {
+      return null;
+    }
+    final units = decimalStringToBigInt(value, 18);
+    return units > BigInt.zero && units.bitLength <= 256 ? units : null;
+  }
+
+  void _resetConsent(String _) => setState(() => _riskConfirmed = false);
 
   @override
   void dispose() {
@@ -182,8 +198,16 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
           amountCtrl: _amountCtrl,
           selectedToken: _amountToken,
           noLimit: _noLimit,
-          onNoLimitChanged: (v) => setState(() => _noLimit = v ?? true),
-          onTokenChanged: (t) => setState(() => _amountToken = t),
+          onAmountChanged: _resetConsent,
+          invalid: _bounded && _amountCtrl.text.isNotEmpty && _limit == null,
+          onNoLimitChanged: (v) => setState(() {
+            _noLimit = v ?? true;
+            _riskConfirmed = false;
+          }),
+          onTokenChanged: (t) => setState(() {
+            _amountToken = t;
+            _riskConfirmed = false;
+          }),
         ),
       ],
       SizedBox(height: AppSpacing.space6),
@@ -260,6 +284,7 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
   Widget _buildLabelField() {
     return TextFormField(
       controller: _labelCtrl,
+      onChanged: _resetConsent,
       focusNode: _labelFocus,
       decoration: InputDecoration(
         hintText: S.of(context).g_key_aa_session_dapp_hint,
@@ -284,7 +309,10 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
       children: _expiryOptions.map((opt) {
         final isSelected = _expiry == opt.duration;
         return AppTapArea(
-          onTap: () => setState(() => _expiry = opt.duration),
+          onTap: () => setState(() {
+            _expiry = opt.duration;
+            _riskConfirmed = false;
+          }),
           borderRadius: AppRadius.brMd,
           child: Container(
             padding: EdgeInsets.symmetric(
@@ -317,7 +345,8 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
   }
 
   Widget _buildCreateButton() {
-    final canCreate = _riskConfirmed && !_isSaving;
+    final canCreate =
+        _riskConfirmed && !_isSaving && (!_bounded || _limit != null);
     return Container(
       padding: EdgeInsets.all(AppSpacing.space6),
       child: SafeArea(
@@ -355,6 +384,10 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
   }
 
   Future<void> _submit() async {
+    final spendingLimit = _bounded ? _limit : null;
+    if (_isSaving || !_riskConfirmed || (_bounded && spendingLimit == null)) {
+      return;
+    }
     setState(() => _isSaving = true);
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -362,16 +395,6 @@ class CreateSessionKeySheetState extends State<CreateSessionKeySheet> {
     final trimmedLabel = _labelCtrl.text.trim();
     final info = _presetInfo(_preset);
     final label = trimmedLabel.isNotEmpty ? trimmedLabel : info.label;
-
-    BigInt? spendingLimit;
-    if (_preset == SessionKeyPermission.transfer &&
-        !_noLimit &&
-        _amountCtrl.text.isNotEmpty) {
-      final parsed = double.tryParse(_amountCtrl.text);
-      if (parsed != null && parsed > 0) {
-        spendingLimit = BigInt.from((parsed * 1e18).toInt());
-      }
-    }
 
     final now = DateTime.now();
     final key = SessionKeyData(

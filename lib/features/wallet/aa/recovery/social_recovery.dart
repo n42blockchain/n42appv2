@@ -223,8 +223,9 @@ class SocialRecoveryService {
 
   static Uint8List _addressToBytes32(String address) {
     final result = Uint8List(32);
-    if (!_validAddress(address))
+    if (!_validAddress(address)) {
       throw ArgumentError('Invalid recovery address');
+    }
     final addrBytes = hexToBytes(address.substring(2));
     result.setAll(12, addrBytes);
     return result;

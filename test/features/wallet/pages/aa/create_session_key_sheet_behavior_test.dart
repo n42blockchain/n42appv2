@@ -72,6 +72,41 @@ void main() {
     return S.of(tester.element(find.byType(CreateSessionKeySheet)));
   }
 
+  testWidgets('a bounded key needs a valid exact amount and fresh approval', (
+    tester,
+  ) async {
+    final repository = _Repository();
+    when(() => repository.saveKey(any())).thenAnswer((_) async => true);
+    SessionKeyData? created;
+    final l10n = await openSheet(
+      tester,
+      repository: repository,
+      onCreated: (key) => created = key,
+    );
+    await _scrollTo(tester, find.text(l10n.g_key_dex_approve_unlimited).last);
+    await tester.ensureVisible(find.byType(Checkbox).first);
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.pumpAndSettle();
+    final create = find.byType(ElevatedButton).last;
+    Future<void> approve() async {
+      await tester.ensureVisible(find.byType(Checkbox).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(Checkbox).last);
+      await tester.pumpAndSettle();
+    }
+
+    await approve();
+    expect(tester.widget<ElevatedButton>(create).onPressed, isNull);
+    final field = find.byType(TextFormField).last;
+    await tester.enterText(field, '1.000000000000000001');
+    await tester.pumpAndSettle();
+    expect(tester.widget<ElevatedButton>(create).onPressed, isNull);
+    await approve();
+    await tester.tap(create);
+    await tester.pumpAndSettle();
+    expect(created?.spendingLimit, BigInt.parse('1000000000000000001'));
+  });
+
   testWidgets(
     'bounded transfer key requires confirmation and saves its scope',
     (tester) async {
@@ -92,10 +127,7 @@ void main() {
         find.byType(TextFormField).first,
         '  Dex access  ',
       );
-      await _scrollTo(
-        tester,
-        find.text(l10n.g_key_aa_session_amount_limit).last,
-      );
+      await _scrollTo(tester, find.text(l10n.g_key_dex_approve_unlimited).last);
       await tester.ensureVisible(find.byType(Checkbox).first);
       await tester.tap(find.byType(Checkbox).first);
       await tester.pumpAndSettle();
@@ -150,7 +182,7 @@ void main() {
 
     expect(find.text(l10n.g_key_aa_session_risk_high), findsOneWidget);
     expect(find.text(l10n.g_key_aa_session_risk_warning), findsWidgets);
-    expect(find.text(l10n.g_key_aa_session_amount_limit), findsNothing);
+    expect(find.text(l10n.g_key_dex_approve_unlimited), findsNothing);
 
     await _scrollTo(tester, find.text(l10n.g_key_aa_session_confirm_risk));
     // The label can be on screen while the checkbox centre is still under

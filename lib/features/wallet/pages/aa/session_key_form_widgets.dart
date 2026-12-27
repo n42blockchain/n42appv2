@@ -15,6 +15,8 @@ class SessionKeyAmountLimit extends StatelessWidget {
   final TextEditingController amountCtrl;
   final String selectedToken;
   final bool noLimit;
+  final bool invalid;
+  final ValueChanged<String> onAmountChanged;
   final void Function(bool?) onNoLimitChanged;
   final void Function(String) onTokenChanged;
 
@@ -23,6 +25,8 @@ class SessionKeyAmountLimit extends StatelessWidget {
     required this.amountCtrl,
     required this.selectedToken,
     required this.noLimit,
+    required this.invalid,
+    required this.onAmountChanged,
     required this.onNoLimitChanged,
     required this.onTokenChanged,
   });
@@ -36,11 +40,15 @@ class SessionKeyAmountLimit extends StatelessWidget {
             Expanded(
               child: TextFormField(
                 controller: amountCtrl,
+                onChanged: onAmountChanged,
                 enabled: !noLimit,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
                 decoration: InputDecoration(
+                  errorText: invalid
+                      ? S.of(context).g_ui3_invalid_amount
+                      : null,
                   hintText: S.of(context).g_key_aa_session_amount_hint,
                   border: OutlineInputBorder(borderRadius: AppRadius.brMd),
                   contentPadding: EdgeInsets.symmetric(
@@ -60,7 +68,7 @@ class SessionKeyAmountLimit extends StatelessWidget {
             Checkbox(value: noLimit, onChanged: onNoLimitChanged),
             Expanded(
               child: Text(
-                S.of(context).g_key_aa_session_amount_limit,
+                S.of(context).g_key_dex_approve_unlimited,
                 style: AppTypography.caption.copyWith(
                   color: AppColorTokens.of(context).textSubtitle,
                 ),
