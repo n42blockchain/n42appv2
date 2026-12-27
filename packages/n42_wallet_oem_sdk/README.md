@@ -1,6 +1,6 @@
 # N42 OEM Wallet SDK contract
 
-This package defines the small API that an OEM app may use. Version `0.2.0`
+This package defines the small API that an OEM app may use. Version `0.3.0`
 contains no Flutter, RPC, native wallet-core, or private-key implementation.
 
 The host wallet must implement `OemWalletClient` and keep signing, secure

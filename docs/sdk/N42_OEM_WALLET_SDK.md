@@ -1,6 +1,6 @@
 # N42 OEM Wallet SDK
 
-Version 0.2.0 defines the first stable integration boundary for third-party
+Version 0.3.0 defines the integration boundary for third-party
 apps. The implementation lives in `packages/n42_wallet_oem_sdk`.
 
 ## Goals
@@ -72,6 +72,19 @@ Use the same JSON contract at the platform boundary. The native wrapper should
 expose only the four capabilities and the fields above. It must not expose a
 seed, private key, raw signer, RPC credential, or static proxy token. Map the
 stable error code to a native enum instead of matching localized text.
+
+The SDK examples in `example/Transfer.swift` and `example/Transfer.kt`
+encode a synthetic ERC-20 request using Foundation and Gson. Run each
+program, save its stdout in swift.json or kotlin.json, then run
+`dart run example/check_transfer.dart swift.json kotlin.json` from the
+package. The example exercises an amount above JavaScript's exact integer
+range. The amount must remain a decimal string throughout.
+
+Use `OemTransferRequest.fromJson` at the native boundary. Only the six
+request fields are accepted. Use `native` or the exact token address for
+the asset and a nonzero 20-byte recipient. Amounts must be canonical
+positive uint256 strings without leading zeros. The host owns the account,
+token allowlist, nonce, gas quote, identity checks and approval.
 
 ## Release acceptance
 
