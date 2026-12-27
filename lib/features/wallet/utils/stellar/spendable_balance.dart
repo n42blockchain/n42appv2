@@ -100,7 +100,9 @@ class StellarSpendableBalance {
       liabilities,
       fee,
       sequence + BigInt.one,
-      ledgerSequence is int && ledgerSequence > 0 && ledgerSequence <= 4294967295
+      ledgerSequence is int &&
+              ledgerSequence > 0 &&
+              ledgerSequence <= 4294967295
           ? ledgerSequence
           : null,
     );

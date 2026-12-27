@@ -120,7 +120,9 @@ class BiconomyAccountHelper {
     //   [64:96]  bootstrapCalldata length
     //   [96:...]  bootstrapCalldata data + padding
 
-    final bootstrapPadded = CalldataBuilder.encodeAddressWord(nexusBootstrapAddress);
+    final bootstrapPadded = CalldataBuilder.encodeAddressWord(
+      nexusBootstrapAddress,
+    );
     final calldataOffset = CalldataBuilder.encodeUint256Word(BigInt.from(64));
     final calldataLength = CalldataBuilder.encodeUint256Word(
       BigInt.from(bootstrapCalldata.length),
@@ -246,7 +248,9 @@ class BiconomyAccountHelper {
     final selector = selectorFull.sublist(0, 4);
     final saltBytes = CalldataBuilder.encodeUint256Word(bytes32Value);
     final offset = CalldataBuilder.encodeUint256Word(BigInt.from(64));
-    final length = CalldataBuilder.encodeUint256Word(BigInt.from(bytesArg.length));
+    final length = CalldataBuilder.encodeUint256Word(
+      BigInt.from(bytesArg.length),
+    );
     final padding = (32 - bytesArg.length % 32) % 32;
     final padded = Uint8List(bytesArg.length + padding);
     padded.setAll(0, bytesArg);

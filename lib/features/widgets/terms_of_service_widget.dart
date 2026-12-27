@@ -164,7 +164,7 @@ class _TermsOfServiceWidgetState extends State<TermsOfServiceWidget> {
                           isDark,
                           Icons.keyboard_arrow_up,
                           _scrollToTop,
-                        
+
                           S.of(context).g_a11y_scroll_to_top,
                         ),
                         SizedBox(height: AppSpacing.space4),
@@ -172,7 +172,7 @@ class _TermsOfServiceWidgetState extends State<TermsOfServiceWidget> {
                           isDark,
                           Icons.keyboard_arrow_down,
                           _scrollToBottom,
-                        
+
                           S.of(context).g_a11y_scroll_to_bottom,
                         ),
                       ],

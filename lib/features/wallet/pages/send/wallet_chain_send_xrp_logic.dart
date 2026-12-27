@@ -255,7 +255,10 @@ mixin _XrpSendLogicMixin on ConsumerState<WalletChainSendXrp> {
     final tagText = destTagCtrl.text.trim();
     final tag = int.tryParse(tagText);
     if (tagText.isNotEmpty && (tag == null || tag < 1 || tag > 0xffffffff)) {
-      setState(() => errorMessage = '${S.of(context).g_ui_destination_tag} (1–4294967295)');
+      setState(
+        () => errorMessage =
+            '${S.of(context).g_ui_destination_tag} (1–4294967295)',
+      );
       return;
     }
     amountCheck();
@@ -284,8 +287,10 @@ mixin _XrpSendLogicMixin on ConsumerState<WalletChainSendXrp> {
         errorMessage = S
             .of(context)
             .g_key_t_52(
-              toEther(widget.coinModel.other.reserveBase.toString(), 6)
-                  .toString(),
+              toEther(
+                widget.coinModel.other.reserveBase.toString(),
+                6,
+              ).toString(),
             );
         _finishLoading();
         return;

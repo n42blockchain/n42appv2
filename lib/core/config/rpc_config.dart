@@ -66,7 +66,8 @@ class RpcConfig {
   );
 
   /// Polygon Mainnet RPC
-  static const String polygonMainnetRpc = 'https://polygon-bor-rpc.publicnode.com';
+  static const String polygonMainnetRpc =
+      'https://polygon-bor-rpc.publicnode.com';
 
   /// Arbitrum Mainnet RPC
   static const String arbitrumMainnetRpc = 'https://arb1.arbitrum.io/rpc';

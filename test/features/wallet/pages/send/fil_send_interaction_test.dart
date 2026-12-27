@@ -56,7 +56,9 @@ void main() {
     tester,
   ) async {
     await mount(tester);
-    final fields = tester.widgetList<TextField>(find.byType(TextField)).toList();
+    final fields = tester
+        .widgetList<TextField>(find.byType(TextField))
+        .toList();
     expect(fields.length, 2, reason: 'To address + Amount');
 
     for (final field in fields) {

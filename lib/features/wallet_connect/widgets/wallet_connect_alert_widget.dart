@@ -142,7 +142,9 @@ class _WalletConnectAlertWidgetState
       );
     } else {
       riskAnalysis = switch (widget.actionDataMap['method']) {
-        'eth_signTypedData' || 'eth_signTypedData_v3' || 'eth_signTypedData_v4' =>
+        'eth_signTypedData' ||
+        'eth_signTypedData_v3' ||
+        'eth_signTypedData_v4' =>
           TxRiskAnalyzer.analyzeTypedData(data) ??
               TxRiskAnalyzer.unavailableTypedPreview,
         'personal_sign' => SignatureDecoder.decodePersonalSign(

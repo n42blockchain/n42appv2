@@ -99,8 +99,7 @@ class _EnsAvatar extends StatelessWidget {
         height: ScreenUtil().setWidth(80),
         // Decode at display width, not full source resolution.
         cacheWidth:
-            (ScreenUtil().setWidth(80) *
-                    MediaQuery.devicePixelRatioOf(context))
+            (ScreenUtil().setWidth(80) * MediaQuery.devicePixelRatioOf(context))
                 .round(),
         fit: BoxFit.cover,
         errorBuilder: (_, _, _) => defaultAvatar,

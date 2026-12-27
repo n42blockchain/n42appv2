@@ -324,7 +324,10 @@ class CalldataBuilder {
     // Write each bytes element
     for (var i = 0; i < bytesArray.length; i++) {
       // Length
-      result.setAll(offset, encodeUint256Word(BigInt.from(bytesArray[i].length)));
+      result.setAll(
+        offset,
+        encodeUint256Word(BigInt.from(bytesArray[i].length)),
+      );
       offset += 32;
 
       // Data (padded)

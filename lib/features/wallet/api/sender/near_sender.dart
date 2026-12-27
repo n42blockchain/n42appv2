@@ -13,7 +13,9 @@ import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dar
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 
 import '../chain_api/near_transaction_hash.dart';
+
 import 'package:n42_wallet/features/wallet/utils/chain/memo_expiry_proof.dart';
+
 import 'chain_sender.dart';
 
 /// NEAR Protocol sender.

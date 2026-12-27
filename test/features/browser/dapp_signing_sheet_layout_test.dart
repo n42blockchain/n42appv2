@@ -60,7 +60,11 @@ void main() {
       tester,
     ) async {
       final raw = 'Sign in ${'message ' * 100}final line';
-      await pumpSheet(tester, method: 'personal_sign', details: {'message': raw});
+      await pumpSheet(
+        tester,
+        method: 'personal_sign',
+        details: {'message': raw},
+      );
       expect(find.text('Sign In to DApp'), findsNothing);
       await tester.ensureVisible(find.byType(ExpansionTile));
       await tester.tap(find.byType(ExpansionTile));
@@ -74,7 +78,9 @@ void main() {
       await expectButtonsVisible(tester);
     });
 
-    testWidgets('unreadable typed data displays a review prompt', (tester) async {
+    testWidgets('unreadable typed data displays a review prompt', (
+      tester,
+    ) async {
       await pumpSheet(
         tester,
         method: 'eth_signTypedData_v4',

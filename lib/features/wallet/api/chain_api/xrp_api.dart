@@ -77,12 +77,7 @@ class XrpApi {
   }
 
   Future<MessageModel> getGasPriceXrp(bool isTest) async {
-    return _rpcCall(
-      'fee',
-      [{}],
-      isTest,
-      xrpFeeDrops,
-    );
+    return _rpcCall('fee', [{}], isTest, xrpFeeDrops);
   }
 
   /// Fee in drops from a `fee` result: the open-ledger fee (what gets a

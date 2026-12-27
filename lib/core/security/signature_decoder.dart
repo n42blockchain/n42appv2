@@ -463,12 +463,12 @@ class SignatureDecoder {
     String type,
   ) {
     final details = message['details'];
-    final fields = _flattenMessage(
-      Map.of(message)..remove('details'),
-    ).map((field) {
-      if (field.label != 'sigDeadline') return field;
-      return DecodedField(field.label, _formatPermit2Time(field.value));
-    }).toList();
+    final fields = _flattenMessage(Map.of(message)..remove('details'))
+        .map((field) {
+          if (field.label != 'sigDeadline') return field;
+          return DecodedField(field.label, _formatPermit2Time(field.value));
+        })
+        .toList();
     final amounts = <DecodedField>[];
     if (details is Map<String, dynamic>) {
       amounts.addAll(_flattenMessage(details, prefix: 'details'));
@@ -491,10 +491,12 @@ class SignatureDecoder {
         hasUnlimited = true;
         fields.add(DecodedField(field.label, 'UNLIMITED', isHighlighted: true));
       } else if (field.label.endsWith('.expiration')) {
-        fields.add(DecodedField(
-          field.label,
-          _formatPermit2Time(field.value, isAllowance: true),
-        ));
+        fields.add(
+          DecodedField(
+            field.label,
+            _formatPermit2Time(field.value, isAllowance: true),
+          ),
+        );
       } else {
         fields.add(field);
       }
@@ -525,7 +527,9 @@ class SignatureDecoder {
     return '${utc.toIso8601String().split('.').first.replaceFirst('T', ' ')} UTC';
   }
 
-  static List<DecodedField> _approvalDomainFields(Map<String, dynamic> domain) => [
+  static List<DecodedField> _approvalDomainFields(
+    Map<String, dynamic> domain,
+  ) => [
     if (domain['verifyingContract'] case final String address)
       DecodedField('Verifying Contract', address),
     if (domain['chainId'] case final Object chain)

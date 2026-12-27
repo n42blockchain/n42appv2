@@ -162,8 +162,7 @@ mixin _AlgoSendLogicMixin on ConsumerState<WalletChainSendAlgo> {
     final bool isContract = widget.coinModel.config.isContract;
     if (valueBi > widget.coinModel.balance ||
         (!isContract &&
-            valueBi + totalGasPrice + algoReserve >
-                widget.coinModel.balance)) {
+            valueBi + totalGasPrice + algoReserve > widget.coinModel.balance)) {
       amountErrorMessage = S.of(context).g_key_47;
       setState(() {});
       return;

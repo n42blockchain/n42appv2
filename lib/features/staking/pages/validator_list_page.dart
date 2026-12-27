@@ -326,8 +326,12 @@ class _ValidatorListPageState extends State<ValidatorListPage> {
                         width: logoSize,
                         height: logoSize,
                         // Decode at display size, not the full-resolution logo.
-                        cacheWidth: (logoSize * MediaQuery.devicePixelRatioOf(context)).round(),
-                        cacheHeight: (logoSize * MediaQuery.devicePixelRatioOf(context)).round(),
+                        cacheWidth:
+                            (logoSize * MediaQuery.devicePixelRatioOf(context))
+                                .round(),
+                        cacheHeight:
+                            (logoSize * MediaQuery.devicePixelRatioOf(context))
+                                .round(),
                         errorBuilder: (_, _, _) =>
                             _buildDefaultValidatorLogo(context, validator),
                       )

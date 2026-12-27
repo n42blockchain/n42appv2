@@ -37,7 +37,10 @@ BigInt cosmosFee({
     if (whole == null || parts.length > 2 || !RegExp(r'^\d*$').hasMatch(frac)) {
       return BigInt.zero;
     }
-    final f = (frac.length > 18 ? frac.substring(0, 18) : frac).padRight(18, '0');
+    final f = (frac.length > 18 ? frac.substring(0, 18) : frac).padRight(
+      18,
+      '0',
+    );
     return whole * BigInt.from(10).pow(18) + BigInt.parse(f);
   }
 
@@ -188,8 +191,8 @@ class CosmosSender implements ChainSender {
 
     // Fee = gas limit × gas price, at least the chain's minimum. Fee-market
     // chains (Cosmos Hub, Neutron, Osmosis) are queried and given headroom.
-    final totalGasPrice = params.expectedFeeBaseUnits ??
-        await quoteFee(coinType, serviceUrl);
+    final totalGasPrice =
+        params.expectedFeeBaseUnits ?? await quoteFee(coinType, serviceUrl);
     if (totalGasPrice == null || totalGasPrice <= BigInt.zero) {
       return SendResult.fail(S.current.g_audit_quote_changed);
     }
@@ -205,10 +208,7 @@ class CosmosSender implements ChainSender {
         return SendResult.fail(S.current.g_key_wallet_m5(coinType));
       }
       valuePrice = valuePrice - totalGasPrice;
-      adjustedAmount = toEther(
-        valuePrice.toString(),
-        denomDecimals,
-      ).toDouble();
+      adjustedAmount = toEther(valuePrice.toString(), denomDecimals).toDouble();
     }
     if (valuePrice <= BigInt.zero ||
         totalGasPrice + valuePrice > chainBalance) {
@@ -226,7 +226,8 @@ class CosmosSender implements ChainSender {
     final base = cosmosBaseAccount(amm.data);
     // A fresh account (never received funds) does not exist on chain; it
     // could not pay a fee anyway, and signing with number 0 would be invalid.
-    if (base == null) return SendResult.fail(S.current.g_key_wallet_m5(coinType));
+    if (base == null)
+      return SendResult.fail(S.current.g_key_wallet_m5(coinType));
     final accountNumber = base.accountNumber;
     final sequence = base.sequence;
     final denom = meta?.denom ?? 'u${coinType.toLowerCase()}';

@@ -221,7 +221,11 @@ class BaseHttp {
             ...header.map((key, value) => MapEntry(key, value.toString())),
         }),
       );
-      final response = await _dio.request<dynamic>(path, data: data, options: options);
+      final response = await _dio.request<dynamic>(
+        path,
+        data: data,
+        options: options,
+      );
       return HttpStatusResult(response.statusCode, response.data);
     } on DioException catch (e) {
       final response = e.response;

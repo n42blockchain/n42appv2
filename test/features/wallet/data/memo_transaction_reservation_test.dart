@@ -511,38 +511,44 @@ void main() {
   }
 
   for (final chain in ['ADA', 'XLM', 'EGLD', 'NEAR']) {
-    test('$chain explicit rejection closes only the exact row as failed', () async {
-      final sent = record(chain);
-      sent.trId = await db.reserveMemoTransaction(sent);
-      // A different identity never matches.
-      final other = TransationRecordModel.fromMap(sent.toMap())..to1 = 'x';
-      expect(await db.markMemoTransactionRejected(other, 'refused'), isFalse);
-      expect(await db.markMemoTransactionRejected(sent, 'refused'), isTrue);
-      final row = (await connection.query('TransationRecord')).single;
-      expect(row['state'], 2);
-      expect(row['errorMessage'], 'refused');
-      // A terminal row is not touched again and no longer blocks.
-      expect(await db.markMemoTransactionRejected(sent, 'again'), isFalse);
-      final next = record(chain, hash: 'cd');
-      expect(await db.reserveMemoTransaction(next), greaterThan(0));
-    });
+    test(
+      '$chain explicit rejection closes only the exact row as failed',
+      () async {
+        final sent = record(chain);
+        sent.trId = await db.reserveMemoTransaction(sent);
+        // A different identity never matches.
+        final other = TransationRecordModel.fromMap(sent.toMap())..to1 = 'x';
+        expect(await db.markMemoTransactionRejected(other, 'refused'), isFalse);
+        expect(await db.markMemoTransactionRejected(sent, 'refused'), isTrue);
+        final row = (await connection.query('TransationRecord')).single;
+        expect(row['state'], 2);
+        expect(row['errorMessage'], 'refused');
+        // A terminal row is not touched again and no longer blocks.
+        expect(await db.markMemoTransactionRejected(sent, 'again'), isFalse);
+        final next = record(chain, hash: 'cd');
+        expect(await db.reserveMemoTransaction(next), greaterThan(0));
+      },
+    );
   }
 
   for (final chain in ['ADA', 'XLM', 'EGLD', 'NEAR']) {
-    test('$chain reservation keeps the signed expiry proof for polling', () async {
-      final sent = record(chain)..memoExpiry = '{"v":1,"chain":"$chain"}';
-      sent.trId = await db.reserveMemoTransaction(sent, trackDispatch: true);
-      final pending = await db.selectTransationRecordUnDone('alice');
-      expect(pending.single.memoExpiry, sent.memoExpiry);
-      // Generic updates never drop or rewrite the proof.
-      expect(sent.toMapDb().containsKey('memoExpiry'), isFalse);
-      final legacy = record(chain, hash: 'cd')..userUuid = 'bob';
-      await db.reserveMemoTransaction(legacy);
-      expect(
-        (await db.selectTransationRecordUnDone('bob')).single.memoExpiry,
-        isNull,
-      );
-    });
+    test(
+      '$chain reservation keeps the signed expiry proof for polling',
+      () async {
+        final sent = record(chain)..memoExpiry = '{"v":1,"chain":"$chain"}';
+        sent.trId = await db.reserveMemoTransaction(sent, trackDispatch: true);
+        final pending = await db.selectTransationRecordUnDone('alice');
+        expect(pending.single.memoExpiry, sent.memoExpiry);
+        // Generic updates never drop or rewrite the proof.
+        expect(sent.toMapDb().containsKey('memoExpiry'), isFalse);
+        final legacy = record(chain, hash: 'cd')..userUuid = 'bob';
+        await db.reserveMemoTransaction(legacy);
+        expect(
+          (await db.selectTransationRecordUnDone('bob')).single.memoExpiry,
+          isNull,
+        );
+      },
+    );
   }
 
   test('SUI history rows can stop blocking without being failed', () async {
