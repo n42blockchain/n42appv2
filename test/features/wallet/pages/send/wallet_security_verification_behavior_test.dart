@@ -68,10 +68,13 @@ void main() {
     Map<String, dynamic> security = const {},
     String walletPassword = '',
     WalletInfo? targetWallet,
+    bool walletAvailable = true,
   }) async {
     final results = <bool?>[];
     final walletProvider = WalletActionProvider();
-    walletProvider.walletInfoLsit.add(WalletInfo(password: walletPassword));
+    if (walletAvailable) {
+      walletProvider.walletInfoLsit.add(WalletInfo(password: walletPassword));
+    }
     walletProvider.walletIndex = 0;
 
     await SPUtil().setSecurity({
@@ -127,6 +130,14 @@ void main() {
     tester.testTextInput.hide();
     await tester.pumpAndSettle();
   }
+
+  testWidgets('missing wallet cancels verification without a build error', (
+    tester,
+  ) async {
+    final results = await openVerification(tester, walletAvailable: false);
+    expect(tester.takeException(), isNull);
+    expect(results, [false]);
+  });
 
   testWidgets(
     '100 local accounts require their own password without remote services',

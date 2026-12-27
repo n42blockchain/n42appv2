@@ -76,7 +76,16 @@ class _WalletSecurityVerificationState
     super.initState();
     _owner = AppGlobals.walletStorageUuid;
     _userId = AppGlobals.userInfo?.uuid ?? '';
-    _target = _wallet;
+    try {
+      _target = _wallet;
+    } on StateError {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+          Navigator.pop(context, false);
+        }
+      });
+      return;
+    }
     _walletId = _target.walletUuid;
     initSecurity();
   }
@@ -213,12 +222,13 @@ class _WalletSecurityVerificationState
   }
 
   Future<void> pushEditWallet() async {
+    if (!_ready || !_current) return;
     final int wIndex =
         widget.walletIndex ?? ref.read(wapBridgeProvider).walletIndex;
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => EditWalletPassword(_wallet, wIndex),
+        builder: (context) => EditWalletPassword(_target, wIndex),
       ),
     );
     if (!mounted) return;
