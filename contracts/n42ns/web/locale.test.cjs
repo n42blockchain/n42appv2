@@ -22,3 +22,10 @@ test('site languages have complete registrar messages and correct fallback', () 
   assert.equal(resolveLocale('unknown'), 'en');
   assert.equal(resolveLocale('constructor'), 'en');
 });
+
+test('search and annual fees have English text before scripts run', () => {
+  const en = vm.runInNewContext(load('languages.js') + '\nmessages.en');
+  const html = load('index.html');
+  assert.equal(html.match(/<button id="search" data-copy="search">([^<]*)<\/button>/)?.[1], en.search);
+  assert.equal(html.match(/<h2 data-copy="yearly">([^<]*)<\/h2>/)?.[1], en.yearly);
+});
