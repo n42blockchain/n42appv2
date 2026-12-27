@@ -1,6 +1,9 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
+import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
@@ -65,7 +68,16 @@ void main() {
   final previousOverrides = HttpOverrides.current;
 
   setUpAll(() => globalWapAdapter = _Wallet());
-  setUp(() => HttpOverrides.global = _OfflineHttpOverrides());
+  setUp(() {
+    FlutterSecureStorage.setMockInitialValues({});
+    HttpOverrides.global = _OfflineHttpOverrides();
+  });
+  final approvalWallet = wapBridgeProvider.overrideWith((ref) {
+    final wallet = WalletActionProvider();
+    wallet.walletInfoLsit.add(WalletInfo(password: 'test-only'));
+    wallet.walletIndex = 0;
+    return wallet;
+  });
   tearDown(() => HttpOverrides.global = previousOverrides);
 
   Future<void> openUnstakeTab(
@@ -170,6 +182,7 @@ void main() {
           protocol: StakingProtocols.ethLido,
           userAddress: '0x1111111111111111111111111111111111111111',
         ),
+        overrides: [approvalWallet],
       ),
     );
     await tester.pumpAndSettle();
@@ -216,6 +229,7 @@ void main() {
             userAddress: 'sol-wallet-address',
             provider: provider,
           ),
+          overrides: [approvalWallet],
         ),
       );
       await tester.pumpAndSettle();
