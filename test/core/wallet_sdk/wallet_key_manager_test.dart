@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/error/exceptions.dart';
@@ -10,6 +11,21 @@ void main() {
   const channel = MethodChannel('trustdart');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+  test('native failures never log provider payloads', () async {
+    final previous = debugPrint;
+    final logs = <String?>[];
+    debugPrint = (message, {wrapWidth}) => logs.add(message);
+    addTearDown(() => debugPrint = previous);
+    messenger.setMockMethodCallHandler(channel, (_) async {
+      throw PlatformException(code: 'error', message: 'private-test-marker');
+    });
+    final core = Trustdart();
+    expect(await core.generateMnemonic(), isEmpty);
+    expect(await core.checkMnemonic('synthetic'), isFalse);
+    expect(await core.signTransaction('ETH', '', {}), isEmpty);
+    expect(logs.join(), isNot(contains('private-test-marker')));
+  });
 
   tearDown(() {
     messenger.setMockMethodCallHandler(channel, null);

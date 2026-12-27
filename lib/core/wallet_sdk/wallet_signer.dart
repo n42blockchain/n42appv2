@@ -48,12 +48,8 @@ class WalletSigner {
         coin: coin,
         operation: operation,
       );
-    } on PlatformException catch (e) {
-      throw TransactionException(
-        message: '$failure: ${e.message}',
-        code: 'SIGNING_FAILED',
-        originalError: e,
-      );
+    } on PlatformException {
+      throw TransactionException(message: failure, code: 'SIGNING_FAILED');
     }
   }
 
@@ -158,11 +154,10 @@ class WalletSigner {
         );
       }
       return result;
-    } on PlatformException catch (e) {
+    } on PlatformException {
       throw TransactionException(
-        message: 'ByteArray signing failed for $coin: ${e.message}',
+        message: 'ByteArray signing failed for $coin',
         code: 'SIGNING_FAILED',
-        originalError: e,
       );
     }
   }
@@ -192,11 +187,10 @@ class WalletSigner {
         );
       }
       return maxValue;
-    } on PlatformException catch (e) {
+    } on PlatformException {
       throw TransactionException(
-        message: 'Max value calculation failed for $coin: ${e.message}',
+        message: 'Max value calculation failed for $coin',
         code: 'MAX_VALUE_FAILED',
-        originalError: e,
       );
     }
   }
@@ -230,11 +224,10 @@ class WalletSigner {
         );
       }
       return signature;
-    } on PlatformException catch (e) {
+    } on PlatformException {
       throw TransactionException(
-        message: 'Message signing failed for $coin: ${e.message}',
+        message: 'Message signing failed for $coin',
         code: 'SIGNING_FAILED',
-        originalError: e,
       );
     }
   }
@@ -248,7 +241,7 @@ class WalletSigner {
     try {
       return await _trustdart.evmEmit(params);
     } on PlatformException catch (e) {
-      AppLogger.w('WalletSigner', 'evmEmit: $e');
+      AppLogger.w('WalletSigner', 'evmEmit: ${e.runtimeType}');
       return null;
     }
   }

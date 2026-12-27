@@ -18,7 +18,7 @@ class Trustdart {
         'length': length,
       });
     } catch (e) {
-      AppLogger.w('Trustdart', 'generateMnemonic: $e');
+      AppLogger.w('Trustdart', 'generateMnemonic: ${e.runtimeType}');
       return '';
     }
   }
@@ -30,7 +30,7 @@ class Trustdart {
         'passphrase': passphrase,
       });
     } catch (e) {
-      AppLogger.w('Trustdart', 'checkMnemonic: $e');
+      AppLogger.w('Trustdart', 'checkMnemonic: ${e.runtimeType}');
       return false;
     }
   }
@@ -59,7 +59,9 @@ class Trustdart {
         'isTest': '$isTest',
       });
     } catch (e) {
-      if (logFailure) AppLogger.w('Trustdart', 'generateAddress: $e');
+      if (logFailure) {
+        AppLogger.w('Trustdart', 'generateAddress: ${e.runtimeType}');
+      }
       return {'legacy': ''};
     }
   }
@@ -72,7 +74,7 @@ class Trustdart {
         'address': address,
       });
     } catch (e) {
-      AppLogger.w('Trustdart', 'validateAddress: $e');
+      AppLogger.w('Trustdart', 'validateAddress: ${e.runtimeType}');
       return false;
     }
   }
@@ -94,7 +96,7 @@ class Trustdart {
         'pk': pk,
       });
     } catch (e) {
-      AppLogger.w('Trustdart', 'getPublicKey: $e');
+      AppLogger.w('Trustdart', 'getPublicKey: ${e.runtimeType}');
       return '';
     }
   }
@@ -114,7 +116,7 @@ class Trustdart {
         'passphrase': passphrase,
       });
     } catch (e) {
-      AppLogger.w('Trustdart', 'getPrivateKey: $e');
+      AppLogger.w('Trustdart', 'getPrivateKey: ${e.runtimeType}');
       return '';
     }
   }
@@ -138,7 +140,10 @@ class Trustdart {
         },
       );
     } catch (e) {
-      AppLogger.w('Trustdart', 'getPrivateKeyAndPublicKeyPair: $e');
+      AppLogger.w(
+        'Trustdart',
+        'getPrivateKeyAndPublicKeyPair: ${e.runtimeType}',
+      );
       return '';
     }
   }
@@ -260,7 +265,7 @@ class Trustdart {
       );
       return json.decode(raw);
     } catch (e) {
-      AppLogger.w('Trustdart', 'signTransactionByteArray: $e');
+      AppLogger.w('Trustdart', 'signTransactionByteArray: ${e.runtimeType}');
       return {'result': false, 'signHash': ''};
     }
   }
@@ -283,7 +288,7 @@ class Trustdart {
         'pk': pk,
       });
     } catch (e) {
-      AppLogger.w('Trustdart', 'signMessage: $e');
+      AppLogger.w('Trustdart', 'signMessage: ${e.runtimeType}');
       return '';
     }
   }
@@ -312,7 +317,7 @@ class Trustdart {
       );
       return txHash;
     } catch (e) {
-      AppLogger.w('Trustdart', '$method: $e');
+      AppLogger.w('Trustdart', '$method: ${e.runtimeType}');
       return '';
     }
   }
@@ -338,7 +343,7 @@ class Trustdart {
         'address': address,
       });
     } catch (e) {
-      AppLogger.w('Trustdart', 'signTonProof: $e');
+      AppLogger.w('Trustdart', 'signTonProof: ${e.runtimeType}');
       return null;
     }
   }
@@ -352,7 +357,7 @@ class Trustdart {
         <String, String>{'mnemonic': mnemonic, 'path': path},
       );
     } catch (e) {
-      AppLogger.w('Trustdart', 'getTonWalletStateInit: $e');
+      AppLogger.w('Trustdart', 'getTonWalletStateInit: ${e.runtimeType}');
       return null;
     }
   }
@@ -376,7 +381,7 @@ class Trustdart {
         'pk': pk,
       });
     } catch (e) {
-      AppLogger.w('Trustdart', 'getKeyStore: $e');
+      AppLogger.w('Trustdart', 'getKeyStore: ${e.runtimeType}');
       return '';
     }
   }
@@ -397,7 +402,7 @@ class Trustdart {
         },
       );
     } catch (e) {
-      AppLogger.w('Trustdart', 'getWalletInfoWithKeyStore: $e');
+      AppLogger.w('Trustdart', 'getWalletInfoWithKeyStore: ${e.runtimeType}');
       return {'address': '', 'privateKey': ''};
     }
   }
@@ -410,7 +415,7 @@ class Trustdart {
         'mintAddress': mintAddress,
       });
     } catch (e) {
-      AppLogger.w('Trustdart', 'getPubKeySOL: $e');
+      AppLogger.w('Trustdart', 'getPubKeySOL: ${e.runtimeType}');
       return '';
     }
   }
@@ -422,7 +427,7 @@ class Trustdart {
         'pName': pType,
       });
     } catch (e) {
-      AppLogger.w('Trustdart', 'getPermissions: $e');
+      AppLogger.w('Trustdart', 'getPermissions: ${e.runtimeType}');
       return '';
     }
   }
@@ -433,7 +438,7 @@ class Trustdart {
       final String raw = await _channel.invokeMethod('EvmEmit', params);
       return jsonDecode(raw);
     } catch (e) {
-      AppLogger.w('Trustdart', 'evmEmit: $e');
+      AppLogger.w('Trustdart', 'evmEmit: ${e.runtimeType}');
       return null;
     }
   }

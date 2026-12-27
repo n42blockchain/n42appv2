@@ -90,8 +90,9 @@ class _WalletSecurityVerificationState
   bool get _current {
     if (!mounted ||
         _owner != AppGlobals.walletStorageUuid ||
-        _userId != (AppGlobals.userInfo?.uuid ?? ''))
+        _userId != (AppGlobals.userInfo?.uuid ?? '')) {
       return false;
+    }
     try {
       return identical(_target, _wallet) && _walletId == _target.walletUuid;
     } on StateError {

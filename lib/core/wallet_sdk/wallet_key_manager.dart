@@ -71,11 +71,10 @@ class WalletKeyManager {
         );
       }
       return result;
-    } on PlatformException catch (e) {
+    } on PlatformException {
       throw WalletException(
-        message: 'Mnemonic generation failed: ${e.message}',
+        message: 'Mnemonic generation failed',
         code: 'PLATFORM_ERROR',
-        originalError: e,
       );
     }
   }
@@ -88,7 +87,7 @@ class WalletKeyManager {
     try {
       return await _trustdart.checkMnemonic(mnemonic, passphrase: passphrase);
     } on PlatformException catch (e) {
-      AppLogger.w('WalletKeyManager', 'validateMnemonic: $e');
+      AppLogger.w('WalletKeyManager', 'validateMnemonic: ${e.runtimeType}');
       return false;
     }
   }
@@ -120,11 +119,10 @@ class WalletKeyManager {
         );
       }
       return result;
-    } on PlatformException catch (e) {
+    } on PlatformException {
       throw WalletException(
-        message: 'Public key derivation failed: ${e.message}',
+        message: 'Public key derivation failed',
         code: 'PLATFORM_ERROR',
-        originalError: e,
       );
     }
   }
@@ -150,11 +148,10 @@ class WalletKeyManager {
         );
       }
       return result;
-    } on PlatformException catch (e) {
+    } on PlatformException {
       throw WalletException(
-        message: 'Private key derivation failed: ${e.message}',
+        message: 'Private key derivation failed',
         code: 'PLATFORM_ERROR',
-        originalError: e,
       );
     }
   }
@@ -201,11 +198,10 @@ class WalletKeyManager {
         message: 'Malformed key pair response for $coin',
         code: 'KEY_PAIR_DERIVATION_FAILED',
       );
-    } on PlatformException catch (e) {
+    } on PlatformException {
       throw WalletException(
-        message: 'Key pair derivation failed: ${e.message}',
+        message: 'Key pair derivation failed',
         code: 'PLATFORM_ERROR',
-        originalError: e,
       );
     }
   }
@@ -239,11 +235,10 @@ class WalletKeyManager {
         );
       }
       return result;
-    } on PlatformException catch (e) {
+    } on PlatformException {
       throw WalletException(
-        message: 'Keystore export failed: ${e.message}',
+        message: 'Keystore export failed',
         code: 'PLATFORM_ERROR',
-        originalError: e,
       );
     }
   }
@@ -270,11 +265,10 @@ class WalletKeyManager {
         );
       }
       return KeystoreInfo(address: address, privateKey: pk);
-    } on PlatformException catch (e) {
+    } on PlatformException {
       throw WalletException(
-        message: 'Keystore import failed: ${e.message}',
+        message: 'Keystore import failed',
         code: 'PLATFORM_ERROR',
-        originalError: e,
       );
     }
   }
