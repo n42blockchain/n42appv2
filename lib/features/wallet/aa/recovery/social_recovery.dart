@@ -3,9 +3,10 @@
 // Apache License 2.0 and MIT License.
 // See LICENSE file in the project root for full license information.
 
+import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:web3dart/web3dart.dart' show hexToBytes;
+import 'package:web3dart/web3dart.dart' show hexToBytes, keccak256;
 
 /// Social recovery module for AA smart accounts.
 ///
@@ -44,6 +45,10 @@ class SocialRecoveryService {
     // 42161: '0x...', // Arbitrum
   };
 
+  static bool _validAddress(String address) =>
+      RegExp(r'^0x[0-9a-fA-F]{40}$').hasMatch(address) &&
+      address != '0x0000000000000000000000000000000000000000';
+
   /// Validate a recovery configuration before submitting on-chain.
   static RecoveryValidation validateConfig(RecoveryConfig config) {
     final errors = <String>[];
@@ -68,6 +73,13 @@ class SocialRecoveryService {
     }
     if (config.timeLockSeconds < 3600) {
       errors.add('Time-lock must be at least 1 hour');
+    }
+
+    if (config.guardians.any((g) => !_validAddress(g.address))) {
+      errors.add('Invalid guardian address');
+    }
+    if (config.ownerAddress != null && !_validAddress(config.ownerAddress!)) {
+      errors.add('Invalid owner address');
     }
 
     // Check for duplicate guardians
@@ -96,6 +108,14 @@ class SocialRecoveryService {
     required String smartAccountAddress,
     required int chainId,
   }) {
+    if (chainId <= 0 ||
+        !_validAddress(smartAccountAddress) ||
+        !validateConfig(config).isValid ||
+        config.guardians.any(
+          (g) => g.address.toLowerCase() == smartAccountAddress.toLowerCase(),
+        )) {
+      throw ArgumentError('Invalid account or recovery configuration');
+    }
     // ABI encode the guardian configuration
     // initData: abi.encode(address[] guardians, uint256 threshold, uint256 timeLock)
     final guardianAddresses = config.guardians.map((g) => g.address).toList();
@@ -121,7 +141,8 @@ class SocialRecoveryService {
   }) {
     // function initiateRecovery(address account, address newOwner)
     // selector: keccak256("initiateRecovery(address,address)")[:4]
-    final selector = hexToBytes('e9413d38');
+    final selector = keccak256(utf8.encode('initiateRecovery(address,address)'))
+        .sublist(0, 4);
     final accountBytes = _addressToBytes32(smartAccountAddress);
     final newOwnerBytes = _addressToBytes32(newOwnerAddress);
 
@@ -137,7 +158,8 @@ class SocialRecoveryService {
     required String smartAccountAddress,
   }) {
     // function confirmRecovery(address account)
-    final selector = hexToBytes('78e3214e');
+    final selector = keccak256(utf8.encode('confirmRecovery(address)'))
+        .sublist(0, 4);
     final accountBytes = _addressToBytes32(smartAccountAddress);
 
     final result = Uint8List(4 + 32);
@@ -151,7 +173,8 @@ class SocialRecoveryService {
     required String smartAccountAddress,
   }) {
     // function executeRecovery(address account)
-    final selector = hexToBytes('5680e691');
+    final selector = keccak256(utf8.encode('executeRecovery(address)'))
+        .sublist(0, 4);
     final accountBytes = _addressToBytes32(smartAccountAddress);
 
     final result = Uint8List(4 + 32);
@@ -165,7 +188,8 @@ class SocialRecoveryService {
     required String smartAccountAddress,
   }) {
     // function cancelRecovery(address account)
-    final selector = hexToBytes('b80c2046');
+    final selector = keccak256(utf8.encode('cancelRecovery(address)'))
+        .sublist(0, 4);
     final accountBytes = _addressToBytes32(smartAccountAddress);
 
     final result = Uint8List(4 + 32);
@@ -199,8 +223,9 @@ class SocialRecoveryService {
 
   static Uint8List _addressToBytes32(String address) {
     final result = Uint8List(32);
-    final hex = address.replaceFirst('0x', '').padLeft(40, '0');
-    final addrBytes = hexToBytes(hex);
+    if (!_validAddress(address))
+      throw ArgumentError('Invalid recovery address');
+    final addrBytes = hexToBytes(address.substring(2));
     result.setAll(12, addrBytes);
     return result;
   }
@@ -342,18 +367,40 @@ class RecoveryStatus {
 
   RecoveryStatus({
     required this.newOwnerAddress,
-    required this.confirmedGuardians,
+    required List<String> confirmedGuardians,
     required this.threshold,
     required this.initiatedAt,
     required this.executeAfter,
-  });
+  }) : confirmedGuardians = List.unmodifiable(confirmedGuardians);
 
   /// Whether enough guardians have confirmed.
-  bool get hasEnoughConfirmations => confirmedGuardians.length >= threshold;
+  bool get hasEnoughConfirmations =>
+      threshold > 0 &&
+      confirmedGuardians.length <= SocialRecoveryService.maxGuardians &&
+      confirmedGuardians.every(SocialRecoveryService._validAddress) &&
+      confirmedGuardians.map((id) => id.toLowerCase()).toSet().length >=
+          threshold;
 
-  /// Whether the time-lock has expired and recovery can be executed.
+  /// Local timing estimate only. Check membership against trusted configuration.
   bool get canExecute =>
-      hasEnoughConfirmations && DateTime.now().isAfter(executeAfter);
+      hasEnoughConfirmations &&
+      SocialRecoveryService._validAddress(newOwnerAddress) &&
+      executeAfter.difference(initiatedAt) >= const Duration(hours: 1) &&
+      !DateTime.now().isBefore(executeAfter);
+
+  bool canExecuteFor(RecoveryConfig config) {
+    if (!canExecute ||
+        !SocialRecoveryService.validateConfig(config).isValid ||
+        threshold != config.threshold ||
+        executeAfter.difference(initiatedAt).inSeconds <
+            config.timeLockSeconds) {
+      return false;
+    }
+    final allowed = config.guardians
+        .map((g) => g.address.toLowerCase())
+        .toSet();
+    return confirmedGuardians.every((id) => allowed.contains(id.toLowerCase()));
+  }
 
   /// Remaining time until time-lock expires.
   Duration get remainingTimeLock {
