@@ -161,7 +161,7 @@ final class RestrictedSigner {
     }
     // This callback belongs to the host, not the caller. Re-read policy after UI.
     if (!await _approve(tx)) throw StateError('Human approval required');
-    await _db.transaction((db) async {
+    final reservation = await _db.transaction((db) async {
       final rows = await db.query(
         'signing_policies',
         where: 'scope = ?',
@@ -217,12 +217,28 @@ final class RestrictedSigner {
         'at': now,
         'nonce': '${tx.nonce}',
       });
+      return (policy: rows.single['active'], at: now, expiresAt: p.expiresAt);
     });
     // Reservation is committed before external signing. No await between this
     // point and starting the host signer; it receives the exact approved object.
     final signature = await _sign(tx);
     if (signature.isEmpty) {
       throw StateError('Empty signature; reservation retained');
+    }
+    // Hardware or remote signing can outlive approval. Never release the
+    // result under a different policy, even though the nonce stays consumed.
+    final current = await _db.query(
+      'signing_policies',
+      columns: ['active'],
+      where: 'scope = ? AND frozen = 0',
+      whereArgs: [scope],
+    );
+    final now = _now();
+    if (current.length != 1 ||
+        current.single['active'] != reservation.policy ||
+        now < reservation.at ||
+        now >= reservation.expiresAt) {
+      throw StateError('Policy no longer active');
     }
     return signature;
   }

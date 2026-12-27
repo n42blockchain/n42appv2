@@ -20,6 +20,7 @@ void main() {
   var now = 1, signed = 0, sent = 0, reviews = 0;
   var active = true, timeout = false;
   var switchOnSend = false, failOnSend = false;
+  Future<void> Function()? signingDelay;
   var chain = '0x5e';
   final block = '0x${'b' * 64}';
   final word = '1'.padLeft(64, '0');
@@ -90,6 +91,7 @@ void main() {
     },
     sign: (tx) async {
       signed++;
+      await signingDelay?.call();
       return '0x${tx.nonce.toRadixString(16).padLeft(8, '0')}';
     },
     broadcast: (raw) async {
@@ -126,12 +128,29 @@ void main() {
     signed = sent = reviews = 0;
     now = 1;
     active = true;
+    signingDelay = null;
     switchOnSend = failOnSend = timeout = false;
     chain = '0x5e';
     reviewers = {'finance', 'director'};
     host = open();
   });
   tearDown(() => db.close());
+  test(
+    'freeze during signing stops broadcast and retains the reservation',
+    () async {
+      signingDelay = () => admin.freeze('payroll');
+      await expectLater(pay(1), throwsA(isA<OemWalletException>()));
+      expect([signed, sent], [1, 0]);
+      expect(await db.query('signing_reservations'), hasLength(1));
+    },
+  );
+  test('expiry during signing stops broadcast', () async {
+    signingDelay = () async {
+      now = 2000000000;
+    };
+    await expectLater(pay(1), throwsA(isA<OemWalletException>()));
+    expect([signed, sent], [1, 0]);
+  });
   test('withholds a late broadcast result after an account switch', () async {
     switchOnSend = true;
     await expectLater(pay(1), throwsA(isA<OemWalletException>()));

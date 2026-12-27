@@ -132,6 +132,7 @@ final class OemPaymentHost {
         gasPrice: gasPrice,
       );
       late List<String> approved;
+      late final String hash;
       final signer = RestrictedSigner(
         database: _db,
         scope: scope,
@@ -144,24 +145,26 @@ final class OemPaymentHost {
           )).intersection(_approvers).toList()..sort();
           return approved.length >= threshold && _active();
         },
-        sign: (transfer) {
+        sign: (transfer) async {
           if (!_active()) throw _denied;
-          return _sign(transfer);
+          final raw = await _sign(transfer);
+          if (!RegExp(r'^0x(?:[0-9a-fA-F]{2})+$').hasMatch(raw)) throw _unknown;
+          hash = bytesToHex(keccak256(hexToBytes(raw)), include0x: true);
+          // Persist before the network call so an ACK loss never triggers a second send.
+          await _db.insert('oem_payments', {
+            'scope': scope,
+            'request': id,
+            'intent': intent,
+            'hash': hash,
+            'status': 'pending',
+            'reviewers': jsonEncode(approved),
+            'created': _now(),
+          });
+          return raw;
         },
       );
+      // The signer rechecks the policy after the hash is durable.
       final raw = await signer.sign(id, tx);
-      if (!RegExp(r'^0x(?:[0-9a-fA-F]{2})+$').hasMatch(raw)) throw _unknown;
-      final hash = bytesToHex(keccak256(hexToBytes(raw)), include0x: true);
-      // Persist before the network call so an ACK loss never triggers a second send.
-      await _db.insert('oem_payments', {
-        'scope': scope,
-        'request': id,
-        'intent': intent,
-        'hash': hash,
-        'status': 'pending',
-        'reviewers': jsonEncode(approved),
-        'created': _now(),
-      });
       if (!_active()) throw _denied;
       late final String acknowledged;
       try {
