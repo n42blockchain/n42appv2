@@ -79,6 +79,8 @@ void main() {
           return '0x5e';
         case 'eth_getTransactionCount':
           return '0x0';
+        case 'eth_estimateGas':
+          return '0x5208';
         case 'eth_getBalance':
           return '0xffffffffffff';
         case 'eth_sendRawTransaction':
@@ -293,6 +295,73 @@ void main() {
     await expectLater(network.reconcile(tx), throwsStateError);
     expect((await network.pending(tx))!['hash'], hash);
   });
+  test(
+    'a new address requiring more gas blocks the original signature',
+    () async {
+      var estimates = 0;
+      final n = FalconNetwork((method, params) async {
+        if (method == 'eth_estimateGas') {
+          estimates++;
+          expect(params, [
+            {
+              'from': tx.sender,
+              'to': tx.recipient,
+              'value': '0x1',
+              'data': '0x',
+            },
+          ]);
+          return estimates == 1 ? '0x5208' : '0x31f38';
+        }
+        return network.rpc(method, params);
+      });
+      await n.validate(tx);
+      await expectLater(
+        n.submit(tx, sig, crypto, isOwnerCurrent: () => true),
+        throwsStateError,
+      );
+      expect(estimates, 2);
+      expect(sends, 0);
+      expect(await n.pending(tx), isNull);
+    },
+  );
+  test('new-account estimate is usable and rising gas blocks replay', () async {
+    var estimate = '0x31f38';
+    final n = FalconNetwork((method, params) async {
+      if (method == 'eth_estimateGas') return estimate;
+      return network.rpc(method, params);
+    });
+    final gas = await n.estimateGas(tx.sender, tx.recipient, tx.value);
+    expect(gas, BigInt.from(204600));
+    final fresh = FalconTransaction(
+      chainId: tx.chainId,
+      nonce: tx.nonce,
+      recipient: tx.recipient,
+      value: tx.value,
+      gas: gas,
+      tipCap: tx.tipCap,
+      feeCap: tx.feeCap,
+      publicKey: tx.publicKey,
+    );
+    final hash = await n.submit(
+      fresh,
+      crypto.sign(pair.secretKey, fresh.digest),
+      crypto,
+      isOwnerCurrent: () => true,
+    );
+    estimate = '0x31f39';
+    await expectLater(
+      n.reconcileAccount(
+        tx.chainId,
+        tx.sender,
+        approveReplay: (_, _) async =>
+            fail('must not replay with insufficient gas'),
+      ),
+      throwsStateError,
+    );
+    expect((await n.pending(tx))!['hash'], hash);
+    expect(sends, 1);
+  });
+
   test('imported query cannot reconcile another signed transfer', () async {
     await network.submit(tx, sig, crypto, isOwnerCurrent: () => true);
     await expectLater(

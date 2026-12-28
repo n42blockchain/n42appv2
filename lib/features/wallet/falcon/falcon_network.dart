@@ -184,6 +184,14 @@ final class FalconNetwork {
         throw const FormatException();
       }
       await checkSupport(chainId);
+      final estimate = await estimateGas(
+        sender,
+        record['recipient'] as String,
+        BigInt.parse(record['valueWei'] as String),
+      );
+      if (estimate > BigInt.parse(record['gas'] as String)) {
+        throw StateError('Stored gas limit below current estimate');
+      }
       if (!await approveReplay(hash, nonce)) return 'pending';
       await _broadcast(raw, hash);
       return 'rebroadcast';
@@ -223,6 +231,27 @@ final class FalconNetwork {
     return 'nonceUsed';
   }
 
+  Future<BigInt> estimateGas(
+    String sender,
+    String recipient,
+    BigInt value,
+  ) async {
+    final gas = quantity(
+      await rpc('eth_estimateGas', [
+        {
+          'from': sender,
+          'to': recipient,
+          'value': '0x${value.toRadixString(16)}',
+          'data': '0x',
+        },
+      ]),
+    );
+    if (gas < BigInt.from(21000) || gas.bitLength > 64) {
+      throw const FormatException();
+    }
+    return gas;
+  }
+
   Future<void> validate(FalconTransaction tx) async {
     await checkSupport(tx.chainId);
     if (await pending(tx) != null) {
@@ -231,6 +260,9 @@ final class FalconNetwork {
     final nonce = quantity(
       await rpc('eth_getTransactionCount', [tx.sender, 'pending']),
     );
+    if (await estimateGas(tx.sender, tx.recipient, tx.value) > tx.gas) {
+      throw StateError('Signed gas limit below current estimate');
+    }
     final balance = quantity(
       await rpc('eth_getBalance', [tx.sender, 'pending']),
     );
@@ -270,6 +302,7 @@ final class FalconNetwork {
           'hash': hash,
           'state': 'pending',
           'raw': wire,
+          'gas': '${tx.gas}',
           'recipient': tx.recipient,
           'valueWei': '${tx.value}',
         }),

@@ -71,6 +71,7 @@ void main() {
       'rpc': '',
       'recipient': '0x2222222222222222222222222222222222222222',
       'valueWei': '1',
+      'gas': '21000',
       'nonce': '0',
       'tipCap': '1',
       'feeCap': '2',

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:n42_wallet/generated/l10n.dart';
+import 'package:wallet/wallet.dart' show EthereumAddress;
 import 'package:web3dart/web3dart.dart' show bytesToHex, keccak256;
 
 import 'falcon_crypto.dart';
@@ -43,7 +44,7 @@ class _FalconPageState extends State<FalconPage> {
       'recipient': '',
       'valueWei': '',
       'nonce': '',
-      'gas': '21000',
+      'gas': '',
       'tipCap': '',
       'feeCap': '',
       'backupPassword': '',
@@ -307,14 +308,38 @@ class _FalconPageState extends State<FalconPage> {
     }
   }
 
-  Future<void> fillFees() async {
+  Future<void> fillFees({bool refresh = true}) async {
     final sender = FalconExchange.address(publicKey!);
-    final quote = await FalconNetwork.endpoint(fields['rpc']!.text)
-        .suggest(chain, sender);
+    final recipient = EthereumAddress.fromHex(
+      fields['recipient']!.text,
+      enforceEip55: true,
+    ).with0x;
+    final text = fields['valueWei']!.text;
+    if (!RegExp(r'^[0-9]{1,78}$').hasMatch(text)) throw const FormatException();
+    final value = BigInt.parse(text);
+    if (value <= BigInt.zero || value.bitLength > 256) {
+      throw const FormatException();
+    }
+    final network = FalconNetwork.endpoint(fields['rpc']!.text);
+    final id = chain;
+    final auto =
+        refresh ||
+        [
+          'nonce',
+          'tipCap',
+          'feeCap',
+        ].every((name) => fields[name]!.text.isEmpty);
+    final quote = auto ? await network.suggest(id, sender) : null;
+    if (!auto) await network.checkSupport(id);
     if (!mounted || !widget.isOwnerCurrent()) return;
-    fields['nonce']!.text = quote.nonce.toString();
-    fields['tipCap']!.text = quote.tip.toString();
-    fields['feeCap']!.text = quote.cap.toString();
+    final gas = await network.estimateGas(sender, recipient, value);
+    if (!mounted || !widget.isOwnerCurrent()) return;
+    fields['gas']!.text = gas.toString();
+    if (quote != null) {
+      fields['nonce']!.text = quote.nonce.toString();
+      fields['tipCap']!.text = quote.tip.toString();
+      fields['feeCap']!.text = quote.cap.toString();
+    }
   }
 
   Future<void> recoverTransfer(String sender, {String? expectedHash}) async {
@@ -462,13 +487,8 @@ class _FalconPageState extends State<FalconPage> {
     }
 
     if (recover) return recoverTransfer(FalconExchange.address(key));
-    if (send &&
-        [
-          'nonce',
-          'tipCap',
-          'feeCap',
-        ].every((name) => fields[name]!.text.isEmpty)) {
-      await fillFees();
+    if (send) {
+      await fillFees(refresh: false);
       if (!mounted || !widget.isOwnerCurrent()) return;
     }
     final tx = FalconTransaction(
@@ -591,6 +611,14 @@ class _FalconPageState extends State<FalconPage> {
                 TextField(
                   controller: fields[name],
                   onChanged: (_) => setState(() {
+                    if ([
+                      'rpc',
+                      'chainId',
+                      'recipient',
+                      'valueWei',
+                    ].contains(name)) {
+                      fields['gas']!.clear();
+                    }
                     status = null;
                     output = null;
                   }),
@@ -603,7 +631,7 @@ class _FalconPageState extends State<FalconPage> {
                     : () => run(fillFees),
                 icon: const Icon(Icons.refresh),
                 label: Text(
-                  'Nonce + ${S.of(context).g_key_gas_priority_fee} + ${S.of(context).g_key_gas_max_fee}',
+                  'Nonce + gas + ${S.of(context).g_key_gas_priority_fee} + ${S.of(context).g_key_gas_max_fee}',
                 ),
               ),
               FilledButton(
