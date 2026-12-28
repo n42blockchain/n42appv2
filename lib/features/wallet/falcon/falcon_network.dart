@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:web3dart/web3dart.dart' show bytesToHex, keccak256;
+import 'package:web3dart/web3dart.dart' show bytesToHex, hexToBytes, keccak256;
 
 import '../utils/transfer_serializer.dart';
 import 'falcon_crypto.dart';
@@ -203,11 +203,13 @@ final class FalconNetwork {
           'sender': tx.sender,
           'nonce': '${tx.nonce}',
           'hash': hash,
+          'raw': bytesToHex(raw, include0x: true),
           'state': 'pending',
         }),
       );
       // Any error after this point keeps the pending record. A timeout, 5xx,
-      // malformed response or RPC rejection is never an instruction to resend.
+      // malformed response or RPC rejection is never an instruction to sign a
+      // new transaction. Reconciliation may send these same bytes again.
       if (!isOwnerCurrent()) {
         await _storage.delete(key: _slot(tx));
         throw StateError('Wallet owner changed before broadcast');
@@ -236,7 +238,7 @@ final class FalconNetwork {
         final receipt = await rpc('eth_getTransactionReceipt', [
           record['hash'],
         ]);
-        if (receipt == null) return 'pending';
+        if (receipt == null) return _reconcileMissing(chainId, sender, record);
         if (receipt is! Map ||
             receipt['transactionHash'] != record['hash'] ||
             receipt['blockHash'] is! String ||
@@ -266,4 +268,42 @@ final class FalconNetwork {
         await _storage.delete(key: 'n42.pq.pending.v1.$chainId.$sender');
         return status == BigInt.one ? 'confirmed' : 'failed';
       });
+
+  /// No receipt: the node may still hold the transaction, may never have got
+  /// it, or another transaction has used its nonce.
+  Future<String> _reconcileMissing(
+    BigInt chainId,
+    String sender,
+    Map<String, dynamic> record,
+  ) async {
+    if (await rpc('eth_getTransactionByHash', [record['hash']]) != null) {
+      return 'pending';
+    }
+    final nonce = BigInt.parse(record['nonce'] as String);
+    final settled =
+        quantity(await rpc('eth_blockNumber', const [])) - BigInt.from(11);
+    if (settled >= BigInt.zero &&
+        quantity(
+              await rpc('eth_getTransactionCount', [
+                sender,
+                '0x${settled.toRadixString(16)}',
+              ]),
+            ) >
+            nonce) {
+      // Used in a block with twelve confirmations, and not by this one.
+      await _storage.delete(key: 'n42.pq.pending.v1.$chainId.$sender');
+      return 'replaced';
+    }
+    final raw = record['raw'];
+    if (raw is! String ||
+        bytesToHex(keccak256(hexToBytes(raw)), include0x: true) !=
+            record['hash'] ||
+        quantity(await rpc('eth_getTransactionCount', [sender, 'latest'])) >
+            nonce) {
+      return 'pending';
+    }
+    // The same bytes have the same hash and nonce, so this can't pay twice.
+    await rpc('eth_sendRawTransaction', [raw]);
+    return 'resent';
+  }
 }

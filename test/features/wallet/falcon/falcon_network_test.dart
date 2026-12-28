@@ -390,6 +390,40 @@ void main() {
     expect(sends, 0);
     expect(await network.pending(tx), isNull);
   });
+  test('a lost transaction is sent again with the same bytes', () async {
+    final raws = <Object?>[];
+    final recording = FalconNetwork((method, params) {
+      if (method == 'eth_sendRawTransaction') raws.add(params.single);
+      return network.rpc(method, params);
+    });
+    timeout = true;
+    await expectLater(
+      recording.submit(tx, sig, crypto, isOwnerCurrent: () => true),
+      throwsA(isA<TimeoutException>()),
+    );
+    known = false;
+    await expectLater(
+      recording.reconcile(tx),
+      throwsA(isA<TimeoutException>()),
+    );
+    expect(await recording.pending(tx), isNotNull);
+    timeout = false;
+    expect(await recording.reconcile(tx), 'resent');
+    expect(raws, hasLength(3));
+    expect(raws.toSet(), hasLength(1));
+    expect(await recording.pending(tx), isNotNull);
+  });
+  test('a used nonce releases the account only once it is settled', () async {
+    await network.submit(tx, sig, crypto, isOwnerCurrent: () => true);
+    known = false;
+    latestNonce = '0x1';
+    expect(await network.reconcile(tx), 'pending');
+    expect(await network.pending(tx), isNotNull);
+    settledNonce = '0x1';
+    expect(await network.reconcile(tx), 'replaced');
+    expect(await network.pending(tx), isNull);
+    expect(sends, 1);
+  });
   test('HTTPS policy rejects credentials, fragments, query secrets and remote HTTP', () {
     for (final url in [
       'http://example.com',
