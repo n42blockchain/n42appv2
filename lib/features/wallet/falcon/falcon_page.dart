@@ -328,7 +328,7 @@ class _FalconPageState extends State<FalconPage> {
     if (!auto) await network.checkSupport(id);
     if (!mounted || !widget.isOwnerCurrent()) return;
     if (needs('gas')) {
-      final gas = await network.estimateGas(sender, recipient, value);
+      final gas = await network.suggestGas(sender, recipient, value);
       if (!mounted || !widget.isOwnerCurrent()) return;
       fields['gas']!.text = gas.toString();
     }

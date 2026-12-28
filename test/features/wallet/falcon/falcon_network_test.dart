@@ -329,14 +329,27 @@ void main() {
       expect(await n.pending(tx), isNull);
     },
   );
+  test('automatic gas adds two percent rounded up within uint64', () async {
+    var estimate = '0x5208';
+    final n = FalconNetwork((method, params) async => estimate);
+    Future<BigInt> fill() => n.suggestGas(tx.sender, tx.recipient, tx.value);
+    expect(await fill(), BigInt.from(21420));
+    estimate = '0x5209';
+    expect(await fill(), BigInt.from(21422));
+    estimate = '0xffffffffffffffff';
+    await expectLater(fill(), throwsFormatException);
+  });
+
   test('new-account estimate is usable and rising gas blocks replay', () async {
     var estimate = '0x31f38';
     final n = FalconNetwork((method, params) async {
       if (method == 'eth_estimateGas') return estimate;
       return network.rpc(method, params);
     });
-    final gas = await n.estimateGas(tx.sender, tx.recipient, tx.value);
-    expect(gas, BigInt.from(204600));
+    final gas = await n.suggestGas(tx.sender, tx.recipient, tx.value);
+    expect(gas, BigInt.from(208692));
+    // A different upstream may return a higher estimate during validation.
+    estimate = '0x${gas.toRadixString(16)}';
     final fresh = FalconTransaction(
       chainId: tx.chainId,
       nonce: tx.nonce,
@@ -353,7 +366,7 @@ void main() {
       crypto,
       isOwnerCurrent: () => true,
     );
-    estimate = '0x31f39';
+    estimate = '0x${(gas + BigInt.one).toRadixString(16)}';
     await expectLater(
       n.reconcileAccount(
         tx.chainId,

@@ -71,7 +71,9 @@ activates compatible chain configuration. See each client's
 3. To send online, enter recipient and amount in wei. Leave nonce and both
    fee fields empty to fetch all three at review, or use the refresh button.
    Online sends estimate gas using the actual Falcon sender, recipient, value
-   and empty data. The wallet rechecks the estimate before broadcasting,
+   and empty data. Automatic gas limits add 2% rounded up to whole gas units
+   to accommodate differing RPC estimates. A manual limit is preserved on
+   send. The wallet rechecks the raw estimate before broadcasting,
    including imports and replays. Never assume 21000 for a new recipient.
    The proposed cap is twice the next base fee plus the suggested priority
    fee. Check the maximum fee in the review. To transfer offline, obtain

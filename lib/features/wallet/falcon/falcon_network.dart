@@ -256,6 +256,20 @@ final class FalconNetwork {
     return 'nonceUsed';
   }
 
+  /// Allow 2% variation between RPC backends only when filling the form.
+  /// Validation and replay compare the signed limit to the unmodified estimate.
+  Future<BigInt> suggestGas(
+    String sender,
+    String recipient,
+    BigInt value,
+  ) async {
+    final estimate = await estimateGas(sender, recipient, value);
+    final limit =
+        (estimate * BigInt.from(102) + BigInt.from(99)) ~/ BigInt.from(100);
+    if (limit.bitLength > 64) throw const FormatException();
+    return limit;
+  }
+
   Future<BigInt> estimateGas(
     String sender,
     String recipient,
