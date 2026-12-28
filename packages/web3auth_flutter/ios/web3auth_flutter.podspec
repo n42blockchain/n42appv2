@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'web3auth_flutter'
-  s.version          = '8.0.1'
+  s.version          = '8.1.0'
   s.summary          = 'Flutter SDK for Torus Web3Auth'
   s.description      = <<-DESC
 Flutter SDK for Torus Web3Auth (OpenLogin)
@@ -15,7 +15,7 @@ Flutter SDK for Torus Web3Auth (OpenLogin)
   s.source           = { :path => '.' }
   s.source_files = 'web3auth_flutter/Sources/web3auth_flutter/**/*.swift'
   s.dependency 'Flutter'
-  s.dependency 'Web3Auth', '= 13.0.1'
+  s.dependency 'Web3Auth', '= 13.1.1'
   s.dependency 'Torus-fetchNodeDetails', '= 9.0.1'
   s.platform = :ios, '14.0'
 

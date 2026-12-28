@@ -49,18 +49,18 @@ PODS:
   - Firebase/Messaging (12.19.3):
     - Firebase/CoreOnly
     - FirebaseMessaging (~> 12.19.0)
-  - firebase_analytics (13.0.1):
+  - firebase_analytics (13.2.0):
     - firebase_core
     - FirebaseAnalytics (~> 12.19.0)
     - Flutter
-  - firebase_core (5.2.0):
+  - firebase_core (5.3.0):
     - Firebase/CoreOnly (= 12.19.3)
     - Flutter
-  - firebase_crashlytics (6.1.0):
+  - firebase_crashlytics (6.2.0):
     - Firebase/Crashlytics (= 12.19.3)
     - firebase_core
     - Flutter
-  - firebase_messaging (17.1.0):
+  - firebase_messaging (17.2.0):
     - Firebase/Messaging (= 12.19.3)
     - firebase_core
     - Flutter
@@ -129,9 +129,9 @@ PODS:
     - Flutter
   - flutter_contacts (0.0.1):
     - Flutter
-  - flutter_edge_ai (2.7.2):
+  - flutter_edge_ai (2.9.6):
     - Flutter
-  - flutter_edge_ai_mediapipe (1.3.1):
+  - flutter_edge_ai_mediapipe (1.4.0):
     - Flutter
     - MediaPipeTasksGenAI (= 0.10.35)
     - MediaPipeTasksGenAIC (= 0.10.35)
@@ -151,9 +151,9 @@ PODS:
     - Flutter
   - flutter_vodozemac (0.0.1):
     - Flutter
-  - flutter_webrtc (1.6.3):
+  - flutter_webrtc (1.8.0):
     - Flutter
-    - WebRTC-SDK (= 150.7871.04)
+    - WebRTC-SDK (= 150.7871.09)
   - fluttertoast (0.0.2):
     - Flutter
   - fluwx (2.0.5):
@@ -320,10 +320,10 @@ PODS:
   - libwebp/sharpyuv (1.6.0)
   - libwebp/webp (1.6.0):
     - libwebp/sharpyuv
-  - livekit_client (2.14.0):
+  - livekit_client (2.16.0):
     - Flutter
     - flutter_webrtc
-    - WebRTC-SDK (= 150.7871.04)
+    - WebRTC-SDK (= 150.7871.09)
   - local_auth_darwin (0.0.1):
     - Flutter
     - FlutterMacOS
@@ -445,14 +445,14 @@ PODS:
   - SSZipArchive (2.6.0)
   - Torus-fetchNodeDetails (9.0.1):
     - BigInt (~> 5.2.0)
-  - Torus-utils (11.0.0):
+  - Torus-utils (12.0.0):
     - curvelib.swift (~> 2.0.0)
     - Torus-fetchNodeDetails (~> 9.0)
   - TorusSessionManager (7.0.1):
     - curvelib.swift (~> 2.0.0)
     - KeychainSwift (~> 20.0.0)
-  - TrustWalletCore (4.10.0):
-    - WalletCoreSwiftProtobuf (= 4.10.0)
+  - TrustWalletCore (4.11.2):
+    - WalletCoreSwiftProtobuf (= 4.11.2)
   - twitter_login (0.0.1):
     - Flutter
   - url_launcher_ios (0.0.1):
@@ -470,21 +470,21 @@ PODS:
   - walletconnect_pay (0.0.1):
     - Flutter
     - YttriumWrapper (= 0.10.59)
-  - WalletCoreSwiftProtobuf (4.10.0)
-  - Web3Auth (13.0.1):
+  - WalletCoreSwiftProtobuf (4.11.2)
+  - Web3Auth (13.1.1):
     - AnalyticsSwiftCocoapod (~> 1.8.0)
     - BigInt (~> 5.2.0)
     - curvelib.swift (~> 2.0.0)
     - JWTDecode (~> 3.3.0)
     - KeychainSwift (~> 20.0.0)
     - Torus-fetchNodeDetails (~> 9.0)
-    - Torus-utils (~> 11.0.0)
+    - Torus-utils (~> 12.0.0)
     - TorusSessionManager (~> 7.0.1)
-  - web3auth_flutter (8.0.1):
+  - web3auth_flutter (8.1.0):
     - Flutter
     - Torus-fetchNodeDetails (= 9.0.1)
-    - Web3Auth (= 13.0.1)
-  - WebRTC-SDK (150.7871.04)
+    - Web3Auth (= 13.1.1)
+  - WebRTC-SDK (150.7871.09)
   - webview_flutter_wkwebview (0.0.1):
     - Flutter
     - FlutterMacOS
@@ -567,7 +567,7 @@ DEPENDENCIES:
   - sqflite_darwin (from `.symlinks/plugins/sqflite_darwin/darwin`)
   - sqflite_sqlcipher (from `.symlinks/plugins/sqflite_sqlcipher/ios`)
   - Torus-fetchNodeDetails (from `NativeDependencies/Torus-fetchNodeDetails.podspec`)
-  - Torus-utils (from `https://github.com/torusresearch/torus-utils-swift.git`, tag `11.0.0`)
+  - Torus-utils (from `https://github.com/torusresearch/torus-utils-swift.git`, tag `12.0.0`)
   - TorusSessionManager (from `https://github.com/Web3Auth/session-manager-swift.git`, tag `7.0.1`)
   - TrustWalletCore (from `NativeDependencies/TrustWalletCore.podspec`)
   - twitter_login (from `.symlinks/plugins/twitter_login/ios`)
@@ -578,7 +578,7 @@ DEPENDENCIES:
   - wakelock_plus (from `.symlinks/plugins/wakelock_plus/ios`)
   - walletconnect_pay (from `.symlinks/plugins/walletconnect_pay/ios`)
   - WalletCoreSwiftProtobuf (from `NativeDependencies/WalletCoreSwiftProtobuf.podspec`)
-  - Web3Auth (from `https://github.com/web3auth/web3auth-swift-sdk.git`, tag `13.0.1`)
+  - Web3Auth (from `https://github.com/web3auth/web3auth-swift-sdk.git`, tag `13.1.1`)
   - web3auth_flutter (from `.symlinks/plugins/web3auth_flutter/ios`)
   - webview_flutter_wkwebview (from `.symlinks/plugins/webview_flutter_wkwebview/darwin`)
 
@@ -776,7 +776,7 @@ EXTERNAL SOURCES:
     :podspec: NativeDependencies/Torus-fetchNodeDetails.podspec
   Torus-utils:
     :git: https://github.com/torusresearch/torus-utils-swift.git
-    :tag: 11.0.0
+    :tag: 12.0.0
   TorusSessionManager:
     :git: https://github.com/Web3Auth/session-manager-swift.git
     :tag: 7.0.1
@@ -800,7 +800,7 @@ EXTERNAL SOURCES:
     :podspec: NativeDependencies/WalletCoreSwiftProtobuf.podspec
   Web3Auth:
     :git: https://github.com/web3auth/web3auth-swift-sdk.git
-    :tag: 13.0.1
+    :tag: 13.1.1
   web3auth_flutter:
     :path: ".symlinks/plugins/web3auth_flutter/ios"
   webview_flutter_wkwebview:
@@ -809,13 +809,13 @@ EXTERNAL SOURCES:
 CHECKOUT OPTIONS:
   Torus-utils:
     :git: https://github.com/torusresearch/torus-utils-swift.git
-    :tag: 11.0.0
+    :tag: 12.0.0
   TorusSessionManager:
     :git: https://github.com/Web3Auth/session-manager-swift.git
     :tag: 7.0.1
   Web3Auth:
     :git: https://github.com/web3auth/web3auth-swift-sdk.git
-    :tag: 13.0.1
+    :tag: 13.1.1
 
 SPEC CHECKSUMS:
   AnalyticsSwiftCocoapod: cc3e4d4e381a080c89a6f5f56845577c298bc627
@@ -824,7 +824,7 @@ SPEC CHECKSUMS:
   AppAuth: b19b479e4e20f31869ce3fc2302312dc3fce98b8
   AppCheckCore: be8fce5469f68d7f6a29aa94b25f097409ff7fdc
   audioplayers_darwin: 835ced6edd4c9fc8ebb0a7cc9e294a91d99917d5
-  background_downloader: 50e91d979067b82081aba359d7d916b3ba5fadad
+  background_downloader: b664d3ff27f7aaba1d1785637d45e356e79aa727
   BigInt: f668a80089607f521586bbe29513d708491ef2f7
   connectivity_plus: cb623214f4e1f6ef8fe7403d580fdad517d2f7dd
   CryptoSwift: e2e7776512f250e66205955da748e7a4e4abffe0
@@ -836,10 +836,10 @@ SPEC CHECKSUMS:
   FBSDKLoginKit: 0e6d0df30ae0a5b33f33d9050ca10ca21e0da234
   file_picker_darwin: 4c2b9a50ea44cb3b071381ea0cf48591bdd80251
   Firebase: e3c5ab38229ae085490d02398d97b9f5374bbe6e
-  firebase_analytics: 7e0ffff77143a7259fe7f637daa1b526fc5dd48f
-  firebase_core: 3dfbdbe1869428da5f0f89dc721c4ab9998357ac
-  firebase_crashlytics: 6e432b8f86a9ce50041960552178c027beeb257f
-  firebase_messaging: ce26daf5b0a5b59b3819f438a39daf858a361ed5
+  firebase_analytics: 380738aee0023fa1175d5c3594d2f0c90f8951dc
+  firebase_core: 29466b1eb4af615017a09f99de6c959c2bb74ba4
+  firebase_crashlytics: 981e9db899010528cae08773ebf78457f3cab544
+  firebase_messaging: 0fe5cdae45e916750c50585382dadf86f107ba02
   FirebaseAnalytics: e9f8c369447e453da23f0455a06e4910bad10de0
   FirebaseCore: ab948de5d99e69aeed3cd6f5ace263ce795b2559
   FirebaseCoreExtension: 201c78d7491a273d61d8afbf491214276a951e6d
@@ -852,8 +852,8 @@ SPEC CHECKSUMS:
   Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
   flutter_callkit_incoming: b2eaad1ac106ac4c78b4b9827f7e181767438dea
   flutter_contacts: 2ec1d6b62ca2869c3bbb3871bd74d4e3ef157135
-  flutter_edge_ai: 1a5a0553c250f0c5ecb5acf5e40edb44aca57026
-  flutter_edge_ai_mediapipe: a6c58e1ad8b50882ed8d3b3258f93751c3f1b467
+  flutter_edge_ai: 3de0d15a5fe9979cc8da2161e5ab1bf2300b242f
+  flutter_edge_ai_mediapipe: 31fc72e96df3c60e1d78abaeb3456edac2a76fd2
   flutter_facebook_auth: 70c89fd428090ad550fbf87580292e57a8eccd1a
   flutter_local_notifications: 643a3eda1ce1c0599413ca31672536d423dee214
   flutter_mining: f52eca3bf550343500995599625ca479ae83b557
@@ -861,7 +861,7 @@ SPEC CHECKSUMS:
   flutter_secure_storage_darwin: 46e401699982ee74142909676535e0f6a7321e58
   flutter_tts: 35ac3c7d42412733e795ea96ad2d7e05d0a75113
   flutter_vodozemac: 46015daf07988356d46784d05ab0c7afca00ff36
-  flutter_webrtc: 7948417965923736a584f9a1c5eeccaccf3372cf
+  flutter_webrtc: 346a0910b8f4e7c1a8d94b431a3cd0f702a0c7a1
   fluttertoast: 1a1c71b9fbdf68f5fef34d2c548d5038ac51c0ea
   fluwx: 21f30eca2f470e526e076434cb0b28c736aa8a78
   FMDB: 728731dd336af3936ce00f91d9d8495f5718a0e6
@@ -890,7 +890,7 @@ SPEC CHECKSUMS:
   KeychainSwift: 0ce6a4d13f7228054d1a71bb1b500448fb2ab837
   large_file_handler: 0a9dfa3e7c1f2eececae5d2d938ad31be10250ae
   libwebp: af5937a13536ef73f3784d69cc342b98961acf33
-  livekit_client: f3d9b15bf2131abeed4f0a26a4e837e3dd7d99aa
+  livekit_client: c75b37b0e6daa5b5c305cb2a523536173e7e5b9f
   local_auth_darwin: c3ee6cce0a8d56be34c8ccb66ba31f7f180aaebb
   MediaPipeTasksGenAI: e311d919ab79b2e615e381b65ad271b2c2617312
   MediaPipeTasksGenAIC: fee4ffd93e57fd2022287bcce0340b3c68b537be
@@ -932,24 +932,24 @@ SPEC CHECKSUMS:
   SQLCipher: eb79c64049cb002b4e9fcb30edb7979bf4706dfc
   SSZipArchive: 8a6ee5677c8e304bebc109e39cf0da91ccef22ea
   Torus-fetchNodeDetails: 7c4c192d3b97b1ab2573e53093765c49a51c148a
-  Torus-utils: 2bddea7288db4d6799713c80f599f788056b3887
+  Torus-utils: 067466c4a9d5a0c4c74c2c15af5606c1819af117
   TorusSessionManager: c790d0dbc86b6499afeed947ef92b645463ccd6c
-  TrustWalletCore: 52549671025a8b57dbb76c8aa4c0d848686ae80d
+  TrustWalletCore: c05b00e10156e6b4e927fee1ec5b53ec4086001c
   twitter_login: ea7069c8a3f4d3d786fae20495352c5e99926f03
   url_launcher_ios: 7a95fa5b60cc718a708b8f2966718e93db0cef1b
   video_compress: f2133a07762889d67f0711ac831faa26f956980e
-  video_player_avfoundation: bc5f800d1e1c4f389bc5d51778a4f89dd1bf4a77
+  video_player_avfoundation: a0f7b0f7f7d91c3d33f7a746bc3fbb57a6fae803
   video_thumbnail: b637e0ad5f588ca9945f6e2c927f73a69a661140
   wakelock_plus: d4ca1e4e4bc9de42cb55d57b5bdc158af318e3c6
-  walletconnect_pay: f32ca9b9f5c9e29583072b082a6ef7b5d4e12288
-  WalletCoreSwiftProtobuf: caaee8b8f74ee763d58cc0dd6bbe67eb83e8a82c
-  Web3Auth: 8a90501dd3e712b20a11935c22763dcfdc4bdd19
-  web3auth_flutter: 98605d522468f163a9301a4dc6b0f84525b30534
-  WebRTC-SDK: 71bce2be85c3082d24bbfd1a9930ea07d0c494c1
+  walletconnect_pay: 8f3ef9e18c6a875e2aeb283df106a9932c17a677
+  WalletCoreSwiftProtobuf: 33abf9a7ac07b27fb18e5661022c300d078362e5
+  Web3Auth: bd489fa321a40f2e28f468393711a350d386241e
+  web3auth_flutter: 09574109b6ee8b3cd37834886bd45fb0ea891360
+  WebRTC-SDK: 53fc94fff62e3d9f523081b49476647bf185119b
   webview_flutter_wkwebview: 8ebf4fded22593026f7dbff1fbff31ea98573c8d
   WechatOpenSDK-XCFramework: 996f8fe4f5ca9d75529546f7246da459ef31aa0d
   YttriumWrapper: 64983f0edbf609b800ac3074010224fc5341aaeb
 
-PODFILE CHECKSUM: 05ceb6f7a6e71dcf8a219baacbe658d6c616505a
+PODFILE CHECKSUM: 8c66a18a419f6b45ee109bb47323bab8aff461ff
 
 COCOAPODS: 1.17.0

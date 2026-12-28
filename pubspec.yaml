@@ -2,7 +2,7 @@ name: n42_wallet
 description: "N42 Wallet - Enterprise cryptocurrency wallet application"
 publish_to: 'none'
 
-version: 2.5.5+2026122401
+version: 2.5.5+2026122418
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -13,33 +13,33 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  mobile_scanner: ^7.4.2
+  mobile_scanner: ^7.5.1
   # === UI Components ===
-  cupertino_icons: ^1.0.9
+  cupertino_icons: ^2.0.0
   easy_refresh: ^4.0.0
-  flutter_slidable: ^5.2.0
+  flutter_slidable: ^5.3.0
   qr_flutter: ^4.1.0
-  fl_chart: ^1.2.0
+  fl_chart: ^1.3.2
   extended_image: ^10.1.0
   custom_pop_up_menu: ^1.2.4
   gesture_password_widget: ^2.0.1
   roundcheckbox: ^2.0.5
   simple_html_css: ^5.0.0
-  chewie: ^1.13.1
+  chewie: ^1.18.1
 
   # === Internationalization ===
   intl: ^0.20.3
 
   # === State Management ===
-  flutter_riverpod: ^3.4.3
-  riverpod_annotation: ^4.0.7
+  flutter_riverpod: ^3.5.0
+  riverpod_annotation: ^4.0.8
 
   # === Database & Storage ===
-  sqflite: ^2.4.4
+  sqflite: ^2.4.8
   sqflite_sqlcipher: ^3.4.1  # 加密数据库支持
   path: ^1.9.1
-  path_provider: ^2.1.6
-  shared_preferences: ^2.5.5
+  path_provider: ^2.1.7
+  shared_preferences: ^2.5.6
   flutter_secure_storage:
     git:
       url: https://github.com/n42blockchain/n42appv2.git
@@ -50,32 +50,32 @@ dependencies:
   dio: ^5.11.1
   # NewsApi 解析 RSS feed（已在 transitive 树里，这里显式声明以避免依赖飘移）
   xml: ^7.1.0
-  unorm_dart: ^0.3.2
+  unorm_dart: ^0.3.4
   connectivity_plus: ^7.3.2
-  cached_network_image: ^4.0.4
+  cached_network_image: ^4.1.2
   webview_flutter: ^4.14.1
   webview_flutter_android: ^4.14.1
   webview_flutter_wkwebview: ^3.27.2
   web_socket_channel: ^3.0.3
-  http: ^1.6.0
+  http: ^1.7.0
   url_launcher: ^6.3.3
-  flutter_cache_manager: ^3.4.5
+  flutter_cache_manager: ^3.6.0
 
   # === Blockchain & Crypto ===
   eip712: ^1.0.1  # 替换 eth_sig_util，支持 EIP-712 typed data signing
   web3dart: ^3.0.3
-  # v8 requires an SPM-only iOS SDK; keep the working CocoaPods login integration.
-  web3auth_flutter: ^7.0.1
+  # The local v8 adapter declares the matching Swift SDK for CocoaPods.
+  web3auth_flutter: ^8.1.0
   fast_base58: ^0.2.2
   bech32: ^0.2.2
   ffi: ^2.2.0
-  crypto: ^3.0.7
-  decimal: ^3.2.6
+  crypto: ^3.0.8
+  decimal: ^3.3.0
   pointycastle: ^4.0.0
   blockchain_utils: ^8.0.1
-  reown_walletkit: ^1.5.1
-  reown_sign: ^1.4.1
-  reown_core: ^1.5.1
+  reown_walletkit: ^1.5.3
+  reown_sign: ^1.4.3
+  reown_core: ^1.5.3
 
   # === Protocol Buffers ===
   protobuf: ^6.1.0
@@ -84,29 +84,29 @@ dependencies:
   # === Utilities ===
   validators: ^3.0.0
   event_bus: ^2.0.1
-  fluttertoast: ^10.0.2
+  fluttertoast: ^10.0.3
   flustars_flutter3: ^3.0.0
   date_format: ^2.0.9
   convert: ^3.1.2
   cryptography: ^2.9.0
 
   # === Media & Files ===
-  image_picker: ^1.2.3
+  image_picker: ^1.2.4
   photo_manager: ^3.12.0
-  file_picker: ^13.1.0
+  file_picker: ^13.6.3
   video_compress: ^3.1.4
   video_player: ^2.14.1
-  pro_image_editor: ^14.8.0
+  pro_image_editor: ^14.38.1
   open_filex: ^5.0.0
   share_plus: ^13.3.1
 
   # === Security & Auth ===
-  local_auth: ^3.0.2
-  local_auth_android: ^2.2.0
-  local_auth_darwin: ^2.0.4
-  permission_handler: ^13.0.2
+  local_auth: ^3.0.4
+  local_auth_android: ^2.4.0
+  local_auth_darwin: ^2.2.0
+  permission_handler: ^13.1.1
   # encrypt 包已被 pointycastle 直接实现替代
-  aes_crypt_null_safe: ^3.1.1
+  aes_crypt_null_safe: ^3.1.2
   google_sign_in: ^7.2.0
   sign_in_with_apple: ^8.2.0
 
@@ -116,26 +116,26 @@ dependencies:
   package_info_plus: ^10.2.2
 
   # === Notifications ===
-  flutter_local_notifications: ^22.3.1
+  flutter_local_notifications: ^23.2.0
   flutter_new_badger: ^2.0.0
 
   # === Deep Links ===
-  app_links: ^7.2.1
+  app_links: ^7.2.2
 
   # === External Store ===
   rate_us_on_store: ^0.0.4
-  in_app_purchase: ^3.3.1
+  in_app_purchase: ^3.3.2
 
   # === Firebase ===
-  firebase_core: ^5.1.0
+  firebase_core: ^5.3.0
   # Keep Firebase Messaging aligned with the current Chat plugin APIs.
-  firebase_messaging: ^17.0.1
-  firebase_messaging_platform_interface: ^4.10.0
-  firebase_crashlytics: ^6.0.1
-  firebase_analytics: ^13.0.1
+  firebase_messaging: ^17.2.0
+  firebase_messaging_platform_interface: ^4.12.1
+  firebase_crashlytics: ^6.2.0
+  firebase_analytics: ^13.2.0
 
   # === Enterprise Architecture ===
-  go_router: ^18.0.1
+  go_router: ^18.2.1
   dartz: ^0.10.1
   equatable: ^3.0.0
   freezed_annotation: ^3.1.0
@@ -144,16 +144,18 @@ dependencies:
   flutter_mining:
     path: plugins/flutter_mining
 
+  n42_wallet_oem_sdk:
+    path: packages/n42_wallet_oem_sdk
+
   # === N42 Chat Module ===
   n42_chat:
     git:
       url: https://github.com/n42blockchain/n42_chat
-      ref: 17f986d91f51142ccbfdc48bb1a40caa49192f5c
-    #path: /Users/jiangyiwei/Desktop/n42_chat
+      ref: 1c8d30f802fa35622d275d59933b29ef05571980
 
   # === Live Streaming (features/live, 复用 n42_chat 自部署 LiveKit) ===
   # livekit_client / flutter_webrtc 原为 n42_chat 间接依赖，提升为直接依赖以显式使用
-  livekit_client: ^2.13.0
+  livekit_client: ^2.16.0
   # get_it 用于从 n42_chat 注册的全局 GetIt.instance 取 Matrix 仓库（接口未导出）
   get_it: ^9.3.0
   # n42_chat 的原生插件传递依赖提升为直接依赖：git 依赖的传递解析会静默丢弃它们，
@@ -165,7 +167,7 @@ dependencies:
 
 # The pinned storage fork preserves legacy cipher/EncryptedSharedPreferences
 # migration. Do not replace it with unpatched upstream v11.
-  wallet: any
+  wallet: ^0.0.18
 dependency_overrides:
   google_mlkit_translation:
     path: packages/google_mlkit_translation
@@ -180,9 +182,9 @@ dependency_overrides:
       path: packages/flutter_secure_storage
 
 dev_dependencies:
-  image_picker_platform_interface: ^2.11.1
+  image_picker_platform_interface: ^2.11.2
   path_provider_platform_interface: ^2.1.3
-  sqlite3: ^3.7.0
+  sqlite3: ^3.9.4
   flutter_test:
     sdk: flutter
   integration_test:
@@ -193,15 +195,15 @@ dev_dependencies:
 
   # === Code Generation ===
   build_runner: ^2.16.1
-  json_serializable: ^6.14.1
+  json_serializable: ^6.15.2
   freezed: ^4.0.1
-  intl_utils: ^2.8.14
+  intl_utils: ^2.8.17
 
   # === Testing ===
-  mockito: ^5.8.1
+  mockito: ^5.9.1
   mocktail: ^1.0.5
-  bloc_test: ^10.0.0
-  sqflite_common_ffi: ^2.3.7+1
+  bloc_test: ^10.0.1
+  sqflite_common_ffi: ^2.4.8
   webview_flutter_platform_interface: ^2.15.1
   video_player_platform_interface: ^6.9.0
 

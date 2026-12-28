@@ -22,11 +22,10 @@ dependency_overrides:
       url: https://github.com/n42blockchain/n42appv2.git
       ref: 9733aa21eb7e4fa98c2aa8a287ef9588960023c2
       path: packages/facebook_auth_desktop
-  # reown_core 1.5.1 caps package_info_plus below 10; its sole use is the unchanged PackageInfo.fromPlatform().packageName API.
-  package_info_plus: ^10.2.2
-  # Analytics 13.0.1 pins an unpublished native 12.19.3; retain Core fixes.
-  firebase_analytics:
-    path: packages/firebase_analytics
+  # Chewie still requests 1.x. The 2.0.0 CupertinoIcons font is byte-identical.
+  cupertino_icons: ^2.0.0
+  # The pinned Chat package requests 22.x. The host meets 23.x's SDK 37 requirement.
+  flutter_local_notifications: ^23.2.0
   # Latest upstream still calls jcenter(), removed in Gradle 9.
   video_thumbnail:
     path: packages/video_thumbnail
