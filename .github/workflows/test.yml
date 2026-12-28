@@ -41,7 +41,7 @@ jobs:
           cache: true
 
       - name: Get dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Run unit tests
         run: |
@@ -87,7 +87,7 @@ jobs:
           cache: true
 
       - name: Get dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Run widget tests
         run: |
@@ -121,7 +121,7 @@ jobs:
           cache: true
 
       - name: Get dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Prepare synthetic Firebase resources
         run: python3 scripts/prepare_ci_firebase.py
@@ -178,7 +178,7 @@ jobs:
           java-version: '21'
 
       - name: Get dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Prepare synthetic Firebase resources
         run: python3 scripts/prepare_ci_firebase.py
