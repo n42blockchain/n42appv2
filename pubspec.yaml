@@ -2,11 +2,11 @@ name: n42_wallet
 description: "N42 Wallet - Enterprise cryptocurrency wallet application"
 publish_to: 'none'
 
-version: 2.5.5+2026122423
+version: 2.5.5+2026122424
 
 environment:
-  sdk: ">=3.13.0 <4.0.0"
-  flutter: ">=3.47.0"
+  sdk: ">=3.14.0 <4.0.0"
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
@@ -49,7 +49,7 @@ dependencies:
   # === Network ===
   dio: ^5.11.1
   # NewsApi 解析 RSS feed（已在 transitive 树里，这里显式声明以避免依赖飘移）
-  xml: ^7.1.0
+  xml: ^7.4.0
   unorm_dart: ^0.3.4
   connectivity_plus: ^7.3.2
   cached_network_image: ^4.1.2
@@ -194,15 +194,15 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
   # === Code Generation ===
-  build_runner: ^2.16.1
+  build_runner: ^2.17.2
   json_serializable: ^6.15.2
-  freezed: ^4.0.1
+  freezed: ^4.0.3
   intl_utils: ^2.8.17
 
   # === Testing ===
   mockito: ^5.9.1
   mocktail: ^1.0.5
-  bloc_test: ^10.0.1
+  bloc_test: ^10.0.2
   sqflite_common_ffi: ^2.4.8
   webview_flutter_platform_interface: ^2.15.1
   video_player_platform_interface: ^6.9.0

@@ -321,7 +321,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('main toolbar asset icons follow theme text color', (tester) async {
+  testWidgets('main toolbar asset icons follow theme text color', (
+    tester,
+  ) async {
     for (final themeMode in ThemeMode.values) {
       await open(tester, themeMode: themeMode);
       browser

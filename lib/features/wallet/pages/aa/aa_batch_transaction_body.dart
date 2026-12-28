@@ -271,10 +271,7 @@ class AABatchTransactionBody extends StatelessWidget {
           ),
           if (isSponsored && gasCost != null) ...[
             SizedBox(height: AppSpacing.space2),
-            GasSponsorshipBadge(
-              isSponsored: true,
-              savedAmount: gasCost!,
-            ),
+            GasSponsorshipBadge(isSponsored: true, savedAmount: gasCost!),
           ],
         ],
       ),
