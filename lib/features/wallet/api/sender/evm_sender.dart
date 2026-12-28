@@ -80,7 +80,10 @@ class EvmSender implements ChainSender {
     }
   }
 
-  static bool _matchesEvmAddress(String? providerAddress, String walletAddress) =>
+  static bool _matchesEvmAddress(
+    String? providerAddress,
+    String walletAddress,
+  ) =>
       providerAddress != null &&
       EthereumAddress.fromHex(providerAddress.trim()) ==
           EthereumAddress.fromHex(walletAddress.trim());

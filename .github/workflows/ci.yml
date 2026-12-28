@@ -126,7 +126,7 @@ jobs:
           from urllib.parse import urljoin, urlparse, unquote
           config = pathlib.Path('.dart_tool/package_config.json').resolve()
           packages = {p['name']: p for p in json.loads(config.read_text())['packages']}
-          for name in ['audioplayers_darwin', 'webview_flutter_wkwebview', 'flutter_mining']:
+          for name in ['audioplayers_darwin', 'webview_flutter_wkwebview', 'flutter_mining', 'n42_wallet_oem_sdk']:
               actual = pathlib.Path(unquote(urlparse(urljoin(config.as_uri(), packages[name]['rootUri'])).path)).resolve()
               expected = pathlib.Path('plugins/flutter_mining' if name == 'flutter_mining' else f'packages/{name}').resolve()
               assert actual == expected, (name, actual, expected)
@@ -138,6 +138,13 @@ jobs:
           flutter test plugins/flutter_mining/test/
           (cd plugins/flutter_mining/example && flutter pub get && flutter test test/)
           flutter test packages/webview_flutter_wkwebview/test/
+
+      - name: Check standalone OEM wallet SDK
+        working-directory: packages/n42_wallet_oem_sdk
+        run: |
+          dart pub get
+          dart analyze
+          dart test
 
       - name: Build and test native Falcon signing
         run: bash scripts/test_falcon_native.sh

@@ -30,6 +30,7 @@ class _FalconPageState extends State<FalconPage> {
   FalconVault? vault;
   Uint8List? publicKey;
   String? status;
+  bool backupVerified = false;
   bool libraryUnavailable = false;
   bool busy = false;
   final fields = <String, TextEditingController>{
@@ -59,13 +60,21 @@ class _FalconPageState extends State<FalconPage> {
       vault =
           widget.vaultFactory?.call(widget.walletScope) ??
           FalconVault(FalconCrypto.mobile(), widget.walletScope);
-      final key = await vault!.publicKey();
-      if (mounted && widget.isOwnerCurrent()) {
-        setState(() => publicKey = key);
-      }
+      await _refreshAccount();
     } catch (_) {
       // Localized at build time: this can run before initState completes.
       if (mounted) setState(() => libraryUnavailable = true);
+    }
+  }
+
+  Future<void> _refreshAccount() async {
+    final key = await vault!.publicKey();
+    final verified = key != null && await vault!.backupVerified();
+    if (mounted && widget.isOwnerCurrent()) {
+      setState(() {
+        publicKey = key;
+        backupVerified = verified;
+      });
     }
   }
 
@@ -238,14 +247,35 @@ class _FalconPageState extends State<FalconPage> {
                       ? null
                       : () => run(() async {
                           await vault!.create();
-                          final p = await vault!.publicKey();
-                          if (mounted && widget.isOwnerCurrent()) {
-                            setState(() => publicKey = p);
-                          }
+                          await _refreshAccount();
                         }),
                   child: Text(S.of(context).g_ui3_falcon_create_account),
                 ),
-              if (publicKey != null)
+              if (publicKey != null) ...[
+                Text('Falcon-512 · ${S.of(context).g_key_address}'),
+                SelectableText(
+                  bytesToHex(
+                    keccak256(publicKey!).sublist(12),
+                    include0x: true,
+                  ),
+                ),
+                Row(
+                  children: [
+                    Icon(
+                      backupVerified
+                          ? Icons.verified_user_outlined
+                          : Icons.warning_amber_rounded,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        backupVerified
+                            ? S.of(context).g_ui3_falcon_backup_verified
+                            : S.of(context).g_ui3_falcon_verify_backup,
+                      ),
+                    ),
+                  ],
+                ),
                 SelectableText(
                   S
                       .of(context)
@@ -253,6 +283,7 @@ class _FalconPageState extends State<FalconPage> {
                         bytesToHex(publicKey!, include0x: true),
                       ),
                 ),
+              ],
               for (final name in [
                 'rpc',
                 'chainId',
@@ -275,7 +306,7 @@ class _FalconPageState extends State<FalconPage> {
                 child: Text(S.of(context).g_ui3_falcon_review_sign_offline),
               ),
               FilledButton(
-                onPressed: busy || publicKey == null
+                onPressed: busy || publicKey == null || !backupVerified
                     ? null
                     : () => run(() => sign(send: true)),
                 child: Text(S.of(context).g_ui3_falcon_review_send),
@@ -323,10 +354,7 @@ class _FalconPageState extends State<FalconPage> {
                           fields['backupBlob']!.text,
                           fields['backupPassword']!.text,
                         );
-                        final p = await vault!.publicKey();
-                        if (mounted && widget.isOwnerCurrent()) {
-                          setState(() => publicKey = p);
-                        }
+                        await _refreshAccount();
                       }),
                 child: Text(S.of(context).g_ui3_falcon_restore_account),
               ),
@@ -338,13 +366,7 @@ class _FalconPageState extends State<FalconPage> {
                           fields['backupBlob']!.text,
                           fields['backupPassword']!.text,
                         );
-                        if (mounted && widget.isOwnerCurrent()) {
-                          setState(
-                            () => status = S
-                                .of(context)
-                                .g_ui3_falcon_backup_verified,
-                          );
-                        }
+                        await _refreshAccount();
                       }),
                 child: Text(S.of(context).g_ui3_falcon_verify_backup),
               ),

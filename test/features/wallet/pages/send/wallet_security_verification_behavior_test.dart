@@ -68,14 +68,17 @@ void main() {
     Map<String, dynamic> security = const {},
     String walletPassword = '',
     WalletInfo? targetWallet,
+    bool walletAvailable = true,
   }) async {
     final results = <bool?>[];
     final walletProvider = WalletActionProvider();
-    walletProvider.walletInfoLsit.add(WalletInfo(password: walletPassword));
+    if (walletAvailable) {
+      walletProvider.walletInfoLsit.add(WalletInfo(password: walletPassword));
+    }
     walletProvider.walletIndex = 0;
 
     await SPUtil().setSecurity({
-      'verification-test-user': {
+      AppGlobals.userInfo!.uuid!: {
         'face': false,
         'gesture': false,
         'gesturePwd': '',
@@ -127,6 +130,79 @@ void main() {
     tester.testTextInput.hide();
     await tester.pumpAndSettle();
   }
+
+  testWidgets('missing wallet cancels verification without a build error', (
+    tester,
+  ) async {
+    final results = await openVerification(tester, walletAvailable: false);
+    expect(tester.takeException(), isNull);
+    expect(results, [false]);
+  });
+
+  testWidgets(
+    '100 local accounts require their own password without remote services',
+    (tester) async {
+      for (var i = 0; i < 100; i++) {
+        AppGlobals.userInfo = UserInfo(uuid: 'offline-owner-$i');
+        final results = await openVerification(
+          tester,
+          walletPassword: 'fixture-$i',
+        );
+        final input = find.byType(TextField);
+        await tester.enterText(input, 'fixture-${(i + 1) % 100}');
+        await hideKeyboard(tester);
+        await tester.tap(find.text(S.current.g_key_78));
+        await tester.pumpAndSettle();
+        expect(results, isEmpty);
+        await tester.enterText(input, 'fixture-$i');
+        await hideKeyboard(tester);
+        await tester.tap(find.text(S.current.g_key_78));
+        await tester.pumpAndSettle();
+        expect(results, [true]);
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    },
+    timeout: const Timeout(Duration(minutes: 2)),
+  );
+
+  testWidgets('offline approval rejects a changed local factor policy', (
+    tester,
+  ) async {
+    final results = await openVerification(tester, walletPassword: 'local');
+    await tester.enterText(find.byType(TextField), 'local');
+    await hideKeyboard(tester);
+    await SPUtil().setSecurity({
+      'verification-test-user': {'face': true},
+    });
+    await tester.tap(find.text(S.current.g_key_78));
+    await tester.pumpAndSettle();
+    expect(results, isNot(contains(true)));
+  });
+
+  testWidgets('offline approval rejects unreadable security settings', (
+    tester,
+  ) async {
+    final results = await openVerification(tester, walletPassword: 'local');
+    await tester.enterText(find.byType(TextField), 'local');
+    await hideKeyboard(tester);
+    FlutterSecureStorage.setMockInitialValues({'security': 'malformed'});
+    await tester.tap(find.text(S.current.g_key_78));
+    await tester.pumpAndSettle();
+    expect(results, isNot(contains(true)));
+  });
+
+  testWidgets('verification stays bound to the original wallet', (
+    tester,
+  ) async {
+    final target = WalletInfo(password: 'local')..walletUuid = 'one';
+    final results = await openVerification(tester, targetWallet: target);
+    await tester.enterText(find.byType(TextField), 'local');
+    await hideKeyboard(tester);
+    target.walletUuid = 'two';
+    await tester.tap(find.text(S.current.g_key_78));
+    await tester.pumpAndSettle();
+    expect(results, isNot(contains(true)));
+  });
 
   testWidgets(
     'disabled verification sections prompt setup and keep confirm disabled',

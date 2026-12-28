@@ -75,11 +75,10 @@ class WalletAddress {
         addresses: addresses,
         isImported: isImport,
       );
-    } on PlatformException catch (e) {
+    } on PlatformException {
       throw WalletException(
-        message: 'Address generation failed: ${e.message}',
+        message: 'Address generation failed',
         code: 'PLATFORM_ERROR',
-        originalError: e,
       );
     }
   }
@@ -92,7 +91,7 @@ class WalletAddress {
     try {
       return await _trustdart.validateAddress(coin, address);
     } on PlatformException catch (e) {
-      AppLogger.w('WalletAddress', 'validateAddress: $e');
+      AppLogger.w('WalletAddress', 'validateAddress: ${e.runtimeType}');
       return false;
     }
   }
@@ -111,11 +110,10 @@ class WalletAddress {
         );
       }
       return result;
-    } on PlatformException catch (e) {
+    } on PlatformException {
       throw WalletException(
-        message: 'Solana token account derivation failed: ${e.message}',
+        message: 'Solana token account derivation failed',
         code: 'PLATFORM_ERROR',
-        originalError: e,
       );
     }
   }

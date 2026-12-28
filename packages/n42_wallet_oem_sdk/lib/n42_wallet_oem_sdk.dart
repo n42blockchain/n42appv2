@@ -4,7 +4,7 @@
 /// dependency. The host wallet owns signing, storage, and network access.
 library n42_wallet_oem_sdk;
 
-const n42OemSdkVersion = '0.2.0';
+const n42OemSdkVersion = '0.3.0';
 
 enum OemWalletCapability { account, balance, tokenTransfer, receiveQr }
 
@@ -99,6 +99,66 @@ class OemTransferRequest {
     this.memo,
   });
 
+  /// Strict native boundary. Never accept authority or approval fields here.
+  factory OemTransferRequest.fromJson(
+    Map<String, dynamic> json,
+    OemWalletConfig config,
+  ) {
+    const fields = {
+      'requestId',
+      'chainId',
+      'asset',
+      'recipient',
+      'amountBaseUnits',
+      'memo',
+    };
+    if (json.keys.any((key) => !fields.contains(key)) ||
+        json['requestId'] is! String ||
+        json['chainId'] is! int ||
+        json['asset'] is! String ||
+        json['recipient'] is! String ||
+        json['amountBaseUnits'] is! String ||
+        json['memo'] is! String?) {
+      throw const OemWalletException(
+        code: OemWalletErrorCode.invalidRequest,
+        message: 'Invalid transfer fields',
+      );
+    }
+    final request = OemTransferRequest(
+      requestId: json['requestId'] as String,
+      chainId: json['chainId'] as int,
+      asset: json['asset'] as String,
+      recipient: json['recipient'] as String,
+      amountBaseUnits: json['amountBaseUnits'] as String,
+      memo: json['memo'] as String?,
+    );
+    request.validateEvm(config);
+    return request;
+  }
+
+  Map<String, Object> toJson() => {
+    'requestId': requestId,
+    'chainId': chainId,
+    'asset': asset,
+    'recipient': recipient,
+    'amountBaseUnits': amountBaseUnits,
+    if (memo != null) 'memo': memo!,
+  };
+
+  /// The host must additionally resolve the approved token and network.
+  void validateEvm(OemWalletConfig config) {
+    validate(config);
+    bool address(String value) =>
+        RegExp(r'^0x[0-9a-fA-F]{40}$').hasMatch(value) &&
+        value != '0x0000000000000000000000000000000000000000';
+    if (!address(recipient) || (asset != 'native' && !address(asset))) {
+      throw const OemWalletException(
+        code: OemWalletErrorCode.invalidRequest,
+        message: 'Expected EVM recipient and native or token address',
+      );
+    }
+  }
+
   void validate(OemWalletConfig config) {
     if (!RegExp(r'^[A-Za-z0-9._-]{8,128}$').hasMatch(requestId)) {
       throw const OemWalletException(
@@ -118,11 +178,11 @@ class OemTransferRequest {
         message: 'asset and recipient are required',
       );
     }
-    if (!RegExp(r'^[0-9]+$').hasMatch(amountBaseUnits) ||
-        BigInt.parse(amountBaseUnits) <= BigInt.zero) {
+    if (!RegExp(r'^[1-9][0-9]{0,77}$').hasMatch(amountBaseUnits) ||
+        BigInt.parse(amountBaseUnits).bitLength > 256) {
       throw const OemWalletException(
         code: OemWalletErrorCode.invalidRequest,
-        message: 'amountBaseUnits must be a positive integer string',
+        message: 'amountBaseUnits must be a canonical positive uint256 string',
       );
     }
     if (memo != null && memo!.length > 256) {

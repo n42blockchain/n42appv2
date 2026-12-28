@@ -1,3 +1,4 @@
+import java.security.MessageDigest
 import java.util.Properties
 
 plugins {
@@ -188,4 +189,38 @@ dependencies {
 
 flutter {
     source = "../.."
+}
+
+// Pin the resolved AAR as well as its Maven coordinate. The baseline comes
+// from the existing 4.10.0 build cache and must be reviewed on each upgrade.
+androidComponents.onVariants { variant ->
+    val name = variant.name.replaceFirstChar { it.uppercase() }
+    val core = variant.runtimeConfiguration.incoming.artifactView {
+        // Ignore unrelated missing platform artifacts. singleFile still requires the AAR.
+        isLenient = true
+        componentFilter { id ->
+            id is org.gradle.api.artifacts.component.ModuleComponentIdentifier &&
+                id.group == "com.trustwallet" && id.module == "wallet-core"
+        }
+    }.files
+    val checkCore = tasks.register("verify${name}WalletCore") {
+        inputs.files(core)
+        doLast {
+            val aar = core.singleFile
+            val digest = MessageDigest.getInstance("SHA-256")
+            aar.inputStream().buffered().use { stream ->
+                val buffer = ByteArray(65536)
+                while (true) {
+                    val n = stream.read(buffer)
+                    if (n < 0) break
+                    digest.update(buffer, 0, n)
+                }
+            }
+            val hash = digest.digest().joinToString("") { "%02x".format(it) }
+            check(hash == "2611d5ae0e9515618382522e41266081575baa6c9ad5c836678d5195d8dad745") {
+                "Unexpected Wallet Core AAR. Review the release source and SHA-256 before updating."
+            }
+        }
+    }
+    tasks.matching { it.name == "pre${name}Build" }.configureEach { dependsOn(checkCore) }
 }

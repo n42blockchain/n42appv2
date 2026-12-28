@@ -328,19 +328,21 @@ void main() {
 
       test('EIP-2612 preview exposes token contract and signing chain', () {
         const contract = '0x1234567890abcdef1234567890abcdef12345678';
-        final result = TxRiskAnalyzer.analyzeTypedData(jsonEncode({
-          'primaryType': 'Permit',
-          'domain': {
-            'name': 'Token',
-            'verifyingContract': contract,
-            'chainId': 137,
-          },
-          'message': {
-            'spender': contract,
-            'value': '100',
-            'deadline': '1800000000',
-          },
-        }))!;
+        final result = TxRiskAnalyzer.analyzeTypedData(
+          jsonEncode({
+            'primaryType': 'Permit',
+            'domain': {
+              'name': 'Token',
+              'verifyingContract': contract,
+              'chainId': 137,
+            },
+            'message': {
+              'spender': contract,
+              'value': '100',
+              'deadline': '1800000000',
+            },
+          }),
+        )!;
         final fields = {
           for (final field in result.fields) field.label: field.value,
         };
@@ -395,24 +397,29 @@ void main() {
         expect(result.hasWarnings, isTrue);
       });
 
-      test('WalletConnect shows Permit2 allowance amounts and full spender', () {
-        const spender = '0x1234567890abcdef1234567890abcdef12345678';
-        final result = TxRiskAnalyzer.analyzeTypedData(
-          jsonEncode({
-            'primaryType': 'PermitSingle',
-            'domain': {'chainId': 1, 'verifyingContract': spender},
-            'message': {
-              'spender': spender,
-              'details': {'token': spender, 'amount': '0x${'f' * 40}'},
-            },
-          }),
-        )!;
-        final fields = {for (final field in result.fields) field.label: field.value};
-        expect(result.level, TxRiskLevel.danger);
-        expect(fields['spender'], spender);
-        expect(fields['Verifying Contract'], spender);
-        expect(fields['details.amount'], 'UNLIMITED');
-      });
+      test(
+        'WalletConnect shows Permit2 allowance amounts and full spender',
+        () {
+          const spender = '0x1234567890abcdef1234567890abcdef12345678';
+          final result = TxRiskAnalyzer.analyzeTypedData(
+            jsonEncode({
+              'primaryType': 'PermitSingle',
+              'domain': {'chainId': 1, 'verifyingContract': spender},
+              'message': {
+                'spender': spender,
+                'details': {'token': spender, 'amount': '0x${'f' * 40}'},
+              },
+            }),
+          )!;
+          final fields = {
+            for (final field in result.fields) field.label: field.value,
+          };
+          expect(result.level, TxRiskLevel.danger);
+          expect(fields['spender'], spender);
+          expect(fields['Verifying Contract'], spender);
+          expect(fields['details.amount'], 'UNLIMITED');
+        },
+      );
     });
 
     group('TxRiskAnalysis', () {

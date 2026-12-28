@@ -223,7 +223,11 @@ class DAppSigningSheet extends StatelessWidget {
                           _truncate(details['data'].toString(), 200),
                         ),
                     ] else ...[
-                      _itemWidget(context, s.g_ui3_data, _formatSignData(details)),
+                      _itemWidget(
+                        context,
+                        s.g_ui3_data,
+                        _formatSignData(details),
+                      ),
                       if (payload is String && payload.isNotEmpty)
                         SigningPayloadDetails(payload: payload),
                     ],
