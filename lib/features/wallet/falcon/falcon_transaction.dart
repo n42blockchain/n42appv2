@@ -38,6 +38,7 @@ final class FalconTransaction {
         gas < BigInt.from(21000) ||
         gas >= (BigInt.one << 64) ||
         publicKey.length != 897 ||
+        publicKey.first != 0x09 ||
         BigInt.parse(this.recipient.substring(2), radix: 16) == BigInt.zero) {
       throw ArgumentError('Invalid Falcon transaction');
     }
@@ -67,7 +68,7 @@ final class FalconTransaction {
 
   /// Canonical N42 0x05 v1 wire form, admitted only after network activation.
   Uint8List encodeSigned(Uint8List signature) {
-    if (signature.length != 666) {
+    if (signature.length != 666 || signature.first != 0x39) {
       throw ArgumentError('Expected padded Falcon-512 signature');
     }
     return Uint8List.fromList([
