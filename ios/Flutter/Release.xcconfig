@@ -5,3 +5,6 @@ N42_CHAT_GOOGLE_REVERSED_CLIENT_ID = n42-google-unconfigured
 
 // Simulator detection for MobileSdk
 SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=iphonesimulator*] = $(inherited) SIMULATOR_BUILD
+
+// Keep only the additional C exports resolved by FalconCrypto via dlsym.
+STRIPFLAGS = $(inherited) -s "$(SRCROOT)/Runner/Falcon.exports"
