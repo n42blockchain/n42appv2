@@ -94,7 +94,7 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
         Container(
           padding: EdgeInsets.symmetric(vertical: 2.0),
           decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: c.border, width: 1)),
+            border: Border(bottom: BorderSide(color: c.brandSubtle, width: 1)),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -239,7 +239,7 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
           ),
           if (widget.protocol.isLiquid) ...[
             SizedBox(height: AppSpacing.space6),
-            Divider(color: c.border, height: 1),
+            Divider(color: c.brandSubtle, height: 1),
             SizedBox(height: AppSpacing.space6),
             _buildEstimateRow(
               context,

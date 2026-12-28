@@ -131,7 +131,7 @@ class _MiningKeyListState extends ConsumerState<MiningKeyList> {
                   ),
                   Divider(
                     height: 10.0,
-                    color: AppColorTokens.of(context).border,
+                    color: AppColorTokens.of(context).brandSubtle,
                     indent: 0,
                     endIndent: 0,
                   ),

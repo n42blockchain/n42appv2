@@ -111,6 +111,19 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
     }
   }
 
+  /// Cached site initial per URL so list rebuilds don't re-parse every URI.
+  static final Map<String, String> _siteLetterCache = {};
+
+  String _siteLetter(String? url, String? name) {
+    final trimmedName = (name ?? '').trim();
+    final fallback = trimmedName.isEmpty ? '?' : trimmedName.substring(0, 1).toUpperCase();
+    if (url == null || url.isEmpty) return fallback;
+    return _siteLetterCache.putIfAbsent(url, () {
+      final host = Uri.tryParse(url)?.host.replaceFirst(RegExp(r'^www\.'), '') ?? '';
+      return host.isEmpty ? fallback : host.substring(0, 1).toUpperCase();
+    });
+  }
+
   TextStyle _subtitleStyle(BuildContext context) {
     return AppTypography.bodySm.copyWith(
       color: AppColorTokens.of(context).textSubtitle,
@@ -121,12 +134,14 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_browser_key3),
-      body: RefreshIndicator(
-        onRefresh: refreshCollectionList,
-        backgroundColor: AppColorTokens.of(context).bgSurface,
-        color: AppColorTokens.of(context).brandFill,
-        displacement: 36.0,
-        child: collectionList.isEmpty ? noDataWidget() : listWidget(),
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: refreshCollectionList,
+          backgroundColor: AppColorTokens.of(context).bgSurface,
+          color: AppColorTokens.of(context).brandFill,
+          displacement: 36.0,
+          child: collectionList.isEmpty ? noDataWidget() : listWidget(),
+        ),
       ),
     );
   }
@@ -144,149 +159,182 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
         return false;
       },
       child: ListView.builder(
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.space8,
+          vertical: AppSpacing.space4,
+        ),
         itemCount: collectionList.length + 1,
         itemBuilder: (context, int index) {
           if (index == collectionList.length) {
             final isLoadingMore =
                 loading == Load.loading && collectionList.isNotEmpty;
-            return Container(
-              alignment: Alignment.center,
-              height: AppSpacing.space12,
-              child: lastPage
-                  ? Text(
-                      S.of(context).g_key_105,
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
-                      style: _subtitleStyle(context),
-                    )
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (isLoadingMore)
-                          Container(
-                            margin: EdgeInsets.only(right: AppSpacing.space2),
-                            height: 20.0,
-                            width: 20.0,
-                            child: const CircularProgressIndicator(),
-                          ),
-                        Text(
-                          S.of(context).g_key_106,
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
-                          style: _subtitleStyle(context),
-                        ),
-                      ],
-                    ),
-            );
-          }
-          BrowserCollectionModel bcm = collectionList[index];
-          return Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-            child: InkWell(
-              onTap: () async {
-                if (widget.type == 0) {
-                  Navigator.pop(context, bcm.url);
-                } else {
-                  _navigateToInfo(bcm, index);
-                }
-              },
-              // Ink paints the fill on the Material so the ripple is visible.
-              child: Ink(
-                padding: EdgeInsets.symmetric(
-                  vertical: AppSpacing.space4,
-                  horizontal: AppSpacing.space8,
-                ),
-                decoration: BoxDecoration(
-                  borderRadius: AppRadius.brMd,
-                  color: AppColorTokens.of(context).bgSurface,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      flex: 1,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+            return Padding(
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.space8),
+              child: Container(
+                alignment: Alignment.center,
+                child: lastPage
+                    ? Text(
+                        S.of(context).g_key_105,
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                        style: _subtitleStyle(context),
+                      )
+                    : Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              vertical: AppSpacing.space2,
+                          if (isLoadingMore)
+                            Container(
+                              margin: EdgeInsets.only(right: AppSpacing.space2),
+                              height: 20.0,
+                              width: 20.0,
+                              child: const CircularProgressIndicator(),
                             ),
-                            child: Text(
-                              bcm.name ?? "",
-                              style: AppTypography.body.copyWith(
-                                color: AppColorTokens.of(context).textPrimary,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              vertical: AppSpacing.space2,
-                            ),
-                            child: Text(
-                              bcm.url ?? "",
-                              style: _subtitleStyle(context),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          Visibility(
-                            visible: (bcm.desc ?? "").isNotEmpty,
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                vertical: AppSpacing.space2,
-                              ),
-                              child: Text(
-                                bcm.desc ?? "",
-                                style: _subtitleStyle(context),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
+                          Text(
+                            S.of(context).g_key_106,
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                            style: _subtitleStyle(context),
                           ),
                         ],
                       ),
+              ),
+            );
+          }
+          return _bookmarkCard(collectionList[index], index);
+        },
+      ),
+    );
+  }
+
+  Widget _bookmarkCard(BrowserCollectionModel bcm, int index) {
+    final tokens = AppColorTokens.of(context);
+    final s = S.of(context);
+    final desc = (bcm.desc ?? '').trim();
+
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
+      child: RepaintBoundary(
+        child: Material(
+          color: tokens.bgSurface,
+          borderRadius: AppRadius.brXl,
+          child: InkWell(
+            onTap: () {
+              if (widget.type == 0) {
+                Navigator.pop(context, bcm.url);
+              } else {
+                _navigateToInfo(bcm, index);
+              }
+            },
+            borderRadius: AppRadius.brXl,
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.space4,
+                vertical: AppSpacing.space4,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 40.0,
+                    height: 40.0,
+                    decoration: BoxDecoration(
+                      color: tokens.brandSubtle,
+                      borderRadius: AppRadius.brMd,
                     ),
-                    // Side by side: two 44pt targets without doubling the
-                    // card height.
-                    Row(
+                    alignment: Alignment.center,
+                    child: Text(
+                      _siteLetter(bcm.url, bcm.name),
+                      style: AppTypography.bodyStrong.copyWith(
+                        color: tokens.brandOnTint,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: AppSpacing.space4),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        AppTapArea(
-                          onTap: () => deleteCollection(index),
-                          tooltip: S.of(context).g_key_113,
-                          child: SizedBox(
-                            height: 20.0,
-                            width: 20.0,
-                            child: Icon(
-                              Icons.delete,
-                              color: AppColorTokens.of(context).brand,
-                            ),
+                        Text(
+                          bcm.name ?? '',
+                          style: AppTypography.body.copyWith(
+                            color: tokens.textPrimary,
+                            fontWeight: FontWeight.w600,
+                            height: 1.3,
                           ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        AppTapArea(
-                          onTap: () => _navigateToInfo(bcm, index),
-                          tooltip: S.of(context).Edit,
-                          child: SizedBox(
-                            height: 20.0,
-                            width: 20.0,
-                            child: Icon(
-                              Icons.edit_note,
-                              color: AppColorTokens.of(context).brand,
-                            ),
+                        SizedBox(height: AppSpacing.space2),
+                        Text(
+                          bcm.url ?? '',
+                          style: AppTypography.caption.copyWith(
+                            color: tokens.textSubtitle,
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
+                        if (desc.isNotEmpty) ...[
+                          SizedBox(height: AppSpacing.space2),
+                          Text(
+                            desc,
+                            style: AppTypography.caption.copyWith(
+                              color: tokens.textTertiary,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                  SizedBox(width: AppSpacing.space2),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _bookmarkAction(
+                        icon: Icons.delete,
+                        tooltip: s.g_key_113,
+                        tokens: tokens,
+                        onTap: () => deleteCollection(index),
+                      ),
+                      SizedBox(width: AppSpacing.space2),
+                      _bookmarkAction(
+                        icon: Icons.edit_note,
+                        tooltip: s.Edit,
+                        tokens: tokens,
+                        onTap: () => _navigateToInfo(bcm, index),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-          );
-        },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _bookmarkAction({
+    required IconData icon,
+    required String tooltip,
+    required AppColorTokens tokens,
+    required VoidCallback onTap,
+  }) {
+    return AppTapArea(
+      onTap: onTap,
+      tooltip: tooltip,
+      borderRadius: AppRadius.brPill,
+      child: Container(
+        width: 36.0,
+        height: 36.0,
+        decoration: BoxDecoration(
+          color: tokens.brandSubtle,
+          shape: BoxShape.circle,
+        ),
+        alignment: Alignment.center,
+        child: Icon(icon, size: 18.0, color: tokens.brandOnTint),
       ),
     );
   }

@@ -149,7 +149,7 @@ class ASTMiningBoard extends StatelessWidget {
     };
 
     final divider = Divider(
-      color: AppColorTokens.of(context).border,
+      color: AppColorTokens.of(context).brandSubtle,
       indent: 1,
       endIndent: 1,
     );

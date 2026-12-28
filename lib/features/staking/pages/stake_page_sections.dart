@@ -242,7 +242,7 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
         Container(
           padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
           decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: c.border, width: 1)),
+            border: Border(bottom: BorderSide(color: c.brandSubtle, width: 1)),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,

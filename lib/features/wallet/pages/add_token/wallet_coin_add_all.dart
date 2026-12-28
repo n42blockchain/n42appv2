@@ -352,7 +352,7 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
         border: Border(
           bottom: BorderSide(
             width: 0.5,
-            color: _color(AppThemeKeys.itemBorderColor),
+            color: AppColorTokens.of(context).brandSubtle,
           ),
         ),
       ),
@@ -377,11 +377,9 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
             border: Border(
               bottom: BorderSide(
                 width: 1.0,
-                color: _color(
-                  selected
-                      ? AppThemeKeys.mainBlueColor
-                      : AppThemeKeys.itemLineColor,
-                ),
+                color: selected
+                    ? AppColorTokens.of(context).brand
+                    : AppColorTokens.of(context).brandSubtle,
               ),
             ),
           ),

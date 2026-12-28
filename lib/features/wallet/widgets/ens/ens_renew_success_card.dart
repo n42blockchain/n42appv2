@@ -114,7 +114,7 @@ class _EnsRenewSuccessCardState extends State<EnsRenewSuccessCard> {
           // 到期提醒开关
           if (widget.renewResult.newExpiresAt != null) ...[
             SizedBox(height: AppSpacing.space4),
-            Divider(color: AppColorTokens.of(context).border),
+            Divider(color: AppColorTokens.of(context).brandSubtle),
             SizedBox(height: AppSpacing.space2),
             Row(
               children: [

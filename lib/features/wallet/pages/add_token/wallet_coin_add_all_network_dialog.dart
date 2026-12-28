@@ -21,7 +21,7 @@ extension _WalletCoinAddAllNetworkDialog on _WalletCoinAddAllState {
                 height: 0.1,
                 indent: 0,
                 endIndent: 0,
-                color: AppColorTokens.of(context).border,
+                color: AppColorTokens.of(context).brandSubtle,
               ),
               itemBuilder: (context, int index) {
                 if (importType == 0 && index == 0) {
@@ -149,7 +149,7 @@ extension _WalletCoinAddAllNetworkDialog on _WalletCoinAddAllState {
           border: Border(
             bottom: BorderSide(
               width: 0.5,
-              color: AppColorTokens.of(context).border,
+              color: AppColorTokens.of(context).brandSubtle,
             ),
           ),
         ),

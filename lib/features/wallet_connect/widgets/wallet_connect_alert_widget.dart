@@ -326,7 +326,7 @@ class _WalletConnectAlertWidgetState
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgBase,
         border: Border(
-          top: BorderSide(color: AppColorTokens.of(context).border, width: 1),
+          top: BorderSide(color: AppColorTokens.of(context).brandSubtle, width: 1),
         ),
       ),
       child: Row(
@@ -359,7 +359,7 @@ class _WalletConnectAlertWidgetState
     height: 0.5,
     indent: AppSpacing.space8,
     endIndent: AppSpacing.space8,
-    color: AppColorTokens.of(context).border,
+    color: AppColorTokens.of(context).brandSubtle,
   );
 
   Widget _itemWidget(BuildContext context, String title, String value) {

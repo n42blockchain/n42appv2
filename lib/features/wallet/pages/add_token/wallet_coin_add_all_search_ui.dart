@@ -129,7 +129,7 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
         ),
         Divider(
           height: AppSpacing.space8,
-          color: AppColorTokens.of(context).border,
+          color: AppColorTokens.of(context).brandSubtle,
         ),
         Padding(
           padding: EdgeInsets.only(left: 2.0, bottom: AppSpacing.space2),
@@ -269,7 +269,7 @@ extension _WalletCoinAddAllSearchUI on _WalletCoinAddAllState {
         border: Border(
           bottom: BorderSide(
             width: 0.5,
-            color: AppColorTokens.of(context).border,
+            color: AppColorTokens.of(context).brandSubtle,
           ),
         ),
       ),

@@ -52,7 +52,7 @@ class NavSelectImage extends StatelessWidget {
             ),
           ),
         ),
-        Divider(height: 1, color: AppColorTokens.of(context).border),
+        Divider(height: 1, color: AppColorTokens.of(context).brandSubtle),
         InkWell(
           key: const ValueKey<String>('nav_select_image_file_picker'),
           onTap: () async {
@@ -88,7 +88,7 @@ class NavSelectImage extends StatelessWidget {
             ),
           ),
         ),
-        Divider(height: 1, color: AppColorTokens.of(context).border),
+        Divider(height: 1, color: AppColorTokens.of(context).brandSubtle),
         InkWell(
           onTap: () {
             Navigator.of(context).pop();

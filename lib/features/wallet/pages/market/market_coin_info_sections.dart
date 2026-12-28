@@ -607,7 +607,7 @@ Widget buildCoinInfoActionBar(
     decoration: BoxDecoration(
       color: colors.bgSurface,
       border: Border(
-        top: BorderSide(color: colors.border.withAlpha(40), width: 0.5),
+        top: BorderSide(color: colors.brandSubtle, width: 0.5),
       ),
     ),
     padding: EdgeInsets.symmetric(

@@ -51,11 +51,13 @@ class _DAppDirectoryPageState extends State<DAppDirectoryPage>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_browser_key24),
-      body: Column(
-        children: [
-          _buildTabBar(),
-          Expanded(child: _buildTabBarView()),
-        ],
+      body: SafeArea(
+        child: Column(
+          children: [
+            _buildTabBar(),
+            Expanded(child: _buildTabBarView()),
+          ],
+        ),
       ),
     );
   }
@@ -67,7 +69,7 @@ class _DAppDirectoryPageState extends State<DAppDirectoryPage>
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
-            color: AppColorTokens.of(context).border,
+            color: AppColorTokens.of(context).brandSubtle,
             width: 0.5,
           ),
         ),

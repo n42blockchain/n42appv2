@@ -392,7 +392,7 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgBase,
         border: Border(
-          top: BorderSide(color: AppColorTokens.of(context).border),
+          top: BorderSide(color: AppColorTokens.of(context).brandSubtle),
         ),
       ),
       child: Column(

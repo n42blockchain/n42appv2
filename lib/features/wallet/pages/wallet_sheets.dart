@@ -32,7 +32,7 @@ void showAddressSheet(
     Column(
       children: [
         _AddressSheetHeader(),
-        Divider(height: 0.5, color: AppColorTokens.of(context).border),
+        Divider(height: 0.5, color: AppColorTokens.of(context).brandSubtle),
         _WalletAddressList(walletValue: walletValue, ref: ref),
         Padding(
           padding: EdgeInsets.only(
@@ -123,8 +123,12 @@ class _WalletAddressList extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
       child: ListView.separated(
         itemCount: walletValue.walletInfoLsit.length,
-        separatorBuilder: (context, index) =>
-            Divider(endIndent: 0, indent: 0, height: 0.5),
+        separatorBuilder: (context, index) => Divider(
+          endIndent: 0,
+          indent: 0,
+          height: 0.5,
+          color: AppColorTokens.of(context).brandSubtle,
+        ),
         itemBuilder: (context, index) {
           final wInfo = walletValue.walletInfoLsit[index];
           final isSelected = index == walletValue.walletIndex;
@@ -259,7 +263,7 @@ class _AddTokenMenu extends StatelessWidget {
             onTap: () =>
                 _pushAndRefresh(context, WalletCoinAddAll("", coinType: cType)),
           ),
-          Divider(height: 0.5),
+          Divider(height: 0.5, color: AppColorTokens.of(context).brandSubtle),
           _AddTokenMenuItem(
             label: S.of(context).g_token_m_key_19,
             onTap: () => _pushAndRefresh(context, WalletChainAdd()),
@@ -317,7 +321,7 @@ void showSwapModeSheet(BuildContext context) {
           trailing: const Icon(Icons.arrow_forward_ios, size: 16),
           onTap: () => pushAndClose(SwapAstHome()),
         ),
-        const Divider(height: 1),
+        Divider(height: 1, color: AppColorTokens.of(context).brandSubtle),
         ListTile(
           leading: const Icon(Icons.swap_horiz),
           title: Text(S.of(context).g_key_earn_dex_swap),

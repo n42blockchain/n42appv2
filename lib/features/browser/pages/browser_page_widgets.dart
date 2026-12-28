@@ -4,12 +4,34 @@ part of 'browser_page.dart';
 extension _BrowserPageWidgets on _BrowserPageState {
   Color _mainTextColor() => AppColorTokens.of(context).textPrimary;
 
+  /// All enabled browser actions follow the user-selectable theme accent.
+  Color _buttonColor() => AppColorTokens.of(context).brand;
+
+  /// Contrast-safe foreground on a brand tint (e.g. brandSubtle pills).
+  Color _buttonOnTintColor() => AppColorTokens.of(context).brandOnTint;
+
   Widget _buildBrowserContent() {
     final bValue = ref.watch(browserNotifierProvider);
     return Column(
       children: [
         _buildAddressBar(bValue),
-        Expanded(child: _buildWebViewArea(bValue)),
+        Expanded(
+          child: Stack(
+            children: [
+              // Keep the active WebView mounted while the tab overview is
+              // shown: swapping it out for a GridView previously destroyed the
+              // native WKWebView/AndroidView and reloaded the page on Done.
+              Positioned.fill(
+                child: Offstage(
+                  offstage: bValue.showWList,
+                  child: _buildActiveWebView(bValue),
+                ),
+              ),
+              if (bValue.showWList)
+                Positioned.fill(child: _buildTabGridView(bValue)),
+            ],
+          ),
+        ),
         _buildProgressIndicator(bValue),
         if (!bValue.showWList) _buildMainToolbar(bValue),
         if (bValue.showWList) _buildTabListToolbar(bValue),
@@ -17,42 +39,87 @@ extension _BrowserPageWidgets on _BrowserPageState {
     );
   }
 
+  /// Dedicated URL bar layout.
+  ///
+  /// The previous version reused [textFieldStyle2] with `isCollapsed: true`,
+  /// which makes `InputDecorator` align text against its alphabetic baseline
+  /// rather than the box center; its 16x16 leading slot also squeezed the 24pt
+  /// security icon so the glyph sat visibly below the URL text. Here the field
+  /// and icon share one fixed-height 44pt row with zero decoration padding so
+  /// the text line box, cursor and icon are centered on the same axis.
   Widget _buildAddressBar(BrowserProvider bValue) {
+    final focused = bValue.titleFocusNode?.hasFocus ?? false;
+
     return Container(
-      alignment: Alignment.center,
-      // minHeight: lets the 44pt tab buttons fit on 320pt screens.
-      constraints: BoxConstraints(minHeight: 50.0),
+      height: 56.0,
       padding: EdgeInsets.only(
         top: AppSpacing.space2,
+        left: AppSpacing.space4,
         right: AppSpacing.space4,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
-            child: textFieldStyle2(
-              context,
-              controller: bValue.titleEditingController,
-              focusNode: bValue.titleFocusNode,
-              height: 40.0,
-              style: AppTypography.bodySm.copyWith(
-                color: _mainTextColor(),
-                fontWeight: bValue.titleFocusNode?.hasFocus ?? false
-                    ? FontWeight.w600
-                    : FontWeight.normal,
+            child: Container(
+              height: 44.0,
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
+              decoration: BoxDecoration(
+                color: AppColorTokens.resolve(
+                  context,
+                  AppThemeKeys.itemBgColor2.name,
+                ),
+                borderRadius: AppRadius.brMd,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColorTokens.shadow.withAlpha((0.05 * 255).round()),
+                    offset: const Offset(0, 1),
+                    blurRadius: 2.0,
+                  ),
+                ],
               ),
-              leftWidget: _buildSecurityIcon(bValue),
-              maxLines: 1,
-              boxShadow: const BoxShadow(
-                color: Color(0x00101828),
-                offset: Offset.zero,
-                blurRadius: 0,
-                spreadRadius: 0,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  _buildSecurityIcon(bValue),
+                  SizedBox(width: AppSpacing.space2),
+                  Expanded(
+                    child: Center(
+                      child: Transform.translate(
+                        // The 20pt line box includes 2.5pt of leading above and
+                        // extra descender space below; lift its center by 1.25pt
+                        // so the rendered glyphs sit on the bar's center axis.
+                        offset: const Offset(0, -1.25),
+                        child: TextField(
+                          controller: bValue.titleEditingController,
+                          focusNode: bValue.titleFocusNode,
+                          maxLines: 1,
+                          textAlignVertical: TextAlignVertical.center,
+                          style: AppTypography.bodySm.copyWith(
+                            color: _mainTextColor(),
+                            fontWeight: focused ? FontWeight.w600 : FontWeight.normal,
+                          ),
+                          // The ambient InputDecorationTheme enforces minHeight 44;
+                          // override it locally so the collapsed field shrinks to its
+                          // 20pt line box and Center aligns it with the icon.
+                          decoration: const InputDecoration(
+                            isCollapsed: true,
+                            constraints: BoxConstraints(),
+                            contentPadding: EdgeInsets.zero,
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                          ),
+                          onEditingComplete: () {
+                            bValue.loadRequest();
+                            FocusScope.of(context).unfocus();
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              onEditingComplete: () {
-                bValue.loadRequest();
-                FocusScope.of(context).unfocus();
-              },
             ),
           ),
           SizedBox(width: AppSpacing.space2),
@@ -75,11 +142,18 @@ extension _BrowserPageWidgets on _BrowserPageState {
       securityInfo = null;
     }
 
-    return Container(
-      width: AppSpacing.space8,
-      height: AppSpacing.space8,
-      margin: EdgeInsets.only(right: AppSpacing.space4),
-      child: DAppSecurityIcon(info: securityInfo, size: 24),
+    // Dedicated 24pt slot: never squeeze the glyph into a smaller box.
+    // Material's lock_rounded glyph sits ~2.5pt above its em-box center, so
+    // nudge it down to line up with the URL text.
+    return SizedBox(
+      width: 24.0,
+      height: 44.0,
+      child: Center(
+        child: Transform.translate(
+          offset: const Offset(0, 2.5),
+          child: DAppSecurityIcon(info: securityInfo, size: 22),
+        ),
+      ),
     );
   }
 
@@ -95,7 +169,7 @@ extension _BrowserPageWidgets on _BrowserPageState {
         padding: EdgeInsets.all(AppSpacing.space2),
         child: Image.asset(
           "assets/browser/add.png",
-          color: _mainTextColor(),
+          color: _buttonColor(),
           width: 20.0,
           height: 20.0,
         ),
@@ -115,12 +189,12 @@ extension _BrowserPageWidgets on _BrowserPageState {
         width: 20.0,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: AppColorTokens.of(context).disabledBg,
+          color: AppColorTokens.of(context).brandSubtle,
           borderRadius: AppRadius.brSm,
         ),
         child: Text(
           "${bValue.wvcList.length}",
-          style: AppTypography.captionSm.copyWith(color: _mainTextColor()),
+          style: AppTypography.captionSm.copyWith(color: _buttonOnTintColor()),
         ),
       ),
     );
@@ -135,13 +209,12 @@ extension _BrowserPageWidgets on _BrowserPageState {
     if (!isLoading) return const SizedBox.shrink();
     return LinearProgressIndicator(
       value: info['progress'] ?? 0,
-      backgroundColor: AppColorTokens.of(context).disabledBg,
-      color: AppColorTokens.of(context).brandFill,
+      backgroundColor: AppColorTokens.of(context).brandSubtle,
+      color: _buttonColor(),
     );
   }
 
-  Widget _buildWebViewArea(BrowserProvider bValue) {
-    if (bValue.showWList) return _buildTabGridView(bValue);
+  Widget _buildActiveWebView(BrowserProvider bValue) {
     if (bValue.wListIndex == -1) {
       return AppEmptyState(
         icon: Icons.public_off_rounded,
@@ -176,7 +249,7 @@ extension _BrowserPageWidgets on _BrowserPageState {
           "arrow-left",
           tooltip: S.of(context).g_key_nft_220,
           color: bValue.canBack
-              ? _mainTextColor()
+              ? _buttonColor()
               : AppColorTokens.of(context).textTertiary,
           onTap: bValue.canBack
               ? () async {
@@ -194,7 +267,7 @@ extension _BrowserPageWidgets on _BrowserPageState {
           "arrow-right",
           tooltip: S.of(context).g_a11y_forward,
           color: bValue.canForward
-              ? _mainTextColor()
+              ? _buttonColor()
               : AppColorTokens.of(context).textTertiary,
           onTap: bValue.canForward
               ? () async {
@@ -262,7 +335,7 @@ extension _BrowserPageWidgets on _BrowserPageState {
         "assets/wallet/WalletConnect.png",
         width: 20.0,
         height: 20.0,
-        color: _mainTextColor(),
+        color: _buttonColor(),
       ),
     );
   }
@@ -271,11 +344,10 @@ extension _BrowserPageWidgets on _BrowserPageState {
     return Container(
       alignment: Alignment.center,
       height: AppTouch.scaled(100),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
       child: Row(
         children: [
           _tabToolbarItem(
-            alignment: Alignment.centerLeft,
-            margin: EdgeInsets.only(left: 15.0),
             onTap: () async {
               final confirmed = await AppDialog.confirm(
                 context,
@@ -290,35 +362,28 @@ extension _BrowserPageWidgets on _BrowserPageState {
             child: Text(
               S.of(context).g_browser_key16,
               style: AppTypography.bodySm.copyWith(
-                color: _mainTextColor(),
-                fontWeight: FontWeight.w400,
+                color: _buttonOnTintColor(),
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
           _tabToolbarItem(
-            alignment: Alignment.center,
-            onTap: () async {
-              bValue.wListAdd();
-            },
+            onTap: bValue.wListAdd,
             child: Image.asset(
               "assets/browser/add.png",
               semanticLabel: S.of(context).g_a11y_new_tab,
-              color: _mainTextColor(),
+              color: _buttonOnTintColor(),
               width: 20.0,
               height: 20.0,
             ),
           ),
           _tabToolbarItem(
-            alignment: Alignment.centerRight,
-            margin: EdgeInsets.only(right: 15.0),
-            onTap: () async {
-              bValue.setShowWList(false);
-            },
+            onTap: () => bValue.setShowWList(false),
             child: Text(
               S.of(context).g_browser_key17,
               style: AppTypography.bodySm.copyWith(
-                color: _mainTextColor(),
-                fontWeight: FontWeight.w400,
+                color: _buttonOnTintColor(),
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -327,24 +392,26 @@ extension _BrowserPageWidgets on _BrowserPageState {
     );
   }
 
-  /// A single item in the tab list toolbar.
+  /// A single pill button in the tab list toolbar.
   Widget _tabToolbarItem({
-    required AlignmentGeometry alignment,
     required VoidCallback onTap,
     required Widget child,
-    EdgeInsetsGeometry? margin,
   }) {
     return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          alignment: alignment,
-          height: AppTouch.target,
-          margin: margin,
-          // No vertical padding: alignment centers the label, and 130% text
-          // no longer overflows the 44pt row.
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.space2),
-          child: child,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.space2),
+        child: Material(
+          color: AppColorTokens.of(context).brandSubtle,
+          borderRadius: AppRadius.brPill,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: AppRadius.brPill,
+            child: Container(
+              alignment: Alignment.center,
+              height: AppTouch.target,
+              child: child,
+            ),
+          ),
         ),
       ),
     );
@@ -362,10 +429,9 @@ extension _BrowserPageWidgets on _BrowserPageState {
       tooltip: tooltip,
       child: Image.asset(
         "assets/browser/$assetName.png",
-        // Toolbar PNGs are white with alpha; tint them to the theme text color
-        // so they stay legible in both light and dark modes (matching the
-        // Material icon buttons and add.png in the address bar).
-        color: color ?? _mainTextColor(),
+        // Toolbar PNGs are white with alpha; tint them to the theme accent so
+        // every enabled browser action follows the user-selectable color.
+        color: color ?? _buttonColor(),
         width: 20.0,
         height: 20.0,
       ),
@@ -381,7 +447,7 @@ extension _BrowserPageWidgets on _BrowserPageState {
     return _toolbarButton(
       onTap: onTap,
       tooltip: tooltip,
-      child: Icon(icon, color: _mainTextColor(), size: 20.0),
+      child: Icon(icon, color: _buttonColor(), size: 20.0),
     );
   }
 

@@ -72,7 +72,7 @@ class _SwapAstSelectChainState extends State<SwapAstSelectChain> {
           height: 0.5,
           indent: 0,
           endIndent: 0,
-          color: AppColorTokens.of(context).border,
+          color: AppColorTokens.of(context).brandSubtle,
         );
       },
       itemCount: widget.swapAsts.length,

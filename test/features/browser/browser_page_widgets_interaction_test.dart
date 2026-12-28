@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -7,6 +8,7 @@ import 'package:n42_wallet/features/browser/models/browser_collection_model.dart
 import 'package:n42_wallet/features/browser/pages/browser_page.dart';
 import 'package:n42_wallet/features/browser/presentation/providers/browser_providers.dart';
 import 'package:n42_wallet/features/browser/provider/browser_provider.dart';
+import 'package:n42_wallet/features/widgets/dapp_security_badge.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
 import 'package:n42_wallet/features/wallet_connect/presentation/providers/wallet_connect_providers.dart';
@@ -321,7 +323,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('main toolbar asset icons follow theme text color', (tester) async {
+  testWidgets('main toolbar buttons follow the theme accent color', (
+    tester,
+  ) async {
     for (final themeMode in ThemeMode.values) {
       await open(tester, themeMode: themeMode);
       browser
@@ -341,13 +345,18 @@ void main() {
         'star_border.png',
         'note.png',
         'setting.png',
+        'add.png',
       ]) {
         final image = tester.widget<Image>(_asset(asset));
-        expect(image.color, tokens.textPrimary, reason: '$asset ($themeMode)');
+        expect(image.color, tokens.brand, reason: '$asset ($themeMode)');
       }
       expect(
         tester.widget<Icon>(find.byIcon(Icons.history)).color,
-        tokens.textPrimary,
+        tokens.brand,
+      );
+      expect(
+        tester.widget<Text>(find.text('1')).style?.color,
+        tokens.brandOnTint,
       );
 
       // Disabled navigation buttons stay dimmed rather than washed out.
@@ -366,5 +375,151 @@ void main() {
       );
     }
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tab overview buttons and cards use theme accent', (tester) async {
+    await open(tester);
+    await tester.tap(find.text('1'));
+    await tester.pumpAndSettle();
+
+    final tokens = AppColorTokens.of(tester.element(find.byType(BrowserPage)));
+    for (final label in ['Close all', 'Done']) {
+      final text = tester.widget<Text>(find.text(label));
+      expect(text.style?.color, tokens.brandOnTint, reason: label);
+    }
+    final addImages = find.byWidgetPredicate(
+      (widget) =>
+          widget is Image &&
+          widget.image is AssetImage &&
+          (widget.image as AssetImage).assetName == 'assets/browser/add.png',
+    );
+    expect(addImages, findsNWidgets(2));
+    expect(
+      tester.widget<Image>(addImages.last).color,
+      tokens.brandOnTint,
+    );
+    // The active card header close button is accent-colored too.
+    final closeImages = find.byWidgetPredicate(
+      (widget) =>
+          widget is Image &&
+          widget.image is AssetImage &&
+          (widget.image as AssetImage).assetName == 'assets/browser/close.png',
+    );
+    expect(closeImages, findsOneWidget);
+    expect(tester.widget<Image>(closeImages).color, tokens.brand);
+
+    // The active card's rounded border must be painted above the clipped
+    // header (anti-aliased) so top corners stay continuous.
+    final card = tester.widget<AnimatedContainer>(
+      find.byWidgetPredicate(
+        (w) =>
+            w is AnimatedContainer &&
+            w.foregroundDecoration is BoxDecoration &&
+            (w.foregroundDecoration! as BoxDecoration).border != null,
+      ),
+    );
+    expect(card.clipBehavior, Clip.antiAlias);
+    final fg = card.foregroundDecoration! as BoxDecoration;
+    expect(fg.borderRadius, AppRadius.brXl);
+    expect(
+      (fg.border! as Border).top.color,
+      tokens.brand,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tab overview keeps the active WebView mounted', (tester) async {
+    await open(tester);
+    final controller = browser.wvcList.single;
+    expect(find.byType(WebViewWidget), findsOneWidget);
+
+    await tester.tap(find.text('1'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GridView), findsOneWidget);
+    expect(find.byType(WebViewWidget, skipOffstage: false), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is KeyedSubtree &&
+            w.key == ValueKey('browser_webview_${controller.hashCode}'),
+        skipOffstage: false,
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.byType(WebViewWidget), findsOneWidget);
+    expect(browser.wvcList.single, controller);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('WebView progress ticks do not rebuild on every percent', (
+    tester,
+  ) async {
+    await open(tester);
+    var notifications = 0;
+    browser.addListener(() => notifications++);
+    addTearDown(() {});
+
+    final controller = platform.controllers.single;
+    for (var percent = 1; percent <= 100; percent++) {
+      controller.navigation!.progress!(percent);
+    }
+    await tester.pump();
+    expect(notifications, lessThan(35));
+    expect(browser.wInfoList.single['progress'], 1.0);
+  });
+
+  testWidgets('address bar URL text is vertically centered', (tester) async {
+    await open(tester);
+    final field = find.byType(TextField);
+    expect(field, findsOneWidget);
+    final textField = tester.widget<TextField>(field);
+    expect(textField.textAlignVertical, TextAlignVertical.center);
+
+    final container = find.ancestor(
+      of: field,
+      matching: find.byWidgetPredicate(
+        (w) => w is Container && w.constraints?.minHeight == 44.0,
+      ),
+    );
+    expect(container, findsOneWidget);
+    final barRect = tester.getRect(container);
+    // The field itself is nudged 1.25pt up for optical glyph centering, so
+    // verify the actual text line box below rather than the widget box here.
+    expect(tester.getRect(field).center.dy, closeTo(barRect.center.dy, 1.5));
+
+    // 校验实际文本行盒（而非仅 TextField 容器）与地址栏中心对齐，
+    // 避免 isCollapsed + InputBorder.none 的默认顶对齐回归。
+    final editable = tester.renderObject<RenderEditable>(
+      find.byWidgetPredicate((w) => w.runtimeType.toString() == '_Editable'),
+    );
+    final topLeft = editable.localToGlobal(Offset.zero);
+    final boxes = editable.getBoxesForSelection(
+      TextSelection(
+        baseOffset: 0,
+        extentOffset: browser.titleEditingController!.text.length,
+      ),
+    );
+    expect(boxes, isNotEmpty);
+    final textCenter = (topLeft.dy + boxes.first.top + topLeft.dy + boxes.first.bottom) / 2;
+    expect(textCenter, closeTo(barRect.center.dy, 0.5));
+
+    // 左侧安全图标的槽位和右侧操作按钮也必须与地址栏同轴居中。
+    final iconSlot = find.ancestor(
+      of: find.byType(DAppSecurityIcon),
+      matching: find.byWidgetPredicate((w) => w is SizedBox && w.height == 44.0),
+    );
+    expect(iconSlot, findsOneWidget);
+    expect(tester.getCenter(iconSlot).dy, closeTo(barRect.center.dy, 0.5));
+    final iconTransform = tester.widget<Transform>(
+      find.ancestor(
+        of: find.byType(DAppSecurityIcon),
+        matching: find.byType(Transform),
+      ),
+    );
+    // lock_rounded glyph sits ~2.5pt above its em-box center.
+    expect(iconTransform.transform.getTranslation()[1], closeTo(2.5, 0.01));
   });
 }

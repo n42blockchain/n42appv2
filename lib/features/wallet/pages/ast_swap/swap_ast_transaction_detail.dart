@@ -304,7 +304,7 @@ class _SwapAstTransactionDetailState extends State<SwapAstTransactionDetail> {
         ),
         Divider(
           height: AppSpacing.space16,
-          color: AppColorTokens.of(context).border,
+          color: AppColorTokens.of(context).brandSubtle,
         ),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),

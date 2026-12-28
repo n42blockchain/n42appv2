@@ -25,7 +25,7 @@ extension _WalletCoinAddAllImportUI on _WalletCoinAddAllState {
               height: 1,
               indent: 0,
               endIndent: 0,
-              color: AppColorTokens.of(context).border,
+              color: AppColorTokens.of(context).brandSubtle,
             ),
           ),
         ),

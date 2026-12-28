@@ -205,7 +205,7 @@ class _MiningIndexState extends State<MiningIndex>
               ),
             ),
           ),
-          Divider(height: 0.5, color: AppColorTokens.of(context).border),
+          Divider(height: 0.5, color: AppColorTokens.of(context).brandSubtle),
           Container(
             constraints: BoxConstraints(maxHeight: 250.0),
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),

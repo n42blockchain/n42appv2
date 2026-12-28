@@ -100,7 +100,7 @@
 ## 2. 组件准则（Component Guidelines）
 
 ### 2.1 按钮
-- 三类：**Primary**（`brand` 填充，白字，`radiusLg`，最小 44pt、大字可增高）、**Secondary**（`border` 描边，`textPrimary`）、**Text/Ghost**（无底，`brand` 字）。
+- 三类：**Primary**（`brand` 填充，白字，`radiusLg`，最小 44pt、大字可增高）、**Secondary**（`brand` 描边 + 同色系达标文字，随主题强调色切换）、**Text/Ghost**（无底，`brand` 字）。
 - 危险操作用 Primary + `danger` 底。禁用态：`textTertiary` 字 + `bgSurface` 底，不可点。
 - **按钮类别判定**：页面底部固定栏的主操作（如转账页 Send、币详情页 Add Trade）与空/错误态的 Retry 均为 Primary 品牌填充，不因「和之前改过的页面不一致」降级为 Text/Ghost；`AppButtonVariant.text` 仅用于卡片内的弱操作或次级入口。
 - **必须有按压态**（透明度或缩放 `durFast`）与 loading 态（替换文案为 spinner）。

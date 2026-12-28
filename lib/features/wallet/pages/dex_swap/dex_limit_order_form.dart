@@ -250,7 +250,7 @@ class _DexLimitOrderFormState extends State<_LimitOrderForm> {
           decoration: BoxDecoration(
             color: colors.bgBase,
             border: Border(
-              top: BorderSide(color: colors.border.withAlpha(60), width: 0.5),
+              top: BorderSide(color: colors.brandSubtle, width: 0.5),
             ),
           ),
           child: SizedBox(
@@ -292,7 +292,7 @@ class _DexLimitOrderFormState extends State<_LimitOrderForm> {
                 Expanded(
                   child: Divider(
                     height: 1,
-                    color: colors.border,
+                    color: colors.brandSubtle,
                     thickness: 0.5,
                   ),
                 ),
@@ -303,7 +303,7 @@ class _DexLimitOrderFormState extends State<_LimitOrderForm> {
                 Expanded(
                   child: Divider(
                     height: 1,
-                    color: colors.border,
+                    color: colors.brandSubtle,
                     thickness: 0.5,
                   ),
                 ),

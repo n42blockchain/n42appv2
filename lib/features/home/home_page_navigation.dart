@@ -285,7 +285,7 @@ extension on _HomePageState {
         border: Border(
           top: BorderSide(
             width: borderWidth,
-            color: AppColorTokens.of(context).border.withAlpha(80),
+            color: AppColorTokens.of(context).brandSubtle,
           ),
         ),
         color: AppColorTokens.of(context).bgSurface,

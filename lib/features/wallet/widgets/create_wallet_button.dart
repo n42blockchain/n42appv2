@@ -36,7 +36,7 @@ class _CreateWalletButtonState extends State<CreateWalletButton> {
     final blueColor = AppColorTokens.of(context).brand;
     final mainText = AppColorTokens.of(context).textPrimary;
     final subtitleText = AppColorTokens.of(context).textSubtitle;
-    final dividerColor = AppColorTokens.of(context).border;
+    final dividerColor = AppColorTokens.of(context).brandSubtle;
     final s = S.of(context);
 
     final fullDivider = Divider(
@@ -59,13 +59,16 @@ class _CreateWalletButtonState extends State<CreateWalletButton> {
         Container(
           height: 40.0,
           width: double.infinity,
-          alignment: Alignment.centerLeft,
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+          alignment: Alignment.center,
           child: Text(
             s.g_key_wallet_c32,
             style: AppTypography.title.copyWith(
               color: mainText,
               fontWeight: FontWeight.w600,
             ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
         fullDivider,

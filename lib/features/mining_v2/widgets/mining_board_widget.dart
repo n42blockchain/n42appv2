@@ -231,7 +231,7 @@ class MiningBoardWidget extends StatelessWidget {
 
   Widget _buildDivider(BuildContext context) {
     return Divider(
-      color: AppColorTokens.of(context).border.withValues(alpha: 0.5),
+      color: AppColorTokens.of(context).brandSubtle,
       height: 1,
       indent: 35.0,
       endIndent: AppSpacing.space4,

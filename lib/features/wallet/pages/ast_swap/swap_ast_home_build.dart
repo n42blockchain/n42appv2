@@ -162,12 +162,12 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
       padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
       child: Row(
         children: [
-          Expanded(child: Divider(color: tokens.border, height: 1)),
+          Expanded(child: Divider(color: tokens.brandSubtle, height: 1)),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
             child: Icon(Icons.south, size: 20.0, color: tokens.brand),
           ),
-          Expanded(child: Divider(color: tokens.border, height: 1)),
+          Expanded(child: Divider(color: tokens.brandSubtle, height: 1)),
         ],
       ),
     );

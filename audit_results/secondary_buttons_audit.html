@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>描边按钮排查清单（Secondary / OutlinedButton）</title>
+<style>
+  :root{--bg:#f7f8fa;--card:#fff;--text:#1f2430;--muted:#6b7280;--line:#e5e7eb;--brand:#d81b60;--brand-soft:#fce7f0;--ok:#0f766e;--warn:#b45309;--chip:#f1f3f6}
+  *{box-sizing:border-box}
+  body{margin:0;padding:28px 24px 60px;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif}
+  .wrap{max-width:1320px;margin:0 auto}
+  h1{margin:0 0 6px;font-size:22px;font-weight:700}
+  .sub{color:var(--muted);margin:0 0 18px}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-width:130px}
+  .stat b{display:block;font-size:20px;line-height:1.2}
+  .stat span{color:var(--muted);font-size:12px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+  .chip{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer}
+  .chip.active{background:var(--brand);border-color:var(--brand);color:#fff}
+  button.act{border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer;margin-left:auto}
+  button.act.ghost{background:var(--card);color:var(--brand);margin-left:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#fafbfc;font-size:12px;color:var(--muted);font-weight:600;position:sticky;top:0;z-index:1;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  tr.target{background:var(--brand-soft)}
+  tr:hover{background:#fafafa}
+  tr.target:hover{background:#fbe1ec}
+  td.num{width:44px;color:var(--muted);font-variant-numeric:tabular-nums}
+  td.chk{width:36px;text-align:center}
+  input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand);cursor:pointer}
+  .label{font-weight:600}
+  .path{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#374151}
+  .line{color:var(--muted);font-size:12px}
+  .tag{display:inline-block;padding:1px 7px;border-radius:6px;font-size:11px;white-space:nowrap}
+  .tag.sec{background:#eef2ff;color:#3730a3}
+  .tag.out{background:#fef3c7;color:#92400e}
+  .tag.icon{background:#fce7f3;color:#9d174d}
+  .sug{font-size:12px;white-space:nowrap}
+  .sug.yes{color:var(--brand);font-weight:600}
+  .sug.no{color:var(--ok);font-weight:600}
+  .sug.maybe{color:var(--warn);font-weight:600}
+  .star{color:var(--brand);font-weight:700;margin-left:4px}
+  .hint{margin-top:14px;color:var(--muted);font-size:12px}
+  textarea{width:100%;height:80px;margin-top:10px;font:12px/1.5 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>描边按钮排查清单</h1>
+  <p class="sub">参照图中圈选的 <b>+ Add Wallet</b>（<code>wallet_sheets.dart:58</code>，<code>AppButtonVariant.secondary</code>）。<b>已统一：</b>全部描边按钮的边框与文字现已跟随主题强调色变化；默认按钮 = <code>AppButton</code> 默认 <code>primary</code>（品牌填充白字）。如需把某些条目进一步改为填充默认按钮，勾选后复制编号给我即可。</p>
+  <div class="stats">
+    <div class="stat"><b id="sAll">54</b><span>描边按钮总数</span></div>
+    <div class="stat"><b>42</b><span>AppButton.secondary</span></div>
+    <div class="stat"><b>12</b><span>裸 OutlinedButton</span></div>
+    <div class="stat"><b id="sChecked">0</b><span>已勾选待改</span></div>
+  </div>
+  <div class="toolbar" id="filters">
+    <button class="chip active" data-f="all">全部</button>
+    <button class="chip" data-f="AppButton.secondary">AppButton.secondary</button>
+    <button class="chip" data-f="bare">裸 OutlinedButton</button>
+    <button class="chip" data-f="yes">建议统一</button>
+    <button class="chip" data-f="no">建议保留</button>
+    <button class="chip" data-f="maybe">待确认</button>
+    <button class="chip" data-f="checked">仅看已勾选</button>
+    <button class="act ghost" id="selYes">勾选「建议统一」</button>
+    <button class="act" id="copy">复制已勾选编号</button>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th class="chk">选</th><th>#</th><th>模块</th><th>文件 : 行</th><th>按钮文案 / 功能</th><th>类型</th><th>初步建议</th><th>备注</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <div class="hint">说明：设计系统 §2.1 规定 Primary 为品牌填充（默认），Secondary 为描边；空/错误态 Retry 与页面底部主操作应为 Primary，取消/拒绝类与 Primary 并列时应保留 Secondary。裸 OutlinedButton 建议先收敛为 AppButton 再定 variant。</div>
+  <textarea id="out" readonly placeholder="点击「复制已勾选编号」后，已勾选的编号会显示在这里，可直接粘贴给我"></textarea>
+</div>
+<script>
+const rows = [
+[1,"mining_v3","lib/features/mining_v3/widgets/mining_v3_block_sheet.dart",93,"Copy Hash / Copied","AppButton.secondary","maybe","区块详情弹窗复制哈希"],
+[2,"mining_v3","lib/features/mining_v3/widgets/mining_v3_diagnostics_section.dart",108,"Verify one block / Running…","OutlinedButton","maybe","调试区，裸按钮"],
+[3,"wallet_connect","lib/features/wallet_connect/pages/wallet_connect_widgets_mixin.dart",94,"Cancel","AppButton.secondary","no","与 Confirm 并列"],
+[4,"wallet_connect","lib/features/wallet_connect/pages/wallet_connect_widgets_mixin.dart",163,"Cancel","AppButton.secondary","no","与 Scan QR code 并列"],
+[5,"wallet_connect","lib/features/wallet_connect/pages/wallet_connect_widgets_mixin.dart",346,"Reject","AppButton.secondary","no","与 Confirm 并列"],
+[6,"wallet_connect","lib/features/wallet_connect/widgets/wallet_connect_alert_widget.dart",339,"Cancel (cancelLabel)","AppButton.secondary","no","与确认按钮并列"],
+[7,"payments","lib/features/payments/presentation/local_packet_lab_page.dart",597,"Check original result","OutlinedButton","maybe","本地实验室裸按钮"],
+[8,"payments","lib/features/payments/presentation/local_packet_lab_page.dart",612,"Refresh synthetic balance","OutlinedButton","maybe","本地实验室裸按钮"],
+[9,"payments","lib/features/payments/presentation/local_packet_lab_page.dart",665,"Request expired-packet refund","OutlinedButton","maybe","本地实验室裸按钮"],
+[10,"payments","lib/features/payments/presentation/local_payment_lab_page.dart",453,"Refresh synthetic balance","OutlinedButton","maybe","本地实验室裸按钮"],
+[11,"payments","lib/features/payments/presentation/local_payment_lab_page.dart",500,"Check original result","OutlinedButton","maybe","本地实验室裸按钮"],
+[12,"bridge","lib/features/bridge/pages/bridge_history_page.dart",211,"Refresh","AppButton.secondary","yes","空/错误态刷新，规范建议 Primary"],
+[13,"loyalty","lib/features/loyalty/pages/loyalty_home_page.dart",472,"Retry","AppButton.secondary","yes","错误态 Retry，规范建议 Primary"],
+[14,"browser","lib/features/browser/pages/browser_collection_list.dart",300,"Retry","AppButton.secondary","yes","错误态 Retry，规范建议 Primary"],
+[15,"browser","lib/features/browser/pages/browser_history_page.dart",326,"Retry","AppButton.secondary","yes","错误态 Retry，规范建议 Primary"],
+[16,"browser","lib/features/browser/widgets/dapp_signing_sheet.dart",267,"Cancel","AppButton.secondary","no","签名弹窗取消"],
+[17,"live","lib/features/live/prediction/widgets/resolve_prediction_sheet.dart",90,"Win {label} ({price}%)","OutlinedButton","maybe","预测结算选项，裸按钮"],
+[18,"live","lib/features/live/prediction/widgets/trade_sheet.dart",261,"Sell {n}","OutlinedButton","maybe","与 Buy 并列，裸按钮"],
+[19,"live","lib/features/live/presentation/pages/live_home_page.dart",148,"Refresh","AppButton.secondary","yes","空/错误态刷新"],
+[20,"live","lib/features/live/presentation/pages/live_home_page.dart",164,"Refresh","AppButton.secondary","yes","空/错误态刷新"],
+[21,"live","lib/features/live/presentation/pages/live_home_page.dart",177,"Refresh","AppButton.secondary","yes","空/错误态刷新"],
+[22,"live","lib/features/live/presentation/widgets/live_beauty_sheet.dart",137,"Hold to view original","OutlinedButton.icon","maybe","长按对比，裸按钮"],
+[23,"wallet","lib/features/wallet/pages/wallet_receive_qr_content.dart",181,"Share link","AppButton.secondary","maybe","收款页次操作"],
+[24,"wallet","lib/features/wallet/pages/wallet_sheets.dart",58,"+ Add Wallet","AppButton.secondary","yes","★ 图中圈选按钮（Wallet List 弹窗）"],
+[25,"wallet","lib/features/wallet/pages/dex_swap/dex_limit_orders_page.dart",253,"Cancel Order","AppButton.secondary","no","限价单取消，危险操作"],
+[26,"wallet","lib/features/wallet/pages/dex_swap/dex_swap_confirm.dart",132,"Cancel","AppButton.secondary","no","确认弹窗取消"],
+[27,"wallet","lib/features/wallet/pages/dex_swap/dex_swap_history.dart",173,"Retry","AppButton.secondary","yes","错误态 Retry"],
+[28,"wallet","lib/features/wallet/pages/create_wallet/create_mpc_wallet.dart",286,"第三方 MPC 登录 (label 参数)","OutlinedButton.icon","no","带第三方品牌色图标与边框，属数据色例外"],
+[29,"wallet","lib/features/wallet/pages/create_wallet/create/create_one.dart",185,"Create directly","AppButton.secondary","maybe","创建钱包流程次操作"],
+[30,"wallet","lib/features/wallet/pages/create_wallet/create/create_two.dart",208,"12 / 15 / 21 / 24 字数选择","AppButton.secondary","no","选中态为 primary，未选中为 secondary"],
+[31,"wallet","lib/features/wallet/pages/create_wallet/create/create_two_widgets.dart",135,"Cancel","AppButton.secondary","no","取消"],
+[32,"wallet","lib/features/wallet/pages/ens/ens_subdomain_section.dart",120,"Create Subdomain","AppButton.secondary","maybe","ENS 子域名创建"],
+[33,"wallet","lib/features/wallet/pages/ast_swap/swap_ast_summary.dart",123,"Cancel","AppButton.secondary","no","确认弹窗取消"],
+[34,"wallet","lib/features/wallet/pages/ast_swap/swap_ast_transactions.dart",194,"Retry","AppButton.secondary","yes","错误态 Retry"],
+[35,"wallet","lib/features/wallet/pages/add_token/wallet_coin_add_all_import_ui.dart",147,"Cancel","AppButton.secondary","no","取消"],
+[36,"wallet","lib/features/wallet/pages/batch_transfer/batch_transfer_bottom_bar.dart",129,"Clear All","AppButton.secondary","maybe","批量转账清空"],
+[37,"wallet","lib/features/wallet/pages/batch_transfer/batch_transfer_dialogs.dart",191,"Done","AppButton.secondary","maybe","弹窗完成"],
+[38,"wallet","lib/features/wallet/pages/batch_transfer/batch_transfer_widgets.dart",155,"Add","AppButton.secondary","maybe","批量添加收款人"],
+[39,"wallet","lib/features/wallet/pages/batch_transfer/csv_import_page.dart",161,"Clear All","AppButton.secondary","maybe","CSV 导入清空"],
+[40,"wallet","lib/features/wallet/pages/transactions/btc_replace_actions.dart",149,"Cancel","OutlinedButton","no","与 Speed Up 并列，裸按钮"],
+[41,"wallet","lib/features/wallet/pages/transactions/transaction_detail_eth_sections.dart",96,"Cancel","AppButton.secondary","no","取消"],
+[42,"wallet","lib/features/wallet/pages/transactions/transaction_history_list.dart",135,"Retry","AppButton.secondary","yes","错误态 Retry"],
+[43,"wallet","lib/features/wallet/pages/aa/aa_batch_transaction_body.dart",226,"Add Operation","AppButton.secondary","maybe","AA 批量交易添加操作"],
+[44,"wallet","lib/features/wallet/pages/aa/paymaster_select_page.dart",276,"Retry","AppButton.secondary","yes","错误态 Retry"],
+[45,"wallet","lib/features/wallet/pages/market/market_shared_widgets.dart",296,"Retry","AppButton.secondary","yes","错误态 Retry"],
+[46,"wallet","lib/features/wallet/pages/approvals/token_approvals_page.dart",186,"Revoke","OutlinedButton","maybe","列表行尾撤销授权，裸按钮"],
+[47,"wallet","lib/features/wallet/pages/send/wallet_base_send.dart",335,"Cancel","AppButton.secondary","no","取消"],
+[48,"wallet","lib/features/wallet/pages/send/wallet_security_verification_widgets.dart",187,"Cancel","AppButton.secondary","no","取消"],
+[49,"wallet","lib/features/wallet/widgets/wallet_chain_info_board.dart",128,"Receive","AppButton.secondary","no","与 Send(primary) 三按钮并列"],
+[50,"wallet","lib/features/wallet/widgets/wallet_chain_info_board.dart",136,"Explorer","AppButton.secondary","no","与 Send(primary) 三按钮并列"],
+[51,"wallet","lib/features/wallet/widgets/aa/aa_transaction_preview.dart",372,"Cancel","AppButton.secondary","no","取消"],
+[52,"hardware_wallet","lib/features/hardware_wallet/pages/hardware_wallet_page_widgets.dart",93,"Disconnect","AppButton.secondary","no","断开硬件钱包，弱操作"],
+[53,"airdrop","lib/features/airdrop/pages/airdrop_home_page.dart",366,"actionLabel（空态操作）","AppButton.secondary","yes","空态操作，规范建议 Primary"],
+[54,"widgets","lib/features/widgets/terms_of_service_widget.dart",244,"Retry","AppButton.secondary","yes","错误态 Retry"]
+];
+const sugText={yes:"建议统一",no:"建议保留",maybe:"待确认"};
+const cls=k=>k.startsWith("OutlinedButton.icon")?"icon":(k.startsWith("OutlinedButton")?"out":"sec");
+const tag=k=>k.startsWith("OutlinedButton.icon")?"OutlinedButton.icon":(k.startsWith("OutlinedButton")?"OutlinedButton":"AppButton.secondary");
+let filter="all";
+const state=JSON.parse(localStorage.getItem("n42_secondary_buttons_checked")||"{}");
+function render(){
+  const tb=document.getElementById("tbody");tb.innerHTML="";
+  rows.forEach(r=>{
+    const [n,mod,path,line,label,kind,sug,note]=r;
+    if(filter==="bare"&&!kind.startsWith("OutlinedButton"))return;
+    if(filter==="checked"&&!state[n])return;
+    if(["yes","no","maybe"].includes(filter)&&sug!==filter)return;
+    const tr=document.createElement("tr");if(n===24)tr.className="target";
+    tr.innerHTML=`<td class="chk"><input type="checkbox" data-n="${n}" ${state[n]?"checked":""}></td>
+      <td class="num">${n}</td><td>${mod}</td>
+      <td><span class="path">${path}</span><span class="line">:${line}</span></td>
+      <td class="label">${label}${n===24?'<span class="star">★</span>':''}</td>
+      <td><span class="tag ${cls(kind)}">${tag(kind)}</span></td>
+      <td class="sug ${sug}">${sugText[sug]}</td><td>${note}</td>`;
+    tb.appendChild(tr);
+  });
+  document.getElementById("sChecked").textContent=Object.values(state).filter(Boolean).length;
+  tb.querySelectorAll("input").forEach(cb=>cb.addEventListener("change",e=>{
+    state[+e.target.dataset.n]=e.target.checked;
+    localStorage.setItem("n42_secondary_buttons_checked",JSON.stringify(state));
+    render();
+  }));
+}
+document.getElementById("filters").addEventListener("click",e=>{
+  const b=e.target.closest(".chip");if(!b)return;
+  filter=b.dataset.f;document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("active",c===b));render();
+});
+document.getElementById("selYes").addEventListener("click",()=>{
+  rows.forEach(r=>{if(r[6]==="yes")state[r[0]]=true});
+  localStorage.setItem("n42_secondary_buttons_checked",JSON.stringify(state));render();
+});
+document.getElementById("copy").addEventListener("click",()=>{
+  const ids=rows.filter(r=>state[r[0]]).map(r=>r[0]);
+  const txt=ids.length?("统一为默认按钮的编号："+ids.join(", ")+"\n"+rows.filter(r=>state[r[0]]).map(r=>`${r[0]}. ${r[2]}:${r[3]} (${r[4]})`).join("\n")):"尚未勾选任何条目";
+  const out=document.getElementById("out");out.value=txt;out.select();
+  navigator.clipboard?.writeText(txt).catch(()=>{});
+});
+render();
+</script>
+</body>
+</html>

@@ -98,7 +98,7 @@ class _TaskDetailPageState extends State<TaskDetailPage> {
                     height: 1,
                     endIndent: 1,
                     indent: 1,
-                    color: AppColorTokens.of(context).border,
+                    color: AppColorTokens.of(context).brandSubtle,
                   ),
                   //展示数据
                   NavShowDataItem(

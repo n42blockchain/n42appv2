@@ -1,4 +1,5 @@
 import 'package:n42_wallet/features/browser/api/browser_api.dart';
+import 'package:n42_wallet/features/browser/widgets/browser_collection_form_field.dart';
 import 'package:n42_wallet/features/browser/models/browser_collection_model.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
@@ -164,58 +165,14 @@ class _BrowserCollectionInfoState extends State<BrowserCollectionInfo> {
     required String errorMessage,
     int maxLines = 1,
   }) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space8,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            height: 20.0,
-            child: Text(
-              label,
-              style: AppTypography.body.copyWith(
-                color: AppColorTokens.of(context).textSubtitle,
-              ),
-            ),
-          ),
-          Container(
-            alignment: Alignment.center,
-            padding: EdgeInsets.only(left: AppSpacing.space8),
-            margin: EdgeInsets.only(top: 10.0),
-            decoration: BoxDecoration(
-              borderRadius: AppRadius.brMd,
-              color: AppColorTokens.of(context).bgSurface,
-            ),
-            child: TextField(
-              style: TextStyle(color: AppColorTokens.of(context).textPrimary),
-              controller: controller,
-              focusNode: focusNode,
-              textInputAction: TextInputAction.next,
-              keyboardType: TextInputType.text,
-              decoration: InputDecoration(
-                hintText: hintText,
-                border: InputBorder.none,
-                errorBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-              ),
-              maxLines: maxLines,
-              onSubmitted: (_) {
-                FocusScope.of(context).requestFocus(nextFocusNode);
-              },
-            ),
-          ),
-          if (errorMessage.isNotEmpty)
-            Text(
-              errorMessage,
-              style: AppTypography.caption.copyWith(
-                color: AppColorTokens.of(context).danger,
-              ),
-            ),
-        ],
-      ),
+    return BrowserCollectionFormField(
+      label: label,
+      hintText: hintText,
+      controller: controller,
+      focusNode: focusNode,
+      nextFocusNode: nextFocusNode,
+      errorMessage: errorMessage,
+      maxLines: maxLines,
     );
   }
 

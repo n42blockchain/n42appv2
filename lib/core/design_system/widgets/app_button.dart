@@ -111,8 +111,10 @@ class AppButton extends StatelessWidget {
           shape: shape,
           minimumSize: minSize,
           textStyle: AppTypography.headline,
-          side: BorderSide(color: c.border),
-          foregroundColor: c.textPrimary,
+          // 描边与文字均跟随用户可切换的主题强调色；文字用同色系对比度
+          // 达标色（与 textButtonTheme 一致），避免浅色强调色在白底上发虚。
+          side: BorderSide(color: c.brand),
+          foregroundColor: c.brandOnTintAt(0),
         ),
         child: child,
       ),

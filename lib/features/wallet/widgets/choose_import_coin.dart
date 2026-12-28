@@ -54,7 +54,7 @@ class _ChooseImportCoinState extends State<ChooseImportCoin> {
         return _buildItem(context, mMap[keyList[index]], index);
       },
       separatorBuilder: (BuildContext context, int index) {
-        return Divider(color: AppColorTokens.of(context).border);
+        return Divider(color: AppColorTokens.of(context).brandSubtle);
       },
     );
   }

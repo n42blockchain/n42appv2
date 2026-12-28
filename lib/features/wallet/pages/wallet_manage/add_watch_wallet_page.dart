@@ -131,61 +131,68 @@ class _AddWatchWalletPageState extends ConsumerState<AddWatchWalletPage> {
         ),
         centerTitle: true,
       ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space8,
-          vertical: AppSpacing.space6,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: EdgeInsets.all(AppSpacing.space6),
-              decoration: BoxDecoration(
-                color: blueColor.withAlpha(20),
-                borderRadius: AppRadius.brMd,
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.visibility_outlined, color: blueColor, size: 20.0),
-                  SizedBox(width: AppSpacing.space4),
-                  Expanded(
-                    child: Text(
-                      s.g_key_watch_wallet_desc,
-                      style: AppTypography.caption.copyWith(color: subText),
+      // iPhone Duo 等折屏/异形屏右侧存在系统状态栏安全区，页面内容需避让
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.space8,
+            vertical: AppSpacing.space6,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: EdgeInsets.all(AppSpacing.space6),
+                decoration: BoxDecoration(
+                  color: blueColor.withAlpha(20),
+                  borderRadius: AppRadius.brMd,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.visibility_outlined,
+                      color: blueColor,
+                      size: 20.0,
                     ),
-                  ),
-                ],
+                    SizedBox(width: AppSpacing.space4),
+                    Expanded(
+                      child: Text(
+                        s.g_key_watch_wallet_desc,
+                        style: AppTypography.caption.copyWith(color: subText),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            SizedBox(height: AppSpacing.space8),
-            _buildTextField(
-              label: S.of(context).g_key_nft_2,
-              controller: _nameCtrl,
-              hint: s.g_key_watch_wallet,
-              fontSize: AppTypography.body.fontSize!,
-              textColor: mainText,
-              hintColor: subText,
-              bgColor: itemBg,
-            ),
-            SizedBox(height: AppSpacing.space6),
-            _buildTextField(
-              label: S.of(context).g_key_address,
-              controller: _addressCtrl,
-              hint: s.g_key_watch_address_hint,
-              fontSize: AppTypography.body.fontSize!,
-              textColor: mainText,
-              hintColor: subText,
-              bgColor: itemBg,
-              maxLines: 2,
-            ),
-            SizedBox(height: AppSpacing.space12),
-            AppButton(
-              label: s.g_key_watch_wallet,
-              loading: _loading,
-              onPressed: _submit,
-            ),
-          ],
+              SizedBox(height: AppSpacing.space8),
+              _buildTextField(
+                label: S.of(context).g_key_nft_2,
+                controller: _nameCtrl,
+                hint: s.g_key_watch_wallet,
+                fontSize: AppTypography.body.fontSize!,
+                textColor: mainText,
+                hintColor: subText,
+                bgColor: itemBg,
+              ),
+              SizedBox(height: AppSpacing.space6),
+              _buildTextField(
+                label: S.of(context).g_key_address,
+                controller: _addressCtrl,
+                hint: s.g_key_watch_address_hint,
+                fontSize: AppTypography.body.fontSize!,
+                textColor: mainText,
+                hintColor: subText,
+                bgColor: itemBg,
+                maxLines: 2,
+              ),
+              SizedBox(height: AppSpacing.space12),
+              AppButton(
+                label: s.g_key_watch_wallet,
+                loading: _loading,
+                onPressed: _submit,
+              ),
+            ],
+          ),
         ),
       ),
     );

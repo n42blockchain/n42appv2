@@ -139,7 +139,6 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    final mainText = AppColorTokens.of(context).textPrimary;
 
     return Scaffold(
       appBar: AppBarWidget(
@@ -149,16 +148,21 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
             AppTapArea(
               tooltip: s.g_browser_key19,
               onTap: clearAllHistory,
-              child: Icon(Icons.delete_sweep, color: mainText),
+              child: Icon(
+                Icons.delete_sweep,
+                color: AppColorTokens.of(context).brand,
+              ),
             ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: refreshHistoryList,
-        backgroundColor: AppColorTokens.of(context).bgSurface,
-        color: AppColorTokens.of(context).brandFill,
-        displacement: 36.0,
-        child: historyList.isEmpty ? _noDataWidget() : _listWidget(),
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: refreshHistoryList,
+          backgroundColor: AppColorTokens.of(context).bgSurface,
+          color: AppColorTokens.of(context).brandFill,
+          displacement: 36.0,
+          child: historyList.isEmpty ? _noDataWidget() : _listWidget(),
+        ),
       ),
     );
   }

@@ -188,6 +188,13 @@ class BrowserProvider extends ChangeNotifier {
   int _navigationStateRequestId = 0;
   int _titleRequestId = 0;
 
+  /// Throttles UI rebuilds caused by WebView progress ticks: the map is still
+  /// updated on every tick, but listeners are notified at most every 120ms or
+  /// on a 5% jump (and always at 0/100), cutting dozens of full-page rebuilds
+  /// per navigation down to a handful.
+  int _lastProgressPercent = -1;
+  DateTime? _lastProgressNotifyTime;
+
   void browserInit() {
     titleEditingController = TextEditingController();
     titleFocusNode = FocusNode();
@@ -352,13 +359,26 @@ class BrowserProvider extends ChangeNotifier {
         final idx = _indexOfController(wvc);
         if (idx < 0) return;
         wInfoList[idx]['progress'] = progress * 0.01;
-        _safeNotify();
+        final now = DateTime.now();
+        final elapsed = _lastProgressNotifyTime == null
+            ? const Duration(seconds: 1)
+            : now.difference(_lastProgressNotifyTime!);
+        final jump = progress - _lastProgressPercent;
+        if (progress == 100 ||
+            jump >= 5 ||
+            elapsed >= const Duration(milliseconds: 120)) {
+          _lastProgressPercent = progress;
+          _lastProgressNotifyTime = now;
+          _safeNotify();
+        }
       },
       onPageStarted: (String url) {
         AppLogger.d('Browser', 'page started loading: $url');
         // origin 归属先于一切更新，且不依赖标签是否已入列。
         tab.documentRevision++;
         tab.url = url;
+        _lastProgressPercent = -1;
+        _lastProgressNotifyTime = null;
         // 注入按 controller 进行，不需要列表索引——此前 idx<0 时会整个
         // 跳过注入，页面就彻底拿不到 window.ethereum。
         _injectWcClipboardScript(wvc);
@@ -418,10 +438,12 @@ class BrowserProvider extends ChangeNotifier {
         tab.url = change.url ?? tab.url;
         final idx = _indexOfController(wvc);
         if (idx < 0) return;
-        wInfoList[idx]['openUrl'] = change.url ?? "";
+        final nextUrl = change.url ?? "";
+        if (wInfoList[idx]['openUrl'] == nextUrl) return;
+        wInfoList[idx]['openUrl'] = nextUrl;
         // Only update URL bar if this is the active tab
         if (idx == wListIndex) {
-          titleEditingController?.text = wInfoList[idx]['openUrl'];
+          titleEditingController?.text = nextUrl;
         }
         _safeNotify();
       },

@@ -175,7 +175,7 @@ class _ChooseCoinsPageState extends ConsumerState<ChooseCoinsPage> {
               ],
             ),
             SizedBox(height: AppSpacing.space6),
-            Divider(height: 0.5, color: AppColorTokens.of(context).border),
+            Divider(height: 0.5, color: AppColorTokens.of(context).brandSubtle),
           ],
         ),
       ),

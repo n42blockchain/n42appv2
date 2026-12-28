@@ -218,7 +218,11 @@ class ThemeAdapter {
       cardColor: surface,
       cardTheme: base.cardTheme.copyWith(color: surface),
       dividerColor: border,
-      dividerTheme: base.dividerTheme.copyWith(color: border),
+      // Default Dividers follow the user-selectable accent (12% tint),
+      // matching AppColorTokens.brandSubtle and the token list dividers.
+      dividerTheme: base.dividerTheme.copyWith(
+        color: primary.withValues(alpha: 0.12),
+      ),
       primaryColor: primary,
       colorScheme: base.colorScheme.copyWith(
         primary: primary,
@@ -263,8 +267,10 @@ class ThemeAdapter {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: button.copyWith(
-          foregroundColor: WidgetStatePropertyAll(primary),
-          side: WidgetStatePropertyAll(BorderSide(color: border)),
+          foregroundColor: WidgetStatePropertyAll(
+            AppContrast.ensure(primary, [background, surface], darken: !dark),
+          ),
+          side: WidgetStatePropertyAll(BorderSide(color: primary)),
         ),
       ),
       textButtonTheme: TextButtonThemeData(

@@ -159,7 +159,7 @@ class WalletSkeletonCoinRow extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
-            color: AppColorTokens.of(context).border.withValues(alpha: 0.55),
+            color: AppColorTokens.of(context).brandSubtle,
             width: 0.5,
           ),
         ),

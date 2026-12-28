@@ -152,7 +152,7 @@ class _BridgeHistoryPageState extends State<BridgeHistoryPage> {
             ),
 
             SizedBox(height: AppSpacing.space4),
-            Divider(height: 1, color: c.border.withAlpha(60)),
+            Divider(height: 1, color: c.brandSubtle),
             SizedBox(height: AppSpacing.space4),
 
             // 源 → 目标

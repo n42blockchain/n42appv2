@@ -328,7 +328,7 @@ class _Composer extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: c.bgBase,
-        border: Border(top: BorderSide(color: c.border)),
+        border: Border(top: BorderSide(color: c.brandSubtle)),
       ),
       child: Row(
         children: [

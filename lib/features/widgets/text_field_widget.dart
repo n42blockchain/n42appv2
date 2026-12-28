@@ -80,7 +80,7 @@ InputDecoration _buildInputDecoration({
 }) {
   return InputDecoration(
     contentPadding:
-        contentPadding ?? EdgeInsets.symmetric(vertical: AppSpacing.space2),
+        contentPadding ?? EdgeInsets.symmetric(vertical: AppSpacing.space4),
     isCollapsed: true,
     hintText: hintText,
     hintStyle: hintStyle,
@@ -218,11 +218,22 @@ Widget textFieldStyle2(
                 textInputAction: textInputAction ?? TextInputAction.next,
                 keyboardType: keyboardType ?? TextInputType.text,
                 decoration: _buildInputDecoration(
-                  contentPadding: contentPadding,
+                  contentPadding:
+                      contentPadding ??
+                      EdgeInsets.symmetric(
+                        vertical: (maxLines ?? 1) == 1
+                            ? AppSpacing.space4
+                            : AppSpacing.space2,
+                      ),
                   hintText: hintText,
                   hintStyle: hintStyle,
                   suffix: suffix,
                 ),
+                // isCollapsed + InputBorder.none 让 InputDecorator 默认顶对齐；
+                // 单行框需显式垂直居中，才能与左侧图标及容器居中对齐。
+                textAlignVertical: (maxLines ?? 1) == 1
+                    ? TextAlignVertical.center
+                    : TextAlignVertical.top,
                 maxLines: maxLines ?? 1,
                 onEditingComplete: onEditingComplete,
                 onChanged: onChanged,
@@ -328,11 +339,20 @@ Widget textFieldStyle3(
                 keyboardType: keyboardType ?? TextInputType.text,
                 obscureText: obscure,
                 decoration: _buildInputDecoration(
-                  contentPadding: contentPadding,
+                  contentPadding:
+                      contentPadding ??
+                      EdgeInsets.symmetric(
+                        vertical: (maxLines ?? 1) == 1
+                            ? AppSpacing.space4
+                            : AppSpacing.space2,
+                      ),
                   hintText: hintText,
                   hintStyle: hintStyle,
                   suffix: suffix,
                 ),
+                textAlignVertical: (maxLines ?? 1) == 1
+                    ? TextAlignVertical.center
+                    : TextAlignVertical.top,
                 maxLines: maxLines ?? 1,
                 maxLength: maxLengths,
                 onEditingComplete: onEditingComplete,

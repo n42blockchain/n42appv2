@@ -1,5 +1,6 @@
 import 'package:n42_wallet/core/storage/sp_util.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:flutter/material.dart';
 
@@ -76,19 +77,25 @@ class _BrowserSettingState extends State<BrowserSetting> {
                 height: 0.5,
                 indent: 0,
                 endIndent: 0,
-                color: AppColorTokens.of(context).border,
+                color: AppColorTokens.of(context).brandSubtle,
               ),
               if (widget.webViewController != null)
                 InkWell(
                   onTap: () async {
+                    final s = S.of(context);
                     final confirmed = await AppDialog.confirm(
                       context,
-                      title: S.of(context).g_browser_key12,
-                      message: S.of(context).g_ui3_clear_browser_cache_confirm,
+                      title: s.g_browser_key12,
+                      message: s.g_ui3_clear_browser_cache_confirm,
                       danger: true,
                     );
-                    if (!confirmed) return;
+                    if (!confirmed || !mounted) return;
+                    // clearCache removes HTTP / disk / Cache API caches;
+                    // clearLocalStorage removes Web Storage (localStorage).
+                    await widget.webViewController!.clearCache();
                     await widget.webViewController!.clearLocalStorage();
+                    if (!mounted) return;
+                    ToastUtils.showSuccess(s.g_key_191);
                   },
                   child: SizedBox(
                     height: AppTouch.scaled(100),
@@ -111,7 +118,7 @@ class _BrowserSettingState extends State<BrowserSetting> {
                           margin: EdgeInsets.only(right: AppSpacing.space8),
                           child: Icon(
                             Icons.cleaning_services_sharp,
-                            color: AppColorTokens.of(context).textPrimary,
+                            color: AppColorTokens.of(context).brand,
                           ),
                         ),
                       ],

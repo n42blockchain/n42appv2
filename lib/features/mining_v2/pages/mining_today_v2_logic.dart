@@ -90,7 +90,7 @@ mixin _MiningTodayV2LogicMixin on ConsumerState<MiningTodayV2> {
             height: 0.5,
             indent: 0,
             endIndent: 0,
-            color: AppColorTokens.of(context).border,
+            color: AppColorTokens.of(context).brandSubtle,
           ),
           Container(
             constraints: BoxConstraints(maxHeight: 250.0),

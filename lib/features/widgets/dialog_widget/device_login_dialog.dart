@@ -95,7 +95,7 @@ Future<bool?> deviceLoginDialog(
                       ),
                     ),
                   ),
-                  Container(color: AppColorTokens.of(context).border, width: 1),
+                  Container(color: AppColorTokens.of(context).brandSubtle, width: 1),
                   Expanded(
                     child: InkWell(
                       onTap: () {

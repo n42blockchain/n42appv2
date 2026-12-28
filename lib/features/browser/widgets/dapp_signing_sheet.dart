@@ -90,7 +90,7 @@ class DAppSigningSheet extends StatelessWidget {
             ),
           ),
 
-          Divider(height: 1, color: AppColorTokens.of(context).border),
+          Divider(height: 1, color: AppColorTokens.of(context).brandSubtle),
 
           // Scrollable content
           Flexible(
@@ -244,7 +244,7 @@ class DAppSigningSheet extends StatelessWidget {
               color: AppColorTokens.of(context).bgBase,
               border: Border(
                 top: BorderSide(
-                  color: AppColorTokens.of(context).border,
+                  color: AppColorTokens.of(context).brandSubtle,
                   width: 1,
                 ),
               ),

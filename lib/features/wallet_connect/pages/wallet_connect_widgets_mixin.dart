@@ -31,7 +31,7 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
 
   Widget selectChainWidget(WalletConnectProvider connectV2) {
     final mainText = _themeColor(AppThemeKeys.mainTextColor);
-    final divider = _themeColor(AppThemeKeys.dividerColor);
+    final divider = AppColorTokens.of(context).brandSubtle;
 
     return Column(
       children: [
@@ -357,7 +357,7 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
       height: 0.5,
       indent: AppSpacing.space8,
       endIndent: AppSpacing.space8,
-      color: _themeColor(AppThemeKeys.dividerColor),
+      color: AppColorTokens.of(context).brandSubtle,
     );
   }
 

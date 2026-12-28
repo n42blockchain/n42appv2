@@ -312,7 +312,7 @@ class _DexTokenSelectState extends State<DexTokenSelect> {
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
       itemCount: tokens.length,
       separatorBuilder: (_, _) =>
-          Divider(height: 0.5, color: AppColorTokens.of(context).border),
+          Divider(height: 0.5, color: AppColorTokens.of(context).brandSubtle),
       itemBuilder: (context, index) {
         final token = tokens[index];
         return InkWell(

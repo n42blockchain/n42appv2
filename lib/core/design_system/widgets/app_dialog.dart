@@ -93,29 +93,67 @@ class AppDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColorTokens.of(context);
-    return AlertDialog.adaptive(
+    final icon = titleIcon ?? (danger ? Icons.warning_amber_rounded : null);
+    final iconColor = danger ? c.danger : c.brand;
+    final confirmColor = danger ? c.dangerFill : c.brand;
+    final confirmForeground = danger ? Colors.white : c.brandOnTintAt(0);
+    final buttonShape = RoundedRectangleBorder(borderRadius: AppRadius.brLg);
+
+    // Use a Material dialog on every platform: AlertDialog.adaptive turns into
+    // CupertinoAlertDialog on iOS, which ignores the design-system tokens and
+    // renders a grey split-button sheet with theme-independent red/pink text.
+    return AlertDialog(
       scrollable: true,
       backgroundColor: c.bgElevated,
-      shape: RoundedRectangleBorder(borderRadius: AppRadius.brLg),
-      title: titleIcon == null
-          ? Text(
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.sheet),
+        side: BorderSide(color: c.brandSubtle),
+      ),
+      titlePadding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        AppSpacing.space8,
+        AppSpacing.space8,
+        AppSpacing.space2,
+      ),
+      contentPadding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        AppSpacing.space2,
+        AppSpacing.space8,
+        AppSpacing.space8,
+      ),
+      actionsPadding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        0,
+        AppSpacing.space8,
+        AppSpacing.space8,
+      ),
+      buttonPadding: EdgeInsets.zero,
+      title: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          if (icon != null) ...[
+            Container(
+              width: AppSpacing.space12,
+              height: AppSpacing.space12,
+              decoration: BoxDecoration(
+                color: danger ? c.dangerBg : c.brandSubtle,
+                borderRadius: AppRadius.brMd,
+              ),
+              alignment: Alignment.center,
+              child: Icon(icon, color: iconColor, size: 20),
+            ),
+            SizedBox(width: AppSpacing.space4),
+          ],
+          Expanded(
+            child: Text(
               title,
               style: AppTypography.headline.copyWith(color: c.textPrimary),
-            )
-          : Row(
-              children: [
-                Icon(titleIcon, color: c.warning),
-                SizedBox(width: AppSpacing.space4),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: AppTypography.headline.copyWith(
-                      color: c.textPrimary,
-                    ),
-                  ),
-                ),
-              ],
             ),
+          ),
+        ],
+      ),
       content:
           content ??
           (message != null
@@ -126,15 +164,28 @@ class AppDialog extends StatelessWidget {
               : null),
       actions: [
         if (cancelText != null)
-          TextButton(onPressed: onCancel, child: Text(cancelText!)),
+          TextButton(
+            onPressed: onCancel,
+            style: TextButton.styleFrom(
+              backgroundColor: c.brandSubtle,
+              foregroundColor: c.brandOnTint,
+              minimumSize: const Size(0, 44),
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+              shape: buttonShape,
+              textStyle: AppTypography.bodyStrong,
+            ),
+            child: Text(cancelText!),
+          ),
         FilledButton(
           onPressed: onConfirm,
-          style: danger
-              ? FilledButton.styleFrom(
-                  backgroundColor: c.dangerFill,
-                  foregroundColor: Colors.white,
-                )
-              : null,
+          style: FilledButton.styleFrom(
+            backgroundColor: confirmColor,
+            foregroundColor: confirmForeground,
+            minimumSize: const Size(0, 44),
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+            shape: buttonShape,
+            textStyle: AppTypography.bodyStrong,
+          ),
           child: Text(confirmText ?? S.of(context).g_key_78),
         ),
       ],

@@ -30,7 +30,7 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
     final s = S.of(context);
     final divider = Divider(
       height: 1,
-      color: AppColorTokens.of(context).border,
+      color: AppColorTokens.of(context).brandSubtle,
     );
 
     return SingleChildScrollView(

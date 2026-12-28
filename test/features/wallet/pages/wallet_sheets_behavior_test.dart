@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -8,6 +9,7 @@ import 'package:n42_wallet/features/wallet/pages/wallet_backup/backup_one.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_sheets.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/provider/wallet_action_provider.dart';
+import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 
 import '../../../helpers/widget_test_helpers.dart';
 
@@ -75,6 +77,59 @@ void main() {
 
     verifyNever(() => walletProvider.setWalletIndex(any()));
     expect(find.text('Primary'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('address sheet dividers follow style preset accent', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    Color? blueDivider;
+    Color? emeraldDivider;
+    for (final accent in {
+      'blue': const Color(0xFF007AFF),
+      'emerald': const Color(0xFF00A884),
+    }.entries) {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+              S.delegate,
+            ],
+            supportedLocales: S.delegate.supportedLocales,
+            theme: ThemeAdapter.buildLight(accent.value),
+            home: Consumer(
+              builder: (context, ref, _) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  showAddressSheet(context, ref, walletProvider);
+                });
+                return const Scaffold(body: SizedBox.shrink());
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final dividers = tester.widgetList<Divider>(find.byType(Divider)).toList();
+      expect(dividers.length, greaterThanOrEqualTo(2));
+      final c = AppColorTokens.of(tester.element(find.byType(Divider).first));
+      for (final divider in dividers) {
+        expect(divider.color, c.brandSubtle);
+      }
+      if (accent.key == 'blue') {
+        blueDivider = dividers.first.color;
+      } else {
+        emeraldDivider = dividers.first.color;
+      }
+    }
+    expect(blueDivider, isNot(emeraldDivider));
     expect(tester.takeException(), isNull);
   });
 

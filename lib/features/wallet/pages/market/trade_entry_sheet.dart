@@ -305,7 +305,7 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
                 Divider(
                   height: 1,
                   thickness: 0.5,
-                  color: AppColorTokens.of(context).border,
+                  color: AppColorTokens.of(context).brandSubtle,
                 ),
                 ConstrainedBox(
                   constraints: BoxConstraints(maxHeight: 110.0),
@@ -315,7 +315,7 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
                     separatorBuilder: (_, _) => Divider(
                       height: 0.5,
                       thickness: 0.5,
-                      color: AppColorTokens.of(context).border,
+                      color: AppColorTokens.of(context).brandSubtle,
                       indent: AppSpacing.space4,
                     ),
                     itemBuilder: (_, i) {

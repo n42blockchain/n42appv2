@@ -130,7 +130,7 @@ class TxRiskBannerWidget extends StatelessWidget {
               height: 0.5,
               indent: 10.0,
               endIndent: 10.0,
-              color: AppColorTokens.of(context).border,
+              color: AppColorTokens.of(context).brandSubtle,
             ),
             for (final field in analysis.fields)
               _FieldRow(field: field, badgeColor: badgeColor),

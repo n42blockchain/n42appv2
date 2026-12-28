@@ -1,5 +1,4 @@
 import 'package:n42_wallet/core/utils/responsive_utils.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
@@ -66,10 +65,7 @@ class _NFTSheet extends StatelessWidget {
                         border: Border(
                           bottom: BorderSide(
                             width: 0.5,
-                            color: AppColorTokens.resolve(
-                              context,
-                              AppThemeKeys.itemBorderColor.name,
-                            ),
+                            color: AppColorTokens.of(context).brandSubtle,
                           ),
                         ),
                       ),

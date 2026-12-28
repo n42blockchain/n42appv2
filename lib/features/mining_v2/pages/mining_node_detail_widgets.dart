@@ -217,7 +217,7 @@ mixin _MiningNodeDetailWidgets on ConsumerState<MiningNodeDetailPage> {
       height: 1,
       indent: 10.0,
       endIndent: 10.0,
-      color: _themeColor(context, AppThemeKeys.dividerColor),
+      color: AppColorTokens.of(context).brandSubtle,
     );
   }
 

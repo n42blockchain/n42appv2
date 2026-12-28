@@ -8,7 +8,7 @@ extension _CoinItemWidgets on _WalletSearchCoinState {
   Widget coinItemWidget(CoinModel coinInfo, WalletActionProvider waValue) {
     final mainColor = AppColorTokens.of(context).textPrimary;
     final subColor = AppColorTokens.of(context).textSubtitle;
-    final lineColor = AppColorTokens.of(context).border;
+    final lineColor = AppColorTokens.of(context).brandSubtle;
 
     final balance = coinInfo.value;
     final balanceStr = balance >= 1000000000
@@ -195,7 +195,7 @@ extension _CoinItemWidgets on _WalletSearchCoinState {
             children: _history.map((kw) => _historyChip(kw, waValue)).toList(),
           ),
           SizedBox(height: AppSpacing.space4),
-          Divider(height: 1, color: AppColorTokens.of(context).border),
+          Divider(height: 1, color: AppColorTokens.of(context).brandSubtle),
           SizedBox(height: 2.0),
         ],
       ),

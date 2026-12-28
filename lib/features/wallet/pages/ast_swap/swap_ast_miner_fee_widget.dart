@@ -78,7 +78,7 @@ class SwapAstMinerFeeWidget extends StatelessWidget {
     final withDividers = <Widget>[];
     for (var i = 0; i < rows.length; i++) {
       if (i > 0) {
-        withDividers.add(Divider(color: tokens.border, height: 1));
+        withDividers.add(Divider(color: tokens.brandSubtle, height: 1));
       }
       withDividers.add(rows[i]);
     }

@@ -390,7 +390,7 @@ class _WalletChainInfoState extends ConsumerState<WalletChainInfo>
                       0,
                   marketInfo: marketInfo!,
                 ),
-              Divider(height: 1, color: AppColorTokens.of(context).border),
+              Divider(height: 1, color: AppColorTokens.of(context).brandSubtle),
               _buildTransactionHeader(),
               _buildTransactionsWidget(),
             ],

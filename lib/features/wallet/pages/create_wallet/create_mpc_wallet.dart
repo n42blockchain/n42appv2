@@ -304,7 +304,7 @@ class _CreateMpcWalletState extends ConsumerState<CreateMpcWallet> {
         style: OutlinedButton.styleFrom(
           side: BorderSide(
             color: isDisabled
-                ? AppColorTokens.of(context).border
+                ? AppColorTokens.of(context).brand.withValues(alpha: 0.3)
                 : color.withValues(alpha: 0.4),
           ),
           shape: RoundedRectangleBorder(borderRadius: AppRadius.brLg),

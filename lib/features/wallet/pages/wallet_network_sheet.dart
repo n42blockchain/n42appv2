@@ -26,7 +26,10 @@ void showNetworkSheet(BuildContext context, WalletActionProvider walletValue) {
 BoxDecoration _itemBorderDecoration(BuildContext context) {
   return BoxDecoration(
     border: Border(
-      bottom: BorderSide(width: 0.5, color: AppColorTokens.of(context).border),
+      bottom: BorderSide(
+              width: 0.5,
+              color: AppColorTokens.of(context).brandSubtle,
+            ),
     ),
   );
 }
