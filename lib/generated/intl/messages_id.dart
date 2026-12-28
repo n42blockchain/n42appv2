@@ -337,6 +337,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "Login Perangkat Baru",
     ),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "Periksa melalui host RPC lain.",
+    ),
     "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
       "Siarkan transfer bertanda tangan",
     ),
@@ -346,10 +349,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "falcon_check_network": MessageLookupByLibrary.simpleMessage(
       "Periksa dukungan jaringan",
     ),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "Nonce terpakai. Catatan dihapus. Periksa sebelum membayar lagi.",
+    ),
     "falcon_invalid": MessageLookupByLibrary.simpleMessage(
       "Bukti atau tanda tangan tidak valid atau kedaluwarsa",
     ),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "Hanya N42 dengan Falcon aktif. Dana di jaringan lain bisa hilang. Tanpa personal_sign, EIP-712 atau permit.",
+    ),
     "falcon_proof": MessageLookupByLibrary.simpleMessage("Bukti alamat"),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage(
+      "Kirim ulang transaksi bertanda tangan yang sama",
+    ),
     "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
       "Tanda tangani tantangan",
     ),

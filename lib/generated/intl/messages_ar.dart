@@ -336,6 +336,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "تسجيل دخول جهاز جديد",
     ),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "تحقق عبر مضيف RPC آخر.",
+    ),
     "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
       "بث التحويل الموقّع",
     ),
@@ -345,10 +348,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "falcon_check_network": MessageLookupByLibrary.simpleMessage(
       "تحقق من دعم الشبكة",
     ),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "استُخدم Nonce وحُذف السجل. تحقق من الدفع قبل التكرار.",
+    ),
     "falcon_invalid": MessageLookupByLibrary.simpleMessage(
       "الإثبات أو التوقيع غير صالح أو منتهي الصلاحية",
     ),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "استخدم فقط شبكة N42 المفعّل فيها Falcon. قد تفقد الأموال على الشبكات الأخرى. لا دعم لـ personal_sign أو EIP-712 أو permit.",
+    ),
     "falcon_proof": MessageLookupByLibrary.simpleMessage("إثبات العنوان"),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage(
+      "إعادة إرسال المعاملة الموقعة نفسها",
+    ),
     "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
       "توقيع التحدي",
     ),

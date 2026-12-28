@@ -342,6 +342,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "Logowanie z nowego urządzenia",
     ),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "Sprawdź na innym hoście RPC.",
+    ),
     "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
       "Rozgłoś podpisany przelew",
     ),
@@ -351,11 +354,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "falcon_check_network": MessageLookupByLibrary.simpleMessage(
       "Sprawdź obsługę sieci",
     ),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "Nonce wykorzystano. Wpis usunięto. Sprawdź płatność przed ponowieniem.",
+    ),
     "falcon_invalid": MessageLookupByLibrary.simpleMessage(
       "Dowód lub podpis jest nieprawidłowy albo wygasł",
     ),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "Tylko N42 z aktywnym Falcon. Na innych sieciach grozi utrata środków. Brak personal_sign, EIP-712 i permit.",
+    ),
     "falcon_proof": MessageLookupByLibrary.simpleMessage(
       "Dowód kontroli adresu",
+    ),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage(
+      "Wyślij ponownie tę samą podpisaną transakcję",
     ),
     "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
       "Podpisz wyzwanie",

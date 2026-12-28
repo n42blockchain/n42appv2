@@ -319,13 +319,23 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_dismiss": MessageLookupByLibrary.simpleMessage("확인"),
     "device_login_message": m0,
     "device_login_title": MessageLookupByLibrary.simpleMessage("새 기기 로그인"),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "다른 RPC 호스트에서 확인하세요.",
+    ),
     "falcon_broadcast": MessageLookupByLibrary.simpleMessage("서명된 송금 전송"),
     "falcon_challenge": MessageLookupByLibrary.simpleMessage("새 챌린지 (5분)"),
     "falcon_check_network": MessageLookupByLibrary.simpleMessage("네트워크 지원 확인"),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "Nonce 사용됨. 기록이 삭제되었습니다. 재결제 전에 입금을 확인하세요.",
+    ),
     "falcon_invalid": MessageLookupByLibrary.simpleMessage(
       "증명 또는 서명이 유효하지 않거나 만료됨",
     ),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "Falcon이 활성화된 N42 전용입니다. 다른 체인에서는 자산을 잃을 수 있습니다. personal_sign, EIP-712, permit 미지원.",
+    ),
     "falcon_proof": MessageLookupByLibrary.simpleMessage("주소 소유 증명"),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage("동일한 서명 거래 재전송"),
     "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage("챌린지 서명"),
     "falcon_verified": MessageLookupByLibrary.simpleMessage("서명 검증 완료"),
     "falcon_verify_proof": MessageLookupByLibrary.simpleMessage("주소 증명 검증"),

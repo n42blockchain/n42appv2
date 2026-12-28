@@ -336,6 +336,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "Přihlášení nového zařízení",
     ),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "Ověřte přes jiný server RPC.",
+    ),
     "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
       "Odeslat podepsaný převod",
     ),
@@ -345,11 +348,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "falcon_check_network": MessageLookupByLibrary.simpleMessage(
       "Ověřit podporu sítě",
     ),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "Nonce použito. Záznam odstraněn. Před další platbou ověřte výsledek.",
+    ),
     "falcon_invalid": MessageLookupByLibrary.simpleMessage(
       "Neplatný nebo vypršený důkaz či podpis",
     ),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "Pouze N42 s aktivním Falcon. Na jiných sítích hrozí ztráta prostředků. Bez personal_sign, EIP-712 a permit.",
+    ),
     "falcon_proof": MessageLookupByLibrary.simpleMessage(
       "Důkaz vlastnictví adresy",
+    ),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage(
+      "Znovu odeslat stejnou podepsanou transakci",
     ),
     "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
       "Podepsat výzvu",

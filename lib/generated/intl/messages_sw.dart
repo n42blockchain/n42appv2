@@ -340,6 +340,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "Kuingia kwa Kifaa Kipya",
     ),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "Thibitisha kupitia seva nyingine ya RPC.",
+    ),
     "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
       "Tangaza uhamisho uliosainiwa",
     ),
@@ -349,11 +352,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "falcon_check_network": MessageLookupByLibrary.simpleMessage(
       "Angalia usaidizi wa mtandao",
     ),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "Nonce imetumika. Rekodi imefutwa. Hakikisha kabla ya kulipa tena.",
+    ),
     "falcon_invalid": MessageLookupByLibrary.simpleMessage(
       "Uthibitisho au sahihi si halali au imeisha muda",
     ),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "Tumia N42 yenye Falcon pekee. Unaweza kupoteza fedha kwenye mitandao mingine. Hakuna personal_sign, EIP-712 au permit.",
+    ),
     "falcon_proof": MessageLookupByLibrary.simpleMessage(
       "Uthibitisho wa anwani",
+    ),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage(
+      "Tuma tena muamala uleule uliotiwa saini",
     ),
     "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
       "Saini changamoto",

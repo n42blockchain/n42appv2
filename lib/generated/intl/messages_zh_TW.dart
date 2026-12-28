@@ -314,11 +314,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_dismiss": MessageLookupByLibrary.simpleMessage("知道了"),
     "device_login_message": m0,
     "device_login_title": MessageLookupByLibrary.simpleMessage("新裝置登入"),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "請使用不同主機的 RPC 再次核對。",
+    ),
     "falcon_broadcast": MessageLookupByLibrary.simpleMessage("廣播已簽署的轉帳"),
     "falcon_challenge": MessageLookupByLibrary.simpleMessage("產生驗證碼（5 分鐘）"),
     "falcon_check_network": MessageLookupByLibrary.simpleMessage("檢查網路支援"),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "Nonce 已使用，記錄已清除。再次付款前請核實入帳情況。",
+    ),
     "falcon_invalid": MessageLookupByLibrary.simpleMessage("證明或簽名無效或已過期"),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "僅限啟用 Falcon 的 N42 網路。其他鏈轉入的資產可能無法取回。不支援 personal_sign、EIP-712 或 permit。",
+    ),
     "falcon_proof": MessageLookupByLibrary.simpleMessage("地址所有權證明"),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage("重送同一筆已簽署交易"),
     "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage("簽署驗證碼"),
     "falcon_verified": MessageLookupByLibrary.simpleMessage("簽名驗證成功"),
     "falcon_verify_proof": MessageLookupByLibrary.simpleMessage("驗證地址證明"),

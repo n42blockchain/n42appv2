@@ -338,6 +338,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "Yeni Cihaz Girişi",
     ),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "Farklı bir RPC sunucusuyla doğrulayın.",
+    ),
     "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
       "İmzalı transferi yayınla",
     ),
@@ -347,11 +350,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "falcon_check_network": MessageLookupByLibrary.simpleMessage(
       "Ağ desteğini kontrol et",
     ),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "Nonce kullanıldı. Kayıt silindi. Yeniden ödemeden önce kontrol edin.",
+    ),
     "falcon_invalid": MessageLookupByLibrary.simpleMessage(
       "Kanıt veya imza geçersiz ya da süresi dolmuş",
     ),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "Yalnızca Falcon etkin N42 kullanın. Diğer ağlarda fonlar kaybolabilir. personal_sign, EIP-712 ve permit desteklenmez.",
+    ),
     "falcon_proof": MessageLookupByLibrary.simpleMessage(
       "Adres sahipliği kanıtı",
+    ),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage(
+      "Aynı imzalı işlemi tekrar gönder",
     ),
     "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
       "Sınamayı imzala",

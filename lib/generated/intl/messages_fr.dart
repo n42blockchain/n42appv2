@@ -342,6 +342,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "Nouvelle connexion",
     ),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "Vérifiez via un autre hôte RPC.",
+    ),
     "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
       "Diffuser le transfert signé",
     ),
@@ -351,11 +354,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "falcon_check_network": MessageLookupByLibrary.simpleMessage(
       "Vérifier la compatibilité du réseau",
     ),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "Nonce utilisé. Enregistrement effacé. Vérifiez le paiement avant de payer à nouveau.",
+    ),
     "falcon_invalid": MessageLookupByLibrary.simpleMessage(
       "Preuve ou signature invalide ou expirée",
     ),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "Utilisez uniquement N42 avec Falcon activé. Risque de perte sur les autres réseaux. Pas de personal_sign, EIP-712 ou permit.",
+    ),
     "falcon_proof": MessageLookupByLibrary.simpleMessage(
       "Preuve de contrôle de l’adresse",
+    ),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage(
+      "Renvoyer la même transaction signée",
     ),
     "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
       "Signer le défi",

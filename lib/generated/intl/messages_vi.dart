@@ -336,6 +336,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "Đăng nhập thiết bị mới",
     ),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "Kiểm tra qua máy chủ RPC khác.",
+    ),
     "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
       "Phát giao dịch đã ký",
     ),
@@ -345,11 +348,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "falcon_check_network": MessageLookupByLibrary.simpleMessage(
       "Kiểm tra hỗ trợ mạng",
     ),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "Nonce đã dùng. Đã xóa bản ghi. Kiểm tra trước khi thanh toán lại.",
+    ),
     "falcon_invalid": MessageLookupByLibrary.simpleMessage(
       "Bằng chứng hoặc chữ ký không hợp lệ hoặc đã hết hạn",
     ),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "Chỉ dùng N42 đã bật Falcon. Có thể mất tiền trên mạng khác. Không hỗ trợ personal_sign, EIP-712 hoặc permit.",
+    ),
     "falcon_proof": MessageLookupByLibrary.simpleMessage(
       "Bằng chứng sở hữu địa chỉ",
+    ),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage(
+      "Gửi lại đúng giao dịch đã ký",
     ),
     "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
       "Ký thử thách",

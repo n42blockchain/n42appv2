@@ -16313,6 +16313,46 @@ class S {
     );
   }
 
+  /// `Only use Falcon-enabled N42. Funds sent here on other chains may be lost. No personal_sign, EIP-712 or permit.`
+  String get falcon_limits {
+    return Intl.message(
+      'Only use Falcon-enabled N42. Funds sent here on other chains may be lost. No personal_sign, EIP-712 or permit.',
+      name: 'falcon_limits',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Resend identical signed transaction`
+  String get falcon_replay {
+    return Intl.message(
+      'Resend identical signed transaction',
+      name: 'falcon_replay',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Check again with a different RPC host.`
+  String get falcon_alternate {
+    return Intl.message(
+      'Check again with a different RPC host.',
+      name: 'falcon_alternate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nonce used. Record cleared. Verify payment before paying again.`
+  String get falcon_consumed {
+    return Intl.message(
+      'Nonce used. Record cleared. Verify payment before paying again.',
+      name: 'falcon_consumed',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Address proof`
   String get falcon_proof {
     return Intl.message(
