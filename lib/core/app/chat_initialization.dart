@@ -30,6 +30,21 @@ import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
 import 'package:n42_wallet/main.dart' show globalProviderContainer;
 import 'package:n42_chat/n42_chat.dart';
 
+/// 宿主接管 chat 外观期间，阻止 chat 内部保存外观设置（如切换气泡样式/字体）
+/// 时用自存 themeMode 覆盖宿主下发的明暗模式。兼容尚未加入保存守卫的 chat 版本；
+/// chat 侧修复后，正常路径下不会触发纠正。
+void _enforceHostThemeForChat(ThemeMode mode) {
+  if (!N42Chat.hostControlsAppearance) return;
+  try {
+    final hostTheme = globalProviderContainer.read(themeModeProvider);
+    if (mode != hostTheme) {
+      N42Chat.setThemeMode(hostTheme);
+    }
+  } on Error {
+    // 宿主容器尚未就绪（late 初始化错误）；初始化完成后会主动下发宿主主题。
+  }
+}
+
 /// Mixin that handles N42Chat initialization, deep link routing,
 /// and auth status synchronization for the main app widget.
 mixin ChatInitializationMixin<T extends ConsumerStatefulWidget>
@@ -42,6 +57,7 @@ mixin ChatInitializationMixin<T extends ConsumerStatefulWidget>
   AuthStatus? _lastChatAuthStatus;
   String? _lastChatWalletStorageUuid;
   bool _localeListenerRegistered = false;
+  bool _hostThemeListenerRegistered = false;
 
   /// Exposed for deterministic host-routing tests; production reads N42Chat.
   @visibleForTesting
@@ -50,6 +66,14 @@ mixin ChatInitializationMixin<T extends ConsumerStatefulWidget>
   /// Exposed for deterministic host-routing tests; production reads N42Chat.
   @visibleForTesting
   bool get chatIsLoggedIn => N42Chat.isLoggedIn;
+
+  /// Register the host-theme authority guard during initialization.
+  @visibleForTesting
+  void registerHostThemeGuard() {
+    if (_hostThemeListenerRegistered) return;
+    _hostThemeListenerRegistered = true;
+    N42Chat.addThemeListener(_enforceHostThemeForChat);
+  }
 
   /// Initialize N42Chat module (runs in background, does not block UI).
   Future<void> initN42Chat() async {
@@ -333,6 +357,7 @@ mixin ChatInitializationMixin<T extends ConsumerStatefulWidget>
       N42Chat.hostControlsAppearance = true;
       final currentTheme = globalProviderContainer.read(themeModeProvider);
       N42Chat.setThemeMode(currentTheme);
+      registerHostThemeGuard();
 
       final currentLocale = globalProviderContainer.read(localeProvider);
       N42Chat.setLocale(currentLocale);

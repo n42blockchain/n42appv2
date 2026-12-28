@@ -717,4 +717,26 @@ void main() {
     expect(host.ssoRoutes, [callback, callback]);
     expect(host.ssoLogins, ['https://matrix.example.org|queued-token']);
   });
+
+  testWidgets('chat theme deviation is corrected back to host theme', (
+    tester,
+  ) async {
+    final host = await mount(tester);
+    addTearDown(() => N42Chat.hostControlsAppearance = false);
+    app.globalProviderContainer.read(themeModeProvider.notifier).setTheme(
+      ThemeMode.light,
+    );
+    N42Chat.hostControlsAppearance = true;
+    N42Chat.setThemeMode(ThemeMode.light);
+    host.registerHostThemeGuard();
+
+    // Simulate chat saving appearance settings with a stale themeMode.
+    N42Chat.setThemeMode(ThemeMode.dark);
+
+    expect(N42Chat.themeMode, ThemeMode.light);
+    expect(
+      app.globalProviderContainer.read(themeModeProvider),
+      ThemeMode.light,
+    );
+  });
 }
