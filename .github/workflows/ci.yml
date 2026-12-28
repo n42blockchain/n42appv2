@@ -476,7 +476,7 @@ jobs:
           WALLET_CORE_USER: ${{ secrets.WALLET_CORE_USER || github.actor }}
           WALLET_CORE_KEY: ${{ secrets.WALLET_CORE_KEY || github.token }}
         run: |
-          flutter build apk --no-pub --debug 2>&1 | tee android_build.txt
+          flutter build apk --debug 2>&1 | tee android_build.txt
           
           # 获取 APK 大小
           APK_SIZE=$(ls -lh build/app/outputs/flutter-apk/app-debug.apk | awk '{print $5}')
@@ -522,7 +522,7 @@ jobs:
         run: |
           IOS_SDK_VERSION="$(xcrun --sdk iphoneos --show-sdk-version)"
           test "${IOS_SDK_VERSION%%.*}" -ge 26
-          flutter build ios --no-pub --no-codesign --release 2>&1 | tee ios_build.txt
+          flutter build ios --no-codesign --release 2>&1 | tee ios_build.txt
           
           echo "## 🍎 iOS Build" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY

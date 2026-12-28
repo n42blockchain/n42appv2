@@ -89,8 +89,8 @@ if sys.argv[1:3] in [["build", "apk"], ["build", "appbundle"]]:
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.pubspec.read_bytes(), before)
         self.assertEqual(self.commands(), [['pub', 'get', '--enforce-lockfile'],
-                                          ['build', 'appbundle', '--release', '--no-pub'],
-                                          ['build', 'apk', '--release', '--no-pub']])
+                                          ['build', 'appbundle', '--release'],
+                                          ['build', 'apk', '--release']])
 
     def test_release_records_actual_packaged_capabilities(self):
         result = self.run_build('android')
@@ -163,7 +163,7 @@ if sys.argv[1:3] in [["build", "apk"], ["build", "appbundle"]]:
         self.assertTrue((self.root / 'models-prepared').is_file())
         self.assertEqual(self.commands()[0], ['pub', 'get', '--enforce-lockfile'])
         command = self.commands()[1]
-        self.assertIn('--no-pub', command)
+        self.assertNotIn('--no-pub', command)
         self.assertEqual(command[:2], ['build', 'ipa'])
         self.assertIn('--release', command)
         self.assertIn('--export-options-plist=ios/ExportOptions-AppStore.plist', command)
