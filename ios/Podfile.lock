@@ -567,8 +567,8 @@ DEPENDENCIES:
   - sqflite_darwin (from `.symlinks/plugins/sqflite_darwin/darwin`)
   - sqflite_sqlcipher (from `.symlinks/plugins/sqflite_sqlcipher/ios`)
   - Torus-fetchNodeDetails (from `NativeDependencies/Torus-fetchNodeDetails.podspec`)
-  - Torus-utils (from `https://github.com/torusresearch/torus-utils-swift.git`, tag `12.0.0`)
-  - TorusSessionManager (from `https://github.com/Web3Auth/session-manager-swift.git`, tag `7.0.1`)
+  - Torus-utils (from `https://github.com/torusresearch/torus-utils-swift.git`, commit `c2c10c7e499e1c6f3b07bd9e7655be56d9153883`)
+  - TorusSessionManager (from `https://github.com/Web3Auth/session-manager-swift.git`, commit `c4a9401e660624269e5367d0f439b647b6a0a419`)
   - TrustWalletCore (from `NativeDependencies/TrustWalletCore.podspec`)
   - twitter_login (from `.symlinks/plugins/twitter_login/ios`)
   - url_launcher_ios (from `.symlinks/plugins/url_launcher_ios/ios`)
@@ -578,7 +578,7 @@ DEPENDENCIES:
   - wakelock_plus (from `.symlinks/plugins/wakelock_plus/ios`)
   - walletconnect_pay (from `.symlinks/plugins/walletconnect_pay/ios`)
   - WalletCoreSwiftProtobuf (from `NativeDependencies/WalletCoreSwiftProtobuf.podspec`)
-  - Web3Auth (from `https://github.com/web3auth/web3auth-swift-sdk.git`, tag `13.1.1`)
+  - Web3Auth (from `https://github.com/web3auth/web3auth-swift-sdk.git`, commit `3e4049ea167cf40b331e2165362f7f363de9edcc`)
   - web3auth_flutter (from `.symlinks/plugins/web3auth_flutter/ios`)
   - webview_flutter_wkwebview (from `.symlinks/plugins/webview_flutter_wkwebview/darwin`)
 
@@ -775,11 +775,11 @@ EXTERNAL SOURCES:
   Torus-fetchNodeDetails:
     :podspec: NativeDependencies/Torus-fetchNodeDetails.podspec
   Torus-utils:
+    :commit: c2c10c7e499e1c6f3b07bd9e7655be56d9153883
     :git: https://github.com/torusresearch/torus-utils-swift.git
-    :tag: 12.0.0
   TorusSessionManager:
+    :commit: c4a9401e660624269e5367d0f439b647b6a0a419
     :git: https://github.com/Web3Auth/session-manager-swift.git
-    :tag: 7.0.1
   TrustWalletCore:
     :podspec: NativeDependencies/TrustWalletCore.podspec
   twitter_login:
@@ -799,8 +799,8 @@ EXTERNAL SOURCES:
   WalletCoreSwiftProtobuf:
     :podspec: NativeDependencies/WalletCoreSwiftProtobuf.podspec
   Web3Auth:
+    :commit: 3e4049ea167cf40b331e2165362f7f363de9edcc
     :git: https://github.com/web3auth/web3auth-swift-sdk.git
-    :tag: 13.1.1
   web3auth_flutter:
     :path: ".symlinks/plugins/web3auth_flutter/ios"
   webview_flutter_wkwebview:
@@ -808,14 +808,14 @@ EXTERNAL SOURCES:
 
 CHECKOUT OPTIONS:
   Torus-utils:
+    :commit: c2c10c7e499e1c6f3b07bd9e7655be56d9153883
     :git: https://github.com/torusresearch/torus-utils-swift.git
-    :tag: 12.0.0
   TorusSessionManager:
+    :commit: c4a9401e660624269e5367d0f439b647b6a0a419
     :git: https://github.com/Web3Auth/session-manager-swift.git
-    :tag: 7.0.1
   Web3Auth:
+    :commit: 3e4049ea167cf40b331e2165362f7f363de9edcc
     :git: https://github.com/web3auth/web3auth-swift-sdk.git
-    :tag: 13.1.1
 
 SPEC CHECKSUMS:
   AnalyticsSwiftCocoapod: cc3e4d4e381a080c89a6f5f56845577c298bc627
@@ -931,7 +931,7 @@ SPEC CHECKSUMS:
   sqflite_sqlcipher: 8e5bdaae6b2c254f8a277a564f07bc4e2a8642a3
   SQLCipher: eb79c64049cb002b4e9fcb30edb7979bf4706dfc
   SSZipArchive: 8a6ee5677c8e304bebc109e39cf0da91ccef22ea
-  Torus-fetchNodeDetails: 7c4c192d3b97b1ab2573e53093765c49a51c148a
+  Torus-fetchNodeDetails: e8182fc70f793c3ffc9a5b36824257d102262d1d
   Torus-utils: 067466c4a9d5a0c4c74c2c15af5606c1819af117
   TorusSessionManager: c790d0dbc86b6499afeed947ef92b645463ccd6c
   TrustWalletCore: c05b00e10156e6b4e927fee1ec5b53ec4086001c
@@ -950,6 +950,6 @@ SPEC CHECKSUMS:
   WechatOpenSDK-XCFramework: 996f8fe4f5ca9d75529546f7246da459ef31aa0d
   YttriumWrapper: 64983f0edbf609b800ac3074010224fc5341aaeb
 
-PODFILE CHECKSUM: 8c66a18a419f6b45ee109bb47323bab8aff461ff
+PODFILE CHECKSUM: 35b1efbf365b468a19ef2c380ca354f75ec21fee
 
 COCOAPODS: 1.17.0

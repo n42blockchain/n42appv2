@@ -34,10 +34,10 @@ target 'Runner' do
   # Upstream 4.11.2 is distributed as checksum-pinned XCFramework assets.
   pod 'WalletCoreSwiftProtobuf', :podspec => 'NativeDependencies/WalletCoreSwiftProtobuf.podspec'
   pod 'TrustWalletCore', :podspec => 'NativeDependencies/TrustWalletCore.podspec'
-  pod 'Web3Auth', :git => 'https://github.com/web3auth/web3auth-swift-sdk.git', :tag => '13.1.1'
-  pod 'TorusSessionManager', :git => 'https://github.com/Web3Auth/session-manager-swift.git', :tag => '7.0.1'
+  pod 'Web3Auth', :git => 'https://github.com/web3auth/web3auth-swift-sdk.git', :commit => '3e4049ea167cf40b331e2165362f7f363de9edcc'  # 13.1.1
+  pod 'TorusSessionManager', :git => 'https://github.com/Web3Auth/session-manager-swift.git', :commit => 'c4a9401e660624269e5367d0f439b647b6a0a419'  # 7.0.1
   pod 'Torus-fetchNodeDetails', :podspec => 'NativeDependencies/Torus-fetchNodeDetails.podspec'
-  pod 'Torus-utils', :git => 'https://github.com/torusresearch/torus-utils-swift.git', :tag => '12.0.0'
+  pod 'Torus-utils', :git => 'https://github.com/torusresearch/torus-utils-swift.git', :commit => 'c2c10c7e499e1c6f3b07bd9e7655be56d9153883'  # 12.0.0
   # Same upstream MLKit versions, repackaged with arm64 simulator slices.
   pod 'MLImage', :podspec => 'NativeDependencies/MLKitSimulator/MLImage.podspec.json'
   pod 'MLKitCommon', :podspec => 'NativeDependencies/MLKitSimulator/MLKitCommon.podspec.json'
