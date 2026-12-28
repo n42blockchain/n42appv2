@@ -34,9 +34,11 @@ class _FalconPageState extends State<FalconPage> {
   bool backupVerified = false;
   bool libraryUnavailable = false;
   bool busy = false;
+  bool showAlternate = false;
   final fields = <String, TextEditingController>{
     for (final entry in {
       'rpc': 'https://rpc.n42.world',
+      'rpc2': '',
       'chainId': '94',
       'recipient': '',
       'valueWei': '',
@@ -305,22 +307,76 @@ class _FalconPageState extends State<FalconPage> {
     }
   }
 
+  Future<void> fillFees() async {
+    final sender = FalconExchange.address(publicKey!);
+    final quote = await FalconNetwork.endpoint(fields['rpc']!.text)
+        .suggest(chain, sender);
+    if (!mounted || !widget.isOwnerCurrent()) return;
+    fields['nonce']!.text = quote.nonce.toString();
+    fields['tipCap']!.text = quote.tip.toString();
+    fields['feeCap']!.text = quote.cap.toString();
+  }
+
+  Future<void> recoverTransfer(String sender, {String? expectedHash}) async {
+    final id = chain;
+    final endpoint = fields['rpc']!.text.trim();
+    final network = FalconNetwork.endpoint(endpoint);
+    final other = fields['rpc2']!.text.trim();
+    final l = S.of(context);
+    final result = await network.reconcileAccount(
+      id,
+      sender,
+      expectedHash: expectedHash,
+      alternate:
+          other.isEmpty || Uri.parse(other).host == Uri.parse(endpoint).host
+          ? null
+          : FalconNetwork.endpoint(other),
+      approveReplay: (hash, nonce) async {
+        final record = await network.pendingAccount(id, sender);
+        if (!mounted ||
+            !widget.isOwnerCurrent() ||
+            record == null ||
+            record['hash'] != hash) {
+          return false;
+        }
+        return review(l.falcon_replay, {
+          'rpc': endpoint,
+          'chainId': '$id',
+          'sender': sender,
+          'recipient': record['recipient'] as String,
+          'valueWei': record['valueWei'] as String,
+          'nonce': '$nonce',
+          'hash': hash,
+        }, l.falcon_broadcast);
+      },
+    );
+    if (!mounted || !widget.isOwnerCurrent()) return;
+    setState(() {
+      showAlternate =
+          result == 'checkAlternate' || (showAlternate && result == 'pending');
+      output = switch (result) {
+        'nonceUsed' => l.falcon_consumed,
+        'checkAlternate' => l.falcon_alternate,
+        'rebroadcast' => l.g_tx_status_unconfirmed_hint,
+        _ => result,
+      };
+      if (!showAlternate) fields['rpc2']!.clear();
+    });
+  }
+
   Future<void> queryImported() async {
     final signed = FalconExchange.verifyTransfer(signedInput, vault!.crypto);
     final tx = signed.tx;
     if (tx.chainId != chain || tx.sender != expectedSender) {
       throw const FormatException();
     }
-    final state = await FalconNetwork.endpoint(fields['rpc']!.text)
-        .reconcileAccount(
-          chain,
-          tx.sender,
-          expectedHash: bytesToHex(
-            keccak256(tx.encodeSigned(signed.signature)),
-            include0x: true,
-          ),
-        );
-    if (mounted && widget.isOwnerCurrent()) setState(() => output = state);
+    await recoverTransfer(
+      tx.sender,
+      expectedHash: bytesToHex(
+        keccak256(tx.encodeSigned(signed.signature)),
+        include0x: true,
+      ),
+    );
   }
 
   Widget exchangeControls(S l) => ExpansionTile(
@@ -405,14 +461,15 @@ class _FalconPageState extends State<FalconPage> {
       return BigInt.parse(s);
     }
 
-    if (recover) {
-      final network = FalconNetwork.endpoint(fields['rpc']!.text);
-      final sender = FalconExchange.address(key);
-      final state = await network.reconcileAccount(number('chainId'), sender);
-      if (mounted && widget.isOwnerCurrent()) {
-        setState(() => output = state);
-      }
-      return;
+    if (recover) return recoverTransfer(FalconExchange.address(key));
+    if (send &&
+        [
+          'nonce',
+          'tipCap',
+          'feeCap',
+        ].every((name) => fields[name]!.text.isEmpty)) {
+      await fillFees();
+      if (!mounted || !widget.isOwnerCurrent()) return;
     }
     final tx = FalconTransaction(
       chainId: number('chainId'),
@@ -477,6 +534,7 @@ class _FalconPageState extends State<FalconPage> {
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              Text(S.of(context).falcon_limits),
               Text(S.of(context).g_ui3_falcon_notice),
               if (libraryUnavailable)
                 Text(S.of(context).g_ui3_falcon_library_unavailable),
@@ -521,6 +579,7 @@ class _FalconPageState extends State<FalconPage> {
               ],
               for (final name in [
                 'rpc',
+                if (showAlternate) 'rpc2',
                 'chainId',
                 'recipient',
                 'valueWei',
@@ -538,6 +597,15 @@ class _FalconPageState extends State<FalconPage> {
                   decoration: InputDecoration(labelText: name),
                   enabled: !busy,
                 ),
+              TextButton.icon(
+                onPressed: busy || publicKey == null
+                    ? null
+                    : () => run(fillFees),
+                icon: const Icon(Icons.refresh),
+                label: Text(
+                  'Nonce + ${S.of(context).g_key_gas_priority_fee} + ${S.of(context).g_key_gas_max_fee}',
+                ),
+              ),
               FilledButton(
                 onPressed: busy || publicKey == null
                     ? null
