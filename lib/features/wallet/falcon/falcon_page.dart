@@ -7,6 +7,7 @@ import 'package:n42_wallet/generated/l10n.dart';
 import 'package:web3dart/web3dart.dart' show bytesToHex, keccak256;
 
 import 'falcon_crypto.dart';
+import 'falcon_exchange.dart';
 import 'falcon_network.dart';
 import 'falcon_transaction.dart';
 import 'falcon_vault.dart';
@@ -212,17 +213,7 @@ class _FalconPageState extends State<FalconPage> {
       return;
     }
     if (mounted && widget.isOwnerCurrent()) {
-      setState(
-        () => output = jsonEncode({
-          'format': 'n42-pq-offline-signature-v1',
-          ...tx.review(),
-          'signature': bytesToHex(signature, include0x: true),
-          'rawTransaction': bytesToHex(
-            tx.encodeSigned(signature),
-            include0x: true,
-          ),
-        }),
-      );
+      setState(() => output = FalconExchange.transfer(tx, signature));
     }
   }
 
