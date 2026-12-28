@@ -59,6 +59,7 @@ fi
 
 # Fetch verified model bundles before changing versions or invoking CocoaPods.
 python3 scripts/prepare_mlkit_resources.py
+flutter pub get --enforce-lockfile
 
 # === Read the canonical version from pubspec.yaml ===
 CURRENT_PUBSPEC=$(grep '^version:' "$PUBSPEC" | sed 's/version: //')
@@ -99,7 +100,7 @@ echo "=== Building iOS archive ==="
 mkdir -p build/release-evidence
 python3 scripts/release/wallet_capability_manifest.py --output build/release-evidence/wallet-ipa-source.json
 flutter build ipa \
-  --release \
+  --no-pub --release \
   --export-options-plist=ios/ExportOptions-AppStore.plist \
   --build-name="$CURRENT_BUILD_NAME" \
   --build-number="$CURRENT_BUILD_NUMBER" \

@@ -37,11 +37,11 @@ flutter pub get --enforce-lockfile
 mkdir -p build/release-evidence
 python3 scripts/release/wallet_capability_manifest.py --output build/release-evidence/wallet-source.json
 build_apk() {
-  flutter build apk --release ${BUILD_ARGS[@]+"${BUILD_ARGS[@]}"}
+  flutter build apk --release --no-pub ${BUILD_ARGS[@]+"${BUILD_ARGS[@]}"}
   python3 scripts/release/wallet_capability_manifest.py --artifact build/app/outputs/flutter-apk/app-release.apk --require-source build/release-evidence/wallet-source.json --output build/release-evidence/wallet-apk.json
 }
 build_aab() {
-  flutter build appbundle --release ${BUILD_ARGS[@]+"${BUILD_ARGS[@]}"}
+  flutter build appbundle --release --no-pub ${BUILD_ARGS[@]+"${BUILD_ARGS[@]}"}
   python3 scripts/release/wallet_capability_manifest.py --artifact build/app/outputs/bundle/release/app-release.aab --require-source build/release-evidence/wallet-source.json --output build/release-evidence/wallet-aab.json
 }
 build_ipa() {
