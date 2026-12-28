@@ -4,12 +4,12 @@ set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
 root=$PWD
-rev=2d7e88b63f9c13fe886bbd22090ed414bc606732
+rev=b039d7414dee6505f81e18bee123b2eb1cd688f9
 work=$(mktemp -d)
 export N42_TEST_DIR="$work"
 trap 'rm -rf "$work"' EXIT
 git -C "${1:-../N42-rs}" archive "$rev" | tar -xf - -C "$work"
-git -C "$work" apply --unidiff-zero "$root/scripts/falcon_interop/loopback.patch"
+git -C "$work" apply "$root/scripts/falcon_interop/loopback.patch"
 host=$(rustc -vV | awk '/^host:/{print $2}')
 case "$(uname -s)" in
   Darwin) ext=dylib ;;
@@ -24,7 +24,7 @@ cargo build --release --locked --target "$host" --manifest-path rust/n42_pq/Carg
   dart --packages="$root/.dart_tool/package_config.json" "$root/scripts/falcon_interop/create_fixture.dart"
   export VERGEN_GIT_SHA="$rev" VERGEN_GIT_DIRTY=true VERGEN_GIT_DESCRIBE=wallet-local-e2e
   export CARGO_PROFILE_TEST_DEBUG=0
-  cargo test --locked -p n42-testing test_falcon_transfer__is_mined_and_typed_0x05
+  cargo test --locked -p n42-testing test_wallet_falcon_loopback
 ) &
 node=$!
 until [[ -s "$work/endpoint" ]]; do

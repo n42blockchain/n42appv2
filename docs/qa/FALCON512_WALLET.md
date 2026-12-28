@@ -98,17 +98,17 @@ N42/Falcon-512/address-proof/v1
 ## Client interoperability and operator request · 2026-12-28
 
 Run from the wallet root after Flutter setup with Go, Cargo and both client
-repositories available. The script extracts pinned experimental revisions
-into a temporary directory. Omit the Rust path for Go-only chain testing.
+repositories available. The script extracts N42-gov5 `1a3837b5` and
+N42-rs `b039d741` into a temporary directory. Omit the Rust path for
+Go-only chain testing.
 
 ```sh
 bash scripts/test_falcon_interop.sh ../N42-gov5 ../N42-rs
 ```
 
-Local run passed 39 wallet tests and three Rust client tests. Go verified a
-fresh address proof and executed the same signed transaction checked by Rust.
-The isolated state credited 123456789 wei, consumed 21000 gas, advanced the
-nonce to 1 and rejected replay. The Go test is in-process.
+Go verifies a fresh address proof and executes the same signed transaction
+checked by Rust. The isolated state must credit 123456789 wei, consume
+21000 gas, advance the nonce to 1 and reject replay. The Go test is in-process.
 
 ### Single-node HTTP test
 
@@ -116,12 +116,14 @@ nonce to 1 and rejected replay. The Go test is in-process.
 bash scripts/test_falcon_loopback.sh ../N42-rs
 ```
 
-This optional test builds an isolated copy of N42-rs at 2d7e88b using its
+This optional test builds an isolated copy of N42-rs at `b039d741` using its
 Cargo lockfile and the pinned node test patch. Set CARGO_TARGET_DIR to a
 dedicated absolute cache directory to reuse dependencies. The patch registers
 the same capability handler as the pinned node binary and funds a fresh
-wallet address at genesis on the local test chain (1142). The Flutter test
-uses real HTTP on loopback, real native signing and mocked device storage.
+wallet address at genesis on the local test chain (1142). The wallet test
+sets `config.pqTxBlock` to 0 and leaves the upstream height-2 test intact.
+The Flutter test uses real HTTP on loopback, real native signing and
+mocked device storage.
 It requests nonce and fee suggestions, sends a pre-signed transfer with
 fixed test fees, verifies the returned hash, waits for 12 canonical blocks,
 then checks a type 0x5 success receipt, nonce, balance and pending cleanup.
@@ -143,8 +145,8 @@ until a compatible endpoint is confirmed. Do not fall back to ECDSA.
 
 - Supply an isolated test network, HTTPS RPC, genesis hash, unique chain ID,
   activation schedule, faucet and both client revisions. Align all validators.
-  For a fresh Rust test genesis use config.pqTx=true. For Go configure
-  pqTxBlock at or after London, aligned with the other client's activation.
+  Set `config.pqTxBlock` to the same numeric activation height on both
+  clients at or after London. Use 0 for a local genesis with London active.
   Do not change an existing genesis. Confirm fork rules and gas pricing.
 - Return the following capability result with CHAIN_ID replaced by the
   actual hex quantity returned by eth_chainId.
