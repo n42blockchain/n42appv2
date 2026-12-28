@@ -78,6 +78,12 @@ void main() {
       bool verify(BigInt chain, String address, String nonce) =>
           FalconExchange.verifyProof(proof, crypto, chain, address, nonce);
       expect(verify(tx.chainId, tx.sender, challenge), isTrue);
+      final out = Platform.environment['N42_FALCON_PUBLIC_FIXTURE'];
+      if (out != null) {
+        File('$out.proof').writeAsStringSync(
+          jsonEncode({'challenge': challenge, 'proof': jsonDecode(proof)}),
+        );
+      }
       expect(verify(tx.chainId, tx.recipient, challenge), isFalse);
       expect(verify(BigInt.one, tx.sender, challenge), isFalse);
       expect(

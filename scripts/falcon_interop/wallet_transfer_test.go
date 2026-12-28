@@ -3,6 +3,10 @@ package internal
 
 import (
 	"encoding/json"
+	"math/big"
+	"os"
+	"testing"
+
 	"github.com/holiman/uint256"
 	"github.com/n42blockchain/N42/common"
 	"github.com/n42blockchain/N42/common/block"
@@ -10,12 +14,10 @@ import (
 	"github.com/n42blockchain/N42/common/transaction"
 	"github.com/n42blockchain/N42/common/types"
 	"github.com/n42blockchain/N42/crypto"
+	"github.com/n42blockchain/N42/crypto/falcon"
 	"github.com/n42blockchain/N42/internal/vm"
 	"github.com/n42blockchain/N42/lib/kv/memdb"
 	"github.com/n42blockchain/N42/modules/state"
-	"math/big"
-	"os"
-	"testing"
 )
 
 func TestWalletFalconExecution(t *testing.T) {
@@ -39,6 +41,28 @@ func TestWalletFalconExecution(t *testing.T) {
 	if err != nil || sender != types.HexToAddress(input.Sender) {
 		t.Fatalf("sender: %v", err)
 	}
+	var evidence struct {
+		Challenge string
+		Proof     struct{ Format, PublicKey, Signature string }
+	}
+	proof, err := os.ReadFile("../common/transaction/testdata/falcon512_wallet_v1.json.proof")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = json.Unmarshal(proof, &evidence); err != nil {
+		t.Fatal(err)
+	}
+	rawKey := hexutil.MustDecode(evidence.Proof.PublicKey)
+	pk, err := falcon.PublicKeyFromBytes(rawKey)
+	if err != nil || evidence.Proof.Format != "n42-falcon-address-proof-v1" ||
+		types.BytesToAddress(crypto.Keccak256(rawKey)[12:]) != sender {
+		t.Fatal("wrong proof signer")
+	}
+	digest := crypto.Keccak256([]byte("N42/Falcon-512/address-proof/v1\n94\n" + input.Sender + "\n" + evidence.Challenge))
+	if !falcon.Verify(pk, digest, hexutil.MustDecode(evidence.Proof.Signature)) {
+		t.Fatal("invalid ownership proof")
+	}
+	t.Log("address proof verified")
 	recipient := types.HexToAddress("0x2222222222222222222222222222222222222222")
 	coinbase := types.HexToAddress("0x1111111111111111111111111111111111111111")
 	db := memdb.NewTestDB(t)
@@ -57,7 +81,9 @@ func TestWalletFalconExecution(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if receipt == nil || receipt.Type != 5 || receipt.GasUsed != 21000 || receipt.Status != block.ReceiptStatusSuccessful || receipt.TxHash != crypto.Keccak256Hash(raw) || ibs.GetNonce(sender) != 1 || !ibs.GetBalance(recipient).Eq(uint256.NewInt(123456789)) {
+	if receipt == nil || receipt.Type != 5 || receipt.GasUsed != 21000 ||
+		receipt.Status != block.ReceiptStatusSuccessful || receipt.TxHash != crypto.Keccak256Hash(raw) ||
+		ibs.GetNonce(sender) != 1 || !ibs.GetBalance(recipient).Eq(uint256.NewInt(123456789)) {
 		t.Fatal("receipt, nonce or value mismatch")
 	}
 	if _, err = apply(); err == nil || !ibs.GetBalance(recipient).Eq(uint256.NewInt(123456789)) || ibs.GetNonce(sender) != 1 {
