@@ -30,9 +30,20 @@ value transfers, exact integer wei and an explicit transaction/RPC preview.
 Sending requires an exact `n42_getPQCapabilities` handshake, chain ID, pending
 nonce and sufficient balance. The wallet checks its owner after asynchronous
 steps, verifies the native signature locally, and persists an account-level
-pending record before one broadcast. Timeouts, RPC errors and mismatched hashes
-retain this record. Query the original transaction; do not re-send a payment on
-an unknown result. Canonical receipts need 12 confirmations before the pending
+pending record with raw bytes before broadcast. Timeouts, RPC errors and
+mismatched hashes retain this record. Use Query previous submission. The wallet
+offers the identical bytes for explicit replay only if both receipt and transaction
+are absent and the latest nonce is unchanged. Check balance, network and fees
+if rejection persists. Legacy hash-only records cannot reconstruct the original
+signature. Never create a second payment to resolve an unknown outcome.
+
+If the nonce advanced, enter a second trusted RPC on a different host when
+prompted. Query again. Both must see the spent nonce at a matching block at
+least 12 deep and neither may see the original transfer. Clearing this record
+does not prove payment. Verify with the recipient before another transfer.
+Use independently operated endpoints. Hostnames alone cannot prove independence.
+
+Canonical receipts need 12 confirmations before the pending
 record is cleared. A failed receipt is reported as failed.
 
 Offline exports include the signed raw transaction and its reviewed fields.
@@ -57,8 +68,14 @@ activates compatible chain configuration. See each client's
    minutes. A successful check consumes the local challenge. Expiry is enforced
    by the verifier, not embedded in the signature. This proves possession of a
    key. It grants no payment authority and does not establish a legal identity.
-3. To transfer offline, obtain the chain ID, pending nonce and fees from the
-   intended network. Review the recipient, amount in wei and fee caps before
+3. To send online, enter recipient and amount in wei. Leave nonce and both
+   fee fields empty to fetch all three at review, or use the refresh button.
+   Online sends estimate gas using the actual Falcon sender, recipient, value
+   and empty data. The wallet rechecks the estimate before broadcasting,
+   including imports and replays. Never assume 21000 for a new recipient.
+   The proposed cap is twice the next base fee plus the suggested priority
+   fee. Check the maximum fee in the review. To transfer offline, obtain
+   the chain ID, pending nonce, gas estimate and fees from the intended network. Review the recipient, amount in wei and fee caps before
    signing. Share the exact exported JSON only with the intended broadcaster.
    Anyone with this signed transaction can submit it. Never share a backup.
 4. On the connected device, select the same chain, enter the expected sender
@@ -86,10 +103,35 @@ into a temporary directory. Omit the Rust path for Go-only chain testing.
 bash scripts/test_falcon_interop.sh ../N42-gov5 ../N42-rs
 ```
 
-Local run passed 30 wallet tests and three Rust client tests. Go verified a
+Local run passed 39 wallet tests and three Rust client tests. Go verified a
 fresh address proof and executed the same signed transaction checked by Rust.
 The isolated state credited 123456789 wei, consumed 21000 gas, advanced the
-nonce to 1 and rejected replay. This does not exercise a live RPC relay.
+nonce to 1 and rejected replay. The Go test is in-process.
+
+### Single-node HTTP test
+
+```sh
+bash scripts/test_falcon_loopback.sh ../N42-rs
+```
+
+This optional test builds an isolated copy of N42-rs at 2d7e88b using its
+Cargo lockfile and the pinned node test patch. Set CARGO_TARGET_DIR to a
+dedicated absolute cache directory to reuse dependencies. The patch registers
+the same capability handler as the pinned node binary and funds a fresh
+wallet address at genesis on the local test chain (1142). The Flutter test
+uses real HTTP on loopback, real native signing and mocked device storage.
+It requests nonce and fee suggestions, sends a pre-signed transfer with
+fixed test fees, verifies the returned hash, waits for 12 canonical blocks,
+then checks a type 0x5 success receipt, nonce, balance and pending cleanup.
+The Rust test checks the pool, block, fees and invalid signature rejection.
+It does not change either client checkout or any deployed chain.
+
+The [wallet interface v1](../N42_PQ_WALLET_INTERFACE_V1.md) defines the wire
+format. The app currently exposes native transfers only. Falcon cannot sign
+personal_sign, EIP-712 or permit for ECDSA contracts. Funds sent to the
+same address on unsupported chains may be unrecoverable.
+
+### Operator handoff
 
 The read-only probe of https://rpc.n42.world returned chain ID 0x5e and
 JSON-RPC error -32601 for n42_getPQCapabilities. Keep public sending disabled

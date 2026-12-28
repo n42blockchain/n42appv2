@@ -1,0 +1,98 @@
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -7885,0 +7886 @@
++ "jsonrpsee",
+--- a/crates/n42/n42-testing/Cargo.toml
++++ b/crates/n42/n42-testing/Cargo.toml
+@@ -103,0 +104,2 @@
++
++jsonrpsee = { workspace = true, features = ["server", "macros"] }
+--- a/crates/n42/n42-testing/src/dev.rs
++++ b/crates/n42/n42-testing/src/dev.rs
+@@ -250 +249,0 @@
+-    println!("eth_signer_key={eth_signer_key}");
+@@ -2521,2 +2519,0 @@
+-    use pqcrypto_traits::sign::PublicKey as _;
+-    use n42_tx_types::ALG_FALCON512;
+@@ -2534,3 +2531,5 @@
+-    let (public, secret) = pqcrypto_falcon::falconpadded512::keypair();
+-    let pubkey = alloy_primitives::Bytes::copy_from_slice(public.as_bytes());
+-    let ed_sender = Address::from_slice(&alloy_primitives::keccak256(&pubkey)[12..]);
++    let base = std::path::PathBuf::from(std::env::var("N42_TEST_DIR")?);
++    let fixture: serde_json::Value = serde_json::from_slice(&std::fs::read(base.join("wallet.json"))?)?;
++    let ed_sender: Address = fixture["sender"].as_str().unwrap().parse()?;
++    let recipient: Address = fixture["recipient"].as_str().unwrap().parse()?;
++    assert_eq!(chainspec.chain().id(),1142);
+@@ -2601,0 +2601,16 @@
++        .extend_rpc_modules(move |ctx| {
++            // Registration from the pinned bin/n42/src/main.rs.
++            use reth_provider::ChainSpecProvider;
++            let pq_chain_id = reth_chainspec::EthChainSpec::chain_id(&*ctx.provider().chain_spec());
++            let mut pq_rpc = jsonrpsee::RpcModule::new(());
++            pq_rpc.register_method("n42_getPQCapabilities", move |_, _, _| {
++                Ok::<_, jsonrpsee::types::ErrorObjectOwned>(serde_json::json!({
++                    "protocol": "n42-pq-v1", "transactionType": "0x05",
++                    "algorithm": "Falcon-512", "signatureEncoding": "padded-666",
++                    "publicKeyMode": 0, "chainId": format!("0x{pq_chain_id:x}"),
++                    "enabled": n42_tx_types::pq_tx_enabled(),
++                }))
++            })?;
++            ctx.modules.merge_configured(pq_rpc)?;
++            Ok(())
++        })
+@@ -2608,17 +2623,3 @@
+-    let tx = n42_tx_types::TxFalcon {
+-        chain_id: chainspec.chain().id(),
+-        nonce: 0,
+-        max_priority_fee_per_gas: 1_000_000_000,
+-        max_fee_per_gas: 10_000_000_000,
+-        gas_limit: 21_000,
+-        to: Address::with_last_byte(0x77),
+-        value: U256::from(1_000u64),
+-        input: Default::default(),
+-        access_list: Default::default(),
+-        alg_type: ALG_FALCON512,
+-        pubkey_mode: 0,
+-        pubkey,
+-    }
+-    .sign_falcon(&secret);
+-    let tx_hash = *tx.hash();
+-    let raw = alloy_eips::eip2718::Encodable2718::encoded_2718(&tx);
++    let raw = hex::decode(&fixture["rawTransaction"].as_str().unwrap()[2..])?;
++    let tx_hash = alloy_primitives::keccak256(&raw);
++    println!("wallet signed hash={tx_hash}");
+@@ -2631,2 +2632,8 @@
+-    let submitted = reth_rpc_api::EthApiServer::send_raw_transaction(node.eth_api(), raw.into()).await?;
+-    assert_eq!(submitted, tx_hash, "RPC returns the canonical signed wire hash");
++    let url = node.rpc_server_handle().http_url().unwrap();
++    assert!(url.starts_with("http://127.0.0.1:"));
++    std::fs::write(base.join("url"), url)?;
++    std::fs::rename(base.join("url"), base.join("endpoint"))?;
++    for _ in 0..900 {
++       if reth_transaction_pool::TransactionPool::pool_size(&node.pool).pending==1 {break;}
++       tokio::time::sleep(std::time::Duration::from_millis(100)).await;
++    }
+@@ -2637 +2644 @@
+-    new_block(&node, key, None, &capturing_consensus).await?;
++    new_block(&node, key.clone(), None, &capturing_consensus).await?;
+@@ -2650 +2657 @@
+-    assert_eq!(reth_rpc_api::EthApiServer::balance(node.eth_api(), Address::with_last_byte(0x77), None).await?, U256::from(1_000u64));
++    assert_eq!(reth_rpc_api::EthApiServer::balance(node.eth_api(), recipient, None).await?, U256::from(123456789u64));
+@@ -2653 +2660 @@
+-    let expected_balance = U256::from(10u128.pow(18)) - U256::from(1_000u64) - paid_gas;
++    let expected_balance = U256::from(10u128.pow(18)) - U256::from(123456789u64) - paid_gas;
+@@ -2656,0 +2664,14 @@
++    println!("wallet first block and receipt verified");
++    for h in 2..=12 {
++        tokio::time::sleep(std::time::Duration::from_millis(1020)).await;
++        new_block(&node, key.clone(),None,&capturing_consensus).await?;
++        let hd = node.provider.latest_header()?.unwrap();
++        assert_eq!(hd.number,h);
++        qmdb.on_canonical(hd.hash())?;
++    }
++    println!("wallet mined 12 blocks");
++    for _ in 0..400 {
++        if base.join("confirmed").exists() {break;}
++        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
++    }
++    assert!(base.join("confirmed").exists());
