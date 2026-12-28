@@ -7,7 +7,7 @@
 
 - 接口沿用钱包 `n42appv2` 现有代码（`lib/features/wallet/falcon/`）的格式：签名、编码、能力查询和发送**都不用改**。
 - 目前**还没有任何公开节点启用**。钱包会查到未启用并拒绝发送，这是正确表现，请保留。
-- 建议钱包补三处小改动，见第六节。
+- 钱包有一处**必须改**（gas 不能固定为 21,000），另有三处建议改，见第六节。
 
 ## 二、开关：先查能力，再允许发送
 
@@ -67,15 +67,16 @@
 | accessList | 可为空列表 |
 | sigAlgo、pubKeyMode | 目前都只能是 0 |
 
-- 手续费规则与 EIP-1559（类型 `0x02`）相同。普通转账的 gas 是 21,000，签名和公钥目前不另外收费。
-- 协议已支持合约调用（如 ERC-20 转账），用 `eth_estimateGas` 估算，`from` 填抗量子地址。钱包可以先只开放普通转账。
+- 手续费规则与 EIP-1559（类型 `0x02`）相同。签名和公钥目前不另外收费。
+- **gas 不能固定写 21,000，一律用 `eth_estimateGas` 估算**（`from` 填抗量子地址，并带上 `to`、`value`）。N42 链采用以太坊 Amsterdam 规则：收款地址已存在时是 21,000；收款地址是全新的，要多付一笔建账户的费用，实测约 204,600。gas 给少了，交易照样进区块，但状态是失败：**手续费被扣，钱没有转出**。普通交易（类型 `0x02`）也是同样的规则。
+- 协议已支持合约调用（如 ERC-20 转账），gas 同样估算。钱包可以先只开放普通转账。
 - 整数按 RLP 最短形式编码，不能有前导零。
 
 **对照数据**（公开测试账户，切勿转入资金）：完整的公钥、签名和发送内容见 N42-rs 仓库 `feat/falcon512-transactions` 分支的 `crates/n42/tx-types/tests/testdata/falcon512_wallet_v1.json`。
 
 | 项目 | 值 |
 |---|---|
-| 输入 | chainId 94、nonce 0、tipCap 1、feeCap 2、gas 21000、value 1、to `0x2222222222222222222222222222222222222222` |
+| 输入 | chainId 94、nonce 0、tipCap 1、feeCap 2、gas 21000（仅为对照数据）、value 1、to `0x2222222222222222222222222222222222222222` |
 | 签名摘要 | `0x556cca618a6a8a705a33c40d1f74e59fe4c29651e3c650f2a14fced3912b3dce` |
 | 发送方地址 | `0x8e1fda04fe3442cd9ca8b21b6b76d013cc54e863` |
 
@@ -86,11 +87,12 @@
 | 1 | `n42_getPQCapabilities`、`eth_chainId` | 核对第二节的条件 |
 | 2 | `eth_getTransactionCount(地址, "pending")` | 取 nonce |
 | 3 | `eth_maxPriorityFeePerGas`、`eth_feeHistory` | 给出建议手续费 |
-| 4 | `eth_getBalance(地址, "pending")` | 余额要够 value + gas × feeCap |
-| 5 | 用户确认，设备验证，本机签名并自检 | |
-| 6 | 先保存待确认记录，再调用 `eth_sendRawTransaction` | 返回的哈希要与本机算的一致 |
-| 7 | `eth_getTransactionReceipt(哈希)` | `status` 为 `0x1` 成功，`0x0` 失败 |
-| 8 | `eth_blockNumber`、`eth_getBlockByNumber(高度, false)` | 核对区块哈希，等够 12 个确认；8 秒出块约 1.5 分钟 |
+| 4 | `eth_estimateGas({from, to, value, data})` | 得到 gas；发送前重新估算，不要用旧值 |
+| 5 | `eth_getBalance(地址, "pending")` | 余额要够 value + gas × feeCap |
+| 6 | 用户确认，设备验证，本机签名并自检 | |
+| 7 | 先保存待确认记录，再调用 `eth_sendRawTransaction` | 返回的哈希要与本机算的一致 |
+| 8 | `eth_getTransactionReceipt(哈希)` | `status` 为 `0x1` 成功，`0x0` 失败 |
+| 9 | `eth_blockNumber`、`eth_getBlockByNumber(高度, false)` | 核对区块哈希，等够 12 个确认；8 秒出块约 1.5 分钟 |
 
 `eth_getTransactionByHash` 返回普通类型 `0x02` 的字段，外加四项，且 `type` 为 `"0x5"`：
 
@@ -101,20 +103,24 @@
 - `v`、`r`、`s` 没有意义：可能是 `null`，也可能不出现，请不要依赖。
 - 收据的 `type` 也是 `"0x5"`，其余字段与普通交易相同。
 
-## 六、建议钱包补的三处
+## 六、钱包要改的地方
+
+**必须改：gas 改为估算。** 现在 `falcon_page.dart` 默认填 21,000。照此向全新地址转账会失败，还白付手续费。
+
+**建议改：**
 
 1. **待确认记录里同时保存完整的发送内容（raw）。** 现在只存哈希。如果节点明确拒绝，或交易根本没送到，记录会一直停在"待确认"，这个账户就再也发不出交易。
 2. **按下表处理待确认记录**，不要靠错误文字判断，因为五端的文字不同：
 
    | 查到的情况 | 做法 |
    |---|---|
-   | 有收据 | 按第五节第 7、8 步确认 |
+   | 有收据 | 按第五节第 8、9 步确认 |
    | 没有收据，但 `eth_getTransactionByHash` 查得到 | 继续等 |
    | 都查不到，且账户 `latest` 的 nonce 等于记录的 nonce | **重发同一份 raw**：哈希不变，不会重复付款。若一直被拒，先提示用户检查余额、手续费和网络 |
    | 都查不到，且账户 `latest` 的 nonce 大于记录的 nonce | 多等几个区块并换一个节点再查；仍查不到，说明这个 nonce 已被别的交易用掉，可以清除记录并告知用户 |
 
    绝不要因为超时就用新的 nonce 重新签一笔。
-3. **nonce 和手续费自动填好**（上面第 2、3 步），让用户只填收款地址和金额。
+3. **nonce、手续费和 gas 自动填好**（第五节第 2 至 4 步），让用户只填收款地址和金额。
 
 ## 七、上线顺序
 
