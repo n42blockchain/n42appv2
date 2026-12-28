@@ -336,6 +336,31 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "Přihlášení nového zařízení",
     ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "Odeslat podepsaný převod",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "Nová výzva (5 min)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "Ověřit podporu sítě",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "Neplatný nebo vypršený důkaz či podpis",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage(
+      "Důkaz vlastnictví adresy",
+    ),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "Podepsat výzvu",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage("Podpis ověřen"),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "Ověřit důkaz adresy",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "Ověřit podepsaný převod",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("Soubor"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "Přidat derivační cestu",

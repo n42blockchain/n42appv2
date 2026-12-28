@@ -340,6 +340,33 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "Новий вхід на пристрій",
     ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "Надіслати підписаний переказ",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "Новий запит (5 хв)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "Перевірити підтримку мережі",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "Підтвердження або підпис недійсні чи прострочені",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage(
+      "Підтвердження володіння адресою",
+    ),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "Підписати запит",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "Підпис перевірено",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "Перевірити володіння адресою",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "Перевірити підписаний переказ",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("Файл"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "Додати шлях деривації",

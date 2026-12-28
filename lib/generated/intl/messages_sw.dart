@@ -340,6 +340,33 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "Kuingia kwa Kifaa Kipya",
     ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "Tangaza uhamisho uliosainiwa",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "Changamoto mpya (dakika 5)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "Angalia usaidizi wa mtandao",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "Uthibitisho au sahihi si halali au imeisha muda",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage(
+      "Uthibitisho wa anwani",
+    ),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "Saini changamoto",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "Sahihi imethibitishwa",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "Hakiki uthibitisho wa anwani",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "Hakiki uhamisho uliosainiwa",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("Faili"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "Ongeza njia ya utokaji",

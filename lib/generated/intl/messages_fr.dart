@@ -342,6 +342,33 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "Nouvelle connexion",
     ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "Diffuser le transfert signé",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "Nouveau défi (5 min)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "Vérifier la compatibilité du réseau",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "Preuve ou signature invalide ou expirée",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage(
+      "Preuve de contrôle de l’adresse",
+    ),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "Signer le défi",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "Signature vérifiée",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "Vérifier la preuve",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "Vérifier le transfert signé",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("Fichier"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "Ajouter un chemin de dérivation",

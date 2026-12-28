@@ -343,6 +343,31 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "Neue Geräteanmeldung",
     ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "Signierte Überweisung senden",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "Neue Anfrage (5 Min.)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "Netzwerkunterstützung prüfen",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "Nachweis oder Signatur ungültig oder abgelaufen",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage("Adressnachweis"),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "Anfrage signieren",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "Signatur bestätigt",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "Adressnachweis prüfen",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "Signierte Überweisung prüfen",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("Datei"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "Ableitungspfad hinzufügen",

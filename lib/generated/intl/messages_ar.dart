@@ -336,6 +336,31 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "تسجيل دخول جهاز جديد",
     ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "بث التحويل الموقّع",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "تحدٍ جديد (٥ دقائق)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "تحقق من دعم الشبكة",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "الإثبات أو التوقيع غير صالح أو منتهي الصلاحية",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage("إثبات العنوان"),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "توقيع التحدي",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "تم التحقق من التوقيع",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "تحقق من إثبات العنوان",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "تحقق من التحويل الموقّع",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("ملف"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "إضافة مسار اشتقاق",

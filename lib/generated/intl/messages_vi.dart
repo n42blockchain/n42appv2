@@ -336,6 +336,33 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "Đăng nhập thiết bị mới",
     ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "Phát giao dịch đã ký",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "Thử thách mới (5 phút)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "Kiểm tra hỗ trợ mạng",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "Bằng chứng hoặc chữ ký không hợp lệ hoặc đã hết hạn",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage(
+      "Bằng chứng sở hữu địa chỉ",
+    ),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "Ký thử thách",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "Đã xác minh chữ ký",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "Xác minh bằng chứng địa chỉ",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "Xác minh giao dịch đã ký",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("Tệp"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "Thêm đường dẫn dẫn xuất",

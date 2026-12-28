@@ -344,6 +344,31 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "புதிய சாதன உள்நுழைவு",
     ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "கையொப்பமிட்ட பரிமாற்றத்தை அனுப்பு",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "புதிய சவால் (5 நிமி)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "பிணைய ஆதரவைச் சரிபார்",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "சான்று அல்லது கையொப்பம் தவறானது அல்லது காலாவதியானது",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage("முகவரிச் சான்று"),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "சவாலைக் கையொப்பமிடு",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "கையொப்பம் சரிபார்க்கப்பட்டது",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "முகவரிச் சான்றைச் சரிபார்",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "கையொப்பமிட்ட பரிமாற்றத்தைச் சரிபார்",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("கோப்பு"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "டெரிவேஷன் பாதையைச் சேர்",

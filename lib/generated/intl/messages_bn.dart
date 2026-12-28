@@ -336,6 +336,31 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "নতুন ডিভাইস লগইন",
     ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "স্বাক্ষরিত ট্রান্সফার সম্প্রচার",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "নতুন চ্যালেঞ্জ (৫ মিনিট)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "নেটওয়ার্ক সমর্থন যাচাই",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "প্রমাণ বা স্বাক্ষর অবৈধ বা মেয়াদোত্তীর্ণ",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage("ঠিকানার প্রমাণ"),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "চ্যালেঞ্জে স্বাক্ষর করুন",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "স্বাক্ষর যাচাই হয়েছে",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "ঠিকানার প্রমাণ যাচাই",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "স্বাক্ষরিত ট্রান্সফার যাচাই",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("ফাইল"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "ডেরিভেশন পাথ যোগ করুন",

@@ -336,6 +336,31 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "नया डिवाइस लॉगिन",
     ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "हस्ताक्षरित ट्रांसफ़र प्रसारित करें",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "नई चुनौती (5 मिनट)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "नेटवर्क समर्थन जाँचें",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "प्रमाण या हस्ताक्षर अमान्य या समाप्त",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage("पते का प्रमाण"),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "चुनौती पर हस्ताक्षर करें",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "हस्ताक्षर सत्यापित",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "पते का प्रमाण जाँचें",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "हस्ताक्षरित ट्रांसफ़र जाँचें",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("फ़ाइल"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "डेरिवेशन पाथ जोड़ें",

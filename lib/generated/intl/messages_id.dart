@@ -337,6 +337,31 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "Login Perangkat Baru",
     ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "Siarkan transfer bertanda tangan",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "Tantangan baru (5 menit)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "Periksa dukungan jaringan",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "Bukti atau tanda tangan tidak valid atau kedaluwarsa",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage("Bukti alamat"),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "Tanda tangani tantangan",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "Tanda tangan terverifikasi",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "Verifikasi bukti alamat",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "Verifikasi transfer bertanda tangan",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("Mengajukan"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "Tambah jalur derivasi",

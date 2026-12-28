@@ -342,6 +342,33 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "Logowanie z nowego urządzenia",
     ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "Rozgłoś podpisany przelew",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "Nowe wyzwanie (5 min)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "Sprawdź obsługę sieci",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "Dowód lub podpis jest nieprawidłowy albo wygasł",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage(
+      "Dowód kontroli adresu",
+    ),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "Podpisz wyzwanie",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "Podpis zweryfikowany",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "Sprawdź dowód adresu",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "Sprawdź podpisany przelew",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("Plik"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "Dodaj ścieżkę derywacji",
