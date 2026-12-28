@@ -101,7 +101,7 @@ final class FalconNetwork {
     return value;
   }
 
-  Future<void> validate(FalconTransaction tx) async {
+  Future<void> _requireReady(BigInt chainId, String sender) async {
     final capabilities = await rpc('n42_getPQCapabilities', const []);
     if (capabilities is! Map ||
         capabilities['protocol'] != 'n42-pq-v1' ||
@@ -110,13 +110,57 @@ final class FalconNetwork {
         capabilities['algorithm'] != 'Falcon-512' ||
         capabilities['signatureEncoding'] != 'padded-666' ||
         capabilities['publicKeyMode'] != 0 ||
-        quantity(capabilities['chainId']) != tx.chainId ||
-        quantity(await rpc('eth_chainId', const [])) != tx.chainId) {
+        quantity(capabilities['chainId']) != chainId ||
+        quantity(await rpc('eth_chainId', const [])) != chainId) {
       throw FalconNetworkNotEnabled();
     }
-    if (await pending(tx) != null) {
+    if (await pendingAccount(chainId, sender) != null) {
       throw FalconSubmissionPending();
     }
+  }
+
+  /// A transfer to an account that does not exist yet costs far more than
+  /// 21,000 gas, and with too little the fee is lost and nothing is moved.
+  Future<BigInt> _estimateGas(
+    String sender,
+    String recipient,
+    BigInt value,
+  ) async => quantity(
+    await rpc('eth_estimateGas', [
+      {
+        'from': sender,
+        'to': recipient,
+        'value': '0x${value.toRadixString(16)}',
+      },
+    ]),
+  );
+
+  /// What the node proposes for the fields that the user left empty.
+  Future<Map<String, BigInt>> suggest({
+    required BigInt chainId,
+    required String sender,
+    required String recipient,
+    required BigInt value,
+  }) async {
+    await _requireReady(chainId, sender);
+    final nonce = quantity(
+      await rpc('eth_getTransactionCount', [sender, 'pending']),
+    );
+    final tip = quantity(await rpc('eth_maxPriorityFeePerGas', const []));
+    final block = await rpc('eth_getBlockByNumber', ['latest', false]);
+    if (block is! Map) throw StateError('No latest block');
+    final gas = await _estimateGas(sender, recipient, value);
+    return {
+      'nonce': nonce,
+      'tipCap': tip,
+      'feeCap': quantity(block['baseFeePerGas']) * BigInt.two + tip,
+      // The same margin as for other EVM transfers.
+      'gas': (gas * BigInt.from(6) + BigInt.from(4)) ~/ BigInt.from(5),
+    };
+  }
+
+  Future<void> validate(FalconTransaction tx) async {
+    await _requireReady(tx.chainId, tx.sender);
     final nonce = quantity(
       await rpc('eth_getTransactionCount', [tx.sender, 'pending']),
     );
@@ -125,6 +169,9 @@ final class FalconNetwork {
     );
     if (nonce != tx.nonce || balance < tx.value + tx.gas * tx.feeCap) {
       throw StateError('Nonce changed or balance is insufficient');
+    }
+    if (await _estimateGas(tx.sender, tx.recipient, tx.value) > tx.gas) {
+      throw StateError('Gas is below the estimate');
     }
   }
 

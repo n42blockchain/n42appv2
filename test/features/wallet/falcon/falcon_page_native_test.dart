@@ -72,6 +72,7 @@ void main() {
       'recipient': '0x2222222222222222222222222222222222222222',
       'valueWei': '1',
       'nonce': '0',
+      'gas': '21000',
       'tipCap': '1',
       'feeCap': '2',
     }.entries) {

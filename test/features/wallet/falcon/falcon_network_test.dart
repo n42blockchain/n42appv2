@@ -47,7 +47,8 @@ void main() {
   final sig = crypto.sign(pair.secretKey, tx.digest);
   late Map<String, Object?> caps;
   late int sends;
-  late bool timeout, wrongHash, forked, owner;
+  late bool timeout, wrongHash, forked, owner, known;
+  late String estimate, latestNonce, settledNonce;
   Object? receipt;
   var head = '0x20';
   late FalconNetwork network;
@@ -67,6 +68,10 @@ void main() {
     wrongHash = false;
     forked = false;
     owner = true;
+    known = true;
+    estimate = '0x5208';
+    latestNonce = '0x0';
+    settledNonce = '0x0';
     receipt = null;
     head = '0x20';
     network = FalconNetwork((method, params) async {
@@ -76,7 +81,17 @@ void main() {
         case 'eth_chainId':
           return '0x5e';
         case 'eth_getTransactionCount':
-          return '0x0';
+          return switch (params.last) {
+            'pending' => '0x0',
+            'latest' => latestNonce,
+            _ => settledNonce,
+          };
+        case 'eth_estimateGas':
+          return estimate;
+        case 'eth_maxPriorityFeePerGas':
+          return '0x3';
+        case 'eth_getTransactionByHash':
+          return known ? {'hash': params.single} : null;
         case 'eth_getBalance':
           return '0xffffffffffff';
         case 'eth_sendRawTransaction':
@@ -96,6 +111,7 @@ void main() {
           return {
             'hash': '0x${(forked ? 'bb' : 'aa') * 32}',
             'number': params.first,
+            'baseFeePerGas': '0x7',
             'transactions': [
               bytesToHex(keccak256(tx.encodeSigned(sig)), include0x: true),
             ],
@@ -348,6 +364,32 @@ void main() {
       expect(sends, 1);
     },
   );
+  test('empty fields are proposed by the node, gas with a margin', () async {
+    estimate = '0x31f38';
+    expect(
+      await network.suggest(
+        chainId: tx.chainId,
+        sender: tx.sender,
+        recipient: tx.recipient,
+        value: tx.value,
+      ),
+      {
+        'nonce': BigInt.zero,
+        'tipCap': BigInt.from(3),
+        'feeCap': BigInt.from(17),
+        'gas': BigInt.from(245520),
+      },
+    );
+  });
+  test('gas below the estimate for a new account is never sent', () async {
+    estimate = '0x31f38';
+    await expectLater(
+      network.submit(tx, sig, crypto, isOwnerCurrent: () => true),
+      throwsStateError,
+    );
+    expect(sends, 0);
+    expect(await network.pending(tx), isNull);
+  });
   test('HTTPS policy rejects credentials, fragments, query secrets and remote HTTP', () {
     for (final url in [
       'http://example.com',

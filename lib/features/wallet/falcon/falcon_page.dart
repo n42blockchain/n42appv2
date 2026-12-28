@@ -40,7 +40,7 @@ class _FalconPageState extends State<FalconPage> {
       'recipient': '',
       'valueWei': '',
       'nonce': '',
-      'gas': '21000',
+      'gas': '',
       'tipCap': '',
       'feeCap': '',
       'backupPassword': '',
@@ -126,22 +126,33 @@ class _FalconPageState extends State<FalconPage> {
   Future<void> sign({bool send = false, bool recover = false}) async {
     final key = publicKey;
     if (key == null) return;
+    var suggested = const <String, BigInt>{};
     BigInt number(String name) {
       final s = fields[name]!.text;
+      if (s.isEmpty && suggested.containsKey(name)) return suggested[name]!;
       if (!RegExp(r'^[0-9]{1,78}$').hasMatch(s)) {
         throw FormatException('Invalid integer');
       }
       return BigInt.parse(s);
     }
 
+    final sender = bytesToHex(keccak256(key).sublist(12), include0x: true);
     if (recover) {
       final network = FalconNetwork.endpoint(fields['rpc']!.text);
-      final sender = bytesToHex(keccak256(key).sublist(12), include0x: true);
       final state = await network.reconcileAccount(number('chainId'), sender);
       if (mounted && widget.isOwnerCurrent()) {
         setState(() => output = state);
       }
       return;
+    }
+    final network = send ? FalconNetwork.endpoint(fields['rpc']!.text) : null;
+    if (send) {
+      suggested = await network!.suggest(
+        chainId: number('chainId'),
+        sender: sender,
+        recipient: fields['recipient']!.text,
+        value: number('valueWei'),
+      );
     }
     final tx = FalconTransaction(
       chainId: number('chainId'),
@@ -153,7 +164,6 @@ class _FalconPageState extends State<FalconPage> {
       feeCap: number('feeCap'),
       publicKey: key,
     );
-    final network = send ? FalconNetwork.endpoint(fields['rpc']!.text) : null;
     if (send) {
       if (!await vault!.backupVerified()) {
         throw StateError('Verify the encrypted backup first');
