@@ -145,6 +145,21 @@ void main() {
     expect(find.text('Invalid or expired proof or signature'), findsOneWidget);
     expect(find.text('Signature verified'), findsNothing);
     await tester.pumpAndSettle();
+    final rpcField = find.byWidgetPredicate(
+      (w) => w is TextField && w.decoration?.labelText == 'rpc',
+    );
+    await tester.enterText(rpcField, 'https://other.example');
+    await tester.pumpAndSettle();
+    for (final key in ['gas', 'nonce', 'tipCap', 'feeCap']) {
+      final field = find.byWidgetPredicate(
+        (w) => w is TextField && w.decoration?.labelText == key,
+      );
+      expect(
+        tester.widget<TextField>(field).controller!.text,
+        isEmpty,
+        reason: key,
+      );
+    }
     await tester.pumpWidget(const SizedBox());
   });
   testWidgets(

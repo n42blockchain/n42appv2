@@ -322,24 +322,28 @@ class _FalconPageState extends State<FalconPage> {
     }
     final network = FalconNetwork.endpoint(fields['rpc']!.text);
     final id = chain;
-    final auto =
-        refresh ||
-        [
-          'nonce',
-          'tipCap',
-          'feeCap',
-        ].every((name) => fields[name]!.text.isEmpty);
+    bool needs(String name) => refresh || fields[name]!.text.isEmpty;
+    final auto = ['nonce', 'tipCap', 'feeCap'].any(needs);
     final quote = auto ? await network.suggest(id, sender) : null;
     if (!auto) await network.checkSupport(id);
     if (!mounted || !widget.isOwnerCurrent()) return;
-    final gas = await network.estimateGas(sender, recipient, value);
-    if (!mounted || !widget.isOwnerCurrent()) return;
-    fields['gas']!.text = gas.toString();
-    if (quote != null) {
-      fields['nonce']!.text = quote.nonce.toString();
-      fields['tipCap']!.text = quote.tip.toString();
-      fields['feeCap']!.text = quote.cap.toString();
+    if (needs('gas')) {
+      final gas = await network.estimateGas(sender, recipient, value);
+      if (!mounted || !widget.isOwnerCurrent()) return;
+      fields['gas']!.text = gas.toString();
     }
+    if (quote != null) {
+      if (needs('nonce')) fields['nonce']!.text = quote.nonce.toString();
+      if (needs('tipCap')) fields['tipCap']!.text = quote.tip.toString();
+      if (needs('feeCap')) fields['feeCap']!.text = quote.cap.toString();
+    }
+  }
+
+  void clearNetworkFields() {
+    for (final key in ['gas', 'nonce', 'tipCap', 'feeCap', 'rpc2']) {
+      fields[key]!.clear();
+    }
+    showAlternate = false;
   }
 
   Future<void> recoverTransfer(String sender, {String? expectedHash}) async {
@@ -387,6 +391,9 @@ class _FalconPageState extends State<FalconPage> {
         _ => result,
       };
       if (!showAlternate) fields['rpc2']!.clear();
+      if (['confirmed', 'failed', 'nonceUsed'].contains(result)) {
+        clearNetworkFields();
+      }
     });
   }
 
@@ -535,7 +542,10 @@ class _FalconPageState extends State<FalconPage> {
         isOwnerCurrent: () => mounted && widget.isOwnerCurrent(),
       );
       if (mounted && widget.isOwnerCurrent()) {
-        setState(() => output = hash);
+        setState(() {
+          clearNetworkFields();
+          output = hash;
+        });
       }
       return;
     }
@@ -612,12 +622,9 @@ class _FalconPageState extends State<FalconPage> {
                 TextField(
                   controller: fields[name],
                   onChanged: (_) => setState(() {
-                    if ([
-                      'rpc',
-                      'chainId',
-                      'recipient',
-                      'valueWei',
-                    ].contains(name)) {
+                    if (name == 'rpc' || name == 'chainId') {
+                      clearNetworkFields();
+                    } else if (name == 'recipient' || name == 'valueWei') {
                       fields['gas']!.clear();
                     }
                     status = null;
