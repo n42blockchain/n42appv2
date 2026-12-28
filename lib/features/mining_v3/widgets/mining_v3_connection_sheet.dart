@@ -44,6 +44,9 @@ class MiningV3ConnectionSheet extends StatefulWidget {
 
 class _MiningV3ConnectionSheetState extends State<MiningV3ConnectionSheet> {
   late String _selected = widget.selection;
+  late bool _testnet = miningV3TestnetNodes.any(
+    (node) => node.id == widget.selection,
+  );
   bool _saving = false;
   bool _saveFailed = false;
 
@@ -114,15 +117,37 @@ class _MiningV3ConnectionSheetState extends State<MiningV3ConnectionSheet> {
           widget.engine.pausedForBackground ||
           widget.engine.busy;
       final enabled = !running && !_saving;
+      final nodes = _testnet ? miningV3TestnetNodes : miningV3Nodes;
+      final visibleSelection =
+          (!_testnet && _selected == miningV3AutoNodeId) ||
+          nodes.any((node) => node.id == _selected);
       return SingleChildScrollView(
         padding: EdgeInsets.all(AppSpacing.space8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              s.miningV3Settings,
-              style: AppTypography.title.copyWith(color: c.textPrimary),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    s.miningV3Settings,
+                    style: AppTypography.title.copyWith(color: c.textPrimary),
+                  ),
+                ),
+                Flexible(
+                  child: FilterChip(
+                    label: Text(
+                      s.g_audit_testnet,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    selected: _testnet,
+                    onSelected: enabled
+                        ? (value) => setState(() => _testnet = value)
+                        : null,
+                  ),
+                ),
+              ],
             ),
             SizedBox(height: AppSpacing.space4),
             Text(
@@ -130,14 +155,15 @@ class _MiningV3ConnectionSheetState extends State<MiningV3ConnectionSheet> {
               style: AppTypography.footnote.copyWith(color: c.textSecondary),
             ),
             SizedBox(height: AppSpacing.space4),
-            _option(
-              context,
-              id: miningV3AutoNodeId,
-              title: s.miningV3AutoNode,
-              subtitle: widget.autoNode.name,
-              enabled: enabled,
-            ),
-            for (final node in miningV3Nodes)
+            if (!_testnet)
+              _option(
+                context,
+                id: miningV3AutoNodeId,
+                title: s.miningV3AutoNode,
+                subtitle: widget.autoNode.name,
+                enabled: enabled,
+              ),
+            for (final node in nodes)
               _option(context, id: node.id, title: node.name, enabled: enabled),
             if (running) ...[
               SizedBox(height: AppSpacing.space4),
@@ -157,7 +183,7 @@ class _MiningV3ConnectionSheetState extends State<MiningV3ConnectionSheet> {
             AppButton(
               label: s.miningV3Save,
               loading: _saving,
-              onPressed: running ? null : _save,
+              onPressed: running || !visibleSelection ? null : _save,
             ),
             if (widget.engine.lastError case final String error) ...[
               SizedBox(height: AppSpacing.space8),

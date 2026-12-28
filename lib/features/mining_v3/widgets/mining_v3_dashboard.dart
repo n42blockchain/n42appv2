@@ -49,12 +49,14 @@ class MiningV3Dashboard extends StatefulWidget {
     required this.onBlock,
     this.onMenu,
     this.autoNode = false,
+    this.selectedId,
     this.loading = false,
     this.bottomInset = 0,
   });
 
   final MiningV3Engine engine;
   final String endpoint;
+  final String? selectedId;
 
   /// The node was assigned automatically rather than picked by the user.
   final bool autoNode;
@@ -520,7 +522,7 @@ class _MiningV3DashboardState extends State<MiningV3Dashboard> {
     final url = widget.engine.running || widget.engine.pausedForBackground
         ? widget.engine.endpoint ?? widget.endpoint
         : widget.endpoint;
-    final node = miningV3NodeByUrl(url);
+    final node = miningV3NodeByUrl(url, selectedId: widget.selectedId);
     final uri = Uri.tryParse(url);
     final host = uri?.host ?? '';
     // Fleet nodes show only their name; an address appears only for a
