@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:web3dart/web3dart.dart' show bytesToHex, keccak256;
+import 'package:web3dart/web3dart.dart' show bytesToHex, hexToBytes, keccak256;
 
 import '../utils/transfer_serializer.dart';
 import 'falcon_crypto.dart';
@@ -117,6 +117,112 @@ final class FalconNetwork {
     }
   }
 
+  Future<({BigInt nonce, BigInt tip, BigInt cap})> suggest(
+    BigInt chainId,
+    String sender,
+  ) async {
+    await checkSupport(chainId);
+    final nonce = quantity(
+      await rpc('eth_getTransactionCount', [sender, 'pending']),
+    );
+    final tip = quantity(await rpc('eth_maxPriorityFeePerGas', const []));
+    final history = await rpc('eth_feeHistory', const ['0x1', 'latest', []]);
+    final fees = history is Map ? history['baseFeePerGas'] : null;
+    if (fees is! List || fees.length != 2) throw const FormatException();
+    final cap = quantity(fees.last) * BigInt.two + tip;
+    if (nonce.bitLength > 64 || cap.bitLength > 128 || cap == BigInt.zero) {
+      throw const FormatException();
+    }
+    return (nonce: nonce, tip: tip, cap: cap);
+  }
+
+  Future<String> _broadcast(String raw, String hash) async {
+    final returned = await rpc('eth_sendRawTransaction', [raw]);
+    if (returned is! String || returned.toLowerCase() != hash) {
+      throw StateError(
+        'Submission outcome unknown; reconcile the original hash',
+      );
+    }
+    return hash;
+  }
+
+  Future<bool> _spentAt(
+    String sender,
+    BigInt nonce,
+    String height,
+    String blockHash,
+  ) async {
+    final block = await rpc('eth_getBlockByNumber', [height, false]);
+    return block is Map &&
+        block['hash'] == blockHash &&
+        quantity(block['number']) == quantity(height) &&
+        quantity(await rpc('eth_getTransactionCount', [sender, height])) >
+            nonce;
+  }
+
+  Future<String> _missing(
+    BigInt chainId,
+    String sender,
+    Map<String, dynamic> record,
+    Future<bool> Function(String, BigInt)? approveReplay,
+    FalconNetwork? alternate,
+  ) async {
+    final hash = record['hash'] as String;
+    if (await rpc('eth_getTransactionByHash', [hash]) != null) return 'pending';
+    final nonce = BigInt.parse(record['nonce'] as String);
+    final latest = quantity(
+      await rpc('eth_getTransactionCount', [sender, 'latest']),
+    );
+    if (latest < nonce) return 'pending';
+    if (latest == nonce) {
+      final raw = record['raw'];
+      if (raw == null || approveReplay == null) return 'pending';
+      if (raw is! String ||
+          raw.length > 8192 ||
+          !RegExp(r'^0x05([0-9a-f]{2})+$').hasMatch(raw) ||
+          bytesToHex(keccak256(hexToBytes(raw)), include0x: true) != hash) {
+        throw const FormatException();
+      }
+      await checkSupport(chainId);
+      if (!await approveReplay(hash, nonce)) return 'pending';
+      await _broadcast(raw, hash);
+      return 'rebroadcast';
+    }
+    // Require the nonce to have advanced at a common, 12-deep block.
+    final depth = BigInt.from(11);
+    final head = quantity(await rpc('eth_blockNumber', const []));
+    if (head < depth) return 'pending';
+    final height = '0x${(head - depth).toRadixString(16)}';
+    final block = await rpc('eth_getBlockByNumber', [height, false]);
+    if (block is! Map ||
+        block['hash'] is! String ||
+        !RegExp(r'^0x[0-9a-fA-F]{64}$').hasMatch(block['hash'] as String) ||
+        quantity(block['number']) != head - depth ||
+        quantity(await rpc('eth_getTransactionCount', [sender, height])) <=
+            nonce) {
+      return 'pending';
+    }
+    if (alternate == null || identical(this, alternate)) {
+      return 'checkAlternate';
+    }
+    await alternate.checkSupport(chainId);
+    if (quantity(await alternate.rpc('eth_blockNumber', const [])) < head ||
+        !await alternate._spentAt(
+          sender,
+          nonce,
+          height,
+          block['hash'] as String,
+        ) ||
+        await alternate.rpc('eth_getTransactionReceipt', [hash]) != null ||
+        await alternate.rpc('eth_getTransactionByHash', [hash]) != null ||
+        await rpc('eth_getTransactionReceipt', [hash]) != null ||
+        await rpc('eth_getTransactionByHash', [hash]) != null) {
+      return 'pending';
+    }
+    await _storage.delete(key: 'n42.pq.pending.v1.$chainId.$sender');
+    return 'nonceUsed';
+  }
+
   Future<void> validate(FalconTransaction tx) async {
     await checkSupport(tx.chainId);
     if (await pending(tx) != null) {
@@ -154,6 +260,7 @@ final class FalconNetwork {
       }
       final raw = tx.encodeSigned(signedBytes);
       final hash = bytesToHex(keccak256(raw), include0x: true);
+      final wire = bytesToHex(raw, include0x: true);
       await _storage.write(
         key: _slot(tx),
         value: jsonEncode({
@@ -162,6 +269,9 @@ final class FalconNetwork {
           'nonce': '${tx.nonce}',
           'hash': hash,
           'state': 'pending',
+          'raw': wire,
+          'recipient': tx.recipient,
+          'valueWei': '${tx.value}',
         }),
       );
       // Any error after this point keeps the pending record. A timeout, 5xx,
@@ -170,15 +280,7 @@ final class FalconNetwork {
         await _storage.delete(key: _slot(tx));
         throw StateError('Wallet owner changed before broadcast');
       }
-      final returned = await rpc('eth_sendRawTransaction', [
-        bytesToHex(raw, include0x: true),
-      ]);
-      if (returned is! String || returned.toLowerCase() != hash) {
-        throw StateError(
-          'Submission outcome unknown; reconcile the original hash',
-        );
-      }
-      return hash;
+      return _broadcast(wire, hash);
     });
   }
 
@@ -188,6 +290,8 @@ final class FalconNetwork {
     BigInt chainId,
     String sender, {
     String? expectedHash,
+    Future<bool> Function(String, BigInt)? approveReplay,
+    FalconNetwork? alternate,
   }) => TransferSerializer.run('falcon:$chainId:$sender', () async {
     final record = await pendingAccount(chainId, sender);
     if (record == null) return 'none';
@@ -198,8 +302,11 @@ final class FalconNetwork {
       throw StateError('Wrong reconciliation network');
     }
     final receipt = await rpc('eth_getTransactionReceipt', [record['hash']]);
-    if (receipt == null) return 'pending';
+    if (receipt == null) {
+      return _missing(chainId, sender, record, approveReplay, alternate);
+    }
     if (receipt is! Map ||
+        quantity(receipt['type']) != BigInt.from(5) ||
         receipt['transactionHash'] != record['hash'] ||
         receipt['blockHash'] is! String ||
         !RegExp(r'^0x[0-9a-fA-F]{64}$')

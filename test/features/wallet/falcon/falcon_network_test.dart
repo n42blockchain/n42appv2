@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:async';
 import 'dart:ffi';
 import 'dart:io';
@@ -6,6 +7,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:web3dart/web3dart.dart' show hexToBytes, keccak256, bytesToHex;
+
 import 'package:n42_wallet/features/wallet/falcon/falcon_crypto.dart';
 import 'package:n42_wallet/features/wallet/falcon/falcon_transaction.dart';
 import 'package:n42_wallet/features/wallet/falcon/falcon_network.dart';
@@ -88,6 +90,8 @@ void main() {
                   keccak256(hexToBytes(params.single as String)),
                   include0x: true,
                 );
+        case 'eth_getTransactionByHash':
+          return null;
         case 'eth_getTransactionReceipt':
           return receipt;
         case 'eth_blockNumber':
@@ -104,6 +108,190 @@ void main() {
           throw StateError(method);
       }
     });
+  });
+  test('v1 keeps the signed bytes before losing a response', () async {
+    timeout = true;
+    await expectLater(
+      network.submit(tx, sig, crypto, isOwnerCurrent: () => true),
+      throwsA(isA<TimeoutException>()),
+    );
+    expect(
+      (await network.pending(tx))!['raw'],
+      bytesToHex(tx.encodeSigned(sig), include0x: true),
+    );
+  });
+  test('suggestions use pending nonce, tip and projected base fee', () async {
+    final reader = FalconNetwork((method, params) async {
+      if (method == 'eth_getTransactionCount') {
+        expect(params, [tx.sender, 'pending']);
+        return '0x9';
+      }
+      if (method == 'eth_maxPriorityFeePerGas') return '0x2';
+      if (method == 'eth_feeHistory') {
+        expect(params, ['0x1', 'latest', []]);
+        return {
+          'baseFeePerGas': ['0x7', '0x8'],
+        };
+      }
+      return network.rpc(method, params);
+    });
+    final q = await reader.suggest(tx.chainId, tx.sender);
+    expect(
+      [q.nonce, q.tip, q.cap],
+      [BigInt.from(9), BigInt.two, BigInt.from(18)],
+    );
+    caps['enabled'] = false;
+    await expectLater(
+      reader.suggest(tx.chainId, tx.sender),
+      throwsA(isA<FalconNetworkNotEnabled>()),
+    );
+  });
+
+  test(
+    'unseen transfer needs consent and can only replay the stored bytes',
+    () async {
+      final hash = await network.submit(
+        tx,
+        sig,
+        crypto,
+        isOwnerCurrent: () => true,
+      );
+      final restarted = FalconNetwork((method, params) async {
+        if (method == 'eth_sendRawTransaction') {
+          expect(
+            params.single,
+            bytesToHex(tx.encodeSigned(sig), include0x: true),
+          );
+        }
+        return network.rpc(method, params);
+      });
+      expect(
+        await restarted.reconcileAccount(
+          tx.chainId,
+          tx.sender,
+          approveReplay: (_, _) async => false,
+        ),
+        'pending',
+      );
+      expect(sends, 1);
+      expect(
+        await restarted.reconcileAccount(
+          tx.chainId,
+          tx.sender,
+          approveReplay: (h, n) async => h == hash && n == tx.nonce,
+        ),
+        'rebroadcast',
+      );
+      expect(sends, 2);
+      expect((await restarted.pending(tx))!['hash'], hash);
+      caps['enabled'] = false;
+      await expectLater(
+        restarted.reconcileAccount(
+          tx.chainId,
+          tx.sender,
+          approveReplay: (_, _) async => true,
+        ),
+        throwsA(isA<FalconNetworkNotEnabled>()),
+      );
+      expect(sends, 2);
+    },
+  );
+
+  test(
+    'only two agreeing nodes at depth 12 resolve an occupied nonce',
+    () async {
+      final hash = await network.submit(
+        tx,
+        sig,
+        crypto,
+        isOwnerCurrent: () => true,
+      );
+      var found = true, deep = false;
+      Future<Object?> lookup(String method, List<Object?> params) async {
+        if (method == 'eth_getTransactionByHash') {
+          return found ? {'hash': hash} : null;
+        }
+        if (method == 'eth_getTransactionCount') {
+          return params.last == 'latest' || deep ? '0x1' : '0x0';
+        }
+        if (method == 'eth_getBlockByNumber') {
+          return {'number': params.first, 'hash': '0x${'77' * 32}'};
+        }
+        return network.rpc(method, params);
+      }
+
+      final first = FalconNetwork(lookup);
+      final second = FalconNetwork(lookup);
+      Future<String> check() => first.reconcileAccount(
+        tx.chainId,
+        tx.sender,
+        alternate: second,
+        approveReplay: (_, _) async => fail('never replay'),
+      );
+      expect(await check(), 'pending');
+      found = false;
+      expect(await check(), 'pending');
+      deep = true;
+      expect(
+        await first.reconcileAccount(tx.chainId, tx.sender),
+        'checkAlternate',
+      );
+      final other = FalconNetwork(
+        (m, p) async => m == 'eth_getBlockByNumber'
+            ? {'number': p.first, 'hash': '0x${'88' * 32}'}
+            : await lookup(m, p),
+      );
+      expect(
+        await first.reconcileAccount(tx.chainId, tx.sender, alternate: other),
+        'pending',
+      );
+      expect(await first.pending(tx), isNotNull);
+      expect(await check(), 'nonceUsed');
+      expect(await first.pending(tx), isNull);
+      expect(sends, 1);
+    },
+  );
+  test('legacy records and altered wire data cannot trigger a send', () async {
+    final hash = await network.submit(
+      tx,
+      sig,
+      crypto,
+      isOwnerCurrent: () => true,
+    );
+    final record = (await network.pending(tx))!..remove('raw');
+    Future<String> check() => network.reconcileAccount(
+      tx.chainId,
+      tx.sender,
+      approveReplay: (_, _) async => fail('unsafe replay'),
+    );
+    Future<void> save() => const FlutterSecureStorage().write(
+      key: 'n42.pq.pending.v1.${tx.chainId}.${tx.sender}',
+      value: jsonEncode(record),
+    );
+    await save();
+    expect(await check(), 'pending');
+    record['raw'] = '0x0500';
+    await save();
+    await expectLater(check(), throwsFormatException);
+    expect((await network.pending(tx))!['hash'], hash);
+    expect(sends, 1);
+  });
+  test('wrong receipt type never clears the original hash', () async {
+    final hash = await network.submit(
+      tx,
+      sig,
+      crypto,
+      isOwnerCurrent: () => true,
+    );
+    receipt = {
+      'type': '0x2',
+      'transactionHash': hash,
+      'blockHash': '0x${'aa' * 32}',
+      'blockNumber': '0x10',
+      'status': '0x1',
+    };
+    await expectLater(network.reconcile(tx), throwsStateError);
+    expect((await network.pending(tx))!['hash'], hash);
   });
   test('imported query cannot reconcile another signed transfer', () async {
     await network.submit(tx, sig, crypto, isOwnerCurrent: () => true);
@@ -299,6 +487,7 @@ void main() {
         isOwnerCurrent: () => true,
       );
       receipt = {
+        'type': '0x5',
         'transactionHash': hash,
         'blockHash': '0x${'aa' * 32}',
         'blockNumber': '0x10',
@@ -325,6 +514,7 @@ void main() {
         isOwnerCurrent: () => true,
       );
       receipt = {
+        'type': '0x5',
         'transactionHash': hash,
         'blockHash': '0x${'aa' * 32}',
         'blockNumber': '0x10',
@@ -370,6 +560,7 @@ void main() {
         isOwnerCurrent: () => true,
       );
       receipt = {
+        'type': '0x5',
         'transactionHash': hash,
         'blockHash': '0x${'aa' * 32}',
         'blockNumber': '0x10',
