@@ -339,6 +339,43 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "نیا ڈیوائس لاگ ان",
     ),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "دوسرے RPC میزبان سے تصدیق کریں۔",
+    ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "دستخط شدہ منتقلی نشر کریں",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "نیا چیلنج (5 منٹ)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "نیٹ ورک کی معاونت جانچیں",
+    ),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "Nonce استعمال ہو گیا۔ ریکارڈ حذف ہو گیا۔ دوبارہ ادائیگی سے پہلے جانچیں۔",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "ثبوت یا دستخط غلط یا زائد المیعاد ہیں",
+    ),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "صرف Falcon فعال N42 استعمال کریں۔ دوسری چین پر رقم ضائع ہو سکتی ہے۔ personal_sign، EIP-712 اور permit دستیاب نہیں۔",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage("پتے کا ثبوت"),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage(
+      "وہی دستخط شدہ لین دین دوبارہ بھیجیں",
+    ),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "چیلنج پر دستخط کریں",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "دستخط کی تصدیق ہو گئی",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "پتے کا ثبوت جانچیں",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "دستخط شدہ منتقلی جانچیں",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("فائل"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "ڈیریویشن پاتھ شامل کریں",

@@ -334,6 +334,43 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "New Device Login",
     ),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "Check again with a different RPC host.",
+    ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "Broadcast signed transfer",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "New challenge (5 min)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "Check network support",
+    ),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "Nonce used. Record cleared. Verify payment before paying again.",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "Invalid or expired proof or signature",
+    ),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "Only use Falcon-enabled N42. Funds sent here on other chains may be lost. No personal_sign, EIP-712 or permit.",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage("Address proof"),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage(
+      "Resend identical signed transaction",
+    ),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "Sign challenge",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "Signature verified",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "Verify address proof",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "Verify signed transfer",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("File"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "Add derivation path",

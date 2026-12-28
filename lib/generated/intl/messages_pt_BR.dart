@@ -341,6 +341,45 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "Novo login de dispositivo",
     ),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "Confira com outro servidor RPC.",
+    ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "Transmitir transferência assinada",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "Novo desafio (5 min)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "Verificar suporte da rede",
+    ),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "Nonce usado. Registro removido. Verifique antes de pagar novamente.",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "Prova ou assinatura inválida ou expirada",
+    ),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "Somente N42 com Falcon ativo. Você pode perder fundos em outras redes. Sem personal_sign, EIP-712 ou permit.",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage(
+      "Prova de controle do endereço",
+    ),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage(
+      "Reenviar a mesma transação assinada",
+    ),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "Assinar desafio",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "Assinatura verificada",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "Verificar prova de endereço",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "Verificar transferência assinada",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("Arquivo"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "Adicionar caminho de derivação",

@@ -335,6 +335,43 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "नवीन डिव्हाइस लॉगिन",
     ),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "दुसऱ्या RPC होस्टवर तपासा.",
+    ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "स्वाक्षरी केलेले हस्तांतरण प्रसारित करा",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "नवीन आव्हान (५ मिनिटे)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "नेटवर्क समर्थन तपासा",
+    ),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "Nonce वापरले. नोंद हटवली. पुन्हा देण्यापूर्वी तपासा.",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "पुरावा किंवा स्वाक्षरी अवैध किंवा कालबाह्य",
+    ),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "फक्त Falcon सक्रिय असलेले N42 वापरा. इतर चेनवर निधी गमावू शकता. personal_sign, EIP-712 आणि permit समर्थित नाहीत.",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage("पत्त्याचा पुरावा"),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage(
+      "तोच स्वाक्षरी केलेला व्यवहार पुन्हा पाठवा",
+    ),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "आव्हानावर स्वाक्षरी करा",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "स्वाक्षरी पडताळली",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "पत्त्याचा पुरावा तपासा",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "स्वाक्षरी केलेले हस्तांतरण तपासा",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("फाईल"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "डेरिव्हेशन पाथ जोडा",

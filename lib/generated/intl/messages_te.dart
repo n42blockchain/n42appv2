@@ -343,6 +343,43 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "కొత్త పరికరం లాగిన్",
     ),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "మరొక RPC హోస్ట్‌తో తనిఖీ చేయండి.",
+    ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "సంతకం చేసిన బదిలీని ప్రసారం చేయండి",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "కొత్త సవాలు (5 నిమి)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "నెట్‌వర్క్ మద్దతును తనిఖీ చేయండి",
+    ),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "Nonce వాడబడింది. రికార్డు తొలగించబడింది. మళ్లీ చెల్లించే ముందు తనిఖీ చేయండి.",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "రుజువు లేదా సంతకం చెల్లదు లేదా గడువు ముగిసింది",
+    ),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "Falcon ఉన్న N42 మాత్రమే వాడండి. ఇతర నెట్‌వర్క్‌లలో నిధులు కోల్పోవచ్చు. personal_sign, EIP-712, permit మద్దతు లేదు.",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage("చిరునామా రుజువు"),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage(
+      "అదే సంతకం చేసిన లావాదేవీని మళ్లీ పంపండి",
+    ),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "సవాలుపై సంతకం చేయండి",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "సంతకం ధృవీకరించబడింది",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "చిరునామా రుజువును తనిఖీ చేయండి",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "సంతకం చేసిన బదిలీని తనిఖీ చేయండి",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("ఫైల్"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "డెరివేషన్ పాత్‌ను జోడించండి",

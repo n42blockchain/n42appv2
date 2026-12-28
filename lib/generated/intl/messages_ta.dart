@@ -344,6 +344,43 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "புதிய சாதன உள்நுழைவு",
     ),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "வேறு RPC சேவையகத்தில் சரிபார்க்கவும்.",
+    ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "கையொப்பமிட்ட பரிமாற்றத்தை அனுப்பு",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "புதிய சவால் (5 நிமி)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "பிணைய ஆதரவைச் சரிபார்",
+    ),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "Nonce பயன்படுத்தப்பட்டது. பதிவு நீக்கப்பட்டது. மீண்டும் செலுத்தும் முன் சரிபார்க்கவும்.",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "சான்று அல்லது கையொப்பம் தவறானது அல்லது காலாவதியானது",
+    ),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "Falcon செயலுள்ள N42 மட்டும். பிற வலைகளில் பணத்தை இழக்கலாம். personal_sign, EIP-712, permit ஆதரவில்லை.",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage("முகவரிச் சான்று"),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage(
+      "அதே கையொப்பமிட்ட பரிவர்த்தனையை மீண்டும் அனுப்பு",
+    ),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "சவாலைக் கையொப்பமிடு",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "கையொப்பம் சரிபார்க்கப்பட்டது",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "முகவரிச் சான்றைச் சரிபார்",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "கையொப்பமிட்ட பரிமாற்றத்தைச் சரிபார்",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("கோப்பு"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "டெரிவேஷன் பாதையைச் சேர்",

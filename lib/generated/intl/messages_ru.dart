@@ -341,6 +341,45 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "Вход с нового устройства",
     ),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "Проверьте через другой сервер RPC.",
+    ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "Отправить подписанный перевод",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "Новый запрос (5 мин)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "Проверить поддержку сети",
+    ),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "Nonce использован. Запись удалена. Проверьте платёж перед повторной оплатой.",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "Подпись или подтверждение недействительны либо устарели",
+    ),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "Только N42 с включённым Falcon. В других сетях можно потерять средства. Нет поддержки personal_sign, EIP-712 и permit.",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage(
+      "Подтверждение владения адресом",
+    ),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage(
+      "Повторно отправить ту же подписанную транзакцию",
+    ),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "Подписать запрос",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "Подпись проверена",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "Проверить владение адресом",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "Проверить подписанный перевод",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("Файл"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "Добавить путь деривации",

@@ -370,6 +370,45 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "[# Ñéŵ Ðéṽìçé Ĺöĝìñ ~~~~~~~~#]",
     ),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "[# Çĥéçķ àĝàìñ ŵìťĥ à ðìƒƒéŗéñť ŖƤÇ ĥöšť. ~~~~~~~~~~~~~~~~~~~#]",
+    ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "[# Broadcast signed transfer ~~~#]",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "[# New challenge (5 min) ~~~#]",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "[# Check network support ~~~#]",
+    ),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "[# Ñöñçé üšéð. Ŗéçöŗð çĺéàŗéð. Ṽéŗìƒý ƥàýṁéñť ƀéƒöŗé ƥàýìñĝ àĝàìñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "[# Invalid or expired proof or signature ~~~#]",
+    ),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "[# Öñĺý üšé Ƒàĺçöñ-éñàƀĺéð Ñ42. Ƒüñðš šéñť ĥéŗé öñ öťĥéŗ çĥàìñš ṁàý ƀé ĺöšť. Ñö ƥéŗšöñàĺ_šìĝñ, ÉÌƤ-712 öŗ ƥéŗṁìť. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage(
+      "[# Address proof ~~~#]",
+    ),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage(
+      "[# Ŗéšéñð ìðéñťìçàĺ šìĝñéð ťŗàñšàçťìöñ ~~~~~~~~~~~~~~~~~#]",
+    ),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "[# Sign challenge ~~~#]",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "[# Signature verified ~~~#]",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "[# Verify address proof ~~~#]",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "[# Verify signed transfer ~~~#]",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("[# Ƒìĺé ~~#]"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "[# Àðð ðéŗìṽàťìöñ ƥàťĥ ~~~~~~~~~#]",

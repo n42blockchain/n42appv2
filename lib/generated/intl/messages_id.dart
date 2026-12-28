@@ -337,6 +337,43 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "Login Perangkat Baru",
     ),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "Periksa melalui host RPC lain.",
+    ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "Siarkan transfer bertanda tangan",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "Tantangan baru (5 menit)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "Periksa dukungan jaringan",
+    ),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "Nonce terpakai. Catatan dihapus. Periksa sebelum membayar lagi.",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "Bukti atau tanda tangan tidak valid atau kedaluwarsa",
+    ),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "Hanya N42 dengan Falcon aktif. Dana di jaringan lain bisa hilang. Tanpa personal_sign, EIP-712 atau permit.",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage("Bukti alamat"),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage(
+      "Kirim ulang transaksi bertanda tangan yang sama",
+    ),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "Tanda tangani tantangan",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "Tanda tangan terverifikasi",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "Verifikasi bukti alamat",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "Verifikasi transfer bertanda tangan",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("Mengajukan"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "Tambah jalur derivasi",

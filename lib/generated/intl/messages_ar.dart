@@ -336,6 +336,43 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "تسجيل دخول جهاز جديد",
     ),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "تحقق عبر مضيف RPC آخر.",
+    ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "بث التحويل الموقّع",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "تحدٍ جديد (٥ دقائق)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "تحقق من دعم الشبكة",
+    ),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "استُخدم Nonce وحُذف السجل. تحقق من الدفع قبل التكرار.",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "الإثبات أو التوقيع غير صالح أو منتهي الصلاحية",
+    ),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "استخدم فقط شبكة N42 المفعّل فيها Falcon. قد تفقد الأموال على الشبكات الأخرى. لا دعم لـ personal_sign أو EIP-712 أو permit.",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage("إثبات العنوان"),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage(
+      "إعادة إرسال المعاملة الموقعة نفسها",
+    ),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "توقيع التحدي",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "تم التحقق من التوقيع",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "تحقق من إثبات العنوان",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "تحقق من التحويل الموقّع",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("ملف"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "إضافة مسار اشتقاق",

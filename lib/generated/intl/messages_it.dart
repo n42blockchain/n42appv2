@@ -340,6 +340,43 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "Nuovo accesso dispositivo",
     ),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "Verifica con un altro host RPC.",
+    ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "Trasmetti il trasferimento firmato",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "Nuova sfida (5 min)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "Verifica il supporto della rete",
+    ),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "Nonce usato. Record eliminato. Verifica prima di pagare di nuovo.",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "Prova o firma non valida o scaduta",
+    ),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "Solo N42 con Falcon attivo. Su altre reti rischi di perdere fondi. Niente personal_sign, EIP-712 o permit.",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage(
+      "Prova di controllo dell’indirizzo",
+    ),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage(
+      "Reinvia la stessa transazione firmata",
+    ),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "Firma la sfida",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage("Firma verificata"),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "Verifica la prova",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "Verifica il trasferimento firmato",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("Archivio"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "Aggiungi percorso di derivazione",
