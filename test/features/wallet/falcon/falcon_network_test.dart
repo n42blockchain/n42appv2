@@ -171,6 +171,7 @@ void main() {
         await restarted.reconcileAccount(
           tx.chainId,
           tx.sender,
+          isOwnerCurrent: () => owner,
           approveReplay: (_, _) async => false,
         ),
         'pending',
@@ -180,6 +181,7 @@ void main() {
         await restarted.reconcileAccount(
           tx.chainId,
           tx.sender,
+          isOwnerCurrent: () => owner,
           approveReplay: (h, n) async => h == hash && n == tx.nonce,
         ),
         'rebroadcast',
@@ -191,6 +193,7 @@ void main() {
         restarted.reconcileAccount(
           tx.chainId,
           tx.sender,
+          isOwnerCurrent: () => owner,
           approveReplay: (_, _) async => true,
         ),
         throwsA(isA<FalconNetworkNotEnabled>()),
@@ -228,6 +231,7 @@ void main() {
         tx.chainId,
         tx.sender,
         alternate: second,
+        isOwnerCurrent: () => owner,
         approveReplay: (_, _) async => fail('never replay'),
       );
       expect(await check(), 'pending');
@@ -264,6 +268,7 @@ void main() {
     Future<String> check() => network.reconcileAccount(
       tx.chainId,
       tx.sender,
+      isOwnerCurrent: () => owner,
       approveReplay: (_, _) async => fail('unsafe replay'),
     );
     Future<void> save() => const FlutterSecureStorage().write(
@@ -353,6 +358,7 @@ void main() {
       n.reconcileAccount(
         tx.chainId,
         tx.sender,
+        isOwnerCurrent: () => owner,
         approveReplay: (_, _) async =>
             fail('must not replay with insufficient gas'),
       ),
@@ -362,6 +368,65 @@ void main() {
     expect(sends, 1);
   });
 
+  for (final change in [
+    'gas',
+    'mined',
+    'nonce',
+    'disabled',
+    'legacy',
+    'owner',
+  ]) {
+    test('pending replay rechecks $change before broadcast', () async {
+      final hash = await network.submit(
+        tx,
+        sig,
+        crypto,
+        isOwnerCurrent: () => true,
+      );
+      if (change == 'legacy') {
+        final record = (await network.pending(tx))!
+          ..remove('gas')
+          ..remove('recipient')
+          ..remove('valueWei');
+        await const FlutterSecureStorage().write(
+          key: 'n42.pq.pending.v1.${tx.chainId}.${tx.sender}',
+          value: jsonEncode(record),
+        );
+      }
+      var approved = false;
+      final resumed = FalconNetwork((method, params) async {
+        if (approved) {
+          if (change == 'owner' && method == 'eth_estimateGas') owner = false;
+          if (change == 'gas' && method == 'eth_estimateGas') return '0x31f38';
+          if (change == 'mined' && method == 'eth_getTransactionReceipt') {
+            return {'transactionHash': hash};
+          }
+          if (change == 'nonce' && method == 'eth_getTransactionCount') {
+            return '0x1';
+          }
+        }
+        return network.rpc(method, params);
+      });
+      final result = resumed.reconcileAccount(
+        tx.chainId,
+        tx.sender,
+        isOwnerCurrent: () => owner,
+        approveReplay: (_, _) async {
+          approved = true;
+          if (change == 'disabled') caps['enabled'] = false;
+          return true;
+        },
+      );
+      if (change == 'gas' || change == 'disabled') {
+        await expectLater(result, throwsStateError);
+      } else {
+        expect(await result, 'pending');
+      }
+      expect(approved, change != 'legacy');
+      expect(sends, 1);
+      expect((await resumed.pending(tx))!['hash'], hash);
+    });
+  }
   test('imported query cannot reconcile another signed transfer', () async {
     await network.submit(tx, sig, crypto, isOwnerCurrent: () => true);
     await expectLater(

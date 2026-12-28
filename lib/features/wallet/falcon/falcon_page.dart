@@ -356,6 +356,7 @@ class _FalconPageState extends State<FalconPage> {
           other.isEmpty || Uri.parse(other).host == Uri.parse(endpoint).host
           ? null
           : FalconNetwork.endpoint(other),
+      isOwnerCurrent: () => mounted && widget.isOwnerCurrent(),
       approveReplay: (hash, nonce) async {
         final record = await network.pendingAccount(id, sender);
         if (!mounted ||

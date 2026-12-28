@@ -166,6 +166,7 @@ final class FalconNetwork {
     Map<String, dynamic> record,
     Future<bool> Function(String, BigInt)? approveReplay,
     FalconNetwork? alternate,
+    bool Function()? isOwnerCurrent,
   ) async {
     final hash = record['hash'] as String;
     if (await rpc('eth_getTransactionByHash', [hash]) != null) return 'pending';
@@ -183,16 +184,40 @@ final class FalconNetwork {
           bytesToHex(keccak256(hexToBytes(raw)), include0x: true) != hash) {
         throw const FormatException();
       }
-      await checkSupport(chainId);
-      final estimate = await estimateGas(
-        sender,
-        record['recipient'] as String,
-        BigInt.parse(record['valueWei'] as String),
-      );
-      if (estimate > BigInt.parse(record['gas'] as String)) {
-        throw StateError('Stored gas limit below current estimate');
+      // Earlier wallets retained only the hash or the raw bytes.
+      if (record['recipient'] is! String ||
+          record['valueWei'] is! String ||
+          record['gas'] is! String ||
+          isOwnerCurrent == null ||
+          !isOwnerCurrent()) {
+        return 'pending';
       }
-      if (!await approveReplay(hash, nonce)) return 'pending';
+      Future<void> checkReplay() async {
+        await checkSupport(chainId);
+        final estimate = await estimateGas(
+          sender,
+          record['recipient'] as String,
+          BigInt.parse(record['valueWei'] as String),
+        );
+        if (estimate > BigInt.parse(record['gas'] as String)) {
+          throw StateError('Stored gas limit below current estimate');
+        }
+      }
+
+      await checkReplay();
+      if (!isOwnerCurrent() || !await approveReplay(hash, nonce)) {
+        return 'pending';
+      }
+      // The confirmation sheet may stay open across a block or account change.
+      if (!isOwnerCurrent() ||
+          await rpc('eth_getTransactionReceipt', [hash]) != null ||
+          await rpc('eth_getTransactionByHash', [hash]) != null ||
+          quantity(await rpc('eth_getTransactionCount', [sender, 'pending'])) !=
+              nonce) {
+        return 'pending';
+      }
+      await checkReplay();
+      if (!isOwnerCurrent()) return 'pending';
       await _broadcast(raw, hash);
       return 'rebroadcast';
     }
@@ -325,6 +350,7 @@ final class FalconNetwork {
     String? expectedHash,
     Future<bool> Function(String, BigInt)? approveReplay,
     FalconNetwork? alternate,
+    bool Function()? isOwnerCurrent,
   }) => TransferSerializer.run('falcon:$chainId:$sender', () async {
     final record = await pendingAccount(chainId, sender);
     if (record == null) return 'none';
@@ -336,7 +362,14 @@ final class FalconNetwork {
     }
     final receipt = await rpc('eth_getTransactionReceipt', [record['hash']]);
     if (receipt == null) {
-      return _missing(chainId, sender, record, approveReplay, alternate);
+      return _missing(
+        chainId,
+        sender,
+        record,
+        approveReplay,
+        alternate,
+        isOwnerCurrent,
+      );
     }
     if (receipt is! Map ||
         quantity(receipt['type']) != BigInt.from(5) ||
