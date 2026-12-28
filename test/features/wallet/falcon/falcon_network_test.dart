@@ -105,6 +105,37 @@ void main() {
       }
     });
   });
+  test('imported query cannot reconcile another signed transfer', () async {
+    await network.submit(tx, sig, crypto, isOwnerCurrent: () => true);
+    await expectLater(
+      network.reconcileAccount(
+        tx.chainId,
+        tx.sender,
+        expectedHash: '0x${'00' * 32}',
+      ),
+      throwsA(isA<FalconSubmissionPending>()),
+    );
+    expect(await network.pending(tx), isNotNull);
+    expect(sends, 1);
+  });
+
+  test('capability check discloses no sender and never submits', () async {
+    final calls = <String>[];
+    final reader = FalconNetwork((method, params) async {
+      calls.add(method);
+      expect(params, isEmpty);
+      return method == 'n42_getPQCapabilities' ? caps : '0x5e';
+    });
+    await reader.checkSupport(BigInt.from(94));
+    expect(calls, ['n42_getPQCapabilities', 'eth_chainId']);
+    caps['enabled'] = false;
+    await expectLater(
+      reader.checkSupport(BigInt.from(94)),
+      throwsA(isA<FalconNetworkNotEnabled>()),
+    );
+    expect(sends, 0);
+  });
+
   for (final mutateBeforeRpc in [false, true]) {
     test(
       'submission snapshots signature before RPC awaits: early=$mutateBeforeRpc',

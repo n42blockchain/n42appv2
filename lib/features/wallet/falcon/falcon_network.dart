@@ -39,6 +39,7 @@ final class FalconNetwork {
     }
     final dio = Dio(
       BaseOptions(
+        followRedirects: false,
         connectTimeout: const Duration(seconds: 10),
         receiveTimeout: const Duration(seconds: 15),
         sendTimeout: const Duration(seconds: 15),
@@ -101,7 +102,7 @@ final class FalconNetwork {
     return value;
   }
 
-  Future<void> validate(FalconTransaction tx) async {
+  Future<void> checkSupport(BigInt chainId) async {
     final capabilities = await rpc('n42_getPQCapabilities', const []);
     if (capabilities is! Map ||
         capabilities['protocol'] != 'n42-pq-v1' ||
@@ -110,10 +111,14 @@ final class FalconNetwork {
         capabilities['algorithm'] != 'Falcon-512' ||
         capabilities['signatureEncoding'] != 'padded-666' ||
         capabilities['publicKeyMode'] != 0 ||
-        quantity(capabilities['chainId']) != tx.chainId ||
-        quantity(await rpc('eth_chainId', const [])) != tx.chainId) {
+        quantity(capabilities['chainId']) != chainId ||
+        quantity(await rpc('eth_chainId', const [])) != chainId) {
       throw FalconNetworkNotEnabled();
     }
+  }
+
+  Future<void> validate(FalconTransaction tx) async {
+    await checkSupport(tx.chainId);
     if (await pending(tx) != null) {
       throw FalconSubmissionPending();
     }
@@ -179,44 +184,48 @@ final class FalconNetwork {
 
   Future<String> reconcile(FalconTransaction tx) =>
       reconcileAccount(tx.chainId, tx.sender);
-  Future<String> reconcileAccount(BigInt chainId, String sender) =>
-      TransferSerializer.run('falcon:$chainId:$sender', () async {
-        final record = await pendingAccount(chainId, sender);
-        if (record == null) return 'none';
-        if (quantity(await rpc('eth_chainId', const [])) != chainId) {
-          throw StateError('Wrong reconciliation network');
-        }
-        final receipt = await rpc('eth_getTransactionReceipt', [
-          record['hash'],
-        ]);
-        if (receipt == null) return 'pending';
-        if (receipt is! Map ||
-            receipt['transactionHash'] != record['hash'] ||
-            receipt['blockHash'] is! String ||
-            !RegExp(r'^0x[0-9a-fA-F]{64}$')
-                .hasMatch(receipt['blockHash'] as String)) {
-          throw StateError('Invalid transaction receipt');
-        }
-        final blockNumber = quantity(receipt['blockNumber']);
-        final status = quantity(receipt['status']);
-        if (status != BigInt.zero && status != BigInt.one) {
-          throw StateError('Invalid receipt status');
-        }
-        final head = quantity(await rpc('eth_blockNumber', const []));
-        final block = await rpc('eth_getBlockByNumber', [
-          receipt['blockNumber'],
-          false,
-        ]);
-        if (block is! Map ||
-            block['hash'] != receipt['blockHash'] ||
-            quantity(block['number']) != blockNumber ||
-            block['transactions'] is! List ||
-            !(block['transactions'] as List).contains(record['hash']) ||
-            head < blockNumber + BigInt.from(11)) {
-          return 'pending';
-        }
-        // Release only after a canonical receipt has twelve confirmations.
-        await _storage.delete(key: 'n42.pq.pending.v1.$chainId.$sender');
-        return status == BigInt.one ? 'confirmed' : 'failed';
-      });
+  Future<String> reconcileAccount(
+    BigInt chainId,
+    String sender, {
+    String? expectedHash,
+  }) => TransferSerializer.run('falcon:$chainId:$sender', () async {
+    final record = await pendingAccount(chainId, sender);
+    if (record == null) return 'none';
+    if (expectedHash != null && record['hash'] != expectedHash) {
+      throw FalconSubmissionPending();
+    }
+    if (quantity(await rpc('eth_chainId', const [])) != chainId) {
+      throw StateError('Wrong reconciliation network');
+    }
+    final receipt = await rpc('eth_getTransactionReceipt', [record['hash']]);
+    if (receipt == null) return 'pending';
+    if (receipt is! Map ||
+        receipt['transactionHash'] != record['hash'] ||
+        receipt['blockHash'] is! String ||
+        !RegExp(r'^0x[0-9a-fA-F]{64}$')
+            .hasMatch(receipt['blockHash'] as String)) {
+      throw StateError('Invalid transaction receipt');
+    }
+    final blockNumber = quantity(receipt['blockNumber']);
+    final status = quantity(receipt['status']);
+    if (status != BigInt.zero && status != BigInt.one) {
+      throw StateError('Invalid receipt status');
+    }
+    final head = quantity(await rpc('eth_blockNumber', const []));
+    final block = await rpc('eth_getBlockByNumber', [
+      receipt['blockNumber'],
+      false,
+    ]);
+    if (block is! Map ||
+        block['hash'] != receipt['blockHash'] ||
+        quantity(block['number']) != blockNumber ||
+        block['transactions'] is! List ||
+        !(block['transactions'] as List).contains(record['hash']) ||
+        head < blockNumber + BigInt.from(11)) {
+      return 'pending';
+    }
+    // Release only after a canonical receipt has twelve confirmations.
+    await _storage.delete(key: 'n42.pq.pending.v1.$chainId.$sender');
+    return status == BigInt.one ? 'confirmed' : 'failed';
+  });
 }
