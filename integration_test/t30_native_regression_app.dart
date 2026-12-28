@@ -4,7 +4,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/features/mining_v1/utils/mining_cache_utils.dart';
 import 'package:n42_wallet/features/mining_v1/utils/mining_plugin_utils.dart';
-import 'package:n42_wallet/features/mining_v3/pages/mobileverify_debug_page.dart';
+import 'package:n42_wallet/features/mining_v3/mining_v3_nodes.dart';
+import 'package:n42_wallet/features/mining_v3/widgets/mining_v3_diagnostics_section.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -124,7 +125,15 @@ class _NativeRegressionPageState extends State<_NativeRegressionPage> {
           onPressed: _done
               ? () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => const MobileVerifyDebugPage(),
+                    builder: (_) => Scaffold(
+                      appBar: AppBar(title: const Text('Mobile verification')),
+                      body: SingleChildScrollView(
+                        child: MiningV3DiagnosticsSection(
+                          selectedId: miningV3AutoNodeId,
+                          autoNode: miningV3Nodes.first,
+                        ),
+                      ),
+                    ),
                   ),
                 )
               : null,
