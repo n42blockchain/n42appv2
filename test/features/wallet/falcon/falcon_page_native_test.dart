@@ -124,9 +124,86 @@ void main() {
       hexToBytes(result['rawTransaction'] as String),
       tx.encodeSigned(hexToBytes(result['signature'] as String)),
     );
+    await tester.tap(find.text('Address proof'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('proofSender')),
+      tx.sender,
+    );
+    await tester.enterText(find.byKey(const ValueKey('signedInput')), encoded);
+    await tester.ensureVisible(find.text('Verify signed transfer'));
+    await tester.tap(find.text('Verify signed transfer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Signature verified'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('proofSender')),
+      tx.recipient,
+    );
+    await tester.tap(find.text('Verify signed transfer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Invalid or expired proof or signature'), findsOneWidget);
+    expect(find.text('Signature verified'), findsNothing);
     await tester.pumpAndSettle();
     await tester.pumpWidget(const SizedBox());
   });
+  testWidgets(
+    'proof requires confirmation and is consumed once by the verifier',
+    (tester) async {
+      FlutterSecureStorage.setMockInitialValues({});
+      final vault = FalconVault(
+        FalconCrypto(DynamicLibrary.open(path)),
+        'proof-owner',
+      );
+      await tester.runAsync(vault.create);
+      final originalAuth = LocalAuthPlatform.instance;
+      LocalAuthPlatform.instance = _Auth();
+      addTearDown(() => LocalAuthPlatform.instance = originalAuth);
+      await tester.binding.setSurfaceSize(const Size(900, 4200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: const [S.delegate],
+          home: FalconPage(
+            walletScope: 'proof-owner',
+            isOwnerCurrent: () => true,
+            vaultFactory: (_) => vault,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Future<void> tap(String label) async {
+        final button = find.text(label).last;
+        await tester.ensureVisible(button);
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+      }
+
+      final sender = tester
+          .widgetList<SelectableText>(find.byType(SelectableText))
+          .map((e) => e.data!)
+          .singleWhere((s) => s.startsWith('0x') && s.length == 42);
+      await tap('Address proof');
+      await tester.enterText(find.byKey(const ValueKey('proofSender')), sender);
+      await tap('New challenge (5 min)');
+      await tap('Sign challenge');
+      expect(find.text('Confirm offline signature'), findsOneWidget);
+      await tap('Sign');
+      final proof = tester
+          .widgetList<SelectableText>(find.byType(SelectableText))
+          .map((e) => e.data!)
+          .singleWhere((s) => s.contains('n42-falcon-address-proof-v1'));
+      await tester.enterText(find.byKey(const ValueKey('signedInput')), proof);
+      await tap('Verify address proof');
+      expect(find.text('Signature verified'), findsOneWidget);
+      await tap('Verify address proof');
+      expect(
+        find.text('Invalid or expired proof or signature'),
+        findsOneWidget,
+      );
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
   testWidgets('copy rechecks owner before a stale page can export its result', (
     tester,
   ) async {

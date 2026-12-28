@@ -46,10 +46,14 @@ class _FalconPageState extends State<FalconPage> {
       'feeCap': '',
       'backupPassword': '',
       'backupBlob': '',
+      'proofSender': '',
+      'challenge': '',
+      'signedInput': '',
     }.entries)
       entry.key: TextEditingController(text: entry.value),
   };
   String? output;
+  ({String token, String sender, BigInt chain, Stopwatch age})? issued;
   @override
   void initState() {
     super.initState();
@@ -87,7 +91,10 @@ class _FalconPageState extends State<FalconPage> {
     super.dispose();
   }
 
-  Future<void> run(Future<void> Function() work) async {
+  Future<void> run(
+    Future<void> Function() work, {
+    bool verifying = false,
+  }) async {
     if (busy || vault == null || !widget.isOwnerCurrent()) return;
     setState(() {
       busy = true;
@@ -105,6 +112,10 @@ class _FalconPageState extends State<FalconPage> {
       await work();
     } catch (error) {
       if (mounted && widget.isOwnerCurrent()) {
+        if (error is FormatException && verifying) {
+          setState(() => status = S.of(context).falcon_invalid);
+          return;
+        }
         if (error is FalconNetworkNotEnabled) {
           setState(
             () => status = S.of(context).g_ui3_falcon_network_not_enabled,
@@ -124,6 +135,265 @@ class _FalconPageState extends State<FalconPage> {
     }
   }
 
+  BigInt get chain {
+    final text = fields['chainId']!.text;
+    if (!RegExp(r'^[1-9][0-9]{0,19}$').hasMatch(text) ||
+        BigInt.parse(text).bitLength > 64) {
+      throw const FormatException();
+    }
+    return BigInt.parse(text);
+  }
+
+  String get expectedSender => fields['proofSender']!.text.trim().toLowerCase();
+  String get challenge => fields['challenge']!.text.trim();
+  String get signedInput => fields['signedInput']!.text;
+
+  Future<bool> review(
+    String title,
+    Map<String, Object> details,
+    String action,
+  ) async {
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: SingleChildScrollView(
+          child: SelectableText(
+            const JsonEncoder.withIndent('  ').convert(details),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(S.of(ctx).g_key_79),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(action),
+          ),
+        ],
+      ),
+    );
+    return accepted == true && mounted && widget.isOwnerCurrent();
+  }
+
+  void issueChallenge() {
+    if (busy || !widget.isOwnerCurrent()) return;
+    final token = FalconExchange.challenge();
+    try {
+      final id = chain;
+      final sender = expectedSender;
+      FalconExchange.proofDigest(id, sender, token);
+      issued = (
+        token: token,
+        sender: sender,
+        chain: id,
+        age: Stopwatch()..start(),
+      );
+      fields['challenge']!.text = token;
+      fields['signedInput']!.clear();
+      setState(() {
+        status = null;
+        output = token;
+      });
+    } on FormatException {
+      setState(() {
+        status = S.of(context).falcon_invalid;
+        output = null;
+      });
+    }
+  }
+
+  Future<void> signChallenge() async {
+    final key = publicKey!;
+    final sender = FalconExchange.address(key);
+    if (expectedSender.isNotEmpty && expectedSender != sender) {
+      throw const FormatException();
+    }
+    final token = challenge;
+    final id = chain;
+    final digest = FalconExchange.proofDigest(id, sender, token);
+    final l = S.of(context);
+    if (!await review(l.g_ui3_falcon_confirm_offline_signature, {
+      'purpose': l.falcon_proof,
+      'chainId': '$id',
+      'sender': sender,
+      'challenge': token,
+    }, l.g_key_msgsign_btn)) {
+      return;
+    }
+    final signature = await vault!.sign(digest);
+    if (!mounted || !widget.isOwnerCurrent()) return;
+    final proof = FalconExchange.proof(key, signature);
+    if (!FalconExchange.verifyProof(proof, vault!.crypto, id, sender, token)) {
+      throw const FormatException();
+    }
+    setState(() => output = proof);
+  }
+
+  Future<void> verifyChallenge() async {
+    final pending = issued;
+    if (pending == null ||
+        pending.age.elapsed >= const Duration(minutes: 5) ||
+        pending.sender != expectedSender ||
+        pending.token != challenge ||
+        pending.chain != chain ||
+        !FalconExchange.verifyProof(
+          signedInput,
+          vault!.crypto,
+          pending.chain,
+          pending.sender,
+          pending.token,
+        )) {
+      throw const FormatException();
+    }
+    issued = null;
+    setState(() => status = S.of(context).falcon_verified);
+  }
+
+  Future<void> inspectTransfer({bool broadcast = false}) async {
+    final signed = FalconExchange.verifyTransfer(signedInput, vault!.crypto);
+    final tx = signed.tx;
+    if (chain != tx.chainId || expectedSender != tx.sender) {
+      throw const FormatException();
+    }
+    final endpoint = fields['rpc']!.text;
+    final l = S.of(context);
+    final details = <String, Object>{
+      ...(tx.review()..remove('publicKey')),
+      'hash': bytesToHex(
+        keccak256(tx.encodeSigned(signed.signature)),
+        include0x: true,
+      ),
+      if (broadcast) 'rpc': endpoint,
+    };
+    if (!broadcast) {
+      setState(() {
+        status = l.falcon_verified;
+        output = const JsonEncoder.withIndent('  ').convert(details);
+      });
+      return;
+    }
+    if (publicKey != null &&
+        FalconExchange.address(publicKey!) == tx.sender &&
+        !backupVerified) {
+      setState(() => status = l.g_ui3_falcon_verify_backup);
+      return;
+    }
+    if (!await review(
+      l.g_ui3_falcon_confirm_transaction,
+      details,
+      l.falcon_broadcast,
+    )) {
+      return;
+    }
+    final hash = await FalconNetwork.endpoint(endpoint).submit(
+      tx,
+      signed.signature,
+      vault!.crypto,
+      isOwnerCurrent: () => mounted && widget.isOwnerCurrent(),
+    );
+    if (mounted && widget.isOwnerCurrent()) setState(() => output = hash);
+  }
+
+  Future<void> checkNetwork() async {
+    final endpoint = fields['rpc']!.text;
+    final id = chain;
+    await FalconNetwork.endpoint(endpoint).checkSupport(id);
+    if (mounted && widget.isOwnerCurrent()) {
+      setState(() => output = 'RPC ✓ n42-pq-v1 · 0x05 · $id\n$endpoint');
+    }
+  }
+
+  Future<void> queryImported() async {
+    final signed = FalconExchange.verifyTransfer(signedInput, vault!.crypto);
+    final tx = signed.tx;
+    if (tx.chainId != chain || tx.sender != expectedSender) {
+      throw const FormatException();
+    }
+    final state = await FalconNetwork.endpoint(fields['rpc']!.text)
+        .reconcileAccount(
+          chain,
+          tx.sender,
+          expectedHash: bytesToHex(
+            keccak256(tx.encodeSigned(signed.signature)),
+            include0x: true,
+          ),
+        );
+    if (mounted && widget.isOwnerCurrent()) setState(() => output = state);
+  }
+
+  Widget exchangeControls(S l) => ExpansionTile(
+    title: Text(l.falcon_proof),
+    children: [
+      for (final field in ['proofSender', 'challenge', 'signedInput'])
+        TextField(
+          key: ValueKey(field),
+          controller: fields[field],
+          enabled: !busy,
+          autocorrect: false,
+          enableSuggestions: false,
+          maxLength: field == 'signedInput'
+              ? 12000
+              : field == 'challenge'
+              ? 66
+              : 42,
+          maxLines: field == 'signedInput' ? 3 : 1,
+          decoration: InputDecoration(
+            labelText: switch (field) {
+              'proofSender' => l.g_key_75,
+              'challenge' => 'challenge (0x)',
+              _ => '${l.g_key_msgsign_result} (JSON)',
+            },
+          ),
+          onChanged: (_) => setState(() {
+            status = null;
+            output = null;
+          }),
+        ),
+      Wrap(
+        alignment: WrapAlignment.center,
+        children: [
+          TextButton(
+            onPressed: busy ? null : issueChallenge,
+            child: Text(l.falcon_challenge),
+          ),
+          TextButton(
+            onPressed: busy || publicKey == null
+                ? null
+                : () => run(signChallenge, verifying: true),
+            child: Text(l.falcon_sign_challenge),
+          ),
+          TextButton(
+            onPressed: busy
+                ? null
+                : () => run(verifyChallenge, verifying: true),
+            child: Text(l.falcon_verify_proof),
+          ),
+          TextButton(
+            onPressed: busy
+                ? null
+                : () => run(() => inspectTransfer(), verifying: true),
+            child: Text(l.falcon_verify_transfer),
+          ),
+          OutlinedButton(
+            onPressed: busy
+                ? null
+                : () => run(
+                    () => inspectTransfer(broadcast: true),
+                    verifying: true,
+                  ),
+            child: Text(l.falcon_broadcast),
+          ),
+          TextButton(
+            onPressed: busy ? null : () => run(queryImported, verifying: true),
+            child: Text(l.g_ui3_falcon_query_previous),
+          ),
+        ],
+      ),
+    ],
+  );
+
   Future<void> sign({bool send = false, bool recover = false}) async {
     final key = publicKey;
     if (key == null) return;
@@ -137,7 +407,7 @@ class _FalconPageState extends State<FalconPage> {
 
     if (recover) {
       final network = FalconNetwork.endpoint(fields['rpc']!.text);
-      final sender = bytesToHex(keccak256(key).sublist(12), include0x: true);
+      final sender = FalconExchange.address(key);
       final state = await network.reconcileAccount(number('chainId'), sender);
       if (mounted && widget.isOwnerCurrent()) {
         setState(() => output = state);
@@ -154,7 +424,8 @@ class _FalconPageState extends State<FalconPage> {
       feeCap: number('feeCap'),
       publicKey: key,
     );
-    final network = send ? FalconNetwork.endpoint(fields['rpc']!.text) : null;
+    final endpoint = fields['rpc']!.text;
+    final network = send ? FalconNetwork.endpoint(endpoint) : null;
     if (send) {
       if (!await vault!.backupVerified()) {
         throw StateError('Verify the encrypted backup first');
@@ -162,38 +433,16 @@ class _FalconPageState extends State<FalconPage> {
       await network!.validate(tx);
     }
     if (!mounted || !widget.isOwnerCurrent()) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(
-          send
-              ? S.of(ctx).g_ui3_falcon_confirm_transaction
-              : S.of(ctx).g_ui3_falcon_confirm_offline_signature,
-        ),
-        content: SingleChildScrollView(
-          child: SelectableText(
-            const JsonEncoder.withIndent(
-              '  ',
-            ).convert({...tx.review(), if (send) 'rpc': fields['rpc']!.text}),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(S.of(ctx).g_key_79),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              send
-                  ? S.of(ctx).g_ui3_falcon_sign_and_send
-                  : S.of(ctx).g_key_msgsign_btn,
-            ),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted || !widget.isOwnerCurrent()) return;
+    final l = S.of(context);
+    if (!await review(
+      send
+          ? l.g_ui3_falcon_confirm_transaction
+          : l.g_ui3_falcon_confirm_offline_signature,
+      {...tx.review(), if (send) 'rpc': endpoint},
+      send ? l.g_ui3_falcon_sign_and_send : l.g_key_msgsign_btn,
+    )) {
+      return;
+    }
     if (send) {
       await network!.validate(tx);
     }
@@ -205,7 +454,7 @@ class _FalconPageState extends State<FalconPage> {
         tx,
         signature,
         vault!.crypto,
-        isOwnerCurrent: widget.isOwnerCurrent,
+        isOwnerCurrent: () => mounted && widget.isOwnerCurrent(),
       );
       if (mounted && widget.isOwnerCurrent()) {
         setState(() => output = hash);
@@ -231,7 +480,7 @@ class _FalconPageState extends State<FalconPage> {
               Text(S.of(context).g_ui3_falcon_notice),
               if (libraryUnavailable)
                 Text(S.of(context).g_ui3_falcon_library_unavailable),
-              if (status != null) Text(status!),
+
               if (publicKey == null)
                 FilledButton(
                   onPressed: busy || vault == null
@@ -244,12 +493,7 @@ class _FalconPageState extends State<FalconPage> {
                 ),
               if (publicKey != null) ...[
                 Text('Falcon-512 · ${S.of(context).g_key_address}'),
-                SelectableText(
-                  bytesToHex(
-                    keccak256(publicKey!).sublist(12),
-                    include0x: true,
-                  ),
-                ),
+                SelectableText(FalconExchange.address(publicKey!)),
                 Row(
                   children: [
                     Icon(
@@ -287,6 +531,10 @@ class _FalconPageState extends State<FalconPage> {
               ])
                 TextField(
                   controller: fields[name],
+                  onChanged: (_) => setState(() {
+                    status = null;
+                    output = null;
+                  }),
                   decoration: InputDecoration(labelText: name),
                   enabled: !busy,
                 ),
@@ -361,6 +609,14 @@ class _FalconPageState extends State<FalconPage> {
                       }),
                 child: Text(S.of(context).g_ui3_falcon_verify_backup),
               ),
+              TextButton(
+                onPressed: busy || vault == null
+                    ? null
+                    : () => run(checkNetwork),
+                child: Text(S.of(context).falcon_check_network),
+              ),
+              if (vault != null) exchangeControls(S.of(context)),
+              if (status != null) Text(status!),
               if (output != null) ...[
                 SelectableText(output!),
                 TextButton(
