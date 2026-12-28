@@ -15,10 +15,10 @@ bash scripts/test_falcon_native.sh
 ```
 
 The host runner requires Rust/C build tools and the project's Flutter SDK on
-PATH (currently Flutter 3.47.8). Set `FLUTTER_BIN` to an explicit Flutter executable
+PATH. Set `FLUTTER_BIN` to an explicit Flutter executable
 when the default SDK differs. Run `flutter pub get` before it. The runner builds
 for the Rust host target into `rust/n42_pq/target/host-tests`, runs the Rust test
-and both native Dart suites, and sets `N42_PQ_LIBRARY` for later GitHub Actions
+and the Falcon Dart suites, and sets `N42_PQ_LIBRARY` for later GitHub Actions
 steps. A missing toolchain, failed build or failed test fails the command.
 
 Each sensitive operation requires OS device authentication. Secret keys live in
@@ -44,11 +44,93 @@ signature verification. Existing endpoints remain disabled until an operator
 activates compatible chain configuration. See each client's
 `docs/spec/N42_TX_0x05.md` for activation and seven-node acceptance steps.
 
+## Using the wallet
+
+1. Open Wallet Management → Falcon-512. Create the independent account, save
+   its encrypted backup separately and verify the saved copy. Use test funds.
+2. For an offline ownership check, the verifier opens Address proof, enters
+   the expected Falcon address from an independent source in From, and creates
+   a new challenge. Keep this screen open. Share the random challenge only.
+   The owner selects the same chain ID, pastes the challenge, checks the
+   request, authenticates and signs. Copy the resulting signature JSON back to
+   the verifier. Paste it into the signature field and verify within five
+   minutes. A successful check consumes the local challenge. Expiry is enforced
+   by the verifier, not embedded in the signature. This proves possession of a
+   key. It grants no payment authority and does not establish a legal identity.
+3. To transfer offline, obtain the chain ID, pending nonce and fees from the
+   intended network. Review the recipient, amount in wei and fee caps before
+   signing. Share the exact exported JSON only with the intended broadcaster.
+   Anyone with this signed transaction can submit it. Never share a backup.
+4. On the connected device, select the same chain, enter the expected sender
+   and paste the unmodified transfer JSON. Verify signed transfer, check the
+   network and review all fields before confirming broadcast. Verification
+   works offline. Network acceptance, inclusion and finality are separate.
+
+The address proof signs Keccak-256 of the following ASCII text with LF
+separators and no trailing LF. Hex fields are lowercase and include 0x.
+
+```text
+N42/Falcon-512/address-proof/v1
+<decimal chain ID>
+<20-byte sender>
+<32-byte challenge>
+```
+
+## Client interoperability and operator request · 2026-12-28
+
+Run from the wallet root after Flutter setup with Go, Cargo and both client
+repositories available. The script extracts pinned experimental revisions
+into a temporary directory. Omit the Rust path for Go-only chain testing.
+
+```sh
+bash scripts/test_falcon_interop.sh ../N42-gov5 ../N42-rs
+```
+
+Local run passed 30 wallet tests and three Rust client tests. Go verified a
+fresh address proof and executed the same signed transaction checked by Rust.
+The isolated state credited 123456789 wei, consumed 21000 gas, advanced the
+nonce to 1 and rejected replay. This does not exercise a live RPC relay.
+
+The read-only probe of https://rpc.n42.world returned chain ID 0x5e and
+JSON-RPC error -32601 for n42_getPQCapabilities. Keep public sending disabled
+until a compatible endpoint is confirmed. Do not fall back to ECDSA.
+
+**N42 chain team request**
+
+- Supply an isolated test network, HTTPS RPC, genesis hash, unique chain ID,
+  activation schedule, faucet and both client revisions. Align all validators.
+  For a fresh Rust test genesis use config.pqTx=true. For Go configure
+  pqTxBlock at or after London, aligned with the other client's activation.
+  Do not change an existing genesis. Confirm fork rules and gas pricing.
+- Return the following capability result with CHAIN_ID replaced by the
+  actual hex quantity returned by eth_chainId.
+
+```json
+{"protocol":"n42-pq-v1","enabled":true,"transactionType":"0x05","algorithm":"Falcon-512","signatureEncoding":"padded-666","publicKeyMode":0,"chainId":"CHAIN_ID"}
+```
+
+- Relay eth_sendRawTransaction through both clients. Verify identical hashes,
+  type 0x5 receipts, balances, nonce and 12 canonical confirmations across
+  seven nodes. Reject premature, invalid and replayed transactions. Exercise
+  restart, reorg and lost RPC responses. Record only public test evidence.
+- Before public activation, verify restored signing on physical iOS and Android,
+  review native implementations independently and approve consensus changes.
+
+## Algorithm choice
+
+This wallet follows the experimental N42 wire format. Algorithm changes need
+a distinct consensus identifier and migration tests. [NIST FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)
+specifies ML-DSA. It cannot be substituted into the padded Falcon format.
+The [Ethereum migration discussion](https://pq.ethereum.org/faq/) and
+[X Layer address identification](https://web3.okx.com/help/okx-wallet-announcement-on-post-quantum-address-identification-in-x-layer-explorer)
+inform the separate account design. Do not infer protection for an existing
+EOA, recovery path or network from an address label or RPC capability.
+
 ## Acceptance boundaries
 
 - Local automated tests and native builds do not prove production deployment.
 - No real-device acceptance, mainnet send, App Store release or seven-node
-  activation is included. Real-device QA was deferred at the user's request.
+  activation is included.
 - New Falcon accounts need test funding after backup verification. The existing
   seven-node operator must confirm its endpoint and activation plan.
 - This is Falcon-512 support, not a final FN-DSA/FIPS 206 certification or an
