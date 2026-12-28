@@ -14,6 +14,7 @@
 | 当前功能入口审计与清单 | [主程序和 Chat 入口审计](feature-entry-audit-2026-10-04.md) · [主程序静态清单](feature-entry-inventory-2026-10-04.md) |
 | 2026 竞品更新 | [官方资料核对与 N42 对比](market-competitor-update-2026-10-04.md) |
 | 钱包功能与 UI 对接 | [功能入口清单](wallet-feature-wiring-inventory-2026-09-10.md) · [验证报告](wallet-audit-validation-2026-09-10.md) |
+| 抗量子账户（Falcon-512）节点接口 | [对接接口 v1](N42_PQ_WALLET_INTERFACE_V1.md) · [钱包实现说明](qa/FALCON512_WALLET.md) |
 | 钱包本地化与深链接 | [本地化审计](localization-audit-2026-09-11.md) · [深链接跟进](deep-link-followup-2026-09-11.md) |
 | 测试运行与质量策略 | [自动化测试](AUTOMATED_TESTING.md) · [QA 计划](QA_TEST_PLAN.md) |
 | 宿主覆盖率阶段证据 | [浏览器覆盖率与授权回归](testing/browser-coverage-2026-09-15/README.md) · [WalletConnect 覆盖率提升](testing/wallet-connect-coverage-2026-09-14/README.md) · [完整缺口审计](testing/coverage-gap-audit-full-2026-09-11.md) |
