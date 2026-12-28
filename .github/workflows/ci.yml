@@ -523,6 +523,12 @@ jobs:
           IOS_SDK_VERSION="$(xcrun --sdk iphoneos --show-sdk-version)"
           test "${IOS_SDK_VERSION%%.*}" -ge 26
           flutter build ios --no-codesign --release 2>&1 | tee ios_build.txt
+          # Exercise the same native asset check as the signed IPA before release.
+          audit_dir="$(mktemp -d)"
+          mkdir "$audit_dir/Payload"
+          ln -s "$PWD/build/ios/iphoneos/Runner.app" "$audit_dir/Payload/Runner.app"
+          (cd "$audit_dir" && zip -q -0 -r unsigned.ipa Payload)
+          python3 scripts/release/verify_ios_chat_crypto.py --ipa "$audit_dir/unsigned.ipa" --output "$audit_dir/crypto.json"
           
           echo "## 🍎 iOS Build" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY

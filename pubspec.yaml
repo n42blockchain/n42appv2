@@ -2,7 +2,7 @@ name: n42_wallet
 description: "N42 Wallet - Enterprise cryptocurrency wallet application"
 publish_to: 'none'
 
-version: 2.5.5+2026122430
+version: 2.5.5+2026122431
 
 environment:
   sdk: ">=3.14.0 <4.0.0"
@@ -13,6 +13,8 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  # 3.9.4 omits sqlite3_key and sqlite3_rekey in its prebuilt iOS SQLCipher library.
+  sqlite3: 3.9.2
   mobile_scanner: ^7.5.1
   # === UI Components ===
   cupertino_icons: ^2.0.0
@@ -184,7 +186,6 @@ dependency_overrides:
 dev_dependencies:
   image_picker_platform_interface: ^2.11.2
   path_provider_platform_interface: ^2.1.3
-  sqlite3: ^3.9.4
   flutter_test:
     sdk: flutter
   integration_test:
