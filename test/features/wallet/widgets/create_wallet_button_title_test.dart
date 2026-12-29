@@ -11,13 +11,13 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const WidgetTestWrapper(
-        child: Scaffold(body: CreateWalletButton()),
-      ),
+      const WidgetTestWrapper(child: Scaffold(body: CreateWalletButton())),
     );
     await tester.pumpAndSettle();
 
-    final titleFinder = find.text(S.of(tester.element(find.byType(CreateWalletButton))).g_key_wallet_c32);
+    final titleFinder = find.text(
+      S.of(tester.element(find.byType(CreateWalletButton))).g_key_wallet_c32,
+    );
     expect(titleFinder, findsOneWidget);
 
     final titleRect = tester.getRect(titleFinder);

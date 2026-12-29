@@ -106,7 +106,9 @@ class _FullNodePageState extends State<FullNodePage>
                             },
                           ),
                           SizedBox(height: AppSpacing.space6),
-                          Divider(color: AppColorTokens.of(context).brandSubtle),
+                          Divider(
+                            color: AppColorTokens.of(context).brandSubtle,
+                          ),
                           SizedBox(height: AppSpacing.space6),
                           Text(
                             S.of(context).g_mining_key46,

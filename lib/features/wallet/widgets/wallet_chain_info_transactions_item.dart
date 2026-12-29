@@ -113,7 +113,10 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
           children: [
             // 时间 + 箭头
             _buildTimeRow(context),
-            Divider(height: 10.0, color: AppColorTokens.of(context).brandSubtle),
+            Divider(
+              height: 10.0,
+              color: AppColorTokens.of(context).brandSubtle,
+            ),
             // 方向图标 + 地址
             _buildDirectionRow(context, isOut),
             SizedBox(height: AppSpacing.space4),

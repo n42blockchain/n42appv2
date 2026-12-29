@@ -478,48 +478,49 @@ void main() {
     },
   );
 
-  testWidgets('bookmark rows use themed avatar, two-line title and pill actions', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(466, 678);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets(
+    'bookmark rows use themed avatar, two-line title and pill actions',
+    (tester) async {
+      tester.view.physicalSize = const Size(466, 678);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.runAsync(
-      () => BrowserApi().insertBrowserCollection(
-        'OCC Considers Easing US Stablecoin Rules',
-        'https://cointelegraph.com/news/occ-considers-easing-us-stablecoin-rules',
-      ),
-    );
-    await openPage(tester, const BrowserCollectionList());
-    await waitFor(
-      tester,
-      () => find
-          .text('OCC Considers Easing US Stablecoin Rules')
-          .evaluate()
-          .isNotEmpty,
-    );
+      await tester.runAsync(
+        () => BrowserApi().insertBrowserCollection(
+          'OCC Considers Easing US Stablecoin Rules',
+          'https://cointelegraph.com/news/occ-considers-easing-us-stablecoin-rules',
+        ),
+      );
+      await openPage(tester, const BrowserCollectionList());
+      await waitFor(
+        tester,
+        () => find
+            .text('OCC Considers Easing US Stablecoin Rules')
+            .evaluate()
+            .isNotEmpty,
+      );
 
-    final tokens = AppColorTokens.of(
-      tester.element(find.byType(BrowserCollectionList)),
-    );
-    final title = tester.widget<Text>(
-      find.text('OCC Considers Easing US Stablecoin Rules'),
-    );
-    expect(title.maxLines, 2);
-    expect(title.style?.fontWeight, FontWeight.w600);
+      final tokens = AppColorTokens.of(
+        tester.element(find.byType(BrowserCollectionList)),
+      );
+      final title = tester.widget<Text>(
+        find.text('OCC Considers Easing US Stablecoin Rules'),
+      );
+      expect(title.maxLines, 2);
+      expect(title.style?.fontWeight, FontWeight.w600);
 
-    // Site avatar displays the host initial on a brand tint.
-    final avatar = tester.widget<Text>(find.text('C'));
-    expect(avatar.style?.color, tokens.brandOnTint);
+      // Site avatar displays the host initial on a brand tint.
+      final avatar = tester.widget<Text>(find.text('C'));
+      expect(avatar.style?.color, tokens.brandOnTint);
 
-    for (final icon in [Icons.delete, Icons.edit_note]) {
-      final action = tester.widget<Icon>(find.byIcon(icon));
-      expect(action.color, tokens.brandOnTint);
-      expect(action.size, 18.0);
-    }
-    expect(find.byType(RepaintBoundary), findsWidgets);
-    expect(tester.takeException(), isNull);
-  });
+      for (final icon in [Icons.delete, Icons.edit_note]) {
+        final action = tester.widget<Icon>(find.byIcon(icon));
+        expect(action.color, tokens.brandOnTint);
+        expect(action.size, 18.0);
+      }
+      expect(find.byType(RepaintBoundary), findsWidgets);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

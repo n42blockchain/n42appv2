@@ -52,9 +52,9 @@ class _PersonalSettingState extends State<PersonalSetting> {
   BoxDecoration get _bottomBorder => BoxDecoration(
     border: Border(
       bottom: BorderSide(
-              width: 0.5,
-              color: AppColorTokens.of(context).brandSubtle,
-            ),
+        width: 0.5,
+        color: AppColorTokens.of(context).brandSubtle,
+      ),
     ),
   );
 

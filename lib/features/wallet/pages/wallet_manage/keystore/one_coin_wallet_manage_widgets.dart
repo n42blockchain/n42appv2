@@ -539,7 +539,10 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
                   AppColorTokens.of(context).textPrimary,
                   () => Navigator.of(context).pop(false),
                 ),
-                Container(color: AppColorTokens.of(context).brandSubtle, width: 0.5),
+                Container(
+                  color: AppColorTokens.of(context).brandSubtle,
+                  width: 0.5,
+                ),
                 _buildDialogButton(
                   S.of(context).g_key_78,
                   AppColorTokens.of(context).brand,

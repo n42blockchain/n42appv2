@@ -131,7 +131,9 @@ mixin BridgeHomeWidgetsMixin
       padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
       child: Row(
         children: [
-          Expanded(child: Divider(height: 1, color: c.brandSubtle, thickness: 0.5)),
+          Expanded(
+            child: Divider(height: 1, color: c.brandSubtle, thickness: 0.5),
+          ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
             child: AppTapArea(
@@ -153,7 +155,9 @@ mixin BridgeHomeWidgetsMixin
               ),
             ),
           ),
-          Expanded(child: Divider(height: 1, color: c.brandSubtle, thickness: 0.5)),
+          Expanded(
+            child: Divider(height: 1, color: c.brandSubtle, thickness: 0.5),
+          ),
         ],
       ),
     );

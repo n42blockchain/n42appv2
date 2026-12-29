@@ -116,10 +116,13 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
 
   String _siteLetter(String? url, String? name) {
     final trimmedName = (name ?? '').trim();
-    final fallback = trimmedName.isEmpty ? '?' : trimmedName.substring(0, 1).toUpperCase();
+    final fallback = trimmedName.isEmpty
+        ? '?'
+        : trimmedName.substring(0, 1).toUpperCase();
     if (url == null || url.isEmpty) return fallback;
     return _siteLetterCache.putIfAbsent(url, () {
-      final host = Uri.tryParse(url)?.host.replaceFirst(RegExp(r'^www\.'), '') ?? '';
+      final host =
+          Uri.tryParse(url)?.host.replaceFirst(RegExp(r'^www\.'), '') ?? '';
       return host.isEmpty ? fallback : host.substring(0, 1).toUpperCase();
     });
   }
