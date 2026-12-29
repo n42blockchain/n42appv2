@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:n42_wallet/core/security/auto_lock_overlay.dart';
+import 'package:n42_wallet/features/home/widgets/auto_lock_overlay.dart';
 import 'package:n42_wallet/core/security/auto_lock_service.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
