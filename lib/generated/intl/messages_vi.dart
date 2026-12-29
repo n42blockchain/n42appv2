@@ -559,31 +559,31 @@ class MessageLookup extends MessageLookupByLibrary {
       "Quản lý ví",
     ),
     "g_browser_auto_connect_desc": MessageLookupByLibrary.simpleMessage(
-      "Auto-connect only to verified DApps; signing always asks for confirmation",
+      "Chỉ tự kết nối với DApp đã xác minh. Luôn yêu cầu xác nhận khi ký.",
     ),
     "g_browser_clear_data_desc": MessageLookupByLibrary.simpleMessage(
-      "Choose what to remove from this browser",
+      "Chọn dữ liệu cần xóa khỏi trình duyệt",
     ),
     "g_browser_clear_data_title": MessageLookupByLibrary.simpleMessage(
-      "Clear browsing data",
+      "Xóa dữ liệu duyệt web",
     ),
     "g_browser_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
-      "Review and revoke site access",
+      "Xem và thu hồi quyền truy cập của trang web",
     ),
     "g_browser_connections_section": MessageLookupByLibrary.simpleMessage(
-      "Connections & security",
+      "Kết nối và bảo mật",
     ),
     "g_browser_data_cache": MessageLookupByLibrary.simpleMessage(
-      "Cached files",
+      "Tệp trong bộ nhớ đệm",
     ),
     "g_browser_data_cookies": MessageLookupByLibrary.simpleMessage(
-      "Cookies and site storage",
+      "Cookie và bộ nhớ trang web",
     ),
     "g_browser_data_search_history": MessageLookupByLibrary.simpleMessage(
-      "Search history",
+      "Lịch sử tìm kiếm",
     ),
     "g_browser_in_browser_sites": MessageLookupByLibrary.simpleMessage(
-      "In-browser sites",
+      "Trang web trong trình duyệt",
     ),
     "g_browser_key1": MessageLookupByLibrary.simpleMessage("Vui lòng nhập URL"),
     "g_browser_key10": MessageLookupByLibrary.simpleMessage("Nhập mô tả"),
@@ -623,19 +623,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_browser_key8": MessageLookupByLibrary.simpleMessage("URL"),
     "g_browser_key9": MessageLookupByLibrary.simpleMessage("Mô tả"),
     "g_browser_no_connections": MessageLookupByLibrary.simpleMessage(
-      "No connected DApps",
+      "Chưa kết nối DApp nào",
     ),
     "g_browser_privacy_section": MessageLookupByLibrary.simpleMessage(
-      "Privacy & data",
+      "Quyền riêng tư và dữ liệu",
     ),
     "g_browser_revoke_all_confirm": MessageLookupByLibrary.simpleMessage(
-      "Revoke access for all connected in-browser sites?",
+      "Thu hồi quyền của mọi trang đã kết nối trong trình duyệt?",
     ),
     "g_browser_revoke_origin_confirm": MessageLookupByLibrary.simpleMessage(
-      "Revoke this site\'s access? It will need to ask again before seeing your wallet address.",
+      "Thu hồi quyền của trang này? Trang sẽ phải xin phép lại để xem địa chỉ ví của bạn.",
     ),
     "g_browser_select_data_hint": MessageLookupByLibrary.simpleMessage(
-      "Select at least one item to clear",
+      "Chọn ít nhất một mục để xóa",
     ),
     "g_chat_key_50": MessageLookupByLibrary.simpleMessage("Đồng ý"),
     "g_chat_key_67": MessageLookupByLibrary.simpleMessage("Tin nhắn đã bị xóa"),
@@ -675,9 +675,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_dex_use_smart_account": MessageLookupByLibrary.simpleMessage(
       "Sử dụng tài khoản thông minh",
     ),
-    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("Chat ID"),
+    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("ID trò chuyện"),
     "g_drawer_chat_invite_hint": MessageLookupByLibrary.simpleMessage(
-      "Share your Chat ID so friends can find you",
+      "Chia sẻ ID trò chuyện để bạn bè tìm thấy bạn.",
     ),
     "g_email_resend": MessageLookupByLibrary.simpleMessage("Gửi lại mã"),
     "g_email_resend_countdown": m3,
@@ -3253,43 +3253,43 @@ class MessageLookup extends MessageLookupByLibrary {
       "Phần thưởng (N)",
     ),
     "g_security_auto_lock_message": MessageLookupByLibrary.simpleMessage(
-      "Unlock with Touch ID / Face ID to continue.",
+      "Mở khóa bằng Touch ID hoặc Face ID để tiếp tục.",
     ),
     "g_security_auto_lock_setting_desc": MessageLookupByLibrary.simpleMessage(
-      "Require biometric unlock when returning to the app",
+      "Yêu cầu sinh trắc học khi quay lại ứng dụng",
     ),
     "g_security_auto_lock_setting_title": MessageLookupByLibrary.simpleMessage(
-      "Auto-lock on background",
+      "Tự khóa khi chạy nền",
     ),
     "g_security_auto_lock_title": MessageLookupByLibrary.simpleMessage(
-      "Wallet locked",
+      "Ví đã khóa",
     ),
     "g_security_auto_lock_unlock": MessageLookupByLibrary.simpleMessage(
-      "Unlock",
+      "Mở khóa",
     ),
     "g_security_browser_section": MessageLookupByLibrary.simpleMessage(
-      "Browser & DApp security",
+      "Bảo mật trình duyệt và DApp",
     ),
     "g_security_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
-      "Review and revoke site access",
+      "Xem và thu hồi quyền truy cập của trang web",
     ),
     "g_security_connected_dapps_title": MessageLookupByLibrary.simpleMessage(
-      "Connected DApps",
+      "DApp đã kết nối",
     ),
     "g_security_enable_face_first": MessageLookupByLibrary.simpleMessage(
-      "Enable Touch ID and Face ID first to unlock these options",
+      "Bật Touch ID hoặc Face ID trước để dùng các tùy chọn này.",
     ),
     "g_security_overview_title": MessageLookupByLibrary.simpleMessage(
-      "Protection status",
+      "Trạng thái bảo vệ",
     ),
     "g_security_phishing_desc": MessageLookupByLibrary.simpleMessage(
-      "Block known phishing sites in the browser and DApps",
+      "Chặn các trang lừa đảo đã biết trong trình duyệt và DApp",
     ),
     "g_security_phishing_title": MessageLookupByLibrary.simpleMessage(
-      "Phishing protection",
+      "Chống lừa đảo",
     ),
-    "g_security_status_off": MessageLookupByLibrary.simpleMessage("Off"),
-    "g_security_status_on": MessageLookupByLibrary.simpleMessage("On"),
+    "g_security_status_off": MessageLookupByLibrary.simpleMessage("Tắt"),
+    "g_security_status_on": MessageLookupByLibrary.simpleMessage("Bật"),
     "g_setting_mining_v1_label": MessageLookupByLibrary.simpleMessage(
       "Khai thác cổ điển (V1)",
     ),
@@ -4269,13 +4269,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_wallet_sender_address": MessageLookupByLibrary.simpleMessage(
       "Địa chỉ người gửi",
     ),
-    "g_wallet_sort_ascending": MessageLookupByLibrary.simpleMessage(
-      "Ascending",
-    ),
+    "g_wallet_sort_ascending": MessageLookupByLibrary.simpleMessage("Tăng dần"),
     "g_wallet_sort_descending": MessageLookupByLibrary.simpleMessage(
-      "Descending",
+      "Giảm dần",
     ),
-    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage("Not sorted"),
+    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage("Chưa sắp xếp"),
     "g_wallet_unpin_token": MessageLookupByLibrary.simpleMessage(
       "Bỏ ghim token",
     ),

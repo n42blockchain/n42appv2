@@ -587,31 +587,31 @@ class MessageLookup extends MessageLookupByLibrary {
       "Gestion des portefeuilles",
     ),
     "g_browser_auto_connect_desc": MessageLookupByLibrary.simpleMessage(
-      "Auto-connect only to verified DApps; signing always asks for confirmation",
+      "Connexion automatique aux DApps vérifiées uniquement. Chaque signature nécessite une confirmation.",
     ),
     "g_browser_clear_data_desc": MessageLookupByLibrary.simpleMessage(
-      "Choose what to remove from this browser",
+      "Choisissez les données à effacer du navigateur",
     ),
     "g_browser_clear_data_title": MessageLookupByLibrary.simpleMessage(
-      "Clear browsing data",
+      "Effacer les données de navigation",
     ),
     "g_browser_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
-      "Review and revoke site access",
+      "Consulter et révoquer les accès des sites",
     ),
     "g_browser_connections_section": MessageLookupByLibrary.simpleMessage(
-      "Connections & security",
+      "Connexions et sécurité",
     ),
     "g_browser_data_cache": MessageLookupByLibrary.simpleMessage(
-      "Cached files",
+      "Fichiers en cache",
     ),
     "g_browser_data_cookies": MessageLookupByLibrary.simpleMessage(
-      "Cookies and site storage",
+      "Cookies et stockage des sites",
     ),
     "g_browser_data_search_history": MessageLookupByLibrary.simpleMessage(
-      "Search history",
+      "Historique de recherche",
     ),
     "g_browser_in_browser_sites": MessageLookupByLibrary.simpleMessage(
-      "In-browser sites",
+      "Sites du navigateur",
     ),
     "g_browser_key1": MessageLookupByLibrary.simpleMessage(
       "Veuillez entrer l\'URL",
@@ -661,19 +661,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_browser_key8": MessageLookupByLibrary.simpleMessage("URL"),
     "g_browser_key9": MessageLookupByLibrary.simpleMessage("Descriptif"),
     "g_browser_no_connections": MessageLookupByLibrary.simpleMessage(
-      "No connected DApps",
+      "Aucune DApp connectée",
     ),
     "g_browser_privacy_section": MessageLookupByLibrary.simpleMessage(
-      "Privacy & data",
+      "Confidentialité et données",
     ),
     "g_browser_revoke_all_confirm": MessageLookupByLibrary.simpleMessage(
-      "Revoke access for all connected in-browser sites?",
+      "Révoquer l’accès de tous les sites connectés dans ce navigateur ?",
     ),
     "g_browser_revoke_origin_confirm": MessageLookupByLibrary.simpleMessage(
-      "Revoke this site\'s access? It will need to ask again before seeing your wallet address.",
+      "Révoquer l’accès de ce site ? Il devra demander à nouveau votre accord pour voir l’adresse du portefeuille.",
     ),
     "g_browser_select_data_hint": MessageLookupByLibrary.simpleMessage(
-      "Select at least one item to clear",
+      "Sélectionnez au moins un élément à effacer",
     ),
     "g_chat_key_50": MessageLookupByLibrary.simpleMessage("Accepter"),
     "g_chat_key_67": MessageLookupByLibrary.simpleMessage(
@@ -719,9 +719,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_dex_use_smart_account": MessageLookupByLibrary.simpleMessage(
       "Utiliser un compte intelligent",
     ),
-    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("Chat ID"),
+    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage(
+      "Identifiant de chat",
+    ),
     "g_drawer_chat_invite_hint": MessageLookupByLibrary.simpleMessage(
-      "Share your Chat ID so friends can find you",
+      "Partagez votre identifiant de chat pour que vos amis vous trouvent.",
     ),
     "g_email_resend": MessageLookupByLibrary.simpleMessage("Renvoyer le code"),
     "g_email_resend_countdown": m3,
@@ -3455,43 +3457,43 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_referral_mining": MessageLookupByLibrary.simpleMessage("Nœuds miniers"),
     "g_referral_reward": MessageLookupByLibrary.simpleMessage("Récompense (N)"),
     "g_security_auto_lock_message": MessageLookupByLibrary.simpleMessage(
-      "Unlock with Touch ID / Face ID to continue.",
+      "Déverrouillez avec Touch ID ou Face ID pour continuer.",
     ),
     "g_security_auto_lock_setting_desc": MessageLookupByLibrary.simpleMessage(
-      "Require biometric unlock when returning to the app",
+      "Exiger un déverrouillage biométrique au retour dans l’application",
     ),
     "g_security_auto_lock_setting_title": MessageLookupByLibrary.simpleMessage(
-      "Auto-lock on background",
+      "Verrouiller en arrière-plan",
     ),
     "g_security_auto_lock_title": MessageLookupByLibrary.simpleMessage(
-      "Wallet locked",
+      "Portefeuille verrouillé",
     ),
     "g_security_auto_lock_unlock": MessageLookupByLibrary.simpleMessage(
-      "Unlock",
+      "Déverrouiller",
     ),
     "g_security_browser_section": MessageLookupByLibrary.simpleMessage(
-      "Browser & DApp security",
+      "Sécurité du navigateur et des DApps",
     ),
     "g_security_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
-      "Review and revoke site access",
+      "Consulter et révoquer les accès des sites",
     ),
     "g_security_connected_dapps_title": MessageLookupByLibrary.simpleMessage(
-      "Connected DApps",
+      "DApps connectées",
     ),
     "g_security_enable_face_first": MessageLookupByLibrary.simpleMessage(
-      "Enable Touch ID and Face ID first to unlock these options",
+      "Activez d’abord Touch ID ou Face ID pour accéder à ces options.",
     ),
     "g_security_overview_title": MessageLookupByLibrary.simpleMessage(
-      "Protection status",
+      "État de la protection",
     ),
     "g_security_phishing_desc": MessageLookupByLibrary.simpleMessage(
-      "Block known phishing sites in the browser and DApps",
+      "Bloquer les sites d’hameçonnage connus dans le navigateur et les DApps",
     ),
     "g_security_phishing_title": MessageLookupByLibrary.simpleMessage(
-      "Phishing protection",
+      "Protection contre l’hameçonnage",
     ),
-    "g_security_status_off": MessageLookupByLibrary.simpleMessage("Off"),
-    "g_security_status_on": MessageLookupByLibrary.simpleMessage("On"),
+    "g_security_status_off": MessageLookupByLibrary.simpleMessage("Désactivé"),
+    "g_security_status_on": MessageLookupByLibrary.simpleMessage("Activé"),
     "g_setting_mining_v1_label": MessageLookupByLibrary.simpleMessage(
       "Minage classique (V1)",
     ),
@@ -4536,12 +4538,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Adresse de l’expéditeur",
     ),
     "g_wallet_sort_ascending": MessageLookupByLibrary.simpleMessage(
-      "Ascending",
+      "Croissant",
     ),
     "g_wallet_sort_descending": MessageLookupByLibrary.simpleMessage(
-      "Descending",
+      "Décroissant",
     ),
-    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage("Not sorted"),
+    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage("Sans tri"),
     "g_wallet_unpin_token": MessageLookupByLibrary.simpleMessage(
       "Désépingler le jeton",
     ),

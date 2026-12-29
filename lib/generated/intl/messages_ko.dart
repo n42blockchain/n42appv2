@@ -478,31 +478,29 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_audit_volume": MessageLookupByLibrary.simpleMessage("24시간 거래량 (USD)"),
     "g_audit_wallet_management": MessageLookupByLibrary.simpleMessage("지갑 관리"),
     "g_browser_auto_connect_desc": MessageLookupByLibrary.simpleMessage(
-      "Auto-connect only to verified DApps; signing always asks for confirmation",
+      "인증된 DApp에만 자동 연결합니다. 서명은 항상 확인이 필요합니다.",
     ),
     "g_browser_clear_data_desc": MessageLookupByLibrary.simpleMessage(
-      "Choose what to remove from this browser",
+      "브라우저에서 삭제할 데이터를 선택하세요",
     ),
     "g_browser_clear_data_title": MessageLookupByLibrary.simpleMessage(
-      "Clear browsing data",
+      "인터넷 사용 기록 삭제",
     ),
     "g_browser_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
-      "Review and revoke site access",
+      "사이트 접근 권한 확인 및 철회",
     ),
     "g_browser_connections_section": MessageLookupByLibrary.simpleMessage(
-      "Connections & security",
+      "연결 및 보안",
     ),
-    "g_browser_data_cache": MessageLookupByLibrary.simpleMessage(
-      "Cached files",
-    ),
+    "g_browser_data_cache": MessageLookupByLibrary.simpleMessage("캐시된 파일"),
     "g_browser_data_cookies": MessageLookupByLibrary.simpleMessage(
-      "Cookies and site storage",
+      "쿠키 및 사이트 저장소",
     ),
     "g_browser_data_search_history": MessageLookupByLibrary.simpleMessage(
-      "Search history",
+      "검색 기록",
     ),
     "g_browser_in_browser_sites": MessageLookupByLibrary.simpleMessage(
-      "In-browser sites",
+      "브라우저 내 사이트",
     ),
     "g_browser_key1": MessageLookupByLibrary.simpleMessage("URL을 입력하세요"),
     "g_browser_key10": MessageLookupByLibrary.simpleMessage("설명 입력"),
@@ -534,19 +532,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_browser_key8": MessageLookupByLibrary.simpleMessage("URL"),
     "g_browser_key9": MessageLookupByLibrary.simpleMessage("설명"),
     "g_browser_no_connections": MessageLookupByLibrary.simpleMessage(
-      "No connected DApps",
+      "연결된 DApp 없음",
     ),
     "g_browser_privacy_section": MessageLookupByLibrary.simpleMessage(
-      "Privacy & data",
+      "개인정보 및 데이터",
     ),
     "g_browser_revoke_all_confirm": MessageLookupByLibrary.simpleMessage(
-      "Revoke access for all connected in-browser sites?",
+      "브라우저에 연결된 모든 사이트의 접근 권한을 철회할까요?",
     ),
     "g_browser_revoke_origin_confirm": MessageLookupByLibrary.simpleMessage(
-      "Revoke this site\'s access? It will need to ask again before seeing your wallet address.",
+      "이 사이트의 접근 권한을 철회할까요? 지갑 주소를 보려면 다시 허가를 받아야 합니다.",
     ),
     "g_browser_select_data_hint": MessageLookupByLibrary.simpleMessage(
-      "Select at least one item to clear",
+      "삭제할 항목을 하나 이상 선택하세요",
     ),
     "g_chat_key_50": MessageLookupByLibrary.simpleMessage("수락"),
     "g_chat_key_67": MessageLookupByLibrary.simpleMessage("메시지가 삭제되었습니다"),
@@ -580,9 +578,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_dex_use_smart_account": MessageLookupByLibrary.simpleMessage(
       "스마트 계정 사용",
     ),
-    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("Chat ID"),
+    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("채팅 ID"),
     "g_drawer_chat_invite_hint": MessageLookupByLibrary.simpleMessage(
-      "Share your Chat ID so friends can find you",
+      "친구들이 나를 찾을 수 있도록 채팅 ID를 공유하세요.",
     ),
     "g_email_resend": MessageLookupByLibrary.simpleMessage("코드 재전송"),
     "g_email_resend_countdown": m3,
@@ -2554,43 +2552,37 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_referral_mining": MessageLookupByLibrary.simpleMessage("채굴 노드"),
     "g_referral_reward": MessageLookupByLibrary.simpleMessage("보상 (N)"),
     "g_security_auto_lock_message": MessageLookupByLibrary.simpleMessage(
-      "Unlock with Touch ID / Face ID to continue.",
+      "계속하려면 Touch ID 또는 Face ID로 잠금을 해제하세요.",
     ),
     "g_security_auto_lock_setting_desc": MessageLookupByLibrary.simpleMessage(
-      "Require biometric unlock when returning to the app",
+      "앱으로 돌아올 때 생체 인증 필요",
     ),
     "g_security_auto_lock_setting_title": MessageLookupByLibrary.simpleMessage(
-      "Auto-lock on background",
+      "백그라운드에서 자동 잠금",
     ),
-    "g_security_auto_lock_title": MessageLookupByLibrary.simpleMessage(
-      "Wallet locked",
-    ),
+    "g_security_auto_lock_title": MessageLookupByLibrary.simpleMessage("지갑 잠김"),
     "g_security_auto_lock_unlock": MessageLookupByLibrary.simpleMessage(
-      "Unlock",
+      "잠금 해제",
     ),
     "g_security_browser_section": MessageLookupByLibrary.simpleMessage(
-      "Browser & DApp security",
+      "브라우저 및 DApp 보안",
     ),
     "g_security_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
-      "Review and revoke site access",
+      "사이트 접근 권한 확인 및 철회",
     ),
     "g_security_connected_dapps_title": MessageLookupByLibrary.simpleMessage(
-      "Connected DApps",
+      "연결된 DApp",
     ),
     "g_security_enable_face_first": MessageLookupByLibrary.simpleMessage(
-      "Enable Touch ID and Face ID first to unlock these options",
+      "이 옵션을 사용하려면 먼저 Touch ID 또는 Face ID를 켜세요.",
     ),
-    "g_security_overview_title": MessageLookupByLibrary.simpleMessage(
-      "Protection status",
-    ),
+    "g_security_overview_title": MessageLookupByLibrary.simpleMessage("보호 상태"),
     "g_security_phishing_desc": MessageLookupByLibrary.simpleMessage(
-      "Block known phishing sites in the browser and DApps",
+      "브라우저와 DApp에서 알려진 피싱 사이트 차단",
     ),
-    "g_security_phishing_title": MessageLookupByLibrary.simpleMessage(
-      "Phishing protection",
-    ),
-    "g_security_status_off": MessageLookupByLibrary.simpleMessage("Off"),
-    "g_security_status_on": MessageLookupByLibrary.simpleMessage("On"),
+    "g_security_phishing_title": MessageLookupByLibrary.simpleMessage("피싱 방지"),
+    "g_security_status_off": MessageLookupByLibrary.simpleMessage("꺼짐"),
+    "g_security_status_on": MessageLookupByLibrary.simpleMessage("켜짐"),
     "g_setting_mining_v1_label": MessageLookupByLibrary.simpleMessage(
       "클래식 채굴 (V1)",
     ),
@@ -3398,13 +3390,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_wallet_receiver_address": MessageLookupByLibrary.simpleMessage("받는 주소"),
     "g_wallet_sender_address": MessageLookupByLibrary.simpleMessage("보내는 주소"),
-    "g_wallet_sort_ascending": MessageLookupByLibrary.simpleMessage(
-      "Ascending",
-    ),
-    "g_wallet_sort_descending": MessageLookupByLibrary.simpleMessage(
-      "Descending",
-    ),
-    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage("Not sorted"),
+    "g_wallet_sort_ascending": MessageLookupByLibrary.simpleMessage("오름차순"),
+    "g_wallet_sort_descending": MessageLookupByLibrary.simpleMessage("내림차순"),
+    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage("정렬 안 함"),
     "g_wallet_unpin_token": MessageLookupByLibrary.simpleMessage("토큰 고정 해제"),
     "g_wc_connection_lost": MessageLookupByLibrary.simpleMessage(
       "연결이 끊어졌습니다. 다시 연결해 주세요.",

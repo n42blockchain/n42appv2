@@ -557,31 +557,31 @@ class MessageLookup extends MessageLookupByLibrary {
       "إدارة المحافظ",
     ),
     "g_browser_auto_connect_desc": MessageLookupByLibrary.simpleMessage(
-      "Auto-connect only to verified DApps; signing always asks for confirmation",
+      "الاتصال التلقائي بالتطبيقات اللامركزية الموثّقة فقط. يلزم تأكيد كل توقيع.",
     ),
     "g_browser_clear_data_desc": MessageLookupByLibrary.simpleMessage(
-      "Choose what to remove from this browser",
+      "اختر البيانات التي تريد حذفها من المتصفح",
     ),
     "g_browser_clear_data_title": MessageLookupByLibrary.simpleMessage(
-      "Clear browsing data",
+      "محو بيانات التصفح",
     ),
     "g_browser_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
-      "Review and revoke site access",
+      "مراجعة أذونات المواقع وإلغاؤها",
     ),
     "g_browser_connections_section": MessageLookupByLibrary.simpleMessage(
-      "Connections & security",
+      "الاتصالات والأمان",
     ),
     "g_browser_data_cache": MessageLookupByLibrary.simpleMessage(
-      "Cached files",
+      "الملفات المخزنة مؤقتًا",
     ),
     "g_browser_data_cookies": MessageLookupByLibrary.simpleMessage(
-      "Cookies and site storage",
+      "ملفات تعريف الارتباط وبيانات المواقع",
     ),
     "g_browser_data_search_history": MessageLookupByLibrary.simpleMessage(
-      "Search history",
+      "سجل البحث",
     ),
     "g_browser_in_browser_sites": MessageLookupByLibrary.simpleMessage(
-      "In-browser sites",
+      "المواقع في المتصفح",
     ),
     "g_browser_key1": MessageLookupByLibrary.simpleMessage(
       "الرجاء إدخال عنوان URL",
@@ -627,19 +627,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_browser_key8": MessageLookupByLibrary.simpleMessage("عنوان URL"),
     "g_browser_key9": MessageLookupByLibrary.simpleMessage("الوصف"),
     "g_browser_no_connections": MessageLookupByLibrary.simpleMessage(
-      "No connected DApps",
+      "لا توجد تطبيقات لامركزية متصلة",
     ),
     "g_browser_privacy_section": MessageLookupByLibrary.simpleMessage(
-      "Privacy & data",
+      "الخصوصية والبيانات",
     ),
     "g_browser_revoke_all_confirm": MessageLookupByLibrary.simpleMessage(
-      "Revoke access for all connected in-browser sites?",
+      "هل تريد إلغاء وصول كل المواقع المتصلة في المتصفح؟",
     ),
     "g_browser_revoke_origin_confirm": MessageLookupByLibrary.simpleMessage(
-      "Revoke this site\'s access? It will need to ask again before seeing your wallet address.",
+      "هل تريد إلغاء وصول هذا الموقع؟ سيحتاج إلى طلب إذنك مجددًا لرؤية عنوان محفظتك.",
     ),
     "g_browser_select_data_hint": MessageLookupByLibrary.simpleMessage(
-      "Select at least one item to clear",
+      "اختر عنصرًا واحدًا على الأقل لحذفه",
     ),
     "g_chat_key_50": MessageLookupByLibrary.simpleMessage("أوافق"),
     "g_chat_key_67": MessageLookupByLibrary.simpleMessage("تم حذف الرسالة"),
@@ -677,9 +677,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_dex_use_smart_account": MessageLookupByLibrary.simpleMessage(
       "استخدام حساب ذكي",
     ),
-    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("Chat ID"),
+    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("معرّف الدردشة"),
     "g_drawer_chat_invite_hint": MessageLookupByLibrary.simpleMessage(
-      "Share your Chat ID so friends can find you",
+      "شارك معرّف الدردشة ليتمكن أصدقاؤك من العثور عليك",
     ),
     "g_email_resend": MessageLookupByLibrary.simpleMessage("إعادة إرسال الرمز"),
     "g_email_resend_countdown": m3,
@@ -3185,43 +3185,43 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_referral_mining": MessageLookupByLibrary.simpleMessage("عقد التعدين"),
     "g_referral_reward": MessageLookupByLibrary.simpleMessage("مكافأة (ن)"),
     "g_security_auto_lock_message": MessageLookupByLibrary.simpleMessage(
-      "Unlock with Touch ID / Face ID to continue.",
+      "افتح القفل باستخدام Touch ID أو Face ID للمتابعة.",
     ),
     "g_security_auto_lock_setting_desc": MessageLookupByLibrary.simpleMessage(
-      "Require biometric unlock when returning to the app",
+      "طلب التحقق بالبصمة أو الوجه عند العودة إلى التطبيق",
     ),
     "g_security_auto_lock_setting_title": MessageLookupByLibrary.simpleMessage(
-      "Auto-lock on background",
+      "قفل تلقائي في الخلفية",
     ),
     "g_security_auto_lock_title": MessageLookupByLibrary.simpleMessage(
-      "Wallet locked",
+      "المحفظة مقفلة",
     ),
     "g_security_auto_lock_unlock": MessageLookupByLibrary.simpleMessage(
-      "Unlock",
+      "فتح القفل",
     ),
     "g_security_browser_section": MessageLookupByLibrary.simpleMessage(
-      "Browser & DApp security",
+      "أمان المتصفح والتطبيقات اللامركزية",
     ),
     "g_security_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
-      "Review and revoke site access",
+      "مراجعة أذونات المواقع وإلغاؤها",
     ),
     "g_security_connected_dapps_title": MessageLookupByLibrary.simpleMessage(
-      "Connected DApps",
+      "التطبيقات اللامركزية المتصلة",
     ),
     "g_security_enable_face_first": MessageLookupByLibrary.simpleMessage(
-      "Enable Touch ID and Face ID first to unlock these options",
+      "فعّل Touch ID أو Face ID أولًا لاستخدام هذه الخيارات.",
     ),
     "g_security_overview_title": MessageLookupByLibrary.simpleMessage(
-      "Protection status",
+      "حالة الحماية",
     ),
     "g_security_phishing_desc": MessageLookupByLibrary.simpleMessage(
-      "Block known phishing sites in the browser and DApps",
+      "حظر مواقع التصيد المعروفة في المتصفح والتطبيقات اللامركزية",
     ),
     "g_security_phishing_title": MessageLookupByLibrary.simpleMessage(
-      "Phishing protection",
+      "الحماية من التصيد",
     ),
-    "g_security_status_off": MessageLookupByLibrary.simpleMessage("Off"),
-    "g_security_status_on": MessageLookupByLibrary.simpleMessage("On"),
+    "g_security_status_off": MessageLookupByLibrary.simpleMessage("متوقفة"),
+    "g_security_status_on": MessageLookupByLibrary.simpleMessage("مفعّلة"),
     "g_setting_mining_v1_label": MessageLookupByLibrary.simpleMessage(
       "التعدين الكلاسيكي (V1)",
     ),
@@ -4221,13 +4221,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_wallet_sender_address": MessageLookupByLibrary.simpleMessage(
       "عنوان المرسل",
     ),
-    "g_wallet_sort_ascending": MessageLookupByLibrary.simpleMessage(
-      "Ascending",
-    ),
-    "g_wallet_sort_descending": MessageLookupByLibrary.simpleMessage(
-      "Descending",
-    ),
-    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage("Not sorted"),
+    "g_wallet_sort_ascending": MessageLookupByLibrary.simpleMessage("تصاعدي"),
+    "g_wallet_sort_descending": MessageLookupByLibrary.simpleMessage("تنازلي"),
+    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage("بلا ترتيب"),
     "g_wallet_unpin_token": MessageLookupByLibrary.simpleMessage(
       "إلغاء تثبيت الرمز",
     ),

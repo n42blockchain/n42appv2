@@ -629,31 +629,31 @@ class MessageLookup extends MessageLookupByLibrary {
       "[# Ŵàĺĺéť ṁàñàĝéṁéñť ~~~~~~~~#]",
     ),
     "g_browser_auto_connect_desc": MessageLookupByLibrary.simpleMessage(
-      "Auto-connect only to verified DApps; signing always asks for confirmation",
+      "[# Àüťö-çöññéçť öñĺý ťö ṽéŗìƒìéð ÐÀƥƥš; šìĝñìñĝ àĺŵàýš àšķš ƒöŗ çöñƒìŗṁàťìöñ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
     ),
     "g_browser_clear_data_desc": MessageLookupByLibrary.simpleMessage(
-      "Choose what to remove from this browser",
+      "[# Çĥööšé ŵĥàť ťö ŗéṁöṽé ƒŗöṁ ťĥìš ƀŗöŵšéŗ ~~~~~~~~~~~~~~~~~~~#]",
     ),
     "g_browser_clear_data_title": MessageLookupByLibrary.simpleMessage(
-      "Clear browsing data",
+      "[# Çĺéàŗ ƀŗöŵšìñĝ ðàťà ~~~~~~~~~#]",
     ),
     "g_browser_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
-      "Review and revoke site access",
+      "[# Ŗéṽìéŵ àñð ŗéṽöķé šìťé àççéšš ~~~~~~~~~~~~~~#]",
     ),
     "g_browser_connections_section": MessageLookupByLibrary.simpleMessage(
-      "Connections & security",
+      "[# Çöññéçťìöñš & šéçüŗìťý ~~~~~~~~~~~#]",
     ),
     "g_browser_data_cache": MessageLookupByLibrary.simpleMessage(
-      "Cached files",
+      "[# Çàçĥéð ƒìĺéš ~~~~~~#]",
     ),
     "g_browser_data_cookies": MessageLookupByLibrary.simpleMessage(
-      "Cookies and site storage",
+      "[# Çööķìéš àñð šìťé šťöŗàĝé ~~~~~~~~~~~~#]",
     ),
     "g_browser_data_search_history": MessageLookupByLibrary.simpleMessage(
-      "Search history",
+      "[# Šéàŗçĥ ĥìšťöŗý ~~~~~~~#]",
     ),
     "g_browser_in_browser_sites": MessageLookupByLibrary.simpleMessage(
-      "In-browser sites",
+      "[# Ìñ-ƀŗöŵšéŗ šìťéš ~~~~~~~~#]",
     ),
     "g_browser_key1": MessageLookupByLibrary.simpleMessage(
       "[# Ƥĺéàšé éñťéŗ ťĥé ÜŖĹ ~~~~~~~~~~#]",
@@ -713,19 +713,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "[# Ðéšçŗìƥťìöñ ~~~~~#]",
     ),
     "g_browser_no_connections": MessageLookupByLibrary.simpleMessage(
-      "No connected DApps",
+      "[# Ñö çöññéçťéð ÐÀƥƥš ~~~~~~~~~#]",
     ),
     "g_browser_privacy_section": MessageLookupByLibrary.simpleMessage(
-      "Privacy & data",
+      "[# Ƥŗìṽàçý & ðàťà ~~~~~~~#]",
     ),
     "g_browser_revoke_all_confirm": MessageLookupByLibrary.simpleMessage(
-      "Revoke access for all connected in-browser sites?",
+      "[# Ŗéṽöķé àççéšš ƒöŗ àĺĺ çöññéçťéð ìñ-ƀŗöŵšéŗ šìťéš? ~~~~~~~~~~~~~~~~~~~~~~~~#]",
     ),
     "g_browser_revoke_origin_confirm": MessageLookupByLibrary.simpleMessage(
-      "Revoke this site\'s access? It will need to ask again before seeing your wallet address.",
+      "[# Ŗéṽöķé ťĥìš šìťé\'š àççéšš? Ìť ŵìĺĺ ñééð ťö àšķ àĝàìñ ƀéƒöŗé šééìñĝ ýöüŗ ŵàĺĺéť àððŗéšš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
     ),
     "g_browser_select_data_hint": MessageLookupByLibrary.simpleMessage(
-      "Select at least one item to clear",
+      "[# Šéĺéçť àť ĺéàšť öñé ìťéṁ ťö çĺéàŗ ~~~~~~~~~~~~~~~~#]",
     ),
     "g_chat_key_50": MessageLookupByLibrary.simpleMessage("[# Àĝŗéé ~~#]"),
     "g_chat_key_67": MessageLookupByLibrary.simpleMessage(
@@ -781,9 +781,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_dex_use_smart_account": MessageLookupByLibrary.simpleMessage(
       "[# Üšé šṁàŗť àççöüñť ~~~~~~~~#]",
     ),
-    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("Chat ID"),
+    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage(
+      "[# Çĥàť ÌÐ ~~~#]",
+    ),
     "g_drawer_chat_invite_hint": MessageLookupByLibrary.simpleMessage(
-      "Share your Chat ID so friends can find you",
+      "[# Šĥàŗé ýöüŗ Çĥàť ÌÐ šö ƒŗìéñðš çàñ ƒìñð ýöü ~~~~~~~~~~~~~~~~~~~~~#]",
     ),
     "g_email_resend": MessageLookupByLibrary.simpleMessage(
       "[# Ŗéšéñð çöðé ~~~~~#]",
@@ -3895,43 +3897,43 @@ class MessageLookup extends MessageLookupByLibrary {
       "[# Ŗéŵàŗð (Ñ) ~~~~~#]",
     ),
     "g_security_auto_lock_message": MessageLookupByLibrary.simpleMessage(
-      "Unlock with Touch ID / Face ID to continue.",
+      "[# Üñĺöçķ ŵìťĥ Ťöüçĥ ÌÐ / Ƒàçé ÌÐ ťö çöñťìñüé. ~~~~~~~~~~~~~~~~~~~~~#]",
     ),
     "g_security_auto_lock_setting_desc": MessageLookupByLibrary.simpleMessage(
-      "Require biometric unlock when returning to the app",
+      "[# Ŗéɋüìŗé ƀìöṁéťŗìç üñĺöçķ ŵĥéñ ŗéťüŗñìñĝ ťö ťĥé àƥƥ ~~~~~~~~~~~~~~~~~~~~~~~~~#]",
     ),
     "g_security_auto_lock_setting_title": MessageLookupByLibrary.simpleMessage(
-      "Auto-lock on background",
+      "[# Àüťö-ĺöçķ öñ ƀàçķĝŗöüñð ~~~~~~~~~~~#]",
     ),
     "g_security_auto_lock_title": MessageLookupByLibrary.simpleMessage(
-      "Wallet locked",
+      "[# Ŵàĺĺéť ĺöçķéð ~~~~~~#]",
     ),
     "g_security_auto_lock_unlock": MessageLookupByLibrary.simpleMessage(
-      "Unlock",
+      "[# Üñĺöçķ ~~~#]",
     ),
     "g_security_browser_section": MessageLookupByLibrary.simpleMessage(
-      "Browser & DApp security",
+      "[# Ɓŗöŵšéŗ & ÐÀƥƥ šéçüŗìťý ~~~~~~~~~~~#]",
     ),
     "g_security_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
-      "Review and revoke site access",
+      "[# Ŗéṽìéŵ àñð ŗéṽöķé šìťé àççéšš ~~~~~~~~~~~~~~#]",
     ),
     "g_security_connected_dapps_title": MessageLookupByLibrary.simpleMessage(
-      "Connected DApps",
+      "[# Çöññéçťéð ÐÀƥƥš ~~~~~~~#]",
     ),
     "g_security_enable_face_first": MessageLookupByLibrary.simpleMessage(
-      "Enable Touch ID and Face ID first to unlock these options",
+      "[# Éñàƀĺé Ťöüçĥ ÌÐ àñð Ƒàçé ÌÐ ƒìŗšť ťö üñĺöçķ ťĥéšé öƥťìöñš ~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
     ),
     "g_security_overview_title": MessageLookupByLibrary.simpleMessage(
-      "Protection status",
+      "[# Ƥŗöťéçťìöñ šťàťüš ~~~~~~~~#]",
     ),
     "g_security_phishing_desc": MessageLookupByLibrary.simpleMessage(
-      "Block known phishing sites in the browser and DApps",
+      "[# Ɓĺöçķ ķñöŵñ ƥĥìšĥìñĝ šìťéš ìñ ťĥé ƀŗöŵšéŗ àñð ÐÀƥƥš ~~~~~~~~~~~~~~~~~~~~~~~~~#]",
     ),
     "g_security_phishing_title": MessageLookupByLibrary.simpleMessage(
-      "Phishing protection",
+      "[# Ƥĥìšĥìñĝ ƥŗöťéçťìöñ ~~~~~~~~~#]",
     ),
-    "g_security_status_off": MessageLookupByLibrary.simpleMessage("Off"),
-    "g_security_status_on": MessageLookupByLibrary.simpleMessage("On"),
+    "g_security_status_off": MessageLookupByLibrary.simpleMessage("[# Öƒƒ ~#]"),
+    "g_security_status_on": MessageLookupByLibrary.simpleMessage("[# Öñ ~#]"),
     "g_setting_mining_v1_label": MessageLookupByLibrary.simpleMessage(
       "[# Çĺàššìç Ṁìñìñĝ (Ṽ1) ~~~~~~~~~#]",
     ),
@@ -5092,12 +5094,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "[# Ƒŗöṁ àððŗéšš ~~~~~~#]",
     ),
     "g_wallet_sort_ascending": MessageLookupByLibrary.simpleMessage(
-      "Ascending",
+      "[# Àšçéñðìñĝ ~~~~#]",
     ),
     "g_wallet_sort_descending": MessageLookupByLibrary.simpleMessage(
-      "Descending",
+      "[# Ðéšçéñðìñĝ ~~~~~#]",
     ),
-    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage("Not sorted"),
+    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage(
+      "[# Ñöť šöŗťéð ~~~~~#]",
+    ),
     "g_wallet_unpin_token": MessageLookupByLibrary.simpleMessage(
       "[# Üñƥìñ ťöķéñ ~~~~~#]",
     ),

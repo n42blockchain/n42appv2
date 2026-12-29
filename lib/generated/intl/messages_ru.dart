@@ -586,31 +586,31 @@ class MessageLookup extends MessageLookupByLibrary {
       "Управление кошельками",
     ),
     "g_browser_auto_connect_desc": MessageLookupByLibrary.simpleMessage(
-      "Auto-connect only to verified DApps; signing always asks for confirmation",
+      "Автоподключение только к проверенным DApp. Подписание всегда требует подтверждения.",
     ),
     "g_browser_clear_data_desc": MessageLookupByLibrary.simpleMessage(
-      "Choose what to remove from this browser",
+      "Выберите данные браузера для удаления",
     ),
     "g_browser_clear_data_title": MessageLookupByLibrary.simpleMessage(
-      "Clear browsing data",
+      "Очистить данные браузера",
     ),
     "g_browser_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
-      "Review and revoke site access",
+      "Проверить и отозвать доступ сайтов",
     ),
     "g_browser_connections_section": MessageLookupByLibrary.simpleMessage(
-      "Connections & security",
+      "Подключения и безопасность",
     ),
     "g_browser_data_cache": MessageLookupByLibrary.simpleMessage(
-      "Cached files",
+      "Файлы в кеше",
     ),
     "g_browser_data_cookies": MessageLookupByLibrary.simpleMessage(
-      "Cookies and site storage",
+      "Файлы cookie и данные сайтов",
     ),
     "g_browser_data_search_history": MessageLookupByLibrary.simpleMessage(
-      "Search history",
+      "История поиска",
     ),
     "g_browser_in_browser_sites": MessageLookupByLibrary.simpleMessage(
-      "In-browser sites",
+      "Сайты в браузере",
     ),
     "g_browser_key1": MessageLookupByLibrary.simpleMessage(
       "Пожалуйста, введите URL",
@@ -654,19 +654,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_browser_key8": MessageLookupByLibrary.simpleMessage("URL-адрес"),
     "g_browser_key9": MessageLookupByLibrary.simpleMessage("Описание"),
     "g_browser_no_connections": MessageLookupByLibrary.simpleMessage(
-      "No connected DApps",
+      "Нет подключённых DApp",
     ),
     "g_browser_privacy_section": MessageLookupByLibrary.simpleMessage(
-      "Privacy & data",
+      "Конфиденциальность и данные",
     ),
     "g_browser_revoke_all_confirm": MessageLookupByLibrary.simpleMessage(
-      "Revoke access for all connected in-browser sites?",
+      "Отозвать доступ у всех подключённых в браузере сайтов?",
     ),
     "g_browser_revoke_origin_confirm": MessageLookupByLibrary.simpleMessage(
-      "Revoke this site\'s access? It will need to ask again before seeing your wallet address.",
+      "Отозвать доступ у этого сайта? Для просмотра адреса кошелька ему снова понадобится ваше разрешение.",
     ),
     "g_browser_select_data_hint": MessageLookupByLibrary.simpleMessage(
-      "Select at least one item to clear",
+      "Выберите хотя бы один пункт для удаления",
     ),
     "g_chat_key_50": MessageLookupByLibrary.simpleMessage("Принять"),
     "g_chat_key_67": MessageLookupByLibrary.simpleMessage("Сообщение удалено"),
@@ -708,9 +708,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_dex_use_smart_account": MessageLookupByLibrary.simpleMessage(
       "Использовать умный кошелёк",
     ),
-    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("Chat ID"),
+    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("ID чата"),
     "g_drawer_chat_invite_hint": MessageLookupByLibrary.simpleMessage(
-      "Share your Chat ID so friends can find you",
+      "Поделитесь ID чата, чтобы друзья могли вас найти.",
     ),
     "g_email_resend": MessageLookupByLibrary.simpleMessage(
       "Отправить код повторно",
@@ -3385,43 +3385,43 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_referral_reward": MessageLookupByLibrary.simpleMessage("Награда (N)"),
     "g_security_auto_lock_message": MessageLookupByLibrary.simpleMessage(
-      "Unlock with Touch ID / Face ID to continue.",
+      "Для продолжения разблокируйте кошелёк через Touch ID или Face ID.",
     ),
     "g_security_auto_lock_setting_desc": MessageLookupByLibrary.simpleMessage(
-      "Require biometric unlock when returning to the app",
+      "Требовать биометрию при возврате в приложение",
     ),
     "g_security_auto_lock_setting_title": MessageLookupByLibrary.simpleMessage(
-      "Auto-lock on background",
+      "Автоблокировка в фоне",
     ),
     "g_security_auto_lock_title": MessageLookupByLibrary.simpleMessage(
-      "Wallet locked",
+      "Кошелёк заблокирован",
     ),
     "g_security_auto_lock_unlock": MessageLookupByLibrary.simpleMessage(
-      "Unlock",
+      "Разблокировать",
     ),
     "g_security_browser_section": MessageLookupByLibrary.simpleMessage(
-      "Browser & DApp security",
+      "Безопасность браузера и DApp",
     ),
     "g_security_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
-      "Review and revoke site access",
+      "Проверить и отозвать доступ сайтов",
     ),
     "g_security_connected_dapps_title": MessageLookupByLibrary.simpleMessage(
-      "Connected DApps",
+      "Подключённые DApp",
     ),
     "g_security_enable_face_first": MessageLookupByLibrary.simpleMessage(
-      "Enable Touch ID and Face ID first to unlock these options",
+      "Сначала включите Touch ID или Face ID, чтобы использовать эти настройки.",
     ),
     "g_security_overview_title": MessageLookupByLibrary.simpleMessage(
-      "Protection status",
+      "Состояние защиты",
     ),
     "g_security_phishing_desc": MessageLookupByLibrary.simpleMessage(
-      "Block known phishing sites in the browser and DApps",
+      "Блокировать известные фишинговые сайты в браузере и DApp",
     ),
     "g_security_phishing_title": MessageLookupByLibrary.simpleMessage(
-      "Phishing protection",
+      "Защита от фишинга",
     ),
-    "g_security_status_off": MessageLookupByLibrary.simpleMessage("Off"),
-    "g_security_status_on": MessageLookupByLibrary.simpleMessage("On"),
+    "g_security_status_off": MessageLookupByLibrary.simpleMessage("Выкл."),
+    "g_security_status_on": MessageLookupByLibrary.simpleMessage("Вкл."),
     "g_setting_mining_v1_label": MessageLookupByLibrary.simpleMessage(
       "Классический майнинг (V1)",
     ),
@@ -4434,12 +4434,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "Адрес отправителя",
     ),
     "g_wallet_sort_ascending": MessageLookupByLibrary.simpleMessage(
-      "Ascending",
+      "По возрастанию",
     ),
     "g_wallet_sort_descending": MessageLookupByLibrary.simpleMessage(
-      "Descending",
+      "По убыванию",
     ),
-    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage("Not sorted"),
+    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage(
+      "Без сортировки",
+    ),
     "g_wallet_unpin_token": MessageLookupByLibrary.simpleMessage(
       "Открепить токен",
     ),
