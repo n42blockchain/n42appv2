@@ -133,6 +133,7 @@ Future<void> main() async {
     return previousPlatformErrorHandler?.call(error, stack) ?? true;
   };
 
+  await AutoLockService.instance.load();
   runApp(
     UncontrolledProviderScope(
       container: globalProviderContainer,
@@ -187,7 +188,7 @@ class _N42AppV2State extends ConsumerState<N42AppV2>
     FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
       AppConfig.isOnline,
     );
-    unawaited(AutoLockService.instance.load());
+    WidgetsBinding.instance.addObserver(this);
     _initData();
     _initDeferredServices();
   }
@@ -211,7 +212,6 @@ class _N42AppV2State extends ConsumerState<N42AppV2>
   /// 限价单到价后后端只标记 triggered、客户端从不查询。无已启用提醒/未登录
   /// 时各自直接返回，不产生额外请求。
   void _startPriceAlertLoop() {
-    WidgetsBinding.instance.addObserver(this);
     _priceAlertTick();
     _priceAlertTimer = Timer.periodic(
       const Duration(minutes: 5),
@@ -478,19 +478,8 @@ class _N42AppV2State extends ConsumerState<N42AppV2>
                     AppGlobals.routeObserver,
                   ],
                   builder: (context, child) {
-                    final app = child ?? const SizedBox.shrink();
-                    return ValueListenableBuilder<bool>(
-                      valueListenable: AutoLockService.instance.locked,
-                      builder: (context, locked, _) => locked
-                          ? Stack(
-                              children: [
-                                app,
-                                AutoLockOverlay(
-                                  onUnlocked: AutoLockService.instance.unlock,
-                                ),
-                              ],
-                            )
-                          : app,
+                    return AutoLockGate(
+                      child: child ?? const SizedBox.shrink(),
                     );
                   },
                 ),
