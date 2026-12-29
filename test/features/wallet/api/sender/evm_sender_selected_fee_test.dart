@@ -41,6 +41,8 @@ class _FakeSigner extends Trustdart {
 /// eth_gasPrice = 1_000_000 (embeds a large suggested tip, like OP mainnet).
 class _Rpc {
   late final HttpServer server;
+  String estimate = '0x5208';
+  Map<String, dynamic>? estimatedTx;
   String? latestBaseFee = '0x64'; // 100 wei; null → block lookup fails
 
   Future<void> start() async {
@@ -49,11 +51,14 @@ class _Rpc {
       final body = jsonDecode(
         await utf8.decoder.bind(request).join(),
       ) as Map<String, dynamic>;
+      if (body['method'] == 'eth_estimateGas') {
+        estimatedTx = (body['params'] as List).first as Map<String, dynamic>;
+      }
       final Object? result = switch (body['method'] as String) {
         'eth_chainId' => '0x1',
         'eth_getBalance' => '0x${(BigInt.one << 100).toRadixString(16)}',
         'eth_gasPrice' => '0xf4240',
-        'eth_estimateGas' => '0x5208',
+        'eth_estimateGas' => estimate,
         'eth_getBlockByNumber' =>
           latestBaseFee == null ? null : {'baseFeePerGas': latestBaseFee},
         'eth_sendRawTransaction' => '0xfixturehash',
@@ -114,6 +119,23 @@ void main() {
   );
 
   String hex(int v) => v.toRadixString(16);
+
+  for (final (estimate, limit) in [
+    (21000, 21420),
+    (204600, 208692),
+    (204601, 208694),
+  ]) {
+    test('N42 native transfer signs RPC estimate $estimate plus 2%', () async {
+      rpc.estimate = '0x${hex(estimate)}';
+      final transfer = params(coinType: 'N');
+      final result = await sender.send(transfer);
+      expect(result.success, isTrue, reason: result.error);
+      expect(rpc.estimatedTx!['to'], transfer.toAddress);
+      expect(rpc.estimatedTx!['value'], '0x3e8');
+      expect(rpc.estimatedTx, isNot(contains('gas')));
+      expect(signer.payloads.single['gasLimit'], hex(limit));
+    });
+  }
 
   test('without a selection the fee is derived from eth_gasPrice', () async {
     final r = await sender.send(params());

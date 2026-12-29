@@ -424,12 +424,10 @@ class EvmSender implements ChainSender {
     if (coinType == CoinType.OP.name || coinType == CoinType.BOBA.name) {
       gasLimit = (gasLimit * 3 + 1) ~/ 2;
     }
-    // Apply the safety buffer here (once) so the balance check below reserves
-    // exactly what will be signed. Previously the ×1.2 buffer lived only in
-    // _sign, so a MAX native send (value = balance - fee at 1.0×) signed a tx
-    // whose fee ceiling was 1.2× fee and got rejected by the node for
-    // insufficient funds.
-    gasLimit = (gasLimit * 6 + 4) ~/ 5;
+    // Reserve exactly the limit that will be signed, including for Max.
+    gasLimit = coinType == CoinType.N.name && !isContract && !hasCalldata
+        ? n42TransferGasLimit(estimatedGas).toInt()
+        : (gasLimit * 6 + 4) ~/ 5;
 
     var totalGasPrice = gasPrice * BigInt.from(gasLimit);
     if (L1DataFee.appliesTo(chainId)) {
