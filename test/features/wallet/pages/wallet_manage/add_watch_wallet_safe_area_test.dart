@@ -27,9 +27,8 @@ void main() {
             ],
             supportedLocales: S.delegate.supportedLocales,
             home: MediaQuery(
-              data: MediaQueryData.fromView(tester.view).copyWith(
-                padding: padding.copyWith(right: rightInset),
-              ),
+              data: MediaQueryData.fromView(tester.view)
+                  .copyWith(padding: padding.copyWith(right: rightInset)),
               child: const AddWatchWalletPage(),
             ),
           ),

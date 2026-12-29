@@ -723,9 +723,9 @@ void main() {
   ) async {
     final host = await mount(tester);
     addTearDown(() => N42Chat.hostControlsAppearance = false);
-    app.globalProviderContainer.read(themeModeProvider.notifier).setTheme(
-      ThemeMode.light,
-    );
+    app.globalProviderContainer
+        .read(themeModeProvider.notifier)
+        .setTheme(ThemeMode.light);
     N42Chat.hostControlsAppearance = true;
     N42Chat.setThemeMode(ThemeMode.light);
     host.registerHostThemeGuard();
@@ -738,5 +738,9 @@ void main() {
       app.globalProviderContainer.read(themeModeProvider),
       ThemeMode.light,
     );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    N42Chat.setThemeMode(ThemeMode.dark);
+    expect(N42Chat.themeMode, ThemeMode.dark);
   });
 }

@@ -563,31 +563,31 @@ class MessageLookup extends MessageLookupByLibrary {
       "बटुआ प्रबंधन",
     ),
     "g_browser_auto_connect_desc": MessageLookupByLibrary.simpleMessage(
-      "Auto-connect only to verified DApps; signing always asks for confirmation",
+      "केवल सत्यापित DApp से अपने आप जुड़ें। हर हस्ताक्षर के लिए पुष्टि ज़रूरी है।",
     ),
     "g_browser_clear_data_desc": MessageLookupByLibrary.simpleMessage(
-      "Choose what to remove from this browser",
+      "ब्राउज़र से हटाने के लिए डेटा चुनें",
     ),
     "g_browser_clear_data_title": MessageLookupByLibrary.simpleMessage(
-      "Clear browsing data",
+      "ब्राउज़िंग डेटा मिटाएँ",
     ),
     "g_browser_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
-      "Review and revoke site access",
+      "साइटों की अनुमति देखें और वापस लें",
     ),
     "g_browser_connections_section": MessageLookupByLibrary.simpleMessage(
-      "Connections & security",
+      "कनेक्शन और सुरक्षा",
     ),
     "g_browser_data_cache": MessageLookupByLibrary.simpleMessage(
-      "Cached files",
+      "कैश की गई फ़ाइलें",
     ),
     "g_browser_data_cookies": MessageLookupByLibrary.simpleMessage(
-      "Cookies and site storage",
+      "कुकी और साइट स्टोरेज",
     ),
     "g_browser_data_search_history": MessageLookupByLibrary.simpleMessage(
-      "Search history",
+      "खोज इतिहास",
     ),
     "g_browser_in_browser_sites": MessageLookupByLibrary.simpleMessage(
-      "In-browser sites",
+      "ब्राउज़र में साइटें",
     ),
     "g_browser_key1": MessageLookupByLibrary.simpleMessage(
       "कृपया यूआरएल दर्ज करें",
@@ -633,19 +633,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_browser_key8": MessageLookupByLibrary.simpleMessage("यूआरएल"),
     "g_browser_key9": MessageLookupByLibrary.simpleMessage("विवरण"),
     "g_browser_no_connections": MessageLookupByLibrary.simpleMessage(
-      "No connected DApps",
+      "कोई DApp जुड़ा नहीं है",
     ),
     "g_browser_privacy_section": MessageLookupByLibrary.simpleMessage(
-      "Privacy & data",
+      "निजता और डेटा",
     ),
     "g_browser_revoke_all_confirm": MessageLookupByLibrary.simpleMessage(
-      "Revoke access for all connected in-browser sites?",
+      "ब्राउज़र से जुड़ी सभी साइटों की अनुमति वापस लें?",
     ),
     "g_browser_revoke_origin_confirm": MessageLookupByLibrary.simpleMessage(
-      "Revoke this site\'s access? It will need to ask again before seeing your wallet address.",
+      "इस साइट की अनुमति वापस लें? वॉलेट का पता देखने के लिए इसे फिर से अनुमति माँगनी होगी।",
     ),
     "g_browser_select_data_hint": MessageLookupByLibrary.simpleMessage(
-      "Select at least one item to clear",
+      "मिटाने के लिए कम से कम एक आइटम चुनें",
     ),
     "g_chat_key_50": MessageLookupByLibrary.simpleMessage("सहमत"),
     "g_chat_key_67": MessageLookupByLibrary.simpleMessage(
@@ -685,9 +685,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_dex_use_smart_account": MessageLookupByLibrary.simpleMessage(
       "स्मार्ट खाता का उपयोग करें",
     ),
-    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("Chat ID"),
+    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("चैट आईडी"),
     "g_drawer_chat_invite_hint": MessageLookupByLibrary.simpleMessage(
-      "Share your Chat ID so friends can find you",
+      "अपनी चैट आईडी साझा करें ताकि दोस्त आपको खोज सकें।",
     ),
     "g_email_resend": MessageLookupByLibrary.simpleMessage("कोड पुनः भेजें"),
     "g_email_resend_countdown": m3,
@@ -3260,43 +3260,43 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_referral_mining": MessageLookupByLibrary.simpleMessage("खनन नोड्स"),
     "g_referral_reward": MessageLookupByLibrary.simpleMessage("इनाम (एन)"),
     "g_security_auto_lock_message": MessageLookupByLibrary.simpleMessage(
-      "Unlock with Touch ID / Face ID to continue.",
+      "जारी रखने के लिए Touch ID या Face ID से अनलॉक करें।",
     ),
     "g_security_auto_lock_setting_desc": MessageLookupByLibrary.simpleMessage(
-      "Require biometric unlock when returning to the app",
+      "ऐप में वापस आने पर बायोमेट्रिक पुष्टि ज़रूरी है",
     ),
     "g_security_auto_lock_setting_title": MessageLookupByLibrary.simpleMessage(
-      "Auto-lock on background",
+      "बैकग्राउंड में अपने आप लॉक करें",
     ),
     "g_security_auto_lock_title": MessageLookupByLibrary.simpleMessage(
-      "Wallet locked",
+      "वॉलेट लॉक है",
     ),
     "g_security_auto_lock_unlock": MessageLookupByLibrary.simpleMessage(
-      "Unlock",
+      "अनलॉक करें",
     ),
     "g_security_browser_section": MessageLookupByLibrary.simpleMessage(
-      "Browser & DApp security",
+      "ब्राउज़र और DApp की सुरक्षा",
     ),
     "g_security_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
-      "Review and revoke site access",
+      "साइटों की अनुमति देखें और वापस लें",
     ),
     "g_security_connected_dapps_title": MessageLookupByLibrary.simpleMessage(
-      "Connected DApps",
+      "जुड़े हुए DApp",
     ),
     "g_security_enable_face_first": MessageLookupByLibrary.simpleMessage(
-      "Enable Touch ID and Face ID first to unlock these options",
+      "इन विकल्पों के लिए पहले Touch ID या Face ID चालू करें।",
     ),
     "g_security_overview_title": MessageLookupByLibrary.simpleMessage(
-      "Protection status",
+      "सुरक्षा की स्थिति",
     ),
     "g_security_phishing_desc": MessageLookupByLibrary.simpleMessage(
-      "Block known phishing sites in the browser and DApps",
+      "ब्राउज़र और DApp में ज्ञात फ़िशिंग साइटों को रोकें",
     ),
     "g_security_phishing_title": MessageLookupByLibrary.simpleMessage(
-      "Phishing protection",
+      "फ़िशिंग से सुरक्षा",
     ),
-    "g_security_status_off": MessageLookupByLibrary.simpleMessage("Off"),
-    "g_security_status_on": MessageLookupByLibrary.simpleMessage("On"),
+    "g_security_status_off": MessageLookupByLibrary.simpleMessage("बंद"),
+    "g_security_status_on": MessageLookupByLibrary.simpleMessage("चालू"),
     "g_setting_mining_v1_label": MessageLookupByLibrary.simpleMessage(
       "क्लासिक खनन (V1)",
     ),
@@ -4282,13 +4282,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_wallet_sender_address": MessageLookupByLibrary.simpleMessage(
       "प्रेषक का पता",
     ),
-    "g_wallet_sort_ascending": MessageLookupByLibrary.simpleMessage(
-      "Ascending",
-    ),
-    "g_wallet_sort_descending": MessageLookupByLibrary.simpleMessage(
-      "Descending",
-    ),
-    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage("Not sorted"),
+    "g_wallet_sort_ascending": MessageLookupByLibrary.simpleMessage("आरोही"),
+    "g_wallet_sort_descending": MessageLookupByLibrary.simpleMessage("अवरोही"),
+    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage("बिना क्रम के"),
     "g_wallet_unpin_token": MessageLookupByLibrary.simpleMessage(
       "टोकन पिन हटाएं",
     ),

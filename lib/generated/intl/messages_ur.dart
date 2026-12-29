@@ -572,31 +572,31 @@ class MessageLookup extends MessageLookupByLibrary {
       "والیٹ کا انتظام",
     ),
     "g_browser_auto_connect_desc": MessageLookupByLibrary.simpleMessage(
-      "Auto-connect only to verified DApps; signing always asks for confirmation",
+      "صرف تصدیق شدہ DApps سے خودکار کنکشن۔ ہر دستخط کے لیے تصدیق ضروری ہے۔",
     ),
     "g_browser_clear_data_desc": MessageLookupByLibrary.simpleMessage(
-      "Choose what to remove from this browser",
+      "براؤزر سے حذف کرنے کے لیے ڈیٹا منتخب کریں",
     ),
     "g_browser_clear_data_title": MessageLookupByLibrary.simpleMessage(
-      "Clear browsing data",
+      "براؤزنگ ڈیٹا صاف کریں",
     ),
     "g_browser_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
-      "Review and revoke site access",
+      "سائٹس کی رسائی دیکھیں اور منسوخ کریں",
     ),
     "g_browser_connections_section": MessageLookupByLibrary.simpleMessage(
-      "Connections & security",
+      "کنکشن اور سکیورٹی",
     ),
     "g_browser_data_cache": MessageLookupByLibrary.simpleMessage(
-      "Cached files",
+      "کیش میں محفوظ فائلیں",
     ),
     "g_browser_data_cookies": MessageLookupByLibrary.simpleMessage(
-      "Cookies and site storage",
+      "کوکیز اور سائٹ کا ذخیرہ",
     ),
     "g_browser_data_search_history": MessageLookupByLibrary.simpleMessage(
-      "Search history",
+      "تلاش کی سرگزشت",
     ),
     "g_browser_in_browser_sites": MessageLookupByLibrary.simpleMessage(
-      "In-browser sites",
+      "براؤزر میں سائٹس",
     ),
     "g_browser_key1": MessageLookupByLibrary.simpleMessage(
       "براہ کرم URL درج کریں۔",
@@ -644,19 +644,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_browser_key8": MessageLookupByLibrary.simpleMessage("URL"),
     "g_browser_key9": MessageLookupByLibrary.simpleMessage("تفصیل"),
     "g_browser_no_connections": MessageLookupByLibrary.simpleMessage(
-      "No connected DApps",
+      "کوئی DApp منسلک نہیں",
     ),
     "g_browser_privacy_section": MessageLookupByLibrary.simpleMessage(
-      "Privacy & data",
+      "رازداری اور ڈیٹا",
     ),
     "g_browser_revoke_all_confirm": MessageLookupByLibrary.simpleMessage(
-      "Revoke access for all connected in-browser sites?",
+      "براؤزر میں تمام منسلک سائٹس کی رسائی منسوخ کریں؟",
     ),
     "g_browser_revoke_origin_confirm": MessageLookupByLibrary.simpleMessage(
-      "Revoke this site\'s access? It will need to ask again before seeing your wallet address.",
+      "اس سائٹ کی رسائی منسوخ کریں؟ والٹ کا پتہ دیکھنے کے لیے اسے دوبارہ اجازت لینا ہوگی۔",
     ),
     "g_browser_select_data_hint": MessageLookupByLibrary.simpleMessage(
-      "Select at least one item to clear",
+      "حذف کرنے کے لیے کم از کم ایک آئٹم منتخب کریں",
     ),
     "g_chat_key_50": MessageLookupByLibrary.simpleMessage("متفق"),
     "g_chat_key_67": MessageLookupByLibrary.simpleMessage(
@@ -696,9 +696,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_dex_use_smart_account": MessageLookupByLibrary.simpleMessage(
       "اسمارٹ اکاؤنٹ استعمال کریں",
     ),
-    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("Chat ID"),
+    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("چیٹ آئی ڈی"),
     "g_drawer_chat_invite_hint": MessageLookupByLibrary.simpleMessage(
-      "Share your Chat ID so friends can find you",
+      "اپنی چیٹ آئی ڈی شیئر کریں تاکہ دوست آپ کو تلاش کر سکیں۔",
     ),
     "g_email_resend": MessageLookupByLibrary.simpleMessage(
       "کوڈ دوبارہ بھیجیں۔",
@@ -3300,43 +3300,43 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_referral_mining": MessageLookupByLibrary.simpleMessage("کان کنی نوڈس"),
     "g_referral_reward": MessageLookupByLibrary.simpleMessage("انعام (N)"),
     "g_security_auto_lock_message": MessageLookupByLibrary.simpleMessage(
-      "Unlock with Touch ID / Face ID to continue.",
+      "جاری رکھنے کے لیے Touch ID یا Face ID سے لاک کھولیں۔",
     ),
     "g_security_auto_lock_setting_desc": MessageLookupByLibrary.simpleMessage(
-      "Require biometric unlock when returning to the app",
+      "ایپ میں واپسی پر بایومیٹرک تصدیق ضروری ہے",
     ),
     "g_security_auto_lock_setting_title": MessageLookupByLibrary.simpleMessage(
-      "Auto-lock on background",
+      "پس منظر میں خودکار لاک",
     ),
     "g_security_auto_lock_title": MessageLookupByLibrary.simpleMessage(
-      "Wallet locked",
+      "والٹ مقفل ہے",
     ),
     "g_security_auto_lock_unlock": MessageLookupByLibrary.simpleMessage(
-      "Unlock",
+      "لاک کھولیں",
     ),
     "g_security_browser_section": MessageLookupByLibrary.simpleMessage(
-      "Browser & DApp security",
+      "براؤزر اور DApp کی سکیورٹی",
     ),
     "g_security_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
-      "Review and revoke site access",
+      "سائٹس کی رسائی دیکھیں اور منسوخ کریں",
     ),
     "g_security_connected_dapps_title": MessageLookupByLibrary.simpleMessage(
-      "Connected DApps",
+      "منسلک DApps",
     ),
     "g_security_enable_face_first": MessageLookupByLibrary.simpleMessage(
-      "Enable Touch ID and Face ID first to unlock these options",
+      "یہ اختیارات استعمال کرنے کے لیے پہلے Touch ID یا Face ID فعال کریں۔",
     ),
     "g_security_overview_title": MessageLookupByLibrary.simpleMessage(
-      "Protection status",
+      "تحفظ کی حالت",
     ),
     "g_security_phishing_desc": MessageLookupByLibrary.simpleMessage(
-      "Block known phishing sites in the browser and DApps",
+      "براؤزر اور DApps میں معلوم فشنگ سائٹس کو روکیں",
     ),
     "g_security_phishing_title": MessageLookupByLibrary.simpleMessage(
-      "Phishing protection",
+      "فشنگ سے تحفظ",
     ),
-    "g_security_status_off": MessageLookupByLibrary.simpleMessage("Off"),
-    "g_security_status_on": MessageLookupByLibrary.simpleMessage("On"),
+    "g_security_status_off": MessageLookupByLibrary.simpleMessage("بند"),
+    "g_security_status_on": MessageLookupByLibrary.simpleMessage("فعال"),
     "g_setting_mining_v1_label": MessageLookupByLibrary.simpleMessage(
       "کلاسک کان کنی (V1)",
     ),
@@ -4336,13 +4336,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_wallet_sender_address": MessageLookupByLibrary.simpleMessage(
       "بھیجنے والے کا پتہ",
     ),
-    "g_wallet_sort_ascending": MessageLookupByLibrary.simpleMessage(
-      "Ascending",
-    ),
-    "g_wallet_sort_descending": MessageLookupByLibrary.simpleMessage(
-      "Descending",
-    ),
-    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage("Not sorted"),
+    "g_wallet_sort_ascending": MessageLookupByLibrary.simpleMessage("صعودی"),
+    "g_wallet_sort_descending": MessageLookupByLibrary.simpleMessage("نزولی"),
+    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage("بلا ترتیب"),
     "g_wallet_unpin_token": MessageLookupByLibrary.simpleMessage(
       "ٹوکن کی پننگ ختم کریں",
     ),

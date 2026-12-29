@@ -2203,6 +2203,6 @@
   "g_security_auto_lock_title": "錢包已上鎖",
   "g_security_auto_lock_message": "使用 Touch ID / Face ID 解鎖以繼續。",
   "g_security_auto_lock_unlock": "解鎖",
-  "g_drawer_chat_id": "Chat ID",
-  "g_drawer_chat_invite_hint": "Share your Chat ID so friends can find you"
+  "g_drawer_chat_id": "聊天 ID",
+  "g_drawer_chat_invite_hint": "分享你的聊天 ID，讓好友找到你"
 }

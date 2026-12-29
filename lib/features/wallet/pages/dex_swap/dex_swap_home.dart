@@ -872,14 +872,22 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
             child: Row(
               children: [
                 Expanded(
-                  child: Divider(height: 1, color: c.brandSubtle, thickness: 0.5),
+                  child: Divider(
+                    height: 1,
+                    color: c.brandSubtle,
+                    thickness: 0.5,
+                  ),
                 ),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
                   child: DexSwapArrow(onTap: _swapTokenDirection),
                 ),
                 Expanded(
-                  child: Divider(height: 1, color: c.brandSubtle, thickness: 0.5),
+                  child: Divider(
+                    height: 1,
+                    color: c.brandSubtle,
+                    thickness: 0.5,
+                  ),
                 ),
               ],
             ),

@@ -553,9 +553,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_dex_spending_account": MessageLookupByLibrary.simpleMessage("支出帳戶"),
     "g_dex_use_smart_account": MessageLookupByLibrary.simpleMessage("使用智慧帳戶"),
-    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("Chat ID"),
+    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("聊天 ID"),
     "g_drawer_chat_invite_hint": MessageLookupByLibrary.simpleMessage(
-      "Share your Chat ID so friends can find you",
+      "分享你的聊天 ID，讓好友找到你",
     ),
     "g_email_resend": MessageLookupByLibrary.simpleMessage("重新發送驗證碼"),
     "g_email_resend_countdown": m3,

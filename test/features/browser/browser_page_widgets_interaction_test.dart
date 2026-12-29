@@ -377,7 +377,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('tab overview buttons and cards use theme accent', (tester) async {
+  testWidgets('tab overview buttons and cards use theme accent', (
+    tester,
+  ) async {
     await open(tester);
     await tester.tap(find.text('1'));
     await tester.pumpAndSettle();
@@ -394,10 +396,7 @@ void main() {
           (widget.image as AssetImage).assetName == 'assets/browser/add.png',
     );
     expect(addImages, findsNWidgets(2));
-    expect(
-      tester.widget<Image>(addImages.last).color,
-      tokens.brandOnTint,
-    );
+    expect(tester.widget<Image>(addImages.last).color, tokens.brandOnTint);
     // The active card header close button is accent-colored too.
     final closeImages = find.byWidgetPredicate(
       (widget) =>
@@ -421,10 +420,7 @@ void main() {
     expect(card.clipBehavior, Clip.antiAlias);
     final fg = card.foregroundDecoration! as BoxDecoration;
     expect(fg.borderRadius, AppRadius.brXl);
-    expect(
-      (fg.border! as Border).top.color,
-      tokens.brand,
-    );
+    expect((fg.border! as Border).top.color, tokens.brand);
     expect(tester.takeException(), isNull);
   });
 
@@ -503,13 +499,16 @@ void main() {
       ),
     );
     expect(boxes, isNotEmpty);
-    final textCenter = (topLeft.dy + boxes.first.top + topLeft.dy + boxes.first.bottom) / 2;
+    final textCenter =
+        (topLeft.dy + boxes.first.top + topLeft.dy + boxes.first.bottom) / 2;
     expect(textCenter, closeTo(barRect.center.dy, 0.5));
 
     // 左侧安全图标的槽位和右侧操作按钮也必须与地址栏同轴居中。
     final iconSlot = find.ancestor(
       of: find.byType(DAppSecurityIcon),
-      matching: find.byWidgetPredicate((w) => w is SizedBox && w.height == 44.0),
+      matching: find.byWidgetPredicate(
+        (w) => w is SizedBox && w.height == 44.0,
+      ),
     );
     expect(iconSlot, findsOneWidget);
     expect(tester.getCenter(iconSlot).dy, closeTo(barRect.center.dy, 0.5));

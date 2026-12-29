@@ -27,17 +27,17 @@ void main() {
   setUp(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('PonnamKarthik/fluttertoast'),
-      (_) async => true,
-    );
+          const MethodChannel('PonnamKarthik/fluttertoast'),
+          (_) async => true,
+        );
   });
 
   tearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('PonnamKarthik/fluttertoast'),
-      null,
-    );
+          const MethodChannel('PonnamKarthik/fluttertoast'),
+          null,
+        );
   });
 
   testWidgets('clear browser cache clears both HTTP cache and local storage', (

@@ -485,31 +485,29 @@ class MessageLookup extends MessageLookupByLibrary {
       "ウォレット管理",
     ),
     "g_browser_auto_connect_desc": MessageLookupByLibrary.simpleMessage(
-      "Auto-connect only to verified DApps; signing always asks for confirmation",
+      "確認済みのDAppにのみ自動接続します。署名には毎回確認が必要です。",
     ),
     "g_browser_clear_data_desc": MessageLookupByLibrary.simpleMessage(
-      "Choose what to remove from this browser",
+      "ブラウザから削除するデータを選択",
     ),
     "g_browser_clear_data_title": MessageLookupByLibrary.simpleMessage(
-      "Clear browsing data",
+      "閲覧データを削除",
     ),
     "g_browser_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
-      "Review and revoke site access",
+      "サイトのアクセス権を確認・取り消し",
     ),
     "g_browser_connections_section": MessageLookupByLibrary.simpleMessage(
-      "Connections & security",
+      "接続とセキュリティ",
     ),
-    "g_browser_data_cache": MessageLookupByLibrary.simpleMessage(
-      "Cached files",
-    ),
+    "g_browser_data_cache": MessageLookupByLibrary.simpleMessage("キャッシュファイル"),
     "g_browser_data_cookies": MessageLookupByLibrary.simpleMessage(
-      "Cookies and site storage",
+      "Cookieとサイトの保存データ",
     ),
     "g_browser_data_search_history": MessageLookupByLibrary.simpleMessage(
-      "Search history",
+      "検索履歴",
     ),
     "g_browser_in_browser_sites": MessageLookupByLibrary.simpleMessage(
-      "In-browser sites",
+      "ブラウザ内のサイト",
     ),
     "g_browser_key1": MessageLookupByLibrary.simpleMessage("URLを入力してください"),
     "g_browser_key10": MessageLookupByLibrary.simpleMessage("説明を入力"),
@@ -541,19 +539,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_browser_key8": MessageLookupByLibrary.simpleMessage("URL"),
     "g_browser_key9": MessageLookupByLibrary.simpleMessage("説明"),
     "g_browser_no_connections": MessageLookupByLibrary.simpleMessage(
-      "No connected DApps",
+      "接続中のDAppはありません",
     ),
     "g_browser_privacy_section": MessageLookupByLibrary.simpleMessage(
-      "Privacy & data",
+      "プライバシーとデータ",
     ),
     "g_browser_revoke_all_confirm": MessageLookupByLibrary.simpleMessage(
-      "Revoke access for all connected in-browser sites?",
+      "ブラウザで接続中の全サイトのアクセス権を取り消しますか？",
     ),
     "g_browser_revoke_origin_confirm": MessageLookupByLibrary.simpleMessage(
-      "Revoke this site\'s access? It will need to ask again before seeing your wallet address.",
+      "このサイトのアクセス権を取り消しますか？ウォレットアドレスの参照には再度許可が必要になります。",
     ),
     "g_browser_select_data_hint": MessageLookupByLibrary.simpleMessage(
-      "Select at least one item to clear",
+      "削除する項目を1つ以上選択してください",
     ),
     "g_chat_key_50": MessageLookupByLibrary.simpleMessage("同意"),
     "g_chat_key_67": MessageLookupByLibrary.simpleMessage("メッセージは削除されました"),
@@ -587,9 +585,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_dex_use_smart_account": MessageLookupByLibrary.simpleMessage(
       "スマートアカウントを使用",
     ),
-    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("Chat ID"),
+    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("チャットID"),
     "g_drawer_chat_invite_hint": MessageLookupByLibrary.simpleMessage(
-      "Share your Chat ID so friends can find you",
+      "チャットIDを共有すると友だちがあなたを見つけられます",
     ),
     "g_email_resend": MessageLookupByLibrary.simpleMessage("コードを再送信する"),
     "g_email_resend_countdown": m3,
@@ -2631,43 +2629,41 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_referral_mining": MessageLookupByLibrary.simpleMessage("マイニングノード"),
     "g_referral_reward": MessageLookupByLibrary.simpleMessage("報酬 (N)"),
     "g_security_auto_lock_message": MessageLookupByLibrary.simpleMessage(
-      "Unlock with Touch ID / Face ID to continue.",
+      "続行するにはTouch IDまたはFace IDでロックを解除してください。",
     ),
     "g_security_auto_lock_setting_desc": MessageLookupByLibrary.simpleMessage(
-      "Require biometric unlock when returning to the app",
+      "アプリに戻る際に生体認証でロック解除",
     ),
     "g_security_auto_lock_setting_title": MessageLookupByLibrary.simpleMessage(
-      "Auto-lock on background",
+      "バックグラウンドで自動ロック",
     ),
     "g_security_auto_lock_title": MessageLookupByLibrary.simpleMessage(
-      "Wallet locked",
+      "ウォレットはロック中です",
     ),
     "g_security_auto_lock_unlock": MessageLookupByLibrary.simpleMessage(
-      "Unlock",
+      "ロック解除",
     ),
     "g_security_browser_section": MessageLookupByLibrary.simpleMessage(
-      "Browser & DApp security",
+      "ブラウザとDAppのセキュリティ",
     ),
     "g_security_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
-      "Review and revoke site access",
+      "サイトのアクセス権を確認・取り消し",
     ),
     "g_security_connected_dapps_title": MessageLookupByLibrary.simpleMessage(
-      "Connected DApps",
+      "接続中のDApp",
     ),
     "g_security_enable_face_first": MessageLookupByLibrary.simpleMessage(
-      "Enable Touch ID and Face ID first to unlock these options",
+      "これらの設定を使うには、先にTouch IDまたはFace IDを有効にしてください。",
     ),
-    "g_security_overview_title": MessageLookupByLibrary.simpleMessage(
-      "Protection status",
-    ),
+    "g_security_overview_title": MessageLookupByLibrary.simpleMessage("保護状態"),
     "g_security_phishing_desc": MessageLookupByLibrary.simpleMessage(
-      "Block known phishing sites in the browser and DApps",
+      "ブラウザとDAppで既知のフィッシングサイトをブロック",
     ),
     "g_security_phishing_title": MessageLookupByLibrary.simpleMessage(
-      "Phishing protection",
+      "フィッシング対策",
     ),
-    "g_security_status_off": MessageLookupByLibrary.simpleMessage("Off"),
-    "g_security_status_on": MessageLookupByLibrary.simpleMessage("On"),
+    "g_security_status_off": MessageLookupByLibrary.simpleMessage("オフ"),
+    "g_security_status_on": MessageLookupByLibrary.simpleMessage("オン"),
     "g_setting_mining_v1_label": MessageLookupByLibrary.simpleMessage(
       "クラシックマイニング (V1)",
     ),
@@ -3499,13 +3495,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "送信先アドレス",
     ),
     "g_wallet_sender_address": MessageLookupByLibrary.simpleMessage("送信元アドレス"),
-    "g_wallet_sort_ascending": MessageLookupByLibrary.simpleMessage(
-      "Ascending",
-    ),
-    "g_wallet_sort_descending": MessageLookupByLibrary.simpleMessage(
-      "Descending",
-    ),
-    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage("Not sorted"),
+    "g_wallet_sort_ascending": MessageLookupByLibrary.simpleMessage("昇順"),
+    "g_wallet_sort_descending": MessageLookupByLibrary.simpleMessage("降順"),
+    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage("並べ替えなし"),
     "g_wallet_unpin_token": MessageLookupByLibrary.simpleMessage(
       "トークンのピン留めを解除",
     ),

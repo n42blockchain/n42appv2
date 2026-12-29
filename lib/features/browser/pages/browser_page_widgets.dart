@@ -72,7 +72,9 @@ extension _BrowserPageWidgets on _BrowserPageState {
                 borderRadius: AppRadius.brMd,
                 boxShadow: [
                   BoxShadow(
-                    color: AppColorTokens.shadow.withAlpha((0.05 * 255).round()),
+                    color: AppColorTokens.shadow.withAlpha(
+                      (0.05 * 255).round(),
+                    ),
                     offset: const Offset(0, 1),
                     blurRadius: 2.0,
                   ),
@@ -97,7 +99,9 @@ extension _BrowserPageWidgets on _BrowserPageState {
                           textAlignVertical: TextAlignVertical.center,
                           style: AppTypography.bodySm.copyWith(
                             color: _mainTextColor(),
-                            fontWeight: focused ? FontWeight.w600 : FontWeight.normal,
+                            fontWeight: focused
+                                ? FontWeight.w600
+                                : FontWeight.normal,
                           ),
                           // The ambient InputDecorationTheme enforces minHeight 44;
                           // override it locally so the collapsed field shrinks to its
@@ -393,10 +397,7 @@ extension _BrowserPageWidgets on _BrowserPageState {
   }
 
   /// A single pill button in the tab list toolbar.
-  Widget _tabToolbarItem({
-    required VoidCallback onTap,
-    required Widget child,
-  }) {
+  Widget _tabToolbarItem({required VoidCallback onTap, required Widget child}) {
     return Expanded(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: AppSpacing.space2),

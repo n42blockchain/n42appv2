@@ -54,7 +54,11 @@ extension _BrowserPageTabs on _BrowserPageState {
             borderRadius: AppRadius.brXl,
           ),
           alignment: Alignment.center,
-          child: Icon(Icons.close, color: tokens.brand, size: AppSpacing.space12),
+          child: Icon(
+            Icons.close,
+            color: tokens.brand,
+            size: AppSpacing.space12,
+          ),
         ),
         child: Material(
           color: Colors.transparent,
@@ -83,8 +87,8 @@ extension _BrowserPageTabs on _BrowserPageState {
                 border: isActive
                     ? Border.all(color: tokens.brand, width: 1.5)
                     : Theme.of(context).brightness == Brightness.dark
-                        ? Border.all(color: tokens.border)
-                        : null,
+                    ? Border.all(color: tokens.border)
+                    : null,
               ),
               clipBehavior: Clip.antiAlias,
               child: Column(
@@ -99,9 +103,7 @@ extension _BrowserPageTabs on _BrowserPageState {
                     letter,
                   ),
                   Divider(height: 1, color: tokens.brandSubtle),
-                  Expanded(
-                    child: _buildTabPreview(info, title, host, openUrl),
-                  ),
+                  Expanded(child: _buildTabPreview(info, title, host, openUrl)),
                 ],
               ),
             ),
@@ -120,7 +122,9 @@ extension _BrowserPageTabs on _BrowserPageState {
     final tokens = AppColorTokens.of(context);
     final progress = (info['progress'] as num?)?.toDouble() ?? 0;
     final isLoading = info['load'] == true;
-    final securityInfo = openUrl.isEmpty ? null : DAppSecurityService.check(openUrl);
+    final securityInfo = openUrl.isEmpty
+        ? null
+        : DAppSecurityService.check(openUrl);
 
     return Padding(
       padding: EdgeInsets.all(AppSpacing.space4),

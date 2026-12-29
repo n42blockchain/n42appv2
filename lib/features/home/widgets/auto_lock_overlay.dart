@@ -7,7 +7,28 @@ import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/home/widgets/face_recognition_public.dart';
+import 'package:n42_wallet/core/security/auto_lock_service.dart';
 import 'package:n42_wallet/generated/l10n.dart';
+
+class AutoLockGate extends StatelessWidget {
+  const AutoLockGate({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+    valueListenable: AutoLockService.instance.locked,
+    child: child,
+    builder: (context, locked, app) => Stack(
+      fit: StackFit.expand,
+      children: [
+        Visibility(visible: !locked, maintainState: true, child: app!),
+        if (locked)
+          AutoLockOverlay(onUnlocked: AutoLockService.instance.unlock),
+      ],
+    ),
+  );
+}
 
 /// Full-screen biometric gate shown when returning to a backgrounded app
 /// with auto-lock enabled. Sits above the app's Navigator so no screen

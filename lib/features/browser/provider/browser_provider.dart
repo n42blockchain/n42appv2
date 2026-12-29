@@ -65,10 +65,11 @@ typedef PhishingWarning = void Function(String url, VoidCallback proceed);
 class BrowserProvider extends ChangeNotifier {
   BrowserProvider() {
     getBrowserSetting();
-    _loadConnectedAccounts();
+    _connectionsReady = _loadConnectedAccounts();
   }
 
   late final BrowserApi browserApi = BrowserApi();
+  late final Future<void> _connectionsReady;
   late final DAppConnectionStore _connectionStore = DAppConnectionStore();
   Map<String, dynamic> browser = {};
   bool _isDisposed = false;
@@ -718,14 +719,17 @@ class BrowserProvider extends ChangeNotifier {
   /// Revokes account access for [origin] and clears the exposed account on
   /// any open tab belonging to it.
   Future<void> revokeDAppConnection(String origin) async {
-    if (_connectedAccounts.remove(origin) == null) return;
-    await _connectionStore.save(_connectedAccounts);
+    await _connectionsReady;
+    if (_connectedAccounts.remove(origin) != null) {
+      await _connectionStore.save(_connectedAccounts);
+    }
     await _clearPageAccountsForOrigins({origin});
     _safeNotify();
   }
 
   /// Revokes all in-browser DApp account access.
   Future<void> revokeAllDAppConnections() async {
+    await _connectionsReady;
     if (_connectedAccounts.isEmpty) return;
     final origins = _connectedAccounts.keys.toSet();
     _connectedAccounts.clear();
@@ -735,11 +739,14 @@ class BrowserProvider extends ChangeNotifier {
   }
 
   Future<void> _clearPageAccountsForOrigins(Set<String> origins) async {
+    final tabs = <WebViewController>[];
     for (var i = 0; i < wvcList.length && i < wInfoList.length; i++) {
       final url = wInfoList[i]['openUrl'] as String? ?? '';
-      if (!origins.contains(_originOf(url))) continue;
+      if (origins.contains(_originOf(url))) tabs.add(wvcList[i]);
+    }
+    for (final controller in tabs) {
       try {
-        await wvcList[i].runJavaScript(
+        await controller.runJavaScript(
           'window.ethereum && window.ethereum._n42SetAccounts([])',
         );
       } catch (_) {}
@@ -828,6 +835,17 @@ class BrowserProvider extends ChangeNotifier {
 
       // 账户暴露走按 origin 的连接授权（MetaMask 语义）：未经用户批准的
       // 站点拿不到地址，eth_requestAccounts 首次调用弹连接确认。
+      await _connectionsReady;
+      if (!isCurrentDocument()) return;
+      if (!isCurrentWallet()) {
+        await _rejectProvider(
+          wvc,
+          id,
+          4001,
+          'Wallet changed; retry the request',
+        );
+        return;
+      }
       switch (method) {
         case 'eth_accounts':
           await _resolveProvider(
@@ -855,14 +873,7 @@ class BrowserProvider extends ChangeNotifier {
             await _rejectProvider(wvc, id, -32602, 'Unsupported permission');
             return;
           }
-          _connectedAccounts.remove(origin);
-          await _connectionStore.save(_connectedAccounts);
-          AppLogger.i('Browser', 'permissions revoked by $origin');
-          try {
-            await wvc.runJavaScript(
-              'window.ethereum && window.ethereum._n42SetAccounts([])',
-            );
-          } catch (_) {}
+          await revokeDAppConnection(origin);
           if (!isCurrentDocument()) return;
           await _resolveProvider(wvc, id, null);
           return;
@@ -923,6 +934,13 @@ class BrowserProvider extends ChangeNotifier {
             AppLogger.i('Browser', 'connect approved for $origin');
             _safeNotify();
           }
+          bool connectionActive() =>
+              isCurrentWallet() && _isAccountConnected(origin, requestAddress);
+          if (!isCurrentDocument()) return;
+          if (!connectionActive()) {
+            await _rejectProvider(wvc, id, 4001, 'Connection changed');
+            return;
+          }
           // Push the now-exposed account into the page's provider so
           // selectedAddress/eth_accounts fast-paths see it too.
           try {
@@ -932,7 +950,11 @@ class BrowserProvider extends ChangeNotifier {
             );
           } catch (_) {}
           if (!isCurrentDocument()) return;
-          await _resolveProvider(wvc, id, [handler.address]);
+          if (!connectionActive()) {
+            await _rejectProvider(wvc, id, 4001, 'Connection changed');
+            return;
+          }
+          await _resolveProvider(wvc, id, [requestAddress]);
           return;
       }
 

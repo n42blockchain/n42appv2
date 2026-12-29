@@ -292,9 +292,7 @@ mixin BridgeHomeSectionsMixin
       ),
       decoration: BoxDecoration(
         color: c.bgBase,
-        border: Border(
-          top: BorderSide(color: c.brandSubtle, width: 0.5),
-        ),
+        border: Border(top: BorderSide(color: c.brandSubtle, width: 0.5)),
       ),
       child: AppButton(
         label: isLoading

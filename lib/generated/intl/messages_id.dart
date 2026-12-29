@@ -574,31 +574,31 @@ class MessageLookup extends MessageLookupByLibrary {
       "Manajemen dompet",
     ),
     "g_browser_auto_connect_desc": MessageLookupByLibrary.simpleMessage(
-      "Auto-connect only to verified DApps; signing always asks for confirmation",
+      "Hanya sambungkan otomatis ke DApp terverifikasi. Selalu minta konfirmasi saat menandatangani.",
     ),
     "g_browser_clear_data_desc": MessageLookupByLibrary.simpleMessage(
-      "Choose what to remove from this browser",
+      "Pilih data yang akan dihapus dari peramban",
     ),
     "g_browser_clear_data_title": MessageLookupByLibrary.simpleMessage(
-      "Clear browsing data",
+      "Hapus data penjelajahan",
     ),
     "g_browser_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
-      "Review and revoke site access",
+      "Tinjau dan cabut akses situs",
     ),
     "g_browser_connections_section": MessageLookupByLibrary.simpleMessage(
-      "Connections & security",
+      "Koneksi dan keamanan",
     ),
     "g_browser_data_cache": MessageLookupByLibrary.simpleMessage(
-      "Cached files",
+      "File dalam cache",
     ),
     "g_browser_data_cookies": MessageLookupByLibrary.simpleMessage(
-      "Cookies and site storage",
+      "Cookie dan penyimpanan situs",
     ),
     "g_browser_data_search_history": MessageLookupByLibrary.simpleMessage(
-      "Search history",
+      "Riwayat pencarian",
     ),
     "g_browser_in_browser_sites": MessageLookupByLibrary.simpleMessage(
-      "In-browser sites",
+      "Situs di peramban",
     ),
     "g_browser_key1": MessageLookupByLibrary.simpleMessage(
       "Silakan masukkan URL",
@@ -644,19 +644,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_browser_key8": MessageLookupByLibrary.simpleMessage("URL"),
     "g_browser_key9": MessageLookupByLibrary.simpleMessage("Deskripsi"),
     "g_browser_no_connections": MessageLookupByLibrary.simpleMessage(
-      "No connected DApps",
+      "Tidak ada DApp terhubung",
     ),
     "g_browser_privacy_section": MessageLookupByLibrary.simpleMessage(
-      "Privacy & data",
+      "Privasi dan data",
     ),
     "g_browser_revoke_all_confirm": MessageLookupByLibrary.simpleMessage(
-      "Revoke access for all connected in-browser sites?",
+      "Cabut akses semua situs yang terhubung di peramban?",
     ),
     "g_browser_revoke_origin_confirm": MessageLookupByLibrary.simpleMessage(
-      "Revoke this site\'s access? It will need to ask again before seeing your wallet address.",
+      "Cabut akses situs ini? Situs harus meminta izin lagi untuk melihat alamat dompet Anda.",
     ),
     "g_browser_select_data_hint": MessageLookupByLibrary.simpleMessage(
-      "Select at least one item to clear",
+      "Pilih setidaknya satu item untuk dihapus",
     ),
     "g_chat_key_50": MessageLookupByLibrary.simpleMessage("Setuju"),
     "g_chat_key_67": MessageLookupByLibrary.simpleMessage(
@@ -702,9 +702,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_dex_use_smart_account": MessageLookupByLibrary.simpleMessage(
       "Gunakan akun cerdas",
     ),
-    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("Chat ID"),
+    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("ID obrolan"),
     "g_drawer_chat_invite_hint": MessageLookupByLibrary.simpleMessage(
-      "Share your Chat ID so friends can find you",
+      "Bagikan ID obrolan agar teman dapat menemukan Anda.",
     ),
     "g_email_resend": MessageLookupByLibrary.simpleMessage("Kirim ulang kode"),
     "g_email_resend_countdown": m3,
@@ -3310,43 +3310,43 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_referral_reward": MessageLookupByLibrary.simpleMessage("Hadiah (N)"),
     "g_security_auto_lock_message": MessageLookupByLibrary.simpleMessage(
-      "Unlock with Touch ID / Face ID to continue.",
+      "Buka kunci dengan Touch ID atau Face ID untuk melanjutkan.",
     ),
     "g_security_auto_lock_setting_desc": MessageLookupByLibrary.simpleMessage(
-      "Require biometric unlock when returning to the app",
+      "Wajibkan biometrik saat kembali ke aplikasi",
     ),
     "g_security_auto_lock_setting_title": MessageLookupByLibrary.simpleMessage(
-      "Auto-lock on background",
+      "Kunci otomatis di latar belakang",
     ),
     "g_security_auto_lock_title": MessageLookupByLibrary.simpleMessage(
-      "Wallet locked",
+      "Dompet terkunci",
     ),
     "g_security_auto_lock_unlock": MessageLookupByLibrary.simpleMessage(
-      "Unlock",
+      "Buka kunci",
     ),
     "g_security_browser_section": MessageLookupByLibrary.simpleMessage(
-      "Browser & DApp security",
+      "Keamanan peramban dan DApp",
     ),
     "g_security_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
-      "Review and revoke site access",
+      "Tinjau dan cabut akses situs",
     ),
     "g_security_connected_dapps_title": MessageLookupByLibrary.simpleMessage(
-      "Connected DApps",
+      "DApp terhubung",
     ),
     "g_security_enable_face_first": MessageLookupByLibrary.simpleMessage(
-      "Enable Touch ID and Face ID first to unlock these options",
+      "Aktifkan Touch ID atau Face ID dahulu untuk menggunakan opsi ini.",
     ),
     "g_security_overview_title": MessageLookupByLibrary.simpleMessage(
-      "Protection status",
+      "Status perlindungan",
     ),
     "g_security_phishing_desc": MessageLookupByLibrary.simpleMessage(
-      "Block known phishing sites in the browser and DApps",
+      "Blokir situs phishing yang dikenal di peramban dan DApp",
     ),
     "g_security_phishing_title": MessageLookupByLibrary.simpleMessage(
-      "Phishing protection",
+      "Perlindungan phishing",
     ),
-    "g_security_status_off": MessageLookupByLibrary.simpleMessage("Off"),
-    "g_security_status_on": MessageLookupByLibrary.simpleMessage("On"),
+    "g_security_status_off": MessageLookupByLibrary.simpleMessage("Nonaktif"),
+    "g_security_status_on": MessageLookupByLibrary.simpleMessage("Aktif"),
     "g_setting_mining_v1_label": MessageLookupByLibrary.simpleMessage(
       "Penambangan Klasik (V1)",
     ),
@@ -4334,13 +4334,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_wallet_sender_address": MessageLookupByLibrary.simpleMessage(
       "Alamat pengirim",
     ),
-    "g_wallet_sort_ascending": MessageLookupByLibrary.simpleMessage(
-      "Ascending",
+    "g_wallet_sort_ascending": MessageLookupByLibrary.simpleMessage("Menaik"),
+    "g_wallet_sort_descending": MessageLookupByLibrary.simpleMessage("Menurun"),
+    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage(
+      "Belum diurutkan",
     ),
-    "g_wallet_sort_descending": MessageLookupByLibrary.simpleMessage(
-      "Descending",
-    ),
-    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage("Not sorted"),
     "g_wallet_unpin_token": MessageLookupByLibrary.simpleMessage(
       "Lepas sematan token",
     ),

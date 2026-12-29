@@ -382,7 +382,7 @@ Future<void> _exerciseDrawer(WidgetTester tester) async {
 
   final closeDrawer = find.descendant(
     of: find.byType(Drawer),
-    matching: find.widgetWithIcon(IconButton, Icons.close_rounded),
+    matching: find.byIcon(Icons.close_rounded),
   );
   expect(closeDrawer, findsOneWidget);
   await tester.tap(closeDrawer);

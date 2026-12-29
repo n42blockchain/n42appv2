@@ -584,31 +584,31 @@ class MessageLookup extends MessageLookupByLibrary {
       "వాలెట్ నిర్వహణ",
     ),
     "g_browser_auto_connect_desc": MessageLookupByLibrary.simpleMessage(
-      "Auto-connect only to verified DApps; signing always asks for confirmation",
+      "ధృవీకరించిన DAppలకు మాత్రమే స్వయంగా కనెక్ట్ చేయండి. ప్రతి సంతకానికి నిర్ధారణ అవసరం.",
     ),
     "g_browser_clear_data_desc": MessageLookupByLibrary.simpleMessage(
-      "Choose what to remove from this browser",
+      "బ్రౌజర్‌లో తొలగించాల్సిన డేటాను ఎంచుకోండి",
     ),
     "g_browser_clear_data_title": MessageLookupByLibrary.simpleMessage(
-      "Clear browsing data",
+      "బ్రౌజింగ్ డేటాను తొలగించు",
     ),
     "g_browser_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
-      "Review and revoke site access",
+      "సైట్ అనుమతులను చూసి రద్దు చేయండి",
     ),
     "g_browser_connections_section": MessageLookupByLibrary.simpleMessage(
-      "Connections & security",
+      "కనెక్షన్లు మరియు భద్రత",
     ),
     "g_browser_data_cache": MessageLookupByLibrary.simpleMessage(
-      "Cached files",
+      "కాష్ చేసిన ఫైళ్లు",
     ),
     "g_browser_data_cookies": MessageLookupByLibrary.simpleMessage(
-      "Cookies and site storage",
+      "కుకీలు మరియు సైట్ నిల్వ",
     ),
     "g_browser_data_search_history": MessageLookupByLibrary.simpleMessage(
-      "Search history",
+      "శోధన చరిత్ర",
     ),
     "g_browser_in_browser_sites": MessageLookupByLibrary.simpleMessage(
-      "In-browser sites",
+      "బ్రౌజర్‌లోని సైట్లు",
     ),
     "g_browser_key1": MessageLookupByLibrary.simpleMessage(
       "దయచేసి URLని నమోదు చేయండి",
@@ -658,19 +658,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_browser_key8": MessageLookupByLibrary.simpleMessage("URL"),
     "g_browser_key9": MessageLookupByLibrary.simpleMessage("వివరణ"),
     "g_browser_no_connections": MessageLookupByLibrary.simpleMessage(
-      "No connected DApps",
+      "కనెక్ట్ అయిన DAppలు లేవు",
     ),
     "g_browser_privacy_section": MessageLookupByLibrary.simpleMessage(
-      "Privacy & data",
+      "గోప్యత మరియు డేటా",
     ),
     "g_browser_revoke_all_confirm": MessageLookupByLibrary.simpleMessage(
-      "Revoke access for all connected in-browser sites?",
+      "బ్రౌజర్‌లో కనెక్ట్ అయిన అన్ని సైట్ల అనుమతులను రద్దు చేయాలా?",
     ),
     "g_browser_revoke_origin_confirm": MessageLookupByLibrary.simpleMessage(
-      "Revoke this site\'s access? It will need to ask again before seeing your wallet address.",
+      "ఈ సైట్ అనుమతిని రద్దు చేయాలా? మీ వాలెట్ చిరునామా చూడటానికి మళ్లీ అనుమతి అడగాలి.",
     ),
     "g_browser_select_data_hint": MessageLookupByLibrary.simpleMessage(
-      "Select at least one item to clear",
+      "తొలగించడానికి కనీసం ఒక అంశాన్ని ఎంచుకోండి",
     ),
     "g_chat_key_50": MessageLookupByLibrary.simpleMessage("అంగీకరిస్తున్నారు"),
     "g_chat_key_67": MessageLookupByLibrary.simpleMessage(
@@ -718,9 +718,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_dex_use_smart_account": MessageLookupByLibrary.simpleMessage(
       "స్మార్ట్ ఖాతాను ఉపయోగించండి",
     ),
-    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("Chat ID"),
+    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("చాట్ ఐడీ"),
     "g_drawer_chat_invite_hint": MessageLookupByLibrary.simpleMessage(
-      "Share your Chat ID so friends can find you",
+      "స్నేహితులు మిమ్మల్ని కనుగొనడానికి మీ చాట్ ఐడీని షేర్ చేయండి.",
     ),
     "g_email_resend": MessageLookupByLibrary.simpleMessage(
       "కోడ్‌ని మళ్లీ పంపండి",
@@ -3423,43 +3423,43 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_referral_mining": MessageLookupByLibrary.simpleMessage("మైనింగ్ నోడ్స్"),
     "g_referral_reward": MessageLookupByLibrary.simpleMessage("రివార్డ్ (N)"),
     "g_security_auto_lock_message": MessageLookupByLibrary.simpleMessage(
-      "Unlock with Touch ID / Face ID to continue.",
+      "కొనసాగడానికి Touch ID లేదా Face IDతో అన్‌లాక్ చేయండి.",
     ),
     "g_security_auto_lock_setting_desc": MessageLookupByLibrary.simpleMessage(
-      "Require biometric unlock when returning to the app",
+      "యాప్‌లోకి తిరిగి వచ్చినప్పుడు బయోమెట్రిక్ నిర్ధారణ అవసరం",
     ),
     "g_security_auto_lock_setting_title": MessageLookupByLibrary.simpleMessage(
-      "Auto-lock on background",
+      "బ్యాక్‌గ్రౌండ్‌లో ఆటో లాక్",
     ),
     "g_security_auto_lock_title": MessageLookupByLibrary.simpleMessage(
-      "Wallet locked",
+      "వాలెట్ లాక్ అయింది",
     ),
     "g_security_auto_lock_unlock": MessageLookupByLibrary.simpleMessage(
-      "Unlock",
+      "అన్‌లాక్ చేయి",
     ),
     "g_security_browser_section": MessageLookupByLibrary.simpleMessage(
-      "Browser & DApp security",
+      "బ్రౌజర్ మరియు DApp భద్రత",
     ),
     "g_security_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
-      "Review and revoke site access",
+      "సైట్ అనుమతులను చూసి రద్దు చేయండి",
     ),
     "g_security_connected_dapps_title": MessageLookupByLibrary.simpleMessage(
-      "Connected DApps",
+      "కనెక్ట్ అయిన DAppలు",
     ),
     "g_security_enable_face_first": MessageLookupByLibrary.simpleMessage(
-      "Enable Touch ID and Face ID first to unlock these options",
+      "ఈ ఎంపికల కోసం ముందుగా Touch ID లేదా Face IDని ఆన్ చేయండి.",
     ),
     "g_security_overview_title": MessageLookupByLibrary.simpleMessage(
-      "Protection status",
+      "రక్షణ స్థితి",
     ),
     "g_security_phishing_desc": MessageLookupByLibrary.simpleMessage(
-      "Block known phishing sites in the browser and DApps",
+      "బ్రౌజర్ మరియు DAppలలో తెలిసిన ఫిషింగ్ సైట్లను నిరోధించండి",
     ),
     "g_security_phishing_title": MessageLookupByLibrary.simpleMessage(
-      "Phishing protection",
+      "ఫిషింగ్ రక్షణ",
     ),
-    "g_security_status_off": MessageLookupByLibrary.simpleMessage("Off"),
-    "g_security_status_on": MessageLookupByLibrary.simpleMessage("On"),
+    "g_security_status_off": MessageLookupByLibrary.simpleMessage("ఆఫ్"),
+    "g_security_status_on": MessageLookupByLibrary.simpleMessage("ఆన్"),
     "g_setting_mining_v1_label": MessageLookupByLibrary.simpleMessage(
       "క్లాసిక్ మైనింగ్ (V1)",
     ),
@@ -4493,13 +4493,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_wallet_sender_address": MessageLookupByLibrary.simpleMessage(
       "పంపినవారి చిరునామా",
     ),
-    "g_wallet_sort_ascending": MessageLookupByLibrary.simpleMessage(
-      "Ascending",
-    ),
-    "g_wallet_sort_descending": MessageLookupByLibrary.simpleMessage(
-      "Descending",
-    ),
-    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage("Not sorted"),
+    "g_wallet_sort_ascending": MessageLookupByLibrary.simpleMessage("ఆరోహణ"),
+    "g_wallet_sort_descending": MessageLookupByLibrary.simpleMessage("అవరోహణ"),
+    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage("క్రమం లేదు"),
     "g_wallet_unpin_token": MessageLookupByLibrary.simpleMessage(
       "టోకెన్ పిన్ తీసివేయి",
     ),

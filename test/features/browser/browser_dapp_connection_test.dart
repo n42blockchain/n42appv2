@@ -123,6 +123,44 @@ void main() {
     expect(prompts, 1);
   });
 
+  test('revoke all during startup also clears persisted connections', () async {
+    await SPUtil().setBrowserConnectedDApps({
+      'https://one.example.test': [address],
+    });
+    final reopening = _Provider();
+    addTearDown(reopening.dispose);
+    await reopening.revokeAllDAppConnections();
+    await flush();
+    expect(reopening.connectedDApps, isEmpty);
+    expect(await SPUtil().getBrowserConnectedDApps(), isEmpty);
+  });
+
+  test('provider revocation clears every tab of the same origin', () async {
+    final first = await tab('https://one.example.test');
+    final second = await tab('https://one.example.test/other');
+    final unrelated = await tab('https://two.example.test');
+    provider.onSigningRequest = ({
+      required origin,
+      required method,
+      required details,
+    }) async => true;
+    await message(first, 'eth_requestAccounts');
+    expect(response(first).$1, [address]);
+    await message(
+      first,
+      'wallet_revokePermissions',
+      params: [
+        {'eth_accounts': {}},
+      ],
+    );
+    const clear = 'window.ethereum && window.ethereum._n42SetAccounts([])';
+    expect(first.scripts, contains(clear));
+    expect(second.scripts, contains(clear));
+    expect(unrelated.scripts, isNot(contains(clear)));
+    expect(provider.connectedDApps, isEmpty);
+    expect(await SPUtil().getBrowserConnectedDApps(), isEmpty);
+  });
+
   test('approved connections persist across provider instances', () async {
     final controller = await tab('https://one.example.test');
     provider.onSigningRequest = ({

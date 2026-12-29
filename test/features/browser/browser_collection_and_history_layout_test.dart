@@ -11,9 +11,8 @@ import '../../helpers/widget_test_helpers.dart';
 Widget _withRightInset(Widget child) {
   return Builder(
     builder: (context) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(
-        padding: const EdgeInsets.only(right: 60),
-      ),
+      data: MediaQuery.of(context)
+          .copyWith(padding: const EdgeInsets.only(right: 60)),
       child: child,
     ),
   );

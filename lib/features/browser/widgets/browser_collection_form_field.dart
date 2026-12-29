@@ -81,9 +81,7 @@ class BrowserCollectionFormField extends StatelessWidget {
                 horizontal: AppSpacing.space4,
                 vertical: AppSpacing.space4,
               ),
-              constraints: BoxConstraints(
-                minHeight: singleLine ? 48.0 : 120.0,
-              ),
+              constraints: BoxConstraints(minHeight: singleLine ? 48.0 : 120.0),
             ),
             onSubmitted: (_) {
               FocusScope.of(context).requestFocus(nextFocusNode);

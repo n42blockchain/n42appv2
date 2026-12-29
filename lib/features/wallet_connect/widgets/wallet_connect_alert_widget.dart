@@ -326,7 +326,10 @@ class _WalletConnectAlertWidgetState
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgBase,
         border: Border(
-          top: BorderSide(color: AppColorTokens.of(context).brandSubtle, width: 1),
+          top: BorderSide(
+            color: AppColorTokens.of(context).brandSubtle,
+            width: 1,
+          ),
         ),
       ),
       child: Row(

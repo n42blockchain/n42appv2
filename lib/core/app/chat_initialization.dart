@@ -70,7 +70,7 @@ mixin ChatInitializationMixin<T extends ConsumerStatefulWidget>
   /// Register the host-theme authority guard during initialization.
   @visibleForTesting
   void registerHostThemeGuard() {
-    if (_hostThemeListenerRegistered) return;
+    if (!mounted || _hostThemeListenerRegistered) return;
     _hostThemeListenerRegistered = true;
     N42Chat.addThemeListener(_enforceHostThemeForChat);
   }
@@ -734,6 +734,10 @@ mixin ChatInitializationMixin<T extends ConsumerStatefulWidget>
   }
 
   void disposeChatSubscriptions() {
+    if (_hostThemeListenerRegistered) {
+      N42Chat.removeThemeListener(_enforceHostThemeForChat);
+      _hostThemeListenerRegistered = false;
+    }
     _chatAuthSubscription?.cancel();
     _chatUserSubscription?.cancel();
     _unreadCountSubscription?.cancel();

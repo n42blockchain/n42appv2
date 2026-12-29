@@ -29,6 +29,15 @@ def test_result(path):
     for line in Path(path).read_text().splitlines():
         if not line.strip():
             continue
+        # Flutter forwards native SQLCipher output from the wrong-key test
+        # on stdout. Keep rejecting all other non-JSON output.
+        if re.fullmatch(
+            r'Shell: \d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+: ERROR CORE '
+            r'(?:sqlcipher_page_cipher: hmac check failed for pgno=1|'
+            r'sqlite3Codec: error decrypting page 1 data: 1|'
+            r'sqlcipher_codec_ctx_set_error: 1 lock=0)', line
+        ):
+            continue
         event = json.loads(line)
         # Flutter also emits daemon protocol envelopes (VM service startup),
         # interleaved with package:test's machine reporter events.
