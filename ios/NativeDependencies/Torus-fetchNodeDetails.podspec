@@ -7,7 +7,7 @@ Pod::Spec.new do |spec|
   spec.license      = { :type => 'BSD', :file => 'License.md' }
   spec.swift_version   = "5.3"
   spec.author       = { "Torus Labs" => "hello@tor.us" }
-  spec.source       = { :git => "https://github.com/torusresearch/fetch-node-details-swift.git", :tag => spec.version }
+  spec.source       = { :git => "https://github.com/torusresearch/fetch-node-details-swift.git", :commit => "a7561e641863baddab80ac00d83aee398e62d083" }
   spec.source_files = "Sources/**/*.{swift,json}"
   spec.module_name = "FetchNodeDetails"
   spec.dependency 'BigInt', '~> 5.2.0'

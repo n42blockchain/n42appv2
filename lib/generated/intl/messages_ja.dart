@@ -318,6 +318,27 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_dismiss": MessageLookupByLibrary.simpleMessage("了解"),
     "device_login_message": m0,
     "device_login_title": MessageLookupByLibrary.simpleMessage("新しいデバイスでログイン"),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "別の RPC ホストで再確認してください。",
+    ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage("署名済み送金を送信"),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage("チャレンジを発行（5分）"),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "ネットワークの対応状況を確認",
+    ),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "Nonce は使用済みです。記録を削除しました。再度支払う前に入金を確認してください。",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage("証明または署名が無効か期限切れです"),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "Falcon が有効な N42 専用です。他のチェーンでは資産を失う恐れがあります。personal_sign、EIP-712、permit は非対応です。",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage("アドレスの所有証明"),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage("同じ署名済み取引を再送"),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage("チャレンジに署名"),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage("署名を検証しました"),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage("所有証明を検証"),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage("署名済み送金を検証"),
     "file": MessageLookupByLibrary.simpleMessage("ファイル"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage("派生パスを追加"),
     "g_a11y_clear": MessageLookupByLibrary.simpleMessage("クリア"),

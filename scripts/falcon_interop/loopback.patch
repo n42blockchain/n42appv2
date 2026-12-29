@@ -1,0 +1,172 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 15b47eb..deab334 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -7918,2 +7918,3 @@ dependencies = [
+  "hex",
++ "jsonrpsee",
+  "n42-clique",
+diff --git a/crates/n42/n42-testing/Cargo.toml b/crates/n42/n42-testing/Cargo.toml
+index 109d14c..39f82a2 100644
+--- a/crates/n42/n42-testing/Cargo.toml
++++ b/crates/n42/n42-testing/Cargo.toml
+@@ -100,2 +100,3 @@ alloy-sol-types.workspace = true
+ alloy-contract.workspace = true
++jsonrpsee = { workspace = true, features = ["server", "macros"] }
+ alloy-rpc-types-beacon.workspace = true
+diff --git a/crates/n42/n42-testing/src/dev.rs b/crates/n42/n42-testing/src/dev.rs
+index a11f939..31a5929 100644
+--- a/crates/n42/n42-testing/src/dev.rs
++++ b/crates/n42/n42-testing/src/dev.rs
+@@ -264,3 +264,2 @@ async fn new_block_at<Node: FullNodeComponents, AddOns: RethRpcAddOns<Node>>(
+     println!("best_number={best_number}");
+-    println!("eth_signer_key={eth_signer_key}");
+     let parent_hash = node.provider.latest_header().unwrap().unwrap().hash();
+@@ -2974 +2973,147 @@ async fn test_falcon_transfer__is_mined_and_typed_0x05() -> eyre::Result<()> {
+ }
++
++#[tokio::test(flavor = "multi_thread")]
++async fn test_wallet_falcon_loopback() -> eyre::Result<()> {
++    use n42_qmdb_reth::{with_declared_state_scheme, QmdbNodeState};
++    use reth_provider::{BlockReader, ReceiptProvider};
++
++    reth_tracing::init_test_tracing();
++    let runtime = Runtime::test();
++    let mut accounts = TesterAccountPool::new();
++    let base = CliqueTest {
++        signers: vec!["A".to_string()],
++        ..Default::default()
++    };
++    let mut chainspec = base.gen_chainspec(&mut accounts);
++
++    let dir = std::path::PathBuf::from(std::env::var("N42_TEST_DIR")?);
++    let fixture: serde_json::Value = serde_json::from_slice(&std::fs::read(dir.join("wallet.json"))?)?;
++    let ed_sender: Address = fixture["sender"].as_str().unwrap().parse()?;
++    let recipient: Address = fixture["recipient"].as_str().unwrap().parse()?;
++    let raw = hex::decode(&fixture["rawTransaction"].as_str().unwrap()[2..])?;
++    let tx_hash = alloy_primitives::keccak256(&raw);
++    assert_eq!(chainspec.chain().id(), 1142);
++    chainspec.genesis.alloc.insert(
++        ed_sender,
++        alloy_genesis::GenesisAccount { balance: U256::from(10u128.pow(18)), ..Default::default() },
++    );
++    let fields = &mut chainspec.genesis.config.extra_fields;
++    fields.insert_value("stateScheme".to_string(), "qmdb")?;
++    fields.insert_value("pqTxBlock".to_string(), 0)?;
++    let chainspec = Arc::new(with_declared_state_scheme(chainspec)?);
++    assert_eq!(reth_chainspec::qmdb::pq_tx_block(&chainspec.genesis), Ok(Some(0)));
++    let qmdb = QmdbNodeState::new(chainspec.clone(), &dir.join("qmdb"));
++
++    let mut node_config = NodeConfig::new(chainspec.clone())
++        .with_network(NetworkArgs {
++            discovery: DiscoveryArgs {
++                disable_discovery: true,
++                ..DiscoveryArgs::default()
++            },
++            ..NetworkArgs::default()
++        })
++        .with_unused_ports()
++        .with_rpc(RpcServerArgs::default().with_unused_ports().with_http())
++        .with_dev(DevArgs {
++            dev: false,
++            consensus_signer_private_key: Some(B256::random().to_string()),
++            ..Default::default()
++        });
++    node_config.engine.cross_block_cache_size = TEST_CROSS_BLOCK_CACHE_MB;
++
++    let capturing_consensus = CapturingConsensusBuilder::default();
++    let types = N42Node::with_qmdb(Some(qmdb.clone()));
++    // `pqTxBlock` is process-wide as the 0x50 flag is: held to the end.
++    let _alt_sig_guard = ALT_SIG_FLAG_LOCK.lock().await;
++    let NodeHandle { node, .. } = NodeBuilder::new(node_config)
++        .map_chainspec(n42_header::N42ChainSpec::from)
++        .testing_node(runtime.clone())
++        .with_types::<N42Node>()
++        .with_components(
++            types
++                .components_builder()
++                .consensus(capturing_consensus.clone())
++                .payload(
++                    n42_engine_types::N42PayloadServiceBuilder::new(capturing_consensus.clone())
++                        .with_qmdb(Some(qmdb.clone())),
++                ),
++        )
++        .with_add_ons(types.add_ons())
++        .extend_rpc_modules(move |ctx| {
++            // Match the capability handler in bin/n42/src/main.rs.
++            let chain_id = format!("0x{:x}", ctx.config().chain.chain().id());
++            let mut pq = jsonrpsee::RpcModule::new(());
++            pq.register_method("n42_getPQCapabilities", move |_, _| {
++                serde_json::json!({
++                    "protocol": "n42-pq-v1", "transactionType": "0x05", "algorithm": "Falcon-512",
++                    "signatureEncoding": "padded-666", "publicKeyMode": 0, "chainId": chain_id,
++                    "enabled": n42_tx_types::pq_tx_admitted(),
++                })
++            })?;
++            ctx.modules.merge_configured(pq)?;
++            Ok(())
++        })
++        .launch()
++        .await?;
++    let genesis_hash = node.provider.block_hash(0)?.expect("genesis is stored");
++    qmdb.initialize((0, genesis_hash))?;
++    assert!(n42_tx_types::pq_tx_valid_at(0) && n42_tx_types::pq_tx_admitted());
++    let signed = <n42_tx_types::N42TxEnvelope as alloy_eips::eip2718::Decodable2718>::decode_2718_exact(&raw)?;
++    assert_eq!(reth_primitives_traits::SignerRecoverable::recover_signer(&signed)?, ed_sender);
++    let mut invalid = raw.clone();
++    *invalid.last_mut().unwrap() ^= 1;
++    assert!(reth_rpc_api::EthApiServer::send_raw_transaction(node.eth_api(), invalid.into()).await.is_err(),
++        "RPC must reject invalid Falcon signatures before pool admission");
++    let key = hex::encode(accounts.secret_key("A").to_secret_bytes());
++
++    let url = node.rpc_server_handle().http_url().unwrap();
++    assert!(url.starts_with("http://127.0.0.1:"));
++    std::fs::write(dir.join("url"), url)?;
++    std::fs::rename(dir.join("url"), dir.join("endpoint"))?;
++    for _ in 0..900 {
++        if reth_transaction_pool::TransactionPool::pool_size(&node.pool).pending == 1 {
++            break;
++        }
++        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
++    }
++    let status = reth_transaction_pool::TransactionPool::pool_size(&node.pool);
++    assert_eq!(status.pending, 1, "the transaction is pending, not queued: {status:?}");
++
++    new_block(&node, key.clone(), None, &capturing_consensus).await?;
++    let header = node.provider.latest_header()?.expect("a head");
++    assert_eq!(header.number, 1);
++    assert_eq!(header.gas_used, 21_000, "block 1 must have included the 0x05 transfer");
++    let block = node.provider.block(1u64.into())?.expect("block 1 is stored");
++    assert_eq!(block.body.transactions.len(), 1);
++    assert!(matches!(block.body.transactions[0], n42_tx_types::N42TxEnvelope::Falcon(_)));
++    assert_eq!(*block.body.transactions[0].hash(), tx_hash);
++    let receipts = node.provider.receipts_by_block(1u64.into())?.expect("receipts of block 1");
++    assert_eq!(receipts.len(), 1);
++    assert_eq!(receipts[0].tx_type, n42_tx_types::N42TxType::Falcon);
++    assert!(receipts[0].success);
++    qmdb.on_canonical(header.hash())?;
++    assert_eq!(reth_rpc_api::EthApiServer::balance(node.eth_api(), recipient, None).await?, U256::from(123_456_789u64));
++    assert_eq!(reth_rpc_api::EthApiServer::transaction_count(node.eth_api(), ed_sender, None).await?, U256::from(1u64));
++    let paid_gas = U256::from(21_000u64) * U256::from(header.base_fee_per_gas.unwrap() + 1_000_000_000);
++    let expected_balance = U256::from(10u128.pow(18)) - U256::from(123_456_789u64) - paid_gas;
++    assert_eq!(reth_rpc_api::EthApiServer::balance(node.eth_api(), ed_sender, None).await?, expected_balance);
++    let mined = reth_rpc_api::EthApiServer::transaction_by_hash(node.eth_api(), tx_hash).await?.expect("found in block 1");
++    let mined = serde_json::to_value(mined)?;
++    assert_eq!((&mined["blockNumber"], &mined["from"]), (&"0x1".into(), &serde_json::to_value(ed_sender)?));
++
++    for height in 2..=12 {
++        tokio::time::sleep(std::time::Duration::from_millis(1020)).await;
++        new_block(&node, key.clone(), None, &capturing_consensus).await?;
++        let head = node.provider.latest_header()?.expect("canonical head");
++        assert_eq!(head.number, height);
++        qmdb.on_canonical(head.hash())?;
++    }
++    for _ in 0..400 {
++        if dir.join("confirmed").exists() {
++            assert_eq!(std::fs::read_to_string(dir.join("confirmed"))?, tx_hash.to_string());
++            return Ok(());
++        }
++        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
++    }
++    eyre::bail!("wallet did not confirm the transfer")
++}

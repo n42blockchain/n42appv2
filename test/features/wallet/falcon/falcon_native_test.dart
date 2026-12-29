@@ -8,7 +8,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:n42_wallet/features/wallet/falcon/falcon_crypto.dart';
 import 'package:n42_wallet/features/wallet/falcon/falcon_transaction.dart';
 import 'package:n42_wallet/features/wallet/falcon/falcon_vault.dart';
-import 'package:web3dart/web3dart.dart' show bytesToHex;
+import 'package:web3dart/web3dart.dart' show bytesToHex, hexToBytes;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -55,6 +55,36 @@ void main() {
     final malformed = Uint8List(1281)..[0] = 0x59;
     expect(() => crypto.sign(malformed, Uint8List(32)), throwsA(anything));
   });
+  // Public vector from N42-rs 2d7e88b, falcon512_wallet_v1.json.
+  test(
+    'N42_PQ_WALLET_INTERFACE_V1 published address, digest and signature',
+    () {
+      final data = jsonDecode(
+        File('test/features/wallet/falcon/n42_v1_public.json')
+            .readAsStringSync(),
+      );
+      final pub = hexToBytes(data['publicKey'] as String);
+      final signature = hexToBytes(data['signature'] as String);
+      final vector = FalconTransaction(
+        chainId: BigInt.from(94),
+        nonce: BigInt.zero,
+        recipient: '0x2222222222222222222222222222222222222222',
+        tipCap: BigInt.one,
+        feeCap: BigInt.two,
+        gas: BigInt.from(21000),
+        value: BigInt.one,
+        publicKey: pub,
+      );
+      expect(vector.sender, '0x8e1fda04fe3442cd9ca8b21b6b76d013cc54e863');
+      expect(
+        vector.review()['signingHash'],
+        '0x556cca618a6a8a705a33c40d1f74e59fe4c29651e3c650f2a14fced3912b3dce',
+      );
+      expect(crypto.verify(pub, vector.digest, signature), isTrue);
+      signature.first = 0;
+      expect(() => vector.encodeSigned(signature), throwsArgumentError);
+    },
+  );
   test('transaction digest binds all fields and key ownership', () {
     final pair = crypto.generate();
     FalconTransaction tx({int chain = 94, int nonce = 0, int value = 1}) =>

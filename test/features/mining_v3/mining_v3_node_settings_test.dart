@@ -58,12 +58,102 @@ void main() {
   }
 
   void expectNoAddressShown() {
-    for (final node in miningV3Nodes) {
+    for (final node in [...miningV3Nodes, ...miningV3TestnetNodes]) {
       final host = Uri.parse(node.url).host;
       expect(find.textContaining(host), findsNothing);
     }
     expect(find.textContaining('http'), findsNothing);
   }
+
+  test('mobile verification endpoints remain opt-in and masked', () {
+    const hosts = [
+      '5.161.199.154',
+      '5.161.213.191',
+      '5.161.199.154',
+      '5.161.251.64',
+      '5.161.249.184',
+      '138.199.148.145',
+      '188.245.191.239',
+    ];
+    const ids = [
+      'test-v0',
+      'test-v1',
+      'test-v2',
+      'test-v3',
+      'test-v4',
+      'test-v5',
+      'test-v6',
+    ];
+    for (var i = 0; i < ids.length; i++) {
+      final endpoint = 'http://${hosts[i]}:${21012 + i}';
+      final node = miningV3NodeById(ids[i]);
+      expect(node?.url, endpoint);
+      expect(miningV3NodeByUrl(endpoint, selectedId: ids[i])?.id, ids[i]);
+      expect(
+        miningV3HideNodeAddresses('dial $endpoint ${hosts[i]}:${21012 + i}'),
+        isNot(contains(hosts[i])),
+      );
+      if (i > 0 && i < 6) expect(miningV3Nodes, isNot(contains(node)));
+    }
+    expect(miningV3Nodes, hasLength(7));
+  });
+
+  testWidgets(
+    'testnet selection is manual and never replaces automatic assignment',
+    (tester) async {
+      final prefs = _Preferences()..autoNode = 'test-v2';
+      await mountPage(tester, prefs);
+      expect(miningV3Nodes.map((n) => n.id), contains(prefs.autoNode));
+      final savedAuto = prefs.autoNode;
+      await tester.tap(find.byKey(const ValueKey('mining_v3_settings')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Testnet'));
+      await tester.pumpAndSettle();
+      for (final name in [
+        'V0 · Go',
+        'V1 · Go',
+        'V2 · n42-rs',
+        'V3 · n42-rs',
+        'V4 · n42-rs',
+        'V5 · n42-26',
+        'V6 · n42-26',
+      ]) {
+        expect(find.textContaining(name), findsOneWidget);
+      }
+      expectNoAddressShown();
+      await tester.tap(find.text('V3 · n42-rs'));
+      await tester.pumpAndSettle();
+      expect(prefs.node, isNull);
+      await tester.ensureVisible(find.text('Save node'));
+      await tester.tap(find.text('Save node'));
+      await tester.pumpAndSettle();
+      expect(prefs.node, 'test-v3');
+      expect(prefs.autoNode, savedAuto);
+      expect(find.text('V3 · n42-rs'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('mining_v3_settings')));
+      await tester.pumpAndSettle();
+      expect(find.text('V3 · n42-rs'), findsWidgets);
+      expectNoAddressShown();
+    },
+  );
+  testWidgets('shared endpoint restores the saved testnet label', (
+    tester,
+  ) async {
+    await mountPage(
+      tester,
+      _Preferences()
+        ..node = 'test-v0'
+        ..autoNode = 'us-1',
+    );
+    expect(find.text('V0 · Go'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('mining_v3_settings')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('mining_v3_node_test-v6')),
+      findsOneWidget,
+    );
+    expectNoAddressShown();
+  });
 
   testWidgets('first launch assigns and keeps a fleet node automatically', (
     tester,
@@ -129,6 +219,8 @@ void main() {
       );
     await mountPage(tester, _Preferences()..autoNode = 'nbg-1', native: native);
     await tester.tap(find.byKey(const ValueKey('mining_v3_settings')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Last reported issue'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Last reported issue'));
     await tester.pumpAndSettle();

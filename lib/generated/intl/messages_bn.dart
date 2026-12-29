@@ -336,6 +336,43 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "নতুন ডিভাইস লগইন",
     ),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "অন্য RPC হোস্টে যাচাই করুন।",
+    ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "স্বাক্ষরিত ট্রান্সফার সম্প্রচার",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "নতুন চ্যালেঞ্জ (৫ মিনিট)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "নেটওয়ার্ক সমর্থন যাচাই",
+    ),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "Nonce ব্যবহৃত। রেকর্ড মুছেছে। আবার দেওয়ার আগে যাচাই করুন।",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "প্রমাণ বা স্বাক্ষর অবৈধ বা মেয়াদোত্তীর্ণ",
+    ),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "শুধু Falcon চালু থাকা N42 ব্যবহার করুন। অন্য চেইনে অর্থ হারাতে পারেন। personal_sign, EIP-712 ও permit অসমর্থিত।",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage("ঠিকানার প্রমাণ"),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage(
+      "একই স্বাক্ষরিত লেনদেন আবার পাঠান",
+    ),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "চ্যালেঞ্জে স্বাক্ষর করুন",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "স্বাক্ষর যাচাই হয়েছে",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "ঠিকানার প্রমাণ যাচাই",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "স্বাক্ষরিত ট্রান্সফার যাচাই",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("ফাইল"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "ডেরিভেশন পাথ যোগ করুন",

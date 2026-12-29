@@ -167,7 +167,7 @@ dependencies {
     implementation("com.google.mlkit:text-recognition-korean:16.0.1")
     // ✅ 加入 desugar_jdk_libs，解决 flutter_local_notifications 的需求
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-    implementation("com.trustwallet:wallet-core:4.10.0")
+    implementation("com.trustwallet:wallet-core:4.11.2")
     implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("com.google.android.material:material:1.14.0")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
@@ -181,7 +181,7 @@ dependencies {
     // MediaPipe LLM Inference — 本地 Gemma 推理（可选，未安装时 LocalLlmHandler 走 fallback）
     implementation("com.google.mediapipe:tasks-genai:0.10.35")
     // Chat virtual background publisher frame injection.
-    implementation("io.github.webrtc-sdk:android:150.7871.08")
+    implementation("io.github.webrtc-sdk:android:150.7871.10")
     implementation("com.google.mlkit:segmentation-selfie:16.0.0-beta6")
     // Kotlin Coroutines（LocalLlmHandler 异步推理）
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
@@ -192,7 +192,7 @@ flutter {
 }
 
 // Pin the resolved AAR as well as its Maven coordinate. The baseline comes
-// from the existing 4.10.0 build cache and must be reviewed on each upgrade.
+// from the published 4.11.2 Gradle module metadata and must be reviewed on each upgrade.
 androidComponents.onVariants { variant ->
     val name = variant.name.replaceFirstChar { it.uppercase() }
     val core = variant.runtimeConfiguration.incoming.artifactView {
@@ -217,7 +217,7 @@ androidComponents.onVariants { variant ->
                 }
             }
             val hash = digest.digest().joinToString("") { "%02x".format(it) }
-            check(hash == "2611d5ae0e9515618382522e41266081575baa6c9ad5c836678d5195d8dad745") {
+            check(hash == "13830ba664d5c7bf412de2979203b543f804165ac107a088e2fa11bdf7c1f7f1") {
                 "Unexpected Wallet Core AAR. Review the release source and SHA-256 before updating."
             }
         }

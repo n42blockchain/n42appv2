@@ -58,7 +58,9 @@ class _MiningV3DiagnosticsSectionState
       ? miningV3UrlOverride
       : (miningV3NodeById(widget.selectedId) ?? widget.autoNode).url;
 
-  String get _nodeLabel => miningV3NodeByUrl(_baseUrl)?.name ?? 'Custom node';
+  String get _nodeLabel =>
+      miningV3NodeByUrl(_baseUrl, selectedId: widget.selectedId)?.name ??
+      'Custom node';
 
   /// Replaces every known node URL first, then the resolved URL (covers a
   /// build-time override, which has no entry in [miningV3Nodes]).

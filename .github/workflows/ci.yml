@@ -18,9 +18,9 @@ on:
   workflow_call:
 
 env:
-  # Match pubspec.yaml: Flutter 3.47.8 ships Dart 3.13.7.
+  # Match pubspec.yaml: Flutter 3.50.4 ships Dart 3.14.4.
   # Java 21 matches android/app/build.gradle.kts compileOptions.
-  FLUTTER_VERSION: '3.47.8'
+  FLUTTER_VERSION: '3.50.4'
   COVERAGE_THRESHOLD: 70
   JAVA_VERSION: '21'
 
@@ -54,7 +54,7 @@ jobs:
           cache: true
 
       - name: Get dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Check wallet and chat localization integrity
         run: |
@@ -126,7 +126,10 @@ jobs:
           from urllib.parse import urljoin, urlparse, unquote
           config = pathlib.Path('.dart_tool/package_config.json').resolve()
           packages = {p['name']: p for p in json.loads(config.read_text())['packages']}
-          for name in ['audioplayers_darwin', 'webview_flutter_wkwebview', 'flutter_mining', 'n42_wallet_oem_sdk']:
+          for name in [
+              'audioplayers_darwin', 'webview_flutter_wkwebview', 'flutter_mining', 'n42_wallet_oem_sdk',
+              'web3auth_flutter', 'video_thumbnail', 'google_mlkit_commons', 'google_mlkit_translation',
+          ]:
               actual = pathlib.Path(unquote(urlparse(urljoin(config.as_uri(), packages[name]['rootUri'])).path)).resolve()
               expected = pathlib.Path('plugins/flutter_mining' if name == 'flutter_mining' else f'packages/{name}').resolve()
               assert actual == expected, (name, actual, expected)
@@ -267,7 +270,7 @@ jobs:
           cache: true
 
       - name: Get dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Check for outdated dependencies
         run: |
@@ -374,7 +377,7 @@ jobs:
           cache: true
 
       - name: Get dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Create benchmark results directory
         run: mkdir -p benchmark_results
@@ -463,7 +466,7 @@ jobs:
           cache: true
 
       - name: Get dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Prepare synthetic Firebase resources
         run: python3 scripts/prepare_ci_firebase.py
@@ -504,7 +507,7 @@ jobs:
           cache: true
 
       - name: Get dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Prepare synthetic Firebase resources
         run: python3 scripts/prepare_ci_firebase.py
@@ -520,6 +523,12 @@ jobs:
           IOS_SDK_VERSION="$(xcrun --sdk iphoneos --show-sdk-version)"
           test "${IOS_SDK_VERSION%%.*}" -ge 26
           flutter build ios --no-codesign --release 2>&1 | tee ios_build.txt
+          # Exercise the same native asset check as the signed IPA before release.
+          audit_dir="$(mktemp -d)"
+          mkdir "$audit_dir/Payload"
+          ln -s "$PWD/build/ios/iphoneos/Runner.app" "$audit_dir/Payload/Runner.app"
+          (cd "$audit_dir" && zip -q -0 -r unsigned.ipa Payload)
+          python3 scripts/release/verify_ios_chat_crypto.py --ipa "$audit_dir/unsigned.ipa" --output "$audit_dir/crypto.json"
           
           echo "## 🍎 iOS Build" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY

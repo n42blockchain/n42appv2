@@ -43,7 +43,8 @@ class _MiningV3PageState extends ConsumerState<MiningV3Page> {
   Future<void> _loadNode() async {
     final prefs = ref.read(spUtilProvider);
     final stored = await prefs.getMiningV3Node();
-    var auto = miningV3NodeById(await prefs.getMiningV3AutoNode());
+    final autoId = await prefs.getMiningV3AutoNode();
+    var auto = miningV3Nodes.where((node) => node.id == autoId).firstOrNull;
     if (auto == null) {
       // Spread devices across the fleet; the choice sticks to this device.
       auto = miningV3Nodes[Random().nextInt(miningV3Nodes.length)];
@@ -107,6 +108,7 @@ class _MiningV3PageState extends ConsumerState<MiningV3Page> {
     return MiningV3Dashboard(
       engine: engine,
       endpoint: _endpoint,
+      selectedId: _selection,
       autoNode: _selection == miningV3AutoNodeId,
       loading: _loading,
       // The home navigation overlays the tab content on narrow screens.

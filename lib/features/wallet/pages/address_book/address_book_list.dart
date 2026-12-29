@@ -208,8 +208,6 @@ class _AddressBookListState extends ConsumerState<AddressBookList>
       );
     }
     final blueColor = AppColorTokens.of(context).brand;
-    final mainText = AppColorTokens.of(context).textPrimary;
-    final itemBg = AppColorTokens.of(context).bgSurface;
 
     return Scaffold(
       appBar: AppBarWidget(

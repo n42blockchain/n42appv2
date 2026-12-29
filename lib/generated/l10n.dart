@@ -16313,6 +16313,136 @@ class S {
     );
   }
 
+  /// `Only use Falcon-enabled N42. Funds sent here on other chains may be lost. No personal_sign, EIP-712 or permit.`
+  String get falcon_limits {
+    return Intl.message(
+      'Only use Falcon-enabled N42. Funds sent here on other chains may be lost. No personal_sign, EIP-712 or permit.',
+      name: 'falcon_limits',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Resend identical signed transaction`
+  String get falcon_replay {
+    return Intl.message(
+      'Resend identical signed transaction',
+      name: 'falcon_replay',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Check again with a different RPC host.`
+  String get falcon_alternate {
+    return Intl.message(
+      'Check again with a different RPC host.',
+      name: 'falcon_alternate',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nonce used. Record cleared. Verify payment before paying again.`
+  String get falcon_consumed {
+    return Intl.message(
+      'Nonce used. Record cleared. Verify payment before paying again.',
+      name: 'falcon_consumed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Address proof`
+  String get falcon_proof {
+    return Intl.message(
+      'Address proof',
+      name: 'falcon_proof',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `New challenge (5 min)`
+  String get falcon_challenge {
+    return Intl.message(
+      'New challenge (5 min)',
+      name: 'falcon_challenge',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sign challenge`
+  String get falcon_sign_challenge {
+    return Intl.message(
+      'Sign challenge',
+      name: 'falcon_sign_challenge',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Verify address proof`
+  String get falcon_verify_proof {
+    return Intl.message(
+      'Verify address proof',
+      name: 'falcon_verify_proof',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Verify signed transfer`
+  String get falcon_verify_transfer {
+    return Intl.message(
+      'Verify signed transfer',
+      name: 'falcon_verify_transfer',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Signature verified`
+  String get falcon_verified {
+    return Intl.message(
+      'Signature verified',
+      name: 'falcon_verified',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Invalid or expired proof or signature`
+  String get falcon_invalid {
+    return Intl.message(
+      'Invalid or expired proof or signature',
+      name: 'falcon_invalid',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Check network support`
+  String get falcon_check_network {
+    return Intl.message(
+      'Check network support',
+      name: 'falcon_check_network',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Broadcast signed transfer`
+  String get falcon_broadcast {
+    return Intl.message(
+      'Broadcast signed transfer',
+      name: 'falcon_broadcast',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Copy result`
   String get g_ui3_falcon_copy_result {
     return Intl.message(

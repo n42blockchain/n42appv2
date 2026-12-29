@@ -4,21 +4,21 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-VERSION = '4.10.0'
+VERSION = '4.11.2'
 
 
 class WalletCorePins(unittest.TestCase):
     def test_android_release(self):
         gradle = (ROOT / 'android/app/build.gradle.kts').read_text()
         self.assertEqual(re.findall(r'com.trustwallet:wallet-core:([^"]+)', gradle), [VERSION])
-        self.assertIn('2611d5ae0e9515618382522e41266081575baa6c9ad5c836678d5195d8dad745', gradle)
+        self.assertIn('13830ba664d5c7bf412de2979203b543f804165ac107a088e2fa11bdf7c1f7f1', gradle)
         self.assertIn('dependsOn(checkCore)', gradle)
 
     def test_ios_release(self):
         lock = (ROOT / 'ios/Podfile.lock').read_text()
         for name, module, digest in (
-            ('TrustWalletCore', 'WalletCore', 'edd5dc6d32ae674252c5f4f016939d325d0618afa30c278f71b47b3d93c97293'),
-            ('WalletCoreSwiftProtobuf', 'WalletCoreSwiftProtobuf', '246a72cd03d4c470cc17b3e71be686e495fc40224baa3361ccfe6bae9c890f9f'),
+            ('TrustWalletCore', 'WalletCore', '985c21c656f5543e33eb075ad4c05b065ab885f8788edd1446c55343bb24833e'),
+            ('WalletCoreSwiftProtobuf', 'WalletCoreSwiftProtobuf', '032c33e682cdd19850d19c4f0525b920c2e0f411fa52f1f36855d707533efb12'),
         ):
             spec = (ROOT / f'ios/NativeDependencies/{name}.podspec').read_text()
             self.assertIn(f"s.version = '{VERSION}'", spec)

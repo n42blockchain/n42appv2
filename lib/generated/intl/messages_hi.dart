@@ -336,6 +336,43 @@ class MessageLookup extends MessageLookupByLibrary {
     "device_login_title": MessageLookupByLibrary.simpleMessage(
       "नया डिवाइस लॉगिन",
     ),
+    "falcon_alternate": MessageLookupByLibrary.simpleMessage(
+      "दूसरे RPC होस्ट से जाँचें।",
+    ),
+    "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
+      "हस्ताक्षरित ट्रांसफ़र प्रसारित करें",
+    ),
+    "falcon_challenge": MessageLookupByLibrary.simpleMessage(
+      "नई चुनौती (5 मिनट)",
+    ),
+    "falcon_check_network": MessageLookupByLibrary.simpleMessage(
+      "नेटवर्क समर्थन जाँचें",
+    ),
+    "falcon_consumed": MessageLookupByLibrary.simpleMessage(
+      "Nonce उपयोग हो चुका है। रिकॉर्ड हटाया गया। दोबारा भुगतान से पहले जाँचें।",
+    ),
+    "falcon_invalid": MessageLookupByLibrary.simpleMessage(
+      "प्रमाण या हस्ताक्षर अमान्य या समाप्त",
+    ),
+    "falcon_limits": MessageLookupByLibrary.simpleMessage(
+      "केवल Falcon सक्षम N42 का उपयोग करें। अन्य चेन पर धन खो सकता है। personal_sign, EIP-712 और permit समर्थित नहीं हैं।",
+    ),
+    "falcon_proof": MessageLookupByLibrary.simpleMessage("पते का प्रमाण"),
+    "falcon_replay": MessageLookupByLibrary.simpleMessage(
+      "वही हस्ताक्षरित लेनदेन फिर भेजें",
+    ),
+    "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
+      "चुनौती पर हस्ताक्षर करें",
+    ),
+    "falcon_verified": MessageLookupByLibrary.simpleMessage(
+      "हस्ताक्षर सत्यापित",
+    ),
+    "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
+      "पते का प्रमाण जाँचें",
+    ),
+    "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
+      "हस्ताक्षरित ट्रांसफ़र जाँचें",
+    ),
     "file": MessageLookupByLibrary.simpleMessage("फ़ाइल"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
       "डेरिवेशन पाथ जोड़ें",

@@ -157,8 +157,11 @@ void main() {
     await tester.pump();
 
     await tester.ensureVisible(_sendButton());
-    await tester.tap(_sendButton());
-    await tester.pump();
+    final send = tester.widget<AppButton>(_sendButton()).onPressed!;
+    send();
+    send();
+    await tester.pumpAndSettle();
+    expect(find.byType(AATransactionPreview), findsOneWidget);
 
     final l10n = S.of(tester.element(find.byType(AATransactionPreview)));
     await tester.tap(find.text(l10n.g_key_79));
@@ -172,8 +175,8 @@ void main() {
       prepareReview(state, amount: amount);
       await tester.pump();
 
-      await tester.ensureVisible(find.byType(ElevatedButton));
-      await tester.tap(find.byType(ElevatedButton));
+      await tester.ensureVisible(_sendButton());
+      await tester.tap(_sendButton());
       await tester.pump();
 
       expect(find.byType(AATransactionPreview), findsNothing);

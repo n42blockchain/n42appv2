@@ -69,7 +69,7 @@ final class FalconCrypto {
       s.asTypedList(secretKeySize).setAll(0, secret);
       m.asTypedList(32).setAll(0, digest);
       final count = _sign(s, m, out);
-      if (count <= 0 || count > maxSignatureSize) {
+      if (count != maxSignatureSize || out.value != 0x39) {
         throw StateError('Falcon signing failed');
       }
       return Uint8List.fromList(out.asTypedList(count));
@@ -84,8 +84,9 @@ final class FalconCrypto {
   bool verify(Uint8List publicKey, Uint8List digest, Uint8List signature) {
     if (publicKey.length != publicKeySize ||
         digest.length != 32 ||
-        signature.isEmpty ||
-        signature.length > maxSignatureSize) {
+        publicKey.first != 0x09 ||
+        signature.length != maxSignatureSize ||
+        signature.first != 0x39) {
       return false;
     }
     final p = calloc<Uint8>(publicKeySize),

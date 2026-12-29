@@ -33,6 +33,7 @@ fi
 if [ "$TARGET" != ipa ] && [ ! -f android/key.properties ]; then
   echo "Android release signing requires android/key.properties" >&2; exit 1
 fi
+# Flutter build must still refresh release registrants to exclude dev plugins.
 flutter pub get --enforce-lockfile
 mkdir -p build/release-evidence
 python3 scripts/release/wallet_capability_manifest.py --output build/release-evidence/wallet-source.json

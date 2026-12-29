@@ -44,7 +44,7 @@ from pathlib import Path
 with open(os.environ["FIXTURE_CALLS"], "a") as f:
     f.write(json.dumps(sys.argv[1:]) + "\n")
 code = int(os.environ.get("FIXTURE_EXIT", "0"))
-if code:
+if code and (not os.environ.get("FIXTURE_BUILD_ONLY") or sys.argv[1] == "build"):
     sys.exit(code)
 if sys.argv[1:3] in [["build", "apk"], ["build", "appbundle"]]:
     artifact = ("build/app/outputs/flutter-apk/app-release.apk"
@@ -76,6 +76,12 @@ if sys.argv[1:3] in [["build", "apk"], ["build", "appbundle"]]:
 
     def commands(self):
         return [json.loads(line) for line in self.calls.read_text().splitlines()]
+
+    def test_release_workflow_installs_locked_dependencies(self):
+        workflow = (ROOT / '.github/workflows/release.yml').read_text()
+        installs = [line.strip() for line in workflow.splitlines() if 'flutter pub get' in line]
+        self.assertEqual(installs, ['run: flutter pub get --enforce-lockfile'] * 2)
+        self.assertIn('pod install --deployment', workflow)
 
     def test_android_release_and_committed_version_are_preserved(self):
         before = self.pubspec.read_bytes()
@@ -151,10 +157,13 @@ if sys.argv[1:3] in [["build", "apk"], ["build", "appbundle"]]:
         xcrun.write_text('#!/bin/bash\necho 27.1\n')
         xcrun.chmod(0o700)
         self.env['FIXTURE_EXIT'] = '23'
+        self.env['FIXTURE_BUILD_ONLY'] = '1'
         result = self.run_build('--no-bump', script='scripts/build_ipa.sh')
         self.assertEqual(result.returncode, 23, result.stderr)
         self.assertTrue((self.root / 'models-prepared').is_file())
-        command = self.commands()[0]
+        self.assertEqual(self.commands()[0], ['pub', 'get', '--enforce-lockfile'])
+        command = self.commands()[1]
+        self.assertNotIn('--no-pub', command)
         self.assertEqual(command[:2], ['build', 'ipa'])
         self.assertIn('--release', command)
         self.assertIn('--export-options-plist=ios/ExportOptions-AppStore.plist', command)
