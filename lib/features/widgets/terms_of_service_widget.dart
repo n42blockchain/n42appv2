@@ -241,7 +241,6 @@ class _TermsOfServiceWidgetState extends State<TermsOfServiceWidget> {
               AppButton(
                 key: const ValueKey<String>('terms_retry'),
                 label: S.of(context).g_key_retry,
-                variant: AppButtonVariant.secondary,
                 expand: false,
                 onPressed: _retry,
               ),

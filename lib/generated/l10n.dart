@@ -17676,6 +17676,331 @@ class S {
       args: [],
     );
   }
+
+  /// `Auto-connect only to verified DApps; signing always asks for confirmation`
+  String get g_browser_auto_connect_desc {
+    return Intl.message(
+      'Auto-connect only to verified DApps; signing always asks for confirmation',
+      name: 'g_browser_auto_connect_desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connections & security`
+  String get g_browser_connections_section {
+    return Intl.message(
+      'Connections & security',
+      name: 'g_browser_connections_section',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Review and revoke site access`
+  String get g_browser_connected_dapps_desc {
+    return Intl.message(
+      'Review and revoke site access',
+      name: 'g_browser_connected_dapps_desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `In-browser sites`
+  String get g_browser_in_browser_sites {
+    return Intl.message(
+      'In-browser sites',
+      name: 'g_browser_in_browser_sites',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No connected DApps`
+  String get g_browser_no_connections {
+    return Intl.message(
+      'No connected DApps',
+      name: 'g_browser_no_connections',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Revoke this site's access? It will need to ask again before seeing your wallet address.`
+  String get g_browser_revoke_origin_confirm {
+    return Intl.message(
+      'Revoke this site\'s access? It will need to ask again before seeing your wallet address.',
+      name: 'g_browser_revoke_origin_confirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Revoke access for all connected in-browser sites?`
+  String get g_browser_revoke_all_confirm {
+    return Intl.message(
+      'Revoke access for all connected in-browser sites?',
+      name: 'g_browser_revoke_all_confirm',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Privacy & data`
+  String get g_browser_privacy_section {
+    return Intl.message(
+      'Privacy & data',
+      name: 'g_browser_privacy_section',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Clear browsing data`
+  String get g_browser_clear_data_title {
+    return Intl.message(
+      'Clear browsing data',
+      name: 'g_browser_clear_data_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Choose what to remove from this browser`
+  String get g_browser_clear_data_desc {
+    return Intl.message(
+      'Choose what to remove from this browser',
+      name: 'g_browser_clear_data_desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cached files`
+  String get g_browser_data_cache {
+    return Intl.message(
+      'Cached files',
+      name: 'g_browser_data_cache',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Cookies and site storage`
+  String get g_browser_data_cookies {
+    return Intl.message(
+      'Cookies and site storage',
+      name: 'g_browser_data_cookies',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Search history`
+  String get g_browser_data_search_history {
+    return Intl.message(
+      'Search history',
+      name: 'g_browser_data_search_history',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Select at least one item to clear`
+  String get g_browser_select_data_hint {
+    return Intl.message(
+      'Select at least one item to clear',
+      name: 'g_browser_select_data_hint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Ascending`
+  String get g_wallet_sort_ascending {
+    return Intl.message(
+      'Ascending',
+      name: 'g_wallet_sort_ascending',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Descending`
+  String get g_wallet_sort_descending {
+    return Intl.message(
+      'Descending',
+      name: 'g_wallet_sort_descending',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not sorted`
+  String get g_wallet_sort_none {
+    return Intl.message(
+      'Not sorted',
+      name: 'g_wallet_sort_none',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Protection status`
+  String get g_security_overview_title {
+    return Intl.message(
+      'Protection status',
+      name: 'g_security_overview_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `On`
+  String get g_security_status_on {
+    return Intl.message('On', name: 'g_security_status_on', desc: '', args: []);
+  }
+
+  /// `Off`
+  String get g_security_status_off {
+    return Intl.message(
+      'Off',
+      name: 'g_security_status_off',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Enable Touch ID and Face ID first to unlock these options`
+  String get g_security_enable_face_first {
+    return Intl.message(
+      'Enable Touch ID and Face ID first to unlock these options',
+      name: 'g_security_enable_face_first',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Browser & DApp security`
+  String get g_security_browser_section {
+    return Intl.message(
+      'Browser & DApp security',
+      name: 'g_security_browser_section',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Phishing protection`
+  String get g_security_phishing_title {
+    return Intl.message(
+      'Phishing protection',
+      name: 'g_security_phishing_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Block known phishing sites in the browser and DApps`
+  String get g_security_phishing_desc {
+    return Intl.message(
+      'Block known phishing sites in the browser and DApps',
+      name: 'g_security_phishing_desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Auto-lock on background`
+  String get g_security_auto_lock_setting_title {
+    return Intl.message(
+      'Auto-lock on background',
+      name: 'g_security_auto_lock_setting_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Require biometric unlock when returning to the app`
+  String get g_security_auto_lock_setting_desc {
+    return Intl.message(
+      'Require biometric unlock when returning to the app',
+      name: 'g_security_auto_lock_setting_desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Connected DApps`
+  String get g_security_connected_dapps_title {
+    return Intl.message(
+      'Connected DApps',
+      name: 'g_security_connected_dapps_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Review and revoke site access`
+  String get g_security_connected_dapps_desc {
+    return Intl.message(
+      'Review and revoke site access',
+      name: 'g_security_connected_dapps_desc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Wallet locked`
+  String get g_security_auto_lock_title {
+    return Intl.message(
+      'Wallet locked',
+      name: 'g_security_auto_lock_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unlock with Touch ID / Face ID to continue.`
+  String get g_security_auto_lock_message {
+    return Intl.message(
+      'Unlock with Touch ID / Face ID to continue.',
+      name: 'g_security_auto_lock_message',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Unlock`
+  String get g_security_auto_lock_unlock {
+    return Intl.message(
+      'Unlock',
+      name: 'g_security_auto_lock_unlock',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Chat ID`
+  String get g_drawer_chat_id {
+    return Intl.message(
+      'Chat ID',
+      name: 'g_drawer_chat_id',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Share your Chat ID so friends can find you`
+  String get g_drawer_chat_invite_hint {
+    return Intl.message(
+      'Share your Chat ID so friends can find you',
+      name: 'g_drawer_chat_invite_hint',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

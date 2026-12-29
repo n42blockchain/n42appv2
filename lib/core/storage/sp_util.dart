@@ -126,6 +126,57 @@ class SPUtil {
     return _decodeJsonMap(prefs?.getString(SPkey.browserSetting.name));
   }
 
+  /// Only initializes SharedPreferences; settings stored here are non-sensitive
+  /// and do not need the secure-storage migration performed by [initPrefs].
+  Future<SharedPreferences> _initSharedPrefs() async {
+    return prefs ??= await SharedPreferences.getInstance();
+  }
+
+  /// 钓鱼网站拦截开关，默认开启。
+  Future<bool> getPhishingProtectionEnabled() async {
+    final p = await _initSharedPrefs();
+    return p.getBool(SPkey.phishingProtectionEnabled.name) ?? true;
+  }
+
+  Future<void> setPhishingProtectionEnabled(bool enabled) async {
+    final p = await _initSharedPrefs();
+    await p.setBool(SPkey.phishingProtectionEnabled.name, enabled);
+  }
+
+  /// 切到后台后自动上锁（需生物识别解锁），默认关闭。
+  Future<bool> getAutoLockEnabled() async {
+    final p = await _initSharedPrefs();
+    return p.getBool(SPkey.autoLockEnabled.name) ?? false;
+  }
+
+  Future<void> setAutoLockEnabled(bool enabled) async {
+    final p = await _initSharedPrefs();
+    await p.setBool(SPkey.autoLockEnabled.name, enabled);
+  }
+
+  /// 浏览器内 DApp（EIP-1193）连接授权，按 origin 存储已授权的小写地址。
+  Future<Map<String, List<String>>> getBrowserConnectedDApps() async {
+    await initPrefs();
+    final raw = _decodeJsonMap(
+      prefs?.getString(SPkey.browserConnectedDApps.name),
+    );
+    if (raw == null) return {};
+    return {
+      for (final entry in raw.entries)
+        entry.key: (entry.value is List)
+            ? (entry.value as List).whereType<String>().toList()
+            : <String>[],
+    };
+  }
+
+  Future<void> setBrowserConnectedDApps(Map<String, List<String>> value) async {
+    await initPrefs();
+    await prefs?.setString(
+      SPkey.browserConnectedDApps.name,
+      json.encode(value),
+    );
+  }
+
   // ==================== 敏感数据（使用 SecurePreferences） ====================
 
   // 保存钱包信息（安全存储）
@@ -489,6 +540,9 @@ enum SPkey {
   themeMode, // app主题模式0系统，1亮，2暗
   sysLang, // 系统语言en,zh-CN
   browserSetting, // 浏览器设置
+  browserConnectedDApps, // 浏览器内 DApp 连接授权（origin -> 已授权地址）
+  phishingProtectionEnabled, // 钓鱼网站拦截开关（默认 true）
+  autoLockEnabled, // 切到后台自动上锁开关（默认 false）
   walletInfo, // 钱包信息（已迁移到 SecureStorage）
   security, // 安全设置（已迁移到 SecureStorage）
   userInfo, // 用户信息（已迁移到 SecureStorage）

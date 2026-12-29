@@ -586,6 +586,33 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_audit_wallet_management": MessageLookupByLibrary.simpleMessage(
       "பணப்பை நிர்வாகம்",
     ),
+    "g_browser_auto_connect_desc": MessageLookupByLibrary.simpleMessage(
+      "Auto-connect only to verified DApps; signing always asks for confirmation",
+    ),
+    "g_browser_clear_data_desc": MessageLookupByLibrary.simpleMessage(
+      "Choose what to remove from this browser",
+    ),
+    "g_browser_clear_data_title": MessageLookupByLibrary.simpleMessage(
+      "Clear browsing data",
+    ),
+    "g_browser_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
+      "Review and revoke site access",
+    ),
+    "g_browser_connections_section": MessageLookupByLibrary.simpleMessage(
+      "Connections & security",
+    ),
+    "g_browser_data_cache": MessageLookupByLibrary.simpleMessage(
+      "Cached files",
+    ),
+    "g_browser_data_cookies": MessageLookupByLibrary.simpleMessage(
+      "Cookies and site storage",
+    ),
+    "g_browser_data_search_history": MessageLookupByLibrary.simpleMessage(
+      "Search history",
+    ),
+    "g_browser_in_browser_sites": MessageLookupByLibrary.simpleMessage(
+      "In-browser sites",
+    ),
     "g_browser_key1": MessageLookupByLibrary.simpleMessage("URL ஐ உள்ளிடவும்"),
     "g_browser_key10": MessageLookupByLibrary.simpleMessage(
       "விளக்கத்தை உள்ளிடவும்",
@@ -629,6 +656,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_browser_key7": MessageLookupByLibrary.simpleMessage("பெயரை உள்ளிடவும்"),
     "g_browser_key8": MessageLookupByLibrary.simpleMessage("URL"),
     "g_browser_key9": MessageLookupByLibrary.simpleMessage("விளக்கம்"),
+    "g_browser_no_connections": MessageLookupByLibrary.simpleMessage(
+      "No connected DApps",
+    ),
+    "g_browser_privacy_section": MessageLookupByLibrary.simpleMessage(
+      "Privacy & data",
+    ),
+    "g_browser_revoke_all_confirm": MessageLookupByLibrary.simpleMessage(
+      "Revoke access for all connected in-browser sites?",
+    ),
+    "g_browser_revoke_origin_confirm": MessageLookupByLibrary.simpleMessage(
+      "Revoke this site\'s access? It will need to ask again before seeing your wallet address.",
+    ),
+    "g_browser_select_data_hint": MessageLookupByLibrary.simpleMessage(
+      "Select at least one item to clear",
+    ),
     "g_chat_key_50": MessageLookupByLibrary.simpleMessage("ஒப்புக்கொள்கிறேன்"),
     "g_chat_key_67": MessageLookupByLibrary.simpleMessage(
       "செய்தி நீக்கப்பட்டது",
@@ -674,6 +716,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_dex_use_smart_account": MessageLookupByLibrary.simpleMessage(
       "நுட்பமான கணக்கை பயன்படுத்து",
+    ),
+    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("Chat ID"),
+    "g_drawer_chat_invite_hint": MessageLookupByLibrary.simpleMessage(
+      "Share your Chat ID so friends can find you",
     ),
     "g_email_resend": MessageLookupByLibrary.simpleMessage(
       "குறியீட்டை மீண்டும் அனுப்பு",
@@ -3446,6 +3492,44 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_referral_mining": MessageLookupByLibrary.simpleMessage("சுரங்க முனைகள்"),
     "g_referral_reward": MessageLookupByLibrary.simpleMessage("வெகுமதி (N)"),
+    "g_security_auto_lock_message": MessageLookupByLibrary.simpleMessage(
+      "Unlock with Touch ID / Face ID to continue.",
+    ),
+    "g_security_auto_lock_setting_desc": MessageLookupByLibrary.simpleMessage(
+      "Require biometric unlock when returning to the app",
+    ),
+    "g_security_auto_lock_setting_title": MessageLookupByLibrary.simpleMessage(
+      "Auto-lock on background",
+    ),
+    "g_security_auto_lock_title": MessageLookupByLibrary.simpleMessage(
+      "Wallet locked",
+    ),
+    "g_security_auto_lock_unlock": MessageLookupByLibrary.simpleMessage(
+      "Unlock",
+    ),
+    "g_security_browser_section": MessageLookupByLibrary.simpleMessage(
+      "Browser & DApp security",
+    ),
+    "g_security_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
+      "Review and revoke site access",
+    ),
+    "g_security_connected_dapps_title": MessageLookupByLibrary.simpleMessage(
+      "Connected DApps",
+    ),
+    "g_security_enable_face_first": MessageLookupByLibrary.simpleMessage(
+      "Enable Touch ID and Face ID first to unlock these options",
+    ),
+    "g_security_overview_title": MessageLookupByLibrary.simpleMessage(
+      "Protection status",
+    ),
+    "g_security_phishing_desc": MessageLookupByLibrary.simpleMessage(
+      "Block known phishing sites in the browser and DApps",
+    ),
+    "g_security_phishing_title": MessageLookupByLibrary.simpleMessage(
+      "Phishing protection",
+    ),
+    "g_security_status_off": MessageLookupByLibrary.simpleMessage("Off"),
+    "g_security_status_on": MessageLookupByLibrary.simpleMessage("On"),
     "g_setting_mining_v1_label": MessageLookupByLibrary.simpleMessage(
       "கிளாசிக் மைனிங் (V1)",
     ),
@@ -4495,6 +4579,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_wallet_sender_address": MessageLookupByLibrary.simpleMessage(
       "அனுப்புநரின் முகவரி",
     ),
+    "g_wallet_sort_ascending": MessageLookupByLibrary.simpleMessage(
+      "Ascending",
+    ),
+    "g_wallet_sort_descending": MessageLookupByLibrary.simpleMessage(
+      "Descending",
+    ),
+    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage("Not sorted"),
     "g_wallet_unpin_token": MessageLookupByLibrary.simpleMessage(
       "டோக்கனை மேலே பொருத்தியதை நீக்கு",
     ),

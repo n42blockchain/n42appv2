@@ -327,7 +327,6 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
       title: S.of(context).g_key_132,
       action: AppButton(
         label: S.of(context).g_key_retry,
-        variant: AppButtonVariant.secondary,
         expand: false,
         onPressed: refreshHistoryList,
       ),

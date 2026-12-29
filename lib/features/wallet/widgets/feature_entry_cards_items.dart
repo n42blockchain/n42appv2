@@ -323,7 +323,7 @@ class SmartAccountEntryCard extends StatelessWidget {
               icon: hasSmartAccount
                   ? Icons.arrow_forward_ios_rounded
                   : Icons.add_rounded,
-              iconSize: 14.0,
+              iconSize: 16.0,
             ),
           ],
         ),

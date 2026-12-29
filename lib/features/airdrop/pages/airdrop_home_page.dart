@@ -361,12 +361,7 @@ class _StatusView extends StatelessWidget {
       title: title,
       message: detail,
       action: onAction != null && actionLabel != null
-          ? AppButton(
-              label: actionLabel!,
-              variant: AppButtonVariant.secondary,
-              expand: false,
-              onPressed: onAction,
-            )
+          ? AppButton(label: actionLabel!, expand: false, onPressed: onAction)
           : null,
     );
   }

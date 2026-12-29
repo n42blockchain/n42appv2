@@ -175,8 +175,8 @@ class _AboutAppState extends State<AboutApp> {
             ),
             Icon(
               Icons.chevron_right_rounded,
-              size: AppSpacing.space6,
-              color: tokens.textTertiary,
+              size: 20,
+              color: tokens.textSubtitle,
             ),
           ],
         ),

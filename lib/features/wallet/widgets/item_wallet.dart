@@ -88,7 +88,7 @@ class ItemWallet extends StatelessWidget {
                 SizedBox(width: AppSpacing.space6),
                 Icon(
                   Icons.arrow_forward_ios_sharp,
-                  size: AppSpacing.space8,
+                  size: 20,
                   color: AppColorTokens.of(context).textPrimary,
                 ),
               ],

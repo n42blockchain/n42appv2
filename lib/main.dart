@@ -20,6 +20,9 @@ import 'package:n42_wallet/core/app/push_route_wiring.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/security/device_security.dart';
+import 'package:n42_wallet/core/security/auto_lock_service.dart';
+import 'package:n42_wallet/core/security/auto_lock_overlay.dart';
+import 'package:n42_wallet/core/storage/sp_util.dart';
 import 'package:n42_wallet/core/di/injection.dart';
 import 'package:n42_wallet/core/providers/service_providers.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
@@ -64,7 +67,6 @@ import 'package:n42_wallet/core/security/secure_storage.dart';
 import 'package:n42_wallet/core/security/wallet_data_migration.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:n42_wallet/core/storage/sp_util.dart';
 import 'package:n42_wallet/features/widgets/eso_image_cachemanager.dart';
 import 'package:n42_wallet/core/network/request_url.dart';
 
@@ -185,6 +187,7 @@ class _N42AppV2State extends ConsumerState<N42AppV2>
     FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(
       AppConfig.isOnline,
     );
+    unawaited(AutoLockService.instance.load());
     _initData();
     _initDeferredServices();
   }
@@ -233,6 +236,10 @@ class _N42AppV2State extends ConsumerState<N42AppV2>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      AutoLockService.instance.onBackground();
+    }
     // 回前台补一次检查——限价单/价格到价"引导回 App 执行"以回前台为关键
     // 时点,否则要等 periodic 下一跳(最长 5 分钟,复审 P2)。
     if (state == AppLifecycleState.resumed) {
@@ -265,6 +272,9 @@ class _N42AppV2State extends ConsumerState<N42AppV2>
     try {
       final prefs = await SharedPreferences.getInstance();
       await PhishingDetector.instance.initialize(prefs);
+      PhishingDetector.instance.setEnabled(
+        await SPUtil().getPhishingProtectionEnabled(),
+      );
     } catch (e) {
       AppLogger.w('Security', 'PhishingDetector init failed: $e');
     }
@@ -467,6 +477,22 @@ class _N42AppV2State extends ConsumerState<N42AppV2>
                   navigatorObservers: <NavigatorObserver>[
                     AppGlobals.routeObserver,
                   ],
+                  builder: (context, child) {
+                    final app = child ?? const SizedBox.shrink();
+                    return ValueListenableBuilder<bool>(
+                      valueListenable: AutoLockService.instance.locked,
+                      builder: (context, locked, _) => locked
+                          ? Stack(
+                              children: [
+                                app,
+                                AutoLockOverlay(
+                                  onUnlocked: AutoLockService.instance.unlock,
+                                ),
+                              ],
+                            )
+                          : app,
+                    );
+                  },
                 ),
               );
             },

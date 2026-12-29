@@ -101,6 +101,15 @@ class PhishingDetector {
   final Future<File?> Function()? _cacheFileProvider;
 
   bool _initialized = false;
+
+  /// User-controlled master switch for phishing blocking. Defaults to true;
+  /// when disabled, [checkUrl] always reports [PhishingCheckResult.safe].
+  bool _enabled = true;
+
+  /// Enables or disables phishing blocking at runtime.
+  void setEnabled(bool enabled) => _enabled = enabled;
+
+  bool get isEnabled => _enabled;
   SharedPreferences? _prefs;
 
   // ── Public API ──────────────────────────────────────────────────────────────
@@ -139,7 +148,7 @@ class PhishingDetector {
   ///
   /// Fail-open: returns [PhishingCheckResult.safe] if not yet initialized.
   PhishingCheckResult checkUrl(String rawUrl) {
-    if (!_initialized) return PhishingCheckResult.safe;
+    if (!_enabled || !_initialized) return PhishingCheckResult.safe;
 
     final host = _extractHost(rawUrl);
     if (host == null || host.isEmpty) return PhishingCheckResult.safe;

@@ -132,7 +132,6 @@ class _TransactionHistoryListState extends State<_TransactionHistoryView>
                       title: s.g_audit_activity_error,
                       action: AppButton(
                         label: s.g_key_retry,
-                        variant: AppButtonVariant.secondary,
                         expand: false,
                         onPressed: items.isEmpty ? loadAll : loadMore,
                       ),

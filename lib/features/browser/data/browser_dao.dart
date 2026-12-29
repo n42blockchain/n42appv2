@@ -36,6 +36,11 @@ extension BrowserDao on AppDatabase {
     return db.delete("browserCollection", where: 'url=?', whereArgs: [url]);
   }
 
+  Future<int> clearBrowserCollection() async {
+    final db = await database;
+    return db.delete("browserCollection");
+  }
+
   Future<List<BrowserCollectionModel>> selectBrowserCollection({
     int pageSize = 10,
     int pageNum = 1,

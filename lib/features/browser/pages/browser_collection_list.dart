@@ -345,7 +345,6 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
       title: S.of(context).g_key_132,
       action: AppButton(
         label: S.of(context).g_key_retry,
-        variant: AppButtonVariant.secondary,
         expand: false,
         onPressed: () => refreshCollectionList(),
       ),

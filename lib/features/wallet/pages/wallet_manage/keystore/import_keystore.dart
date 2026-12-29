@@ -200,7 +200,7 @@ class _ImportKeystoreState extends ConsumerState<ImportKeystore> {
           Icon(
             Icons.arrow_forward_ios,
             color: AppColorTokens.of(context).textSubtitle,
-            size: AppSpacing.space8,
+            size: 20,
           ),
         ],
       ),

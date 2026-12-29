@@ -273,7 +273,6 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
       action: AppButton(
         label: S.of(context).g_key_aa_paymaster_retry,
         icon: Icons.refresh,
-        variant: AppButtonVariant.secondary,
         onPressed: _loadPaymasterOptions,
       ),
     );

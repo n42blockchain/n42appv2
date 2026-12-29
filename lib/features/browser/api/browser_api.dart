@@ -66,6 +66,10 @@ class BrowserApi {
     return db.deleteBrowserCollectionUrl(url);
   }
 
+  Future<int> clearBrowserCollection() async {
+    return db.clearBrowserCollection();
+  }
+
   Future<List<BrowserSearchHistoryModel>> selectBrowserSearchHistory({
     int pageSize = 10,
     int pageNum = 1,

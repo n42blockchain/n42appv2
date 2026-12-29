@@ -70,7 +70,7 @@ void main() {
   }
 
   Future<void> mount(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(390, 1200);
+    tester.view.physicalSize = const Size(390, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(wrapForTest(const SecuritySetting()));
@@ -150,13 +150,29 @@ void main() {
     auth.supported = false;
     await mount(tester);
 
-    final switches = tester.widgetList<Switch>(find.byType(Switch)).toList();
-    expect(switches, hasLength(3));
+    const verificationKeys = [
+      ValueKey<String>('security_face_toggle'),
+      ValueKey<String>('security_gesture_toggle'),
+      ValueKey<String>('security_google_toggle'),
+      ValueKey<String>('security_autolock_toggle'),
+    ];
+    for (final key in verificationKeys) {
+      expect(
+        tester.widget<Switch>(find.byKey(key)).onChanged,
+        isNull,
+        reason: '$key should be disabled without biometrics',
+      );
+    }
+    // Phishing protection does not depend on biometrics.
     expect(
-      switches,
-      everyElement(predicate<Switch>((s) => s.onChanged == null)),
+      tester
+          .widget<Switch>(
+            find.byKey(const ValueKey<String>('security_phishing_toggle')),
+          )
+          .onChanged,
+      isNotNull,
     );
-    expect(find.text(S.current.g_lock_key7), findsOneWidget);
+    expect(find.text(S.current.g_lock_key7), findsWidgets);
   });
 
   testWidgets('gesture setup result is persisted after face is enabled', (
@@ -187,5 +203,50 @@ void main() {
     expect(saved?['security-test-user']?['gesture'], isTrue);
     expect(saved?['security-test-user']?['gesturePwd'], '0,1,4,7');
     expect(find.text(S.current.g_lock_key22), findsOneWidget);
+  });
+
+  testWidgets('phishing protection and auto-lock toggles persist', (
+    tester,
+  ) async {
+    await mount(tester);
+    final phishing = find.byKey(
+      const ValueKey<String>('security_phishing_toggle'),
+    );
+    final autoLock = find.byKey(
+      const ValueKey<String>('security_autolock_toggle'),
+    );
+    expect(tester.widget<Switch>(phishing).value, isTrue);
+    expect(tester.widget<Switch>(autoLock).value, isFalse);
+    expect(find.text('1 / 5'), findsOneWidget);
+
+    await tester.ensureVisible(phishing);
+    await tester.pumpAndSettle();
+    await tester.tap(phishing);
+    await tester.pumpAndSettle();
+    expect(find.text('0 / 5'), findsOneWidget);
+    expect(await SPUtil().getPhishingProtectionEnabled(), isFalse);
+
+    await tester.ensureVisible(autoLock);
+    await tester.pumpAndSettle();
+    await tester.tap(autoLock);
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 5'), findsOneWidget);
+    expect(await SPUtil().getAutoLockEnabled(), isTrue);
+    expect(await SPUtil().getPhishingProtectionEnabled(), isFalse);
+  });
+
+  testWidgets('gesture and authenticator explain their face lock dependency', (
+    tester,
+  ) async {
+    await mount(tester);
+    expect(find.text(S.current.g_security_enable_face_first), findsNWidgets(2));
+    expect(
+      tester
+          .widget<Switch>(
+            find.byKey(const ValueKey<String>('security_gesture_toggle')),
+          )
+          .onChanged,
+      isNull,
+    );
   });
 }

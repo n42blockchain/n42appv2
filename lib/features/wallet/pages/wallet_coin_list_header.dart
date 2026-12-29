@@ -525,47 +525,138 @@ class _SortButton extends StatelessWidget {
     required this.onTap,
   });
 
+  /// -1 = 未排序，1 = 升序（↑ 高亮），0 = 降序（↓ 高亮）
   final String label;
   final int sortValue;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadius.brSm,
-        child: Container(
-          // >=44.0 命中高（44dp 触控红线）
-          constraints: BoxConstraints(minHeight: _headerControlHeight(context)),
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.space2),
-          alignment: Alignment.center,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: AppTypography.caption.copyWith(
-                  color: AppColorTokens.of(context).textSubtitle,
-                  fontWeight: FontWeight.w500,
-                ),
+    final colors = AppColorTokens.of(context);
+    final active = sortValue != -1;
+    final direction = switch (sortValue) {
+      1 => S.of(context).g_wallet_sort_ascending,
+      0 => S.of(context).g_wallet_sort_descending,
+      _ => S.of(context).g_wallet_sort_none,
+    };
+    final activeColor = colors.brandOnTint;
+    final idleColor = colors.textSubtitle;
+
+    return Tooltip(
+      message: '$label · $direction',
+      child: Semantics(
+        label: '$label · $direction',
+        button: true,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: AppRadius.brMd,
+            child: AnimatedContainer(
+              duration: AppMotion.fast,
+              curve: AppMotion.curveStandard,
+              // >=44.0 命中高（44dp 触控红线）
+              constraints: BoxConstraints(
+                minHeight: _headerControlHeight(context),
               ),
-              SizedBox(width: AppSpacing.space2),
-              SizedBox(
-                width: AppSpacing.space4,
-                height: AppSpacing.space4,
-                child: Image.asset(
-                  "assets/wallet/assets$sortValue.png",
-                  color: AppColorTokens.of(context).textSubtitle,
-                ),
+              padding: EdgeInsets.symmetric(
+                horizontal: active ? AppSpacing.space4 : AppSpacing.space2,
               ),
-            ],
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: active ? colors.brandSubtle : Colors.transparent,
+                borderRadius: AppRadius.brMd,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    style: AppTypography.caption.copyWith(
+                      color: active ? activeColor : idleColor,
+                      fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                    ),
+                  ),
+                  SizedBox(width: AppSpacing.space2),
+                  _SortArrows(
+                    sortValue: sortValue,
+                    activeColor: activeColor,
+                    dimColor: idleColor.withValues(alpha: 0.35),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// 双三角排序箭头：当前生效方向用主题强调色高亮，另一侧压暗。
+/// 取代原先写死蓝/灰且被统一染色的 assets-1/0/1.png。
+class _SortArrows extends StatelessWidget {
+  const _SortArrows({
+    required this.sortValue,
+    required this.activeColor,
+    required this.dimColor,
+  });
+
+  final int sortValue;
+  final Color activeColor;
+  final Color dimColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: SizedBox(
+        width: 10,
+        height: 14,
+        child: CustomPaint(
+          painter: SortArrowPainter(
+            upColor: sortValue == 1 ? activeColor : dimColor,
+            downColor: sortValue == 0 ? activeColor : dimColor,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 双三角的上下指针，颜色由调用方按当前排序方向与主题注入。
+class SortArrowPainter extends CustomPainter {
+  const SortArrowPainter({required this.upColor, required this.downColor});
+
+  final Color upColor;
+  final Color downColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final mid = size.height / 2;
+    const gap = 2.0;
+
+    canvas.drawPath(
+      Path()
+        ..moveTo(w / 2, 0)
+        ..lineTo(w, mid - gap)
+        ..lineTo(0, mid - gap)
+        ..close(),
+      Paint()..color = upColor,
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(0, mid + gap)
+        ..lineTo(w, mid + gap)
+        ..lineTo(w / 2, size.height)
+        ..close(),
+      Paint()..color = downColor,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant SortArrowPainter oldDelegate) =>
+      oldDelegate.upColor != upColor || oldDelegate.downColor != downColor;
 }
 
 class _ThresholdButton extends StatelessWidget {

@@ -394,7 +394,7 @@ extension _HardwareWalletPageWidgets on _HardwareWalletPageState {
                 style: AppTypography.bodyStrong.copyWith(color: c.textPrimary),
               ),
             ),
-            Icon(Icons.chevron_right, color: c.textTertiary, size: 14.0),
+            Icon(Icons.chevron_right, color: c.textSubtitle, size: 20),
           ],
         ),
       ),

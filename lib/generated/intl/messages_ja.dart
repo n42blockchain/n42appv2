@@ -484,6 +484,33 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_audit_wallet_management": MessageLookupByLibrary.simpleMessage(
       "ウォレット管理",
     ),
+    "g_browser_auto_connect_desc": MessageLookupByLibrary.simpleMessage(
+      "Auto-connect only to verified DApps; signing always asks for confirmation",
+    ),
+    "g_browser_clear_data_desc": MessageLookupByLibrary.simpleMessage(
+      "Choose what to remove from this browser",
+    ),
+    "g_browser_clear_data_title": MessageLookupByLibrary.simpleMessage(
+      "Clear browsing data",
+    ),
+    "g_browser_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
+      "Review and revoke site access",
+    ),
+    "g_browser_connections_section": MessageLookupByLibrary.simpleMessage(
+      "Connections & security",
+    ),
+    "g_browser_data_cache": MessageLookupByLibrary.simpleMessage(
+      "Cached files",
+    ),
+    "g_browser_data_cookies": MessageLookupByLibrary.simpleMessage(
+      "Cookies and site storage",
+    ),
+    "g_browser_data_search_history": MessageLookupByLibrary.simpleMessage(
+      "Search history",
+    ),
+    "g_browser_in_browser_sites": MessageLookupByLibrary.simpleMessage(
+      "In-browser sites",
+    ),
     "g_browser_key1": MessageLookupByLibrary.simpleMessage("URLを入力してください"),
     "g_browser_key10": MessageLookupByLibrary.simpleMessage("説明を入力"),
     "g_browser_key11": MessageLookupByLibrary.simpleMessage("ブラウザ"),
@@ -513,6 +540,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_browser_key7": MessageLookupByLibrary.simpleMessage("名前を入力してください"),
     "g_browser_key8": MessageLookupByLibrary.simpleMessage("URL"),
     "g_browser_key9": MessageLookupByLibrary.simpleMessage("説明"),
+    "g_browser_no_connections": MessageLookupByLibrary.simpleMessage(
+      "No connected DApps",
+    ),
+    "g_browser_privacy_section": MessageLookupByLibrary.simpleMessage(
+      "Privacy & data",
+    ),
+    "g_browser_revoke_all_confirm": MessageLookupByLibrary.simpleMessage(
+      "Revoke access for all connected in-browser sites?",
+    ),
+    "g_browser_revoke_origin_confirm": MessageLookupByLibrary.simpleMessage(
+      "Revoke this site\'s access? It will need to ask again before seeing your wallet address.",
+    ),
+    "g_browser_select_data_hint": MessageLookupByLibrary.simpleMessage(
+      "Select at least one item to clear",
+    ),
     "g_chat_key_50": MessageLookupByLibrary.simpleMessage("同意"),
     "g_chat_key_67": MessageLookupByLibrary.simpleMessage("メッセージは削除されました"),
     "g_coin_key_1": MessageLookupByLibrary.simpleMessage("取引"),
@@ -544,6 +586,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_dex_spending_account": MessageLookupByLibrary.simpleMessage("支出用アカウント"),
     "g_dex_use_smart_account": MessageLookupByLibrary.simpleMessage(
       "スマートアカウントを使用",
+    ),
+    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("Chat ID"),
+    "g_drawer_chat_invite_hint": MessageLookupByLibrary.simpleMessage(
+      "Share your Chat ID so friends can find you",
     ),
     "g_email_resend": MessageLookupByLibrary.simpleMessage("コードを再送信する"),
     "g_email_resend_countdown": m3,
@@ -2584,6 +2630,44 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_referral_invited": MessageLookupByLibrary.simpleMessage("招待済み"),
     "g_referral_mining": MessageLookupByLibrary.simpleMessage("マイニングノード"),
     "g_referral_reward": MessageLookupByLibrary.simpleMessage("報酬 (N)"),
+    "g_security_auto_lock_message": MessageLookupByLibrary.simpleMessage(
+      "Unlock with Touch ID / Face ID to continue.",
+    ),
+    "g_security_auto_lock_setting_desc": MessageLookupByLibrary.simpleMessage(
+      "Require biometric unlock when returning to the app",
+    ),
+    "g_security_auto_lock_setting_title": MessageLookupByLibrary.simpleMessage(
+      "Auto-lock on background",
+    ),
+    "g_security_auto_lock_title": MessageLookupByLibrary.simpleMessage(
+      "Wallet locked",
+    ),
+    "g_security_auto_lock_unlock": MessageLookupByLibrary.simpleMessage(
+      "Unlock",
+    ),
+    "g_security_browser_section": MessageLookupByLibrary.simpleMessage(
+      "Browser & DApp security",
+    ),
+    "g_security_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
+      "Review and revoke site access",
+    ),
+    "g_security_connected_dapps_title": MessageLookupByLibrary.simpleMessage(
+      "Connected DApps",
+    ),
+    "g_security_enable_face_first": MessageLookupByLibrary.simpleMessage(
+      "Enable Touch ID and Face ID first to unlock these options",
+    ),
+    "g_security_overview_title": MessageLookupByLibrary.simpleMessage(
+      "Protection status",
+    ),
+    "g_security_phishing_desc": MessageLookupByLibrary.simpleMessage(
+      "Block known phishing sites in the browser and DApps",
+    ),
+    "g_security_phishing_title": MessageLookupByLibrary.simpleMessage(
+      "Phishing protection",
+    ),
+    "g_security_status_off": MessageLookupByLibrary.simpleMessage("Off"),
+    "g_security_status_on": MessageLookupByLibrary.simpleMessage("On"),
     "g_setting_mining_v1_label": MessageLookupByLibrary.simpleMessage(
       "クラシックマイニング (V1)",
     ),
@@ -3415,6 +3499,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "送信先アドレス",
     ),
     "g_wallet_sender_address": MessageLookupByLibrary.simpleMessage("送信元アドレス"),
+    "g_wallet_sort_ascending": MessageLookupByLibrary.simpleMessage(
+      "Ascending",
+    ),
+    "g_wallet_sort_descending": MessageLookupByLibrary.simpleMessage(
+      "Descending",
+    ),
+    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage("Not sorted"),
     "g_wallet_unpin_token": MessageLookupByLibrary.simpleMessage(
       "トークンのピン留めを解除",
     ),

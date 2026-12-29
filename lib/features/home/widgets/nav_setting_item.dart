@@ -47,8 +47,8 @@ class NavSettingItem extends StatelessWidget {
               ),
               Icon(
                 Icons.chevron_right_rounded,
-                size: AppSpacing.space6,
-                color: AppColorTokens.of(context).textTertiary,
+                size: 20,
+                color: AppColorTokens.of(context).textSubtitle,
               ),
             ],
           ),

@@ -150,13 +150,13 @@ class _NewsCard extends StatelessWidget {
             ),
             SizedBox(width: AppSpacing.space4),
             Container(
-              width: AppSpacing.space6,
-              height: AppSpacing.space6,
+              width: 20,
+              height: 20,
               decoration: BoxDecoration(
                 color: tokens.bgBase,
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.arrow_forward_ios, size: 7.0, color: subColor),
+              child: Icon(Icons.arrow_forward_ios, size: 12, color: subColor),
             ),
           ],
         ),

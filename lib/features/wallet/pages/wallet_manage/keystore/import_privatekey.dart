@@ -288,13 +288,13 @@ class _ImportPrivatekeyState extends ConsumerState<ImportPrivatekey> {
                             ),
                           ),
                           Container(
-                            width: AppSpacing.space8,
-                            height: AppSpacing.space8,
+                            width: 20,
+                            height: 20,
                             margin: EdgeInsets.only(left: AppSpacing.space4),
                             child: Icon(
                               Icons.arrow_forward_ios,
                               color: AppColorTokens.of(context).textSubtitle,
-                              size: AppSpacing.space8,
+                              size: 20,
                             ),
                           ),
                         ],

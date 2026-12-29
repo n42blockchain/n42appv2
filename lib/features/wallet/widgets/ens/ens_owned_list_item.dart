@@ -96,7 +96,7 @@ class EnsOwnedListItem extends StatelessWidget {
           // 箭头
           Icon(
             Icons.chevron_right,
-            size: 14.0,
+            size: 20,
             color: AppColorTokens.of(context).textSubtitle,
           ),
         ],

@@ -18,6 +18,18 @@ void main() {
       await detector.initialize(prefs);
     });
 
+    test('setEnabled turns blocking off and back on at runtime', () {
+      const phishingUrl = 'https://metamask-login.com/phishing';
+      expect(detector.checkUrl(phishingUrl), PhishingCheckResult.phishing);
+
+      detector.setEnabled(false);
+      expect(detector.isEnabled, isFalse);
+      expect(detector.checkUrl(phishingUrl), PhishingCheckResult.safe);
+
+      detector.setEnabled(true);
+      expect(detector.checkUrl(phishingUrl), PhishingCheckResult.phishing);
+    });
+
     test('fails open before initialization', () {
       final uninitializedDetector = PhishingDetector.forTest();
 

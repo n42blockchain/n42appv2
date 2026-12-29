@@ -3,10 +3,43 @@ part of 'home_draw_page.dart';
 // ── Drawer widget components ─────────────────────────────────────────────────
 
 extension on _HomeDrawPageState {
+  void _closeDrawer() {
+    final scaffold = Scaffold.maybeOf(context);
+    if (scaffold != null && scaffold.hasDrawer) {
+      scaffold.closeDrawer();
+    }
+  }
+
+  /// The "Chat" badge opens the message home.
   void _openChat() {
+    _closeDrawer();
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => N42Chat.chatWidget()),
+    );
+  }
+
+  /// Avatar and name/Matrix ID open the chat profile ("Me") page.
+  void _openChatProfile() {
+    _closeDrawer();
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => N42Chat.profileWidget()),
+    );
+  }
+
+  /// "Invite a friend" opens a shareable Chat ID / QR sheet instead of
+  /// silently routing to the message home.
+  void _openChatInvite() {
+    _closeDrawer();
+    final chatUser = _chatUser ?? N42Chat.currentUser;
+    showAppSheet<void>(
+      context,
+      builder: (_) => ChatInviteSheet(
+        displayName: chatUser?.displayName,
+        displayAvatar: chatUser?.avatarUrl,
+        chatUserId: chatUser?.userId ?? '',
+      ),
     );
   }
 
@@ -43,7 +76,8 @@ extension on _HomeDrawPageState {
                 shape: const CircleBorder(),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
-                  onTap: _openChat,
+                  key: const ValueKey<String>('drawer_chat_avatar'),
+                  onTap: _openChatProfile,
                   // Same action as the labelled name area next to it.
                   excludeFromSemantics: true,
                   child: Container(
@@ -70,22 +104,23 @@ extension on _HomeDrawPageState {
               ),
               SizedBox(width: AppSpacing.space4),
               Expanded(
-                // InkWell (was a GestureDetector without press feedback) with
-                // the row's 44pt height as its hit area.
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: InkWell(
-                    onTap: _openChat,
-                    borderRadius: AppRadius.brMd,
-                    child: Container(
-                      constraints: BoxConstraints(minHeight: AppTouch.target),
-                      alignment: Alignment.centerLeft,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Material(
+                            type: MaterialType.transparency,
+                            child: InkWell(
+                              key: const ValueKey<String>('drawer_chat_name'),
+                              onTap: _openChatProfile,
+                              borderRadius: AppRadius.brMd,
+                              child: Container(
+                                constraints: const BoxConstraints(
+                                  minHeight: 28,
+                                ),
+                                alignment: Alignment.centerLeft,
                                 child: Text(
                                   isLoggedIn
                                       ? (displayName ?? '-')
@@ -97,53 +132,69 @@ extension on _HomeDrawPageState {
                                   ),
                                 ),
                               ),
-                              if (isChatOnlySession) ...[
-                                SizedBox(width: AppSpacing.space2),
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.space2,
-                                    vertical: AppSpacing.space2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColorTokens.of(context).brand
-                                        .withValues(alpha: 0.12),
-                                    borderRadius: AppRadius.brPill,
-                                  ),
-                                  child: Text(
-                                    S.of(context).g_key_squad,
-                                    style: AppTypography.captionSm.copyWith(
-                                      color: tokens.brandOnTint,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                            ),
+                          ),
+                        ),
+                        if (isChatOnlySession) ...[
+                          SizedBox(width: AppSpacing.space2),
+                          Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              key: const ValueKey<String>('drawer_chat_badge'),
+                              onTap: _openChat,
+                              borderRadius: AppRadius.brPill,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.space2,
+                                  vertical: AppSpacing.space2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: tokens.brand.withValues(alpha: 0.12),
+                                  borderRadius: AppRadius.brPill,
+                                ),
+                                child: Text(
+                                  S.of(context).g_key_squad,
+                                  style: AppTypography.captionSm.copyWith(
+                                    color: tokens.brandOnTint,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                              ],
-                            ],
-                          ),
-                          if (isLoggedIn) ...[
-                            SizedBox(height: AppSpacing.space2),
-                            Text(
-                              displayEmail,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.caption.copyWith(
-                                color: tokens.textSubtitle,
                               ),
                             ),
-                          ],
+                          ),
                         ],
-                      ),
+                      ],
                     ),
-                  ),
+                    if (isLoggedIn) ...[
+                      SizedBox(height: AppSpacing.space2),
+                      Material(
+                        type: MaterialType.transparency,
+                        child: InkWell(
+                          onTap: _openChatProfile,
+                          excludeFromSemantics: true,
+                          borderRadius: AppRadius.brMd,
+                          child: Text(
+                            displayEmail,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.caption.copyWith(
+                              color: tokens.textSubtitle,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],
           ),
           SizedBox(height: AppSpacing.space4),
           AppButton(
+            key: const ValueKey<String>('drawer_chat_invite'),
             label: S.of(context).g_home_key9,
             icon: Icons.person_add_rounded,
-            onPressed: _openChat,
+            onPressed: _openChatInvite,
           ),
         ],
       ),

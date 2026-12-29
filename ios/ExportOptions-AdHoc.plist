@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Ad Hoc distribution: installable on registered devices via Finder / devicectl -->
+	<key>method</key>
+	<string>ad-hoc</string>
+
+	<key>teamID</key>
+	<string>CFRXH38L48</string>
+
+	<key>destination</key>
+	<string>export</string>
+
+	<key>signingStyle</key>
+	<string>automatic</string>
+
+	<!-- Keep the version tested and committed in pubspec.yaml. -->
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+
+	<key>uploadSymbols</key>
+	<true/>
+
+	<key>stripSwiftSymbols</key>
+	<true/>
+</dict>
+</plist>

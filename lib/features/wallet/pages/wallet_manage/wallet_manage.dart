@@ -329,7 +329,7 @@ class _WalletManageState extends ConsumerState<WalletManage> {
           SizedBox(width: AppSpacing.space4),
           Icon(
             Icons.arrow_forward_ios_sharp,
-            size: AppSpacing.space8,
+            size: 20,
             color: mainText,
           ),
         ],
@@ -353,7 +353,7 @@ class _WalletManageState extends ConsumerState<WalletManage> {
           SizedBox(width: AppSpacing.space2),
           Icon(
             Icons.arrow_forward_ios_sharp,
-            size: AppSpacing.space8,
+            size: 20,
             color: mainText,
           ),
         ],

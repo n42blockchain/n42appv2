@@ -469,7 +469,6 @@ class _LoyaltyStatusView extends StatelessWidget {
       title: message,
       action: AppButton(
         label: S.of(context).g_key_retry,
-        variant: AppButtonVariant.secondary,
         expand: false,
         onPressed: onRetry,
       ),

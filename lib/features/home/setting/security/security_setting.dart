@@ -1,5 +1,8 @@
 import 'package:n42_wallet/core/app/app_globals.dart';
+import 'package:n42_wallet/core/security/auto_lock_service.dart';
+import 'package:n42_wallet/core/security/phishing_detector.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
+import 'package:n42_wallet/features/browser/pages/connected_dapps_page.dart';
 import 'package:n42_wallet/features/home/setting/change_email_page.dart';
 import 'package:n42_wallet/features/home/setting/security/gesture_password_page.dart';
 import 'package:n42_wallet/features/home/setting/security/google_auth_setup_page.dart';
@@ -33,6 +36,8 @@ class _SecuritySettingState extends ConsumerState<SecuritySetting> {
   };
 
   bool checkBiometrics = true;
+  bool _phishingEnabled = true;
+  bool _autoLockEnabled = false;
 
   /// Whether the user has passed the page-entry biometric gate.
   /// Stays false (shows loader) until auth succeeds or face is not enabled.
@@ -45,24 +50,29 @@ class _SecuritySettingState extends ConsumerState<SecuritySetting> {
   }
 
   Future<void> init() async {
-    Map<String, dynamic>? s = await SPUtil().getSecurity();
+    final s = await SPUtil().getSecurity();
     if (!mounted) return;
     if (s != null) {
-      Map<String, dynamic>? userSecurityMap =
-          s[AppGlobals.userInfo?.uuid ?? ""];
+      final userSecurityMap = s[AppGlobals.userInfo?.uuid ?? ""];
       if (userSecurityMap != null) {
         setState(() {
           securityMap['email'] = userSecurityMap['email'];
-          securityMap['google'] = userSecurityMap['google'];
+          securityMap['google'] = userSecurityMap['google'] ?? false;
           securityMap['face'] = userSecurityMap['face'] ?? false;
           securityMap['gesture'] = userSecurityMap['gesture'] ?? false;
           securityMap['gesturePwd'] = userSecurityMap['gesturePwd'] ?? '';
-          securityMap['google'] = userSecurityMap['google'] ?? false;
           securityMap['googleSecret'] = userSecurityMap['googleSecret'] ?? '';
         });
       }
     }
     await initFace();
+    final phishing = await SPUtil().getPhishingProtectionEnabled();
+    final autoLock = await SPUtil().getAutoLockEnabled();
+    if (!mounted) return;
+    setState(() {
+      _phishingEnabled = phishing;
+      _autoLockEnabled = autoLock;
+    });
 
     // If face/biometric lock is enabled, require auth before showing page content.
     if (securityMap['face'] == true) {
@@ -80,16 +90,15 @@ class _SecuritySettingState extends ConsumerState<SecuritySetting> {
   }
 
   Future<void> initFace() async {
-    FaceRecognitionPublic frp = FaceRecognitionPublic();
+    final frp = FaceRecognitionPublic();
     checkBiometrics = await frp.checkBiometrics();
     if (!mounted) return;
     setState(() {});
   }
 
   Future<void> saveSecurity() async {
-    SPUtil sPUtils = SPUtil();
-    Map<String, dynamic>? s = await sPUtils.getSecurity();
-    s ??= {};
+    final sPUtils = SPUtil();
+    final s = await sPUtils.getSecurity() ?? <String, dynamic>{};
     s[AppGlobals.userInfo?.uuid ?? ""] = securityMap;
     await sPUtils.setSecurity(s);
     if (!mounted) return;
@@ -109,12 +118,13 @@ class _SecuritySettingState extends ConsumerState<SecuritySetting> {
     );
   }
 
-  /// Danger red darkened / lightened to 4.5:1 on the card surface.
-  Color _dangerText(BuildContext context) {
-    final colors = AppColorTokens.of(context);
-    return AppContrast.ensure(colors.danger, [
-      colors.bgSurface,
-    ], darken: Theme.of(context).brightness != Brightness.dark);
+  Future<void> _setFace(bool value) async {
+    if (value) {
+      final result = await FaceRecognitionPublic().authenticateWithBiometrics();
+      if (result != BiometricAuthResult.success) return;
+    }
+    securityMap['face'] = value;
+    await saveSecurity();
   }
 
   @override
@@ -125,34 +135,51 @@ class _SecuritySettingState extends ConsumerState<SecuritySetting> {
         body: const Center(child: CircularProgressIndicator()),
       );
     }
+    final s = S.of(context);
+    final faceEnabled = securityMap['face'] == true;
+    final gestureEnabled = securityMap['gesture'] == true;
+    final googleEnabled = securityMap['google'] == true;
+    final verificationHint = checkBiometrics
+        ? s.g_security_enable_face_first
+        : s.g_lock_key7;
+    final verificationHintAction = checkBiometrics
+        ? () => _setFace(true)
+        : () async {
+            await openAppSettings();
+            if (!mounted) return;
+            initFace();
+          };
+
     return Scaffold(
-      appBar: AppBarWidget(text: S.of(context).s_key_11),
+      appBar: AppBarWidget(text: s.s_key_11),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.all(AppSpacing.space8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              buildSectionTitle(S.of(context).g_ui3_account_security),
-              Container(
-                margin: EdgeInsets.only(
-                  top: AppSpacing.space4,
-                  bottom: AppSpacing.space8,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColorTokens.of(context).bgSurface,
-                  borderRadius: AppRadius.brMd,
-                ),
+              buildSectionTitle(
+                s.g_security_overview_title,
+                icon: Icons.shield_outlined,
+              ),
+              buildProtectionOverview(),
+              SizedBox(height: AppSpacing.space8),
+              buildSectionTitle(
+                s.g_ui3_account_security,
+                icon: Icons.person_outline_rounded,
+              ),
+              AppCard(
+                padding: EdgeInsets.zero,
                 child: buildNavigationWidget(
-                  title: S.of(context).g_ui_change_email,
+                  icon: Icons.mail_outline,
+                  title: s.g_ui_change_email,
                   subtitle:
                       AppGlobals.currentUserEmail ??
-                      S.of(context).g_ui3_update_account_email,
-                  icon: Icons.mail_outline,
+                      s.g_ui3_update_account_email,
                   onTap: () {
                     // 未登录门禁:uuid/token 为空时后端请求必然无效
                     if (AppGlobals.userInfo == null) {
-                      ToastUtils.show(S.of(context).g_key_error_12);
+                      ToastUtils.show(s.g_key_error_12);
                       return;
                     }
                     Navigator.push(
@@ -164,97 +191,41 @@ class _SecuritySettingState extends ConsumerState<SecuritySetting> {
                   },
                 ),
               ),
-              // ── 转账验证区块 ──────────────────────────────────────
-              Container(
-                // minHeight keeps the label from clipping at large text sizes.
-                constraints: BoxConstraints(minHeight: AppSpacing.space16),
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  S.of(context).g_lock_key26,
-                  style: AppTypography.body.copyWith(
-                    color: AppColorTokens.of(context).textPrimary,
-                  ),
-                ),
+              SizedBox(height: AppSpacing.space8),
+              buildSectionTitle(
+                s.g_lock_key26,
+                icon: Icons.lock_outline_rounded,
               ),
-              Container(
-                margin: EdgeInsets.only(top: 6.0, bottom: 10.0),
-                decoration: BoxDecoration(
-                  color: AppColorTokens.of(context).bgSurface,
-                  borderRadius: AppRadius.brMd,
-                ),
+              AppCard(
+                padding: EdgeInsets.zero,
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    buildOpenWidget(
-                      S.of(context).g_lock_key1,
-                      securityMap['face'],
-                      (value) async {
-                        if (value) {
-                          // Must pass biometric auth before enabling face lock.
-                          final result = await FaceRecognitionPublic()
-                              .authenticateWithBiometrics();
-                          if (result != BiometricAuthResult.success) return;
-                        }
-                        securityMap['face'] = value;
-                        saveSecurity();
-                        setState(() {});
-                      },
+                    buildSettingTile(
+                      icon: Icons.fingerprint_rounded,
+                      title: s.g_lock_key1,
+                      subtitle: s.g_lock_key27,
+                      value: faceEnabled,
                       enabled: checkBiometrics,
+                      hint: checkBiometrics ? null : s.g_lock_key7,
+                      hintAction: checkBiometrics
+                          ? null
+                          : verificationHintAction,
                       switchKey: const ValueKey<String>('security_face_toggle'),
+                      onChanged: _setFace,
                     ),
-                    Padding(
-                      padding: EdgeInsets.only(
-                        left: AppSpacing.space8,
-                        right: AppSpacing.space8,
-                        bottom: 10.0,
+                    _tileDivider(),
+                    buildSettingTile(
+                      icon: Icons.pattern_rounded,
+                      title: s.g_lock_key16,
+                      subtitle: s.g_lock_key29,
+                      value: gestureEnabled,
+                      enabled: faceEnabled,
+                      hint: faceEnabled ? null : verificationHint,
+                      hintAction: faceEnabled ? null : verificationHintAction,
+                      switchKey: const ValueKey<String>(
+                        'security_gesture_toggle',
                       ),
-                      child: Text(
-                        S.of(context).g_lock_key27,
-                        style: AppTypography.caption.copyWith(
-                          color: AppColorTokens.of(context).textSubtitle,
-                        ),
-                      ),
-                    ),
-                    if (checkBiometrics == false)
-                      Padding(
-                        padding: EdgeInsets.only(
-                          left: AppSpacing.space8,
-                          right: AppSpacing.space2,
-                          bottom: AppSpacing.space4,
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              flex: 1,
-                              child: Text(
-                                S.of(context).g_lock_key7,
-                                style: AppTypography.body.copyWith(
-                                  color: _dangerText(context),
-                                ),
-                              ),
-                            ),
-                            AppButton(
-                              label: S.of(context).g_face_5,
-                              variant: AppButtonVariant.text,
-                              expand: false,
-                              onPressed: () async {
-                                await openAppSettings();
-                                if (!mounted) return;
-                                initFace();
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    Divider(
-                      height: 1,
-                      indent: AppSpacing.space8,
-                      endIndent: AppSpacing.space8,
-                    ),
-                    buildOpenWidget(
-                      S.of(context).g_lock_key16,
-                      securityMap['gesture'] as bool,
-                      (value) async {
+                      onChanged: (value) async {
                         if (value) {
                           final result = await Navigator.push<String?>(
                             context,
@@ -275,62 +246,46 @@ class _SecuritySettingState extends ConsumerState<SecuritySetting> {
                         }
                         setState(() {});
                       },
-                      enabled: securityMap['face'] == true,
+                      extra: gestureEnabled
+                          ? Align(
+                              alignment: Alignment.centerRight,
+                              child: AppButton(
+                                label: s.g_lock_key22,
+                                variant: AppButtonVariant.text,
+                                expand: false,
+                                onPressed: () async {
+                                  final result = await Navigator.push<String?>(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => GesturePasswordPage(
+                                        oldPassword:
+                                            securityMap['gesturePwd'] as String,
+                                      ),
+                                    ),
+                                  );
+                                  if (result != null && result.isNotEmpty) {
+                                    securityMap['gesturePwd'] = result;
+                                    saveSecurity();
+                                    setState(() {});
+                                  }
+                                },
+                              ),
+                            )
+                          : null,
                     ),
-                    Padding(
-                      padding: EdgeInsets.only(
-                        left: AppSpacing.space8,
-                        right: AppSpacing.space8,
-                        bottom: 10.0,
+                    _tileDivider(),
+                    buildSettingTile(
+                      icon: Icons.pin_rounded,
+                      title: s.g_google_auth_key1,
+                      subtitle: s.g_google_auth_key5,
+                      value: googleEnabled,
+                      enabled: faceEnabled,
+                      hint: faceEnabled ? null : verificationHint,
+                      hintAction: faceEnabled ? null : verificationHintAction,
+                      switchKey: const ValueKey<String>(
+                        'security_google_toggle',
                       ),
-                      child: Text(
-                        S.of(context).g_lock_key29,
-                        style: AppTypography.caption.copyWith(
-                          color: AppColorTokens.of(context).textSubtitle,
-                        ),
-                      ),
-                    ),
-                    if (securityMap['gesture'] == true)
-                      Padding(
-                        padding: EdgeInsets.only(
-                          left: AppSpacing.space8,
-                          right: AppSpacing.space2,
-                          bottom: AppSpacing.space4,
-                        ),
-                        child: Align(
-                          alignment: Alignment.centerRight,
-                          child: AppButton(
-                            label: S.of(context).g_lock_key22,
-                            variant: AppButtonVariant.text,
-                            expand: false,
-                            onPressed: () async {
-                              final result = await Navigator.push<String?>(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => GesturePasswordPage(
-                                    oldPassword:
-                                        securityMap['gesturePwd'] as String,
-                                  ),
-                                ),
-                              );
-                              if (result != null && result.isNotEmpty) {
-                                securityMap['gesturePwd'] = result;
-                                saveSecurity();
-                                setState(() {});
-                              }
-                            },
-                          ),
-                        ),
-                      ),
-                    Divider(
-                      height: 1,
-                      indent: AppSpacing.space8,
-                      endIndent: AppSpacing.space8,
-                    ),
-                    buildOpenWidget(
-                      S.of(context).g_google_auth_key1,
-                      securityMap['google'] as bool,
-                      (value) async {
+                      onChanged: (value) async {
                         if (value) {
                           final result = await Navigator.push<String?>(
                             context,
@@ -351,25 +306,72 @@ class _SecuritySettingState extends ConsumerState<SecuritySetting> {
                         }
                         setState(() {});
                       },
-                      enabled: securityMap['face'] == true,
-                    ),
-                    Padding(
-                      padding: EdgeInsets.only(
-                        left: AppSpacing.space8,
-                        right: AppSpacing.space8,
-                        bottom: 10.0,
-                      ),
-                      child: Text(
-                        S.of(context).g_google_auth_key5,
-                        style: AppTypography.caption.copyWith(
-                          color: AppColorTokens.of(context).textSubtitle,
-                        ),
-                      ),
                     ),
                   ],
                 ),
               ),
-              SizedBox(height: 50.0),
+              SizedBox(height: AppSpacing.space8),
+              buildSectionTitle(
+                s.g_security_browser_section,
+                icon: Icons.gpp_good_outlined,
+              ),
+              AppCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    buildSettingTile(
+                      icon: Icons.gpp_good_outlined,
+                      title: s.g_security_phishing_title,
+                      subtitle: s.g_security_phishing_desc,
+                      value: _phishingEnabled,
+                      switchKey: const ValueKey<String>(
+                        'security_phishing_toggle',
+                      ),
+                      onChanged: (value) async {
+                        PhishingDetector.instance.setEnabled(value);
+                        await SPUtil().setPhishingProtectionEnabled(value);
+                        if (!mounted) return;
+                        setState(() => _phishingEnabled = value);
+                      },
+                    ),
+                    _tileDivider(),
+                    buildSettingTile(
+                      icon: Icons.lock_clock_outlined,
+                      title: s.g_security_auto_lock_setting_title,
+                      subtitle: s.g_security_auto_lock_setting_desc,
+                      value: _autoLockEnabled,
+                      enabled: checkBiometrics,
+                      hint: checkBiometrics ? null : s.g_lock_key7,
+                      hintAction: checkBiometrics
+                          ? null
+                          : verificationHintAction,
+                      switchKey: const ValueKey<String>(
+                        'security_autolock_toggle',
+                      ),
+                      onChanged: (value) async {
+                        await AutoLockService.instance.setEnabled(value);
+                        if (!mounted) return;
+                        setState(() => _autoLockEnabled = value);
+                      },
+                    ),
+                    _tileDivider(),
+                    buildNavigationWidget(
+                      icon: Icons.link_off_rounded,
+                      title: s.g_security_connected_dapps_title,
+                      subtitle: s.g_security_connected_dapps_desc,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const ConnectedDAppsPage(),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: AppSpacing.space8),
             ],
           ),
         ),

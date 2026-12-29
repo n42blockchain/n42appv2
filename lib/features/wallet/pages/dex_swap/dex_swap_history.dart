@@ -170,7 +170,6 @@ class _DexSwapHistoryState extends State<DexSwapHistory> {
                   width: 130.0,
                   child: AppButton(
                     label: S.of(context).g_key_retry,
-                    variant: AppButtonVariant.secondary,
                     onPressed: () => _refreshController.callRefresh(),
                   ),
                 ),

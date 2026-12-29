@@ -293,7 +293,6 @@ class _EmptyState extends StatelessWidget {
                   ? null
                   : () => unawaited(onRefresh!()),
               icon: Icons.refresh,
-              variant: AppButtonVariant.secondary,
               expand: false,
             )
           : null,

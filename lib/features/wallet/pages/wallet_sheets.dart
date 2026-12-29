@@ -55,7 +55,6 @@ class _AddWalletButton extends StatelessWidget {
     return AppButton(
       label: S.of(context).g_key_wallet_c32,
       icon: Icons.add,
-      variant: AppButtonVariant.secondary,
       onPressed: () {
         // 先关闭当前的切换钱包弹层，再跳到 Manage Wallet 页并让它
         // 自动弹出「添加钱包」弹层——避免两层弹层叠加导致超高。
@@ -318,7 +317,7 @@ void showSwapModeSheet(BuildContext context) {
           leading: const Icon(Icons.currency_exchange),
           title: Text(S.of(context).g_key_earn_buy_n),
           subtitle: Text(S.of(context).g_ui_buy_n_description),
-          trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+          trailing: const Icon(Icons.arrow_forward_ios, size: 20),
           onTap: () => pushAndClose(SwapAstHome()),
         ),
         Divider(height: 1, color: AppColorTokens.of(context).brandSubtle),
@@ -326,7 +325,7 @@ void showSwapModeSheet(BuildContext context) {
           leading: const Icon(Icons.swap_horiz),
           title: Text(S.of(context).g_key_earn_dex_swap),
           subtitle: Text(S.of(context).g_ui_dex_description),
-          trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+          trailing: const Icon(Icons.arrow_forward_ios, size: 20),
           onTap: () => pushAndClose(const DexSwapHome()),
         ),
       ],

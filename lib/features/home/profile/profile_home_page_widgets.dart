@@ -111,7 +111,7 @@ extension _ProfileHomePageWidgets on ProfileHomePage {
               Icon(
                 Icons.chevron_right_rounded,
                 color: AppColorTokens.of(context).textSubtitle,
-                size: AppSpacing.space6,
+                size: 20,
               ),
             ],
           ),

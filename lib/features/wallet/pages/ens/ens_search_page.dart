@@ -190,7 +190,10 @@ class _EnsSearchPageState extends State<EnsSearchPage> {
         actions: [
           IconButton(
             tooltip: 'app.ens.domains',
-            icon: const Icon(Icons.open_in_new),
+            icon: Icon(
+              Icons.open_in_new,
+              color: AppColorTokens.of(context).brand,
+            ),
             onPressed: () =>
                 InAppBrowser.open(context, 'https://app.ens.domains/'),
           ),

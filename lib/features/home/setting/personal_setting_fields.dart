@@ -66,7 +66,7 @@ extension on _PersonalSettingState {
                 icon: Icon(Icons.copy, color: _blueColor, size: 16.0),
               ),
               SizedBox(width: AppSpacing.space2),
-              Icon(Icons.chevron_right, color: _subtitleColor, size: 18.0),
+              Icon(Icons.chevron_right, color: _subtitleColor, size: 20),
             ],
           ),
         ),

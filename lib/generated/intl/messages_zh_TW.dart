@@ -460,6 +460,31 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_audit_theme_desc": MessageLookupByLibrary.simpleMessage("外觀與顯示模式"),
     "g_audit_volume": MessageLookupByLibrary.simpleMessage("24 小時成交量（美元）"),
     "g_audit_wallet_management": MessageLookupByLibrary.simpleMessage("錢包管理"),
+    "g_browser_auto_connect_desc": MessageLookupByLibrary.simpleMessage(
+      "僅自動連線至已驗證的 DApp；簽署交易仍須每次確認",
+    ),
+    "g_browser_clear_data_desc": MessageLookupByLibrary.simpleMessage(
+      "選擇要從此瀏覽器移除的內容",
+    ),
+    "g_browser_clear_data_title": MessageLookupByLibrary.simpleMessage(
+      "清除瀏覽資料",
+    ),
+    "g_browser_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
+      "查看並撤銷網站存取權限",
+    ),
+    "g_browser_connections_section": MessageLookupByLibrary.simpleMessage(
+      "連線與安全",
+    ),
+    "g_browser_data_cache": MessageLookupByLibrary.simpleMessage("快取檔案"),
+    "g_browser_data_cookies": MessageLookupByLibrary.simpleMessage(
+      "Cookie 與網站儲存資料",
+    ),
+    "g_browser_data_search_history": MessageLookupByLibrary.simpleMessage(
+      "搜尋紀錄",
+    ),
+    "g_browser_in_browser_sites": MessageLookupByLibrary.simpleMessage(
+      "瀏覽器內網站",
+    ),
     "g_browser_key1": MessageLookupByLibrary.simpleMessage("請輸入網址"),
     "g_browser_key10": MessageLookupByLibrary.simpleMessage("輸入描述"),
     "g_browser_key11": MessageLookupByLibrary.simpleMessage("瀏覽器"),
@@ -487,6 +512,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_browser_key7": MessageLookupByLibrary.simpleMessage("請輸入名稱"),
     "g_browser_key8": MessageLookupByLibrary.simpleMessage("網址"),
     "g_browser_key9": MessageLookupByLibrary.simpleMessage("描述"),
+    "g_browser_no_connections": MessageLookupByLibrary.simpleMessage(
+      "尚無已連線的 DApp",
+    ),
+    "g_browser_privacy_section": MessageLookupByLibrary.simpleMessage("隱私與資料"),
+    "g_browser_revoke_all_confirm": MessageLookupByLibrary.simpleMessage(
+      "撤銷所有瀏覽器內網站的存取權限？",
+    ),
+    "g_browser_revoke_origin_confirm": MessageLookupByLibrary.simpleMessage(
+      "撤銷此網站的存取權限？下次仍需重新請求才能取得錢包地址。",
+    ),
+    "g_browser_select_data_hint": MessageLookupByLibrary.simpleMessage(
+      "請至少選擇一項要清除的資料",
+    ),
     "g_chat_key_50": MessageLookupByLibrary.simpleMessage("同意"),
     "g_chat_key_67": MessageLookupByLibrary.simpleMessage("該訊息已被刪除"),
     "g_coin_key_1": MessageLookupByLibrary.simpleMessage("交易"),
@@ -515,6 +553,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_dex_spending_account": MessageLookupByLibrary.simpleMessage("支出帳戶"),
     "g_dex_use_smart_account": MessageLookupByLibrary.simpleMessage("使用智慧帳戶"),
+    "g_drawer_chat_id": MessageLookupByLibrary.simpleMessage("Chat ID"),
+    "g_drawer_chat_invite_hint": MessageLookupByLibrary.simpleMessage(
+      "Share your Chat ID so friends can find you",
+    ),
     "g_email_resend": MessageLookupByLibrary.simpleMessage("重新發送驗證碼"),
     "g_email_resend_countdown": m3,
     "g_face_1": MessageLookupByLibrary.simpleMessage("生物辨識掃描提示"),
@@ -2258,6 +2300,36 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_referral_invited": MessageLookupByLibrary.simpleMessage("受邀"),
     "g_referral_mining": MessageLookupByLibrary.simpleMessage("挖礦節點"),
     "g_referral_reward": MessageLookupByLibrary.simpleMessage("獎勵（N）"),
+    "g_security_auto_lock_message": MessageLookupByLibrary.simpleMessage(
+      "使用 Touch ID / Face ID 解鎖以繼續。",
+    ),
+    "g_security_auto_lock_setting_desc": MessageLookupByLibrary.simpleMessage(
+      "返回 App 時需要生物辨識解鎖",
+    ),
+    "g_security_auto_lock_setting_title": MessageLookupByLibrary.simpleMessage(
+      "切至背景自動上鎖",
+    ),
+    "g_security_auto_lock_title": MessageLookupByLibrary.simpleMessage("錢包已上鎖"),
+    "g_security_auto_lock_unlock": MessageLookupByLibrary.simpleMessage("解鎖"),
+    "g_security_browser_section": MessageLookupByLibrary.simpleMessage(
+      "瀏覽器與 DApp 安全",
+    ),
+    "g_security_connected_dapps_desc": MessageLookupByLibrary.simpleMessage(
+      "查看並撤銷網站存取權限",
+    ),
+    "g_security_connected_dapps_title": MessageLookupByLibrary.simpleMessage(
+      "已連線 DApp",
+    ),
+    "g_security_enable_face_first": MessageLookupByLibrary.simpleMessage(
+      "請先啟用 Touch ID 與 Face ID 以解鎖這些選項",
+    ),
+    "g_security_overview_title": MessageLookupByLibrary.simpleMessage("防護狀態"),
+    "g_security_phishing_desc": MessageLookupByLibrary.simpleMessage(
+      "攔截瀏覽器與 DApp 中的已知釣魚網站",
+    ),
+    "g_security_phishing_title": MessageLookupByLibrary.simpleMessage("釣魚網站攔截"),
+    "g_security_status_off": MessageLookupByLibrary.simpleMessage("已關閉"),
+    "g_security_status_on": MessageLookupByLibrary.simpleMessage("已開啟"),
     "g_setting_mining_v1_label": MessageLookupByLibrary.simpleMessage(
       "經典挖礦（V1）",
     ),
@@ -2975,6 +3047,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_wallet_receiver_address": MessageLookupByLibrary.simpleMessage("收款地址"),
     "g_wallet_sender_address": MessageLookupByLibrary.simpleMessage("付款地址"),
+    "g_wallet_sort_ascending": MessageLookupByLibrary.simpleMessage("升序"),
+    "g_wallet_sort_descending": MessageLookupByLibrary.simpleMessage("降序"),
+    "g_wallet_sort_none": MessageLookupByLibrary.simpleMessage("未排序"),
     "g_wallet_unpin_token": MessageLookupByLibrary.simpleMessage("取消置頂"),
     "g_wc_connection_lost": MessageLookupByLibrary.simpleMessage("連線遺失。請重新連接。"),
     "g_wc_dapp_disconnected": MessageLookupByLibrary.simpleMessage("DApp已斷開連接"),

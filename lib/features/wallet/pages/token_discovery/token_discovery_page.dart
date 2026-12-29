@@ -1,15 +1,11 @@
-import 'dart:math' as math;
-
-import 'package:n42_wallet/features/wallet/token_discovery/discovered_token.dart';
-import 'package:n42_wallet/core/storage/sp_util.dart';
-import 'package:n42_wallet/core/utils/toast_utils.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
-import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
-import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/core/storage/sp_util.dart';
+import 'package:n42_wallet/core/utils/toast_utils.dart';
+import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
+import 'package:n42_wallet/features/wallet/token_discovery/discovered_token.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
 /// Shows tokens discovered on-chain but not yet in the user's wallet.
@@ -86,8 +82,6 @@ class _TokenDiscoveryPageState extends ConsumerState<TokenDiscoveryPage> {
     Navigator.of(context).pop(_anyAdded);
   }
 
-  Color _color(AppThemeKeys key) => AppColorTokens.resolve(context, key.name);
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -113,13 +107,9 @@ class _TokenDiscoveryPageState extends ConsumerState<TokenDiscoveryPage> {
   }
 
   Widget _buildEmpty() {
-    return Center(
-      child: Text(
-        S.of(context).g_key_token_discovery_empty,
-        style: AppTypography.body.copyWith(
-          color: _color(AppThemeKeys.itemSubtitleTextColor),
-        ),
-      ),
+    return AppEmptyState(
+      icon: Icons.inventory_2_outlined,
+      title: S.of(context).g_key_token_discovery_empty,
     );
   }
 
@@ -132,7 +122,7 @@ class _TokenDiscoveryPageState extends ConsumerState<TokenDiscoveryPage> {
 
     return ListView.builder(
       padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space6,
+        horizontal: AppSpacing.space8,
         vertical: AppSpacing.space4,
       ),
       itemCount: grouped.length,
@@ -145,150 +135,138 @@ class _TokenDiscoveryPageState extends ConsumerState<TokenDiscoveryPage> {
   }
 
   Widget _buildChainSection(String chainType, List<DiscoveredToken> tokens) {
+    final c = AppColorTokens.of(context);
+    final selectedInChain = tokens.where((t) => t.isSelected).length;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: EdgeInsets.only(top: 10.0, bottom: AppSpacing.space2),
-          child: Text(
-            chainType,
-            style: AppTypography.caption.copyWith(
-              fontWeight: FontWeight.w600,
-              color: _color(AppThemeKeys.itemSubtitleTextColor),
-            ),
+          padding: EdgeInsets.only(
+            top: AppSpacing.space4,
+            bottom: AppSpacing.space4,
+          ),
+          child: Row(
+            children: [
+              AppBadge(label: chainType, tone: AppBadgeTone.neutral),
+              SizedBox(width: AppSpacing.space4),
+              Text(
+                '$selectedInChain/${tokens.length}',
+                style: AppTypography.caption.copyWith(color: c.textSecondary),
+              ),
+            ],
           ),
         ),
-        ...tokens.map(_buildTokenRow),
+        ...tokens.map(
+          (t) => Padding(
+            padding: EdgeInsets.only(bottom: AppSpacing.space4),
+            child: _buildTokenRow(t),
+          ),
+        ),
       ],
     );
   }
 
   Widget _buildTokenRow(DiscoveredToken token) {
-    final Color accent = _color(AppThemeKeys.mainBlueColor);
+    final c = AppColorTokens.of(context);
     final s = S.of(context);
 
-    return Container(
-      margin: EdgeInsets.only(bottom: 6.0),
+    return AppCard(
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.space6,
         vertical: AppSpacing.space4,
       ),
-      decoration: BoxDecoration(
-        color: _color(AppThemeKeys.itemBgColor),
-        borderRadius: BorderRadius.circular(6.0),
-      ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // 20pt box, 44pt hit area; announced as a checkbox.
-          Semantics(
-            checked: token.isSelected,
-            label: token.displaySymbol,
-            child: AppTapArea(
-              onTap: () => setState(() => token.isSelected = !token.isSelected),
-              borderRadius: BorderRadius.circular(AppSpacing.space2),
-              child: Container(
-                width: 20.0,
-                height: 20.0,
-                decoration: BoxDecoration(
-                  color: token.isSelected ? accent : Colors.transparent,
-                  border: Border.all(
-                    color: token.isSelected
-                        ? accent
-                        : _color(AppThemeKeys.dividerColor),
-                    width: 1.5,
-                  ),
-                  borderRadius: BorderRadius.circular(AppSpacing.space2),
-                ),
-                child: token.isSelected
-                    ? Icon(
-                        Icons.check_rounded,
-                        color: Colors.white,
-                        size: AppSpacing.space6,
-                      )
-                    : null,
-              ),
-            ),
-          ),
-          SizedBox(width: AppSpacing.space4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  token.displaySymbol,
-                  style: AppTypography.headline.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: _color(AppThemeKeys.mainTextColor),
-                  ),
-                ),
-                SizedBox(height: 2.0),
-                Text(
-                  token.displayName,
-                  style: AppTypography.caption.copyWith(
-                    color: _color(AppThemeKeys.itemSubtitleTextColor),
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          ConstrainedBox(
-            // Room for two 44pt actions side by side (85pt@375 and
-            // 72.5pt@320 before).
-            constraints: BoxConstraints(
-              maxWidth: math.max(85.0, AppTouch.minTarget * 2),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  token.humanBalance,
-                  style: AppTypography.body.copyWith(
-                    fontWeight: FontWeight.w500,
-                    color: _color(AppThemeKeys.mainTextColor),
-                  ),
-                ),
-                SizedBox(height: AppSpacing.space2),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  children: [
-                    AppTapArea(
-                      onTap: () => _ignoreToken(token),
-                      child: Text(
-                        s.g_key_token_discovery_ignore,
-                        style: AppTypography.caption.copyWith(
-                          color: _color(AppThemeKeys.itemSubtitleTextColor),
-                          decoration: TextDecoration.underline,
-                        ),
-                      ),
+          Row(
+            children: [
+              // 20pt box, 44pt hit area; announced as a checkbox.
+              Semantics(
+                checked: token.isSelected,
+                label: token.displaySymbol,
+                child: AppTapArea(
+                  onTap: () =>
+                      setState(() => token.isSelected = !token.isSelected),
+                  borderRadius: AppRadius.brSm,
+                  child: Container(
+                    width: 20.0,
+                    height: 20.0,
+                    decoration: BoxDecoration(
+                      color: token.isSelected ? c.brandFill : c.disabledBg,
+                      borderRadius: AppRadius.brSm,
                     ),
-                    // Ink: the splash shows on the fill. brandFill carries
-                    // white caption text at 4.5:1 (systemBlue was 4.0:1).
-                    AppTapArea(
-                      onTap: () => _addToken(token),
-                      borderRadius: BorderRadius.circular(AppSpacing.space2),
-                      child: Ink(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 10.0,
-                          vertical: AppSpacing.space2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColorTokens.of(context).brandFill,
-                          borderRadius: BorderRadius.circular(
-                            AppSpacing.space2,
-                          ),
-                        ),
-                        child: Text(
-                          s.g_key_token_discovery_add,
-                          style: AppTypography.caption.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
+                    child: token.isSelected
+                        ? Icon(
+                            Icons.check_rounded,
+                            color: c.onBrandFill,
+                            size: AppSpacing.space6,
+                          )
+                        : null,
+                  ),
+                ),
+              ),
+              SizedBox(width: AppSpacing.space4),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      token.displaySymbol,
+                      style: AppTypography.headline.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: c.textPrimary,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    SizedBox(height: AppSpacing.space2),
+                    Text(
+                      token.displayName,
+                      style: AppTypography.caption.copyWith(
+                        color: c.textSubtitle,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
+                ),
+              ),
+              SizedBox(width: AppSpacing.space4),
+              // Balance scales down to fit instead of wrapping into two lines
+              // on long values (e.g. SHIB 154629.71451).
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    token.humanBalance,
+                    style: AppTypography.body.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: c.textPrimary,
+                    ),
+                    maxLines: 1,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppButton(
+                  label: s.g_key_token_discovery_ignore,
+                  variant: AppButtonVariant.text,
+                  expand: false,
+                  onPressed: () => _ignoreToken(token),
+                ),
+                SizedBox(width: AppSpacing.space2),
+                AppButton(
+                  label: s.g_key_token_discovery_add,
+                  variant: AppButtonVariant.primary,
+                  expand: false,
+                  onPressed: () => _addToken(token),
                 ),
               ],
             ),
@@ -302,56 +280,46 @@ class _TokenDiscoveryPageState extends ConsumerState<TokenDiscoveryPage> {
     final selectedCount = _selected.length;
     final allSelected = selectedCount == _tokens.length;
     final s = S.of(context);
+    final c = AppColorTokens.of(context);
 
     return Container(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.space8,
         AppSpacing.space4,
         AppSpacing.space8,
-        18.0,
+        AppSpacing.space4,
       ),
       decoration: BoxDecoration(
-        color: _color(AppThemeKeys.backGroundColor),
+        color: c.bgBase,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 12,
+            color: AppColorTokens.shadow.withValues(alpha: 0.08),
+            blurRadius: 8,
             offset: const Offset(0, -2),
           ),
         ],
       ),
       child: Row(
         children: [
-          SizedBox(
-            width: 55.0,
-            child: AppTapArea(
-              onTap: () => setState(() {
+          Flexible(
+            child: AppButton(
+              label: allSelected
+                  ? s.g_key_token_discovery_deselect_all
+                  : s.g_key_token_discovery_select_all,
+              variant: AppButtonVariant.text,
+              expand: false,
+              onPressed: () => setState(() {
                 for (final t in _tokens) {
                   t.isSelected = !allSelected;
                 }
               }),
-              child: Text(
-                allSelected
-                    ? s.g_key_token_discovery_deselect_all
-                    : s.g_key_token_discovery_select_all,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.bodySm.copyWith(
-                  color: _color(AppThemeKeys.mainBlueColor),
-                ),
-              ),
             ),
           ),
           SizedBox(width: AppSpacing.space4),
-          Expanded(
-            child: SizedBox(
-              height: AppTouch.scaled(80),
-              child: AppButton(
-                label: s.g_key_token_discovery_add_selected(selectedCount),
-                expand: false,
-                onPressed: selectedCount > 0 ? _addSelected : null,
-              ),
-            ),
+          AppButton(
+            label: s.g_key_token_discovery_add_selected(selectedCount),
+            expand: false,
+            onPressed: selectedCount > 0 ? _addSelected : null,
           ),
         ],
       ),

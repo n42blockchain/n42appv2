@@ -142,7 +142,7 @@ class MiningStatusWidget extends StatelessWidget {
                     padding: EdgeInsets.only(left: 2.0),
                     child: Icon(
                       Icons.arrow_forward_ios,
-                      size: AppSpacing.space6,
+                      size: 20,
                       color: AppColorTokens.of(context).textSubtitle,
                     ),
                   ),

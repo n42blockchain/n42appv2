@@ -8,6 +8,7 @@ import 'package:n42_wallet/core/security/dapp_security_service.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/core/security/phishing_detector.dart';
 import 'package:n42_wallet/features/browser/api/browser_api.dart';
+import 'package:n42_wallet/features/browser/data/dapp_connection_store.dart';
 import 'package:n42_wallet/features/browser/handler/dapp_request_handler.dart';
 import 'package:n42_wallet/features/browser/js/ethereum_provider.dart';
 import 'package:n42_wallet/features/browser/pages/browser_collection.dart';
@@ -64,9 +65,11 @@ typedef PhishingWarning = void Function(String url, VoidCallback proceed);
 class BrowserProvider extends ChangeNotifier {
   BrowserProvider() {
     getBrowserSetting();
+    _loadConnectedAccounts();
   }
 
   late final BrowserApi browserApi = BrowserApi();
+  late final DAppConnectionStore _connectionStore = DAppConnectionStore();
   Map<String, dynamic> browser = {};
   bool _isDisposed = false;
 
@@ -83,6 +86,15 @@ class BrowserProvider extends ChangeNotifier {
       browser = {...browser, ...b};
       _safeNotify();
     }
+  }
+
+  Future<void> _loadConnectedAccounts() async {
+    final stored = await _connectionStore.load();
+    if (_isDisposed) return;
+    _connectedAccounts
+      ..clear()
+      ..addAll(stored);
+    _safeNotify();
   }
 
   List<WebViewController> wvcList = [];
@@ -693,6 +705,47 @@ class BrowserProvider extends ChangeNotifier {
   /// Connection approval exposes only the account shown in the prompt.
   final Map<String, Set<String>> _connectedAccounts = {};
 
+  /// Whether automatic connection to verified DApps is enabled.
+  bool get autoConnectEnabled => browser['connectDApp'] == true;
+
+  /// Snapshot of origins with granted account access (origin → lowercase addresses).
+  Map<String, Set<String>> get connectedDApps => Map.unmodifiable(
+    _connectedAccounts.map(
+      (origin, addresses) => MapEntry(origin, Set.unmodifiable(addresses)),
+    ),
+  );
+
+  /// Revokes account access for [origin] and clears the exposed account on
+  /// any open tab belonging to it.
+  Future<void> revokeDAppConnection(String origin) async {
+    if (_connectedAccounts.remove(origin) == null) return;
+    await _connectionStore.save(_connectedAccounts);
+    await _clearPageAccountsForOrigins({origin});
+    _safeNotify();
+  }
+
+  /// Revokes all in-browser DApp account access.
+  Future<void> revokeAllDAppConnections() async {
+    if (_connectedAccounts.isEmpty) return;
+    final origins = _connectedAccounts.keys.toSet();
+    _connectedAccounts.clear();
+    await _connectionStore.save(_connectedAccounts);
+    await _clearPageAccountsForOrigins(origins);
+    _safeNotify();
+  }
+
+  Future<void> _clearPageAccountsForOrigins(Set<String> origins) async {
+    for (var i = 0; i < wvcList.length && i < wInfoList.length; i++) {
+      final url = wInfoList[i]['openUrl'] as String? ?? '';
+      if (!origins.contains(_originOf(url))) continue;
+      try {
+        await wvcList[i].runJavaScript(
+          'window.ethereum && window.ethereum._n42SetAccounts([])',
+        );
+      } catch (_) {}
+    }
+  }
+
   bool _isAccountConnected(String origin, String address) =>
       _connectedAccounts[origin]?.contains(address.toLowerCase()) ?? false;
 
@@ -803,6 +856,7 @@ class BrowserProvider extends ChangeNotifier {
             return;
           }
           _connectedAccounts.remove(origin);
+          await _connectionStore.save(_connectedAccounts);
           AppLogger.i('Browser', 'permissions revoked by $origin');
           try {
             await wvc.runJavaScript(
@@ -814,26 +868,39 @@ class BrowserProvider extends ChangeNotifier {
           return;
         case 'eth_requestAccounts':
           if (!_isAccountConnected(origin, handler.address)) {
-            final cb = onSigningRequest;
-            if (cb == null) {
-              // 回调未接线时若静默拒绝，DApp 只会看到"连接失败"而用户什么
-              // 都没看到——留痕以便定位。
-              AppLogger.e(
-                'Browser',
-                'eth_requestAccounts from $origin but no approval UI wired',
+            // "Connect DApp automatically" only applies to curated verified
+            // DApps. Signing and transaction requests always prompt below via
+            // DAppRequestHandler regardless of this setting.
+            final autoApprove =
+                autoConnectEnabled &&
+                DAppSecurityService.check(origin).level ==
+                    DAppSecurityLevel.verified;
+            bool approved;
+            if (autoApprove) {
+              AppLogger.i('Browser', 'auto-connect approved for $origin');
+              approved = true;
+            } else {
+              final cb = onSigningRequest;
+              if (cb == null) {
+                // 回调未接线时若静默拒绝，DApp 只会看到"连接失败"而用户什么
+                // 都没看到——留痕以便定位。
+                AppLogger.e(
+                  'Browser',
+                  'eth_requestAccounts from $origin but no approval UI wired',
+                );
+                await _rejectProvider(wvc, id, 4001, 'User rejected');
+                return;
+              }
+              AppLogger.i('Browser', 'connect request from $origin');
+              approved = await cb(
+                origin: origin,
+                method: 'eth_requestAccounts',
+                details: {
+                  'address': handler.address,
+                  'chainId': handler.chainIdHex,
+                },
               );
-              await _rejectProvider(wvc, id, 4001, 'User rejected');
-              return;
             }
-            AppLogger.i('Browser', 'connect request from $origin');
-            final approved = await cb(
-              origin: origin,
-              method: 'eth_requestAccounts',
-              details: {
-                'address': handler.address,
-                'chainId': handler.chainIdHex,
-              },
-            );
             if (!isCurrentDocument()) return;
             if (!isCurrentWallet()) {
               await _rejectProvider(
@@ -852,7 +919,9 @@ class BrowserProvider extends ChangeNotifier {
             (_connectedAccounts[origin] ??= {}).add(
               requestAddress.toLowerCase(),
             );
+            await _connectionStore.save(_connectedAccounts);
             AppLogger.i('Browser', 'connect approved for $origin');
+            _safeNotify();
           }
           // Push the now-exposed account into the page's provider so
           // selectedAddress/eth_accounts fast-paths see it too.

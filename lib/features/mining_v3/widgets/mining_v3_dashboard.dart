@@ -560,7 +560,7 @@ class _MiningV3DashboardState extends State<MiningV3Dashboard> {
               ],
             ),
           ),
-          Icon(Icons.chevron_right_rounded, color: c.textTertiary),
+          Icon(Icons.chevron_right_rounded, color: c.textSubtitle, size: 20),
         ],
       ),
     );

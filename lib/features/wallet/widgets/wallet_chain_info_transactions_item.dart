@@ -166,7 +166,7 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
         const Spacer(),
         Icon(
           Icons.arrow_forward_ios_sharp,
-          size: AppSpacing.space8,
+          size: 20,
           color: AppColorTokens.of(context).textPrimary,
         ),
       ],

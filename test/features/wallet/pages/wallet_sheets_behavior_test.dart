@@ -80,7 +80,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('address sheet dividers follow style preset accent', (tester) async {
+  testWidgets('address sheet dividers follow style preset accent', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -117,7 +119,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final dividers = tester.widgetList<Divider>(find.byType(Divider)).toList();
+      final dividers = tester
+          .widgetList<Divider>(find.byType(Divider))
+          .toList();
       expect(dividers.length, greaterThanOrEqualTo(2));
       final c = AppColorTokens.of(tester.element(find.byType(Divider).first));
       for (final divider in dividers) {
@@ -182,6 +186,76 @@ void main() {
     await tester.tap(find.byType(AddTokenFloatingIcon));
 
     expect(taps, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('address sheet Add Wallet uses filled primary theme button', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final backgrounds = <Color?>[];
+    for (final accent in {
+      'blue': const Color(0xFF007AFF),
+      'emerald': const Color(0xFF00A884),
+    }.entries) {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+              S.delegate,
+            ],
+            supportedLocales: S.delegate.supportedLocales,
+            theme: ThemeAdapter.buildLight(accent.value),
+            home: Consumer(
+              builder: (context, ref, _) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  showAddressSheet(context, ref, walletProvider);
+                });
+                return const Scaffold(body: SizedBox.shrink());
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final label = find.text(
+        S.of(tester.element(find.byType(Scaffold))).g_key_wallet_c32,
+      );
+      final appButton = tester.widget<AppButton>(
+        find.ancestor(of: label, matching: find.byType(AppButton)),
+      );
+      expect(appButton.variant, AppButtonVariant.primary, reason: accent.key);
+      final filled = find.ancestor(
+        of: label,
+        matching: find.byType(FilledButton),
+      );
+      expect(filled, findsOneWidget, reason: accent.key);
+      final material = tester.widget<Material>(
+        find.descendant(of: filled, matching: find.byType(Material)).first,
+      );
+      final theme = Theme.of(tester.element(filled));
+      expect(
+        material.color,
+        AppContrast.fillForWhiteText(theme.colorScheme.primary),
+        reason: accent.key,
+      );
+      expect(
+        theme.filledButtonTheme.style?.backgroundColor?.resolve({}),
+        material.color,
+        reason: accent.key,
+      );
+      backgrounds.add(material.color);
+    }
+    expect(backgrounds.first, isNot(backgrounds.last));
     expect(tester.takeException(), isNull);
   });
 }

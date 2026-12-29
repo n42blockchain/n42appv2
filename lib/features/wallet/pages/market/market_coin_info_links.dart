@@ -103,7 +103,7 @@ Widget _buildLinkRow(
           ),
           Icon(
             Icons.arrow_forward_ios_sharp,
-            size: AppSpacing.space8,
+            size: 20,
             color: AppColorTokens.of(context).textSubtitle,
           ),
         ],
@@ -161,7 +161,7 @@ Widget _buildBrowserRows(
                 ),
                 Icon(
                   Icons.arrow_forward_ios_sharp,
-                  size: AppSpacing.space8,
+                  size: 20,
                   color: AppColorTokens.of(context).textSubtitle,
                 ),
               ],
