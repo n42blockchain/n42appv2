@@ -20,45 +20,7 @@ void main() {
   testWidgets('CHAT-E2EE renders missing keys as a neutral placeholder', (
     tester,
   ) async {
-    final missingKeyMessage = MessageEntity(
-      id: r'$missing-key',
-      roomId: '!device-test:n42',
-      senderId: '@me:n42',
-      senderName: 'Me',
-      content: '',
-      timestamp: DateTime(2026, 8, 15, 23),
-      type: MessageType.encrypted,
-      status: MessageStatus.sent,
-      isFromMe: true,
-    );
-
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: ThemeData.dark(),
-        home: Scaffold(
-          body: SafeArea(
-            child: Column(
-              children: [
-                const ListTile(
-                  title: Text('Encrypted conversation'),
-                  subtitle: Text('Device recovery state'),
-                ),
-                Expanded(
-                  child: Center(child: MessageItem(message: missingKeyMessage)),
-                ),
-                ChatInputBar(
-                  showVoiceButton: false,
-                  showEmojiButton: false,
-                  isMorePanelOpen: true,
-                  onMorePressed: () {},
-                ),
-                _attachmentPanel(),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+    await tester.pumpWidget(encryptedPlaceholderFixture());
     await tester.pump(const Duration(seconds: 2));
 
     expect(

@@ -17,6 +17,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class _StickerFixture implements IStickerRepository {
   @override
+  Stream<List<StickerPack>> watchInstalledPacks() =>
+      Stream.fromFuture(getInstalledPacks());
+
+  @override
   Future<List<StickerPack>> getInstalledPacks() async => [
     const StickerPack(
       id: 'audit',
@@ -56,12 +60,16 @@ void main() {
   }
 
   registerChatCoverageDeviceCases(capture);
+  registerChatAuditCases(capture);
+}
 
+void registerChatAuditCases(DeviceCapture capture) {
   testWidgets(
     'audit expressions, compact actions, RTL and unavailable AI on device',
     (tester) async {
       SharedPreferences.setMockInitialValues({});
       await GetIt.instance.reset();
+      addTearDown(() => GetIt.instance.reset());
       GetIt.instance.registerSingleton<IStickerRepository>(_StickerFixture());
       var selected = '';
       await tester.pumpWidget(
@@ -116,7 +124,6 @@ void main() {
       await capture(tester, 'ai-unavailable-ar');
       expect(find.byType(TextField), findsNothing);
       expect(tester.takeException(), isNull);
-      await GetIt.instance.reset();
     },
   );
 }
