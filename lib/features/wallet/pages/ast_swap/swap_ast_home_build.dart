@@ -6,8 +6,10 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
       appBar: AppBarWidget(
         text: S.of(context).g_swap_key_33,
         actions: [
+          // 44pt hit area via AppTapArea; 20dp full-bleed PNG matches the
+          // visual weight of other wallet app-bar icons.
           Center(
-            child: InkWell(
+            child: AppTapArea(
               onTap: () {
                 closeKeyboard();
                 Navigator.push(
@@ -17,36 +19,29 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
                   ),
                 );
               },
+              tooltip: S.of(context).g_key_tran_1,
               customBorder: const CircleBorder(),
-              child: Container(
-                // 44.0≈44dp 命中区（触控红线），图标视觉 AppSpacing.space12 不变
-                height: AppTouch.target,
-                width: AppTouch.target,
-                alignment: Alignment.center,
-                child: SizedBox(
-                  height: 22.0,
-                  width: 22.0,
-                  child: Image.asset(
-                    'assets/wallet/swap/record.png',
-                    color: AppColorTokens.of(context).brand,
-                  ),
+              child: SizedBox(
+                height: 20.0,
+                width: 20.0,
+                child: Image.asset(
+                  'assets/wallet/swap/record.png',
+                  color: AppColorTokens.of(context).brand,
                 ),
               ),
             ),
           ),
           Center(
-            child: InkWell(
+            child: AppTapArea(
               onTap: queryWidget,
+              tooltip: S.of(context).g_face_3,
               customBorder: const CircleBorder(),
               child: Container(
-                height: AppTouch.target,
-                width: AppTouch.target,
-                alignment: Alignment.center,
                 margin: EdgeInsets.only(right: AppSpacing.space4),
                 child: Image.asset(
                   'assets/wallet/swap/doubt.png',
                   color: AppColorTokens.of(context).brand,
-                  width: 22.0,
+                  width: 20.0,
                 ),
               ),
             ),

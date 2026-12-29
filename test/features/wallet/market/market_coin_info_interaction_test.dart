@@ -4,8 +4,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/pages/market/market_coin_info.dart';
 import 'package:n42_wallet/generated/l10n.dart';
+import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/shared/domain/entities/ohlc_point.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -62,6 +64,7 @@ void main() {
     Future<List<dynamic>> Function(String coinId, int days)? chartLoader,
     bool initiallyInWatchlist = false,
     Future<void> Function(String symbol)? onToggleWatchlist,
+    ThemeData? theme,
   }) async {
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
@@ -70,7 +73,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: ThemeData.light(),
+        theme: theme ?? ThemeData.light(),
         localizationsDelegates: const [S.delegate],
         supportedLocales: S.delegate.supportedLocales,
         home: DefaultAssetBundle(
@@ -217,6 +220,49 @@ void main() {
 
     expect(toggled, 'pengu');
     expect(find.byIcon(Icons.star_rounded), findsOneWidget);
+  });
+
+  Future<void> expectHeaderIconsUseAccent(
+    WidgetTester tester,
+    ThemeData theme,
+    Color expectedAccent,
+  ) async {
+    await openInfo(tester, {
+      'coin': 'btc',
+      'name': 'Bitcoin',
+      'price': 83628.0,
+    }, theme: theme);
+
+    final tokens = AppColorTokens.of(
+      tester.element(find.byType(MarketCoinInfo)),
+    );
+    final bell = tester.widget<Icon>(
+      find.byIcon(Icons.notifications_none_rounded),
+    );
+    final star = tester.widget<Icon>(find.byIcon(Icons.star_outline_rounded));
+    expect(tokens.brand, expectedAccent);
+    expect(bell.color, tokens.brand);
+    expect(star.color, tokens.brand);
+  }
+
+  testWidgets('header action icons follow the light theme accent color', (
+    tester,
+  ) async {
+    await expectHeaderIconsUseAccent(
+      tester,
+      ThemeAdapter.buildLight(const Color(0xFF10B981)),
+      const Color(0xFF10B981),
+    );
+  });
+
+  testWidgets('header action icons follow the dark theme accent color', (
+    tester,
+  ) async {
+    await expectHeaderIconsUseAccent(
+      tester,
+      ThemeAdapter.buildDark(const Color(0xFFF59E0B)),
+      const Color(0xFFF59E0B),
+    );
   });
 
   testWidgets('chart type toggle switches to line without errors', (

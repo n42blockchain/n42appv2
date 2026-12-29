@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:n42_chat/l10n/app_localizations.dart' as chat_l10n;
 import 'package:n42_chat/n42_chat.dart';
 import 'package:n42_wallet/core/app/app_globals.dart';
 import 'package:n42_wallet/core/config/app_config.dart';
@@ -11,7 +12,7 @@ import 'package:n42_wallet/core/providers/core_providers.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/features/browser/pages/browser_page.dart';
 import 'package:n42_wallet/features/airdrop/pages/airdrop_home_page.dart';
-import 'package:n42_wallet/features/home/chat_invite_sheet.dart';
+import 'package:n42_wallet/features/home/chat_me_entry.dart';
 import 'package:n42_wallet/features/home/setting/about_app.dart';
 import 'package:n42_wallet/features/home/setting/setting_home_page.dart';
 import 'package:n42_wallet/features/loyalty/pages/loyalty_home_page.dart';

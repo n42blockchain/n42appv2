@@ -85,7 +85,11 @@ class _PerpsPageState extends State<PerpsPage>
         actions: [
           IconButton(
             tooltip: S.of(context).g_key_bridge_refresh,
-            icon: const Icon(Icons.refresh, size: 20),
+            icon: Icon(
+              Icons.refresh,
+              size: 20,
+              color: AppColorTokens.of(context).brand,
+            ),
             onPressed: _loadData,
           ),
         ],

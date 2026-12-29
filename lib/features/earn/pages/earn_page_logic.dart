@@ -62,76 +62,9 @@ mixin EarnPageLogicMixin on ConsumerState<EarnPage> {
     return selectLoyaltyWalletAddress(wap.coinList);
   }
 
-  /// Swap 导航：底部弹出选择"买 N"
+  /// Swap 导航：唯一入口为「买 N」，直接打开 Swap to N 页，省去单选项弹层。
   void navigateToSwap(BuildContext context) {
-    final s = S.of(context);
-    showAppSheet(
-      context,
-      builder: (sheetContext) => Padding(
-        padding: EdgeInsets.all(AppSpacing.space8),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              s.g_key_earn_select_swap,
-              style: AppTypography.headline.copyWith(
-                color: AppColorTokens.of(sheetContext).textPrimary,
-              ),
-            ),
-            SizedBox(height: AppSpacing.space4),
-            _swapOptionTile(
-              sheetContext,
-              icon: Icons.currency_exchange,
-              title: s.g_key_earn_buy_n,
-              subtitle: s.g_key_earn_buy_n_desc,
-              onTap: () {
-                Navigator.pop(sheetContext);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => SwapAstHome()),
-                );
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _swapOptionTile(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    final c = AppColorTokens.of(context);
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Container(
-        width: AppSpacing.space12,
-        height: AppSpacing.space12,
-        decoration: BoxDecoration(
-          color: c.brandSubtle,
-          borderRadius: AppRadius.brMd,
-        ),
-        child: Icon(icon, color: c.brandOnTint, size: AppSpacing.space6),
-      ),
-      title: Text(
-        title,
-        style: AppTypography.body.copyWith(
-          fontWeight: FontWeight.w600,
-          color: c.textPrimary,
-        ),
-      ),
-      subtitle: Text(
-        subtitle,
-        style: AppTypography.caption.copyWith(color: c.textSecondary),
-      ),
-      trailing: Icon(Icons.chevron_right, color: c.textSecondary),
-      onTap: onTap,
-    );
+    Navigator.push(context, MaterialPageRoute(builder: (_) => SwapAstHome()));
   }
 
   void showBurnNftTip(BuildContext context) {

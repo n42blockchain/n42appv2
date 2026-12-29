@@ -5,7 +5,6 @@ import 'package:n42_wallet/features/browser/pages/browser_page.dart';
 import 'package:n42_wallet/features/home/api/version_api.dart';
 import 'package:n42_wallet/features/home/models/version_info_model.dart';
 import 'package:n42_wallet/features/home/widgets/check_version_alert.dart';
-import 'package:n42_wallet/features/home/widgets/nav_setting_item.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:flutter/material.dart';
@@ -79,7 +78,9 @@ class _AboutAppState extends State<AboutApp> {
         child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              SizedBox(height: AppSpacing.space6),
               _buildVersion(),
               if (LocalPaymentLabHost.isEnabled)
                 _buildLabRow(
@@ -106,24 +107,12 @@ class _AboutAppState extends State<AboutApp> {
                     ),
                   ),
                 ),
-              SizedBox(height: AppSpacing.space6),
-              _buildWebsiteSection(),
               SizedBox(height: AppSpacing.space8),
-              _buildSocialSection(),
+              _buildLinksSection(),
               SizedBox(height: AppSpacing.space8),
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildNavContainer({required List<Widget> children}) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-      child: AppCard(
-        padding: EdgeInsets.zero,
-        child: Column(children: children),
       ),
     );
   }
@@ -184,90 +173,168 @@ class _AboutAppState extends State<AboutApp> {
     );
   }
 
-  Widget _buildWebsiteSection() {
-    return _buildNavContainer(
+  /// Website + social channels in a compact two-column grid.
+  ///
+  /// The PNG assets already have a dark rounded tile with a white glyph, so
+  /// they must be shown un-tinted: tinting them with [AppColorTokens.brand]
+  /// turns both the tile and the glyph into the same low-contrast color.
+  Widget _buildLinksSection() {
+    final s = S.of(context);
+    final homeUrl = AppConfig.apiUrl['n42Browser'] ?? '';
+    final links = <(String, String, String)>[
+      ('w', s.g_key_m_9, homeUrl),
+      ('twitter', s.g_key_m_11, 'https://x.com/N42Blockchain'),
+      ('telegram', s.g_key_m_16, 'https://t.me/N42Blockchain'),
+      ('discord', s.g_key_m_17, 'https://discord.gg/yjDsEnDTdt'),
+      ('youtube', s.g_key_m_18, 'https://www.youtube.com/@N42Blockchain'),
+      ('reddit', s.g_key_m_14, 'https://www.reddit.com/r/N42Blockchain'),
+      ('ins', s.g_key_m_19, 'https://www.instagram.com/n42blockchain'),
+      ('tiktok', 'TikTok', 'https://www.tiktok.com/@n42blockchain'),
+      ('snapchat', 'Snapchat', 'https://www.snapchat.com/t/JMpRe83U'),
+      (
+        'linkedin',
+        'LinkedIn',
+        'https://www.linkedin.com/company/n42blockchain/about/',
+      ),
+      (
+        'whatsapp',
+        'WhatsApp',
+        'https://whatsapp.com/channel/0029Var1z8S8KMqr4FVk1K0e',
+      ),
+      ('medium', 'Medium', 'https://medium.com/p/publications/create'),
+      ('line', 'LINE', 'https://line.me/ti/p/d-KryNwume'),
+      ('bsky', 'Bluesky', 'https://bsky.app/profile/n42blockchain.bsky.social'),
+    ];
+
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < links.length; i += 2) _buildLinkRow(links, i),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLinkRow(List<(String, String, String)> links, int start) {
+    final c = AppColorTokens.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        NavSettingItem(
-          path: "assets/home/about/w.png",
-          action: S.of(context).g_key_m_9,
-          callback: () => _openBrowser(AppConfig.apiUrl['n42Browser']!),
+        Row(
+          children: [
+            Expanded(child: _buildLinkCell(links[start])),
+            if (start + 1 < links.length) ...[
+              SizedBox(
+                width: 1,
+                height: AppSpacing.space12,
+                child: ColoredBox(color: c.border),
+              ),
+              Expanded(child: _buildLinkCell(links[start + 1])),
+            ],
+          ],
         ),
+        if (start + 2 < links.length)
+          Divider(height: 1, thickness: 1, color: c.border),
       ],
     );
   }
 
-  Widget _buildSocialSection() {
-    final blueColor = AppColorTokens.of(context).brand;
-    final s = S.of(context);
-
-    final socialLinks = [
-      ("twitter", s.g_key_m_11, "https://x.com/N42Blockchain"),
-      ("telegram", s.g_key_m_16, "https://t.me/N42Blockchain"),
-      ("discord", s.g_key_m_17, "https://discord.gg/yjDsEnDTdt"),
-      ("youtube", s.g_key_m_18, "https://www.youtube.com/@N42Blockchain"),
-      ("reddit", s.g_key_m_14, "https://www.reddit.com/r/N42Blockchain"),
-      ("ins", s.g_key_m_19, "https://www.instagram.com/n42blockchain"),
-      ("tiktok", "TikTok", "https://www.tiktok.com/@n42blockchain"),
-      ("snapchat", "Snapchat", "https://www.snapchat.com/t/JMpRe83U"),
-      (
-        "linkedin",
-        "LinkedIn",
-        "https://www.linkedin.com/company/n42blockchain/about/",
-      ),
-      (
-        "whatsapp",
-        "WhatsApp",
-        "https://whatsapp.com/channel/0029Var1z8S8KMqr4FVk1K0e",
-      ),
-      ("medium", "Medium", "https://medium.com/p/publications/create"),
-      ("line", "LINE", "https://line.me/ti/p/d-KryNwume"),
-      ("bsky", "Bluesky", "https://bsky.app/profile/n42blockchain.bsky.social"),
-    ];
-
-    return _buildNavContainer(
-      children: [
-        for (final (icon, label, url) in socialLinks)
-          NavSettingItem(
-            path: "assets/home/about/$icon.png",
-            action: label,
-            callback: () => _openBrowser(url),
-            imgColor: blueColor,
+  Widget _buildLinkCell((String, String, String) link) {
+    final (icon, label, url) = link;
+    final c = AppColorTokens.of(context);
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: url.isEmpty ? null : () => _openBrowser(url),
+        child: SizedBox(
+          height: 56,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
+            child: Row(
+              children: [
+                Image.asset(
+                  'assets/home/about/$icon.png',
+                  width: 28,
+                  height: 28,
+                  fit: BoxFit.contain,
+                ),
+                SizedBox(width: AppSpacing.space4),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.bodySm.copyWith(color: c.textPrimary),
+                  ),
+                ),
+              ],
+            ),
           ),
-      ],
+        ),
+      ),
     );
   }
 
   Widget _buildVersion() {
-    return Container(
-      padding: EdgeInsets.only(
-        top: AppSpacing.space6,
-        bottom: AppSpacing.space12,
-      ),
-      child: Row(
+    final c = AppColorTokens.of(context);
+    final homeUrl = AppConfig.apiUrl['n42Browser'] ?? '';
+    return AppCard(
+      padding: EdgeInsets.all(AppSpacing.space6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Image.asset(
-            "assets/home/about/about_logo.png",
-            width: 51.0,
-            fit: BoxFit.cover,
-          ),
-          SizedBox(width: AppSpacing.space4),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Row(
             children: [
-              Text(
-                AppConfig.apiUrl['n42Browser'],
-                style: AppTypography.headline.copyWith(
-                  color: AppColorTokens.of(context).textPrimary,
+              ClipRRect(
+                borderRadius: AppRadius.brXl,
+                child: Image.asset(
+                  'assets/home/about/about_logo.png',
+                  width: 56,
+                  height: 56,
+                  fit: BoxFit.cover,
                 ),
               ),
-              SizedBox(height: AppSpacing.space2),
-              Text(
-                "v ${appVersion ?? ""}",
-                style: AppTypography.body.copyWith(
-                  color: AppColorTokens.of(context).textSecondary,
+              SizedBox(width: AppSpacing.space4),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'N42',
+                      style: AppTypography.title.copyWith(color: c.textPrimary),
+                    ),
+                    SizedBox(height: 2),
+                    if (homeUrl.isNotEmpty)
+                      AppTapArea(
+                        onTap: () => _openBrowser(homeUrl),
+                        borderRadius: AppRadius.brSm,
+                        child: Text(
+                          homeUrl,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.footnote.copyWith(
+                            color: c.brandOnTint,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
-              SizedBox(height: AppSpacing.space2),
+            ],
+          ),
+          SizedBox(height: AppSpacing.space6),
+          Row(
+            children: [
+              if (appVersion != null)
+                Text(
+                  'v $appVersion',
+                  style: AppTypography.footnote.copyWith(
+                    color: c.textSecondary,
+                  ),
+                ),
+              SizedBox(width: AppSpacing.space4),
               _buildNewVersionIndicator(),
             ],
           ),
@@ -277,18 +344,29 @@ class _AboutAppState extends State<AboutApp> {
   }
 
   Widget _buildNewVersionIndicator() {
+    final c = AppColorTokens.of(context);
     if (!findNewVersion) {
-      return Text(
-        S.of(context).g_key_v_k4,
-        style: AppTypography.bodySm.copyWith(
-          color: AppColorTokens.of(context).textSecondary,
+      return Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.space2,
+          vertical: 2,
+        ),
+        decoration: BoxDecoration(
+          color: c.success.withValues(alpha: 0.12),
+          borderRadius: AppRadius.brPill,
+        ),
+        child: Text(
+          S.of(context).g_key_v_k4,
+          style: AppTypography.caption.copyWith(
+            color: c.textOnTintOf(c.success, alpha: 0.12),
+          ),
         ),
       );
     }
 
-    // 44pt hit area around the unchanged text link (was 20pt tall).
+    // 44pt hit area around the version-update pill.
     return AppTapArea(
-      borderRadius: AppRadius.brSm,
+      borderRadius: AppRadius.brPill,
       onTap: () {
         showDialog(
           barrierDismissible: true,
@@ -302,10 +380,18 @@ class _AboutAppState extends State<AboutApp> {
           ),
         );
       },
-      child: Text(
-        "${S.of(context).g_key_v_k3}(v${versionInfo!.versionName})",
-        style: AppTypography.bodySm.copyWith(
-          color: AppColorTokens.of(context).brandOnTint,
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.space2,
+          vertical: 2,
+        ),
+        decoration: BoxDecoration(
+          color: c.brandSubtle,
+          borderRadius: AppRadius.brPill,
+        ),
+        child: Text(
+          "${S.of(context).g_key_v_k3}(v${versionInfo!.versionName})",
+          style: AppTypography.caption.copyWith(color: c.brandOnTint),
         ),
       ),
     );

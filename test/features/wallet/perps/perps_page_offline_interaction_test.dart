@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/pages/perps/perps_page.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -42,6 +43,13 @@ void main() {
     expect(find.text(S.current.g_ui_markets_count('0')), findsOneWidget);
     expect(find.textContaining('read-only'), findsNothing);
     expect(find.text(S.current.g_key_perps_read_only), findsOneWidget);
+
+    final tokens = AppColorTokens.of(tester.element(find.byType(PerpsPage)));
+    expect(
+      tester.widget<Icon>(find.byIcon(Icons.refresh)).color,
+      tokens.brand,
+      reason: 'app-bar refresh icon must follow the theme accent',
+    );
 
     await tester.tap(find.text(S.current.g_ui_positions_count('0')));
     await tester.pumpAndSettle();

@@ -1,5 +1,16 @@
 part of 'home_draw_page.dart';
 
+/// Whether the drawer should show its bottom login/logout button.
+///
+/// In a chat-only session the top account card already has a Chat badge, so a
+/// second Chat button at the bottom is redundant.
+bool shouldShowDrawerAuthButton({
+  required bool isWalletLoggedIn,
+  required bool isChatLoggedIn,
+}) {
+  return isWalletLoggedIn || !isChatLoggedIn;
+}
+
 // ── Drawer widget components ─────────────────────────────────────────────────
 
 extension on _HomeDrawPageState {
@@ -19,26 +30,27 @@ extension on _HomeDrawPageState {
     );
   }
 
-  /// Avatar and name/Matrix ID open the chat profile ("Me") page.
+  /// Avatar, name and Matrix ID open the chat "Me" tab.
+  ///
+  /// Entering through [ChatMeEntry] (chat shell + auto-select Me tab) keeps the
+  /// bottom navigation and the visible back-to-host arrow, unlike pushing
+  /// N42Chat.profileWidget() directly.
   void _openChatProfile() {
     _closeDrawer();
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => N42Chat.profileWidget()),
+      MaterialPageRoute<void>(builder: (_) => const ChatMeEntry()),
     );
   }
 
-  /// "Invite a friend" opens a shareable Chat ID / QR sheet instead of
-  /// silently routing to the message home.
+  /// "My QR Code" enters the chat shell and opens its native MyQRCodePage,
+  /// so the QR payload/style stays identical to the chat Me tab entry.
   void _openChatInvite() {
     _closeDrawer();
-    final chatUser = _chatUser ?? N42Chat.currentUser;
-    showAppSheet<void>(
+    Navigator.push(
       context,
-      builder: (_) => ChatInviteSheet(
-        displayName: chatUser?.displayName,
-        displayAvatar: chatUser?.avatarUrl,
-        chatUserId: chatUser?.userId ?? '',
+      MaterialPageRoute<void>(
+        builder: (_) => const ChatMeEntry(openMyQrCode: true),
       ),
     );
   }
@@ -192,8 +204,8 @@ extension on _HomeDrawPageState {
           SizedBox(height: AppSpacing.space4),
           AppButton(
             key: const ValueKey<String>('drawer_chat_invite'),
-            label: S.of(context).g_home_key9,
-            icon: Icons.person_add_rounded,
+            label: chat_l10n.S.of(context)?.commonMyQrCode ?? 'My QR Code',
+            icon: Icons.qr_code_2,
             onPressed: _openChatInvite,
           ),
         ],
@@ -205,8 +217,13 @@ extension on _HomeDrawPageState {
   Widget buildLoginLogoutButton(dynamic currentUser) {
     final isChatLoggedIn = N42Chat.isLoggedIn;
     final isWalletLoggedIn = currentUser != null || AppGlobals.userInfo != null;
+    if (!shouldShowDrawerAuthButton(
+      isWalletLoggedIn: isWalletLoggedIn,
+      isChatLoggedIn: isChatLoggedIn,
+    )) {
+      return const SizedBox.shrink();
+    }
     final showWalletLogout = isWalletLoggedIn;
-    final showChatEntry = !showWalletLogout && isChatLoggedIn;
     // Red label / icon on the 10% red tint: shifted to reach 4.5:1.
     final dangerOnTint = AppContrast.textOnTint(
       AppColorTokens.of(context).danger,
@@ -220,6 +237,7 @@ extension on _HomeDrawPageState {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
+          key: const ValueKey<String>('drawer_auth_button'),
           onTap: () async {
             if (showWalletLogout) {
               final res = await tipsDialog2(
@@ -270,8 +288,6 @@ extension on _HomeDrawPageState {
                   child: Text(
                     showWalletLogout
                         ? S.of(context).g_key_logout
-                        : showChatEntry
-                        ? S.of(context).g_key_squad
                         : S.of(context).g_key_login,
                     style: AppTypography.bodyStrong.copyWith(
                       color: showWalletLogout

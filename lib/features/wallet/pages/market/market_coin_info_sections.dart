@@ -131,14 +131,14 @@ Widget buildCoinInfoHeader(
             icon: alertActive
                 ? Icons.notifications_active_rounded
                 : Icons.notifications_none_rounded,
-            color: alertActive ? colors.brand : textColor,
+            color: colors.brand,
             onTap: onAlertTap,
           ),
           SizedBox(width: AppSpacing.space2),
           circleButton(
             tooltip: S.of(context).g_market_watchlist,
             icon: inWatchlist ? Icons.star_rounded : Icons.star_outline_rounded,
-            color: inWatchlist ? AppColorTokens.highlight : textColor,
+            color: inWatchlist ? AppColorTokens.highlight : colors.brand,
             onTap: onWatchlistTap,
           ),
         ],
@@ -606,9 +606,7 @@ Widget buildCoinInfoActionBar(
   return Container(
     decoration: BoxDecoration(
       color: colors.bgSurface,
-      border: Border(
-        top: BorderSide(color: colors.brandSubtle, width: 0.5),
-      ),
+      border: Border(top: BorderSide(color: colors.brandSubtle, width: 0.5)),
     ),
     padding: EdgeInsets.symmetric(
       horizontal: AppSpacing.space8,

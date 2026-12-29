@@ -371,7 +371,7 @@ class _GasTrackerPageState extends State<GasTrackerPage> {
           IconButton(
             icon: Icon(
               Icons.notifications_outlined,
-              color: AppColorTokens.of(context).textPrimary,
+              color: AppColorTokens.of(context).brand,
               size: 22.0,
             ),
             tooltip: S.of(context).g_key_gas_alert,

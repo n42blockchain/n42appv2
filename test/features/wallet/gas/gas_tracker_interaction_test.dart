@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/pages/gas/gas_tracker_page.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -179,5 +180,21 @@ void main() {
       isTrue,
       reason: 'threshold input should receive focus on tap',
     );
+  });
+
+  testWidgets('app-bar alert button uses the theme brand color', (
+    tester,
+  ) async {
+    await openTracker(tester);
+
+    final bell = find.descendant(
+      of: find.byWidgetPredicate((w) => w is AppBar),
+      matching: find.byIcon(Icons.notifications_outlined),
+    );
+    final icon = tester.widget<Icon>(bell);
+    final tokens = AppColorTokens.of(
+      tester.element(find.byType(GasTrackerPage)),
+    );
+    expect(icon.color, tokens.brand);
   });
 }

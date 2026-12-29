@@ -95,8 +95,8 @@ class AppDialog extends StatelessWidget {
     final c = AppColorTokens.of(context);
     final icon = titleIcon ?? (danger ? Icons.warning_amber_rounded : null);
     final iconColor = danger ? c.danger : c.brand;
-    final confirmColor = danger ? c.dangerFill : c.brand;
-    final confirmForeground = danger ? Colors.white : c.brandOnTintAt(0);
+    final confirmColor = danger ? c.dangerFill : c.brandFill;
+    final confirmForeground = danger ? Colors.white : c.onBrandFill;
     final buttonShape = RoundedRectangleBorder(borderRadius: AppRadius.brLg);
 
     // Use a Material dialog on every platform: AlertDialog.adaptive turns into
