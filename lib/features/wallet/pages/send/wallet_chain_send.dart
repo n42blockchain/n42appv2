@@ -188,6 +188,16 @@ class _WalletChainSendState extends ConsumerState<WalletChainSend>
 
   Future<void> _openGasSettings() async {
     if (gasEstimate == null) return;
+    if (isN42Native &&
+        toTextEditingController.text.trim().isNotEmpty &&
+        valueTextEditingController.text.isNotEmpty &&
+        valueTextEditingController.text != '0') {
+      amountCheck(includeFee: false);
+      if (amountErrorMessage.isNotEmpty) return;
+      final estimated = await estimateGasEthLocal();
+      if (!mounted || estimated != true) return;
+      amountCheck();
+    }
     final result = await Navigator.push<GasEstimateModel>(
       context,
       MaterialPageRoute(
