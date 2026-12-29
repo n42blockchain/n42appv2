@@ -55,6 +55,18 @@ class QualityGateTest(unittest.TestCase):
         self.assertEqual((result['tests_passed'], result['skipped']), (1, 1))
         self.assertTrue(result['passed'])
 
+    def test_sqlcipher_negative_test_diagnostics_are_not_reporter_events(self):
+        prefix = 'Shell: 2026-12-28 13:16:13.277: ERROR CORE '
+        for message in ['sqlcipher_page_cipher: hmac check failed for pgno=1',
+                        'sqlite3Codec: error decrypting page 1 data: 1',
+                        'sqlcipher_codec_ctx_set_error: 1 lock=0']:
+            self.path.write_text(prefix + message + '\n{"type":"testDone","testID":1,"result":"success"}\n'
+                                 '{"type":"done","success":true}\n')
+            self.assertTrue(quality_gate.test_result(self.path)['passed'])
+        self.path.write_text(prefix + 'unexpected failure\n')
+        with self.assertRaises(ValueError):
+            quality_gate.test_result(self.path)
+
     def test_blank_report_lines_are_allowed_but_malformed_events_are_not(self):
         self.path.write_text('\n{"type":"testDone","testID":1,"result":"success"}\n'
                              '\n{"type":"done","success":true}\n')
