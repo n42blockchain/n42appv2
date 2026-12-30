@@ -56,6 +56,25 @@ void main() {
       },
     );
 
+    test(
+      'importFromKeystore rejects an address without a usable key',
+      () async {
+        for (final value in [null, '', '  ', 42]) {
+          messenger.setMockMethodCallHandler(channel, (_) async {
+            return {'address': 'address', 'privateKey': value};
+          });
+          await expectLater(
+            WalletKeyManager(Trustdart()).importFromKeystore(
+              keyStore: '{}',
+              coin: 'ETH',
+              passphrase: 'password',
+            ),
+            throwsA(isA<WalletException>()),
+          );
+        }
+      },
+    );
+
     test('getKeyPair rejects malformed native payloads', () async {
       messenger.setMockMethodCallHandler(channel, (call) async {
         if (call.method == 'getPrivateKeyAndPublicKey') {
