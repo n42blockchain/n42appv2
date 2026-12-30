@@ -39,7 +39,11 @@ final class BatchScheduler<T> {
   Duration get _spread => Duration(milliseconds: _jitter());
 
   void add(T value) {
-    if (_closed || _items.length >= 200) return;
+    if (_closed) return;
+    // Do not drop the first fresh event behind an expired background queue.
+    // Never prune an in-flight prefix until its acknowledgement arrives.
+    if (_items.length >= 200 && !_busy) _expire(_clock());
+    if (_items.length >= 200) return;
     _items.add((at: _clock(), sample: (id: _id++, value: value)));
     _schedule();
   }
@@ -65,10 +69,7 @@ final class BatchScheduler<T> {
     _items.clear();
   }
 
-  void _schedule() {
-    if (_closed || _busy) return;
-    _timer?.cancel();
-    final now = _clock();
+  void _expire(Duration now) {
     _items.removeWhere((item) => now - item.at >= const Duration(minutes: 15));
     if (_items.isEmpty ||
         (_retryThrough != null && _items.first.sample.id > _retryThrough!)) {
@@ -76,6 +77,13 @@ final class BatchScheduler<T> {
       _retryAt = null;
       _retryThrough = null;
     }
+  }
+
+  void _schedule() {
+    if (_closed || _busy) return;
+    _timer?.cancel();
+    final now = _clock();
+    _expire(now);
     if (_items.isEmpty) {
       _fullAt = null;
       _tail = false;

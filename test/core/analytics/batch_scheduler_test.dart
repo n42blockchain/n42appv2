@@ -180,4 +180,23 @@ void main() {
       expect(q.pending, isEmpty);
     });
   });
+
+  test('expired full queue makes room for the first new background event', () {
+    fakeAsync((t) {
+      final sent = <int>[];
+      final q = BatchScheduler<int>((batch) {
+        sent.addAll(batch.map((e) => e.value));
+        return true;
+      }, now: () => t.elapsed);
+      q.pause();
+      for (var i = 0; i < 200; i++) {
+        q.add(i);
+      }
+      t.elapse(const Duration(minutes: 15));
+      q.add(201);
+      q.resume();
+      t.elapse(second * 6);
+      expect(sent, [201]);
+    });
+  });
 }
