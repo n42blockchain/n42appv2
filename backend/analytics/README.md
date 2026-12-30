@@ -63,14 +63,16 @@ wallet2 的后台单独发布在 /opt/n42-wallet/management，统计接收端仍
 
 [管理配置](ops/management.yaml) 仅给后台挂载独立的 viewer 文件。令牌至少 32 个 ASCII 字符，使用不同的随机值。节点上文件仅容器 UID 65532 可读，父目录仅 root 可进入。轮换时原子替换目标文件并强制重建后台，验证旧令牌 401、新令牌 200。撤权在重建后生效，已下载的数据不会被收回。只读角色可以查看汇总和服务状态，不能查操作记录、导入、暂停、恢复或清空。
 
-服务检查在后台启动后运行，每轮结束等待 300 秒。仅请求固定的四个公网地址，不携带后台凭据或用户数据。页面刷新只读取最新快照，超过 10 分钟标记过期。关闭管理配置时默认不启动检查，也不提供固定只读令牌。演示数据不包含生产状态。
+服务检查在后台启动后运行，每轮结束等待 300 秒。仅请求固定的六个公网地址，不携带后台凭据或用户数据。页面刷新只读取最新快照，超过 10 分钟标记过期。关闭管理配置时默认不启动检查，也不提供固定只读令牌。演示数据不包含生产状态。
+
+2026-12-31 管理后台 32493f19b 增加 N42 ID 渠道配置和 LiveKit 空请求检查。旧管理版本 4388d0c18 保留在 releases 目录。如需恢复上一版，进入该目录，将第一条命令的 N42_TAG 改为 4388d0c18，健康检查通过后将 management 链接指回此目录。
 
 在服务器上按已构建的镜像版本选择下面一条命令。切换后核对后台健康和原接收端容器 ID。
 
 ```sh
 # 启用管理配置或轮换令牌后重建
 cd /opt/n42-wallet/management
-sudo env DOCKER_API_VERSION=1.43 N42_CONFIG=/etc/n42-wallet N42_TAG=4388d0c18 docker-compose -f backend/compose.yaml -f backend/analytics/ops/management.yaml up -d --no-deps --no-build --force-recreate --wait dashboard
+sudo env DOCKER_API_VERSION=1.43 N42_CONFIG=/etc/n42-wallet N42_TAG=32493f19b docker-compose -f backend/compose.yaml -f backend/analytics/ops/management.yaml up -d --no-deps --no-build --force-recreate --wait dashboard
 
 # 仅在回滚时执行，回到原单管理员后台
 cd /opt/n42-wallet/current

@@ -134,3 +134,10 @@ python3 -B scripts/wallet_service_check.py
 - [x] 钱包与 Swap 相关 Flutter 测试通过 95 项。客户端源代码已合并，尚未分发移动构建。
 - [x] 00:55 提交 72b34e27e 修复 Swap 新订单空交易哈希读取、重复提交和终态覆盖。独立 PostgreSQL 16 复现后验证通过。在 backend/swap 用指向一次性空库的 SWAP_TEST_DSN 运行 go test -count=1 ./db ./handlers。公网仍只启用新版代币目录。
 - [ ] 链上模式仍需核对合约、中继及用户绑定。Swap 交易接口、社交登录、AI 实际推理和 RTC 通话尚未完成生产端到端验收。
+
+## 9. 管理后台、AI 代理与 Swap · 2026-12-31
+
+- [x] 32493f19b 已在 wallet2 单独更新管理后台。统计接收容器 ID 未变。六项线上结果为 AI 401、Matrix 发现 200、积分 401、Swap 目录 200、LiveKit 空请求 400 且 M_BAD_JSON、社交渠道配置 200。页面按五分钟周期更新，十分钟未更新提示过期。
+- [x] cb5b38f42 收紧 AI 消息字段并及时关闭数据库连接和 HTTP 错误响应。21 项测试通过，包含双账号额度、并发、重启、供应商异常。开启 ResourceWarning 复测无资源告警。
+- [x] 3180bc540 和 0fb7fd073 修复 Swap 重启恢复、交易回执和报价归属。独立 PostgreSQL、模拟 JSON-RPC、Go 测试、monitor 竞态检查和 114 项 Flutter 测试通过。
+- [ ] 现有钱包网关与 wallet2 未运行 n42-ai。需确认 m.si46.world 的受管部署位置，保留原额度库再升级。未验证真实模型、第三方登录、双端媒体流或公网交易。管理后台的匿名检查仅覆盖上面列明的接口契约。
