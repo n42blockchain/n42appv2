@@ -10,21 +10,31 @@ void main() {
     final metrics = LocalAnalytics.instance;
     addTearDown(metrics.reset);
     await tester.pumpWidget(const MaterialApp(home: LocalDiagnostics()));
+    // On a cold Android launch the first frame can precede viewport metrics.
+    final switches = find.byType(SwitchListTile);
+    for (var i = 0; i < 50 && switches.evaluate().length != 2; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.pumpAndSettle();
+    expect(switches, findsNWidgets(2));
     expect(metrics.enabled, isFalse);
     expect(ChatQuality.enabled, isFalse);
-    await tester.tap(find.byType(SwitchListTile).first);
+    await tester.ensureVisible(switches.first);
+    await tester.tap(switches.first);
     await tester.pumpAndSettle();
     expect(metrics.enabled, isTrue);
     expect(ChatQuality.enabled, isFalse);
     metrics.start(ProductMetric.txSubmit)(ProductResult.unknown);
-    await tester.tap(find.byType(SwitchListTile).last);
+    await tester.ensureVisible(switches.last);
+    await tester.tap(switches.last);
     await tester.pumpAndSettle();
     ChatQuality.start(ChatMetric.sync)(ChatOutcome.timeout);
     await tester.tap(find.byIcon(Icons.refresh));
     await tester.pumpAndSettle();
     expect(find.textContaining('tx_submit'), findsOneWidget);
     expect(find.textContaining('chat_sync'), findsOneWidget);
-    await tester.tap(find.byType(SwitchListTile).first);
+    await tester.ensureVisible(switches.first);
+    await tester.tap(switches.first);
     await tester.pumpAndSettle();
     expect(metrics.snapshot, isEmpty);
     expect(ChatQuality.snapshot, isNotEmpty);
