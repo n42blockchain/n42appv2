@@ -5,10 +5,12 @@ from contextlib import closing
 import datetime
 import http.server
 import json
+import math
 import os
 import sqlite3
 import sys
 import threading
+import time
 import urllib.error
 import urllib.request
 
@@ -28,6 +30,8 @@ class Gateway:
         self.homeserver, self.upstream = homeserver.rstrip('/'), upstream
         self.user_daily, self.total_daily = user_daily, total_daily
         self.minute_limit = minute_limit
+        self.cooldown = {}
+        self.cooldown_lock = threading.Lock()
         self.slots = threading.BoundedSemaphore(4)
         self.opener = urllib.request.build_opener(NoRedirect)
         with closing(sqlite3.connect(database)) as db, db:
@@ -58,6 +62,19 @@ class Gateway:
                 raise ValueError('Response too large')
             return json.loads(body)
 
+    def throttle(self, image, headers=None):
+        with self.cooldown_lock:
+            now = time.monotonic()
+            until = self.cooldown.get(image, 0)
+            if headers is not None:
+                raw = headers.get('Retry-After', '')
+                delay = int(raw) if raw.isascii() and raw.isdigit() and len(raw) <= 6 else 60
+                until = max(until, now + min(300, max(1, delay)))
+                self.cooldown[image] = until
+            if until > now:
+                return 429, {'error': {'code': 'provider_busy', 'retry_after': math.ceil(until-now),
+                                       'message': 'AI temporarily unavailable'}}
+
     def complete(self, token, payload):
         try:
             identity = self.request(self.homeserver + '/_matrix/client/v3/account/whoami', token)
@@ -69,6 +86,11 @@ class Gateway:
             return (401 if error.code in (401, 403) else 503), {'error': {'message': 'Authentication unavailable'}}
         except Exception:
             return 503, {'error': {'message': 'Authentication unavailable'}}
+        image = any(part['type'] == 'image_url' for msg in payload['messages']
+                    if isinstance(msg['content'], list) for part in msg['content'])
+        limited = self.throttle(image)
+        if limited:
+            return limited
         if not self.slots.acquire(blocking=False):
             return 429, {'error': {'message': 'Please retry later'}}
         try:
@@ -87,7 +109,9 @@ class Gateway:
             return 200, {'choices': [{'message': {'role': 'assistant', 'content': content}}]}
         except urllib.error.HTTPError as error:
             error.close()
-            return (429 if error.code == 429 else 503), {'error': {'message': 'AI temporarily unavailable'}}
+            if error.code == 429:
+                return self.throttle(image, error.headers or {})
+            return 503, {'error': {'message': 'AI temporarily unavailable'}}
         except Exception:
             return 503, {'error': {'message': 'AI temporarily unavailable'}}
         finally:
@@ -158,6 +182,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header('Content-Type', 'application/json')
         self.send_header('Cache-Control', 'no-store')
+        if status == 429 and 'retry_after' in body['error']:
+            self.send_header('Retry-After', str(body['error']['retry_after']))
         self.send_header('Content-Length', str(len(data)))
         self.end_headers()
         self.wfile.write(data)

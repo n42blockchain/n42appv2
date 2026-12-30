@@ -7,7 +7,7 @@ import json
 import threading
 import tempfile
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 import urllib.error
 import urllib.request
 from server import Gateway, Handler, NoRedirect, valid_payload
@@ -198,6 +198,24 @@ class GatewayTests(unittest.TestCase):
                 self.assertEqual(response['error']['message'], 'AI temporarily unavailable')
                 self.assertTrue(self.gateway.slots.acquire(blocking=False))
                 self.gateway.slots.release()
+
+    def test_image_throttle_preserves_text_and_does_not_spend_another_slot(self):
+        image = {'messages': [{'role': 'user', 'content': [
+            {'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,/9j/'}}]}]}
+        identity = {'user_id': '@a:example'}
+        error = urllib.error.HTTPError('https://ai.example', 429, 'private', {'Retry-After': '70'}, None)
+        ok = {'choices': [{'message': {'content': 'ok'}}]}
+        self.gateway.user_daily = 3
+        self.gateway.request = Mock(side_effect=[identity, error, identity, identity, ok, identity, ok])
+        with patch('time.monotonic', return_value=100) as now:
+            status, body = self.gateway.complete('one', image)
+            self.assertEqual(status, 429)
+            self.assertEqual(body['error']['retry_after'], 70)
+            now.return_value = 115
+            self.assertEqual(self.gateway.complete('two', image)[1]['error']['retry_after'], 55)
+            self.assertEqual(self.gateway.complete('one', self.payload)[0], 200)
+            now.return_value = 171
+            self.assertEqual(self.gateway.complete('one', image)[0], 200)
 
     def test_upstream_rate_limit_is_reported_without_upstream_details(self):
         error = urllib.error.HTTPError('https://ai.example', 429, 'secret', {}, None)
