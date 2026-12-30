@@ -12,19 +12,19 @@ import '../../helpers/widget_test_helpers.dart';
 
 void main() {
   testWidgets(
-    'count only new confirmed redemptions in the same opt-in window',
+    'classify new redemptions by confirmation status in the same opt-in window',
     (tester) async {
       final metrics = LocalAnalytics.instance..enabled = true;
       addTearDown(metrics.reset);
       var used = 5;
       final entries = <Map<String, Object>>[];
-      void add(String action) {
+      void add(String action, {bool status = true}) {
         used += 5;
         entries.insert(0, {
           'id': 'synthetic-$used',
           'points': 5,
           'action': action,
-          'status': 'completed',
+          if (status) 'status': 'completed',
           'created_at': DateTime.utc(2026, 1, 1, 0, used).toIso8601String(),
         });
       }
@@ -68,6 +68,14 @@ void main() {
       expect(metrics.snapshot.values.single, 1);
       expect(metrics.pendingCount, 0);
       expect(metrics.snapshot.toString(), isNot(contains('synthetic')));
+      add('redeem', status: false);
+      await refresh();
+      await refresh();
+      expect(
+        metrics.snapshot.keys.map((key) => key.$2),
+        unorderedEquals([ProductResult.success, ProductResult.unknown]),
+      );
+      expect(metrics.snapshot.values, everyElement(1));
       metrics.reset();
       metrics.enabled = true;
       add('redeem');

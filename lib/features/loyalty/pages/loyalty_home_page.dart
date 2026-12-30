@@ -72,10 +72,9 @@ class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
     try {
       final snapshot = await _service.load(widget.walletAddress);
       if (!mounted || generation != _loadGeneration) return;
-      if (previous != null &&
-          finish != null &&
-          _hasNewRedemption(previous, snapshot)) {
-        finish(ProductResult.success);
+      if (previous != null && finish != null) {
+        final result = _redemptionOutcome(previous, snapshot);
+        if (result != null) finish(result);
       }
       _baseline = capture;
       setState(() => _snapshot = snapshot);
@@ -90,30 +89,36 @@ class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
     }
   }
 
-  // Count a refresh with confirmed new redemption activity, never an inferred
+  // Count a refresh with new redemption activity, never an inferred
   // expense. IDs stay in the existing page model and never enter analytics.
-  bool _hasNewRedemption(LoyaltySnapshot before, LoyaltySnapshot after) {
+  ProductResult? _redemptionOutcome(
+    LoyaltySnapshot before,
+    LoyaltySnapshot after,
+  ) {
     if (before.failedSections.contains('/history') ||
         after.failedSections.contains('/history') ||
         before.history.isEmpty) {
-      return false;
+      return null;
     }
     final delta = after.account.usedPoints - before.account.usedPoints;
-    if (delta <= 0) return false;
+    if (delta <= 0) return null;
     final latest = before.history
         .map((e) => e.createdAt)
         .whereType<DateTime>()
         .fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a);
-    if (latest == null) return false;
-    return after.history.any(
-      (entry) =>
-          entry.isConfirmedRedemption &&
-          entry.points < 0 &&
+    if (latest == null) return null;
+    ProductResult? outcome;
+    for (final entry in after.history) {
+      if (entry.points < 0 &&
           -entry.points <= delta &&
           entry.id.isNotEmpty &&
           entry.createdAt?.isAfter(latest) == true &&
-          before.history.every((old) => old.id != entry.id),
-    );
+          before.history.every((old) => old.id != entry.id)) {
+        if (entry.isConfirmedRedemption) return ProductResult.success;
+        if (entry.isUnconfirmedRedemption) outcome = ProductResult.unknown;
+      }
+    }
+    return outcome;
   }
 
   Future<void> _checkIn() async {
