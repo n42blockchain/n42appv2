@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart'
     show currentUserProvider;
 import 'package:n42_wallet/features/wallet/pages/dex_swap/dex_execution_guard.dart';
@@ -310,6 +311,7 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
     );
     setState(() => _quoteLoad = Load.loading);
 
+    final finish = LocalAnalytics.instance.start(ProductMetric.swapQuote);
     final MessageModel res = await _dexApi.getQuote(
       chain: _chain,
       tokenIn: _tokenIn!.address,
@@ -321,10 +323,12 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
     if (!mounted ||
         requestId != _quoteRequestId ||
         accountKey != _executionKey) {
+      finish(ProductResult.cancelled);
       return;
     }
 
     if (res.error) {
+      finish(ProductResult.failed);
       setState(() {
         _quoteLoad = Load.finish;
         _quoteFailed = true;
@@ -355,6 +359,7 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
         amountIn: amountWei,
       );
     } catch (_) {
+      finish(ProductResult.failed);
       setState(() {
         _quoteLoad = Load.finish;
         _quoteFailed = true;
@@ -368,6 +373,7 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
     if (!mounted ||
         requestId != _quoteRequestId ||
         accountKey != _executionKey) {
+      finish(ProductResult.cancelled);
       return;
     }
 
@@ -378,6 +384,11 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
       _quoteExpiresAt = expiresAt;
       _needsApproval = needsApprove;
     });
+    finish(
+      DateTime.now().isBefore(expiresAt)
+          ? ProductResult.success
+          : ProductResult.unknown,
+    );
     _quoteSecsLeft.value = kDexQuoteTtlSeconds;
     _startExpiryTimer(amountHuman);
   }
@@ -644,13 +655,15 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
         !_assertExecutableAccount()) {
       return;
     }
+    final finish = LocalAnalytics.instance.start(ProductMetric.swap);
     try {
-      await _swap(confirmedQuote);
+      await _swap(confirmedQuote, finish);
     } catch (e) {
       if (mounted) {
         setState(() => _errorMsg = S.of(context).g_dex_execution_invalid);
       }
     } finally {
+      finish(ProductResult.unknown);
       if (mounted) {
         setState(() => _swapLoad = Load.finish);
         if (_quote != null) _startExpiryTimer(_amountCtrl.text.trim());
@@ -658,7 +671,10 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
     }
   }
 
-  Future<void> _swap(DexQuoteModel confirmedQuote) async {
+  Future<void> _swap(
+    DexQuoteModel confirmedQuote,
+    CompleteMetric finish,
+  ) async {
     if (!mounted || _swapLoad == Load.loading || _approveLoad == Load.loading) {
       return;
     }
@@ -752,6 +768,8 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
       }
       txHash = swapResult.txHash ?? '';
     }
+    // A hash acknowledges submission, not execution or settlement.
+    if (txHash.isNotEmpty) finish(ProductResult.pending);
     // A broadcast quote must never become executable again if recording fails.
     if (mounted && identical(_quote, q)) {
       _clearQuote();

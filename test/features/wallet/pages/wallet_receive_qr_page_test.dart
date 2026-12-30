@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_receive_qr.dart';
@@ -60,6 +61,8 @@ void main() {
   testWidgets('shows the whole address and copies it unchanged', (
     tester,
   ) async {
+    final metrics = LocalAnalytics.instance..enabled = true;
+    addTearDown(metrics.reset);
     String? copied;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
@@ -82,11 +85,18 @@ void main() {
     await tester.pump();
     expect(copied, _address);
     await tester.pumpAndSettle(const Duration(seconds: 2));
+    metrics.pause();
+    expect(metrics.snapshot.keys.map((k) => (k.$1.name, k.$2.name)), [
+      ('receive', 'success'),
+    ]);
+    metrics.reset();
   });
 
   testWidgets('without an address: reason, retry and nothing to copy', (
     tester,
   ) async {
+    final metrics = LocalAnalytics.instance..enabled = true;
+    addTearDown(metrics.reset);
     await open(tester, _coin(address: ''));
     expect(find.byType(QrImageView), findsNothing);
     expect(find.text(S.current.g_key_retry), findsOneWidget);
@@ -94,5 +104,10 @@ void main() {
       find.widgetWithText(AppButton, S.current.g_key_119),
     );
     expect(copy.onPressed, isNull);
+    metrics.pause();
+    expect(metrics.snapshot.keys.map((k) => (k.$1.name, k.$2.name)), [
+      ('receive', 'failed'),
+    ]);
+    metrics.reset();
   });
 }

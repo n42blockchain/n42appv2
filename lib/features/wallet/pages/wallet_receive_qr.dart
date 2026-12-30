@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -216,8 +217,19 @@ class _WalletReceiveQrState extends ConsumerState<WalletReceiveQr> {
   @override
   void initState() {
     super.initState();
+    final finish = LocalAnalytics.instance.start(ProductMetric.receive);
     _initData();
-    _hydrateMissingAddress();
+    _hydrateMissingAddress().then((_) {
+      if (!mounted || !identical(_selectedChainModel, widget.chainCoinModel)) {
+        finish(ProductResult.cancelled);
+        return;
+      }
+      finish(
+        address.isNotEmpty && qrData.isNotEmpty
+            ? ProductResult.success
+            : ProductResult.failed,
+      );
+    });
     amountCtrl.addListener(_onAmountChanged);
   }
 

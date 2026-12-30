@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart';
 import 'package:n42_wallet/features/wallet/api/sender/chain_sender.dart';
 import 'package:n42_wallet/features/wallet/api/dex_swap_api.dart';
@@ -212,6 +213,8 @@ void main() {
   testWidgets(
     'EOA execution sends exact wei, selected derivation path and records the order',
     (tester) async {
+      final metrics = LocalAnalytics.instance..enabled = true;
+      addTearDown(metrics.reset);
       final f = _Fixture();
       f.coin.pathIndex = 3;
       f.sender.result = () async => const SendResult.ok('0xbroadcast');
@@ -231,6 +234,12 @@ void main() {
       expect(f.buttons(tester).quote, isNull);
       expect(find.text(S.current.g_key_dex_swap_success), findsOneWidget);
       await f.dispose(tester);
+      metrics.pause();
+      expect(metrics.snapshot.keys.map((k) => (k.$1.name, k.$2.name)), [
+        ('swapQuote', 'success'),
+        ('swap', 'pending'),
+      ]);
+      metrics.reset();
     },
   );
 
