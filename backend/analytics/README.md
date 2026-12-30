@@ -65,11 +65,17 @@ wallet2 的后台单独发布在 /opt/n42-wallet/management，统计接收端仍
 
 只读人员不能查审计或管理报告。清空报告需要两名不同管理员在 300 秒内申请和批准。现有 legacy-admin 与 legacy-viewer 保留原访问权限，禁止参与清空。正式启用清空前须分配两名独立管理员。不得在生产库测试清空。
 
-后台每轮结束等待 300 秒，再检查七项固定公网接口，包括 Swap 目录和匿名历史拒绝。超过 10 分钟标记过期。后台不携带管理令牌或用户数据访问业务服务。
+后台每轮结束等待 300 秒，再检查八项固定公网接口，包括 Swap 目录和匿名历史拒绝。超过 10 分钟标记过期。后台不携带管理令牌或用户数据访问业务服务。
 
 ```sh
 cd /opt/n42-wallet/management
-sudo env DOCKER_API_VERSION=1.43 N42_CONFIG=/etc/n42-wallet N42_TAG=66578dcd2 docker-compose -f backend/compose.yaml -f backend/analytics/ops/management.yaml -f backend/analytics/ops/operators.yaml up -d --no-deps --no-build --force-recreate --wait dashboard
+sudo env DOCKER_API_VERSION=1.43 N42_CONFIG=/etc/n42-wallet N42_TAG=6852a2086 docker-compose -f backend/compose.yaml -f backend/analytics/ops/management.yaml -f backend/analytics/ops/operators.yaml up -d --no-deps --no-build --force-recreate --wait dashboard
 ```
 
-切换后检查后台健康、角色隔离和原接收端容器 ID。上一版本 32493f19b 仅有共享角色，缺少人员撤权和双人审批。回滚前先限制管理访问并轮换共享凭据，防止已撤权凭据恢复。进入旧版本目录，将上面命令的标签改为旧版本并去掉 operators.yaml 参数。验证后再切换 management 链接。
+切换后检查后台健康、角色隔离和原接收端容器 ID。回滚至 e532c0650 时进入对应 releases 目录，替换上面的标签，保留两份管理配置。旧版检查七项，不含群积分。32493f19b 缺少人员撤权和双人审批，不能直接恢复旧共享凭据。
+
+服务状态页同时展示十个客户端流程的近七日样本、成功占比、失败和超时数及耗时 P95 所在档。分母包含取消、未知和待确认，缺数据时显示横线。这些数据来自已授权的匿名报告，不能用于核算计费、交易最终性或个人活动。
+
+### 人员管理
+
+在 wallet2 当前 management 目录运行 `sudo python3 -B -m backend.analytics.operators 个人代号 viewer`。仅在标准输入提供一行 SHA-256 小写十六进制摘要。管理员使用 admin。为每位人员单独生成高强度随机令牌，使用受控渠道交付，原文不得放入命令参数和日志。同名更新会撤销旧摘要。使用 revoke 替代角色可直接撤权，无需输入。工具拒绝复用摘要或移除最后一名管理员。操作后核对新旧令牌权限，清空需两名不同个人管理员。

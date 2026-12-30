@@ -56,3 +56,13 @@ returned 401. Two temporary Matrix accounts received nonempty completions
 for synthetic prompts and were deactivated. For rollback, restore
 /opt/n42-ai/server.py.before-cb5b38f42 atomically as server.py and restart
 only n42-ai.service. Keep the current quota database.
+
+## Provider throttling (2026-12-31)
+
+Release 46d45d5c7 supersedes cb5b38f42. A provider 429 starts a short
+in-memory cooldown for image or text requests separately. Use numeric
+Retry-After seconds (1–300), otherwise 60 seconds. During that interval
+the gateway authenticates the caller, returns 429 with Retry-After and
+does not reserve another quota slot or call the provider. Already running
+calls still count. A restart clears the cooldown but preserves SQLite usage.
+The rollback file is /opt/n42-ai/server.py.before-46d45d5c7.
