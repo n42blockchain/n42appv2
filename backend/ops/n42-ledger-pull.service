@@ -1,0 +1,15 @@
+[Unit]
+Description=Verify and store the encrypted N42 wallet ledger snapshot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/n42-pull-ledgers
+TimeoutStartSec=15min
+ProtectSystem=strict
+ReadWritePaths=/var/backups/n42-ledgers-encrypted
+ProtectHome=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+UMask=0077
