@@ -48,7 +48,7 @@ Widget buildLinksSection(
 
   return Container(
     margin: EdgeInsets.only(
-      top: AppSpacing.space6,
+      top: AppSpacing.space12,
       left: AppSpacing.space8,
       right: AppSpacing.space8,
     ),
@@ -65,8 +65,6 @@ Widget buildLinksSection(
           child: Column(
             children: [
               ...links.map((item) => _buildLinkRow(context, item, openUrl)),
-              if (links.isNotEmpty && browsers.isNotEmpty)
-                coinInfoDivider(context),
               _buildBrowserRows(context, browsers, openUrl),
             ],
           ),
@@ -102,9 +100,9 @@ Widget _buildLinkRow(
             ),
           ),
           Icon(
-            Icons.arrow_forward_ios_sharp,
+            Icons.chevron_right_rounded,
             size: 20,
-            color: AppColorTokens.of(context).textSubtitle,
+            color: AppColorTokens.of(context).textSecondary,
           ),
         ],
       ),
@@ -160,9 +158,9 @@ Widget _buildBrowserRows(
                   ),
                 ),
                 Icon(
-                  Icons.arrow_forward_ios_sharp,
+                  Icons.chevron_right_rounded,
                   size: 20,
-                  color: AppColorTokens.of(context).textSubtitle,
+                  color: AppColorTokens.of(context).textSecondary,
                 ),
               ],
             ),

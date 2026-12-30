@@ -97,21 +97,3 @@ List<String> extractValidatedHttpUrls(dynamic raw) {
 String extractPrimaryWebsite(Map links) {
   return extractValidatedHttpUrls(links['homepage']).firstOrNull ?? '';
 }
-
-// ─── layout helpers ────────────────────────────────────────────────────────
-
-/// Inserts a themed divider between every adjacent pair of items.
-List<Widget> withDividers(BuildContext context, List<Widget> items) {
-  final result = <Widget>[];
-  for (var i = 0; i < items.length; i++) {
-    if (i > 0) result.add(coinInfoDivider(context));
-    result.add(items[i]);
-  }
-  return result;
-}
-
-Widget coinInfoDivider(BuildContext context) => Divider(
-  height: 0.5,
-  thickness: 0.5,
-  color: AppColorTokens.of(context).textSubtitle.withValues(alpha: 0.15),
-);

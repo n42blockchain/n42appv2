@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/pages/aa/paymaster_select_page.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/paymaster_option_card.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
 class _PaymasterHost extends StatefulWidget {
@@ -72,7 +73,7 @@ void main() {
       ),
     );
     expect(requests, [(1, 'ETH')]);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(SectionSkeleton), findsOneWidget);
 
     await tester.tap(find.text('Switch chain'));
     await tester.pump();

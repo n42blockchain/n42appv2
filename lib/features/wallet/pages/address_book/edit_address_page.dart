@@ -5,6 +5,7 @@ import 'package:n42_wallet/features/component/pages/scan_page.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/core/utils/event_bus.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/wallet/widgets/wallet_flow_widgets.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/api/address_book_api.dart';
 import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
@@ -14,12 +15,9 @@ import 'package:n42_wallet/features/wallet/pages/address_book/address_book_input
 import 'package:n42_wallet/features/wallet/pages/address_book/choose_coins_page.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
-import 'package:n42_wallet/features/widgets/container_widget.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart';
-import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter/services.dart';
 
 class EditAddressPage extends ConsumerStatefulWidget {
   final AddressBookModel info;
@@ -43,7 +41,6 @@ class _EditAddressPageState extends ConsumerState<EditAddressPage> {
   String coinName = 'BTC';
   String coinType = 'BTC';
   String coinIcon = '';
-  bool editStatus = true;
 
   /// True while the save request is in flight (blocks double taps).
   bool _saving = false;
@@ -51,13 +48,6 @@ class _EditAddressPageState extends ConsumerState<EditAddressPage> {
   /// True while the delete request is in flight (blocks double taps).
   bool _busy = false;
   String errorMessage = "";
-
-  static const _noShadow = BoxShadow(
-    color: Colors.transparent,
-    offset: Offset.zero,
-    blurRadius: 0,
-    spreadRadius: 0,
-  );
 
   @override
   void initState() {
@@ -116,248 +106,137 @@ class _EditAddressPageState extends ConsumerState<EditAddressPage> {
     if (!_addressBook.isOwnerCurrent) {
       return Scaffold(
         appBar: AppBarWidget(text: S.of(context).g_key_108),
-        body: const SizedBox.shrink(),
+        body: AppEmptyState(
+          icon: Icons.lock_outline_rounded,
+          title: S.of(context).g_key_error_12,
+        ),
       );
     }
-    return Scaffold(
-      appBar: AppBarWidget(
-        text: S.of(context).g_key_address_4,
-        actions: [
-          AppTapArea(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-              child: Text(
-                editStatus ? S.of(context).g_key_115 : S.of(context).Edit,
-                style: AppTypography.headline.copyWith(
-                  color: AppColorTokens.of(context).textPrimary,
+    final s = S.of(context);
+    return WalletFlowPage(
+      appBar: AppBarWidget(text: s.g_key_address_4),
+      actions: [
+        AppButton(label: s.g_key_115, onPressed: _submit),
+        AppButton(
+          label: s.g_key_113,
+          variant: AppButtonVariant.text,
+          loading: _busy,
+          onPressed: _confirmDelete,
+          child: _busy
+              ? null
+              : Text(
+                  s.g_key_113,
+                  style: TextStyle(
+                    color: AppColorTokens.of(context)
+                        .textOnTintOf(AppColorTokens.of(context).danger),
+                  ),
                 ),
-              ),
-            ),
-            onTap: () async {
-              if (editStatus) {
-                // 编辑状态 提交数据
-                if (_saving) return;
-                _saving = true;
-                try {
-                  await handlerData();
-                } finally {
-                  _saving = false;
-                }
-              } else {
-                setState(() {
-                  editStatus = true;
-                });
-              }
-            },
-          ),
-        ],
-      ),
-      // Scrolls when the keyboard is open; the Spacer still pins the
-      // delete button to the bottom when there is room.
-      body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: buildContentList(context),
-            ),
-          ],
         ),
-      ),
-    );
-  }
-
-  Widget buildContentList(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.only(
-        left: AppSpacing.space8,
-        right: AppSpacing.space8,
-        top: AppSpacing.space8,
-        bottom: 18.0,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildSelectItem(),
-          SizedBox(height: 18.0),
-          Text(
-            S.of(context).address_Information,
-            style: AppTypography.body.copyWith(
-              color: AppColorTokens.of(context).textSubtitle,
-            ),
-          ),
-          SizedBox(height: AppSpacing.space4),
-          _buildAddressView(context),
-          const Spacer(),
-          delete(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSelectItem() {
-    return GestureDetector(
-      onTap: editStatus
-          ? () async {
-              final CoinModel? data = await Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const ChooseCoinsPage()),
-              );
-              if (!mounted) return;
-              if (data != null) {
-                final selection = addressBookSelectionFromCoinMap(
-                  Map<String, dynamic>.from(data.coin),
-                );
-                setState(() {
-                  coinName = selection.coinName;
-                  coinType = selection.coinType;
-                  coinIcon = selection.coinIcon;
-                });
-              }
-            }
-          : null,
-      child: containerStyle1(
-        context,
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-        height: AppTouch.target,
-        child: Row(
+      ],
+      children: [
+        WalletRowGroup(
+          label: s.g_key_17,
           children: [
-            SizedBox(
-              width: AppSpacing.space12,
-              height: AppSpacing.space12,
-              child: (coinName == CoinType.N.name)
-                  ? Image.asset(
-                      'assets/img/ast.png',
-                      width: AppSpacing.space12,
-                      height: AppSpacing.space12,
-                      fit: BoxFit.cover,
-                    )
-                  : ImageNetWork(
-                      imageUrl: coinIcon,
-                      width: AppSpacing.space12,
-                      height: AppSpacing.space12,
-                      placeholder: "assets/img/list_default.png",
-                    ),
-            ),
-            SizedBox(width: AppSpacing.space6),
-            Text(
-              coinName,
-              style: AppTypography.body.copyWith(
-                color: AppColorTokens.of(context).textPrimary,
+            WalletRow(
+              leading: SizedBox.square(
+                dimension: 36,
+                child: coinName == CoinType.N.name
+                    ? Image.asset('assets/img/ast.png', cacheWidth: 108)
+                    : ImageNetWork(
+                        imageUrl: coinIcon,
+                        width: 36,
+                        height: 36,
+                        placeholder: "assets/img/list_default.png",
+                      ),
               ),
-            ),
-            const Spacer(),
-            Icon(
-              Icons.arrow_forward_ios,
-              size: 20.0,
-              color: AppColorTokens.of(context).textSubtitle,
+              title: coinName,
+              onTap: _chooseCoin,
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildAddressView(BuildContext context) {
-    return containerStyle1(
-      context,
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-      child: Column(
-        children: [
-          scanItem(),
-          Divider(height: AppSpacing.space2, indent: 10.0, endIndent: 10.0),
-          name(),
-          Divider(height: AppSpacing.space2, indent: 10.0, endIndent: 10.0),
-          desc(),
-        ],
-      ),
-    );
-  }
-
-  Widget scanItem() {
-    return textFieldStyle2(
-      context,
-      controller: addressController,
-      focusNode: addressFocusNode,
-      hintText: S.of(context).please_input_address,
-      errorMessage: errorMessage,
-      onEditingComplete: () {
-        FocusScope.of(context).requestFocus(nameFocusNode);
-      },
-      boxShadow: _noShadow,
-      messageMargin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-      // Icon-only field action: the tooltip doubles as its spoken label.
-      rightWidget1: Tooltip(
-        message: S.of(context).g_key_4,
-        child: Image.asset(
-          "assets/wallet/scan.png",
-          color: AppColorTokens.of(context).textPrimary,
-          width: AppSpacing.space12,
-          height: AppSpacing.space12,
-        ),
-      ),
-      rightOnTap1: () async {
-        final data = await Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => ScanPage()),
-        );
-        if (!mounted) return;
-        if (data != null) {
-          setState(
-            () => addressController.text = normalizeAddressBookInput(data),
-          );
-        }
-      },
-      rightWidget2: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        margin: EdgeInsets.only(left: 10),
-        height: 30.0,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: AppColorTokens.of(context).brandFill,
-          borderRadius: BorderRadius.all(Radius.circular(60.0)),
-        ),
-        child: Text(
-          S.of(context).g_key_166,
-          style: AppTypography.bodySm.copyWith(
-            color: AppColorTokens.of(context).onBrandFill,
+        SizedBox(height: AppSpacing.space12),
+        WalletFormField(
+          label: s.g_key_address,
+          required: true,
+          controller: addressController,
+          focusNode: addressFocusNode,
+          hint: s.please_input_address,
+          error: errorMessage,
+          minLines: 1,
+          maxLines: 4,
+          textInputAction: TextInputAction.next,
+          onEditingComplete: nameFocusNode.requestFocus,
+          trailing: Row(
+            children: [
+              WalletFieldAction(
+                label: s.g_key_4,
+                icon: Icons.qr_code_scanner_rounded,
+                onTap: _scan,
+              ),
+              WalletFieldAction(label: s.g_key_166, onTap: _paste),
+            ],
           ),
         ),
-      ),
-      rightOnTap2: () async {
-        final data = await Clipboard.getData(Clipboard.kTextPlain);
-        if (!mounted) return;
-        if (data?.text != null && data!.text != "null") {
-          addressController.text = normalizeAddressBookInput(data.text!);
-        }
-      },
+        SizedBox(height: AppSpacing.space6),
+        WalletFormField(
+          label: s.g_key_nft_2,
+          required: true,
+          controller: nameController,
+          focusNode: nameFocusNode,
+          textInputAction: TextInputAction.next,
+          onEditingComplete: descFocusNode.requestFocus,
+        ),
+        SizedBox(height: AppSpacing.space6),
+        WalletFormField(
+          label: s.descO,
+          controller: descController,
+          focusNode: descFocusNode,
+          textInputAction: TextInputAction.done,
+          onEditingComplete: descFocusNode.unfocus,
+        ),
+      ],
     );
   }
 
-  Widget name() {
-    return textFieldStyle2(
+  Future<void> _chooseCoin() async {
+    final data = await Navigator.push<CoinModel>(
       context,
-      controller: nameController,
-      focusNode: nameFocusNode,
-      hintText: S.of(context).g_key_nft_2,
-      boxShadow: _noShadow,
-      onEditingComplete: () {
-        FocusScope.of(context).requestFocus(descFocusNode);
-      },
+      MaterialPageRoute(builder: (_) => const ChooseCoinsPage()),
     );
+    if (!mounted || data == null) return;
+    final selection = addressBookSelectionFromCoinMap(
+      Map<String, dynamic>.from(data.coin),
+    );
+    setState(() {
+      coinType = selection.coinType;
+      coinName = selection.coinName;
+      coinIcon = selection.coinIcon;
+    });
   }
 
-  Widget desc() {
-    return textFieldStyle2(
+  Future<void> _scan() async {
+    final data = await Navigator.push<String>(
       context,
-      controller: descController,
-      focusNode: descFocusNode,
-      hintText: S.of(context).descO,
-      boxShadow: _noShadow,
-      onEditingComplete: () {
-        FocusScope.of(context).requestFocus(addressFocusNode);
-      },
+      MaterialPageRoute(builder: (_) => ScanPage()),
     );
+    if (!mounted || data == null) return;
+    addressController.text = normalizeAddressBookInput(data);
+  }
+
+  Future<void> _paste() async {
+    final text = await readClipboardText();
+    if (!mounted || text == null) return;
+    addressController.text = normalizeAddressBookInput(text);
+  }
+
+  Future<void> _submit() async {
+    if (_saving) return;
+    _saving = true;
+    try {
+      await handlerData();
+    } finally {
+      _saving = false;
+    }
   }
 
   Future<void> handlerData() async {
@@ -395,21 +274,14 @@ class _EditAddressPageState extends ConsumerState<EditAddressPage> {
       }
     } catch (e) {
       AppLogger.w('EditAddressPage', 'update failed: $e');
+      _showSaveFailed();
     }
   }
 
-  Widget delete() {
-    // Irreversible: confirm first; loading blocks a second request.
-    return SizedBox(
-      width: double.infinity,
-      height: AppTouch.scaled(80),
-      child: AppButton(
-        label: S.of(context).g_key_113,
-        variant: AppButtonVariant.danger,
-        loading: _busy,
-        onPressed: _confirmDelete,
-      ),
-    );
+  void _showSaveFailed() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(S.of(context).g_ui_save_failed)));
   }
 
   Future<void> _confirmDelete() async {
@@ -432,6 +304,9 @@ class _EditAddressPageState extends ConsumerState<EditAddressPage> {
         eventBus.fire(EventPublic(EventPublicType.refreshData));
         Navigator.of(context).pop(true);
       }
+    } catch (e) {
+      AppLogger.w('EditAddressPage', 'delete failed: $e');
+      _showSaveFailed();
     } finally {
       if (mounted) setState(() => _busy = false);
     }

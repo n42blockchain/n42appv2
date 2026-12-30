@@ -16,7 +16,9 @@ InputDecoration _noBorderDecoration(
 }) => InputDecoration(
   hintText: hintText,
   hintStyle: _hintTextStyle(context),
+  filled: false,
   border: InputBorder.none,
+  enabledBorder: InputBorder.none,
   errorBorder: InputBorder.none,
   focusedBorder: InputBorder.none,
   counterText: counterText,
@@ -52,7 +54,7 @@ class _WalletPasswordSection extends StatelessWidget {
           SizedBox(height: AppSpacing.space2),
           if (showPasswordInput) ...[
             _buildInput(context),
-            _ErrorMessage(pwdErrorMessage),
+            SendFieldError(pwdErrorMessage),
           ] else
             _SetupPromptRow(
               message: S.of(context).g_lock_key24,
@@ -131,7 +133,7 @@ class _FaceSection extends StatelessWidget {
           SizedBox(height: AppSpacing.space2),
           if (enabled) ...[
             _buildFaceRow(context),
-            _ErrorMessage(faceErrorMessage),
+            SendFieldError(faceErrorMessage),
           ] else
             _SetupPromptRow(
               message: S.of(context).g_lock_key8,
@@ -213,7 +215,7 @@ class _GoogleAuthSectionState extends State<_GoogleAuthSection> {
           SizedBox(height: AppSpacing.space2),
           if (widget.enabled) ...[
             _buildInput(context),
-            _ErrorMessage(widget.errorMessage),
+            SendFieldError(widget.errorMessage),
           ] else
             _SetupPromptRow(
               message: S.of(context).g_google_auth_key7,
@@ -261,7 +263,10 @@ class _GoogleAuthSectionState extends State<_GoogleAuthSection> {
                       letterSpacing: 4,
                     ),
                     decoration: InputDecoration(
+                      filled: false,
                       border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
                       counterText: '',
                       hintText: S.of(context).g_google_auth_key4,
                       hintStyle: AppTypography.bodySm.copyWith(
@@ -313,7 +318,7 @@ class _GestureSection extends StatelessWidget {
           SizedBox(height: AppSpacing.space2),
           if (enabled) ...[
             _buildGestureArea(context),
-            _ErrorMessage(gestureErrorMessage),
+            SendFieldError(gestureErrorMessage),
           ] else
             _SetupPromptRow(
               message: S.of(context).g_lock_key28,

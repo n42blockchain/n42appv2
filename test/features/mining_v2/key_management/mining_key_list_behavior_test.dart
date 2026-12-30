@@ -17,6 +17,16 @@ import '../../../helpers/widget_test_helpers.dart';
 
 class _MiningStorage extends TestFlutterSecureStoragePlatform {
   _MiningStorage(super.data);
+  bool failing = false;
+
+  @override
+  Future<String?> read({
+    required String key,
+    required Map<String, String> options,
+  }) async {
+    if (failing) throw PlatformException(code: 'keystore unavailable');
+    return super.read(key: key, options: options);
+  }
 }
 
 class _MiningBridge extends MiningV2Provider {
@@ -130,5 +140,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(MiningOutputTip), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an empty list says so', (tester) async {
+    await tester.pumpWidget(
+      wrapForTest(
+        const MiningKeyList(),
+        overrides: [miningBridgeProvider.overrideWith((ref) => bridge)],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(S.current.g_key_132), findsOneWidget);
+  });
+
+  testWidgets('an unreadable list offers a retry', (tester) async {
+    storage.failing = true;
+    await tester.pumpWidget(
+      wrapForTest(
+        const MiningKeyList(),
+        overrides: [miningBridgeProvider.overrideWith((ref) => bridge)],
+      ),
+    );
+    await tester.pumpAndSettle();
+    storage
+      ..failing = false
+      ..data['miningData'] = jsonEncode({
+        'AstranetWallet': {
+          'active-key': {
+            'isMining': true,
+            'keypart': {'publicKey': '0xActivePublic'},
+          },
+        },
+      });
+    await tester.tap(find.text(S.current.g_key_retry));
+    await tester.pumpAndSettle();
+    expect(find.text('active-key'), findsOneWidget);
   });
 }

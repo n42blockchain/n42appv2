@@ -499,8 +499,8 @@ class LedgerService {
     _stopKeepalive();
     await _scanStreamSubscription?.cancel();
     _scanStreamSubscription = null;
+    // The streams stay open: this is one shared instance, and the next visit
+    // to the hardware wallet page uses it again.
     await disconnect();
-    await _scanResultsController.close();
-    await _connectionStateController.close();
   }
 }

@@ -35,10 +35,10 @@ class _ShareMiningState extends State<ShareMining>
     super.initState();
     _animationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 800),
+      duration: const Duration(milliseconds: 300),
     );
-    _scaleAnimation = Tween<double>(begin: 0.5, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.elasticOut),
+    _scaleAnimation = Tween<double>(begin: 0.9, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
     );
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
@@ -76,203 +76,93 @@ class _ShareMiningState extends State<ShareMining>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final c = AppColorTokens.of(context);
 
     return PopScope(
       canPop: false,
       child: Scaffold(
-        body: Container(
-          width: double.infinity,
-          height: double.infinity,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: isDark
-                  ? [const Color(0xFF101828), const Color(0xFF0F1D38)]
-                  : [const Color(0xFFFFFFFF), const Color(0xFFEDEFF2)],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-            ),
-          ),
-          child: SafeArea(
-            child: Column(
-              children: [
-                Expanded(
-                  child: Center(
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: AppSpacing.space12,
-                      ),
+        backgroundColor: c.bgBase,
+        body: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.all(AppSpacing.space12),
+                    child: FadeTransition(
+                      opacity: _fadeAnimation,
                       child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
+                          ScaleTransition(
+                            scale: _scaleAnimation,
+                            child: Container(
+                              width: 100.0,
+                              height: 100.0,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: c.brandSubtle,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Image.asset(
+                                "assets/mining/medal_star.png",
+                                width: 56.0,
+                                color: c.brand,
+                              ),
+                            ),
+                          ),
                           SizedBox(height: AppSpacing.space12),
-                          AnimatedBuilder(
-                            animation: _animationController,
-                            builder: (context, child) {
-                              return Transform.scale(
-                                scale: _scaleAnimation.value,
-                                child: Opacity(
-                                  opacity: _fadeAnimation.value,
-                                  child: Container(
-                                    width: 100.0,
-                                    height: 100.0,
-                                    decoration: BoxDecoration(
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          const Color(0xFFFFD700)
-                                              .withValues(alpha: 0.2),
-                                          const Color(0xFFFFA500)
-                                              .withValues(alpha: 0.1),
-                                        ],
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                      ),
-                                      shape: BoxShape.circle,
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: const Color(0xFFFFD700)
-                                              .withValues(alpha: 0.3),
-                                          blurRadius: 30,
-                                          spreadRadius: 5,
-                                        ),
-                                      ],
-                                    ),
-                                    child: Center(
-                                      child: Image.asset(
-                                        "assets/mining/medal_star.png",
-                                        width: 60.0,
-                                        fit: BoxFit.contain,
-                                        color: isDark
-                                            ? Colors.white
-                                            : AppColorTokens.of(context)
-                                                  .textPrimary,
-                                      ),
-                                    ),
-                                  ),
+                          Text(
+                            "Congratulations!",
+                            textAlign: TextAlign.center,
+                            style: AppTypography.displayLg.copyWith(
+                              color: c.textPrimary,
+                            ),
+                          ),
+                          SizedBox(height: AppSpacing.space6),
+                          Text(
+                            _generateTipsContent(),
+                            textAlign: TextAlign.center,
+                            style: AppTypography.body.copyWith(
+                              color: c.textSecondary,
+                            ),
+                          ),
+                          SizedBox(height: AppSpacing.space12),
+                          AppButton(
+                            label: S.of(context).g_mining_key61,
+                            icon: Icons.share_outlined,
+                            variant: AppButtonVariant.text,
+                            expand: false,
+                            onPressed: () {
+                              SharePlus.instance.share(
+                                ShareParams(
+                                  text: generateShareText(),
+                                  subject: AppConfig.apiUrl['n42Browser'],
                                 ),
                               );
                             },
-                          ),
-                          SizedBox(height: AppSpacing.space12),
-                          FadeTransition(
-                            opacity: _fadeAnimation,
-                            child: Text(
-                              "Congratulations!",
-                              style: AppTypography.titleLg.copyWith(
-                                color: AppColorTokens.of(context).textPrimary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: AppSpacing.space8),
-                          FadeTransition(
-                            opacity: _fadeAnimation,
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: AppSpacing.space8,
-                                vertical: AppSpacing.space4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isDark
-                                    ? Colors.white.withValues(alpha: 0.06)
-                                    : Colors.black.withValues(alpha: 0.03),
-                                borderRadius: AppRadius.brMd,
-                              ),
-                              child: Text(
-                                _generateTipsContent(),
-                                textAlign: TextAlign.center,
-                                style: AppTypography.body.copyWith(
-                                  color: AppColorTokens.of(context)
-                                      .textSubtitle,
-                                  height: 1.5,
-                                ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: AppSpacing.space16),
-                          FadeTransition(
-                            opacity: _fadeAnimation,
-                            child: InkWell(
-                              borderRadius: AppRadius.brXl,
-                              onTap: () {
-                                SharePlus.instance.share(
-                                  ShareParams(
-                                    text: generateShareText(),
-                                    subject: AppConfig.apiUrl['n42Browser'],
-                                  ),
-                                );
-                              },
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.space12,
-                                  vertical: AppSpacing.space4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColorTokens.of(context).brand
-                                      .withValues(alpha: 0.1),
-                                  borderRadius: AppRadius.brXl,
-                                  border: Border.all(
-                                    color: AppColorTokens.of(context).brand
-                                        .withValues(alpha: 0.3),
-                                    width: 1,
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.share_outlined,
-                                      color: AppColorTokens.of(context).brand,
-                                      size: 18.0,
-                                    ),
-                                    SizedBox(width: AppSpacing.space4),
-                                    Flexible(
-                                      child: Text(
-                                        S.of(context).g_mining_key61,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.body.copyWith(
-                                          color: AppColorTokens.of(context)
-                                              .brand,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
                           ),
                         ],
                       ),
                     ),
                   ),
                 ),
-                Container(
-                  height: 1,
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.08)
-                      : Colors.black.withValues(alpha: 0.06),
+              ),
+              Padding(
+                padding: EdgeInsets.all(AppSpacing.space8),
+                child: AppButton(
+                  label: S.of(context).g_mining_key62,
+                  onPressed: () {
+                    eventBus.fire(
+                      EventPublic(EventPublicType.refreshMiningData),
+                    );
+                    eventBus.fire(
+                      EventPublic(EventPublicType.selectMiningplansPop),
+                    );
+                    Navigator.pop(context, true);
+                  },
                 ),
-                Padding(
-                  padding: EdgeInsets.all(AppSpacing.space8),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: AppButton(
-                      label: S.of(context).g_mining_key62,
-                      onPressed: () {
-                        eventBus.fire(
-                          EventPublic(EventPublicType.refreshMiningData),
-                        );
-                        eventBus.fire(
-                          EventPublic(EventPublicType.selectMiningplansPop),
-                        );
-                        Navigator.pop(context, true);
-                      },
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

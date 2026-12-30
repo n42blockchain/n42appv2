@@ -11,6 +11,7 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/hardware_wallet/models/hardware_wallet_models.dart';
 import 'package:n42_wallet/features/hardware_wallet/provider/hardware_wallet_provider.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 
 part 'hardware_wallet_accounts_widgets.dart';
 
@@ -30,6 +31,7 @@ class _HardwareWalletAccountsPageState
     extends State<HardwareWalletAccountsPage> {
   String _selectedCoinType = 'ETH';
   bool _isLoading = false;
+  int _loadRequest = 0;
   bool _isLoadingMore = false;
 
   /// 支持的链列表（symbol, name）
@@ -64,11 +66,12 @@ class _HardwareWalletAccountsPageState
   }
 
   Future<void> _loadAccounts() async {
+    final request = ++_loadRequest;
     setState(() => _isLoading = true);
     try {
       await widget.provider.loadAccounts(_selectedCoinType);
     } finally {
-      if (mounted) {
+      if (mounted && request == _loadRequest) {
         setState(() => _isLoading = false);
       }
     }

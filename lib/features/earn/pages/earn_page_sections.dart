@@ -14,6 +14,7 @@ import 'package:n42_wallet/features/earn/provider/earn_provider.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart';
 import 'package:n42_wallet/features/loyalty/pages/loyalty_home_page.dart';
 import 'package:n42_wallet/features/staking/pages/staking_home_page.dart';
+import 'package:n42_wallet/features/staking/pages/staking_ui_helpers.dart';
 import 'package:n42_wallet/features/hardware_wallet/pages/hardware_wallet_page.dart';
 import 'package:n42_wallet/features/wallet/pages/gas/gas_tracker_page.dart';
 import 'package:n42_wallet/features/wallet/pages/batch_transfer/batch_transfer_select_page.dart';
@@ -36,194 +37,130 @@ mixin EarnPageSectionsMixin
     ref.read(homeTabIndexProvider.notifier).state = miningTabIndex;
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  //  主要功能区（含 Mining + Swap）
-  // ──────────────────────────────────────────────────────────────────────────
+  void _open(BuildContext context, Widget page) =>
+      Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
   Widget buildMainFeatures(BuildContext context, EarnState earnState) {
-    final maxApyStr = earnState.apyLoading
-        ? '...'
-        : earnState.maxApy.toStringAsFixed(1);
-
+    final s = S.of(context);
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
-      child: Column(
+      padding: AppSpacing.pageHorizontal,
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            S.of(context).g_key_earn_more,
-            style: AppTypography.body.copyWith(
-              fontWeight: FontWeight.w600,
-              color: AppColorTokens.of(context).textPrimary,
-            ),
+          buildFeatureCard(
+            context,
+            title: s.g_key_stake_stake,
+            icon: Icons.savings_outlined,
+            primary: true,
+            onTap: () => _open(context, const StakingHomePage()),
           ),
-          SizedBox(height: AppSpacing.space4),
-          // 大功能卡片 — 横向滚动
-          SizedBox(
-            height: 115.0,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: [
-                buildFeatureCard(
-                  context,
-                  title: S.of(context).g_key_stake_stake,
-                  subtitle: S.of(context).g_key_earn_up_to_apy(maxApyStr),
-                  icon: Icons.account_balance_rounded,
-                  badge: S.of(context).g_key_badge_hot,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const StakingHomePage()),
-                  ),
-                ),
-                SizedBox(width: AppSpacing.space4),
-                buildFeatureCard(
-                  context,
-                  title: S.of(context).g_key_earn_mining,
-                  subtitle: S.of(context).g_key_earn_node_mining_desc,
-                  icon: Icons.developer_board_rounded,
-                  badge: 'N42',
-                  onTap: _openMiningTab,
-                ),
-                // iOS 商店审核对 DEX/交易所类功能审查严格(Guideline 3.1.5),
-                // 该卡片(Buy N42)在 iOS 上隐藏,仅 Android 保留。
-                if (AppConfig.swapFeatureEnabled) ...[
-                  SizedBox(width: AppSpacing.space4),
-                  buildFeatureCard(
-                    context,
-                    title: S.of(context).g_key_earn_swap,
-                    subtitle: S.of(context).g_key_earn_buy_n_desc,
-                    icon: Icons.currency_exchange_rounded,
-                    onTap: () => navigateToSwap(context),
-                  ),
-                ],
-                SizedBox(width: AppSpacing.space4),
-                buildFeatureCard(
-                  context,
-                  title: S.of(context).g_key_bridge_title,
-                  subtitle: S.of(context).g_key_earn_cross_chain,
-                  icon: Icons.swap_horiz_rounded,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const BridgeHomePage()),
-                  ),
-                ),
-                SizedBox(width: AppSpacing.space4),
-                buildFeatureCard(
-                  context,
-                  title: S.of(context).g_key_airdrop_title,
-                  subtitle: S.of(context).g_key_earn_claim_free,
-                  icon: Icons.card_giftcard_rounded,
-                  badge: S.of(context).g_key_badge_live,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          AirdropHomePage(walletAddress: walletAddress),
-                    ),
-                  ),
-                ),
-                SizedBox(width: AppSpacing.space4),
-                buildFeatureCard(
-                  context,
-                  title: S.of(context).g_key_loyalty_title,
-                  subtitle: S.of(context).g_key_earn_daily_bonus,
-                  icon: Icons.workspace_premium_rounded,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          LoyaltyHomePage(walletAddress: walletAddress),
-                    ),
-                  ),
-                ),
-                SizedBox(width: AppSpacing.space4),
-              ],
+          buildFeatureCard(
+            context,
+            title: s.g_key_earn_mining,
+            icon: Icons.developer_board_rounded,
+            onTap: _openMiningTab,
+          ),
+          // iOS 商店审核对 DEX/交易所类功能审查严格(Guideline 3.1.5),
+          // 该入口(Buy N42)在 iOS 上隐藏,仅 Android 保留。
+          if (AppConfig.swapFeatureEnabled)
+            buildFeatureCard(
+              context,
+              title: s.g_key_earn_swap,
+              icon: Icons.currency_exchange_rounded,
+              onTap: () => navigateToSwap(context),
             ),
+          buildFeatureCard(
+            context,
+            title: s.g_key_bridge_title,
+            icon: Icons.swap_horiz_rounded,
+            onTap: () => _open(context, const BridgeHomePage()),
           ),
         ],
       ),
     );
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  //  快捷工具区（4 个工具：Ledger / Gas / Batch / Burn）
-  // ──────────────────────────────────────────────────────────────────────────
-
-  Widget buildQuickTools(BuildContext context) {
+  Widget buildMoreFeatures(BuildContext context) {
     final s = S.of(context);
-    final c = AppColorTokens.of(context);
+    final note = AppTypography.footnote.copyWith(
+      color: AppColorTokens.of(context).textSecondary,
+    );
     return Padding(
-      padding: EdgeInsets.all(AppSpacing.space6),
+      padding: AppSpacing.pageHorizontal,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            s.g_key_earn_quick_tools,
-            style: AppTypography.body.copyWith(
-              fontWeight: FontWeight.w600,
-              color: c.textPrimary,
-            ),
+          stakingSectionHeader(context, s.g_key_earn_more),
+          StakingGroup(
+            children: [
+              StakingRow(
+                icon: Icons.card_giftcard_rounded,
+                title: s.g_key_airdrop_title,
+                subtitle: Text(s.g_key_earn_claim_free, style: note),
+                onTap: () => _open(
+                  context,
+                  AirdropHomePage(walletAddress: walletAddress),
+                ),
+              ),
+              StakingRow(
+                icon: Icons.workspace_premium_outlined,
+                title: s.g_key_loyalty_title,
+                subtitle: Text(s.g_key_earn_daily_bonus, style: note),
+                onTap: () => _open(
+                  context,
+                  LoyaltyHomePage(walletAddress: walletAddress),
+                ),
+              ),
+            ],
           ),
-          SizedBox(height: AppSpacing.space4),
+        ],
+      ),
+    );
+  }
+
+  Widget buildQuickTools(BuildContext context) {
+    final s = S.of(context);
+    return Padding(
+      padding: AppSpacing.pageHorizontal,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          stakingSectionHeader(context, s.g_key_earn_quick_tools),
           AppCard(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space2,
-              vertical: AppSpacing.space4,
-            ),
+            padding: EdgeInsets.all(AppSpacing.space4),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 buildToolItem(
                   context,
                   icon: Icons.security_rounded,
                   label: s.g_key_earn_ledger,
-                  color: c.textSecondary,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const HardwareWalletPage(),
-                    ),
-                  ),
+                  onTap: () => _open(context, const HardwareWalletPage()),
                 ),
                 buildToolItem(
                   context,
-                  icon: Icons.local_gas_station_rounded,
+                  icon: Icons.local_gas_station_outlined,
                   label: s.g_key_earn_gas,
-                  color: c.info,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const GasTrackerPage()),
-                  ),
+                  onTap: () => _open(context, const GasTrackerPage()),
                 ),
                 buildToolItem(
                   context,
-                  icon: Icons.send_rounded,
+                  icon: Icons.send_outlined,
                   label: s.g_key_earn_batch,
-                  color: c.brand,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const BatchTransferSelectPage(),
-                    ),
-                  ),
+                  onTap: () => _open(context, const BatchTransferSelectPage()),
                 ),
                 buildToolItem(
                   context,
-                  icon: Icons.local_fire_department_rounded,
+                  icon: Icons.local_fire_department_outlined,
                   label: s.g_key_earn_burn,
-                  color: c.danger,
                   onTap: () => showBurnNftTip(context),
                 ),
                 buildToolItem(
                   context,
-                  icon: Icons.candlestick_chart_rounded,
+                  icon: Icons.candlestick_chart_outlined,
                   label: s.g_key_earn_perps,
-                  color: c.warning,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => PerpsPage(walletAddress: walletAddress),
-                    ),
-                  ),
+                  onTap: () =>
+                      _open(context, PerpsPage(walletAddress: walletAddress)),
                 ),
               ],
             ),

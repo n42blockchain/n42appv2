@@ -180,7 +180,8 @@ void main() {
 
         expect(params['fromChain'], '1');
         expect(params['toChain'], '42161');
-        expect(params['slippage'], '0.5');
+        // LI.FI takes a fraction: 0.005 is 0.5%.
+        expect(params['slippage'], '0.005');
       });
     });
 

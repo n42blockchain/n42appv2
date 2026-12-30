@@ -2,7 +2,9 @@ import 'package:n42_wallet/features/wallet/presentation/providers/wallet_provide
 import 'package:n42_wallet/features/wallet/pages/wallet_manage/watch_wallet_utils.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/wallet/widgets/wallet_flow_widgets.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
+import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,6 +21,7 @@ class _AddWatchWalletPageState extends ConsumerState<AddWatchWalletPage> {
   final _nameCtrl = TextEditingController();
   final _addressCtrl = TextEditingController();
   bool _loading = false;
+  String _addressError = '';
 
   @override
   void dispose() {
@@ -27,9 +30,17 @@ class _AddWatchWalletPageState extends ConsumerState<AddWatchWalletPage> {
     super.dispose();
   }
 
+  Future<void> _paste() async {
+    final text = await readClipboardText();
+    if (!mounted || text == null) return;
+    _addressCtrl.text = text.trim();
+  }
+
   Future<void> _submit() async {
     final address = _addressCtrl.text.trim();
-    if (!isValidWatchWalletAddress(address)) {
+    final valid = isValidWatchWalletAddress(address);
+    setState(() => _addressError = valid ? '' : S.of(context).g_key_t_50);
+    if (!valid) {
       ToastUtils.show(S.of(context).g_key_watch_address_hint);
       return;
     }
@@ -64,137 +75,42 @@ class _AddWatchWalletPageState extends ConsumerState<AddWatchWalletPage> {
     }
   }
 
-  Widget _buildTextField({
-    required String label,
-    required TextEditingController controller,
-    required String hint,
-    required double fontSize,
-    required Color textColor,
-    required Color hintColor,
-    required Color bgColor,
-    int maxLines = 1,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppTypography.bodySm.copyWith(
-            fontWeight: FontWeight.w500,
-            color: hintColor,
-          ),
-        ),
-        SizedBox(height: AppSpacing.space4),
-        Container(
-          decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: AppRadius.brMd,
-          ),
-          child: TextField(
-            controller: controller,
-            maxLines: maxLines,
-            style: AppTypography.body.copyWith(
-              fontSize: fontSize,
-              color: textColor,
-            ),
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: AppTypography.body.copyWith(
-                color: hintColor,
-                fontSize: fontSize,
-              ),
-              border: InputBorder.none,
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.space6,
-                vertical: AppSpacing.space4,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final mainText = AppColorTokens.of(context).textPrimary;
-    final subText = AppColorTokens.of(context).textSubtitle;
-    final blueColor = AppColorTokens.of(context).brand;
-    final itemBg = AppColorTokens.of(context).bgSurface;
     final s = S.of(context);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          s.g_key_watch_wallet,
-          style: AppTypography.headline.copyWith(fontWeight: FontWeight.w600),
+    return WalletFlowPage(
+      appBar: AppBarWidget(text: s.g_key_watch_wallet),
+      actions: [
+        AppButton(
+          label: s.g_key_wallet_c32,
+          loading: _loading,
+          onPressed: _submit,
         ),
-        centerTitle: true,
-      ),
-      // iPhone Duo 等折屏/异形屏右侧存在系统状态栏安全区，页面内容需避让
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.space8,
-            vertical: AppSpacing.space6,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: EdgeInsets.all(AppSpacing.space6),
-                decoration: BoxDecoration(
-                  color: blueColor.withAlpha(20),
-                  borderRadius: AppRadius.brMd,
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.visibility_outlined,
-                      color: blueColor,
-                      size: 20.0,
-                    ),
-                    SizedBox(width: AppSpacing.space4),
-                    Expanded(
-                      child: Text(
-                        s.g_key_watch_wallet_desc,
-                        style: AppTypography.caption.copyWith(color: subText),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: AppSpacing.space8),
-              _buildTextField(
-                label: S.of(context).g_key_nft_2,
-                controller: _nameCtrl,
-                hint: s.g_key_watch_wallet,
-                fontSize: AppTypography.body.fontSize!,
-                textColor: mainText,
-                hintColor: subText,
-                bgColor: itemBg,
-              ),
-              SizedBox(height: AppSpacing.space6),
-              _buildTextField(
-                label: S.of(context).g_key_address,
-                controller: _addressCtrl,
-                hint: s.g_key_watch_address_hint,
-                fontSize: AppTypography.body.fontSize!,
-                textColor: mainText,
-                hintColor: subText,
-                bgColor: itemBg,
-                maxLines: 2,
-              ),
-              SizedBox(height: AppSpacing.space12),
-              AppButton(
-                label: s.g_key_watch_wallet,
-                loading: _loading,
-                onPressed: _submit,
-              ),
-            ],
-          ),
+      ],
+      children: [
+        WalletNotice(
+          s.g_key_watch_wallet_desc,
+          icon: Icons.visibility_outlined,
         ),
-      ),
+        SizedBox(height: AppSpacing.space8),
+        WalletFormField(
+          label: s.g_key_nft_2,
+          hint: s.g_key_watch_wallet,
+          controller: _nameCtrl,
+          textInputAction: TextInputAction.next,
+        ),
+        SizedBox(height: AppSpacing.space6),
+        WalletFormField(
+          label: s.g_key_address,
+          required: true,
+          hint: s.g_key_watch_address_hint,
+          controller: _addressCtrl,
+          error: _addressError,
+          minLines: 2,
+          maxLines: 4,
+          trailing: WalletFieldAction(label: s.g_key_166, onTap: _paste),
+        ),
+      ],
     );
   }
 }

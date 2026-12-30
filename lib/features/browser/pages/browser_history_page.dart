@@ -1,6 +1,7 @@
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/features/browser/api/browser_api.dart';
 import 'package:n42_wallet/features/browser/models/browser_history_model.dart';
+import 'package:n42_wallet/features/browser/pages/browser_list_states.dart';
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
@@ -23,6 +24,7 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
   int pageNum = 1;
   bool lastPage = false;
   Load loading = Load.finish;
+  bool _failed = false;
   int _requestId = 0;
 
   @override
@@ -46,6 +48,7 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
     if (loading == Load.loading || (!replace && lastPage)) return;
     final requestId = ++_requestId;
     loading = Load.loading;
+    _failed = false;
     if (mounted) {
       setState(() {});
     }
@@ -65,6 +68,7 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
       historyList.addAll(list);
     } catch (e) {
       AppLogger.w('BrowserHistory', 'load failed: $e');
+      _failed = true;
     } finally {
       if (mounted) {
         loading = Load.finish;
@@ -75,16 +79,11 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
 
   Future<void> deleteHistory(BrowserHistoryModel item) async {
     _requestId++;
+    // Drop the row first: a dismissed row may not be built again.
+    setState(() => historyList.remove(item));
     if (item.id != null) {
       await browserApi.deleteBrowserHistoryById(item.id!);
     }
-    if (!mounted) return;
-    if (item.id != null) {
-      historyList.removeWhere((element) => element.id == item.id);
-    } else {
-      historyList.remove(item);
-    }
-    setState(() {});
   }
 
   Future<void> clearAllHistory() async {
@@ -161,19 +160,22 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
           backgroundColor: AppColorTokens.of(context).bgSurface,
           color: AppColorTokens.of(context).brandFill,
           displacement: 36.0,
-          child: historyList.isEmpty ? _noDataWidget() : _listWidget(),
+          child: historyList.isEmpty
+              ? BrowserListPlaceholder(
+                  loading: loading == Load.loading,
+                  failed: _failed,
+                  icon: Icons.history,
+                  onRetry: refreshHistoryList,
+                )
+              : _listWidget(),
         ),
       ),
     );
   }
 
   Widget _listWidget() {
-    final s = S.of(context);
-
-    final mainText = AppColorTokens.of(context).textPrimary;
-    final subtitleColor = AppColorTokens.of(context).textSubtitle;
-    final itemBg = AppColorTokens.of(context).bgSurface;
-
+    final c = AppColorTokens.of(context);
+    final note = AppTypography.footnote.copyWith(color: c.textSecondary);
     return NotificationListener<ScrollNotification>(
       onNotification: (notification) {
         if (notification is ScrollEndNotification &&
@@ -186,97 +188,77 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
         return false;
       },
       child: ListView.builder(
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
         itemCount: historyList.length + 1,
         itemBuilder: (context, int index) {
           if (index == historyList.length) {
-            return _buildFooter(s, subtitleColor);
+            return BrowserListFooter(
+              lastPage: lastPage,
+              loading: loading == Load.loading,
+            );
           }
 
           final item = historyList[index];
-          final showHeader =
-              index == 0 ||
-              _dateLabel(item) != _dateLabel(historyList[index - 1]);
-
+          final date = _dateLabel(item);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (showHeader)
+              if (index == 0 || date != _dateLabel(historyList[index - 1]))
                 Padding(
-                  padding: EdgeInsets.only(
-                    top: 10.0,
-                    bottom: AppSpacing.space2,
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.space8,
+                    index == 0 ? 0 : AppSpacing.space8,
+                    AppSpacing.space8,
+                    AppSpacing.space2,
                   ),
-                  child: Text(
-                    _dateLabel(item),
-                    style: AppTypography.bodyStrong.copyWith(
-                      color: mainText,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  child: Text(date, style: note),
                 ),
               Dismissible(
                 key: Key('history_${item.id ?? index}'),
                 direction: DismissDirection.endToStart,
                 background: Container(
                   alignment: Alignment.centerRight,
-                  padding: EdgeInsets.only(right: AppSpacing.space8),
-                  color: AppColorTokens.of(context).danger,
+                  padding: AppSpacing.pageHorizontal,
+                  color: c.danger,
                   child: const Icon(Icons.delete, color: Colors.white),
                 ),
                 onDismissed: (_) => deleteHistory(item),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-                  child: InkWell(
-                    onTap: () => Navigator.pop(context, item.url),
-                    borderRadius: BorderRadius.circular(AppSpacing.space4),
-                    // Ink paints the fill on the Material so the ripple shows.
-                    child: Ink(
-                      padding: EdgeInsets.symmetric(
-                        vertical: AppSpacing.space4,
-                        horizontal: 10.0,
-                      ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(AppSpacing.space4),
-                        color: itemBg,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  (item.title?.isNotEmpty ?? false)
-                                      ? item.title!
-                                      : (item.url ?? ''),
-                                  style: AppTypography.body.copyWith(
-                                    color: mainText,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                child: InkWell(
+                  onTap: () => Navigator.pop(context, item.url),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.space8,
+                      vertical: AppSpacing.space6,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                (item.title?.isNotEmpty ?? false)
+                                    ? item.title!
+                                    : (item.url ?? ''),
+                                style: AppTypography.headline.copyWith(
+                                  color: c.textPrimary,
                                 ),
-                                SizedBox(height: AppSpacing.space2),
-                                Text(
-                                  item.url ?? '',
-                                  style: AppTypography.caption.copyWith(
-                                    color: subtitleColor,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              Text(
+                                item.url ?? '',
+                                style: note,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
                           ),
-                          SizedBox(width: AppSpacing.space2),
-                          Text(
-                            _timeLabel(item),
-                            style: AppTypography.caption.copyWith(
-                              color: subtitleColor,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                        SizedBox(width: AppSpacing.space4),
+                        Text(_timeLabel(item), style: note),
+                      ],
                     ),
                   ),
                 ),
@@ -284,51 +266,6 @@ class _BrowserHistoryPageState extends State<BrowserHistoryPage> {
             ],
           );
         },
-      ),
-    );
-  }
-
-  Widget _buildFooter(S s, Color subtitleColor) {
-    final Widget child;
-    if (lastPage) {
-      child = Text(
-        s.g_key_105,
-        style: AppTypography.bodySm.copyWith(color: subtitleColor),
-      );
-    } else {
-      final isLoadingMore = loading == Load.loading && historyList.isNotEmpty;
-      child = Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (isLoadingMore)
-            Container(
-              margin: EdgeInsets.only(right: AppSpacing.space2),
-              height: 20.0,
-              width: 20.0,
-              child: const CircularProgressIndicator(),
-            ),
-          Text(
-            s.g_key_106,
-            style: AppTypography.bodySm.copyWith(color: subtitleColor),
-          ),
-        ],
-      );
-    }
-    return Container(
-      alignment: Alignment.center,
-      height: AppSpacing.space12,
-      child: child,
-    );
-  }
-
-  Widget _noDataWidget() {
-    return AppEmptyState(
-      icon: Icons.history,
-      title: S.of(context).g_key_132,
-      action: AppButton(
-        label: S.of(context).g_key_retry,
-        expand: false,
-        onPressed: refreshHistoryList,
       ),
     );
   }

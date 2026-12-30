@@ -293,7 +293,7 @@ mixin WalletChainInfoActionsMixin<T extends ConsumerStatefulWidget>
 
     showAppSheet(
       context,
-      builder: (_) => Padding(
+      builder: (_) => SingleChildScrollView(
         padding: EdgeInsets.all(AppSpacing.space8),
         child: Column(mainAxisSize: MainAxisSize.min, children: childs),
       ),
@@ -326,7 +326,12 @@ mixin WalletChainInfoActionsMixin<T extends ConsumerStatefulWidget>
                   child: Image.asset(asset, color: color),
                 ),
                 SizedBox(width: AppSpacing.space4),
-                Text(label, style: AppTypography.body.copyWith(color: color)),
+                Flexible(
+                  child: Text(
+                    label,
+                    style: AppTypography.body.copyWith(color: color),
+                  ),
+                ),
               ],
             ),
           ),
@@ -377,10 +382,12 @@ mixin WalletChainInfoActionsMixin<T extends ConsumerStatefulWidget>
           children: [
             SizedBox(width: 20.0, height: 20.0, child: icon),
             SizedBox(width: AppSpacing.space4),
-            Text(
-              label,
-              style: AppTypography.body.copyWith(
-                color: AppColorTokens.of(context).textPrimary,
+            Flexible(
+              child: Text(
+                label,
+                style: AppTypography.body.copyWith(
+                  color: AppColorTokens.of(context).textPrimary,
+                ),
               ),
             ),
             if (trailing != null) ...[

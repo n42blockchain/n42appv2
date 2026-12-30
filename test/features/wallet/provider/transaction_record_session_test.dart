@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:n42_wallet/features/sqlite/app_database.dart';
@@ -326,6 +327,38 @@ void main() {
       await tester.pump();
       await tester.pump(interval * 2);
       expect(resolver.calls, 2);
+    });
+    testWidgets('no request leaves while in the background btc=$btc', (
+      tester,
+    ) async {
+      final resolver = _PollingResolver();
+      final provider = TransactionRecordItemProvider(
+        resolver: resolver,
+        userUuid: () => 'alice',
+      );
+      final interval = Duration(seconds: btc ? 180 : 10);
+      provider.addUndoneTr(
+        btc
+            ? (BtcTransactionRecodeModel()..userUuid = 'alice')
+            : (TransationRecordModel()..userUuid = 'alice'),
+        btc ? 0 : 1,
+      );
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump(interval);
+      await tester.pump(interval);
+      expect(resolver.calls, 0);
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump(interval);
+      expect(resolver.calls, 1);
+      provider.dispose();
+      resolver.results.last.complete(-1);
+      await tester.pump();
     });
     testWidgets('one broken record does not starve polling btc=$btc', (
       tester,

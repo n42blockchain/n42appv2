@@ -132,6 +132,7 @@ void main() {
     WidgetTester tester, {
     double width = 390,
     ThemeMode themeMode = ThemeMode.light,
+    bool settle = true,
   }) async {
     tester.view.physicalSize = Size(width, 844);
     tester.view.devicePixelRatio = 1;
@@ -147,7 +148,7 @@ void main() {
         ],
       ),
     );
-    await tester.pumpAndSettle();
+    if (settle) await tester.pumpAndSettle();
   }
 
   testWidgets('address bar submits a normalized URL and loading progress', (
@@ -297,6 +298,75 @@ void main() {
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'clipboard is read on entry, resume and focus, never on a timer',
+    (tester) async {
+      var reads = 0;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.getData') {
+            reads++;
+            return {'text': 'nothing to connect'};
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await open(tester);
+      expect(reads, 1);
+
+      await tester.pump(const Duration(minutes: 1));
+      expect(reads, 1);
+
+      for (final state in const [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pumpAndSettle();
+      expect(reads, 2);
+
+      browser.titleFocusNode!.requestFocus();
+      await tester.pumpAndSettle();
+      expect(reads, 3);
+    },
+  );
+
+  testWidgets('a WalletConnect link on the clipboard still opens the sheet', (
+    tester,
+  ) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async => call.method == 'Clipboard.getData'
+          ? {
+              'text': 'wc:7f6e504bfad60b485450578e05678ed3e8e8c4751d3c6160be17160d63ec90f9@2?relay-protocol=irn&symKey=587d5484ce2a2a6ee3ba1962fdd7e8588e06200c46823bd18fbd67def96ad303',
+            }
+          : null,
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    // The sheet keeps a spinner running while it connects.
+    await open(tester, settle: false);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(BottomSheet), findsOneWidget);
   });
 
   testWidgets('main toolbar tappables are at least 44pt at 320pt wide', (

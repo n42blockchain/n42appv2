@@ -51,7 +51,7 @@ void main() {
       expect(find.text('N42 DEX'), findsOneWidget);
       expect(find.text('0x1234...5678'), findsOneWidget);
       expect(find.text(l10n.g_key_aa_active), findsOneWidget);
-      expect(find.text('12 txns'), findsOneWidget);
+      expect(find.text(l10n.miningV3Transactions('12')), findsOneWidget);
       expect(find.text('≤ 1 ETH'), findsOneWidget);
       expect(find.text('85.0%'), findsOneWidget);
       expect(

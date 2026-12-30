@@ -79,14 +79,16 @@ Future<void> main() async {
 
   // iOS scenes can resize across displays independently of orientation.
   // An empty preference lets UIKit honor the supported orientations.
-  await SystemChrome.setPreferredOrientations(
-    Platform.isIOS
-        ? []
-        : [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown],
-  );
-
-  // _clearKeychainOnFreshInstall moved to _initDeferredServices (post-first-frame)
-  await Firebase.initializeApp();
+  // Neither platform call depends on the other, so they share one wait.
+  await Future.wait([
+    SystemChrome.setPreferredOrientations(
+      Platform.isIOS
+          ? []
+          : [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown],
+    ),
+    // _clearKeychainOnFreshInstall moved to _initDeferredServices (post-first-frame)
+    Firebase.initializeApp(),
+  ]);
 
   globalProviderContainer = ProviderContainer();
   await configureDependencies(

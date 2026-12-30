@@ -1488,7 +1488,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Заробляйте нагороди",
     ),
     "g_key_btc_stake_step4_desc": MessageLookupByLibrary.simpleMessage(
-      "Коли період блокування закінчиться, запишіть свій vBTC, щоб отримати свій оригінальний BTC.",
+      "Коли період блокування закінчиться, спаліть свій vBTC, щоб отримати назад початковий BTC.",
     ),
     "g_key_btc_stake_step4_title": MessageLookupByLibrary.simpleMessage(
       "Викупити після розблокування",
@@ -1504,14 +1504,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "2. Перейдіть на вкладку NFT",
     ),
     "g_key_burn_nft_step3": MessageLookupByLibrary.simpleMessage(
-      "3. Виберіть NFT, який ви хочете записати",
+      "3. Виберіть NFT, який хочете спалити",
     ),
     "g_key_burn_nft_step4": MessageLookupByLibrary.simpleMessage(
-      "4. Натисніть кнопку «Записати».",
+      "4. Натисніть кнопку «Спалити»",
     ),
     "g_key_burn_nft_steps": MessageLookupByLibrary.simpleMessage("Кроки:"),
     "g_key_burn_nft_tip": MessageLookupByLibrary.simpleMessage(
-      "Щоб записати NFT, перейдіть на сторінку деталей NFT і натисніть кнопку «Записати».",
+      "Щоб спалити NFT, перейдіть на сторінку деталей NFT і натисніть кнопку «Спалити».",
     ),
     "g_key_chain_presets": MessageLookupByLibrary.simpleMessage(
       "Популярні мережі (натисніть, щоб заповнити)",
@@ -1636,7 +1636,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_earn_batch": MessageLookupByLibrary.simpleMessage("партія"),
     "g_key_earn_best_apy": MessageLookupByLibrary.simpleMessage("Найвищий APY"),
-    "g_key_earn_burn": MessageLookupByLibrary.simpleMessage("спалити"),
+    "g_key_earn_burn": MessageLookupByLibrary.simpleMessage("Спалити"),
     "g_key_earn_buy_n": MessageLookupByLibrary.simpleMessage("Купити Н"),
     "g_key_earn_buy_n_desc": MessageLookupByLibrary.simpleMessage(
       "Купуйте N з протоколом N42",
@@ -2071,10 +2071,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Не зберігайте в поштову скриньку, блокнот, мережевий диск або програмне забезпечення для чату, яке є незахищеним.",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "Будь ласка, використовуйте мережеву передачу",
+      "Не передавайте його мережею",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "Будь ласка, не забудьте передати його через мережеві інструменти. Як тільки хакери його отримають, це спричинить непоправні економічні втрати",
+      "Ніколи не передавайте його через мережеві інструменти. Якщо його отримають хакери, втрати будуть незворотними.",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage(
       "Використовуйте інструменти для збереження",
@@ -2158,7 +2158,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Підключити новий пристрій",
     ),
     "g_key_hw_connect_new_keystone": MessageLookupByLibrary.simpleMessage(
-      "Повітряний зазор із трапецеїдальним спотворенням (QR)",
+      "Підключити Keystone (QR)",
     ),
     "g_key_hw_connect_new_ledger": MessageLookupByLibrary.simpleMessage(
       "Підключити Ledger (Bluetooth)",
@@ -2178,7 +2178,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_hw_import_failed": m24,
     "g_key_hw_keystone_connect_title": MessageLookupByLibrary.simpleMessage(
-      "Підключіть Keystone",
+      "Підключити Keystone",
     ),
     "g_key_hw_keystone_scan_request_hint": MessageLookupByLibrary.simpleMessage(
       "Відскануйте цей QR-код за допомогою пристрою Keystone, щоб підписати транзакцію",
@@ -2234,7 +2234,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Не вдалося підключитися до Trezor. Переконайтеся, що USB підключено.",
     ),
     "g_key_hw_trezor_connect_title": MessageLookupByLibrary.simpleMessage(
-      "Підключіть Trezor",
+      "Підключити Trezor",
     ),
     "g_key_hw_trezor_connected": MessageLookupByLibrary.simpleMessage(
       "Trezor підключився успішно",
@@ -2383,11 +2383,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_nft_balance": MessageLookupByLibrary.simpleMessage("Баланс"),
     "g_key_nft_burn_confirm": MessageLookupByLibrary.simpleMessage(
-      "Ця дія незворотна. NFT буде надіслано на адресу запису.",
+      "Ця дія незворотна. NFT буде надіслано на адресу спалювання.",
     ),
-    "g_key_nft_burn_title": MessageLookupByLibrary.simpleMessage(
-      "Записати NFT",
-    ),
+    "g_key_nft_burn_title": MessageLookupByLibrary.simpleMessage("Спалити NFT"),
     "g_key_nft_collection": MessageLookupByLibrary.simpleMessage("Колекція"),
     "g_key_nft_contract": MessageLookupByLibrary.simpleMessage("Договір"),
     "g_key_nft_description": MessageLookupByLibrary.simpleMessage("опис"),

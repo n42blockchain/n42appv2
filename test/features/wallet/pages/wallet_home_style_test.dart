@@ -39,7 +39,7 @@ CoinModel _styleSampleCoin({String symbol = 'ETH'}) => CoinModel()
 
 void main() {
   for (final theme in [ThemeMode.light, ThemeMode.dark]) {
-    testWidgets('wallet home V3 style tokens in $theme', (tester) async {
+    testWidgets('wallet home V4 style tokens in $theme', (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -153,11 +153,11 @@ void main() {
       final border = searchField.decoration!.border! as OutlineInputBorder;
       expect(border.borderSide, BorderSide.none);
 
-      // Holdings render inside one V3 card with indented dividers.
+      // V4 builds holdings lazily and paints each row on its own surface.
       expect(
         find.ancestor(
           of: find.byType(WalletCoinItem).first,
-          matching: find.byType(AppCard),
+          matching: find.byType(SliverList),
         ),
         findsOneWidget,
       );
@@ -170,16 +170,13 @@ void main() {
                   .first,
             )
             .color,
-        Colors.transparent,
+        c.bgSurface,
       );
-      expect(tester.widget<Container>(surface).decoration, isNull);
+      expect(tester.widget<KeyedSubtree>(surface).child, isA<Material>());
       final rowPadding = tester.widget<Padding>(
         find.descendant(of: surface, matching: find.byType(Padding)).first,
       );
-      expect(
-        rowPadding.padding,
-        const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      );
+      expect(rowPadding.padding, const EdgeInsets.symmetric(vertical: 12));
       final expectedDividerColor = AppColorTokens.of(
         tester.element(find.byType(Divider).first),
       ).brandSubtle;
@@ -201,7 +198,7 @@ void main() {
           )
           .map((e) => e.flex)
           .toList();
-      expect(rowFlex, contains(6));
+      expect(rowFlex, containsAllInOrder([5, 4]));
       expect(tester.takeException(), isNull);
     });
   }

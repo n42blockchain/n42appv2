@@ -29,42 +29,27 @@ class SwapAstPriceWidget extends StatelessWidget {
       final double pc = yPrice / gCoinPrice;
       rateText = _formatRate(pc);
     } else {
-      rateText = "??";
+      rateText = "—";
     }
 
     final tokens = AppColorTokens.of(context);
-    return Container(
-      height: 50.0,
-      width: double.infinity,
-      margin: AppSpacing.pageHorizontal,
-      alignment: Alignment.center,
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space6,
-          vertical: AppSpacing.space2,
-        ),
-        // V3 inline pill: no outline, brand tint fill. Keeps contrast-safe
-        // foreground on the tint instead of a low-contrast subtitle grey.
-        decoration: BoxDecoration(
-          color: tokens.brandSubtle,
-          borderRadius: AppRadius.brPill,
-        ),
-        child: Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: "1 $symbol ≈ ",
-                style: AppTypography.bodySm.copyWith(color: tokens.brandOnTint),
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(
+              text: "1 $symbol ≈ ",
+              style: AppTypography.bodySm.copyWith(color: tokens.textSecondary),
+            ),
+            TextSpan(
+              text: "$rateText ${CoinType.N.name}",
+              style: AppTypography.bodySm.copyWith(
+                color: tokens.textPrimary,
+                fontWeight: FontWeight.w600,
               ),
-              TextSpan(
-                text: "$rateText ${CoinType.N.name}",
-                style: AppTypography.bodySm.copyWith(
-                  color: tokens.textPrimary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -99,41 +84,35 @@ class SwapAstPercentWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = AppColorTokens.of(context);
-    return Container(
-      height: AppTouch.target,
-      width: double.infinity,
-      margin: AppSpacing.pageHorizontal,
-      child: Row(
-        children: [
-          for (final percent in const [25, 50, 75, 100]) ...[
-            Expanded(
-              child: AppTapArea(
-                minSize: AppTouch.target,
-                borderRadius: AppRadius.brMd,
-                onTap: () => onPercentTap(percent),
-                child: Container(
-                  height: 36.0,
-                  alignment: Alignment.center,
-                  // Compact inline option: same fill language as AppFilterChip
-                  // (no outline); kept narrow so four options fit a 320pt screen.
-                  decoration: BoxDecoration(
-                    color: tokens.disabledBg,
-                    borderRadius: AppRadius.brMd,
-                  ),
-                  child: Text(
-                    "$percent%",
-                    style: AppTypography.bodySm.copyWith(
-                      color: tokens.brandOnTint,
-                      fontWeight: FontWeight.w600,
-                    ),
+    return Row(
+      children: [
+        for (final percent in const [25, 50, 75, 100]) ...[
+          Expanded(
+            child: AppTapArea(
+              minSize: AppTouch.target,
+              borderRadius: AppRadius.brMd,
+              onTap: () => onPercentTap(percent),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 36),
+                alignment: Alignment.center,
+                // Same fill language as AppFilterChip, kept narrow so four
+                // options fit a 320pt screen.
+                decoration: BoxDecoration(
+                  color: tokens.disabledBg,
+                  borderRadius: AppRadius.brPill,
+                ),
+                child: Text(
+                  "$percent%",
+                  style: AppTypography.bodySm.copyWith(
+                    color: tokens.textPrimary,
                   ),
                 ),
               ),
             ),
-            if (percent != 100) SizedBox(width: AppSpacing.space4),
-          ],
+          ),
+          if (percent != 100) SizedBox(width: AppSpacing.space4),
         ],
-      ),
+      ],
     );
   }
 }
@@ -153,10 +132,11 @@ class SwapAstCheckWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = AppColorTokens.of(context);
     return Container(
-      margin: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-      width: double.infinity,
+      padding: EdgeInsets.only(
+        left: AppSpacing.space2,
+        right: AppSpacing.space8,
+      ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           // Material + 圆形 splash 让按压可见；触控区抬到 44.0(=44dp) 满足红线。
@@ -178,15 +158,14 @@ class SwapAstCheckWidget extends StatelessWidget {
               ),
             ),
           ),
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: 250.0),
+          Expanded(
             // Text.rich follows the system text size (RichText does not), and
             // the sentence wraps instead of cutting off the terms link.
             child: Text.rich(
               TextSpan(
                 text: S.of(context).g_swap_key_16,
-                style: AppTypography.caption.copyWith(
-                  color: tokens.textPrimary,
+                style: AppTypography.footnote.copyWith(
+                  color: tokens.textSecondary,
                 ),
                 children: [
                   WidgetSpan(
@@ -208,7 +187,7 @@ class SwapAstCheckWidget extends StatelessWidget {
                           S.of(context).g_swap_key_17,
                           // The enclosing Text.rich already scales this span.
                           textScaler: TextScaler.noScaling,
-                          style: AppTypography.caption.copyWith(
+                          style: AppTypography.footnote.copyWith(
                             decoration: TextDecoration.underline,
                             // Text-safe brand shade (system blue is 4.0:1).
                             color: tokens.brandOnTint,
@@ -230,12 +209,16 @@ class SwapAstCheckWidget extends StatelessWidget {
 /// 底部"预览兑换"按钮或"重试"按钮。
 class SwapAstPreviewButton extends StatelessWidget {
   final Load load;
+
+  /// False while the terms or the amount still block the preview.
+  final bool enabled;
   final void Function() onPreview;
   final void Function() onRetry;
 
   const SwapAstPreviewButton({
     super.key,
     required this.load,
+    this.enabled = true,
     required this.onPreview,
     required this.onRetry,
   });
@@ -245,27 +228,19 @@ class SwapAstPreviewButton extends StatelessWidget {
     final isLoading = load == Load.loading;
 
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space4,
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        AppSpacing.space2,
+        AppSpacing.space8,
+        AppSpacing.space6,
       ),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgBase,
-        border: Border(
-          top: BorderSide(color: AppColorTokens.of(context).brandSubtle),
-        ),
-      ),
-      child: SizedBox(
-        width: double.infinity,
-        height: AppTouch.target,
-        child: load == Load.error
-            ? AppButton(label: S.of(context).g_swap_key_6, onPressed: onRetry)
-            : AppButton(
-                label: S.of(context).g_swap_key_5,
-                onPressed: onPreview,
-                loading: isLoading,
-              ),
-      ),
+      child: load == Load.error
+          ? AppButton(label: S.of(context).g_swap_key_6, onPressed: onRetry)
+          : AppButton(
+              label: S.of(context).g_swap_key_5,
+              onPressed: enabled ? onPreview : null,
+              loading: isLoading,
+            ),
     );
   }
 }

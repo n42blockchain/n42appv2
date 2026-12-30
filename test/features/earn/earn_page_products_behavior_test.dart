@@ -8,6 +8,7 @@ import 'package:n42_wallet/features/earn/pages/earn_page_sections.dart';
 import 'package:n42_wallet/features/earn/pages/earn_page_widgets.dart';
 import 'package:n42_wallet/features/earn/provider/earn_provider.dart';
 import 'package:n42_wallet/features/staking/models/staking_models.dart';
+import 'package:n42_wallet/features/staking/pages/staking_ui_helpers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
 import '../../helpers/widget_test_helpers.dart';
@@ -86,7 +87,7 @@ void main() {
   ) async {
     await pumpProducts(tester, const EarnState(positionsLoading: true));
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(StakingSkeleton), findsOneWidget);
     expect(find.text(S.current.g_key_earn_no_positions), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -135,6 +136,7 @@ void main() {
           ethApy: 5.26,
           solApy: 8.2,
           apyLoading: false,
+          apyUnavailable: const {},
         ),
       );
 
@@ -151,6 +153,25 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('a failed position lookup is not shown as nothing staked', (
+    tester,
+  ) async {
+    await pumpProducts(tester, const EarnState(positionsIncomplete: true));
+
+    expect(find.text(S.current.g_key_earn_no_positions), findsNothing);
+    expect(find.text(S.current.g_key_retry), findsOneWidget);
+  });
+
+  testWidgets('a rate that was not fetched is a dash', (tester) async {
+    await pumpProducts(
+      tester,
+      const EarnState(apyUnavailable: {StakingChainType.ethereum}),
+    );
+
+    expect(find.text('— APY'), findsOneWidget);
+    expect(find.text('~4.0% APY'), findsNothing);
+  });
 
   testWidgets('recommended products use placeholders while APYs load', (
     tester,

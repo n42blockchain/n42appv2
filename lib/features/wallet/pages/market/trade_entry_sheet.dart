@@ -32,6 +32,8 @@ Future<bool?> showTradeEntrySheet({
     // sheet; the close button and backdrop tap still work.
     enableDrag: false,
     backgroundColor: Colors.transparent,
+    // The sheet draws its own handle inside the card.
+    showDragHandle: false,
     builder: (ctx) => _TradeEntrySheet(
       coinId: coinId,
       symbol: symbol,
@@ -183,7 +185,7 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
   Widget build(BuildContext context) {
     final bgColor = AppColorTokens.of(context).bgSurface;
     final textColor = AppColorTokens.of(context).textPrimary;
-    final subColor = textColor.withAlpha(153);
+    final subColor = AppColorTokens.of(context).textSecondary;
     final s = S.of(context);
 
     return PopScope(
@@ -192,7 +194,7 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
         decoration: BoxDecoration(
           color: bgColor,
           borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppRadius.md),
+            top: Radius.circular(AppRadius.xl),
           ),
         ),
         padding: EdgeInsets.only(
@@ -206,11 +208,11 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
               Center(
                 child: Container(
                   margin: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-                  width: AppSpacing.space8,
+                  width: 36,
                   height: AppSpacing.space2,
                   decoration: BoxDecoration(
-                    color: subColor.withAlpha(80),
-                    borderRadius: BorderRadius.circular(1.0),
+                    color: AppColorTokens.of(context).border,
+                    borderRadius: AppRadius.brPill,
                   ),
                 ),
               ),
@@ -218,7 +220,7 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
               // Title
               Padding(
                 padding: EdgeInsets.fromLTRB(
-                  AppSpacing.space4,
+                  AppSpacing.space8,
                   AppSpacing.space2,
                   AppSpacing.space4,
                   AppSpacing.space4,
@@ -240,7 +242,7 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
                       onPressed: _loading
                           ? null
                           : () => Navigator.pop(context, _changed),
-                      icon: Icon(Icons.close, color: subColor, size: 18.0),
+                      icon: Icon(Icons.close, color: subColor, size: 20),
                       padding: EdgeInsets.zero,
                       constraints: BoxConstraints.tightFor(
                         width: AppTouch.target,
@@ -253,7 +255,7 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
 
               // Form
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
                 child: Form(
                   key: _formKey,
                   child: Row(
@@ -270,7 +272,7 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
                           validator: _positiveNumberValidator,
                         ),
                       ),
-                      SizedBox(width: AppSpacing.space2),
+                      SizedBox(width: AppSpacing.space4),
                       // Buy price
                       Expanded(
                         child: _NumField(
@@ -286,7 +288,7 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
                               : s.g_alert_invalid_price,
                         ),
                       ),
-                      SizedBox(width: AppSpacing.space2),
+                      SizedBox(width: AppSpacing.space4),
                       // Save button
                       AppButton(
                         label: s.g_pnl_save,
@@ -302,28 +304,21 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
               // Existing trades list
               if (_trades.isNotEmpty) ...[
                 SizedBox(height: AppSpacing.space4),
-                Divider(
-                  height: 1,
-                  thickness: 0.5,
-                  color: AppColorTokens.of(context).brandSubtle,
-                ),
                 ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: 110.0),
-                  child: ListView.separated(
+                  constraints: BoxConstraints(maxHeight: 224),
+                  child: ListView.builder(
                     shrinkWrap: true,
-                    itemCount: _trades.length,
-                    separatorBuilder: (_, _) => Divider(
-                      height: 0.5,
-                      thickness: 0.5,
-                      color: AppColorTokens.of(context).brandSubtle,
-                      indent: AppSpacing.space4,
+                    padding: EdgeInsetsDirectional.only(
+                      start: AppSpacing.space8,
+                      end: AppSpacing.space4,
                     ),
+                    itemCount: _trades.length,
                     itemBuilder: (_, i) {
                       final t = _trades[i];
                       final dateStr = DateFormat('yyyy-MM-dd')
                           .format(t.buyTime);
-                      return SizedBox(
-                        height: AppTouch.target,
+                      return ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 56),
                         child: Row(
                           children: [
                             Expanded(
@@ -333,14 +328,14 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
                                 children: [
                                   Text(
                                     '${t.quantity} × \$${_fmt(t.buyPriceUsd)}',
-                                    style: AppTypography.bodySm.copyWith(
+                                    style: AppTypography.subheadline.copyWith(
                                       fontWeight: FontWeight.w400,
                                       color: textColor,
                                     ),
                                   ),
                                   Text(
                                     dateStr,
-                                    style: AppTypography.captionSm.copyWith(
+                                    style: AppTypography.footnote.copyWith(
                                       fontWeight: FontWeight.w400,
                                       color: subColor,
                                     ),
@@ -354,7 +349,7 @@ class _TradeEntrySheetState extends State<_TradeEntrySheet> {
                               icon: Icon(
                                 Icons.delete_outline,
                                 color: AppColorTokens.of(context).danger,
-                                size: 18.0,
+                                size: 20,
                               ),
                               padding: EdgeInsets.zero,
                               constraints: BoxConstraints.tightFor(
@@ -424,39 +419,39 @@ class _NumField extends StatelessWidget {
       controller: controller,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: const [BoundedDecimalInputFormatter()],
-      style: AppTypography.bodySm.copyWith(
+      style: AppTypography.subheadline.copyWith(
         color: textColor,
         fontWeight: FontWeight.w400,
       ),
       validator: validator,
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: AppTypography.caption.copyWith(
+        labelStyle: AppTypography.subheadline.copyWith(
           color: subColor,
           fontWeight: FontWeight.w400,
         ),
         hintText: hint,
-        hintStyle: AppTypography.caption.copyWith(
-          color: subColor.withAlpha(100),
+        hintStyle: AppTypography.subheadline.copyWith(
+          color: subColor,
           fontWeight: FontWeight.w400,
         ),
         helperText: helperText,
         helperMaxLines: 2,
-        helperStyle: AppTypography.captionSm.copyWith(
+        helperStyle: AppTypography.footnote.copyWith(
           color: subColor,
           fontWeight: FontWeight.w400,
         ),
         filled: true,
         fillColor: AppColorTokens.of(context).bgBase,
         contentPadding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space4,
-          vertical: AppSpacing.space2,
+          horizontal: AppSpacing.space6,
+          vertical: AppSpacing.space6,
         ),
         border: OutlineInputBorder(
           borderRadius: AppRadius.brMd,
           borderSide: BorderSide.none,
         ),
-        errorStyle: AppTypography.captionSm.copyWith(
+        errorStyle: AppTypography.footnote.copyWith(
           fontWeight: FontWeight.w400,
         ),
       ),

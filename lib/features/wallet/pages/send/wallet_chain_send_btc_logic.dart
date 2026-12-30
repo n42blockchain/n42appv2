@@ -23,9 +23,6 @@ mixin _BtcSendLogicMixin on ConsumerState<WalletChainSendBtc> {
   Regular? _logicRegular;
   Regular get regular => _logicRegular ??= Regular();
 
-  DataUtils? _logicDataUtils;
-  DataUtils get dataUtils => _logicDataUtils ??= DataUtils();
-
   ChainDataApi? _logicChainDataApi;
   ChainDataApi get chainDataApi => _logicChainDataApi ??= ChainDataApi();
 
@@ -136,7 +133,7 @@ mixin _BtcSendLogicMixin on ConsumerState<WalletChainSendBtc> {
     _fee.selectedRate = rate;
     byteFeeTextEditingController.text = rate.toString();
     setState(() {});
-    calculateGasFee();
+    _fee.maxPrice != 0 ? maxTag() : calculateGasFee();
   }
 
   String _btcSpeedLabel(NonEvmFeeSpeed speed) => switch (speed) {

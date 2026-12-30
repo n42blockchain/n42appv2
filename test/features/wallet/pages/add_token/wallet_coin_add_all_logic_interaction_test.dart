@@ -248,18 +248,43 @@ void main() {
 
     final search = find.byType(TextField).first;
     await tester.enterText(search, 'usd');
-    await tester.tap(find.text(S.current.search).last);
+    await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
     expect(find.text('USD Coin'), findsOneWidget);
 
     await tester.enterText(search, 'USDC');
-    await tester.tap(find.text(S.current.search).last);
+    await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
     expect(find.text('USD Coin'), findsOneWidget);
 
     await tester.enterText(search, 'missing');
-    await tester.tap(find.text(S.current.search).last);
+    await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
     expect(find.text('USD Coin'), findsNothing);
+  });
+
+  testWidgets('typing filters the list after a short pause', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      wrapForTest(
+        WalletCoinAddAll('', chainDataApi: _TokenListApi([_tokenListEntry()])),
+        overrides: [wapBridgeProvider.overrideWith((ref) => store)],
+      ),
+    );
+    await tester.pumpAndSettle();
+    final before = find.text('USD Coin').evaluate().length;
+
+    await tester.enterText(find.byType(TextField).first, 'missing');
+    await tester.pump(const Duration(milliseconds: 100));
+    // Still the full list: no "no results" flash while typing.
+    expect(find.text('USD Coin').evaluate().length, before);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('USD Coin'), findsNothing);
+
+    await tester.enterText(find.byType(TextField).first, '');
+    await tester.pump();
+    expect(find.text('USD Coin').evaluate().length, before);
   });
 }

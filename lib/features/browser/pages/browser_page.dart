@@ -16,7 +16,6 @@ import 'package:n42_wallet/features/wallet_connect/provider/wallet_connect_provi
 import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -37,17 +36,15 @@ class BrowserPage extends ConsumerStatefulWidget {
   ConsumerState<BrowserPage> createState() => _BrowserPageState();
 }
 
-class _BrowserPageState extends ConsumerState<BrowserPage> {
+class _BrowserPageState extends ConsumerState<BrowserPage>
+    with WidgetsBindingObserver {
   BrowserProvider? _browserProvider;
   bool _inited = false;
 
-  /// Polls clipboard every 2 s to detect WalletConnect URIs copied within
-  /// the in-app browser (app never leaves foreground in this case).
-  Timer? _clipboardTimer;
   String? _lastClipboardUri;
 
   /// Guards against showing two WalletConnect sheets simultaneously.
-  /// Both the JS-channel callback and the clipboard poller funnel through
+  /// Both the JS-channel callback and the clipboard check funnel through
   /// [_showWalletConnectSheet] so only one sheet can be open at a time.
   bool _sheetIsOpen = false;
 
@@ -60,6 +57,7 @@ class _BrowserPageState extends ConsumerState<BrowserPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _browserProvider = ref.read(browserNotifierProvider);
@@ -67,13 +65,14 @@ class _BrowserPageState extends ConsumerState<BrowserPage> {
         _inited = true;
         _initWalletConnect();
       }
-      _startClipboardPolling();
+      _checkClipboardForWalletConnect();
+      _browserProvider!.titleFocusNode?.addListener(_onAddressFocus);
     });
   }
 
   @override
   void dispose() {
-    _clipboardTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     _browserProvider?.connectDAPPCallBack = null;
     _browserProvider?.phishingCallBack = null;
     _browserProvider?.onSigningRequest = null;
@@ -81,11 +80,19 @@ class _BrowserPageState extends ConsumerState<BrowserPage> {
     super.dispose();
   }
 
-  void _startClipboardPolling() {
-    _clipboardTimer?.cancel();
-    _clipboardTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+  // Links copied inside a page arrive through the injected copy hook, so the
+  // clipboard itself is read only when it can have changed elsewhere or when
+  // the user turns to the address bar. No polling: every read is a platform
+  // call and may show the system paste notice.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _checkClipboardForWalletConnect();
+  }
+
+  void _onAddressFocus() {
+    if (_browserProvider?.titleFocusNode?.hasFocus ?? false) {
       _checkClipboardForWalletConnect();
-    });
+    }
   }
 
   Future<void> _checkClipboardForWalletConnect() async {
@@ -93,18 +100,17 @@ class _BrowserPageState extends ConsumerState<BrowserPage> {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     final text = data?.text?.trim();
     if (text == null || text.isEmpty) return;
-    if (text == _lastClipboardUri) return;
 
     final normalized = normalizeWalletConnectUriString(text);
-    if (normalized == null) return;
+    if (normalized == null || normalized == _lastClipboardUri) return;
 
-    _lastClipboardUri = text;
+    _lastClipboardUri = normalized;
     if (!mounted) return;
     _showWalletConnectSheet(normalized);
   }
 
   /// Show a WalletConnect sheet, but only if no sheet is already open.
-  /// Both the JS-channel callback and the clipboard poller call this so
+  /// Both the JS-channel callback and the clipboard check call this so
   /// the second trigger (whichever arrives first) is silently dropped.
   Future<void> _showWalletConnectSheet(String url) async {
     if (_sheetIsOpen) return;
@@ -123,7 +129,7 @@ class _BrowserPageState extends ConsumerState<BrowserPage> {
       _sheetIsOpen = false;
       _lastSheetCloseTime = DateTime.now();
       // Reset the dedup URI so the same WC link can be retried after close.
-      // Do NOT reset _lastClipboardUri — keeps the clipboard poller from
+      // Do NOT reset _lastClipboardUri — keeps the clipboard check from
       // re-triggering on the URI that's still sitting in the clipboard.
       _browserProvider?.lastDispatchedWcUri = null;
     }
@@ -134,6 +140,8 @@ class _BrowserPageState extends ConsumerState<BrowserPage> {
     final bp = _browserProvider!;
     bp.connectDAPPCallBack = (String url) {
       if (!mounted) return;
+      // It is on the clipboard too, and must not open a second sheet from there.
+      if (url.isNotEmpty) _lastClipboardUri = url;
       _showWalletConnectSheet(url);
     };
     bp.phishingCallBack = (String url, VoidCallback proceed) {

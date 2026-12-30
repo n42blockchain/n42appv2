@@ -4,31 +4,20 @@ part of 'mining_full_node_v2.dart';
 /// Provides extracted widget builder methods used in the build tree.
 mixin _MiningFullNodeV2WidgetsMixin
     on ConsumerState<MiningFullNodeV2>, _MiningFullNodeV2LogicMixin {
-  /// 区块标题（带左侧蓝色竖条）
   Widget buildSectionTitle(BuildContext context, String title) {
-    return Row(
-      children: [
-        Container(
-          width: AppSpacing.space2,
-          height: 14.0,
-          decoration: BoxDecoration(
-            color: AppColorTokens.of(context).brand,
-            borderRadius: AppRadius.brSm,
-          ),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space6,
+        0,
+        AppSpacing.space6,
+        AppSpacing.space4,
+      ),
+      child: Text(
+        title,
+        style: AppTypography.footnote.copyWith(
+          color: AppColorTokens.of(context).textSecondary,
         ),
-        SizedBox(width: AppSpacing.space4),
-        Expanded(
-          child: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.body.copyWith(
-              color: AppColorTokens.of(context).textPrimary,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 
@@ -38,282 +27,131 @@ mixin _MiningFullNodeV2WidgetsMixin
     String payType, {
     bool isSelected = false,
     GestureTapCallback? onTap,
+    String? errTips,
+    Widget? action,
   }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final blueColor = AppColorTokens.of(context).brand;
-    final idleBorder = isDark
-        ? Colors.white.withValues(alpha: 0.08)
-        : Colors.black.withValues(alpha: 0.06);
-
-    return Material(
-      // Card fill on the Material so the ripple is not hidden under it.
-      color: AppColorTokens.of(context).bgSurface,
-      borderRadius: AppRadius.brMd,
-      child: InkWell(
+    final c = AppColorTokens.of(context);
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: isSelected,
+      child: AppCard(
         onTap: onTap,
-        borderRadius: AppRadius.brMd,
-        child: Container(
-          padding: EdgeInsets.all(AppSpacing.space4),
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.brMd,
-            border: Border.all(
-              color: isSelected ? blueColor : idleBorder,
-              width: isSelected ? 2 : 1,
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.space8,
+          vertical: AppSpacing.space6,
+        ),
+        child: Row(
+          children: [
+            Image.asset(icon, width: 24, height: 24),
+            SizedBox(width: AppSpacing.space6),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    payType,
+                    style: AppTypography.body.copyWith(color: c.textPrimary),
+                  ),
+                  if (errTips != null)
+                    Text(
+                      errTips,
+                      style: AppTypography.footnote.copyWith(color: c.danger),
+                    ),
+                ],
+              ),
             ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 30.0,
-                height: 30.0,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      const Color(0xFFFF9A9E).withValues(alpha: 0.3),
-                      const Color(0xFFFECFEF).withValues(alpha: 0.3),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: AppRadius.brMd,
-                ),
-                child: Center(
-                  child: Image.asset(icon, width: 18.0, fit: BoxFit.contain),
-                ),
-              ),
-              SizedBox(width: AppSpacing.space4),
-              Expanded(
-                child: Text(
-                  payType,
-                  style: AppTypography.body.copyWith(
-                    color: AppColorTokens.of(context).textPrimary,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              _buildRadioCircle(isSelected),
-            ],
-          ),
+            ?action,
+            SizedBox(width: AppSpacing.space4),
+            Icon(
+              isSelected
+                  ? Icons.radio_button_checked_rounded
+                  : Icons.radio_button_off_rounded,
+              size: 22,
+              color: isSelected ? c.brand : c.textTertiary,
+            ),
+          ],
         ),
       ),
     );
   }
 
-  /// 提示信息卡片
+  /// 提示信息
   Widget buildInfoTip(BuildContext context) {
-    final blueColor = AppColorTokens.of(context).brand;
-
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space4,
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space6,
+        AppSpacing.space4,
+        AppSpacing.space6,
+        0,
       ),
-      decoration: BoxDecoration(
-        color: blueColor.withValues(alpha: 0.06),
-        borderRadius: AppRadius.brMd,
-        border: Border.all(color: blueColor.withValues(alpha: 0.15), width: 1),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.info_outline, size: AppSpacing.space8, color: blueColor),
-          SizedBox(width: AppSpacing.space4),
-          Expanded(
-            child: Text(
-              S.of(context).g_mining_key46,
-              style: AppTypography.caption.copyWith(
-                color: AppColorTokens.of(context).textSubtitle,
-                height: 1.4,
-              ),
-            ),
-          ),
-        ],
+      child: Text(
+        S.of(context).g_mining_key46,
+        style: AppTypography.footnote.copyWith(
+          color: AppColorTokens.of(context).textSecondary,
+        ),
       ),
     );
   }
 
   /// 支付方式列表（含余额展示）
   Widget buildPayMethods() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isEnough = nBalance != null && nBalance! > widget.nNum;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-        border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.06)
-              : Colors.black.withValues(alpha: 0.04),
-          width: 1,
-        ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _buildPayMethodv2(
-            "assets/mining/pay_wallet.png",
-            "${S.current.g_mining_key_42}: ${nBalance ?? 0} ${CoinType.N.name}",
-            errTips: S.current.g_mining_key_43,
-            isSelected: _payMethod == 0,
-            onTap: () {
-              setState(() {
-                _payMethod = 0;
-              });
-            },
-            isEnough: isEnough,
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// 支付方式选项 v2（含余额不足警告）
-  Widget _buildPayMethodv2(
-    String icon,
-    String payType, {
-    bool isSelected = false,
-    GestureTapCallback? onTap,
-    String? errTips,
-    bool isEnough = true,
-  }) {
-    final blueColor = AppColorTokens.of(context).brand;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.all(AppSpacing.space4),
-          child: Row(
-            children: [
-              Container(
-                width: 26.0,
-                height: 26.0,
-                decoration: BoxDecoration(
-                  color: blueColor.withValues(alpha: 0.1),
-                  borderRadius: AppRadius.brMd,
-                ),
-                child: Center(
-                  child: Image.asset(
-                    icon,
-                    width: 14.0,
-                    fit: BoxFit.contain,
-                    color: blueColor,
-                  ),
-                ),
-              ),
-              SizedBox(width: AppSpacing.space4),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      payType,
-                      style: AppTypography.body.copyWith(
-                        color: AppColorTokens.of(context).textPrimary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    if (!isEnough)
-                      Padding(
-                        padding: EdgeInsets.only(top: AppSpacing.space2),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.warning_amber_rounded,
-                              size: 10.0,
-                              color: AppColorTokens.of(context).danger,
-                            ),
-                            SizedBox(width: AppSpacing.space2),
-                            Flexible(
-                              child: Text(
-                                errTips ?? '',
-                                style: AppTypography.caption.copyWith(
-                                  color: AppColorTokens.of(context).danger,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              _buildRadioCircle(isSelected),
-            ],
-          ),
-        ),
-      ),
+    final balance = nBalance;
+    return buildPayMethod(
+      "assets/mining/pay_wallet.png",
+      "${S.current.g_mining_key_42}: ${balance ?? '—'} ${CoinType.N.name}",
+      // An unread balance is unknown, not too small.
+      errTips: balance != null && balance <= widget.nNum
+          ? S.current.g_mining_key_43
+          : null,
+      isSelected: _payMethod == 0,
+      onTap: () {
+        setState(() {
+          _payMethod = 0;
+        });
+      },
+      action: balance == null && !isLoadingAstBalance
+          ? AppButton(
+              label: S.current.g_key_retry,
+              variant: AppButtonVariant.text,
+              expand: false,
+              onPressed: checkNBalance,
+            )
+          : null,
     );
   }
 
   /// 私钥保存卡片
   Widget buildPrivateKeyCard(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      margin: EdgeInsets.only(top: AppSpacing.space8),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFFF6B35), Color(0xFFFF8E53)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: AppRadius.brMd,
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFFF6B35).withValues(alpha: 0.3),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: EdgeInsets.all(AppSpacing.space6),
-            child: Row(
+    final c = AppColorTokens.of(context);
+    return Padding(
+      padding: EdgeInsets.only(top: AppSpacing.space12),
+      child: AppCard(
+        padding: EdgeInsets.all(AppSpacing.space8),
+        child: Column(
+          children: [
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 22.0,
-                  height: 22.0,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    borderRadius: AppRadius.brMd,
-                  ),
-                  child: Icon(
-                    Icons.vpn_key_outlined,
-                    color: Colors.white,
-                    size: AppSpacing.space6,
-                  ),
+                Icon(
+                  savePrivateKey
+                      ? Icons.check_circle_rounded
+                      : Icons.vpn_key_outlined,
+                  size: 22,
+                  color: savePrivateKey ? c.success : c.warning,
                 ),
-                SizedBox(width: AppSpacing.space4),
+                SizedBox(width: AppSpacing.space6),
                 Expanded(
                   child: Text(
                     S.of(context).g_mining_key_78,
-                    style: AppTypography.body.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w500,
-                      height: 1.4,
-                    ),
+                    style: AppTypography.bodySm.copyWith(color: c.textPrimary),
                   ),
                 ),
-                SizedBox(width: AppSpacing.space4),
-                _buildCheckCircle(),
               ],
             ),
-          ),
-          Container(
-            width: double.infinity,
-            margin: EdgeInsets.fromLTRB(
-              AppSpacing.space6,
-              0,
-              AppSpacing.space6,
-              AppSpacing.space6,
-            ),
-            child: ElevatedButton(
+            SizedBox(height: AppSpacing.space6),
+            AppButton(
+              label: S.of(context).g_mining_key_79,
+              variant: AppButtonVariant.secondary,
               onPressed: () async {
                 final result = await Navigator.push(
                   context,
@@ -326,22 +164,9 @@ mixin _MiningFullNodeV2WidgetsMixin
                   });
                 }
               },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: const Color(0xFFFF6B35),
-                elevation: 0,
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-                shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-              ),
-              child: Text(
-                S.of(context).g_mining_key_79,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.body.copyWith(fontWeight: FontWeight.w600),
-              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -350,89 +175,26 @@ mixin _MiningFullNodeV2WidgetsMixin
   Widget buildBottomButton(BuildContext context, Load depositLoad) {
     final isLoading = depositLoad == Load.loading;
 
-    return Positioned(
-      bottom: 0,
-      left: 0,
-      right: 0,
-      child: Column(
-        children: [
-          Divider(height: 0.5, indent: 0, endIndent: 0),
-          Container(
-            width: double.infinity,
-            // minHeight: a fixed box squeezed the button
-            // to 42pt@375 / 31pt@320.
-            constraints: BoxConstraints(minHeight: 74.0),
-            padding: EdgeInsets.all(AppSpacing.space8),
-            child: AppButton(
-              label: S.of(context).g_key_78,
-              loading: isLoading,
-              onPressed: () async {
-                if (isLoading) return;
-                if (_payType != 0 || _payMethod != 0) return;
+    return Padding(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      child: AppButton(
+        label: S.of(context).g_key_78,
+        loading: isLoading,
+        onPressed: () async {
+          if (isLoading) return;
+          if (_payType != 0 || _payMethod != 0) return;
 
-                if (nBalance == null || nBalance! < widget.nNum) {
-                  await checkNBalance();
-                }
-                if (!mounted) return;
-                if (nBalance == null || nBalance! < widget.nNum) return;
+          if (nBalance == null || nBalance! < widget.nNum) {
+            await checkNBalance();
+          }
+          if (!mounted) return;
+          if (nBalance == null || nBalance! < widget.nNum) return;
 
-                showGroupConfirmDialog(
-                  this.context,
-                  widget.nNum,
-                  '640s',
-                  () async {
-                    await handlerData();
-                  },
-                );
-              },
-            ),
-          ),
-        ],
+          showGroupConfirmDialog(this.context, widget.nNum, '640s', () async {
+            await handlerData();
+          });
+        },
       ),
-    );
-  }
-
-  /// 通用勾选圆圈指示器
-  Widget _buildSelectionCircle({
-    required bool isSelected,
-    required Color fillColor,
-    required Color borderColor,
-    required Color checkColor,
-  }) {
-    return Container(
-      width: 18.0,
-      height: 18.0,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: isSelected ? fillColor : Colors.transparent,
-        border: Border.all(
-          color: isSelected ? Colors.transparent : borderColor,
-          width: 2.0,
-        ),
-      ),
-      child: isSelected
-          ? Icon(Icons.check, size: AppSpacing.space6, color: checkColor)
-          : null,
-    );
-  }
-
-  /// 通用单选圆圈指示器
-  Widget _buildRadioCircle(bool isSelected) {
-    return _buildSelectionCircle(
-      isSelected: isSelected,
-      fillColor: AppColorTokens.of(context).success,
-      borderColor: AppColorTokens.of(context).textSubtitle,
-      checkColor: Colors.white,
-    );
-  }
-
-  /// 私钥保存勾选圆圈
-  Widget _buildCheckCircle() {
-    return _buildSelectionCircle(
-      isSelected: savePrivateKey,
-      fillColor: Colors.white,
-      borderColor: Colors.white,
-      checkColor: const Color(0xFFFF6B35),
     );
   }
 }

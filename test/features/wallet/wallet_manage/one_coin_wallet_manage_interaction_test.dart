@@ -245,6 +245,16 @@ void main() {
     });
   }
 
+  testWidgets('an account that is picked but not saved signs nothing', (
+    tester,
+  ) async {
+    await open(tester, _Fixture(btc: false));
+    await tap(tester, find.text("m/44'/60'/0'/0/0").last);
+    await tap(tester, find.text(S.current.g_key_msgsign_title));
+    final page = tester.widget<MessageSignPage>(find.byType(MessageSignPage));
+    expect(page.path, "m/44'/60'/0'/0/2");
+  });
+
   testWidgets(
     'supported signing entry navigates to an idle tool without signing',
     (tester) async {
@@ -327,6 +337,20 @@ void main() {
     await tap(tester, find.text(S.current.g_key_78));
     expect(notifications, contains(S.current.g_key_146));
     expect(clipboard, isEmpty);
+    await finishToast(tester);
+  });
+
+  testWidgets('private key export uses the selected account path', (
+    tester,
+  ) async {
+    await open(tester, _Fixture());
+    await tap(tester, find.text(S.current.g_key_ex_keystore_19));
+    await tester.enterText(find.byType(TextField), 'synthetic-wallet-password');
+    await tap(tester, find.text(S.current.g_key_78));
+    final request = nativeCalls.singleWhere((c) => c.method == 'getPrivateKey');
+    // The page shows and exports account 2, not the coin's default account 0.
+    expect((request.arguments as Map)['path'], "m/44'/0'/0'/0/2");
+    nativeCalls.clear();
     await finishToast(tester);
   });
 

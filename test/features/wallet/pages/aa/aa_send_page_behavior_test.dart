@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/aa/models/smart_account.dart';
+import 'package:n42_wallet/features/wallet/pages/address_book/address_book_list.dart';
 import 'package:n42_wallet/features/wallet/pages/aa/aa_send_page.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/aa_transaction_preview.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -156,12 +157,10 @@ void main() {
     prepareReview(state);
     await tester.pump();
 
-    await tester.ensureVisible(_sendButton());
-    final send = tester.widget<AppButton>(_sendButton()).onPressed!;
-    send();
-    send();
+    final review = tester.widget<AppButton>(_sendButton()).onPressed!;
+    review();
+    review();
     await tester.pumpAndSettle();
-    expect(find.byType(AATransactionPreview), findsOneWidget);
 
     final l10n = S.of(tester.element(find.byType(AATransactionPreview)));
     await tester.tap(find.text(l10n.g_key_79));
@@ -183,4 +182,41 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('clearing the amount disables send at once', (tester) async {
+    final state = await openPage(tester);
+    prepareReview(state);
+    await tester.pump();
+    expect(tester.widget<AppButton>(_sendButton()).onPressed, isNotNull);
+
+    await tester.enterText(find.byType(TextField).last, '');
+    await tester.pump();
+
+    expect(tester.widget<AppButton>(_sendButton()).onPressed, isNull);
+  });
+
+  testWidgets('editing blocks send until typing pauses and gas is fresh', (
+    tester,
+  ) async {
+    final state = await openPage(tester);
+    prepareReview(state);
+    await tester.pump();
+
+    await tester.enterText(find.byType(TextField).last, '0.3');
+    await tester.pump();
+    expect(tester.widget<AppButton>(_sendButton()).onPressed, isNull);
+
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(tester.widget<AppButton>(_sendButton()).onPressed, isNotNull);
+  });
+
+  testWidgets('address book button opens the address book', (tester) async {
+    await openPage(tester);
+    await tester.tap(find.byIcon(Icons.contacts_outlined));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(AddressBookList), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 }

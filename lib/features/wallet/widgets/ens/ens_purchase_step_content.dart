@@ -60,7 +60,7 @@ class EnsPurchaseStepContent extends StatelessWidget {
   // ── Step 0: Initial ────────────────────────────────────────────────────
   Widget _buildInitialContent(BuildContext context) {
     return AppCard(
-      padding: EdgeInsets.all(AppSpacing.space4),
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -98,12 +98,12 @@ class EnsPurchaseStepContent extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: AppSpacing.space6, color: _blue(context)),
+          Icon(icon, size: 20, color: _subtitle(context)),
           SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Text(
               text,
-              style: AppTypography.caption.copyWith(color: _subtitle(context)),
+              style: AppTypography.footnote.copyWith(color: _subtitle(context)),
             ),
           ),
         ],
@@ -133,7 +133,7 @@ class EnsPurchaseStepContent extends StatelessWidget {
           SizedBox(height: AppSpacing.space2),
           Text(
             subtitle,
-            style: AppTypography.caption.copyWith(color: _subtitle(context)),
+            style: AppTypography.footnote.copyWith(color: _subtitle(context)),
           ),
         ],
       ),
@@ -156,14 +156,14 @@ class EnsPurchaseStepContent extends StatelessWidget {
       child: Column(
         children: [
           SizedBox(
-            width: 60.0,
-            height: 60.0,
+            width: 96,
+            height: 96,
             child: Stack(
               fit: StackFit.expand,
               children: [
                 CircularProgressIndicator(
                   value: progress,
-                  strokeWidth: 8,
+                  strokeWidth: 6,
                   backgroundColor: blue.withAlpha(30),
                   valueColor: AlwaysStoppedAnimation(blue),
                 ),
@@ -190,7 +190,7 @@ class EnsPurchaseStepContent extends StatelessWidget {
           SizedBox(height: AppSpacing.space2),
           Text(
             S.of(context).g_key_ens_wait_explanation,
-            style: AppTypography.caption.copyWith(color: _subtitle(context)),
+            style: AppTypography.footnote.copyWith(color: _subtitle(context)),
             textAlign: TextAlign.center,
           ),
         ],
@@ -214,7 +214,7 @@ class EnsPurchaseStepContent extends StatelessWidget {
             S.of(context).g_key_ens_success,
             style: AppTypography.headline.copyWith(
               fontWeight: FontWeight.w600,
-              color: AppColorTokens.of(context).success,
+              color: _mainText(context),
             ),
           ),
           SizedBox(height: AppSpacing.space2),
@@ -273,7 +273,7 @@ class EnsPurchaseStepContent extends StatelessWidget {
           SizedBox(height: AppSpacing.space2),
           Text(
             errorMessage ?? S.of(context).g_key_error_3,
-            style: AppTypography.caption.copyWith(color: _subtitle(context)),
+            style: AppTypography.footnote.copyWith(color: _subtitle(context)),
             textAlign: TextAlign.center,
           ),
         ],

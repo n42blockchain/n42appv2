@@ -2,8 +2,10 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/design_system/design_system.dart';
 import '../data/local_payment_client.dart';
 import '../data/local_payment_pending_store.dart';
+import 'local_lab_widgets.dart';
 
 /// Debug-only synthetic payment UI; the caller owns [client] and its transport.
 /// This page clears its active client session on departure, but never closes it.
@@ -398,150 +400,132 @@ class _LocalPaymentLabPageState extends State<LocalPaymentLabPage> {
       appBar: AppBar(title: const Text('Local payment lab')),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(AppSpacing.space8),
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           children: [
-            Text(
-              'Local simulation / synthetic funds',
-              style: Theme.of(context).textTheme.titleLarge,
+            const LabNotice(
+              title: 'Local simulation / synthetic funds',
+              message:
+                  'Test accounts only. No real money or wallet connection.',
             ),
-            const SizedBox(height: 8),
-            const Text(
-              'Test accounts only. No real money or wallet connection.',
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              key: const ValueKey('lab_token'),
-              controller: _token,
-              obscureText: true,
-              autocorrect: false,
-              enableSuggestions: false,
-              decoration: const InputDecoration(
-                labelText: 'Synthetic account token',
-              ),
-            ),
-            const SizedBox(height: 8),
-            FilledButton(
-              key: const ValueKey('lab_activate'),
-              onPressed: _activate,
-              child: Text(
-                _active
-                    ? 'Switch synthetic account'
-                    : 'Activate synthetic account',
-              ),
-            ),
-            Text(
-              _active
-                  ? 'Synthetic account active'
-                  : 'No synthetic account active',
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              key: const ValueKey('lab_asset'),
-              controller: _asset,
-              enabled: canEdit,
-              autocorrect: false,
-              decoration: const InputDecoration(
-                labelText: 'Synthetic asset identifier',
-              ),
-              onChanged: (_) => setState(() {
-                _balance = null;
-                _balanceAsset = null;
-              }),
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton(
-              key: const ValueKey('lab_refresh'),
-              onPressed: canOperate ? _refresh : null,
-              child: const Text('Refresh synthetic balance'),
-            ),
-            Text(
-              _balance == null
-                  ? 'Synthetic balance: not loaded'
-                  : 'Synthetic balance: $_balance base units ($_balanceAsset)',
-              key: const ValueKey('lab_balance'),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              key: const ValueKey('lab_recipient'),
-              controller: _recipient,
-              enabled: canEdit,
-              autocorrect: false,
-              decoration: const InputDecoration(
-                labelText: 'Synthetic recipient',
-              ),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              key: const ValueKey('lab_amount'),
-              controller: _amount,
-              enabled: canEdit,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Amount in whole base units',
-              ),
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              key: const ValueKey('lab_transfer'),
-              onPressed: canOperate && !_cleanupFailed ? _transfer : null,
-              child: Text(
-                _busy
-                    ? 'Working…'
-                    : _attempt != null
-                    ? 'Retry original transfer'
-                    : 'Send simulated transfer',
-              ),
-            ),
-            if (_attempt != null) ...[
-              const Text(
-                'Original result may be unknown. Inputs are locked to preserve the original request.',
-              ),
-              OutlinedButton(
-                key: const ValueKey('lab_recover'),
-                onPressed: canOperate ? _recover : null,
-                child: const Text('Check original result'),
-              ),
-            ],
-            const Text(
-              'Original request keys and exact parameters are saved locally by test account and endpoint. Tokens are not stored. Reopen and activate the same test account to recover; keep the original local server ledger.',
-            ),
-            if (_busy) const LinearProgressIndicator(),
-            if (_error != null)
-              Semantics(
-                liveRegion: true,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
+            LabPanel(
+              children: [
+                TextField(
+                  key: const ValueKey('lab_token'),
+                  controller: _token,
+                  obscureText: true,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: labInput(context, 'Synthetic account token'),
+                ),
+                FilledButton(
+                  key: const ValueKey('lab_activate'),
+                  style: _active ? labSecondaryButton(context) : null,
+                  onPressed: _activate,
                   child: Text(
-                    _error!,
-                    key: const ValueKey('lab_error'),
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
+                    _active
+                        ? 'Switch synthetic account'
+                        : 'Activate synthetic account',
                   ),
                 ),
-              ),
+                LabNote(
+                  _active
+                      ? 'Synthetic account active'
+                      : 'No synthetic account active',
+                ),
+              ],
+            ),
+            LabPanel(
+              children: [
+                TextField(
+                  key: const ValueKey('lab_asset'),
+                  controller: _asset,
+                  enabled: canEdit,
+                  autocorrect: false,
+                  decoration: labInput(context, 'Synthetic asset identifier'),
+                  onChanged: (_) => setState(() {
+                    _balance = null;
+                    _balanceAsset = null;
+                  }),
+                ),
+                Text(
+                  _balance == null
+                      ? 'Synthetic balance: not loaded'
+                      : 'Synthetic balance: $_balance base units ($_balanceAsset)',
+                  key: const ValueKey('lab_balance'),
+                  style: AppTypography.headline.copyWith(
+                    color: AppColorTokens.of(context).textPrimary,
+                  ),
+                ),
+                OutlinedButton(
+                  key: const ValueKey('lab_refresh'),
+                  style: labSecondaryButton(context),
+                  onPressed: canOperate ? _refresh : null,
+                  child: const Text('Refresh synthetic balance'),
+                ),
+              ],
+            ),
+            LabPanel(
+              children: [
+                TextField(
+                  key: const ValueKey('lab_recipient'),
+                  controller: _recipient,
+                  enabled: canEdit,
+                  autocorrect: false,
+                  decoration: labInput(context, 'Synthetic recipient'),
+                ),
+                TextField(
+                  key: const ValueKey('lab_amount'),
+                  controller: _amount,
+                  enabled: canEdit,
+                  keyboardType: TextInputType.number,
+                  decoration: labInput(context, 'Amount in whole base units'),
+                ),
+                FilledButton(
+                  key: const ValueKey('lab_transfer'),
+                  onPressed: canOperate && !_cleanupFailed ? _transfer : null,
+                  child: Text(
+                    _busy
+                        ? 'Working…'
+                        : _attempt != null
+                        ? 'Retry original transfer'
+                        : 'Send simulated transfer',
+                  ),
+                ),
+                if (_attempt != null) ...[
+                  const LabNote(
+                    'Original result may be unknown. Inputs are locked to preserve the original request.',
+                  ),
+                  OutlinedButton(
+                    key: const ValueKey('lab_recover'),
+                    style: labSecondaryButton(context),
+                    onPressed: canOperate ? _recover : null,
+                    child: const Text('Check original result'),
+                  ),
+                ],
+                if (_busy) const LinearProgressIndicator(),
+              ],
+            ),
+            if (_error != null)
+              LabError(_error!, messageKey: const ValueKey('lab_error')),
             if (_receipt != null)
               Semantics(
                 liveRegion: true,
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Simulated transfer receipt — synthetic funds only',
-                        ),
-                        Text('Recipient: ${_receipt!['recipient']}'),
-                        Text('Asset: ${_receipt!['asset']}'),
-                        Text('Amount: ${_receipt!['amount']} base units'),
-                        SelectableText('Receipt: ${_receipt!['id']}'),
-                      ],
+                child: LabPanel(
+                  children: [
+                    const LabTitle(
+                      'Simulated transfer receipt — synthetic funds only',
                     ),
-                  ),
+                    Text('Recipient: ${_receipt!['recipient']}'),
+                    Text('Asset: ${_receipt!['asset']}'),
+                    Text('Amount: ${_receipt!['amount']} base units'),
+                    SelectableText('Receipt: ${_receipt!['id']}'),
+                  ],
                 ),
               ),
+            const LabNote(
+              'Original request keys and exact parameters are saved locally by test account and endpoint. Tokens are not stored. Reopen and activate the same test account to recover; keep the original local server ledger.',
+            ),
           ],
         ),
       ),

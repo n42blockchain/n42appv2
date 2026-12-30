@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/home/setting/about_app.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 
@@ -9,6 +10,13 @@ void main() {
   testWidgets('About App shows a two-column link grid with un-tinted icons', (
     tester,
   ) async {
+    PackageInfo.setMockInitialValues(
+      appName: 'N42',
+      packageName: 'ai.n42.www',
+      version: '2.5.0',
+      buildNumber: '100',
+      buildSignature: '',
+    );
     tester.view.physicalSize = const Size(750, 1624);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
@@ -30,11 +38,10 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    // PackageInfo plugin is unavailable under widget tests.
-    while (tester.takeException() != null) {}
-
+    expect(tester.takeException(), isNull);
     expect(find.text('N42'), findsOneWidget);
-    expect(find.text(S.current.g_key_v_k4), findsOneWidget);
+    expect(find.text('v 2.5.0 (100)'), findsOneWidget);
+    expect(find.text(S.current.g_key_v_k4), findsNothing);
 
     final linkIcons = tester
         .widgetList<Image>(find.byType(Image))

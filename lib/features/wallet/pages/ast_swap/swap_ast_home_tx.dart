@@ -10,6 +10,7 @@ extension _SwapAstHomeGasAndTx on _SwapAstHomeState {
       errorMessage = "Invalid chain configuration";
       return false;
     }
+    final pay = payCoinModel;
     gas = BigInt.from(getCoinGas(_payCoinType, contract: true));
 
     final MessageModel mm =
@@ -21,6 +22,8 @@ extension _SwapAstHomeGasAndTx on _SwapAstHomeState {
         ) ??
         MessageModel.error();
 
+    // Another chain was chosen meanwhile: its own request sets the price.
+    if (!identical(pay, payCoinModel)) return false;
     if (mm.error) {
       errorMessage = mm.data.toString();
       return false;
@@ -51,7 +54,8 @@ extension _SwapAstHomeGasAndTx on _SwapAstHomeState {
 
     final bool rGasPrice = await getGasPrice();
     if (!rGasPrice) {
-      rebuild();
+      // Without this the button kept spinning after a failed gas lookup.
+      if (mounted) rebuild(() => load = Load.finish);
       return false;
     }
 
@@ -201,30 +205,14 @@ extension _SwapAstHomeGasAndTx on _SwapAstHomeState {
       return null;
     }
 
-    final cm = payCoinModel!;
-    final addrType = cm.addrType;
-    final basePath = cm.config.pathForAddrType(addrType) ?? "m/44'/60'/0'/0/0";
-    final path = getPathWithIndex(basePath, cm.pathIndex);
-    final decimals = (cm.coin['decimals'] as num?)?.toInt() ?? 18;
-    final contractAddress = youPay?.payCoinContract ?? '';
-
+    final params = buildPayParams(payAmount);
+    if (params == null) {
+      errorMessage = "Invalid chain configuration";
+      return null;
+    }
     final result = await SenderFactory.instance
         .getSender(_payCoinType)
-        .send(
-          SendParams(
-            coinType: _payCoinType,
-            fromAddress: cm.address.toString(),
-            toAddress: payAddr,
-            amount: payAmount,
-            decimals: decimals,
-            path: path,
-            isTest: cm.isTest,
-            privateKey: cm.privateKey,
-            contractAddress: contractAddress,
-            tokenDecimals: contractAddress.isNotEmpty ? decimals : 0,
-            chainConfig: cm.coin,
-          ),
-        );
+        .send(params);
 
     if (!result.success) {
       errorMessage = _swapStringValue(result.error, fallback: 'Error');

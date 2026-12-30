@@ -50,7 +50,7 @@ class MarketCoinInfo extends ConsumerStatefulWidget {
 class _MarketCoinInfoState extends ConsumerState<MarketCoinInfo> {
   final _regular = Regular();
   late Map<String, dynamic> _coin;
-  double _priceChange24h = 0.0;
+  double? _priceChange24h; // null while unknown
   Map<String, dynamic>? _coinInfo;
 
   // Social links (parsed once after info arrives)
@@ -94,7 +94,7 @@ class _MarketCoinInfoState extends ConsumerState<MarketCoinInfo> {
       'periodLabels and periodDays must have the same length',
     );
     _coin = Map<String, dynamic>.from(widget.coin);
-    _priceChange24h = toDouble(_coin['price_change_per_24h']);
+    _priceChange24h = double.tryParse('${_coin['price_change_per_24h']}');
     _inWatchlist = widget.initiallyInWatchlist;
     _fetchCoinPrice();
     _fetchCoinInfo();
@@ -121,7 +121,7 @@ class _MarketCoinInfoState extends ConsumerState<MarketCoinInfo> {
 
     _chartGeneration++;
     _coin = Map<String, dynamic>.from(widget.coin);
-    _priceChange24h = toDouble(_coin['price_change_per_24h']);
+    _priceChange24h = double.tryParse('${_coin['price_change_per_24h']}');
     _coinInfo = null;
     _website = '';
     _browsers = [];
@@ -255,7 +255,7 @@ class _MarketCoinInfoState extends ConsumerState<MarketCoinInfo> {
         if (!marketCoinMatchesSymbol(c, coinSymbol)) continue;
         setState(() {
           _coin = mergeMarketCoinSnapshot(_coin, c);
-          _priceChange24h = toDouble(_coin['price_change_per_24h']);
+          _priceChange24h = double.tryParse('${_coin['price_change_per_24h']}');
           _priceUpdatedAt = DateTime.now();
         });
         break;
@@ -473,18 +473,6 @@ class _MarketCoinInfoState extends ConsumerState<MarketCoinInfo> {
                       low24h: _low24h,
                       regular: _regular,
                     ),
-                    if (_trades.isNotEmpty)
-                      buildPnlCard(
-                        context,
-                        trades: _trades,
-                        coin: _coin,
-                        onAddTrade: _openTradeSheet,
-                      ),
-                    buildPeriodSelector(
-                      context,
-                      selectedIndex: _periodIndex,
-                      onChanged: _onPeriodChanged,
-                    ),
                     buildChartSection(
                       context,
                       chartLoading: _chartLoading,
@@ -496,6 +484,18 @@ class _MarketCoinInfoState extends ConsumerState<MarketCoinInfo> {
                       onChartTypeChanged: _onChartTypeChanged,
                       onRetry: () => _fetchChartData(),
                     ),
+                    buildPeriodSelector(
+                      context,
+                      selectedIndex: _periodIndex,
+                      onChanged: _onPeriodChanged,
+                    ),
+                    if (_trades.isNotEmpty)
+                      buildPnlCard(
+                        context,
+                        trades: _trades,
+                        coin: _coin,
+                        onAddTrade: _openTradeSheet,
+                      ),
                     buildMarketStatsCard(
                       context,
                       coin: _coin,

@@ -118,7 +118,7 @@ class GroupConfirm extends StatelessWidget {
                           child: Text(
                             S.of(context).g_key_78,
                             style: AppTypography.headline.copyWith(
-                              color: Colors.white,
+                              color: AppColorTokens.of(context).onBrandFill,
                               fontWeight: FontWeight.w600,
                             ),
                           ),

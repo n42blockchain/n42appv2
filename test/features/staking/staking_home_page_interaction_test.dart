@@ -45,9 +45,9 @@ void main() {
     expect(find.text('Solana Staking'), findsOneWidget);
     expect(find.text('Cosmos Staking'), findsOneWidget);
     expect(find.text('Polkadot Staking'), findsNothing);
-    expect(find.text('4.0%'), findsOneWidget);
-    expect(find.text('7.0%'), findsOneWidget);
-    expect(find.text('15.0%'), findsOneWidget);
+    // Offline: no built-in figure may be passed off as the current rate.
+    expect(find.text('—'), findsNWidgets(3));
+    expect(find.textContaining('%'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

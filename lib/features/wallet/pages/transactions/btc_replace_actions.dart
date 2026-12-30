@@ -139,31 +139,24 @@ class _BtcReplaceActionsState extends State<BtcReplaceActions> {
     if (tx == null) return const SizedBox.shrink();
     final s = S.of(context);
     return Padding(
-      padding: EdgeInsets.symmetric(
-        vertical: AppSpacing.space6,
-        horizontal: AppSpacing.space6,
-      ),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space6),
       child: Row(
         children: [
           Expanded(
-            child: OutlinedButton(
+            child: AppButton(
+              label: s.g_key_79,
+              variant: AppButtonVariant.secondary,
               onPressed: _busy ? null : () => _replace(cancel: true),
-              child: Text(s.g_key_79),
             ),
           ),
-          SizedBox(width: 10.0),
+          SizedBox(width: AppSpacing.space4),
           Expanded(
-            child: FilledButton(
+            child: AppButton(
+              label: s.g_key_wallet_tx_speedup,
+              loading: _busy,
               onPressed: _busy || !tx.canSpeedUp
                   ? null
                   : () => _replace(cancel: false),
-              child: _busy
-                  ? SizedBox(
-                      width: AppSpacing.space8,
-                      height: AppSpacing.space8,
-                      child: const CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Text(s.g_key_wallet_tx_speedup),
             ),
           ),
         ],

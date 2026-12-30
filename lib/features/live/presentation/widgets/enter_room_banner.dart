@@ -55,33 +55,29 @@ class _EnterRoomBannerState extends State<EnterRoomBanner> {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: AppMotion.base,
-      child: _text == null
-          ? const SizedBox.shrink()
-          : Container(
-              key: ValueKey(_text),
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.space6,
-                vertical: AppSpacing.space2,
-              ),
-              decoration: BoxDecoration(
-                // 单一品牌强调：品牌蓝 → 半透，替换原紫色渐变。
-                gradient: LinearGradient(
-                  colors: [
-                    AppColorTokens.brandOnOverlay,
-                    AppColorTokens.brandOnOverlay.withValues(alpha: 0.4),
-                  ],
+    return RepaintBoundary(
+      child: AnimatedSwitcher(
+        duration: AppMotion.base,
+        child: _text == null
+            ? const SizedBox.shrink()
+            : Container(
+                key: ValueKey(_text),
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.space6,
+                  vertical: AppSpacing.space2,
                 ),
-                borderRadius: AppRadius.brMd,
-              ),
-              child: Text(
-                _text!,
-                style: AppTypography.caption.copyWith(
-                  color: AppColorTokens.onOverlayPrimary,
+                decoration: BoxDecoration(
+                  color: AppColorTokens.overlay,
+                  borderRadius: AppRadius.brPill,
+                ),
+                child: Text(
+                  _text!,
+                  style: AppTypography.caption.copyWith(
+                    color: AppColorTokens.onOverlayPrimary,
+                  ),
                 ),
               ),
-            ),
+      ),
     );
   }
 }

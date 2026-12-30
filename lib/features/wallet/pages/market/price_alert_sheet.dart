@@ -157,7 +157,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
   Widget build(BuildContext context) {
     final bgColor = AppColorTokens.of(context).bgSurface;
     final textColor = AppColorTokens.of(context).textPrimary;
-    final subColor = textColor.withAlpha(153);
+    final subColor = AppColorTokens.of(context).textSecondary;
     final accentColor = AppColorTokens.of(context).brand;
     final dividerColor = AppColorTokens.of(context).border;
     final bottomPad = MediaQuery.of(context).viewInsets.bottom;
@@ -169,14 +169,14 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
         decoration: BoxDecoration(
           color: bgColor,
           borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppRadius.md),
+            top: Radius.circular(AppRadius.xl),
           ),
         ),
         padding: EdgeInsets.fromLTRB(
-          AppSpacing.space6,
+          AppSpacing.space8,
           AppSpacing.space4,
-          AppSpacing.space6,
-          AppSpacing.space6 + bottomPad,
+          AppSpacing.space8,
+          AppSpacing.space8 + bottomPad,
         ),
         child: _loading
             ? SizedBox(
@@ -191,11 +191,11 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                   children: [
                     Center(
                       child: Container(
-                        width: 20.0,
+                        width: 36,
                         height: AppSpacing.space2,
                         decoration: BoxDecoration(
                           color: dividerColor,
-                          borderRadius: BorderRadius.circular(1.0),
+                          borderRadius: AppRadius.brPill,
                         ),
                       ),
                     ),
@@ -205,7 +205,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                         Icon(
                           Icons.notifications_outlined,
                           color: accentColor,
-                          size: 11.0,
+                          size: 20,
                         ),
                         SizedBox(width: AppSpacing.space2),
                         Expanded(
@@ -248,17 +248,17 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                             .g_alert_current_price(
                               formatMarketPriceDisplay(widget.currentPrice),
                             ),
-                        style: AppTypography.caption.copyWith(
+                        style: AppTypography.footnote.copyWith(
                           fontWeight: FontWeight.w400,
                           color: subColor,
                         ),
                       ),
                     ],
-                    SizedBox(height: AppSpacing.space4),
+                    SizedBox(height: AppSpacing.space8),
 
                     Text(
                       S.of(context).g_alert_direction,
-                      style: AppTypography.caption.copyWith(
+                      style: AppTypography.footnote.copyWith(
                         fontWeight: FontWeight.w400,
                         color: subColor,
                       ),
@@ -283,11 +283,11 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                         ),
                       ],
                     ),
-                    SizedBox(height: AppSpacing.space4),
+                    SizedBox(height: AppSpacing.space8),
 
                     Text(
                       S.of(context).g_alert_target_price,
-                      style: AppTypography.caption.copyWith(
+                      style: AppTypography.footnote.copyWith(
                         fontWeight: FontWeight.w400,
                         color: subColor,
                       ),
@@ -303,38 +303,38 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                           RegExp(r'^\d*\.?\d{0,8}'),
                         ),
                       ],
-                      style: AppTypography.caption.copyWith(
+                      style: AppTypography.body.copyWith(
                         fontWeight: FontWeight.w600,
                         color: textColor,
                       ),
                       decoration: InputDecoration(
                         prefixText: '\$ ',
-                        prefixStyle: AppTypography.caption.copyWith(
+                        prefixStyle: AppTypography.body.copyWith(
                           fontWeight: FontWeight.w400,
                           color: subColor,
                         ),
                         hintText: '0.00',
-                        hintStyle: AppTypography.caption.copyWith(
+                        hintStyle: AppTypography.body.copyWith(
                           fontWeight: FontWeight.w400,
                           color: subColor,
                         ),
                         filled: true,
                         fillColor: AppColorTokens.of(context).bgBase,
                         contentPadding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.space4,
-                          vertical: AppSpacing.space4,
+                          horizontal: AppSpacing.space8,
+                          vertical: AppSpacing.space6,
                         ),
                         border: OutlineInputBorder(
-                          borderRadius: AppRadius.brMd,
+                          borderRadius: AppRadius.brLg,
                           borderSide: BorderSide.none,
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: AppRadius.brMd,
+                          borderRadius: AppRadius.brLg,
                           borderSide: BorderSide(color: accentColor, width: 1),
                         ),
                       ),
                     ),
-                    SizedBox(height: AppSpacing.space4),
+                    SizedBox(height: AppSpacing.space8),
 
                     Row(
                       children: [
@@ -342,8 +342,7 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                           child: Text(
                             S.of(context).g_alert_enable,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.caption.copyWith(
-                              fontWeight: FontWeight.w400,
+                            style: AppTypography.body.copyWith(
                               color: textColor,
                             ),
                           ),
@@ -410,7 +409,7 @@ class _DirectionChip extends StatelessWidget {
             children: [
               if (selected) ...[
                 // 选中态配图标——不靠颜色单独传达（§2.6）
-                Icon(Icons.check, size: 14.0, color: fg),
+                Icon(Icons.check, size: 16, color: fg),
                 SizedBox(width: AppSpacing.space2),
               ],
               Flexible(

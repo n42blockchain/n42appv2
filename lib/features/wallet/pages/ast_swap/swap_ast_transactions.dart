@@ -214,13 +214,18 @@ class _SwapAstTransactionsState extends State<SwapAstTransactions> {
     final state = _orderStateInfo(context, order);
     // created is a UNIX seconds timestamp (see detail page); multiplying by
     // 1000 avoids showing 1970 dates in the list.
-    final timeStr = dformat.formatDate(
-      DateTime.fromMillisecondsSinceEpoch((order.created ?? 0) * 1000),
-      _dateFormat,
-    );
+    final created = order.created ?? 0;
+    final timeStr = created == 0
+        ? '—'
+        : dformat.formatDate(
+            DateTime.fromMillisecondsSinceEpoch(created * 1000),
+            _dateFormat,
+          );
     final pair = "${order.payCoin ?? 'USDT'}/${CoinType.N.name}";
+    // Only a finished order has added this amount to the wallet.
+    final received = order.orderState == 5;
     final amount =
-        "+${formatSwapAmount(order.orderNum ?? 0)} ${CoinType.N.name}";
+        "${received ? '+' : ''}${formatSwapAmount(order.orderNum ?? 0)} ${CoinType.N.name}";
 
     return Padding(
       padding: EdgeInsets.only(bottom: AppSpacing.space4),
@@ -230,8 +235,8 @@ class _SwapAstTransactionsState extends State<SwapAstTransactions> {
           MaterialPageRoute(builder: (_) => SwapAstTransactionDetail(order)),
         ),
         padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space6,
-          vertical: AppSpacing.space4,
+          horizontal: AppSpacing.space8,
+          vertical: AppSpacing.space6,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -266,20 +271,23 @@ class _SwapAstTransactionsState extends State<SwapAstTransactions> {
                       SizedBox(height: AppSpacing.space2),
                       Text(
                         timeStr,
-                        style: AppTypography.caption.copyWith(
+                        style: AppTypography.footnote.copyWith(
                           color: tokens.textSubtitle,
                         ),
                       ),
                     ],
                   ),
                 ),
+                SizedBox(width: AppSpacing.space4),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
                       amount,
                       style: AppTypography.bodyStrong.copyWith(
-                        color: tokens.success,
+                        color: received
+                            ? tokens.textOnTintOf(tokens.success)
+                            : tokens.textPrimary,
                       ),
                     ),
                     SizedBox(height: AppSpacing.space2),

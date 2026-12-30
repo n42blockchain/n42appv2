@@ -55,7 +55,21 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
   @override
   void initState() {
     super.initState();
-    _gasEstimate = widget.gasEstimate;
+    // Work on a copy: the caller signs with its own estimate, so leaving
+    // without confirming must not change the speed it uses.
+    final source = widget.gasEstimate;
+    _gasEstimate = GasEstimateModel(
+      supportsEIP1559: source.supportsEIP1559,
+      slow: source.slow,
+      standard: source.standard,
+      fast: source.fast,
+      baseFee: source.baseFee,
+      gasLimit: source.gasLimit,
+      chainSymbol: source.chainSymbol,
+      decimals: source.decimals,
+      unit: source.unit,
+      selectedSpeed: source.selectedSpeed,
+    );
     _selectedSpeed = _gasEstimate.selectedSpeed;
     _initControllers();
   }
@@ -156,9 +170,14 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.space8,
+                  AppSpacing.space4,
+                  AppSpacing.space8,
+                  AppSpacing.space12,
+                ),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _buildNetworkStatus(context),
                     SizedBox(height: AppSpacing.space8),
@@ -166,20 +185,9 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
                       gasEstimate: _gasEstimate,
                       extraFee: widget.l1DataFee,
                       onSpeedChanged: _onSpeedChanged,
-                      showDetails: true,
-                      expandable: true,
-                      initialExpanded: true,
                     ),
-
                     SizedBox(height: AppSpacing.space8),
-
-                    if (widget.allowCustom) ...[
-                      _buildCustomToggle(context),
-                      if (_isCustomMode) ...[
-                        SizedBox(height: AppSpacing.space4),
-                        _buildCustomInputs(context),
-                      ],
-                    ],
+                    if (widget.allowCustom) _buildCustomCard(context),
                   ],
                 ),
               ),
@@ -231,201 +239,142 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
     final baseFee = _gasEstimate.baseFee;
     final status = _resolveNetworkStatus(context);
 
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-      padding: EdgeInsets.all(10.0),
-      decoration: BoxDecoration(
-        color: status.color.withValues(alpha: 0.1),
-        borderRadius: AppRadius.brSm,
-      ),
-      child: Row(
-        children: [
-          Icon(status.icon, color: status.color, size: 20.0),
-          SizedBox(width: 6.0),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+    return Row(
+      children: [
+        Icon(status.icon, color: status.color, size: AppSpacing.space8),
+        SizedBox(width: AppSpacing.space2),
+        Expanded(
+          child: Wrap(
+            spacing: AppSpacing.space4,
+            children: [
+              Text(
+                status.text,
+                // The icon keeps the status hue; the label stays readable.
+                style: AppTypography.footnote.copyWith(
+                  color: AppColorTokens.of(context).textPrimary,
+                ),
+              ),
+              if (baseFee != null)
                 Text(
-                  status.text,
-                  // Status hues are ~2:1 as text on their tint; the icon
-                  // keeps the hue and the label uses the primary text color.
-                  style: AppTypography.bodyStrong.copyWith(
-                    color: AppColorTokens.of(context).textPrimary,
+                  S.of(context).g_ui_base_fee_value(_formatGwei(baseFee)),
+                  style: AppTypography.footnote.copyWith(
+                    color: AppColorTokens.of(context).textSecondary,
                   ),
                 ),
-                if (baseFee != null)
-                  Text(
-                    S.of(context).g_ui_base_fee_value(_formatGwei(baseFee)),
-                    style: AppTypography.caption.copyWith(
-                      color: AppColorTokens.of(context).textSecondary,
-                    ),
-                  ),
-              ],
-            ),
+            ],
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCustomToggle(BuildContext context) {
-    final blueColor = AppColorTokens.of(context).brand;
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Flexible(
-            child: Text(
-              S.of(context).g_key_gas_custom,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.body.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppColorTokens.of(context).textPrimary,
-              ),
-            ),
-          ),
-          Switch.adaptive(
-            value: _isCustomMode,
-            onChanged: (value) => setState(() => _isCustomMode = value),
-            activeTrackColor: blueColor.withValues(alpha: 0.5),
-            activeThumbColor: blueColor,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCustomInputs(BuildContext context) {
-    final l10n = S.of(context);
-    final gap = SizedBox(height: 10.0);
-
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-      padding: EdgeInsets.all(10.0),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: BorderRadius.circular(AppSpacing.space4),
-      ),
-      child: Column(
-        children: [
-          _buildInputField(
-            context,
-            label: l10n.g_key_101,
-            controller: _gasLimitController,
-            suffix: '',
-          ),
-          gap,
-          if (_gasEstimate.supportsEIP1559) ...[
-            _buildInputField(
-              context,
-              label: l10n.g_key_gas_priority_fee,
-              controller: _maxPriorityFeeController,
-              suffix: 'Gwei',
-            ),
-            gap,
-            _buildInputField(
-              context,
-              label: l10n.g_key_gas_max_fee,
-              controller: _maxFeeController,
-              suffix: 'Gwei',
-            ),
-          ] else
-            _buildInputField(
-              context,
-              label: l10n.g_key_t_17,
-              controller: _gasPriceController,
-              suffix: 'Gwei',
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInputField(
-    BuildContext context, {
-    required String label,
-    required TextEditingController controller,
-    required String suffix,
-  }) {
-    final subtitleColor = AppColorTokens.of(context).textSecondary;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: AppTypography.bodySm.copyWith(color: subtitleColor)),
-        SizedBox(height: AppSpacing.space2),
-        TextField(
-          controller: controller,
-          keyboardType: TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [_numericFilter],
-          decoration: InputDecoration(
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 10.0,
-              vertical: AppSpacing.space4,
-            ),
-            filled: true,
-            fillColor: AppColorTokens.of(context).bgBase,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(6.0),
-              borderSide: BorderSide.none,
-            ),
-            suffixText: suffix,
-            suffixStyle: AppTypography.bodySm.copyWith(color: subtitleColor),
-          ),
-          style: AppTypography.body.copyWith(
-            color: AppColorTokens.of(context).textPrimary,
-          ),
-          onChanged: (_) => setState(() {}),
         ),
       ],
+    );
+  }
+
+  Widget _buildCustomCard(BuildContext context) {
+    final l10n = S.of(context);
+    final c = AppColorTokens.of(context);
+    return AppCard(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space2,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.g_key_gas_custom,
+                  style: AppTypography.headline.copyWith(color: c.textPrimary),
+                ),
+              ),
+              Switch.adaptive(
+                value: _isCustomMode,
+                activeTrackColor: c.brand,
+                onChanged: (value) => setState(() => _isCustomMode = value),
+              ),
+            ],
+          ),
+          if (_isCustomMode) ...[
+            _buildInputField(
+              label: l10n.g_key_101,
+              controller: _gasLimitController,
+            ),
+            if (_gasEstimate.supportsEIP1559) ...[
+              _buildInputField(
+                label: l10n.g_key_gas_priority_fee,
+                controller: _maxPriorityFeeController,
+                unit: 'Gwei',
+              ),
+              _buildInputField(
+                label: l10n.g_key_gas_max_fee,
+                controller: _maxFeeController,
+                unit: 'Gwei',
+              ),
+            ] else
+              _buildInputField(
+                label: l10n.g_key_t_17,
+                controller: _gasPriceController,
+                unit: 'Gwei',
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInputField({
+    required String label,
+    required TextEditingController controller,
+    String? unit,
+  }) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.space6),
+      child: AppTextField(
+        controller: controller,
+        label: unit == null ? label : '$label ($unit)',
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: [_numericFilter],
+        onChanged: (_) => setState(() {}),
+      ),
     );
   }
 
   Widget _buildConfirmButton(BuildContext context) {
     final totalFee = _calculateTotalFee() + (widget.l1DataFee ?? BigInt.zero);
     final formatted = toEther(totalFee.toString(), _gasEstimate.decimals);
+    final c = AppColorTokens.of(context);
 
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space8),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgBase,
-        border: Border(
-          top: BorderSide(color: AppColorTokens.of(context).brandSubtle),
-        ),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        AppSpacing.space4,
+        AppSpacing.space8,
+        AppSpacing.space8,
       ),
       child: Column(
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Flexible(
+              Expanded(
                 child: Text(
                   S.of(context).g_key_t_16,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.body.copyWith(
-                    color: AppColorTokens.of(context).textSecondary,
+                  style: AppTypography.subheadline.copyWith(
+                    color: c.textSecondary,
                   ),
                 ),
               ),
-              Text(
-                '${Decimal.parse(formatted.toString())} ${_gasEstimate.unit}',
-                style: AppTypography.headline.copyWith(
-                  color: AppColorTokens.of(context).brand,
+              SizedBox(width: AppSpacing.space4),
+              Expanded(
+                child: Text(
+                  '${Decimal.parse(formatted.toString())} ${_gasEstimate.unit}',
+                  textAlign: TextAlign.end,
+                  style: AppTypography.headline.copyWith(color: c.textPrimary),
                 ),
               ),
             ],
           ),
-          SizedBox(height: 10.0),
-          SizedBox(
-            width: double.infinity,
-            height: AppTouch.target,
-            child: AppButton(
-              label: S.of(context).g_key_78,
-              onPressed: _onConfirm,
-            ),
-          ),
+          SizedBox(height: AppSpacing.space6),
+          AppButton(label: S.of(context).g_key_78, onPressed: _onConfirm),
         ],
       ),
     );

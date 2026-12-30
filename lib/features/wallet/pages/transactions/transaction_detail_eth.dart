@@ -18,13 +18,12 @@ import 'package:n42_wallet/features/wallet/models/transation_record_model.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 import 'package:n42_wallet/features/wallet/pages/transactions/evm_transaction_hash_input.dart';
 import 'package:n42_wallet/features/wallet/pages/transactions/evm_transaction_requests.dart';
+import 'package:n42_wallet/features/wallet/pages/transactions/transaction_detail_widgets.dart';
 import 'package:n42_wallet/features/wallet/pages/transactions/transaction_record_helpers.dart';
+import 'package:n42_wallet/features/wallet/pages/transactions/visible_polling.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
-import 'package:n42_wallet/features/widgets/prompt_widget.dart';
-import 'package:n42_wallet/features/wallet/widgets/ens_address_display.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:web3dart/web3dart.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
@@ -94,7 +93,8 @@ class TransactionDetailEth extends StatefulWidget {
   State<TransactionDetailEth> createState() => _TransactionDetailEthState();
 }
 
-class _TransactionDetailEthState extends State<TransactionDetailEth> {
+class _TransactionDetailEthState extends State<TransactionDetailEth>
+    with VisiblePolling {
   static const _invalidTransactionHashMessage = 'Invalid transaction hash';
 
   late final EthAPI ethAPI = EthAPI();
@@ -106,7 +106,6 @@ class _TransactionDetailEthState extends State<TransactionDetailEth> {
   String errorMessage = "";
   TransationRecordModel trm = TransationRecordModel();
   late String _txHash;
-  Timer? _pollingTimer;
   int _requestGeneration = 0;
   late String _explorerUrl;
 
@@ -126,14 +125,13 @@ class _TransactionDetailEthState extends State<TransactionDetailEth> {
   @override
   void dispose() {
     _requestGeneration++;
-    _pollingTimer?.cancel();
     searchEditingController.dispose();
     super.dispose();
   }
 
   Future<void> init() async {
     final generation = ++_requestGeneration;
-    _pollingTimer?.cancel();
+    cancelPoll();
     transactionInfo = null;
     transactionInfoReceipt = null;
     _receiptLookupFailed = false;
@@ -159,6 +157,7 @@ class _TransactionDetailEthState extends State<TransactionDetailEth> {
           );
     if (searchEditingController.text.trim().isEmpty) {
       owner = false;
+      if (mounted) setState(() => load = Load.finish);
       return;
     }
     if (normalizedTxHash == null) {
@@ -241,8 +240,8 @@ class _TransactionDetailEthState extends State<TransactionDetailEth> {
     gasLimit = '${trm.gas}';
     nonce = '${hexToInt(transactionInfo!['nonce'] ?? "0x0").toInt()}';
 
-    final decimals = widget.coinModel.coin['decimals'];
-    final unit = widget.coinModel.coin['unit'];
+    final decimals = widget.coinModel.config.decimals;
+    final unit = widget.coinModel.config.unit;
 
     if (trm.contract == "") {
       try {
@@ -250,7 +249,8 @@ class _TransactionDetailEthState extends State<TransactionDetailEth> {
       } catch (_) {
         trm.message = "";
       }
-      trm.to1 = transactionInfo!['to'];
+      // Null for a contract creation.
+      trm.to1 = transactionInfo!['to'] ?? '';
       trm.price = hexToInt(transactionInfo!['value'] ?? "0x0");
       value = '${toEther(trm.price.toString(), decimals)} $unit';
     } else {
@@ -440,9 +440,8 @@ class _TransactionDetailEthState extends State<TransactionDetailEth> {
 
   void _startPolling(int generation) {
     if (!mounted || generation != _requestGeneration) return;
-    _pollingTimer?.cancel();
     final delay = transactionInfoReceipt == null ? 3 : 12;
-    _pollingTimer = Timer(Duration(seconds: delay), () async {
+    schedulePoll(Duration(seconds: delay), () async {
       await getTransactionReceipt();
       if (mounted && generation == _requestGeneration) setState(() {});
     });
@@ -473,20 +472,24 @@ class _TransactionDetailEthState extends State<TransactionDetailEth> {
 
   Widget bodyWidget() {
     return SafeArea(
-      child: Stack(
+      child: Column(
         children: [
-          Positioned.fill(
-            child: Column(
-              children: [
-                buildSearchWidget(),
-                Expanded(
-                  child: load == Load.error
-                      ? buildErrorWidget()
-                      : buildTxDataWidget(),
-                ),
-              ],
-            ),
+          TxHashSearchField(
+            controller: searchEditingController,
+            onSearch: () {
+              closeKeyboard();
+              init();
+            },
           ),
+          Expanded(
+            child: load == Load.error
+                ? TxLookupError(
+                    reason: txDisplayText(S.of(context), errorMessage),
+                    onRetry: init,
+                  )
+                : buildTxDataWidget(),
+          ),
+          if (load != Load.error && _canReplace) buildReplaceActions(),
         ],
       ),
     );

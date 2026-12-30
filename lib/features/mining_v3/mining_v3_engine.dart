@@ -108,6 +108,22 @@ class MiningV3Engine extends ChangeNotifier {
   Duration? get sessionDuration => _activity.duration(_now());
   DateTime? get sessionStartedAt => _activity.startedAt;
 
+  /// Everything a screen shows except the running clock. Equal keys mean
+  /// nothing but the time has moved on.
+  Object get viewKey => (
+    status.phase,
+    running,
+    pausedForBackground,
+    busy,
+    endpoint,
+    deviceIndex,
+    (verified, failed, certified, uncertified),
+    lastError,
+    sessionStartedAt,
+    lastVerified?.blockNumber,
+    Object.hashAll(log),
+  );
+
   /// Starts the miner against [baseUrl] with the device key, creating the
   /// key on first use.
   Future<void> start(String baseUrl) async {

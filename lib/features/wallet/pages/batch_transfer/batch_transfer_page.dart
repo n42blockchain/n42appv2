@@ -125,30 +125,51 @@ class _BatchTransferPageState extends ConsumerState<BatchTransferPage> {
           final provider = widget.batchTransferProvider;
           return Column(
             children: [
-              BatchInfoCard(
-                tokenSymbol: widget.tokenSymbol,
-                chainSymbol: widget.chainSymbol,
-                supportsMulticall: provider.supportsMulticall,
-              ),
-              BatchAddItemForm(
-                addressController: _addressController,
-                amountController: _amountController,
-                memoController: _memoController,
-                tokenSymbol: widget.tokenSymbol,
-                onPasteAddress: _pasteAddress,
-                onAdd: _addItem,
-              ),
               Expanded(
-                child: BatchTransferList(
-                  provider: provider,
-                  tokenSymbol: widget.tokenSymbol,
-                  onImportCsv: _importCsv,
+                child: CustomScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  slivers: [
+                    SliverPadding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: AppSpacing.space8,
+                        vertical: AppSpacing.space4,
+                      ),
+                      sliver: SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            BatchInfoCard(
+                              tokenSymbol: widget.tokenSymbol,
+                              chainSymbol: widget.chainSymbol,
+                              supportsMulticall: provider.supportsMulticall,
+                            ),
+                            SizedBox(height: AppSpacing.space6),
+                            BatchAddItemForm(
+                              addressController: _addressController,
+                              amountController: _amountController,
+                              memoController: _memoController,
+                              tokenSymbol: widget.tokenSymbol,
+                              onPasteAddress: _pasteAddress,
+                              onAdd: _addItem,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    BatchTransferList(
+                      provider: provider,
+                      tokenSymbol: widget.tokenSymbol,
+                      onImportCsv: _importCsv,
+                    ),
+                  ],
                 ),
               ),
               BatchBottomBar(
                 provider: provider,
                 tokenSymbol: widget.tokenSymbol,
                 chainSymbol: widget.chainSymbol,
+                exceedsBalance: provider.totalAmount > widget.balance,
                 formatGasFee: _formatGasFee,
                 onProceed: _proceedToConfirm,
               ),
@@ -442,11 +463,7 @@ class _BatchTransferPageState extends ConsumerState<BatchTransferPage> {
     showDialog(context: context, builder: (ctx) => const BatchHelpDialog());
   }
 
-  String _formatGasFee(BigInt fee) {
-    final divisor = BigInt.from(10).pow(18);
-    final ethValue = fee ~/ divisor;
-    final remainder = fee % divisor;
-    final decimalStr = remainder.toString().padLeft(18, '0').substring(0, 6);
-    return '$ethValue.$decimalStr ${widget.chainSymbol}';
-  }
+  /// Exact: cutting to six decimals showed a small L2 fee as zero.
+  String _formatGasFee(BigInt fee) =>
+      '${toEther(fee.toString(), 18)} ${widget.chainSymbol}';
 }

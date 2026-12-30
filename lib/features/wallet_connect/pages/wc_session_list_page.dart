@@ -41,6 +41,10 @@ class WcSessionListPage extends ConsumerStatefulWidget {
 class _WcSessionListPageState extends ConsumerState<WcSessionListPage> {
   final Set<String> _disconnecting = {};
   bool _disconnectingAll = false;
+
+  /// One permission lookup per site instead of one per rebuild.
+  final Map<String, Future<List<String>>> _methods = {};
+
   Future<void> _scanNewConnection() async {
     final scanStr = await Navigator.push<String>(
       context,
@@ -52,7 +56,8 @@ class _WcSessionListPageState extends ConsumerState<WcSessionListPage> {
         context,
         MaterialPageRoute(builder: (_) => WalletConnectPage(scanStr)),
       );
-      if (mounted) setState(() {});
+      // The new session may have changed what each site is allowed to do.
+      if (mounted) setState(_methods.clear);
     } else {
       ToastUtils.show(S.of(context).g_key_203);
     }
@@ -165,39 +170,23 @@ class _WcSessionListPageState extends ConsumerState<WcSessionListPage> {
       floatingActionButton: FloatingActionButton(
         tooltip: S.of(context).g_key_4,
         onPressed: _scanNewConnection,
-        backgroundColor: AppColorTokens.of(context).brand,
-        child: const Icon(Icons.qr_code_scanner, color: Colors.white),
+        backgroundColor: AppColorTokens.of(context).brandFill,
+        foregroundColor: AppColorTokens.of(context).onBrandFill,
+        // Depth comes from tone, not from a shadow ring.
+        elevation: 0,
+        focusElevation: 0,
+        hoverElevation: 0,
+        highlightElevation: 0,
+        child: const Icon(Icons.qr_code_scanner),
       ),
     );
   }
 
   Widget _buildEmptyState() {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.link_off,
-            size: 60.0,
-            color: AppColorTokens.of(context).textSubtitle,
-          ),
-          SizedBox(height: AppSpacing.space6),
-          Text(
-            S.of(context).g_wc_no_sessions,
-            style: AppTypography.headline.copyWith(
-              fontWeight: FontWeight.w600,
-              color: AppColorTokens.of(context).textPrimary,
-            ),
-          ),
-          SizedBox(height: AppSpacing.space4),
-          Text(
-            S.of(context).g_wc_no_sessions_desc,
-            style: AppTypography.bodySm.copyWith(
-              color: AppColorTokens.of(context).textSubtitle,
-            ),
-          ),
-        ],
-      ),
+    return AppEmptyState(
+      icon: Icons.link_off,
+      title: S.of(context).g_wc_no_sessions,
+      message: S.of(context).g_wc_no_sessions_desc,
     );
   }
 
@@ -205,9 +194,12 @@ class _WcSessionListPageState extends ConsumerState<WcSessionListPage> {
     List<MapEntry<String, wallet_connect.SessionData>> entries,
   ) {
     return ListView.separated(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space6,
-        vertical: AppSpacing.space4,
+      // The last card must scroll clear of the scan button.
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        AppSpacing.space8,
+        AppSpacing.space8,
+        96,
       ),
       itemCount: entries.length,
       separatorBuilder: (_, _) => SizedBox(height: AppSpacing.space4),
@@ -227,138 +219,134 @@ class _WcSessionListPageState extends ConsumerState<WcSessionListPage> {
     );
     final isExpired = expiryDate.isBefore(DateTime.now());
 
-    return InkWell(
+    return AppCard(
       onTap: () => _onSessionTap(session),
-      borderRadius: AppRadius.brMd,
-      // Ink paints the fill on the Material so the ripple stays visible.
-      child: Ink(
-        padding: EdgeInsets.all(AppSpacing.space6),
-        decoration: BoxDecoration(
-          color: AppColorTokens.of(context).bgSurface,
-          borderRadius: AppRadius.brMd,
-          border: Border.all(
-            color: AppColorTokens.of(context).border,
-            width: 0.5,
-          ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // DApp icon
-            Container(
-              width: 36.0,
-              height: 36.0,
-              margin: EdgeInsets.only(right: 10.0),
-              child: ClipRRect(
-                borderRadius: AppRadius.brMd,
-                child: iconUrl.isNotEmpty
-                    ? ImageNetWork(
-                        imageUrl: iconUrl,
-                        placeholder: "assets/wallet/WalletConnect.png",
-                      )
-                    : Image.asset("assets/wallet/WalletConnect.png"),
-              ),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        AppSpacing.space6,
+        AppSpacing.space4,
+        AppSpacing.space6,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // DApp icon
+          Container(
+            width: 36.0,
+            height: 36.0,
+            margin: EdgeInsets.only(right: AppSpacing.space6),
+            child: ClipRRect(
+              borderRadius: AppRadius.brMd,
+              child: iconUrl.isNotEmpty
+                  ? ImageNetWork(
+                      imageUrl: iconUrl,
+                      placeholder: "assets/wallet/WalletConnect.png",
+                    )
+                  : Image.asset("assets/wallet/WalletConnect.png"),
             ),
-            // Info section
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Name
-                  Text(
-                    meta.name,
-                    style: AppTypography.body.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: AppColorTokens.of(context).textPrimary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+          ),
+          // Info section
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Name
+                Text(
+                  meta.name,
+                  style: AppTypography.body.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: AppColorTokens.of(context).textPrimary,
                   ),
-                  SizedBox(height: AppSpacing.space2),
-                  // URL
-                  if (meta.url.isNotEmpty)
-                    Text(
-                      meta.url,
-                      style: AppTypography.caption.copyWith(
-                        color: AppColorTokens.of(context).textSubtitle,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                SizedBox(height: AppSpacing.space2),
+                // URL
+                if (meta.url.isNotEmpty)
+                  Text(
+                    // The whole host: a cut-off domain can be spoofed.
+                    Uri.tryParse(meta.url)?.host.isNotEmpty == true
+                        ? Uri.parse(meta.url).host
+                        : meta.url,
+                    style: AppTypography.footnote.copyWith(
+                      color: AppColorTokens.of(context).textSecondary,
                     ),
-                  SizedBox(height: AppSpacing.space2),
-                  // Chain tags
-                  if (chains.isNotEmpty)
-                    Wrap(
-                      spacing: AppSpacing.space2,
-                      runSpacing: AppSpacing.space2,
-                      children: chains.map((chain) {
-                        return Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppSpacing.space4,
-                            vertical: AppSpacing.space2,
+                  ),
+                SizedBox(height: AppSpacing.space4),
+                // Chain tags
+                if (chains.isNotEmpty)
+                  Wrap(
+                    spacing: AppSpacing.space2,
+                    runSpacing: AppSpacing.space2,
+                    children: chains.map((chain) {
+                      return Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppSpacing.space4,
+                          vertical: AppSpacing.space2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColorTokens.of(context).disabledBg,
+                          borderRadius: AppRadius.brPill,
+                        ),
+                        child: Text(
+                          chain,
+                          style: AppTypography.footnote.copyWith(
+                            color: AppColorTokens.of(context).textPrimary,
                           ),
-                          decoration: BoxDecoration(
-                            color: AppColorTokens.of(context).brand
-                                .withValues(alpha: 0.1),
-                            borderRadius: AppRadius.brSm,
-                          ),
-                          child: Text(
-                            chain,
-                            style: AppTypography.captionSm.copyWith(
-                              color: AppColorTokens.of(context).brand,
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  // Method history chips
-                  FutureBuilder<List<String>>(
-                    future: DAppPermissionsTracker.getForOrigin(
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                // Method history chips
+                FutureBuilder<List<String>>(
+                  future: _methods.putIfAbsent(
+                    Uri.tryParse(meta.url)?.host ?? '',
+                    () => DAppPermissionsTracker.getForOrigin(
                       Uri.tryParse(meta.url)?.host ?? '',
                     ),
-                    builder: (ctx, snap) {
-                      final methods = snap.data ?? [];
-                      if (methods.isEmpty) return const SizedBox.shrink();
-                      return Padding(
-                        padding: EdgeInsets.only(
-                          top: AppSpacing.space2,
-                          bottom: 1.0,
-                        ),
-                        child: DAppMethodChips(methods: methods),
-                      );
-                    },
                   ),
-                  SizedBox(height: AppSpacing.space2),
-                  // Expiry
-                  Text(
-                    isExpired
-                        ? S.of(context).g_key_aa_expired
-                        : '${S.of(context).g_key_aa_expires}: '
-                              '${_formatDate(expiryDate)}',
-                    style: AppTypography.caption.copyWith(
-                      color: isExpired
-                          ? AppColorTokens.of(context).danger
-                          : AppColorTokens.of(context).textSubtitle,
-                    ),
+                  builder: (ctx, snap) {
+                    final methods = snap.data ?? [];
+                    if (methods.isEmpty) return const SizedBox.shrink();
+                    return Padding(
+                      padding: EdgeInsets.only(
+                        top: AppSpacing.space2,
+                        bottom: 1.0,
+                      ),
+                      child: DAppMethodChips(methods: methods),
+                    );
+                  },
+                ),
+                SizedBox(height: AppSpacing.space4),
+                // Expiry
+                Text(
+                  isExpired
+                      ? S.of(context).g_key_aa_expired
+                      : '${S.of(context).g_key_aa_expires}: '
+                            '${_formatDate(expiryDate)}',
+                  style: AppTypography.footnote.copyWith(
+                    color: isExpired
+                        ? AppColorTokens.of(context).danger
+                        : AppColorTokens.of(context).textSubtitle,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            // Disconnect button
-            IconButton(
-              onPressed:
-                  _disconnectingAll || _disconnecting.contains(session.topic)
-                  ? null
-                  : () => _confirmDisconnect(session.topic, meta.name),
-              icon: Icon(
-                Icons.link_off,
-                color: AppColorTokens.of(context).danger,
-                size: 20.0,
-              ),
-              tooltip: S.of(context).g_connect_key2,
+          ),
+          // Disconnect button
+          IconButton(
+            onPressed:
+                _disconnectingAll || _disconnecting.contains(session.topic)
+                ? null
+                : () => _confirmDisconnect(session.topic, meta.name),
+            icon: Icon(
+              Icons.link_off,
+              color: AppColorTokens.of(context).danger,
+              size: 20.0,
             ),
-          ],
-        ),
+            tooltip: S.of(context).g_connect_key2,
+          ),
+        ],
       ),
     );
   }

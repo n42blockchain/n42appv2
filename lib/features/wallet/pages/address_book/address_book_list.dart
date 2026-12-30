@@ -13,6 +13,7 @@ import 'package:n42_wallet/core/utils/app_logger.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/wallet/widgets/wallet_flow_widgets.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/utils/event_bus.dart';
 import 'package:n42_wallet/features/component/pages/scan_page.dart';
@@ -25,22 +26,6 @@ import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart';
 
 part 'address_book_list_item.dart';
-
-const List<Color> _kAvatarColors = [
-  Color(0xFF627EEA),
-  Color(0xFF36D1C4),
-  Color(0xFFFF7B54),
-  Color(0xFFF9A825),
-  Color(0xFF7E57C2),
-  Color(0xFF26A69A),
-  Color(0xFFEF5350),
-  Color(0xFF42A5F5),
-];
-
-Color _avatarColor(String? name) {
-  if (name == null || name.isEmpty) return _kAvatarColors[0];
-  return _kAvatarColors[name.codeUnitAt(0) % _kAvatarColors.length];
-}
 
 String _parseAddressFromQr(String qrData) {
   final colonIdx = qrData.indexOf(':');
@@ -71,6 +56,8 @@ class _AddressBookListState extends ConsumerState<AddressBookList>
   final _api = AddressBookApi();
   List<AddressBookModel> _allItems = [];
   List<AddressBookModel> _filteredItems = [];
+  bool _loading = true;
+  bool _failed = false;
   StreamSubscription? _eventSub;
 
   final _searchCtrl = TextEditingController();
@@ -119,10 +106,17 @@ class _AddressBookListState extends ConsumerState<AddressBookList>
       if (!mounted) return;
       setState(() {
         _allItems = items;
+        _loading = false;
+        _failed = false;
         _applyFilter(_searchCtrl.text);
       });
     } catch (e) {
       AppLogger.w('AddressBookList', '_loadData error: $e');
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _failed = true;
+      });
     }
   }
 
@@ -188,7 +182,14 @@ class _AddressBookListState extends ConsumerState<AddressBookList>
   }
 
   Future<void> _deleteItem(AddressBookModel info) async {
-    if (!_api.isOwnerCurrent) return;
+    // A dismissed row must leave the list at once; if the delete fails, the
+    // reload below brings it back.
+    setState(() {
+      _allItems = _allItems.where((item) => item != info).toList();
+      _applyFilter(_searchCtrl.text);
+    });
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || !_api.isOwnerCurrent) return;
     try {
       await _api.deleteAddressBookItem(info);
       HapticFeedback.lightImpact();
@@ -204,55 +205,87 @@ class _AddressBookListState extends ConsumerState<AddressBookList>
     if (!_api.isOwnerCurrent) {
       return Scaffold(
         appBar: AppBarWidget(text: S.of(context).g_key_108),
-        body: const SizedBox.shrink(),
+        body: AppEmptyState(
+          icon: Icons.lock_outline_rounded,
+          title: S.of(context).g_key_error_12,
+        ),
       );
     }
-    final blueColor = AppColorTokens.of(context).brand;
-
+    final s = S.of(context);
+    final brand = AppColorTokens.of(context).brand;
     return Scaffold(
       appBar: AppBarWidget(
-        text: S.of(context).g_key_108,
+        text: s.g_key_108,
         actions: [
           AppTapArea(
             onTap: _scanToAdd,
-            tooltip: S.of(context).g_key_4,
-            child: Icon(Icons.qr_code_scanner_outlined, color: blueColor),
+            tooltip: s.g_key_4,
+            child: Icon(Icons.qr_code_scanner_outlined, color: brand),
           ),
           AppTapArea(
             onTap: _navigateToAdd,
-            tooltip: S.of(context).g_key_112,
-            child: Icon(Icons.add_circle_outline, color: blueColor),
+            tooltip: s.g_key_112,
+            child: Icon(Icons.add_circle_outline, color: brand),
           ),
         ],
       ),
       body: SafeArea(
         child: Column(
           children: [
-            _buildSearchBar(),
-
-            Expanded(
-              child: _filteredItems.isEmpty
-                  ? AppEmptyState(
-                      icon: Icons.contacts_outlined,
-                      title: S.of(context).g_key_132,
-                    )
-                  : ListView.builder(
-                      padding: EdgeInsets.only(bottom: AppSpacing.space4),
-                      itemCount: _filteredItems.length,
-                      itemBuilder: (ctx, idx) => buildItem(ctx, idx),
-                    ),
-            ),
+            if (_allItems.isNotEmpty) _buildSearchBar(),
+            Expanded(child: _buildBody(s)),
           ],
         ),
       ),
     );
   }
 
+  Widget _buildBody(S s) {
+    if (_loading) {
+      return SingleChildScrollView(
+        padding: EdgeInsets.all(AppSpacing.space8),
+        child: const WalletRowsSkeleton(count: 6),
+      );
+    }
+    if (_failed && _allItems.isEmpty) {
+      return AppEmptyState(
+        icon: Icons.error_outline_rounded,
+        title: s.g_key_5,
+        action: AppButton(
+          label: s.g_key_retry,
+          expand: false,
+          onPressed: _loadData,
+        ),
+      );
+    }
+    if (_allItems.isEmpty) {
+      return AppEmptyState(
+        icon: Icons.contacts_outlined,
+        title: s.g_key_132,
+        action: AppButton(
+          label: s.g_key_112,
+          expand: false,
+          onPressed: _navigateToAdd,
+        ),
+      );
+    }
+    if (_filteredItems.isEmpty) {
+      return AppEmptyState(icon: Icons.search_off_rounded, title: s.g_key_132);
+    }
+    return ListView.builder(
+      padding: EdgeInsets.only(bottom: AppSpacing.space8),
+      itemCount: _filteredItems.length,
+      itemBuilder: buildItem,
+    );
+  }
+
   Widget _buildSearchBar() {
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space4,
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        AppSpacing.space4,
+        AppSpacing.space8,
+        AppSpacing.space6,
       ),
       child: AppTextField(
         controller: _searchCtrl,

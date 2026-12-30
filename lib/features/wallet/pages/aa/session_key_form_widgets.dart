@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 
 import 'session_key_models.dart';
 
@@ -30,34 +31,26 @@ class SessionKeyAmountLimit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: AppTextField(
-                controller: amountCtrl,
-                enabled: !noLimit,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                hint: S.of(context).g_key_aa_session_amount_hint,
-              ),
-            ),
-            SizedBox(width: AppSpacing.space4),
-            _TokenChips(selected: selectedToken, onChanged: onTokenChanged),
-          ],
+        AppTextField(
+          controller: amountCtrl,
+          enabled: !noLimit,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          hint: S.of(context).g_key_aa_session_amount_hint,
         ),
+        SizedBox(height: AppSpacing.space4),
+        _TokenChips(selected: selectedToken, onChanged: onTokenChanged),
         SizedBox(height: AppSpacing.space2),
         Row(
           children: [
             Checkbox(value: noLimit, onChanged: onNoLimitChanged),
             Expanded(
               child: Text(
-                S.of(context).g_key_aa_session_amount_limit,
-                style: AppTypography.caption.copyWith(
-                  color: AppColorTokens.of(context).textSubtitle,
+                S.of(context).g_ui3_approvals_unlimited,
+                style: AppTypography.subheadline.copyWith(
+                  color: AppColorTokens.of(context).textPrimary,
                 ),
-                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
@@ -76,17 +69,17 @@ class _TokenChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const tokens = ['ETH', 'USDC', 'USDT'];
-    return Row(
-      children: tokens.map((t) {
-        return Padding(
-          padding: EdgeInsets.only(left: AppSpacing.space2),
-          child: AppFilterChip(
+    return Wrap(
+      spacing: AppSpacing.space4,
+      runSpacing: AppSpacing.space4,
+      children: [
+        for (final t in tokens)
+          AppFilterChip(
             label: t,
             selected: selected == t,
             onSelected: (_) => onChanged(t),
           ),
-        );
-      }).toList(),
+      ],
     );
   }
 }
@@ -117,99 +110,37 @@ class SessionKeyRiskSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.shield_outlined, size: 10.0, color: riskColor),
-              SizedBox(width: AppSpacing.space2),
-              Expanded(
-                child: Text(
-                  S.of(context).g_key_aa_permission,
-                  style: AppTypography.caption.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppColorTokens.of(context).textPrimary,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
+    final s = S.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionTitle(s.g_key_aa_permission),
+        SectionGroup(
+          indent: AppSpacing.space8,
+          children: [
+            FactRow(label: s.g_key_aa_session_dapp_label, value: dappLabel),
+            FactRow(label: s.g_key_aa_session_expiry, value: expiryLabel),
+            FactRow(
+              label: s.g_key_aa_permission,
+              value: permissionLabel,
+              valueColor: AppColorTokens.of(context).textOnTintOf(riskColor),
+            ),
+            if (spendingLimitLine != null)
+              FactRow(
+                label: s.g_key_aa_session_amount_limit,
+                value: spendingLimitLine!,
               ),
-            ],
-          ),
-          SizedBox(height: AppSpacing.space4),
-          _row(
-            context,
-            '🏷️',
-            '${S.of(context).g_key_aa_session_dapp_label}: $dappLabel',
-          ),
-          _row(
-            context,
-            '⏱️',
-            '${S.of(context).g_key_aa_session_expiry}: $expiryLabel',
-          ),
-          _row(
-            context,
-            '🔑',
-            '${S.of(context).g_key_aa_permission}: $permissionLabel',
-          ),
-          if (spendingLimitLine != null)
-            _row(
-              context,
-              '💰',
-              '${S.of(context).g_key_aa_session_amount_limit}: $spendingLimitLine',
-            ),
-          if (preset == SessionKeyPermission.full) ...[
-            SizedBox(height: AppSpacing.space2),
-            Row(
-              children: [
-                Icon(
-                  Icons.warning_amber,
-                  size: AppSpacing.space4,
-                  color: AppColorTokens.of(context).danger,
-                ),
-                SizedBox(width: AppSpacing.space2),
-                Expanded(
-                  child: Text(
-                    S.of(context).g_key_aa_session_risk_warning,
-                    style: AppTypography.captionSm.copyWith(
-                      color: AppColorTokens.of(context).danger,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
           ],
-        ],
-      ),
-    );
-  }
-
-  Widget _row(BuildContext context, String icon, String text) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: AppSpacing.space2),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            icon,
-            style: AppTypography.captionSm.copyWith(
-              fontWeight: FontWeight.w400,
-            ),
-          ),
-          SizedBox(width: AppSpacing.space2),
-          Expanded(
-            child: Text(
-              text,
-              style: AppTypography.caption.copyWith(
-                color: AppColorTokens.of(context).textSubtitle,
-              ),
-            ),
+        ),
+        if (preset == SessionKeyPermission.full) ...[
+          SizedBox(height: AppSpacing.space6),
+          SectionNote(
+            s.g_key_aa_session_risk_warning,
+            tone: AppColorTokens.of(context).danger,
+            icon: Icons.warning_amber,
           ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -245,10 +176,10 @@ class SessionKeyConfirmCheckbox extends StatelessWidget {
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: AppTouch.minTarget),
               child: Padding(
-                padding: EdgeInsets.only(top: 6.0),
+                padding: EdgeInsets.symmetric(vertical: AppSpacing.space6),
                 child: Text(
                   S.of(context).g_key_aa_session_confirm_risk,
-                  style: AppTypography.caption.copyWith(
+                  style: AppTypography.subheadline.copyWith(
                     color: AppColorTokens.of(context).textPrimary,
                   ),
                 ),

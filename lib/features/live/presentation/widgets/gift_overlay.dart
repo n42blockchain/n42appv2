@@ -82,40 +82,42 @@ class _GiftOverlayState extends ConsumerState<GiftOverlay> {
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
-      child: Stack(
-        children: [
-          // 飘飞的礼物 emoji（屏幕下方偏左升起）。
-          Positioned.fill(
-            child: Stack(alignment: Alignment.bottomLeft, children: _flights),
-          ),
-          // 左下角"X 送出 Y"提示。
-          Positioned(
-            left: AppSpacing.space6,
-            bottom: 260,
-            child: AnimatedSwitcher(
-              duration: AppMotion.base,
-              child: _banner == null
-                  ? const SizedBox.shrink()
-                  : Container(
-                      key: ValueKey(_banner),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: AppSpacing.space4,
-                        vertical: AppSpacing.space2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColorTokens.overlay,
-                        borderRadius: AppRadius.brPill,
-                      ),
-                      child: Text(
-                        _banner!,
-                        style: AppTypography.captionSm.copyWith(
-                          color: AppColorTokens.onOverlayPrimary,
+      child: RepaintBoundary(
+        child: Stack(
+          children: [
+            // 飘飞的礼物 emoji（屏幕下方偏左升起）。
+            Positioned.fill(
+              child: Stack(alignment: Alignment.bottomLeft, children: _flights),
+            ),
+            // 左下角"X 送出 Y"提示。
+            Positioned(
+              left: AppSpacing.space6,
+              bottom: 260,
+              child: AnimatedSwitcher(
+                duration: AppMotion.base,
+                child: _banner == null
+                    ? const SizedBox.shrink()
+                    : Container(
+                        key: ValueKey(_banner),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppSpacing.space4,
+                          vertical: AppSpacing.space2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColorTokens.overlay,
+                          borderRadius: AppRadius.brPill,
+                        ),
+                        child: Text(
+                          _banner!,
+                          style: AppTypography.captionSm.copyWith(
+                            color: AppColorTokens.onOverlayPrimary,
+                          ),
                         ),
                       ),
-                    ),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -138,6 +140,11 @@ class _GiftFlightState extends State<_GiftFlight>
     vsync: this,
     duration: const Duration(milliseconds: 2200),
   );
+  // 末 30% 淡出。
+  late final Animation<double> _opacity = Tween(
+    begin: 1.0,
+    end: 0.0,
+  ).animate(CurvedAnimation(parent: _ctrl, curve: const Interval(0.7, 1)));
 
   @override
   void initState() {
@@ -158,26 +165,22 @@ class _GiftFlightState extends State<_GiftFlight>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (context, _) {
+      child: FadeTransition(
+        opacity: _opacity,
+        child: Padding(
+          padding: EdgeInsets.only(left: AppSpacing.space12, bottom: 120),
+          child: Text(widget.emoji, style: const TextStyle(fontSize: 44)),
+        ),
+      ),
+      builder: (context, child) {
         final t = _ctrl.value;
-        // 末 30% 淡出。
-        final opacity = t < 0.7 ? 1.0 : (1 - (t - 0.7) / 0.3);
         // 入场快速放大到 1.4，再回落到 1.0。
         final scale = t < 0.2
             ? (0.4 + 3.0 * t)
             : (1.4 - 0.4 * ((t - 0.2) / 0.8));
-        return Padding(
-          padding: EdgeInsets.only(
-            left: AppSpacing.space12,
-            bottom: 120 + 360 * t,
-          ),
-          child: Opacity(
-            opacity: opacity.clamp(0, 1),
-            child: Transform.scale(
-              scale: scale,
-              child: Text(widget.emoji, style: const TextStyle(fontSize: 44)),
-            ),
-          ),
+        return Transform.translate(
+          offset: Offset(0, -360 * t),
+          child: Transform.scale(scale: scale, child: child),
         );
       },
     );

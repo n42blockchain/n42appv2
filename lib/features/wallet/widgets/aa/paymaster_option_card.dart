@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 
 /// Paymaster 类型
 enum PaymasterType {
@@ -49,7 +50,7 @@ class PaymasterOption {
   static const sponsored = PaymasterOption(type: PaymasterType.sponsored);
 }
 
-/// Paymaster 选项卡片
+/// One way to pay the network fee. Place it in a [SectionGroup].
 class PaymasterOptionCard extends StatelessWidget {
   final PaymasterOption option;
   final bool isSelected;
@@ -64,99 +65,40 @@ class PaymasterOptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDisabled = !option.isAvailable;
-
-    return AppCard(
-      onTap: isDisabled ? null : onTap,
-      padding: EdgeInsets.all(AppSpacing.space4),
-      child: Opacity(
-        opacity: isDisabled ? 0.5 : 1.0,
-        child: Row(
+    final c = AppColorTokens.of(context);
+    final available = option.isAvailable;
+    return Semantics(
+      selected: isSelected,
+      child: SectionRow(
+        icon: switch (option.type) {
+          PaymasterType.none => Icons.account_balance_wallet_outlined,
+          PaymasterType.sponsored => Icons.card_giftcard_outlined,
+          PaymasterType.erc20 => Icons.token_outlined,
+        },
+        title: _getTitle(context),
+        subtitle: !available && option.unavailableReason != null
+            ? option.unavailableReason!
+            : _getSubtitle(context),
+        enabled: available,
+        onTap: available ? onTap : null,
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: AppSpacing.space4,
           children: [
-            // 图标
-            _buildIcon(context),
-            SizedBox(width: AppSpacing.space4),
-
-            // 内容
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        _getTitle(context),
-                        style: AppTypography.bodySm.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: isDisabled
-                              ? AppColorTokens.of(context).textTertiary
-                              : AppColorTokens.of(context).textPrimary,
-                        ),
-                      ),
-                      if (option.type == PaymasterType.sponsored) ...[
-                        SizedBox(width: AppSpacing.space2),
-                        AppBadge(
-                          label: S.of(context).g_key_aa_free,
-                          tone: AppBadgeTone.success,
-                        ),
-                      ],
-                    ],
-                  ),
-                  SizedBox(height: AppSpacing.space2),
-                  Text(
-                    isDisabled && option.unavailableReason != null
-                        ? option.unavailableReason!
-                        : _getSubtitle(context),
-                    style: AppTypography.caption.copyWith(
-                      color: isDisabled
-                          ? AppColorTokens.of(context).textTertiary
-                          : AppColorTokens.of(context).textSubtitle,
-                    ),
-                  ),
-                ],
+            if (option.type == PaymasterType.sponsored)
+              AppBadge(
+                label: S.of(context).g_key_aa_free,
+                tone: AppBadgeTone.success,
               ),
+            SizedBox.square(
+              dimension: 24,
+              child: isSelected
+                  ? Icon(Icons.check_circle, size: 24, color: c.brandOnTint)
+                  : null,
             ),
-
-            // 选中指示
-            if (isSelected)
-              Icon(
-                Icons.check_circle,
-                size: 14.0,
-                color: _getOptionColor(context),
-              ),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildIcon(BuildContext context) {
-    IconData icon;
-    Color color;
-
-    switch (option.type) {
-      case PaymasterType.none:
-        icon = Icons.account_balance_wallet;
-        color = AppColorTokens.of(context).brand;
-        break;
-      case PaymasterType.sponsored:
-        icon = Icons.card_giftcard;
-        color = AppColorTokens.of(context).success;
-        break;
-      case PaymasterType.erc20:
-        icon = Icons.token;
-        color = AppColorTokens.of(context).info;
-        break;
-    }
-
-    return Container(
-      width: AppSpacing.space6,
-      height: AppSpacing.space6,
-      decoration: BoxDecoration(
-        color: color.withAlpha(20),
-        borderRadius: AppRadius.brMd,
-      ),
-      child: Icon(icon, size: 14.0, color: color),
     );
   }
 
@@ -185,17 +127,6 @@ class PaymasterOptionCard extends StatelessWidget {
           return '1 ETH ≈ ${option.exchangeRate!.toStringAsFixed(2)} ${option.tokenSymbol}';
         }
         return S.of(context).g_key_aa_pay_gas_with_token;
-    }
-  }
-
-  Color _getOptionColor(BuildContext context) {
-    switch (option.type) {
-      case PaymasterType.none:
-        return AppColorTokens.of(context).brand;
-      case PaymasterType.sponsored:
-        return AppColorTokens.of(context).success;
-      case PaymasterType.erc20:
-        return AppColorTokens.of(context).info;
     }
   }
 }

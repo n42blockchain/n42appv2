@@ -10,9 +10,6 @@ mixin _MemoSendLogicMixin on ConsumerState<WalletChainSendMemo> {
   Regular? _logicRegular;
   Regular get _reg => _logicRegular ??= Regular();
 
-  DataUtils? _logicDataUtils;
-  DataUtils get dataUtils => _logicDataUtils ??= DataUtils();
-
   final TextEditingController toCtrl = TextEditingController();
   final TextEditingController valueCtrl = TextEditingController();
   final TextEditingController memoCtrl = TextEditingController();
@@ -940,25 +937,5 @@ mixin _MemoSendLogicMixin on ConsumerState<WalletChainSendMemo> {
 
   void closeKeyboard() {
     FocusScope.of(context).unfocus();
-  }
-
-  void scanQR() =>
-      performScanQR(context, controller: toCtrl, onAddress: toAddressCheck);
-
-  void pasteAddress() => performPasteAddress(
-    context,
-    controller: toCtrl,
-    onAddress: toAddressCheck,
-  );
-
-  void showAddressPicker() {
-    showAddressPickerSheet(
-      context,
-      coinModel: widget.coinModel,
-      onAddressSelected: (addr) {
-        toCtrl.text = addr;
-        toAddressCheck(addr);
-      },
-    );
   }
 }

@@ -5,7 +5,7 @@ part of 'wallet_coin_add_all.dart';
 /// Import-token-tab UI widgets for [_WalletCoinAddAllState].
 ///
 /// Contains: coinListTokenWidget, coinItemToken, importTokenWidget,
-/// addButtonWidget, importButtonWidget.
+/// importButtonWidget.
 ///
 /// Form-field widgets (addressWidget, symbolWidget, decimalWidget,
 /// _buildContractStateWidget) are in wallet_coin_add_all_import_form_ui.dart.
@@ -17,152 +17,103 @@ extension _WalletCoinAddAllImportUI on _WalletCoinAddAllState {
     return Column(
       children: [
         Expanded(
-          child: ListView.separated(
+          child: ListView.builder(
             itemCount: coinlistToken.length,
             itemBuilder: (context, int index) =>
                 coinItemToken(coinlistToken[index]),
-            separatorBuilder: (context, int index) => Divider(
-              height: 1,
-              indent: 0,
-              endIndent: 0,
-              color: AppColorTokens.of(context).brandSubtle,
-            ),
           ),
         ),
-        addButtonWidget(),
+        _bottomAction(
+          AppButton(
+            label: S.of(context).g_key_159,
+            onPressed: () => updateView(() => showImportWidget = true),
+            loading: load == Load.loading,
+          ),
+        ),
       ],
     );
   }
 
   Widget coinItemToken(Map<String, dynamic> rowValue) {
-    final symbol = rowValue['miniName'].toString();
-    final bool isEditing = rowValue['edit'] as bool;
-    return Container(
-      padding: EdgeInsets.only(left: 10.0, top: 10.0, bottom: 10.0),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              symbol,
-              style: AppTypography.headline.copyWith(
-                color: AppColorTokens.of(context).textPrimary,
-                height: 1.3,
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-          ),
-          if (isEditing)
-            Container(
-              padding: EdgeInsets.all(AppSpacing.space4),
-              width: AppTouch.scaled(78),
-              height: AppTouch.scaled(78),
-              child: const CircularProgressIndicator(),
-            )
-          else
-            AppTapArea(
-              onTap: () => removeCustomerCoinToken(rowValue),
-              tooltip: S.of(context).g_alert_remove,
-              customBorder: const CircleBorder(),
-              child: Container(
-                padding: EdgeInsets.all(AppSpacing.space4),
-                width: AppTouch.scaled(80),
-                height: AppTouch.scaled(80),
-                child: Icon(
-                  Icons.remove,
-                  color: AppColorTokens.resolve(
-                    context,
-                    AppThemeKeys.mainButtonBgColor.name,
-                  ),
-                ),
-              ),
-            ),
-        ],
+    return TokenListRow(
+      iconUrl: rowValue['icon']?.toString() ?? '',
+      name: rowValue['miniName'].toString(),
+      detail: rowValue['contract']?.toString() ?? '',
+      trailing: TokenToggleButton(
+        added: true,
+        busy: rowValue['edit'] == true,
+        onTap: () => removeCustomerCoinToken(rowValue),
       ),
     );
   }
 
+  Widget _bottomAction(Widget child) => Padding(
+    padding: EdgeInsets.symmetric(vertical: AppSpacing.space6),
+    child: child,
+  );
+
   Widget importTokenWidget() {
-    return Stack(
+    final c = AppColorTokens.of(context);
+    return Column(
       children: [
-        Positioned.fill(
+        Expanded(
           child: SingleChildScrollView(
             child: Column(
               children: [
-                Container(
-                  padding: EdgeInsets.all(AppSpacing.space8),
-                  decoration: BoxDecoration(
-                    color: AppColorTokens.resolve(
-                      context,
-                      AppThemeKeys.errorBgColor2.name,
-                    ),
-                    borderRadius: AppRadius.brSm,
-                  ),
-                  child: Text(
-                    S.of(context).g_token_m_key_10,
-                    style: AppTypography.caption.copyWith(
-                      color: AppColorTokens.of(context).textPrimary,
-                    ),
-                    textAlign: TextAlign.center,
+                AppCard(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.warning_amber_rounded,
+                        size: 20,
+                        color: c.danger,
+                      ),
+                      SizedBox(width: AppSpacing.space4),
+                      Expanded(
+                        child: Text(
+                          S.of(context).g_token_m_key_10,
+                          style: AppTypography.footnote.copyWith(
+                            color: c.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 addressWidget(),
                 symbolWidget(),
                 decimalWidget(),
-                SizedBox(height: 74.0),
               ],
             ),
           ),
         ),
-        Positioned(left: 0, right: 0, bottom: 0, child: importButtonWidget()),
+        _bottomAction(importButtonWidget()),
       ],
     );
   }
 
-  Widget addButtonWidget() {
-    return SizedBox(
-      height: AppTouch.target,
-      width: double.infinity,
-      child: AppButton(
-        label: S.of(context).g_key_159,
-        onPressed: () => updateView(() => showImportWidget = true),
-        loading: load == Load.loading,
-      ),
-    );
-  }
-
   Widget importButtonWidget() {
-    final isLoading = load == Load.loading;
-    final btnH = AppTouch.target;
-    return SizedBox(
-      height: btnH,
-      width: double.infinity,
-      child: Row(
-        children: [
-          if (showImportWidget) ...[
-            Expanded(
-              child: SizedBox(
-                height: btnH,
-                child: AppButton(
-                  label: S.of(context).g_key_79,
-                  variant: AppButtonVariant.secondary,
-                  onPressed: () => updateView(() => showImportWidget = false),
-                ),
-              ),
-            ),
-            SizedBox(width: AppSpacing.space8),
-          ],
+    return Row(
+      children: [
+        if (showImportWidget) ...[
           Expanded(
-            child: SizedBox(
-              height: btnH,
-              child: AppButton(
-                label: S.of(context).g_token_m_key_9,
-                onPressed: importButton,
-                loading: isLoading,
-              ),
+            child: AppButton(
+              label: S.of(context).g_key_79,
+              variant: AppButtonVariant.secondary,
+              onPressed: () => updateView(() => showImportWidget = false),
             ),
           ),
+          SizedBox(width: AppSpacing.space4),
         ],
-      ),
+        Expanded(
+          child: AppButton(
+            label: S.of(context).g_token_m_key_9,
+            onPressed: importButton,
+            loading: load == Load.loading,
+          ),
+        ),
+      ],
     );
   }
 }

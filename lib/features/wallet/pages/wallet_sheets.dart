@@ -387,6 +387,17 @@ class BackupReminderBanner extends StatelessWidget {
                 ),
               );
             },
+            child: Container(
+              // ≥44.0 命中区（44dp 触控红线）
+              constraints: BoxConstraints(minHeight: AppTouch.target),
+              alignment: Alignment.centerRight,
+              child: Text(
+                S.of(context).g_key_wallet_c36,
+                style: AppTypography.bodyStrong.copyWith(
+                  color: AppColorTokens.of(context).brandOnTint,
+                ),
+              ),
+            ),
           ),
         ],
       ),

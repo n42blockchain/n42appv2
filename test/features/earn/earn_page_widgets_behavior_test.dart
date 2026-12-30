@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/earn/pages/earn_page.dart';
 import 'package:n42_wallet/features/earn/pages/earn_page_widgets.dart';
 import 'package:n42_wallet/features/earn/provider/earn_provider.dart';
+import 'package:n42_wallet/features/staking/models/staking_models.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
 import '../../helpers/widget_test_helpers.dart';
@@ -28,24 +29,18 @@ class _WidgetsHarnessState extends ConsumerState<EarnPage>
         child: Column(
           children: [
             buildEarningsCard(context, harness.earnState),
-            SizedBox(
-              height: 150,
-              child: buildFeatureCard(
-                context,
-                title: 'Stake',
-                subtitle: 'Earn from your assets',
-                icon: Icons.savings,
-                badge: harness.earnState.apyLoading ? null : 'NEW',
-                onTap: harness.onTap,
-              ),
-            ),
             Row(
               children: [
+                buildFeatureCard(
+                  context,
+                  title: 'Stake',
+                  icon: Icons.savings,
+                  onTap: harness.onTap,
+                ),
                 buildToolItem(
                   context,
                   icon: Icons.swap_horiz,
                   label: 'Swap',
-                  color: Colors.teal,
                   onTap: harness.onTap,
                 ),
               ],
@@ -73,40 +68,44 @@ void main() {
     );
   }
 
-  testWidgets('earnings card shows loading states without stale balances', (
-    tester,
-  ) async {
-    await pumpHarness(
-      tester,
-      const EarnState(apyLoading: true, positionsLoading: true),
-    );
+  testWidgets('a total that is still loading is a dash', (tester) async {
+    await pumpHarness(tester, const EarnState(positionsLoading: true));
 
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
-    expect(find.text(S.current.g_key_earn_loading_apy), findsNothing);
-    expect(find.text('...'), findsNWidgets(3));
-    expect(find.text('NEW'), findsNothing);
+    expect(find.text('—'), findsOneWidget);
+    expect(find.text(S.current.g_key_stake_updating), findsOneWidget);
+    expect(find.textContaining('\$'), findsNothing);
+  });
+
+  testWidgets('a wallet without positions has a known zero', (tester) async {
+    var taps = 0;
+    await pumpHarness(tester, const EarnState(), onTap: () => taps++);
+
+    expect(find.text('\$0.00'), findsOneWidget);
+    await tester.tap(find.text('Stake'));
+    await tester.tap(find.text('Swap'));
+    expect(taps, 2);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'earnings card displays APY, balances, feature badge and actions',
-    (tester) async {
-      var taps = 0;
-      await pumpHarness(
-        tester,
-        const EarnState(ethApy: 3.25, solApy: 6.75, atomApy: 9.15),
-        onTap: () => taps++,
-      );
+  testWidgets('a missing price and a failed lookup name their reason', (
+    tester,
+  ) async {
+    final position = StakingPosition(
+      id: 'p',
+      protocol: StakingProtocols.solNative,
+      stakedAmount: BigInt.from(2000000000),
+      rewardsEarned: BigInt.zero,
+      pendingRewards: BigInt.zero,
+      stakedAt: DateTime(2026),
+      status: StakingPositionStatus.active,
+    );
+    await pumpHarness(tester, EarnState(activePositions: [position]));
+    expect(find.text('—'), findsOneWidget);
+    expect(find.text(S.current.g_wallet_prices_unavailable), findsOneWidget);
 
-      expect(find.text('up to 9.2% APY'), findsOneWidget);
-      expect(find.text('\$0.00'), findsNWidgets(3));
-      expect(find.text('NEW'), findsOneWidget);
-      expect(find.text('Earn from your assets'), findsOneWidget);
-      await tester.tap(find.text('Stake'));
-      await tester.tap(find.text('Swap'));
-
-      expect(taps, 2);
-      expect(tester.takeException(), isNull);
-    },
-  );
+    await pumpHarness(tester, const EarnState(positionsIncomplete: true));
+    expect(find.text('—'), findsOneWidget);
+    expect(find.text(S.current.g_audit_defi_error), findsOneWidget);
+    expect(find.text('\$0.00'), findsNothing);
+  });
 }

@@ -10,6 +10,7 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/earn/provider/earn_provider.dart';
 import 'package:n42_wallet/features/staking/models/staking_models.dart';
 import 'package:n42_wallet/features/staking/pages/staking_home_page.dart';
+import 'package:n42_wallet/features/staking/pages/staking_ui_helpers.dart';
 import 'package:n42_wallet/features/earn/pages/earn_page.dart';
 import 'package:n42_wallet/features/earn/pages/earn_page_logic.dart';
 import 'package:n42_wallet/features/earn/pages/stablecoin_earn_page.dart';
@@ -24,311 +25,200 @@ mixin EarnPageProductsMixin on ConsumerState<EarnPage>, EarnPageLogicMixin {
     );
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  //  已质押/活跃产品（始终展示，空时显示引导）
-  // ──────────────────────────────────────────────────────────────────────────
+  TextStyle _note(BuildContext context) => AppTypography.footnote.copyWith(
+    color: AppColorTokens.of(context).textSecondary,
+  );
 
-  Widget buildActiveProducts(BuildContext context, EarnState earnState) {
-    final mainText = AppColorTokens.of(context).textPrimary;
-    final subtitle = AppColorTokens.of(context).textSubtitle;
-    final loading = earnState.positionsLoading;
+  /// Staked positions; when there are none, a hint and the way to start.
+  Widget buildActiveProducts(
+    BuildContext context,
+    EarnState earnState, {
+    VoidCallback? onRetry,
+  }) {
+    final s = S.of(context);
     final active = earnState.onlyActive;
     final unbonding = earnState.unbondingPositions;
+    final Widget body;
+    if (earnState.positionsLoading) {
+      body = const StakingSkeleton();
+    } else if (active.isEmpty && unbonding.isEmpty) {
+      body = AppCard(
+        child: SizedBox(
+          width: double.infinity,
+          // A failed lookup must not read as "nothing staked".
+          child: earnState.positionsIncomplete
+              ? AppEmptyState(
+                  icon: Icons.cloud_off_outlined,
+                  title: s.g_key_5,
+                  action: AppButton(
+                    label: s.g_key_retry,
+                    variant: AppButtonVariant.secondary,
+                    expand: false,
+                    onPressed: onRetry,
+                  ),
+                )
+              : AppEmptyState(
+                  icon: Icons.account_balance_wallet_outlined,
+                  title: s.g_key_earn_no_positions,
+                  action: AppButton(
+                    label: s.g_key_earn_go_staking,
+                    variant: AppButtonVariant.text,
+                    expand: false,
+                    onPressed: () => _pushStaking(context),
+                  ),
+                ),
+        ),
+      );
+    } else {
+      body = StakingGroup(
+        children: [
+          for (final p in [...active, ...unbonding])
+            _buildPosition(context, earnState, p),
+        ],
+      );
+    }
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
+      padding: AppSpacing.pageHorizontal,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Flexible(
-                child: Text(
-                  S.of(context).g_key_earn_active_products,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.headline.copyWith(color: mainText),
+              Expanded(
+                child: stakingSectionHeader(
+                  context,
+                  s.g_key_earn_active_products,
                 ),
               ),
               AppButton(
-                label: S.of(context).g_key_earn_view_all,
+                label: s.g_key_earn_view_all,
                 variant: AppButtonVariant.text,
                 expand: false,
                 onPressed: () => _pushStaking(context),
               ),
             ],
           ),
-          SizedBox(height: AppSpacing.space2),
-          if (loading)
-            _buildPositionsLoading()
-          else if (active.isEmpty && unbonding.isEmpty)
-            _buildNoPositions(context)
-          else ...[
-            ...active.map(
-              (p) => _buildActivePositionItem(context, earnState, p),
-            ),
-            if (unbonding.isNotEmpty) ...[
-              SizedBox(height: AppSpacing.space2),
-              Text(
-                S.of(context).g_key_stake_unstake,
-                style: AppTypography.bodySm.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: subtitle,
-                ),
-              ),
-              SizedBox(height: AppSpacing.space2),
-              ...unbonding.map(
-                (p) => _buildActivePositionItem(context, earnState, p),
-              ),
-            ],
-          ],
+          body,
         ],
       ),
     );
   }
 
-  Widget _buildPositionsLoading() {
-    return Container(
-      height: 40.0,
-      alignment: Alignment.center,
-      child: SizedBox(
-        width: AppSpacing.space6,
-        height: AppSpacing.space6,
-        child: const CircularProgressIndicator(strokeWidth: 2),
-      ),
-    );
-  }
-
-  Widget _buildNoPositions(BuildContext context) {
-    return AppEmptyState(
-      icon: Icons.account_balance_wallet_outlined,
-      title: S.of(context).g_key_earn_no_positions,
-      action: AppButton(
-        label: S.of(context).g_key_earn_go_staking,
-        variant: AppButtonVariant.text,
-        expand: false,
-        onPressed: () => _pushStaking(context),
-      ),
-    );
-  }
-
-  Widget _buildActivePositionItem(
+  Widget _buildPosition(
     BuildContext context,
     EarnState earnState,
     StakingPosition position,
   ) {
-    final mainText = AppColorTokens.of(context).textPrimary;
-    final subtitle = AppColorTokens.of(context).textSubtitle;
     final c = AppColorTokens.of(context);
-
     final protocol = position.protocol;
     final isUnbonding = position.status == StakingPositionStatus.unbonding;
-    final liveApyValue = liveApy(earnState, protocol.chainType);
-    final apyStr = '${liveApyValue.toStringAsFixed(1)}% APY';
-    final color = chainColor(protocol.chainType);
-    final hasPendingRewards = position.pendingRewards > BigInt.zero;
+    final apy = earnState.liveApy(protocol.chainType);
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: AppSpacing.space2),
-      child: AppCard(
-        padding: EdgeInsets.all(AppSpacing.space4),
-        child: Row(
-          children: [
-            Container(
-              width: AppSpacing.space12,
-              height: AppSpacing.space12,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
-                borderRadius: AppRadius.brSm,
-              ),
-              child: Center(
-                child: Text(
-                  protocol.chainSymbol,
-                  style: AppTypography.captionSm.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: color,
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(width: AppSpacing.space2),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          protocol.name,
-                          style: AppTypography.bodyStrong.copyWith(
-                            color: mainText,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      if (isUnbonding) ...[
-                        SizedBox(width: AppSpacing.space2),
-                        AppBadge(
-                          label: S.of(context).g_key_stake_unbonding,
-                          tone: AppBadgeTone.warning,
-                        ),
-                      ],
-                    ],
-                  ),
-                  Text(
-                    protocol.chainSymbol,
-                    style: AppTypography.caption.copyWith(color: subtitle),
-                  ),
-                  if (hasPendingRewards)
-                    Text(
-                      '+${formatBigIntForChain(position.pendingRewards, protocol.chainType, protocol.chainSymbol)}',
-                      style: AppTypography.captionSm.copyWith(
-                        fontWeight: FontWeight.w400,
-                        color: c.success,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  formatBigIntForChain(
-                    position.stakedAmount,
-                    protocol.chainType,
-                    protocol.chainSymbol,
-                  ),
-                  style: AppTypography.bodyStrong.copyWith(color: mainText),
-                ),
-                if (!isUnbonding)
-                  Text(
-                    apyStr,
-                    style: AppTypography.caption.copyWith(color: c.success),
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ──────────────────────────────────────────────────────────────────────────
-  //  推荐产品（使用实时 APY）
-  // ──────────────────────────────────────────────────────────────────────────
-
-  Widget buildRecommendedProducts(BuildContext context, EarnState earnState) {
-    final mainText = AppColorTokens.of(context).textPrimary;
-    final s = S.of(context);
-
-    String apyStr(double value) => earnState.apyLoading
-        ? '...'
-        : '~${value.toStringAsFixed(1)}% ${s.g_key_stake_apy}';
-
-    return Padding(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return StakingRow(
+      leading: stakingDefaultLogo(context, protocol),
+      title: protocol.name,
+      subtitle: isUnbonding
+          ? AppBadge(
+              label: S.of(context).g_key_stake_unbonding,
+              tone: AppBadgeTone.warning,
+            )
+          : position.pendingRewards > BigInt.zero
+          ? Text(
+              '+${formatBigIntForChain(position.pendingRewards, protocol.chainType, protocol.chainSymbol)}',
+              style: _note(context)
+                  .copyWith(color: c.textOnTintOf(c.success, alpha: 0)),
+            )
+          : null,
+      trailing: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Text(
-            s.g_key_earn_recommended,
-            style: AppTypography.headline.copyWith(color: mainText),
-          ),
-          SizedBox(height: AppSpacing.space4),
-          _buildRecommendedItem(
-            context,
-            name: s.g_key_earn_stablecoin_title,
-            description: s.g_key_earn_stablecoin_desc,
-            apy: s.g_key_earn_best_apy,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) =>
-                    StablecoinEarnPage(walletAddress: walletAddress),
-              ),
+            formatBigIntForChain(
+              position.stakedAmount,
+              protocol.chainType,
+              protocol.chainSymbol,
             ),
+            style: AppTypography.headline.copyWith(color: c.textPrimary),
           ),
-          SizedBox(height: AppSpacing.space2),
-          _buildRecommendedItem(
-            context,
-            name: 'ETH ${s.g_key_stake_title}',
-            description: s.g_key_earn_stake_eth_lido,
-            apy: apyStr(earnState.ethApy),
-            onTap: () => _pushStaking(context),
-          ),
-          SizedBox(height: AppSpacing.space2),
-          _buildRecommendedItem(
-            context,
-            name: 'SOL ${s.g_key_stake_title}',
-            description: s.g_key_earn_native_sol,
-            apy: apyStr(earnState.solApy),
-            onTap: () => _pushStaking(context),
-          ),
+          if (!isUnbonding)
+            Text(
+              apy == null ? 'APY —' : '${apy.toStringAsFixed(1)}% APY',
+              style: _note(context),
+            ),
         ],
       ),
     );
   }
 
-  Widget _buildRecommendedItem(
-    BuildContext context, {
-    required String name,
-    required String description,
-    required String apy,
-    VoidCallback? onTap,
-  }) {
-    final c = AppColorTokens.of(context);
-    return Padding(
-      padding: EdgeInsets.only(bottom: AppSpacing.space2),
-      child: AppCard(
-        onTap: onTap,
-        padding: EdgeInsets.all(AppSpacing.space4),
-        child: Row(
-          children: [
-            Container(
-              width: 26.0,
-              height: 26.0,
-              decoration: BoxDecoration(
-                color: c.brandSubtle,
-                borderRadius: AppRadius.brSm,
-              ),
-              child: Icon(
-                Icons.account_balance,
-                color: c.brandOnTint,
-                size: 14.0,
-              ),
-            ),
-            SizedBox(width: AppSpacing.space2),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    style: AppTypography.bodyStrong.copyWith(
-                      color: c.textPrimary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    description,
-                    style: AppTypography.caption.copyWith(
-                      color: c.textSecondary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            AppBadge(label: apy, tone: AppBadgeTone.success),
-            SizedBox(width: AppSpacing.space2),
-            Icon(Icons.chevron_right, color: c.textSecondary),
-          ],
+  /// Products with the rate fetched from the chain or protocol. A rate that
+  /// is not available is "—"; no built-in figure is shown in its place.
+  Widget buildRecommendedProducts(BuildContext context, EarnState earnState) {
+    final s = S.of(context);
+    Widget apy(StakingChainType chain) {
+      final c = AppColorTokens.of(context);
+      final value = earnState.liveApy(chain);
+      return Text(
+        earnState.apyLoading
+            ? '...'
+            : value == null
+            ? '— ${s.g_key_stake_apy}'
+            : '~${value.toStringAsFixed(1)}% ${s.g_key_stake_apy}',
+        style: AppTypography.subheadline.copyWith(
+          fontWeight: FontWeight.w600,
+          color: value == null || earnState.apyLoading
+              ? c.textSecondary
+              : c.textOnTintOf(c.success, alpha: 0),
         ),
+      );
+    }
+
+    return Padding(
+      padding: AppSpacing.pageHorizontal,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          stakingSectionHeader(context, s.g_key_earn_recommended),
+          StakingGroup(
+            children: [
+              StakingRow(
+                icon: Icons.attach_money_rounded,
+                title: s.g_key_earn_stablecoin_title,
+                subtitle: Text(
+                  s.g_key_earn_stablecoin_desc,
+                  style: _note(context),
+                ),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        StablecoinEarnPage(walletAddress: walletAddress),
+                  ),
+                ),
+              ),
+              StakingRow(
+                leading: stakingDefaultLogo(context, StakingProtocols.ethLido),
+                title: 'ETH ${s.g_key_stake_title}',
+                subtitle: Text(
+                  s.g_key_earn_stake_eth_lido,
+                  style: _note(context),
+                ),
+                trailing: apy(StakingChainType.ethereum),
+                onTap: () => _pushStaking(context),
+              ),
+              StakingRow(
+                leading: stakingDefaultLogo(
+                  context,
+                  StakingProtocols.solNative,
+                ),
+                title: 'SOL ${s.g_key_stake_title}',
+                subtitle: Text(s.g_key_earn_native_sol, style: _note(context)),
+                trailing: apy(StakingChainType.solana),
+                onTap: () => _pushStaking(context),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

@@ -5,48 +5,22 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
+import 'package:n42_wallet/features/home/widgets/setting_group.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 
-/// Theme options configuration
-class _ThemeOption {
-  final ThemeMode mode;
-  final String icon;
-  final String Function(BuildContext) labelBuilder;
-  final Color bgColor;
-  final Color textColor;
+const _themeModes = [ThemeMode.system, ThemeMode.light, ThemeMode.dark];
 
-  const _ThemeOption({
-    required this.mode,
-    required this.icon,
-    required this.labelBuilder,
-    required this.bgColor,
-    required this.textColor,
-  });
-}
+IconData _modeIcon(ThemeMode mode) => switch (mode) {
+  ThemeMode.dark => Icons.dark_mode_outlined,
+  ThemeMode.light => Icons.light_mode_outlined,
+  ThemeMode.system => Icons.brightness_auto_outlined,
+};
 
-final _themeOptions = [
-  _ThemeOption(
-    mode: ThemeMode.dark,
-    icon: "assets/home/setting/dark_model.png",
-    labelBuilder: (ctx) => S.of(ctx).g_key_129,
-    bgColor: AppColorTokens.themeOptionDarkBg,
-    textColor: AppColorTokens.themeOptionDarkFg,
-  ),
-  _ThemeOption(
-    mode: ThemeMode.light,
-    icon: "assets/home/setting/light_model.png",
-    labelBuilder: (ctx) => S.of(ctx).g_key_128,
-    bgColor: AppColorTokens.themeOptionLightBg,
-    textColor: AppColorTokens.themeOptionLightFg,
-  ),
-  _ThemeOption(
-    mode: ThemeMode.system,
-    icon: "assets/home/setting/sys_m.png",
-    labelBuilder: (ctx) => S.of(ctx).g_key_127,
-    bgColor: AppColorTokens.themeOptionSystemBg,
-    textColor: AppColorTokens.themeOptionSystemFg,
-  ),
-];
+String _modeLabel(BuildContext context, ThemeMode mode) => switch (mode) {
+  ThemeMode.dark => S.of(context).g_key_129,
+  ThemeMode.light => S.of(context).g_key_128,
+  ThemeMode.system => S.of(context).g_key_127,
+};
 
 // ── Preset accent colors ──────────────────────────────────────────────────
 
@@ -88,38 +62,68 @@ class SettingTheme extends ConsumerWidget {
             ),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-              child: Wrap(
-                spacing: AppSpacing.space4,
-                runSpacing: AppSpacing.space4,
-                children: AppStylePresets.all.map((preset) {
-                  return _StylePresetCard(
-                    preset: preset,
-                    selected: currentStyle?.id == preset.id,
-                    onTap: () {
-                      ref
-                          .read(accentColorProvider.notifier)
-                          .setAccent(preset.accent);
-                      ref
-                          .read(themeModeProvider.notifier)
-                          .setTheme(preset.mode);
-                    },
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final gap = AppSpacing.space6;
+                  final oneColumn =
+                      MediaQuery.textScalerOf(context).scale(17) >= 25.5;
+                  return Wrap(
+                    spacing: gap,
+                    runSpacing: gap,
+                    children: [
+                      for (final preset in AppStylePresets.all)
+                        _StylePresetCard(
+                          preset: preset,
+                          width: oneColumn
+                              ? box.maxWidth
+                              : (box.maxWidth - gap) / 2,
+                          selected: currentStyle?.id == preset.id,
+                          onTap: () {
+                            ref
+                                .read(accentColorProvider.notifier)
+                                .setAccent(preset.accent);
+                            ref
+                                .read(themeModeProvider.notifier)
+                                .setTheme(preset.mode);
+                          },
+                        ),
+                    ],
                   );
-                }).toList(),
+                },
               ),
             ),
-            SizedBox(height: AppSpacing.space8),
+            SizedBox(height: AppSpacing.space4),
 
             // ── Theme mode section ────────────────────────────────────────
             _SectionHeader(title: S.of(context).g_theme_mode),
-            ...List.generate(_themeOptions.length, (index) {
-              final option = _themeOptions[index];
-              return _ThemeItem(
-                option: option,
-                isSelected: currentMode == option.mode,
-                onTap: () =>
-                    ref.read(themeModeProvider.notifier).setTheme(option.mode),
-              );
-            }),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+              child: SettingGroup(
+                children: [
+                  for (final mode in _themeModes)
+                    Semantics(
+                      selected: currentMode == mode,
+                      child: SettingRow(
+                        icon: _modeIcon(mode),
+                        title: _modeLabel(context, mode),
+                        onTap: () =>
+                            ref.read(themeModeProvider.notifier).setTheme(mode),
+                        trailing: SizedBox(
+                          width: 22,
+                          child: currentMode == mode
+                              ? Icon(
+                                  Icons.check_rounded,
+                                  size: 22,
+                                  color: AppColorTokens.of(context).brand,
+                                )
+                              : null,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            SizedBox(height: AppSpacing.space4),
 
             // ── Accent color section ──────────────────────────────────────
             Padding(
@@ -137,8 +141,7 @@ class SettingTheme extends ConsumerWidget {
                       S.of(context).g_theme_accent_color,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.headline.copyWith(
-                        color: Theme.of(context).textTheme.bodyMedium?.color
-                            ?.withAlpha(180),
+                        color: AppColorTokens.of(context).textPrimary,
                       ),
                     ),
                   ),
@@ -185,15 +188,6 @@ class SettingTheme extends ConsumerWidget {
                           decoration: BoxDecoration(
                             color: color,
                             shape: BoxShape.circle,
-                            boxShadow: selected
-                                ? [
-                                    BoxShadow(
-                                      color: color.withAlpha(120),
-                                      blurRadius: 8,
-                                      spreadRadius: 2,
-                                    ),
-                                  ]
-                                : null,
                           ),
                           child: selected
                               ? const Icon(
@@ -266,182 +260,69 @@ class _SectionHeader extends StatelessWidget {
 
 class _StylePresetCard extends StatelessWidget {
   final StylePreset preset;
+  final double width;
   final bool selected;
   final VoidCallback onTap;
 
   const _StylePresetCard({
     required this.preset,
+    required this.width,
     required this.selected,
     required this.onTap,
   });
 
-  IconData get _modeIcon => switch (preset.mode) {
-    ThemeMode.dark => Icons.dark_mode_rounded,
-    ThemeMode.light => Icons.light_mode_rounded,
-    ThemeMode.system => Icons.brightness_auto_rounded,
-  };
-
   @override
   Widget build(BuildContext context) {
     final c = AppColorTokens.of(context);
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        key: ValueKey('style_preset_${preset.id}'),
-        onTap: onTap,
-        borderRadius: AppRadius.brLg,
-        child: AnimatedContainer(
-          duration: AppMotion.fast,
-          width: MediaQuery.textScalerOf(context).scale(17) >= 25.5
-              ? MediaQuery.sizeOf(context).width - 2 * AppSpacing.space8
-              : 164.0,
-          padding: EdgeInsets.all(AppSpacing.space4),
-          decoration: BoxDecoration(
-            color: selected
-                ? preset.accent.withValues(alpha: 0.10)
-                : c.bgSurface,
-            borderRadius: AppRadius.brXl,
-            border: Theme.of(context).brightness == Brightness.dark
-                ? Border.all(color: c.border)
-                : null,
-            boxShadow: Theme.of(context).brightness == Brightness.dark
-                ? null
-                : [
-                    BoxShadow(
-                      color: AppColorTokens.shadow.withValues(alpha: 0.08),
-                      offset: const Offset(0, 2),
-                      blurRadius: 8,
-                    ),
-                  ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // 品牌色预览：强调底 + 模式图标 + mini CTA 暗示
-              Container(
-                height: 48.0,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [preset.accent, preset.accent.withAlpha(180)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: AppRadius.brMd,
-                ),
-                padding: EdgeInsets.all(AppSpacing.space4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(_modeIcon, color: Colors.white, size: 14.0),
-                        const Spacer(),
-                        if (selected)
-                          Icon(
-                            Icons.check_circle,
-                            color: Colors.white,
-                            size: AppSpacing.space8,
-                          ),
-                      ],
-                    ),
-                    const Spacer(),
-                    // mini 按钮 + 文本条，暗示该色驱动全 App CTA/强调
-                    Row(
-                      children: [
-                        Container(
-                          width: AppSpacing.space16,
-                          height: 10.0,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: AppRadius.brPill,
-                          ),
-                        ),
-                        SizedBox(width: AppSpacing.space2),
-                        Container(
-                          width: 20.0,
-                          height: 10.0,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withAlpha(90),
-                            borderRadius: AppRadius.brPill,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: AppSpacing.space4),
-              Text(
-                preset.name,
-                style: AppTypography.bodyStrong.copyWith(color: c.textPrimary),
-              ),
-              SizedBox(height: AppSpacing.space2),
-              Text(
-                preset.description,
-                style: AppTypography.captionSm.copyWith(color: c.textSubtitle),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ThemeItem extends StatelessWidget {
-  final _ThemeOption option;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _ThemeItem({
-    required this.option,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space2,
-      ),
+    return Semantics(
+      selected: selected,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
+          key: ValueKey('style_preset_${preset.id}'),
           onTap: onTap,
-          borderRadius: AppRadius.brMd,
-          child: Ink(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space8,
-              vertical: AppSpacing.space8,
-            ),
+          borderRadius: AppRadius.brXl,
+          child: AnimatedContainer(
+            duration: AppMotion.fast,
+            width: width,
+            padding: EdgeInsets.all(AppSpacing.space6),
             decoration: BoxDecoration(
-              color: option.bgColor,
-              borderRadius: AppRadius.brMd,
+              color: selected ? c.brandSubtle : c.bgSurface,
+              borderRadius: AppRadius.brXl,
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Image.asset(
-                  option.icon,
-                  width: AppSpacing.space8,
-                  color: option.textColor,
-                ),
-                SizedBox(width: AppSpacing.space8),
-                Expanded(
-                  child: Text(
-                    option.labelBuilder(context),
-                    style: AppTypography.body.copyWith(color: option.textColor),
+                Container(
+                  height: 44.0,
+                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
+                  decoration: BoxDecoration(
+                    color: preset.accent,
+                    borderRadius: AppRadius.brMd,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(_modeIcon(preset.mode), color: Colors.white),
+                      const Spacer(),
+                      if (selected)
+                        const Icon(Icons.check_circle, color: Colors.white),
+                    ],
                   ),
                 ),
-                if (isSelected)
-                  Icon(
-                    Icons.check,
-                    size: AppSpacing.space12,
-                    color: AppColorTokens.of(context).brand,
-                  )
-                else
-                  SizedBox(width: AppSpacing.space12),
+                SizedBox(height: AppSpacing.space6),
+                Text(
+                  preset.name,
+                  style: AppTypography.bodyStrong.copyWith(
+                    color: c.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  preset.description,
+                  style: AppTypography.footnote.copyWith(
+                    color: c.textSecondary,
+                  ),
+                ),
               ],
             ),
           ),

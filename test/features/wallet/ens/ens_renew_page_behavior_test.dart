@@ -18,6 +18,9 @@ class _EnsHttpOverrides extends HttpOverrides {
   _EnsHttpOverrides(this.respond);
 
   Map<String, dynamic> Function(String method, Uri uri) respond;
+
+  /// Holds back the answer of a request until the test lets it go.
+  Future<void>? Function(Uri uri)? delay;
   final requests = <(String, Uri, String)>[];
 
   @override
@@ -75,6 +78,7 @@ class _EnsHttpRequest implements HttpClientRequest {
   @override
   Future<HttpClientResponse> close() async {
     overrides.requests.add((method, uri, utf8.decode(_body.takeBytes())));
+    await overrides.delay?.call(uri);
     return _EnsHttpResponse(
       utf8.encode(jsonEncode(overrides.respond(method, uri))),
     );
@@ -177,6 +181,7 @@ void main() {
 
   setUp(() {
     httpOverrides.requests.clear();
+    httpOverrides.delay = null;
     httpOverrides.respond = (method, uri) {
       if (uri.path.endsWith('/v1/ens/price')) {
         return {
@@ -374,6 +379,55 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('a late price for another term never enables the renewal', (
+    tester,
+  ) async {
+    final slow = Completer<void>();
+    final two = Completer<void>();
+    await pumpRenewPage(tester);
+    await tester.pumpAndSettle();
+    FilledButton renew() => tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, S.current.g_key_ens_confirm_renew),
+    );
+    expect(renew().onPressed, isNotNull);
+
+    httpOverrides.delay = (uri) => switch (uri.queryParameters['years']) {
+      '5' => slow.future,
+      '2' => two.future,
+      _ => null,
+    };
+    await tester.tap(find.textContaining('+5'));
+    await tester.pump();
+    // The one-year price must not confirm a five-year renewal.
+    expect(renew().onPressed, isNull);
+
+    await tester.tap(find.textContaining('+2'));
+    await tester.pump();
+    two.complete();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('x 2'), findsOneWidget);
+    slow.complete();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('x 2'), findsOneWidget);
+    expect(find.textContaining('x 5'), findsNothing);
+  });
+
+  testWidgets('a failed price explains itself and can be retried', (
+    tester,
+  ) async {
+    final respond = httpOverrides.respond;
+    httpOverrides.respond = (_, _) => {'code': 503, 'msg': 'Unavailable'};
+    await pumpRenewPage(tester);
+    await tester.pumpAndSettle();
+    expect(find.text(S.current.g_ui_ens_price_failed), findsOneWidget);
+
+    httpOverrides.respond = respond;
+    await tester.ensureVisible(find.text(S.current.g_swap_key_6));
+    await tester.tap(find.text(S.current.g_swap_key_6));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('x 1'), findsOneWidget);
+  });
 
   testWidgets('renew action reports transport failure without leaving page', (
     tester,

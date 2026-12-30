@@ -131,7 +131,12 @@ class WalletCoinItem extends ConsumerWidget {
     final coinIcon = config.icon;
     final Widget image = coinIcon.isEmpty
         ? Image.asset(defaultImg)
-        : ImageNetWork(imageUrl: coinIcon, placeholder: defaultImg);
+        : ImageNetWork(
+            imageUrl: coinIcon,
+            placeholder: defaultImg,
+            width: 40,
+            height: 40,
+          );
 
     final Widget? mainImage = config.isContract
         ? ImageNetWork(
@@ -186,25 +191,13 @@ class WalletCoinItem extends ConsumerWidget {
           ),
         ],
       ),
-      child: Container(
+      child: KeyedSubtree(
         key: ValueKey('wallet_coin_surface_$itemKey'),
-        decoration: showDivider
-            ? BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: AppColorTokens.of(context).brandSubtle,
-                    width: 0.5,
-                  ),
-                ),
-              )
-            : null,
         // Material 承接卡面色，InkWell ripple 画在卡面之上——
         // 此前 InkWell 在不透明卡片下方，按压态完全不可见（§5 红线）。
         child: Material(
-          color: transparentBackground
-              ? Colors.transparent
-              : AppColorTokens.of(context).bgBase,
-          borderRadius: AppRadius.brMd,
+          color: AppColorTokens.of(context).bgSurface,
+          borderRadius: AppRadius.brLg,
           child: InkWell(
             key: ValueKey('wallet_coin_open_$itemKey'),
             onLongPress: coinInfo is AggregatedCoinModel
@@ -218,12 +211,9 @@ class WalletCoinItem extends ConsumerWidget {
               }
               _onTap(context);
             },
-            borderRadius: AppRadius.brMd,
+            borderRadius: AppRadius.brLg,
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.space6,
-                vertical: 10,
-              ),
+              padding: const EdgeInsets.symmetric(vertical: 12),
               child: Row(
                 children: [
                   _CoinIcon(
@@ -244,7 +234,7 @@ class WalletCoinItem extends ConsumerWidget {
                       tokenBalanceStr: tokenBalanceStr,
                     ),
                   ),
-                  if (coin['isAggregated'] != true)
+                  if (!coinInfo.config.isAggregated)
                     WalletPinIconButton(
                       isPinned: coinInfo.isPinned,
                       onTap: () =>
@@ -278,23 +268,13 @@ class _CoinIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 36,
-      height: 36,
-      margin: EdgeInsets.only(right: AppSpacing.space4),
-      decoration: BoxDecoration(
-        borderRadius: AppRadius.brLg,
-        boxShadow: [
-          BoxShadow(
-            color: AppColorTokens.shadow.withValues(alpha: 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      width: 40,
+      height: 40,
+      margin: EdgeInsets.only(right: AppSpacing.space6),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          ClipRRect(borderRadius: AppRadius.brLg, child: image),
+          ClipOval(child: SizedBox.square(dimension: 40, child: image)),
           if (showWarning)
             Positioned(
               right: -2,
@@ -308,7 +288,7 @@ class _CoinIcon extends StatelessWidget {
                   // status glyph at the 3:1 minimum for meaningful icons.
                   color: AppContrast.ensure(
                     AppColorTokens.of(context).warning,
-                    [AppColorTokens.of(context).bgBase],
+                    [AppColorTokens.of(context).bgSurface],
                     darken: Theme.of(context).brightness != Brightness.dark,
                     min: 3,
                   ),
@@ -325,7 +305,7 @@ class _CoinIcon extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: AppRadius.brSm,
                   border: Border.all(
-                    color: AppColorTokens.of(context).bgBase,
+                    color: AppColorTokens.of(context).bgSurface,
                     width: 1.5,
                   ),
                 ),
@@ -368,9 +348,7 @@ class _CoinInfo extends StatelessWidget {
             _CoinValueText(
               text: coinInfo.config.miniName,
               wrap: stacked,
-              style: AppTypography.subheadline.copyWith(
-                color: colors.textPrimary,
-              ),
+              style: AppTypography.headline.copyWith(color: colors.textPrimary),
             ),
             const SizedBox(height: 2),
             Wrap(
@@ -394,14 +372,18 @@ class _CoinInfo extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            _CoinValueText(
-              text: balanceStr == '—' ? '—' : "\$$balanceStr",
-              wrap: stacked,
-              style: AppTypography.subheadline.copyWith(
-                color: colors.textPrimary,
-                fontFeatures: const [FontFeature.tabularFigures()],
+            // A truncated amount reads as a different amount: shrink instead.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(
+                balanceStr == '—' ? '—' : "\$$balanceStr",
+                style: AppTypography.body.copyWith(
+                  color: colors.textPrimary,
+                  fontWeight: FontWeight.w500,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
-              textAlign: TextAlign.right,
             ),
             const SizedBox(height: 2),
             _CoinValueText(
@@ -427,8 +409,7 @@ class _CoinInfo extends StatelessWidget {
         }
         return Row(
           children: [
-            // 左列价格与涨跌幅固定在同一行，避免窄屏因行内距换行抬高列表。
-            Expanded(flex: 6, child: market),
+            Expanded(flex: 5, child: market),
             SizedBox(width: AppSpacing.space2),
             Expanded(flex: 4, child: holdings),
           ],
@@ -481,7 +462,7 @@ class CoinPercentageBadge extends StatelessWidget {
     // shift the shade until the footnote reaches 4.5:1 in both themes.
     final color = AppContrast.ensure(
       AppColorTokens.resolve(context, colorKey.name),
-      [AppColorTokens.of(context).bgBase],
+      [AppColorTokens.of(context).bgSurface],
       darken: Theme.of(context).brightness != Brightness.dark,
     );
 

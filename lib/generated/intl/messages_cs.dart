@@ -2029,10 +2029,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Neukládejte do žádné poštovní schránky, poznámkového bloku, síťového disku nebo chatovacího softwaru, který není bezpečný.",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "Použijte prosím síťový přenos",
+      "Neposílejte jej přes síť",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "Ujistěte se, že jej přenášíte prostřednictvím síťových nástrojů. Jakmile jej hackeři získají, způsobí to nenapravitelné ekonomické ztráty",
+      "Nikdy jej neposílejte síťovými nástroji. Pokud jej získají hackeři, ztrátu nelze napravit.",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage(
       "K uložení použijte nástroje",
@@ -2118,13 +2118,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "Připojte nové zařízení",
     ),
     "g_key_hw_connect_new_keystone": MessageLookupByLibrary.simpleMessage(
-      "Vzduchová mezera s Keystone (QR)",
+      "Připojit Keystone (QR)",
     ),
     "g_key_hw_connect_new_ledger": MessageLookupByLibrary.simpleMessage(
       "Připojit Ledger (Bluetooth)",
     ),
     "g_key_hw_connect_new_trezor": MessageLookupByLibrary.simpleMessage(
-      "Připojte Trezor (USB)",
+      "Připojit Trezor (USB)",
     ),
     "g_key_hw_connected": MessageLookupByLibrary.simpleMessage("Připojeno"),
     "g_key_hw_connecting": MessageLookupByLibrary.simpleMessage(
@@ -2136,7 +2136,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_hw_go_back": MessageLookupByLibrary.simpleMessage("Vraťte se zpět"),
     "g_key_hw_import_failed": m24,
     "g_key_hw_keystone_connect_title": MessageLookupByLibrary.simpleMessage(
-      "Připojte Keystone",
+      "Připojit Keystone",
     ),
     "g_key_hw_keystone_scan_request_hint": MessageLookupByLibrary.simpleMessage(
       "Naskenujte tento QR kód svým zařízením Keystone a podepište transakci",
@@ -2146,9 +2146,7 @@ class MessageLookup extends MessageLookupByLibrary {
           "Namiřte fotoaparát na QR kód zobrazený na vašem zařízení Keystone",
         ),
     "g_key_hw_keystone_scan_response_title":
-        MessageLookupByLibrary.simpleMessage(
-          "Skenování lichoběžníkového podpisu",
-        ),
+        MessageLookupByLibrary.simpleMessage("Naskenovat podpis Keystone"),
     "g_key_hw_keystone_scan_xpub_hint": MessageLookupByLibrary.simpleMessage(
       "Naskenujte QR kód ze svého zařízení Keystone a importujte účty",
     ),
@@ -2192,7 +2190,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Připojení k Trezoru se nezdařilo. Ujistěte se, že je USB připojeno.",
     ),
     "g_key_hw_trezor_connect_title": MessageLookupByLibrary.simpleMessage(
-      "Připojte Trezor",
+      "Připojit Trezor",
     ),
     "g_key_hw_trezor_connected": MessageLookupByLibrary.simpleMessage(
       "Trezor se úspěšně připojil",

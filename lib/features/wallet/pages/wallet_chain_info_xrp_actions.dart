@@ -114,11 +114,10 @@ mixin WalletChainInfoXrpActionsMixin<T extends ConsumerStatefulWidget>
                   child: Image.asset(asset, color: color),
                 ),
                 SizedBox(width: 10.0),
-                Text(
-                  label,
-                  style: AppTypography.headline.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.w400,
+                Flexible(
+                  child: Text(
+                    label,
+                    style: AppTypography.body.copyWith(color: color),
                   ),
                 ),
               ],
@@ -216,7 +215,9 @@ mixin WalletChainInfoXrpActionsMixin<T extends ConsumerStatefulWidget>
       MaterialPageRoute(
         builder: (context) => WalletReceiveQr(
           chainCoinModel ?? coinModel,
-          tokenCoinModel: chainCoinModel == null ? null : coinModel,
+          tokenCoinModel: chainCoinModel == null && !coinModel.config.isContract
+              ? null
+              : coinModel,
           allowChainSelection: false,
         ),
       ),
@@ -241,7 +242,14 @@ mixin WalletChainInfoXrpActionsMixin<T extends ConsumerStatefulWidget>
           children: [
             SizedBox(width: 20.0, height: 20.0, child: icon),
             SizedBox(width: AppSpacing.space4),
-            Text(label, style: AppTypography.body.copyWith(color: _blue)),
+            Flexible(
+              child: Text(
+                label,
+                style: AppTypography.body.copyWith(
+                  color: AppColorTokens.of(context).textPrimary,
+                ),
+              ),
+            ),
           ],
         ),
       ),

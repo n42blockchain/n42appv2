@@ -93,6 +93,8 @@ class HardwareWalletProvider extends ChangeNotifier
     // 监听连接状态
     _stateSubscription = _ledgerService.connectionStateStream.listen((state) {
       _connectionState = state;
+      // The service also ends a scan by itself, on timeout or stream error.
+      if (state != HardwareWalletConnectionState.scanning) _isScanning = false;
       if (state == HardwareWalletConnectionState.error) {
         _errorMessage = 'Connection error';
       }

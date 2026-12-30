@@ -67,7 +67,7 @@ class _EnsRenewSuccessCardState extends State<EnsRenewSuccessCard> {
         children: [
           Icon(
             Icons.check_circle,
-            size: AppSpacing.space16,
+            size: 48,
             color: AppColorTokens.of(context).success,
           ),
           SizedBox(height: AppSpacing.space4),
@@ -75,14 +75,14 @@ class _EnsRenewSuccessCardState extends State<EnsRenewSuccessCard> {
             S.of(context).g_key_ens_renew_success,
             style: AppTypography.body.copyWith(
               fontWeight: FontWeight.w600,
-              color: AppColorTokens.of(context).success,
+              color: AppColorTokens.of(context).textPrimary,
             ),
           ),
           if (widget.renewResult.newExpiresAt != null) ...[
             SizedBox(height: AppSpacing.space2),
             Text(
               '${S.of(context).g_key_ens_new_expiry}: ${_formatDate(widget.renewResult.newExpiresAt!)}',
-              style: AppTypography.caption.copyWith(
+              style: AppTypography.footnote.copyWith(
                 color: AppColorTokens.of(context).textPrimary,
               ),
             ),
@@ -104,7 +104,7 @@ class _EnsRenewSuccessCardState extends State<EnsRenewSuccessCard> {
                     .g_ui_transaction_hash_value(
                       shortenHashForDisplay(widget.renewResult.txHash!),
                     ),
-                style: AppTypography.caption.copyWith(
+                style: AppTypography.footnote.copyWith(
                   fontFamily: 'monospace',
                   color: AppColorTokens.of(context).textSecondary,
                 ),
@@ -132,7 +132,7 @@ class _EnsRenewSuccessCardState extends State<EnsRenewSuccessCard> {
                       SizedBox(height: AppSpacing.space2),
                       Text(
                         S.of(context).g_key_ens_reminder_hint,
-                        style: AppTypography.caption.copyWith(
+                        style: AppTypography.footnote.copyWith(
                           color: AppColorTokens.of(context).textSubtitle,
                         ),
                       ),

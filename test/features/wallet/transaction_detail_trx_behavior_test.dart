@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
@@ -178,5 +180,123 @@ void main() {
     expect(requests, 0);
     expect(find.byIcon(Icons.open_in_browser_outlined), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  Map<String, dynamic> info(String hash, {bool confirmed = true}) => {
+    'hash': hash,
+    'confirmed': confirmed,
+    'block': 9,
+    'ownerAddress': 'Towner-address',
+    'toAddress': 'Trecipient-address',
+    'amount': 1000000,
+    'cost': {'net_fee_cost': 10, 'fee': 345000},
+  };
+
+  Future<void> mount(
+    WidgetTester tester,
+    Future<MessageModel> Function(String, {bool isTest}) lookup, {
+    CoinModel? coin,
+    String hash = 'tx',
+  }) async {
+    _setPhoneViewport(tester);
+    await tester.pumpWidget(
+      _app(
+        TransactionDetailTrx(
+          coin ?? _coin(),
+          hash,
+          transactionLookupForTesting: lookup,
+          recordLoaderForTesting: (_, _) async => [],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a confirmed but reverted transaction is not a success', (
+    tester,
+  ) async {
+    await mount(
+      tester,
+      (hash, {bool isTest = false}) async =>
+          _result({...info(hash), 'contractRet': 'OUT_OF_ENERGY'}),
+    );
+    expect(find.text('Success'), findsNothing);
+    expect(find.text('Failed'), findsOneWidget);
+    expect(find.text('OUT_OF_ENERGY'), findsOneWidget);
+  });
+
+  testWidgets('the fee of a token transfer is the TRX actually paid', (
+    tester,
+  ) async {
+    await mount(
+      tester,
+      (hash, {bool isTest = false}) async => _result(info(hash)),
+      coin: CoinModel()
+        ..coin = {'coinType': 'TRX', 'unit': 'USDT', 'decimals': 6}
+        ..address = 'Towner-address',
+    );
+    expect(find.text('0.345 TRX'), findsOneWidget);
+  });
+
+  testWidgets('polling ends with the page', (tester) async {
+    var requests = 0;
+    final second = Completer<MessageModel>();
+    await mount(tester, (hash, {bool isTest = false}) async {
+      requests++;
+      return requests == 1
+          ? _result(info(hash, confirmed: false))
+          : second.future;
+    });
+    await tester.pump(const Duration(seconds: 3));
+    expect(requests, 2);
+    await tester.pumpWidget(const SizedBox.shrink());
+    second.complete(_result(info('tx', confirmed: false)));
+    await tester.pump(const Duration(seconds: 10));
+    expect(requests, 2);
+  });
+
+  testWidgets('polling waits while another page covers this one', (
+    tester,
+  ) async {
+    var requests = 0;
+    await mount(tester, (hash, {bool isTest = false}) async {
+      requests++;
+      return _result(info(hash, confirmed: false));
+    });
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    navigator.push(MaterialPageRoute<void>(builder: (_) => const Scaffold()));
+    await tester.pumpAndSettle();
+    final covered = requests;
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pump(const Duration(seconds: 30));
+    expect(requests, covered);
+
+    navigator.pop();
+    await tester.pumpAndSettle();
+    expect(requests, covered + 1, reason: 'catches up once when shown again');
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('a late answer for the old hash cannot replace a new search', (
+    tester,
+  ) async {
+    final late = Completer<MessageModel>();
+    var requests = 0;
+    await mount(tester, hash: 'old-tx', (hash, {bool isTest = false}) async {
+      requests++;
+      if (requests == 1) return _result(info(hash, confirmed: false));
+      if (hash == 'old-tx') return late.future;
+      return _result({...info(hash), 'block': 777});
+    });
+    await tester.pump(const Duration(seconds: 3));
+    await tester.enterText(find.byType(TextField), 'new-tx');
+    await tester.tap(find.byIcon(Icons.search));
+    await tester.pumpAndSettle();
+    expect(find.text('777'), findsOneWidget);
+    late.complete(_result({...info('old-tx'), 'block': 111}));
+    await tester.pumpAndSettle();
+    expect(find.text('777'), findsOneWidget);
+    expect(find.text('111'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 }

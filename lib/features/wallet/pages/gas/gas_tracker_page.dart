@@ -37,7 +37,8 @@ class GasTrackerPage extends StatefulWidget {
   State<GasTrackerPage> createState() => _GasTrackerPageState();
 }
 
-class _GasTrackerPageState extends State<GasTrackerPage> {
+class _GasTrackerPageState extends State<GasTrackerPage>
+    with WidgetsBindingObserver {
   final Map<String, NetworkGasData> _gasData = {};
 
   /// 内存中的历史价格（Gwei），每个网络最多保留 60 个采样点（≈15 分钟）
@@ -52,6 +53,10 @@ class _GasTrackerPageState extends State<GasTrackerPage> {
   Map<String, GasAlertConfig> _alertConfigs = {};
   bool _isLoading = true;
   Timer? _refreshTimer;
+  DateTime? _lastFetch;
+  bool _resumed = true;
+
+  static const _refreshInterval = Duration(seconds: 15);
   int _refreshGeneration = 0;
 
   static const _chainDataApi = ChainDataEnhancedApi();
@@ -98,18 +103,45 @@ class _GasTrackerPageState extends State<GasTrackerPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadAlertConfigs();
-    _fetchAllGasData();
-    _refreshTimer = Timer.periodic(
-      const Duration(seconds: 15),
-      (_) => _fetchAllGasData(),
-    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncRefresh();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _resumed = state == AppLifecycleState.resumed;
+    _syncRefresh();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _refreshTimer?.cancel();
     super.dispose();
+  }
+
+  /// Polls only while the user can see the page: each round is 16 requests.
+  /// Coming back refreshes at once when the prices are older than one round.
+  void _syncRefresh() {
+    // Also subscribes to route changes, which re-run didChangeDependencies.
+    final visible = _resumed && (ModalRoute.isCurrentOf(context) ?? true);
+    if (!visible) {
+      _refreshTimer?.cancel();
+      _refreshTimer = null;
+      return;
+    }
+    if (_refreshTimer != null) return;
+    _refreshTimer = Timer.periodic(_refreshInterval, (_) => _fetchAllGasData());
+    final last = _lastFetch;
+    if (last == null || DateTime.now().difference(last) >= _refreshInterval) {
+      _fetchAllGasData();
+    }
   }
 
   Future<void> _loadAlertConfigs() async {
@@ -123,6 +155,7 @@ class _GasTrackerPageState extends State<GasTrackerPage> {
 
   Future<void> _fetchAllGasData() async {
     final generation = ++_refreshGeneration;
+    _lastFetch = DateTime.now();
     await Future.wait([
       ..._networks.map((network) => _fetchGasForNetwork(network, generation)),
       _fetchChainDataData('eth', generation),
@@ -191,7 +224,7 @@ class _GasTrackerPageState extends State<GasTrackerPage> {
 
         final eip1559 = await eip1559Future;
 
-        // State is written here and painted once by _fetchAllGasData.
+        // Refreshes are painted once by _fetchAllGasData.
         if (mounted && generation == _refreshGeneration) {
           _gasData[network.symbol] = NetworkGasData(
             gasPrice: gasPriceGwei,
@@ -204,6 +237,9 @@ class _GasTrackerPageState extends State<GasTrackerPage> {
           final hist = _history.putIfAbsent(network.symbol, () => []);
           hist.add(gasPriceGwei);
           if (hist.length > 60) hist.removeAt(0);
+          // First load: show each network as it answers instead of waiting
+          // for the slowest one (up to the 10 s timeout).
+          if (_isLoading) setState(() {});
         }
       } finally {
         client.close();
@@ -382,27 +418,28 @@ class _GasTrackerPageState extends State<GasTrackerPage> {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _fetchAllGasData,
-          child: _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : _buildContent(),
+          child: _buildContent(),
         ),
       ),
     );
   }
 
   Widget _buildContent() {
-    final spacing = AppSpacing.space6;
     return ListView(
-      padding: EdgeInsets.all(spacing),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        AppSpacing.space4,
+        AppSpacing.space8,
+        AppSpacing.space12,
+      ),
       children: [
         buildHeader(),
-        SizedBox(height: spacing),
+        SizedBox(height: AppSpacing.space6),
+        ..._networks.map(buildNetworkCard),
         if (_gasPredictions.isNotEmpty) ...[
           buildGasPredictionCard(),
-          SizedBox(height: spacing),
+          SizedBox(height: AppSpacing.space8),
         ],
-        ..._networks.map(buildNetworkCard),
-        SizedBox(height: AppSpacing.space4),
         buildFooter(),
       ],
     );

@@ -117,7 +117,7 @@ class _WalletAssistantPageState extends State<WalletAssistantPage> {
                 },
               ),
             ),
-            _PromptRow(onPromptTap: _send),
+            _PromptRow(onPromptTap: _loading ? null : _send),
             _Composer(
               controller: _controller,
               loading: _loading,
@@ -139,59 +139,41 @@ class _SnapshotHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = AppColorTokens.of(context);
     final topSymbols = snapshot.assets.take(3).map((a) => a.symbol).join(' / ');
-    return Container(
-      margin: EdgeInsets.fromLTRB(
+    final s = S.of(context);
+    final note = AppTypography.footnote.copyWith(color: c.textSecondary);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
         AppSpacing.space8,
         AppSpacing.space4,
         AppSpacing.space8,
-        AppSpacing.space6,
+        AppSpacing.space8,
       ),
-      padding: AppSpacing.cardInset,
-      decoration: BoxDecoration(
-        color: c.bgSurface,
-        borderRadius: AppRadius.brMd,
-        border: Border.all(color: c.border),
-      ),
-      child: Row(
+      child: Column(
         children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: c.brand.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(Icons.auto_awesome_rounded, color: c.brand, size: 22),
-          ),
-          SizedBox(width: AppSpacing.space4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '\$${snapshot.totalUsd.toStringAsFixed(2)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.title.copyWith(color: c.textPrimary),
-                ),
-                SizedBox(height: AppSpacing.space2),
-                Text(
-                  [
-                    snapshot.chainName,
-                    if (topSymbols.isNotEmpty) topSymbols,
-                  ].whereType<String>().where((v) => v.isNotEmpty).join(' / '),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.caption.copyWith(color: c.textSecondary),
-                ),
-              ],
+          Text(s.g_ui_read_only, style: note),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              WalletAssistantEngine.usdText(snapshot.knownTotalUsd),
+              style: AppTypography.hero.copyWith(color: c.textPrimary),
             ),
           ),
-          SizedBox(width: AppSpacing.space4),
           Text(
-            S.of(context).g_ui_read_only,
-            style: AppTypography.captionSm.copyWith(color: c.textTertiary),
+            [
+              snapshot.chainName,
+              if (topSymbols.isNotEmpty) topSymbols,
+            ].whereType<String>().where((v) => v.isNotEmpty).join(' / '),
+            textAlign: TextAlign.center,
+            style: note,
           ),
+          if (snapshot.hasUnpricedAssets)
+            Text(
+              snapshot.knownTotalUsd == null
+                  ? s.g_wallet_prices_unavailable
+                  : s.g_wallet_prices_partial,
+              textAlign: TextAlign.center,
+              style: note,
+            ),
         ],
       ),
     );
@@ -220,14 +202,13 @@ class _MessageBubble extends StatelessWidget {
             vertical: AppSpacing.space4,
           ),
           decoration: BoxDecoration(
-            color: isUser ? c.brand : c.bgSurface,
-            borderRadius: BorderRadius.circular(8),
-            border: isUser ? null : Border.all(color: c.border),
+            color: isUser ? c.brandFill : c.bgSurface,
+            borderRadius: AppRadius.brLg,
           ),
           child: Text(
             message.text,
             style: AppTypography.body.copyWith(
-              color: isUser ? Colors.white : c.textPrimary,
+              color: isUser ? c.onBrandFill : c.textPrimary,
             ),
           ),
         ),
@@ -252,8 +233,7 @@ class _TypingBubble extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: c.bgSurface,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: c.border),
+          borderRadius: AppRadius.brLg,
         ),
         child: SizedBox(
           width: 18,
@@ -268,7 +248,7 @@ class _TypingBubble extends StatelessWidget {
 class _PromptRow extends StatelessWidget {
   const _PromptRow({required this.onPromptTap});
 
-  final ValueChanged<String> onPromptTap;
+  final ValueChanged<String>? onPromptTap;
 
   @override
   Widget build(BuildContext context) {
@@ -278,26 +258,24 @@ class _PromptRow extends StatelessWidget {
     // gas 数据源接通后可复原。
     const prompts = ['Balance', 'Portfolio', 'Help'];
     return SizedBox(
-      height: 46,
+      height: AppTouch.target,
       child: ListView.separated(
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+        padding: AppSpacing.pageHorizontal,
         scrollDirection: Axis.horizontal,
         itemCount: prompts.length,
         separatorBuilder: (context, index) =>
-            SizedBox(width: AppSpacing.space2),
+            SizedBox(width: AppSpacing.space4),
         itemBuilder: (context, index) {
           final prompt = prompts[index];
           return ActionChip(
             label: Text(
               prompt,
-              style: AppTypography.caption.copyWith(color: c.textPrimary),
+              style: AppTypography.subheadline.copyWith(color: c.brandOnTint),
             ),
-            side: BorderSide(color: c.border),
-            backgroundColor: c.bgSurface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-            onPressed: () => onPromptTap(prompt),
+            side: BorderSide.none,
+            backgroundColor: c.brandSubtle,
+            shape: const StadiumBorder(),
+            onPressed: onPromptTap == null ? null : () => onPromptTap!(prompt),
           );
         },
       ),
@@ -319,23 +297,18 @@ class _Composer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AppColorTokens.of(context);
-    return Container(
+    return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.space8,
         AppSpacing.space4,
         AppSpacing.space8,
         AppSpacing.space8,
       ),
-      decoration: BoxDecoration(
-        color: c.bgBase,
-        border: Border(top: BorderSide(color: c.brandSubtle)),
-      ),
       child: Row(
         children: [
           Expanded(
             child: TextField(
               controller: controller,
-              enabled: !loading,
               minLines: 1,
               maxLines: 4,
               textInputAction: TextInputAction.send,
@@ -350,18 +323,9 @@ class _Composer extends StatelessWidget {
                   horizontal: AppSpacing.space6,
                   vertical: AppSpacing.space4,
                 ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: c.border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: c.border),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: c.brand),
-                ),
+                border: _border(Colors.transparent),
+                enabledBorder: _border(Colors.transparent),
+                focusedBorder: _border(c.brand),
               ),
             ),
           ),
@@ -370,11 +334,21 @@ class _Composer extends StatelessWidget {
             onPressed: loading ? null : () => onSubmitted(controller.text),
             icon: const Icon(Icons.arrow_upward_rounded),
             tooltip: S.of(context).g_key_48,
+            style: IconButton.styleFrom(
+              backgroundColor: c.brandFill,
+              foregroundColor: c.onBrandFill,
+              minimumSize: Size.square(AppTouch.target),
+            ),
           ),
         ],
       ),
     );
   }
+
+  OutlineInputBorder _border(Color color) => OutlineInputBorder(
+    borderRadius: AppRadius.brLg,
+    borderSide: BorderSide(color: color),
+  );
 }
 
 class _WalletAssistantMessage {
@@ -392,7 +366,7 @@ class _WalletAssistantMessage {
 
 String _snapshotIntro(WalletSnapshot snapshot) {
   final assetCount = snapshot.assets.length;
-  final total = '\$${snapshot.totalUsd.toStringAsFixed(2)}';
+  final total = WalletAssistantEngine.usdText(snapshot.knownTotalUsd);
   if (assetCount == 0) {
     return 'Wallet snapshot loaded. Total value: $total. No visible assets found.';
   }

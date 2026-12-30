@@ -105,11 +105,16 @@ class _BridgeSelectChainPageState extends State<BridgeSelectChainPage> {
                       icon: Icons.search_off_outlined,
                       title: S.of(context).g_key_132,
                     )
-                  : ListView.builder(
+                  : ListView.separated(
                       padding: EdgeInsets.symmetric(
                         horizontal: AppSpacing.space8,
                       ),
                       itemCount: _filteredChains.length,
+                      separatorBuilder: (_, _) => Divider(
+                        height: 0.5,
+                        indent: 36 + AppSpacing.space6,
+                        color: AppColorTokens.of(context).border,
+                      ),
                       itemBuilder: (context, index) {
                         final chain = _filteredChains[index];
                         final isSelected =
@@ -126,20 +131,17 @@ class _BridgeSelectChainPageState extends State<BridgeSelectChainPage> {
   }
 
   Widget _buildChainInitial(BuildContext context, BridgeChain chain) {
+    final c = AppColorTokens.of(context);
     return Container(
-      width: AppSpacing.space12,
-      height: AppSpacing.space12,
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).brandFill,
-        shape: BoxShape.circle,
-      ),
-      child: Center(
-        child: Text(
-          chain.name.substring(0, 1).toUpperCase(),
-          style: TextStyle(
-            color: AppColorTokens.of(context).onBrandFill,
-            fontWeight: FontWeight.w600,
-          ),
+      width: 36,
+      height: 36,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: c.brandSubtle, shape: BoxShape.circle),
+      child: Text(
+        chain.name.isEmpty ? '?' : chain.name.substring(0, 1).toUpperCase(),
+        style: AppTypography.bodySm.copyWith(
+          color: c.brandOnTint,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );
@@ -151,73 +153,59 @@ class _BridgeSelectChainPageState extends State<BridgeSelectChainPage> {
     bool isSelected,
   ) {
     final c = AppColorTokens.of(context);
-    return Padding(
-      padding: EdgeInsets.only(bottom: AppSpacing.space4),
-      child: AppCard(
-        onTap: () => Navigator.pop(context, chain),
-        padding: EdgeInsets.zero,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: EdgeInsets.all(AppSpacing.space4),
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.brXl,
-            color: isSelected
-                ? c.brand.withValues(alpha: 0.08)
-                : Colors.transparent,
-          ),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: AppRadius.brLg,
-                child: chain.logoUri.isNotEmpty
-                    ? Image.network(
-                        chain.logoUri,
-                        width: AppSpacing.space12,
-                        height: AppSpacing.space12,
-                        // Decode at display width, not full source resolution.
-                        cacheWidth:
-                            (AppSpacing.space12 *
-                                    MediaQuery.devicePixelRatioOf(context))
-                                .round(),
-                        errorBuilder: (ctx, err, stack) =>
-                            _buildChainInitial(context, chain),
-                      )
-                    : _buildChainInitial(context, chain),
-              ),
+    return InkWell(
+      onTap: () => Navigator.pop(context, chain),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 64),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: AppRadius.brPill,
+              child: chain.logoUri.isNotEmpty
+                  ? Image.network(
+                      chain.logoUri,
+                      width: 36,
+                      height: 36,
+                      // Decode at display width, not full source resolution.
+                      cacheWidth: (36 * MediaQuery.devicePixelRatioOf(context))
+                          .round(),
+                      errorBuilder: (ctx, err, stack) =>
+                          _buildChainInitial(context, chain),
+                    )
+                  : _buildChainInitial(context, chain),
+            ),
 
-              SizedBox(width: AppSpacing.space4),
+            SizedBox(width: AppSpacing.space6),
 
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      chain.name,
-                      style: AppTypography.body.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: c.textPrimary,
-                      ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    chain.name,
+                    style: AppTypography.body.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: c.textPrimary,
                     ),
-                    SizedBox(height: AppSpacing.space2),
-                    Text(
-                      chain.nativeToken,
-                      style: AppTypography.bodySm.copyWith(
-                        color: c.textSubtitle,
-                      ),
+                  ),
+                  Text(
+                    chain.nativeToken,
+                    style: AppTypography.footnote.copyWith(
+                      color: c.textSecondary,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
+            ),
 
-              // 选中标记
-              if (isSelected)
-                Icon(
-                  Icons.check_circle_rounded,
-                  color: c.brandOnTint,
-                  size: 20.0,
-                ),
-            ],
-          ),
+            // 选中标记
+            if (isSelected)
+              Icon(
+                Icons.check_circle_rounded,
+                color: c.brandOnTint,
+                size: 20.0,
+              ),
+          ],
         ),
       ),
     );

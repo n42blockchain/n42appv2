@@ -40,6 +40,9 @@ class BatchTransferProvider extends ChangeNotifier {
 
   int _quoteRevision = 0;
 
+  /// Rows are keyed by id: never reuse one after a removal or an import.
+  int _nextItemId = 0;
+
   @override
   void notifyListeners() {
     if (_disposed) return;
@@ -123,6 +126,8 @@ class BatchTransferProvider extends ChangeNotifier {
     try {
       final result = _api.parseCsv(csvContent, _decimals);
       _items = result.items;
+      // Imported ids are 'item_<line>', at most the line count.
+      _nextItemId = result.totalLines + 1;
       _cachedTotalAmount = result.items.fold(
         BigInt.zero,
         (s, i) => s + i.amount,
@@ -147,7 +152,7 @@ class BatchTransferProvider extends ChangeNotifier {
   void addItem(String toAddress, BigInt amount, {String? memo}) {
     _items.add(
       BatchTransferItem(
-        id: 'item_${_items.length}',
+        id: 'item_${_nextItemId++}',
         toAddress: toAddress,
         amount: amount,
         memo: memo,

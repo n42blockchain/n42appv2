@@ -40,12 +40,53 @@ void main() {
       ]);
     await _pumpPortfolio(tester, store);
 
+    expect(find.text('\$500.00'), findsNWidgets(2));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
     final holdings = tester.widgetList<HoldingRow>(find.byType(HoldingRow));
     expect(holdings.map((row) => row.record.symbol), ['BTC', 'ETH', 'ZERO']);
     expect(find.text('HIDDEN'), findsNothing);
     expect(find.text(S.current.g_portfolio_all_holdings), findsOneWidget);
-    expect(find.text('\$500.00'), findsNWidgets(2));
+    // ZERO is held but has no price: unknown, not worth nothing.
+    expect(find.text('\$0.00'), findsNothing);
+    expect(find.text('—'), findsNWidgets(3));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the 24h total of one coin equals that coin', (tester) async {
+    final store = WalletActionProvider()
+      ..coinList.add(
+        _coin('ETH', 'Ethereum', balance: BigInt.one, value: 110, change: 10),
+      );
+    await _pumpPortfolio(tester, store);
+
+    // Worth 100 yesterday, 110 now.
+    expect(find.text(r'+$10.00'), findsWidgets);
+    expect(find.text('+10.00%'), findsWidgets);
+    expect(find.textContaining('11.'), findsNothing);
+  });
+
+  testWidgets('wallet notifications that change nothing do not rebuild', (
+    tester,
+  ) async {
+    final store = WalletActionProvider()
+      ..coinList.add(
+        _coin('ETH', 'Ethereum', balance: BigInt.one, value: 110, change: 10),
+      );
+    await _pumpPortfolio(tester, store);
+    final before = tester.widget<Scaffold>(find.byType(Scaffold).last);
+
+    store.notifyListeners();
+    await tester.pump();
+    expect(
+      identical(tester.widget(find.byType(Scaffold).last), before),
+      isTrue,
+    );
+
+    store.coinList.single.value = 220;
+    store.notifyListeners();
+    await tester.pump();
+    expect(find.text(r'$220.00'), findsWidgets);
   });
 }
 

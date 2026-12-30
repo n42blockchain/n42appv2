@@ -76,56 +76,36 @@ class _MiningFullNodeV2State extends ConsumerState<MiningFullNodeV2>
             miningBridgeProvider.select((p) => p.depositLoad),
           );
           return SafeArea(
-            child: Stack(
+            child: Column(
               children: [
-                Positioned.fill(
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppSpacing.space8,
-                    ),
-                    child: Column(
-                      children: [
-                        Expanded(
-                          child: ListView(
-                            children: [
-                              NLevelWidget(nNum: widget.nNum),
-                              SizedBox(height: 45.0),
-                              // 支付方式标题
-                              buildSectionTitle(
-                                context,
-                                S.current.g_mining_key_38,
-                              ),
-                              SizedBox(height: AppSpacing.space4),
-                              // 支付方式选择
-                              buildPayMethod(
-                                "assets/mining/pay_ast.png",
-                                S.of(context).g_mining_key_40,
-                                isSelected: _payType == 0,
-                                onTap: () {
-                                  setState(() {
-                                    _payType = 0;
-                                  });
-                                },
-                              ),
-                              SizedBox(height: AppSpacing.space4),
-                              // 提示文字
-                              buildInfoTip(context),
-                              SizedBox(height: AppSpacing.space12),
-                              // 支付方式标题
-                              buildSectionTitle(
-                                context,
-                                S.current.g_mining_key_39,
-                              ),
-                              SizedBox(height: AppSpacing.space4),
-                              buildPayMethods(),
-                              if (nBalance != null && nBalance! > widget.nNum)
-                                buildPrivateKeyCard(context),
-                            ],
-                          ),
-                        ),
-                        SizedBox(height: 74.0),
-                      ],
-                    ),
+                Expanded(
+                  child: ListView(
+                    padding: EdgeInsets.all(AppSpacing.space8),
+                    children: [
+                      NLevelWidget(nNum: widget.nNum),
+                      SizedBox(height: AppSpacing.space12),
+                      // 支付方式标题
+                      buildSectionTitle(context, S.current.g_mining_key_38),
+                      // 支付方式选择
+                      buildPayMethod(
+                        "assets/mining/pay_ast.png",
+                        S.of(context).g_mining_key_40,
+                        isSelected: _payType == 0,
+                        onTap: () {
+                          setState(() {
+                            _payType = 0;
+                          });
+                        },
+                      ),
+                      // 提示文字
+                      buildInfoTip(context),
+                      SizedBox(height: AppSpacing.space12),
+                      // 支付方式标题
+                      buildSectionTitle(context, S.current.g_mining_key_39),
+                      buildPayMethods(),
+                      if (nBalance != null && nBalance! > widget.nNum)
+                        buildPrivateKeyCard(context),
+                    ],
                   ),
                 ),
                 buildBottomButton(context, depositLoad),

@@ -5,8 +5,8 @@ import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:xml/xml.dart' as xml;
 
 /// Crypto news fetcher backed by public RSS feeds (no API key required).
-/// Returns the legacy `{code:200, data:[{title,image,pubDate,link}]}`
-/// shape so the existing BaseList consumer in NewsPage doesn't change.
+/// Returns the legacy `{code:200, data:[{title,image,pubDate,link}]}` shape;
+/// code 500 when no feed could be reached and nothing is cached.
 class NewsApi {
   static const List<String> _feeds = CryptoNewsFeeds.urls;
 
@@ -50,7 +50,7 @@ class NewsApi {
       return {'code': 200, 'data': all.sublist(start, end)};
     } catch (e) {
       AppLogger.w('NewsApi', 'newsList error: $e');
-      return {'code': 200, 'data': <Map<String, dynamic>>[]};
+      return {'code': 500, 'data': <Map<String, dynamic>>[]};
     }
   }
 
@@ -67,25 +67,30 @@ class NewsApi {
 
   Future<List<Map<String, dynamic>>> _doFetch() async {
     final results = await Future.wait(_feeds.map(_fetchFeed));
-    final items = mergeItems(results);
+    final items = mergeItems(results.nonNulls.toList());
     if (items.isNotEmpty) {
       _cached = items;
       _cachedAt = DateTime.now();
       return items;
     }
     // 全部源失败时返回上次成功的缓存（哪怕已过期），避免 UI 空白。
-    return _cached ?? const [];
+    final cached = _cached;
+    if (cached == null && results.every((r) => r == null)) {
+      throw StateError('no news feed reachable');
+    }
+    return cached ?? const [];
   }
 
-  Future<List<Map<String, dynamic>>> _fetchFeed(String url) async {
+  /// Null when the feed could not be read, as opposed to having no items.
+  Future<List<Map<String, dynamic>>?> _fetchFeed(String url) async {
     try {
       final resp = await _dio.get<String>(url);
       final body = resp.data;
-      if (body == null || body.isEmpty) return const [];
+      if (body == null || body.isEmpty) return null;
       return _parseRss(body);
     } catch (e) {
       AppLogger.w('NewsApi', '_fetchFeed($url) error: $e');
-      return const [];
+      return null;
     }
   }
 

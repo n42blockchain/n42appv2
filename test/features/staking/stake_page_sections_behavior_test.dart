@@ -84,12 +84,15 @@ void main() {
     WidgetTester tester,
     StakingProtocol protocol, {
     String? address,
+    StakingProvider? provider,
   }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      wrapForTest(StakePage(protocol: protocol, userAddress: address)),
+      wrapForTest(
+        StakePage(protocol: protocol, userAddress: address, provider: provider),
+      ),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text(S.current.g_key_stake_unstake).first);
@@ -152,6 +155,7 @@ void main() {
         tester,
         StakingProtocols.atomNative,
         address: 'cosmos1testaddress',
+        provider: _FakeStakingProvider([]),
       );
 
       expect(
@@ -169,6 +173,19 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('positions that failed to load are not shown as none', (
+    tester,
+  ) async {
+    await openUnstakeTab(
+      tester,
+      StakingProtocols.atomNative,
+      address: 'cosmos1testaddress',
+    );
+
+    expect(find.text(S.current.g_key_stake_no_active_positions), findsNothing);
+    expect(find.text(S.current.g_key_retry), findsOneWidget);
+  });
 
   testWidgets(
     'stake asks for password or biometric verification after confirming',
@@ -337,6 +354,28 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('MAX fills the amount and enables the stake button', (
+    tester,
+  ) async {
+    (globalWapAdapter as _Wallet).coinModels = [
+      CoinModel.fromJson({
+        'coin': {'coinType': 'ETH', 'balance': '2000000000000000000'},
+      }),
+    ];
+    addTearDown(() => (globalWapAdapter as _Wallet).coinModels = []);
+    await tester.pumpWidget(
+      wrapForTest(StakePage(protocol: StakingProtocols.ethLido)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('MAX'));
+    await tester.pumpAndSettle();
+
+    final button = tester.widget<AppButton>(
+      find.widgetWithText(AppButton, S.current.g_key_stake_stake),
+    );
+    expect(button.onPressed, isNotNull);
+  });
 
   testWidgets('segmented selector stays in sync with the tab view', (
     tester,

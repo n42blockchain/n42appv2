@@ -6,9 +6,17 @@ mixin _WalletListTilesMixin on _WalletListActionsMixin {
     final allWallets = state.walletList;
     final filteredWallets = state._filteredWalletList;
     if (filteredWallets.isEmpty) {
-      return AppEmptyState(
-        icon: Icons.account_balance_wallet_outlined,
-        title: S.of(state.context).g_key_132,
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: AppEmptyState(
+          icon: Icons.account_balance_wallet_outlined,
+          title: S.of(context).g_key_132,
+          action: AppButton(
+            label: S.of(context).g_key_wallet_c32,
+            expand: false,
+            onPressed: state._openAddWalletSheet,
+          ),
+        ),
       );
     }
 
@@ -28,45 +36,33 @@ mixin _WalletListTilesMixin on _WalletListActionsMixin {
       }
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (hdWallets.isNotEmpty) ...[
-          _groupHeader(S.of(state.context).g_wallet_group_hd),
-          ...hdWallets.map((w) => _walletTile(w.info, w.index)),
-          SizedBox(height: AppSpacing.space2),
-        ],
-        if (singleWallets.isNotEmpty) ...[
-          _groupHeader(S.of(state.context).g_wallet_group_single),
-          ...singleWallets.map((w) => _walletTile(w.info, w.index)),
-        ],
-      ],
+    final rows = <Object>[
+      if (hdWallets.isNotEmpty) S.of(context).g_wallet_group_hd,
+      ...hdWallets,
+      if (singleWallets.isNotEmpty) S.of(context).g_wallet_group_single,
+      ...singleWallets,
+    ];
+    return SliverPadding(
+      padding: AppSpacing.pageHorizontal,
+      sliver: SliverList.builder(
+        itemCount: rows.length,
+        itemBuilder: (_, i) => switch (rows[i]) {
+          final _IndexedWallet w => _walletTile(w.info, w.index),
+          final label => Padding(
+            padding: EdgeInsets.only(top: AppSpacing.space6),
+            child: WalletGroupLabel('$label'),
+          ),
+        },
+      ),
     );
   }
 
-  Widget _groupHeader(String label) => Padding(
-    padding: EdgeInsets.only(
-      left: AppSpacing.space8,
-      top: AppSpacing.space2,
-      bottom: AppSpacing.space2,
-    ),
-    child: Text(
-      label,
-      style: AppTypography.caption.copyWith(
-        color: AppColorTokens.of(context).textSubtitle,
-      ),
-    ),
-  );
-
   Widget _walletTile(WalletInfo info, int index) {
-    final activeIndex = ref.read(wapBridgeProvider).walletIndex;
-    final isActive = activeIndex == index;
+    final c = AppColorTokens.of(context);
+    final isActive = ref.read(wapBridgeProvider).walletIndex == index;
 
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space2,
-      ),
+      padding: EdgeInsets.only(bottom: AppSpacing.space4),
       child: Slidable(
         key: ValueKey('wallet_$index'),
         endActionPane: ActionPane(
@@ -75,26 +71,20 @@ mixin _WalletListTilesMixin on _WalletListActionsMixin {
           children: [
             SlidableAction(
               onPressed: (_) => _onManage(info, index),
-              backgroundColor: AppColorTokens.of(context).brandFill,
-              foregroundColor: Colors.white,
+              backgroundColor: c.brandFill,
+              foregroundColor: c.onBrandFill,
               icon: Icons.edit_outlined,
-              label: S.of(context).g_key_wallet_manage,
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(6.0),
-                bottomLeft: Radius.circular(6.0),
-              ),
+              label: S.of(context).g_key_110,
+              borderRadius: AppRadius.brXl,
             ),
             if (!isActive && info.mainWallet != true)
               SlidableAction(
                 onPressed: (_) => _onDelete(info),
-                backgroundColor: AppColorTokens.of(context).dangerFill,
-                foregroundColor: Colors.white,
+                backgroundColor: c.dangerFill,
+                foregroundColor: c.onBrandFill,
                 icon: Icons.delete_outline,
                 label: S.of(context).g_key_113,
-                borderRadius: BorderRadius.only(
-                  topRight: Radius.circular(6.0),
-                  bottomRight: Radius.circular(6.0),
-                ),
+                borderRadius: AppRadius.brXl,
               ),
           ],
         ),
@@ -104,117 +94,72 @@ mixin _WalletListTilesMixin on _WalletListActionsMixin {
   }
 
   Widget _walletCard(WalletInfo info, int index, bool isActive) {
-    final coinKeys = info.coinInfo?.keys.toList() ?? [];
-
-    // InkWell sits on a transparent Material inside the card so the pressed
-    // state is drawn above the card fill.
     final c = AppColorTokens.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      decoration: BoxDecoration(
-        color: isActive ? c.brandSubtle : c.bgSurface,
-        borderRadius: AppRadius.brXl,
-        border: isDark ? Border.all(color: c.border) : null,
-        boxShadow: isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: AppColorTokens.shadow.withValues(alpha: 0.08),
-                  offset: const Offset(0, 2),
-                  blurRadius: 8,
-                ),
-              ],
+    final (icon, kind) = walletKind(context, info);
+    final chains = info.coinInfo?.keys.toList() ?? const <String>[];
+    final more = chains.length > 3 ? ' +${chains.length - 3}' : '';
+    return AppCard(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        AppSpacing.space6,
+        AppSpacing.space2,
+        AppSpacing.space6,
       ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: () => isActive ? _onManage(info, index) : _switchWallet(index),
-          borderRadius: AppRadius.brMd,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space4,
-              vertical: AppSpacing.space4,
-            ),
-            child: Row(
+      onTap: () => isActive ? _onManage(info, index) : _switchWallet(index),
+      child: Row(
+        spacing: AppSpacing.space6,
+        children: [
+          Semantics(
+            label: kind,
+            selected: isActive,
+            child: isActive
+                ? CircleAvatar(
+                    radius: 20,
+                    backgroundColor: c.brandFill,
+                    foregroundColor: c.onBrandFill,
+                    child: const Icon(Icons.check_rounded, size: 22),
+                  )
+                : WalletRowIcon(icon),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Image.asset(
-                  'assets/img/${isActive ? "ast" : "ast_h"}.png',
-                  width: 28.0,
+                Text(
+                  info.walletName ?? '-',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.headline.copyWith(color: c.textPrimary),
                 ),
-                SizedBox(width: AppSpacing.space4),
-
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                Text(
+                  [
+                    if (info.watchOnly || info.isMpc) kind,
+                    if (chains.isNotEmpty) '${chains.take(3).join(' · ')}$more',
+                  ].join(' · '),
+                  style: AppTypography.footnote.copyWith(
+                    color: c.textSecondary,
+                  ),
+                ),
+                if (info.tags.isNotEmpty) ...[
+                  SizedBox(height: AppSpacing.space2),
+                  Wrap(
+                    spacing: AppSpacing.space2,
+                    runSpacing: AppSpacing.space2,
                     children: [
-                      Text(
-                        info.walletName ?? '-',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.headline.copyWith(
-                          color: AppColorTokens.of(context).textPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      SizedBox(height: AppSpacing.space2),
-                      Text(
-                        coinKeys.take(3).join(' · ') +
-                            (coinKeys.length > 3
-                                ? ' +${coinKeys.length - 3}'
-                                : ''),
-                        style: AppTypography.caption.copyWith(
-                          color: AppColorTokens.of(context).textSubtitle,
-                        ),
-                      ),
-                      if (info.tags.isNotEmpty) ...[
-                        SizedBox(height: AppSpacing.space2),
-                        Wrap(
-                          spacing: 4,
-                          children: info.tags
-                              .map(
-                                (tag) => Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.space2,
-                                    vertical: AppSpacing.space2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColorTokens.of(context).brand
-                                        .withValues(alpha: 0.12),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: Text(
-                                    tag,
-                                    style: AppTypography.captionSm.copyWith(
-                                      color: AppColorTokens.of(context)
-                                          .brandOnTint,
-                                    ),
-                                  ),
-                                ),
-                              )
-                              .toList(),
-                        ),
-                      ],
+                      for (final tag in info.tags) AppBadge(label: tag),
                     ],
                   ),
-                ),
-
-                if (isActive)
-                  Icon(
-                    Icons.check_circle,
-                    color: AppColorTokens.of(context).brand,
-                    size: 20.0,
-                  )
-                else
-                  Icon(
-                    Icons.radio_button_unchecked,
-                    color: AppColorTokens.of(context).textSubtitle,
-                    size: 18.0,
-                  ),
+                ],
               ],
             ),
           ),
-        ),
+          AppTapArea(
+            tooltip: S.of(context).g_key_110,
+            customBorder: const CircleBorder(),
+            onTap: () => _onManage(info, index),
+            child: Icon(Icons.more_horiz_rounded, color: c.textSecondary),
+          ),
+        ],
       ),
     );
   }

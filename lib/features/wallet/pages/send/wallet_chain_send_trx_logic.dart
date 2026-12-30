@@ -10,9 +10,6 @@ mixin _TrxSendLogicMixin on ConsumerState<WalletChainSendTrx> {
   Regular? _logicRegular;
   Regular get _regular => _logicRegular ??= Regular();
 
-  DataUtils? _logicDataUtils;
-  DataUtils get dataUtils => _logicDataUtils ??= DataUtils();
-
   final NumberFormat oCcy = NumberFormat("#,##0.00########", "en_US");
 
   final TextEditingController toTextEditingController = TextEditingController();
@@ -382,18 +379,6 @@ mixin _TrxSendLogicMixin on ConsumerState<WalletChainSendTrx> {
     }
   }
 
-  void scanQR() async {
-    final String? scanValue = await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => ScanPage()),
-    );
-    if (!mounted) return;
-    if (scanValue != null) {
-      toTextEditingController.text = scanValue;
-      toAddressCheck(scanValue);
-    }
-  }
-
   Future<void> maxTag() async {
     if (gasLimitLoad == Load.loading) return;
     if (widget.coinModel.config.isContract) {
@@ -426,16 +411,5 @@ mixin _TrxSendLogicMixin on ConsumerState<WalletChainSendTrx> {
 
   void closeKeyboard() {
     FocusScope.of(context).unfocus();
-  }
-
-  void searchToAddressWidget() {
-    showAddressPickerSheet(
-      context,
-      coinModel: widget.coinModel,
-      onAddressSelected: (addr) {
-        toTextEditingController.text = addr;
-        toAddressCheck(addr);
-      },
-    );
   }
 }

@@ -121,11 +121,13 @@ class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
 
   Widget _buildBody() {
     if (_loading && _snapshot == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const _LoyaltySkeleton();
     }
     if (_snapshot == null) {
       return _LoyaltyStatusView(
-        message: _error ?? S.of(context).g_key_loyalty_unavailable,
+        icon: Icons.cloud_off_rounded,
+        title: S.of(context).g_key_loyalty_unavailable,
+        message: _error,
         onRetry: _load,
       );
     }
@@ -146,6 +148,7 @@ class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
         ),
         TabBar(
           isScrollable: true,
+          dividerColor: Colors.transparent,
           tabs: [
             Tab(text: S.of(context).g_key_loyalty_tasks),
             Tab(text: S.of(context).g_key_loyalty_referral),
@@ -158,14 +161,32 @@ class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
           child: TabBarView(
             children: [
               _TasksList(tasks: snapshot.tasks),
-              _ReferralsList(referrals: snapshot.referrals),
-              _HistoryList(history: snapshot.history),
-              _LeaderboardList(entries: snapshot.leaderboard),
-              _RewardsList(rewards: snapshot.rewards),
+              _ReferralsList(
+                snapshot.referrals,
+                onRetry: snapshot.failedSections.contains('/referral/list')
+                    ? _load
+                    : null,
+              ),
+              _section('/history', _HistoryList(history: snapshot.history)),
+              _section(
+                '/leaderboard',
+                _LeaderboardList(entries: snapshot.leaderboard),
+              ),
+              _section('/rewards', _RewardsList(rewards: snapshot.rewards)),
             ],
           ),
         ),
       ],
+    );
+  }
+
+  /// A section whose request failed says so instead of looking empty.
+  Widget _section(String path, Widget list) {
+    if (!_snapshot!.failedSections.contains(path)) return list;
+    return _LoyaltyStatusView(
+      icon: Icons.cloud_off_rounded,
+      title: S.of(context).g_key_loyalty_unavailable,
+      onRetry: _load,
     );
   }
 }
@@ -178,73 +199,31 @@ class _PointsHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColorTokens.of(context);
+    final s = S.of(context);
+    final note = AppTypography.footnote.copyWith(color: colors.textSecondary);
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.space12,
-        AppSpacing.space8,
-        AppSpacing.space12,
-        AppSpacing.space6,
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space12,
       ),
-      child: AppCard(
-        padding: EdgeInsets.all(AppSpacing.space12),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    S.of(context).g_key_loyalty_available_points,
-                    style: AppTypography.caption.copyWith(
-                      color: colors.textSubtitle,
-                    ),
-                  ),
-                  Text(
-                    '${account.availablePoints}',
-                    style: AppTypography.title.copyWith(
-                      color: colors.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
+      child: Column(
+        children: [
+          Text(s.g_key_loyalty_available_points, style: note),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              '${account.availablePoints}',
+              style: AppTypography.hero.copyWith(color: colors.textPrimary),
             ),
-            _PointStat(
-              label: S.of(context).g_key_loyalty_total_earned,
-              value: account.totalPoints,
-            ),
-            SizedBox(width: AppSpacing.space12),
-            _PointStat(
-              label: S.of(context).g_key_loyalty_used,
-              value: account.usedPoints,
-            ),
-          ],
-        ),
+          ),
+          Text(
+            '${s.g_key_loyalty_total_earned} ${account.totalPoints}'
+            ' · ${s.g_key_loyalty_used} ${account.usedPoints}',
+            textAlign: TextAlign.center,
+            style: note,
+          ),
+        ],
       ),
-    );
-  }
-}
-
-class _PointStat extends StatelessWidget {
-  const _PointStat({required this.label, required this.value});
-
-  final String label;
-  final int value;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColorTokens.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Text(
-          '$value',
-          style: AppTypography.bodyStrong.copyWith(color: colors.textPrimary),
-        ),
-        Text(
-          label,
-          style: AppTypography.caption.copyWith(color: colors.textSubtitle),
-        ),
-      ],
     );
   }
 }
@@ -266,9 +245,13 @@ class _CheckInRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColorTokens.of(context);
     return ListTile(
+      contentPadding: AppSpacing.pageHorizontal,
       leading: Icon(
         checkedIn ? Icons.check_circle_rounded : Icons.calendar_today_rounded,
-        color: checkedIn ? colors.success : colors.brand,
+        color: colors.textOnTintOf(
+          checkedIn ? colors.success : colors.brand,
+          alpha: 0,
+        ),
       ),
       title: Text(S.of(context).g_key_loyalty_daily_checkin),
       subtitle: Text(
@@ -279,6 +262,11 @@ class _CheckInRow extends StatelessWidget {
             : S.of(context).g_key_loyalty_earn_points(points!),
       ),
       trailing: FilledButton(
+        style: FilledButton.styleFrom(
+          backgroundColor: colors.brandFill,
+          foregroundColor: colors.onBrandFill,
+          minimumSize: Size(AppTouch.target, AppTouch.target),
+        ),
         onPressed: checkedIn || loading ? null : onPressed,
         child: loading
             ? const SizedBox.square(
@@ -301,21 +289,22 @@ class _TasksList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (tasks.isEmpty) return _EmptyText(S.of(context).g_key_loyalty_no_tasks);
+    if (tasks.isEmpty)
+      return _LoyaltyStatusView(title: S.of(context).g_key_loyalty_no_tasks);
     return ListView.builder(
-      padding: EdgeInsets.all(AppSpacing.space8),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
       itemCount: tasks.length,
       itemBuilder: (_, index) {
         final task = tasks[index];
         return ListTile(
           leading: Icon(
             task.status == LoyaltyTaskStatus.completed
-                ? Icons.check_circle
-                : Icons.task_alt,
+                ? Icons.check_circle_rounded
+                : Icons.radio_button_unchecked_rounded,
           ),
           title: Text(task.title),
           subtitle: Text(task.description),
-          trailing: Text('+${task.points}'),
+          trailing: _Points('+${task.points}'),
         );
       },
     );
@@ -323,21 +312,24 @@ class _TasksList extends StatelessWidget {
 }
 
 class _ReferralsList extends StatelessWidget {
-  const _ReferralsList({required this.referrals});
+  const _ReferralsList(this.referrals, {this.onRetry});
   final List<LoyaltyReferral> referrals;
+
+  /// Given if the list couldn't be read. Inviting works without it.
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
-      padding: EdgeInsets.all(AppSpacing.space8),
-      itemCount: referrals.length + 1,
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
+      itemCount: referrals.length + (onRetry == null ? 1 : 2),
       itemBuilder: (_, index) {
         if (index == 0) {
           return ListTile(
             leading: const Icon(Icons.ios_share_rounded),
             title: Text(S.of(context).g_key_loyalty_invite_friends),
             subtitle: Text(
-              referrals.isEmpty
+              referrals.isEmpty && onRetry == null
                   ? S.of(context).g_key_loyalty_no_referrals
                   : S.of(context).g_key_loyalty_invite_description,
             ),
@@ -348,11 +340,18 @@ class _ReferralsList extends StatelessWidget {
             ),
           );
         }
+        if (index > referrals.length) {
+          return _LoyaltyStatusView(
+            icon: Icons.cloud_off_rounded,
+            title: S.of(context).g_key_loyalty_unavailable,
+            onRetry: onRetry,
+          );
+        }
         final referral = referrals[index - 1];
         return ListTile(
           leading: const Icon(Icons.person_add_alt_1_rounded),
           title: Text(_shortAddress(referral.address)),
-          trailing: Text('+${referral.pointsEarned}'),
+          trailing: _Points('+${referral.pointsEarned}'),
         );
       },
     );
@@ -366,10 +365,10 @@ class _HistoryList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (history.isEmpty) {
-      return _EmptyText(S.of(context).g_key_loyalty_no_history);
+      return _LoyaltyStatusView(title: S.of(context).g_key_loyalty_no_history);
     }
     return ListView.builder(
-      padding: EdgeInsets.all(AppSpacing.space8),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
       itemCount: history.length,
       itemBuilder: (_, index) {
         final item = history[index];
@@ -385,7 +384,7 @@ class _HistoryList extends StatelessWidget {
                   MaterialLocalizations.of(context)
                       .formatMediumDate(item.createdAt!),
                 ),
-          trailing: Text('${positive ? '+' : ''}${item.points}'),
+          trailing: _Points('${positive ? '+' : ''}${item.points}'),
         );
       },
     );
@@ -399,17 +398,19 @@ class _LeaderboardList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (entries.isEmpty) {
-      return _EmptyText(S.of(context).g_key_loyalty_empty_leaderboard);
+      return _LoyaltyStatusView(
+        title: S.of(context).g_key_loyalty_empty_leaderboard,
+      );
     }
     return ListView.builder(
-      padding: EdgeInsets.all(AppSpacing.space8),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
       itemCount: entries.length,
       itemBuilder: (_, index) {
         final entry = entries[index];
         return ListTile(
           leading: SizedBox(width: 32, child: Text('#${entry.rank}')),
           title: Text(_shortAddress(entry.address)),
-          trailing: Text('${entry.points} pts'),
+          trailing: _Points('${entry.points}'),
         );
       },
     );
@@ -423,10 +424,10 @@ class _RewardsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (rewards.isEmpty) {
-      return _EmptyText(S.of(context).g_key_loyalty_no_rewards);
+      return _LoyaltyStatusView(title: S.of(context).g_key_loyalty_no_rewards);
     }
     return ListView.builder(
-      padding: EdgeInsets.all(AppSpacing.space8),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
       itemCount: rewards.length,
       itemBuilder: (_, index) {
         final reward = rewards[index];
@@ -434,11 +435,25 @@ class _RewardsList extends StatelessWidget {
           leading: const Icon(Icons.card_giftcard_rounded),
           title: Text(reward.name),
           subtitle: Text(reward.description),
-          trailing: Text('${reward.pointsCost} pts'),
+          trailing: _Points('${reward.pointsCost}'),
         );
       },
     );
   }
+}
+
+class _Points extends StatelessWidget {
+  const _Points(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: AppTypography.headline.copyWith(
+      color: AppColorTokens.of(context).textPrimary,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    ),
+  );
 }
 
 class _ServiceBanner extends StatelessWidget {
@@ -450,39 +465,89 @@ class _ServiceBanner extends StatelessWidget {
     final colors = AppColorTokens.of(context);
     return Container(
       width: double.infinity,
-      color: colors.warning.withValues(alpha: 0.12),
-      padding: EdgeInsets.all(AppSpacing.space8),
-      child: Text(message, textAlign: TextAlign.center),
-    );
-  }
-}
-
-class _LoyaltyStatusView extends StatelessWidget {
-  const _LoyaltyStatusView({required this.message, required this.onRetry});
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppEmptyState(
-      icon: Icons.cloud_off_rounded,
-      title: message,
-      action: AppButton(
-        label: S.of(context).g_key_retry,
-        expand: false,
-        onPressed: onRetry,
+      margin: AppSpacing.pageHorizontal,
+      decoration: BoxDecoration(
+        color: colors.warning.withValues(alpha: 0.12),
+        borderRadius: AppRadius.brMd,
+      ),
+      padding: EdgeInsets.all(AppSpacing.space6),
+      child: Text(
+        '${S.of(context).g_key_loyalty_unavailable}\n$message',
+        textAlign: TextAlign.center,
+        style: AppTypography.footnote.copyWith(color: colors.textPrimary),
       ),
     );
   }
 }
 
-class _EmptyText extends StatelessWidget {
-  const _EmptyText(this.text);
-  final String text;
+class _LoyaltyStatusView extends StatelessWidget {
+  const _LoyaltyStatusView({
+    this.icon = Icons.inbox_outlined,
+    required this.title,
+    this.message,
+    this.onRetry,
+  });
+  final IconData icon;
+  final String title;
+  final String? message;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
-    return Center(child: Text(text, textAlign: TextAlign.center));
+    return Center(
+      child: SingleChildScrollView(
+        child: AppEmptyState(
+          icon: icon,
+          title: title,
+          message: message,
+          action: onRetry == null
+              ? null
+              : AppButton(
+                  label: S.of(context).g_key_retry,
+                  variant: AppButtonVariant.secondary,
+                  expand: false,
+                  onPressed: onRetry,
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Static placeholder with the shape of the loaded page.
+class _LoyaltySkeleton extends StatelessWidget {
+  const _LoyaltySkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final fill = AppColorTokens.of(context).disabledBg;
+    Widget bar(double width, double height) => Container(
+      width: width,
+      height: height,
+      margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
+      decoration: BoxDecoration(color: fill, borderRadius: AppRadius.brPill),
+    );
+    return ListView(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      children: [
+        SizedBox(height: AppSpacing.space8),
+        Center(child: bar(140, 40)),
+        Center(child: bar(200, 14)),
+        SizedBox(height: AppSpacing.space12),
+        for (var i = 0; i < 6; i++)
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [bar(150, 14), bar(220, 14)],
+                ),
+              ),
+              bar(48, 14),
+            ],
+          ),
+      ],
+    );
   }
 }
 

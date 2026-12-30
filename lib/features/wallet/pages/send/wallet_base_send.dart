@@ -5,16 +5,15 @@ import 'package:n42_wallet/core/security/tx_simulation_result.dart';
 import 'package:n42_wallet/features/wallet/services/tx_simulation_service.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/storage/sp_util.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
-import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/models/btc_transaction_recode_model.dart';
 import 'package:n42_wallet/features/wallet/models/transation_record_model.dart';
 import 'package:n42_wallet/features/wallet/pages/send/wallet_security_verification.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/wallet/widgets/ens_address_display.dart';
+import 'package:n42_wallet/features/wallet/widgets/info_row.dart';
+import 'package:n42_wallet/features/wallet/widgets/segmented_address.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/features/widgets/prompt_widget.dart';
 import 'package:n42_wallet/features/widgets/contract_security_card.dart';
 import 'package:n42_wallet/features/widgets/tx_simulation_card.dart';
 import 'package:flutter/material.dart';
@@ -42,9 +41,6 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
   Map<String, dynamic> coinInfo = {};
   String gasPrice = "";
   TxSimulationResult _simResult = TxSimulationResult.simulating();
-
-  Color _themeColor(AppThemeKeys key) =>
-      AppColorTokens.resolve(context, key.name);
 
   GoplusSecurityResult? _goplResult;
   bool _goplLoading = false;
@@ -76,10 +72,10 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
     BlockchainType.Tezos: 6,
     BlockchainType.Cosmos: 6,
     BlockchainType.Filecoin: 18,
-    BlockchainType.Polkadot: null,
-    BlockchainType.Aptos: null,
-    BlockchainType.Sui: null,
-    BlockchainType.TheOpenNetwork: null,
+    BlockchainType.Polkadot: 10,
+    BlockchainType.Aptos: 8,
+    BlockchainType.Sui: 9,
+    BlockchainType.TheOpenNetwork: 9,
     BlockchainType.Stellar: 7,
     BlockchainType.VeChain: 18,
     BlockchainType.IoTeX: 18,
@@ -217,11 +213,11 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
       to = m.to1;
       price = widget.isNft
           ? '${int.parse(m.priceDouble().toString())}'
-          : '${m.priceDouble()} $unit';
+          : '${toEther(m.price.toString(), m.coin['decimals'])} $unit';
     } else if (widget.btcTransactionRecodeModel case final btc?) {
       from = btc.address;
       to = btc.to1;
-      price = '${btc.priceDouble()} $unit';
+      price = '${toEther(btc.price.toString(), btc.coin['decimals'])} $unit';
     } else {
       from = '';
       to = '';
@@ -238,132 +234,116 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
         body: SafeArea(
           child: GestureDetector(
             onTap: closeKeyboard,
-            child: Stack(
+            child: Column(
               children: [
-                Positioned.fill(
+                Expanded(
                   child: SingleChildScrollView(
-                    // Bottom inset clears the action bar (44pt + padding).
                     padding: EdgeInsets.fromLTRB(
                       AppSpacing.space8,
                       AppSpacing.space8,
                       AppSpacing.space8,
-                      AppTouch.target + AppSpacing.space8 * 3,
+                      AppSpacing.space12,
                     ),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        TxSimulationCard(result: _simResult),
-                        if (_goplLoading) ...[
-                          SizedBox(height: AppSpacing.space2),
-                          const ContractSecurityCard.loading(),
-                        ] else if (_goplResult != null) ...[
-                          SizedBox(height: AppSpacing.space2),
-                          ContractSecurityCard.result(result: _goplResult!),
-                        ],
-                        SizedBox(height: AppSpacing.space4),
-                        Padding(
-                          padding: EdgeInsets.only(bottom: AppSpacing.space8),
-                          child: Text(
-                            S.of(context).g_key_202,
-                            style: AppTypography.bodyStrong.copyWith(
-                              color: _themeColor(AppThemeKeys.mainTextColor),
-                            ),
-                          ),
-                        ),
-                        Container(
+                        _buildAmount(price),
+                        SizedBox(height: AppSpacing.space12),
+                        AppCard(
                           padding: EdgeInsets.symmetric(
                             vertical: AppSpacing.space4,
-                            horizontal: AppSpacing.space8,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: AppRadius.brMd,
-                            color: _themeColor(AppThemeKeys.itemBgColor),
                           ),
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              _buildAddressLabel(
-                                S.of(context).g_wallet_sender_address,
-                                from,
-                              ),
-                              _buildAddressLabel(
+                              _buildAddress(
                                 S.of(context).g_wallet_receiver_address,
                                 to,
+                                recipient: true,
                               ),
-                              tapLabelWidget(S.of(context).g_key_44, price),
                               // Exchanges credit deposits by tag/memo; the
                               // user must be able to check it before signing.
                               if (_destinationTag != null)
-                                tapLabelWidget(
-                                  S.of(context).g_ui_destination_tag,
-                                  '$_destinationTag',
+                                InfoRow(
+                                  label: S.of(context).g_ui_destination_tag,
+                                  value: '$_destinationTag',
                                 ),
                               if (_memo.isNotEmpty)
-                                tapLabelWidget(S.of(context).g_ui_memo, _memo),
-                              tapLabelWidget(
-                                S.of(context).g_key_t_16,
-                                gasPrice,
+                                InfoRow(
+                                  label: S.of(context).g_ui_memo,
+                                  value: _memo,
+                                ),
+                              Divider(
+                                height: AppSpacing.space8,
+                                thickness: 0.5,
+                                indent: AppSpacing.space8,
+                                endIndent: AppSpacing.space8,
+                                color: AppColorTokens.of(context).border,
+                              ),
+                              _buildAddress(
+                                S.of(context).g_wallet_sender_address,
+                                from,
                               ),
                             ],
                           ),
                         ),
+                        SizedBox(height: AppSpacing.space6),
+                        AppCard(
+                          padding: EdgeInsets.symmetric(
+                            vertical: AppSpacing.space2,
+                          ),
+                          child: InfoRow(
+                            label: S.of(context).g_key_t_16,
+                            value: gasPrice,
+                          ),
+                        ),
+                        SizedBox(height: AppSpacing.space6),
+                        TxSimulationCard(result: _simResult),
+                        if (_goplLoading) ...[
+                          SizedBox(height: AppSpacing.space4),
+                          const ContractSecurityCard.loading(),
+                        ] else if (_goplResult != null) ...[
+                          SizedBox(height: AppSpacing.space4),
+                          ContractSecurityCard.result(result: _goplResult!),
+                        ],
                       ],
                     ),
                   ),
                 ),
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: Column(
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.space8,
+                    AppSpacing.space4,
+                    AppSpacing.space8,
+                    AppSpacing.space8,
+                  ),
+                  child: Row(
                     children: [
-                      Divider(height: 0.5, indent: 0, endIndent: 0),
-                      Container(
-                        padding: EdgeInsets.all(AppSpacing.space8),
-                        color: _themeColor(AppThemeKeys.backGroundColor),
-                        // Grows past the design height so the 44pt
-                        // buttons are never clipped on narrow screens.
-                        constraints: BoxConstraints(minHeight: 74.0),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: SizedBox(
-                                width: double.infinity,
-                                height: AppTouch.target,
-                                child: AppButton(
-                                  label: S.of(context).g_key_79,
-                                  variant: AppButtonVariant.secondary,
-                                  onPressed: () =>
-                                      Navigator.pop(context, false),
-                                ),
+                      Expanded(
+                        child: AppButton(
+                          label: S.of(context).g_key_79,
+                          variant: AppButtonVariant.secondary,
+                          onPressed: () => Navigator.pop(context, false),
+                        ),
+                      ),
+                      SizedBox(width: AppSpacing.space6),
+                      Expanded(
+                        child: AppButton(
+                          label: S.of(context).g_key_t_31,
+                          loading: _confirming,
+                          onPressed: () async {
+                            if (_confirming) return;
+                            setState(() => _confirming = true);
+                            final r = await Navigator.push<bool>(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => WalletSecurityVerification(),
                               ),
-                            ),
-                            SizedBox(width: AppSpacing.space8),
-                            Expanded(
-                              child: SizedBox(
-                                width: double.infinity,
-                                height: AppTouch.target,
-                                child: AppButton(
-                                  label: S.of(context).g_key_t_31,
-                                  loading: _confirming,
-                                  onPressed: () async {
-                                    if (_confirming) return;
-                                    setState(() => _confirming = true);
-                                    final r = await Navigator.push<bool>(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) =>
-                                            WalletSecurityVerification(),
-                                      ),
-                                    );
-                                    if (!context.mounted) return;
-                                    setState(() => _confirming = false);
-                                    if (r == true) Navigator.pop(context, true);
-                                  },
-                                ),
-                              ),
-                            ),
-                          ],
+                            );
+                            if (!context.mounted) return;
+                            setState(() => _confirming = false);
+                            if (r == true) Navigator.pop(context, true);
+                          },
                         ),
                       ),
                     ],
@@ -377,16 +357,39 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
     );
   }
 
-  Widget _buildAddressLabel(String title, String address) {
-    return Container(
-      margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
+  Widget _buildAmount(String price) {
+    final c = AppColorTokens.of(context);
+    return Column(
+      children: [
+        Text(
+          S.of(context).g_key_44,
+          style: AppTypography.subheadline.copyWith(color: c.textSecondary),
+        ),
+        SizedBox(height: AppSpacing.space2),
+        Text(
+          price,
+          textAlign: TextAlign.center,
+          style: AppTypography.displayXl.copyWith(color: c.textPrimary),
+        ),
+      ],
+    );
+  }
+
+  /// The recipient also shows its full address: a preview of both ends is not
+  /// enough to spot a look-alike before signing.
+  Widget _buildAddress(String title, String address, {bool recipient = false}) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space4,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title,
-            style: AppTypography.body.copyWith(
-              color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
+            style: AppTypography.footnote.copyWith(
+              color: AppColorTokens.of(context).textSecondary,
             ),
           ),
           SizedBox(height: AppSpacing.space2),
@@ -398,6 +401,10 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
             showCopy: true,
             fontSize: AppTypography.body.fontSize,
           ),
+          if (recipient && address.length > 18) ...[
+            SizedBox(height: AppSpacing.space2),
+            SegmentedAddress(address),
+          ],
         ],
       ),
     );
@@ -409,57 +416,4 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
   }
 
   String get _memo => widget.transationRecordModel?.message?.trim() ?? '';
-
-  Widget tapLabelWidget(String title, String value, {bool copy = false}) {
-    return Container(
-      margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: AppTypography.body.copyWith(
-              color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
-            ),
-          ),
-          SizedBox(height: AppSpacing.space2),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  value,
-                  style: AppTypography.headline.copyWith(
-                    color: _themeColor(AppThemeKeys.mainTextColor),
-                  ),
-                ),
-              ),
-              if (copy)
-                InkWell(
-                  onTap: () {
-                    ToastUtils.init(context);
-                    Clipboard.setData(ClipboardData(text: value));
-                    ToastUtils.showFtToast(
-                      child: successViewV1(S.of(context).copy),
-                      duration: 3,
-                    );
-                  },
-                  child: Container(
-                    margin: EdgeInsets.only(left: 10.0),
-                    width: 20.0,
-                    height: 20.0,
-                    child: Icon(
-                      Icons.copy,
-                      size: 20.0,
-                      color: _themeColor(AppThemeKeys.mainBlueColor),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          SizedBox(height: AppSpacing.space2),
-          Divider(height: 0.5, indent: 0, endIndent: 0),
-        ],
-      ),
-    );
-  }
 }

@@ -165,23 +165,23 @@ class _GesturePasswordPageState extends State<GesturePasswordPage> {
       body: SafeArea(
         child: Column(
           children: [
-            SizedBox(height: 40.0),
+            SizedBox(height: AppSpacing.space12),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: AppSpacing.space16),
               child: Column(
                 children: [
                   Text(
                     _title,
-                    style: AppTypography.headline.copyWith(
+                    style: AppTypography.titleLg.copyWith(
                       color: mainTextColor,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w700,
                     ),
                     textAlign: TextAlign.center,
                   ),
                   SizedBox(height: AppSpacing.space4),
                   Text(
                     _subtitle,
-                    style: AppTypography.body.copyWith(
+                    style: AppTypography.bodySm.copyWith(
                       color: _errorCount > 0 ? errorText : subtitleColor,
                     ),
                     textAlign: TextAlign.center,
@@ -189,7 +189,7 @@ class _GesturePasswordPageState extends State<GesturePasswordPage> {
                 ],
               ),
             ),
-            SizedBox(height: AppSpacing.space16),
+            const Spacer(),
             Center(
               child: SizedBox(
                 width: gridSize,
@@ -273,6 +273,7 @@ class _GesturePasswordPageState extends State<GesturePasswordPage> {
                 ),
               ),
             ),
+            const Spacer(flex: 2),
           ],
         ),
       ),

@@ -1975,10 +1975,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Do not save to any mailbox, notepad, network disk or chat software that isn\'t secure.",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "Please use network transmission",
+      "Do not send it over the network",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "Please be sure to transmit it through network tools, Once hackers obtain it, it will cause irreparable economic losses",
+      "Never send it through network tools. If hackers obtain it, the loss cannot be recovered.",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage(
       "Use tools to save",

@@ -21,7 +21,7 @@ mixin _WidgetsMixin on _LogicMixin {
               ),
               decoration: BoxDecoration(
                 color: AppColorTokens.of(context).bgSurface,
-                borderRadius: AppRadius.brMd,
+                borderRadius: AppRadius.brXl,
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -104,14 +104,7 @@ mixin _WidgetsMixin on _LogicMixin {
                           child: miningStartLoad == Load.finish
                               ? Image.asset(
                                   "assets/mining/${isActive ? 'stop' : 'play'}.png",
-                                  color: AppColorTokens.resolve(
-                                    context,
-                                    isActive
-                                        ? AppThemeKeys.mainBlueColor.name
-                                        : AppThemeKeys
-                                              .iconTextDisableColor
-                                              .name,
-                                  ),
+                                  color: AppColorTokens.of(context).brand,
                                   height: 20.0,
                                   width: 20.0,
                                 )
@@ -134,7 +127,7 @@ mixin _WidgetsMixin on _LogicMixin {
               ),
               decoration: BoxDecoration(
                 color: AppColorTokens.of(context).bgSurface,
-                borderRadius: AppRadius.brMd,
+                borderRadius: AppRadius.brXl,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,7 +165,7 @@ mixin _WidgetsMixin on _LogicMixin {
       ),
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
+        borderRadius: AppRadius.brXl,
       ),
       child: Row(
         children: [
@@ -206,16 +199,13 @@ mixin _WidgetsMixin on _LogicMixin {
 
   Widget showTimeWidget(String hh, String mm, String ss) {
     final blueColor = AppColorTokens.of(context).brand;
-    final borderColor = AppColorTokens.resolve(
-      context,
-      AppThemeKeys.timeBorderColor.name,
-    );
+    final borderColor = AppColorTokens.of(context).border;
     final textStyle = AppTypography.bodySm.copyWith(color: blueColor);
 
     Widget timeBox(String value) {
       return Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: AppRadius.brMd,
           border: Border.all(color: borderColor),
         ),
         padding: EdgeInsets.all(AppSpacing.space2),
@@ -253,13 +243,13 @@ mixin _WidgetsMixin on _LogicMixin {
       child: Container(
         decoration: BoxDecoration(
           color: AppColorTokens.of(context).bgSurface,
-          borderRadius: AppRadius.brMd,
+          borderRadius: AppRadius.brXl,
         ),
         padding: EdgeInsets.fromLTRB(
           AppSpacing.space8,
           AppSpacing.space8,
-          0.0,
-          0.0,
+          AppSpacing.space4,
+          AppSpacing.space4,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -274,10 +264,7 @@ mixin _WidgetsMixin on _LogicMixin {
                       titleText,
                       maxLines: 2,
                       style: AppTypography.caption.copyWith(
-                        color: AppColorTokens.resolve(
-                          context,
-                          AppThemeKeys.ff888888.name,
-                        ),
+                        color: AppColorTokens.of(context).textSecondary,
                       ),
                     ),
                   ),
@@ -295,9 +282,7 @@ mixin _WidgetsMixin on _LogicMixin {
                       ),
                       menuItemView: Container(
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(
-                            AppSpacing.space12,
-                          ),
+                          borderRadius: AppRadius.brLg,
                           color: AppColorTokens.of(context).bgSurface,
                         ),
                         margin: EdgeInsets.symmetric(horizontal: 50.0),
@@ -322,8 +307,6 @@ mixin _WidgetsMixin on _LogicMixin {
                 Flexible(
                   child: Text(
                     value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: AppTypography.body.copyWith(
                       color: AppColorTokens.of(context).textPrimary,
                     ),

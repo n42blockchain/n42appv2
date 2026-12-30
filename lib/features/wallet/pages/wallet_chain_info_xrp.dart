@@ -11,7 +11,6 @@ import 'package:n42_wallet/features/wallet/api/chain_api/xrp_api.dart';
 import 'package:n42_wallet/features/wallet/api/coin_wallet_ops.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
-import 'package:n42_wallet/features/wallet/pages/transactions/transaction_history_list.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_backup/backup_one.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_backup/backup_flow_utils.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_chain_info_sync.dart';
@@ -20,17 +19,15 @@ import 'package:n42_wallet/features/wallet/utils/browser/browser_address.dart';
 import 'package:n42_wallet/features/wallet/utils/browser/browser_token_address.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/wallet/widgets/wallet_chain_info_board.dart';
-import 'package:n42_wallet/features/wallet/widgets/wallet_chain_info_transactions_item.dart';
+import 'package:n42_wallet/features/wallet/widgets/wallet_chain_info_history.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/widgets/dialog_widget/tips_dialog_7.dart';
-import 'package:n42_wallet/features/widgets/empty.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 
 class WalletChainInfoXRP extends ConsumerStatefulWidget {
   final CoinModel coinModel;
@@ -93,12 +90,9 @@ class _WalletChainInfoXRPState extends ConsumerState<WalletChainInfoXRP>
 
   WalletActionProvider get _walletProvider => ref.read(wapBridgeProvider);
 
-  /// Shorthand for theme color lookup.
-  Color _tc(String key) => AppColorTokens.resolve(context, key);
-
   @override
   Future<bool> ensureWalletBackedUp() async {
-    if (_walletProvider.walletInfo.password != '') return true;
+    if ((_walletProvider.walletInfo.password ?? '').isNotEmpty) return true;
     if (!walletHasBackupableMnemonic(_walletProvider.walletInfo)) {
       ToastUtils.show(walletBackupPhraseUnavailableMessage);
       return false;
@@ -191,31 +185,35 @@ class _WalletChainInfoXRPState extends ConsumerState<WalletChainInfoXRP>
     getTransactionDataNetwork(loadType);
   }
 
-  // Fire one next-page request per entry into the bottom zone, not per tick.
-  bool _inBottomZone = false;
-
+  // The remote endpoint always returns its first page, so scrolling only pages
+  // the local records.
   void _onScroll() {
-    final maxScroll = _scrollController.position.maxScrollExtent;
-    final pixel = _scrollController.position.pixels;
-    final inZone = pixel > maxScroll - 200;
-    if (inZone && !_inBottomZone) {
-      _refreshTransactions(Load.nextPage);
+    final position = _scrollController.position;
+    if (position.pixels > position.maxScrollExtent - 200) {
+      getTransactionData(Load.nextPage);
     }
-    _inBottomZone = inZone;
+  }
+
+  Future<void> _refresh() async {
+    await Future.wait([
+      getTransactionData(Load.refresh),
+      getTransactionDataNetwork(Load.refresh),
+      fetchCoinBalance(widget.coinModel, _walletProvider),
+    ]);
+    if (mounted) setState(() {});
   }
 
   void _initData() {
     final wap = _walletProvider;
-    final coin = widget.coinModel.coin;
     final config = widget.coinModel.config;
 
     if (config.isContract) {
       final cIndex = wap.coinModels.indexWhere(
         (e) => e.config.coinType == config.coinType,
       );
-      chainCoinModel = wap.coinModels[cIndex];
-      _chainName = chainCoinModel!.config.name;
-      _chainSymbol = chainCoinModel!.config.miniName;
+      chainCoinModel = cIndex < 0 ? null : wap.coinModels[cIndex];
+      _chainName = chainCoinModel?.config.name ?? config.coinType;
+      _chainSymbol = chainCoinModel?.config.miniName ?? config.coinType;
       _tokenName = config.name;
       _tokenSymbol = config.miniName;
       browserUrl = getBrowserTokenAddress(
@@ -234,7 +232,7 @@ class _WalletChainInfoXRPState extends ConsumerState<WalletChainInfoXRP>
       );
       _getServiceState();
     }
-    marketInfo = wap.getCoinPriceWithUnitAll(coin['unit']);
+    marketInfo = wap.getCoinPriceWithUnitAll(config.unit);
     _refreshTransactions(Load.refresh);
   }
 
@@ -251,27 +249,25 @@ class _WalletChainInfoXRPState extends ConsumerState<WalletChainInfoXRP>
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColorTokens.of(context);
+    final cm = widget.coinModel;
+    final chainTitle = '$_chainSymbol ($_chainName)';
+
     return Scaffold(
       appBar: AppBarWidget(
         titleWidget: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(
-              '$_chainSymbol ($_chainName)',
-              style: AppTypography.headline.copyWith(
-                color: _tc(AppThemeKeys.mainTextColor.name),
-                fontWeight: FontWeight.w600,
-              ),
+              _tokenSymbol == null ? chainTitle : '$_tokenSymbol($_tokenName)',
+              style: AppTypography.headline.copyWith(color: c.textPrimary),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             if (_tokenSymbol != null)
               Text(
-                '$_tokenSymbol($_tokenName)',
-                style: AppTypography.caption.copyWith(
-                  color: _tc(AppThemeKeys.mainTextColor.name),
-                ),
+                chainTitle,
+                style: AppTypography.footnote.copyWith(color: c.textSecondary),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -285,107 +281,54 @@ class _WalletChainInfoXRPState extends ConsumerState<WalletChainInfoXRP>
             child: Container(
               width: 20.0,
               height: 20.0,
-              margin: EdgeInsets.only(right: 20.0, left: AppSpacing.space4),
-              child: Image.asset(
-                'assets/wallet/w_actions.png',
-                color: _tc(AppThemeKeys.mainBlueColor.name),
+              margin: EdgeInsets.only(
+                right: AppSpacing.space8,
+                left: AppSpacing.space4,
               ),
+              child: Image.asset('assets/wallet/w_actions.png', color: c.brand),
             ),
           ),
         ],
       ),
       body: SafeArea(
         child: RefreshIndicator(
-          onRefresh: () async {
-            _refreshTransactions(Load.refresh);
-            await fetchCoinBalance(widget.coinModel, _walletProvider);
-          },
-          backgroundColor: _tc(AppThemeKeys.mainButtonBgColor.name),
-          color: _tc(AppThemeKeys.mainWhiteColor.name),
-          displacement: 36.0,
-          child: ListView(
+          onRefresh: _refresh,
+          child: CustomScrollView(
             controller: _scrollController,
-            padding: EdgeInsets.zero,
-            children: [
-              WalletChainInfoBoard(
-                address: widget.coinModel.address,
-                coinType: widget.coinModel.config.coinType,
-                balanceStr:
-                    '${widget.coinModel.balanceStringAll()} ${widget.coinModel.coin['unit'].toString().toUpperCase()}',
-                balanceDollarStr: '\$${widget.coinModel.valueString()}',
-                marketValueStr: '\$${widget.coinModel.coinPriceString()}',
-                lockAmountStr:
-                    '${toEther((widget.coinModel.other?.getLockAmount ?? 0).toString(), widget.coinModel.coin['decimals'])} ${CoinType.XRP.name}',
-                xmlLockInfoTap: showXMLLockAmountWidget,
-                sendTap: () async => handleSend(),
-                receiveTap: () async => handleReceive(),
-                browserTap: () {
-                  InAppBrowser.open(context, browserUrl);
-                },
-              ),
-              Divider(height: 0.5, endIndent: 0, indent: 0),
-              Container(
-                alignment: Alignment.centerLeft,
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-                margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-                child: Text(
-                  S.of(context).g_coin_key_1,
-                  style: AppTypography.body.copyWith(
-                    color: _tc(AppThemeKeys.mainTextColor.name),
-                  ),
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverToBoxAdapter(
+                child: WalletChainInfoBoard(
+                  address: cm.address,
+                  coinType: cm.config.coinType,
+                  iconUrl: cm.config.icon,
+                  balanceStr:
+                      '${cm.balanceStringAll()} ${cm.config.unit.toUpperCase()}',
+                  balanceDollarStr: assetValueText(cm),
+                  marketValueStr: assetUnitPriceText(cm),
+                  balanceStale: cm.loadError,
+                  lockAmountStr:
+                      '${toEther((cm.other?.getLockAmount ?? 0).toString(), cm.config.decimals)} ${CoinType.XRP.name}',
+                  xmlLockInfoTap: showXMLLockAmountWidget,
+                  sendTap: () async => handleSend(),
+                  receiveTap: () async => handleReceive(),
+                  browserTap: () => InAppBrowser.open(context, browserUrl),
                 ),
               ),
-              _transactionsWidget(),
+              ...walletChainHistorySlivers(
+                context,
+                coinModel: cm,
+                isBtc: false,
+                transactions: transactionList,
+                loading: load != Load.finish || historySyncing,
+                failed: historyFailed,
+                onRetry: () => _refreshTransactions(Load.refresh),
+                onBack: () => getTransactionData(Load.refresh),
+              ),
             ],
           ),
         ),
       ),
-    );
-  }
-
-  Widget _transactionsWidget() {
-    if (transactionList.isEmpty) {
-      return const IntrinsicHeight(child: Center(child: EmptyView()));
-    }
-
-    return ListView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-      itemCount: transactionList.length + 1,
-      itemBuilder: (context, int index) {
-        if (index == transactionList.length) {
-          return InkWell(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) =>
-                      TransactionHistoryList(widget.coinModel),
-                ),
-              );
-            },
-            child: Container(
-              height: AppTouch.scaled(80),
-              width: double.infinity,
-              alignment: Alignment.center,
-              child: Text(
-                S.of(context).g_mining_key_49,
-                style: AppTypography.body.copyWith(
-                  color: _tc(AppThemeKeys.mainBlueColor.name),
-                ),
-              ),
-            ),
-          );
-        }
-
-        return WalletChainInfoTransactionsItem(
-          coinModel: widget.coinModel,
-          type: 1,
-          transactionModel: transactionList[index],
-          onBack: () => getTransactionData(Load.refresh),
-        );
-      },
     );
   }
 }

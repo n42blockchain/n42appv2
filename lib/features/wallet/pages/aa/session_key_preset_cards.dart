@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 
 import 'session_key_models.dart';
 
@@ -108,15 +109,14 @@ class _PresetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isSelected = selected == preset;
-    final cardColor = sessionKeyPermissionColor(context, preset);
 
     return AppCard(
       onTap: () => onChanged(preset),
-      padding: EdgeInsets.all(AppSpacing.space4),
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildHeader(context, cardColor, isSelected),
+          _buildHeader(context, isSelected),
           SizedBox(height: AppSpacing.space4),
           ...can.map(
             (c) => _bullet(
@@ -140,28 +140,18 @@ class _PresetCard extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context, Color cardColor, bool isSelected) {
+  Widget _buildHeader(BuildContext context, bool isSelected) {
     return Row(
       children: [
-        Container(
-          width: AppSpacing.space6,
-          height: AppSpacing.space6,
-          decoration: BoxDecoration(
-            color: cardColor.withAlpha(25),
-            borderRadius: AppRadius.brMd,
-          ),
-          child: Icon(
-            sessionKeyPermissionIcon(preset),
-            size: AppSpacing.space6,
-            color: cardColor,
-          ),
+        SectionIcon(
+          sessionKeyPermissionIcon(preset),
+          tone: isHighRisk ? AppColorTokens.of(context).danger : null,
         ),
         SizedBox(width: AppSpacing.space4),
         Expanded(
           child: Text(
             presetInfo.label,
-            style: AppTypography.bodySm.copyWith(
-              fontWeight: FontWeight.w600,
+            style: AppTypography.headline.copyWith(
               color: AppColorTokens.of(context).textPrimary,
             ),
           ),
@@ -176,42 +166,27 @@ class _PresetCard extends StatelessWidget {
           },
         ),
         SizedBox(width: AppSpacing.space2),
-        if (isSelected)
-          Icon(Icons.check_circle, size: AppSpacing.space6, color: cardColor),
+        SizedBox.square(
+          dimension: 24,
+          child: isSelected
+              ? Icon(
+                  Icons.check_circle,
+                  color: AppColorTokens.of(context).brandOnTint,
+                )
+              : null,
+        ),
       ],
     );
   }
 
-  Widget _buildHighRiskWarning(BuildContext context) {
-    final c = AppColorTokens.of(context);
-    final foreground = c.textOnTintOf(c.danger, alpha: 0.12);
-    return Padding(
-      padding: EdgeInsets.only(top: AppSpacing.space2),
-      child: Container(
-        padding: EdgeInsets.all(AppSpacing.space2),
-        decoration: BoxDecoration(
-          color: c.danger.withValues(alpha: 0.12),
-          borderRadius: AppRadius.brMd,
-        ),
-        child: Row(
-          children: [
-            Icon(
-              Icons.warning_amber,
-              size: AppSpacing.space4,
-              color: foreground,
-            ),
-            SizedBox(width: AppSpacing.space2),
-            Expanded(
-              child: Text(
-                S.of(context).g_key_aa_session_risk_warning,
-                style: AppTypography.captionSm.copyWith(color: foreground),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget _buildHighRiskWarning(BuildContext context) => Padding(
+    padding: EdgeInsets.only(top: AppSpacing.space4),
+    child: SectionNote(
+      S.of(context).g_key_aa_session_risk_warning,
+      tone: AppColorTokens.of(context).danger,
+      icon: Icons.warning_amber,
+    ),
+  );
 
   Widget _bullet(
     BuildContext context,
@@ -224,12 +199,12 @@ class _PresetCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: AppSpacing.space4, color: color),
+          Icon(icon, size: 20, color: color),
           SizedBox(width: AppSpacing.space2),
           Expanded(
             child: Text(
               text,
-              style: AppTypography.caption.copyWith(
+              style: AppTypography.footnote.copyWith(
                 color: AppColorTokens.of(context).textSubtitle,
               ),
             ),

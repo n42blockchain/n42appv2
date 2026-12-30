@@ -102,6 +102,10 @@ class BridgeToken {
       address.isEmpty;
 }
 
+/// LI.FI takes slippage as a fraction (0.005 is 0.5%); sending the percent
+/// figure itself would allow a 50% loss.
+double slippageFraction(double percent) => percent / 100;
+
 /// 跨链桥报价请求
 class BridgeQuoteRequest {
   final int fromChainId;
@@ -111,6 +115,8 @@ class BridgeQuoteRequest {
   final String fromAmount;
   final String fromAddress;
   final String toAddress;
+
+  /// Percent, as shown to the user: 0.5 is 0.5%.
   final double? slippage;
 
   BridgeQuoteRequest({
@@ -133,7 +139,7 @@ class BridgeQuoteRequest {
       'fromAmount': fromAmount,
       'fromAddress': fromAddress,
       'toAddress': toAddress,
-      'slippage': (slippage ?? 0.5).toString(),
+      'slippage': slippageFraction(slippage ?? 0.5).toString(),
     };
   }
 }

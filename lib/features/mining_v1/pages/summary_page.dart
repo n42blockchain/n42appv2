@@ -11,7 +11,6 @@ import 'package:n42_wallet/features/mining_v1/widgets/task_item.dart';
 import 'package:n42_wallet/features/utils/data_utils.dart';
 import 'package:n42_wallet/core/utils/event_bus.dart';
 import 'package:n42_wallet/core/storage/sp_util.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';

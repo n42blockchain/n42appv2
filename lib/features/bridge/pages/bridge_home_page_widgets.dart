@@ -21,10 +21,7 @@ mixin BridgeHomeWidgetsMixin
 
   Widget buildExchangeCard(BuildContext context, BridgeProvider provider) {
     return AppCard(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space6,
-        vertical: AppSpacing.space4,
-      ),
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -44,6 +41,7 @@ mixin BridgeHomeWidgetsMixin
     final c = AppColorTokens.of(context);
     final chain = isFrom ? provider.fromChain : provider.toChain;
     final token = isFrom ? provider.fromToken : provider.toToken;
+    final route = provider.selectedRoute;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,7 +53,7 @@ mixin BridgeHomeWidgetsMixin
               child: Text(
                 isFrom ? S.of(context).g_key_75 : S.of(context).g_key_38,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.bodySm.copyWith(color: c.textSubtitle),
+                style: AppTypography.bodySm.copyWith(color: c.textSecondary),
               ),
             ),
             SizedBox(width: AppSpacing.space4),
@@ -75,25 +73,24 @@ mixin BridgeHomeWidgetsMixin
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
-                      style: AppTypography.titleLg.copyWith(
-                        fontWeight: FontWeight.w400,
-                        color: c.textItem,
-                      ),
+                      style: _amountStyle.copyWith(color: c.textPrimary),
                       decoration: _amountDecoration(context),
                       onChanged: provider.setFromAmount,
                     )
-                  : Text(
-                      provider.selectedRoute != null
-                          ? formatAmount(
-                              provider.selectedRoute!.toAmount,
-                              provider.toToken?.decimals ?? 18,
-                            )
-                          : '0.0',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.titleLg.copyWith(
-                        fontWeight: FontWeight.w400,
-                        color: c.textItem,
+                  // Shrinks instead of cutting digits off a long amount.
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        route == null
+                            ? '—'
+                            : formatAmount(
+                                route.toAmount,
+                                provider.toToken?.decimals ?? 18,
+                              ),
+                        style: _amountStyle.copyWith(
+                          color: route == null ? c.textTertiary : c.textPrimary,
+                        ),
                       ),
                     ),
             ),
@@ -105,15 +102,17 @@ mixin BridgeHomeWidgetsMixin
     );
   }
 
+  static final _amountStyle = AppTypography.displayLg.copyWith(
+    fontWeight: FontWeight.w600,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
+
   /// 无边框金额输入：清除全局主题注入的各种下划线/描边状态。
   InputDecoration _amountDecoration(BuildContext context) {
     final c = AppColorTokens.of(context);
     return InputDecoration(
       hintText: '0.0',
-      hintStyle: AppTypography.titleLg.copyWith(
-        color: c.textTertiary,
-        fontWeight: FontWeight.w400,
-      ),
+      hintStyle: _amountStyle.copyWith(color: c.textTertiary),
       border: InputBorder.none,
       enabledBorder: InputBorder.none,
       focusedBorder: InputBorder.none,
@@ -137,10 +136,14 @@ mixin BridgeHomeWidgetsMixin
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
             child: AppTapArea(
-              onTap: provider.state == BridgeState.idle
+              onTap:
+                  provider.state == BridgeState.idle ||
+                      provider.state == BridgeState.error
                   ? () {
                       provider.swapChains();
                       amountController.clear();
+                      // The provider must not quote an amount nobody sees.
+                      provider.setFromAmount('');
                     }
                   : null,
               tooltip: S.of(context).g_a11y_swap_direction,
@@ -148,10 +151,10 @@ mixin BridgeHomeWidgetsMixin
               child: Container(
                 padding: EdgeInsets.all(AppSpacing.space4),
                 decoration: BoxDecoration(
-                  color: c.brandFill,
+                  color: c.brandSubtle,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.swap_vert, color: c.onBrandFill, size: 18.0),
+                child: Icon(Icons.swap_vert, color: c.brandOnTint, size: 20.0),
               ),
             ),
           ),
@@ -210,8 +213,9 @@ mixin BridgeHomeWidgetsMixin
                 borderRadius: AppRadius.brPill,
                 child: Image.network(
                   chain!.logoUri,
-                  width: 18.0,
-                  height: 18.0,
+                  width: 20.0,
+                  height: 20.0,
+                  cacheWidth: 60,
                   errorBuilder: (ctx, err, stack) =>
                       Icon(Icons.circle, size: 18.0, color: c.textTertiary),
                 ),
@@ -222,7 +226,7 @@ mixin BridgeHomeWidgetsMixin
               child: Text(
                 chain?.name ?? S.of(context).g_key_17,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.body.copyWith(
+                style: AppTypography.bodySm.copyWith(
                   fontWeight: FontWeight.w600,
                   color: c.textPrimary,
                 ),
@@ -306,19 +310,20 @@ mixin BridgeHomeWidgetsMixin
                 borderRadius: AppRadius.brPill,
                 child: Image.network(
                   token!.logoUri,
-                  width: 18.0,
-                  height: 18.0,
+                  width: 20.0,
+                  height: 20.0,
+                  cacheWidth: 60,
                   errorBuilder: (ctx, err, stack) =>
                       Icon(Icons.token, size: 18.0, color: c.textTertiary),
                 ),
               ),
             SizedBox(width: AppSpacing.space2),
             ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 90.0),
+              constraints: const BoxConstraints(maxWidth: 110.0),
               child: Text(
                 token?.symbol ?? _tokenPickerLabel(context, loadStatus),
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.body.copyWith(
+                style: AppTypography.bodySm.copyWith(
                   fontWeight: FontWeight.w600,
                   color: loadStatus == BridgeTokenLoadStatus.error
                       ? c.danger
@@ -356,42 +361,60 @@ mixin BridgeHomeWidgetsMixin
 
   Widget buildSlippageSelector(BuildContext context, BridgeProvider provider) {
     final c = AppColorTokens.of(context);
-    return Row(
-      children: [
-        Flexible(
-          child: Text(
+    return AppCard(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space4,
+      ),
+      // Wraps below its label when large text leaves no room on one line.
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
             S.of(context).g_key_bridge_slippage,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.caption.copyWith(color: c.textSubtitle),
+            style: AppTypography.bodySm.copyWith(color: c.textSecondary),
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final pct in BridgeHomeLogicMixin.slippageOptions)
+                _buildSlippageOption(context, provider, pct),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSlippageOption(
+    BuildContext context,
+    BridgeProvider provider,
+    double pct,
+  ) {
+    final c = AppColorTokens.of(context);
+    final selected = (provider.slippage - pct).abs() < 0.001;
+    return AppTapArea(
+      onTap: () => provider.setSlippage(pct),
+      minSize: AppTouch.minTarget,
+      borderRadius: AppRadius.brPill,
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.space4,
+          vertical: AppSpacing.space2,
+        ),
+        decoration: BoxDecoration(
+          color: selected ? c.brandSubtle : null,
+          borderRadius: AppRadius.brPill,
+        ),
+        child: Text(
+          '$pct%',
+          style: AppTypography.footnote.copyWith(
+            color: selected ? c.brandOnTint : c.textSecondary,
+            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
           ),
         ),
-        SizedBox(width: AppSpacing.space4),
-        ...BridgeHomeLogicMixin.slippageOptions.map((pct) {
-          final selected = (provider.slippage - pct).abs() < 0.001;
-          return AppTapArea(
-            onTap: () => provider.setSlippage(pct),
-            minSize: AppTouch.minTarget,
-            borderRadius: AppRadius.brPill,
-            child: Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.space4,
-                vertical: AppSpacing.space2,
-              ),
-              decoration: BoxDecoration(
-                color: selected ? c.brandFill : c.disabledBg,
-                borderRadius: AppRadius.brPill,
-              ),
-              child: Text(
-                '$pct%',
-                style: AppTypography.caption.copyWith(
-                  color: selected ? c.onBrandFill : c.textSecondary,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                ),
-              ),
-            ),
-          );
-        }),
-      ],
+      ),
     );
   }
 

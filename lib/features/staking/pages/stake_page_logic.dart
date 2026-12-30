@@ -16,8 +16,9 @@ mixin _StakeLogicMixin on State<StakePage> {
   bool get _isLoading;
   set _isLoading(bool value);
 
-  BigInt get _balance;
-  set _balance(BigInt value);
+  /// Null while the wallet holds no figure for this coin.
+  BigInt? get _balance;
+  set _balance(BigInt? value);
 
   String get _errorMessage;
   set _errorMessage(String value);
@@ -69,20 +70,21 @@ mixin _StakeLogicMixin on State<StakePage> {
   }
 
   Future<void> _loadBalance() async {
-    BigInt balance = BigInt.zero;
+    BigInt? balance;
     try {
       final symbol = widget.protocol.chainSymbol;
       final cm = globalWapAdapter.coinModels
-          .where((c) => c.coin['coinType'] == symbol)
+          .where((c) => c.config.coinType == symbol)
           .firstOrNull;
       if (cm != null) {
-        final key = cm.isTest ? 'balance_test' : 'balance';
-        balance = BigInt.tryParse(cm.coin[key] ?? '0') ?? BigInt.zero;
+        balance = BigInt.tryParse(
+          cm.isTest ? cm.config.storedBalanceTest : cm.config.storedBalance,
+        );
       }
     } catch (e) {
       AppLogger.w('StakePage', '_loadBalance error: $e');
     }
-    setState(() => _balance = balance);
+    if (mounted) setState(() => _balance = balance);
   }
 
   // ── Navigation ──────────────────────────────────────────────────────────

@@ -51,6 +51,30 @@ Widget _app(Widget child, _WalletStore store) => Builder(
   ),
 );
 
+Future<void> _addEthereum(_WalletStore store) async {
+  await store.addWalletChain({
+    'baseInfo': {
+      'coinType': 'ETH',
+      'mKey': 'ETH',
+      'name': 'Ethereum',
+      'miniName': 'ETH',
+      'unit': 'eth',
+      'blockchainType': 'Ethereum',
+      'decimals': 18,
+      'icon': '',
+      'isContract': false,
+    },
+    'isTest': false,
+    'showList': true,
+    'addrType': 'legacy',
+    'pathIndex': 2,
+    'mainnets': <String, dynamic>{},
+    'testnets': [
+      {'testnetContract': <String, dynamic>{}},
+    ],
+  });
+}
+
 void _setPhoneViewport(WidgetTester tester) {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
@@ -125,27 +149,7 @@ void main() {
       ..coinInfo = <String, dynamic>{};
     store.walletInfoList.add(wallet);
     store.walletIndex = 0;
-    await store.addWalletChain({
-      'baseInfo': {
-        'coinType': 'ETH',
-        'mKey': 'ETH',
-        'name': 'Ethereum',
-        'miniName': 'ETH',
-        'unit': 'eth',
-        'blockchainType': 'Ethereum',
-        'decimals': 18,
-        'icon': '',
-        'isContract': false,
-      },
-      'isTest': false,
-      'showList': true,
-      'addrType': 'legacy',
-      'pathIndex': 2,
-      'mainnets': <String, dynamic>{},
-      'testnets': [
-        {'testnetContract': <String, dynamic>{}},
-      ],
-    });
+    await _addEthereum(store);
     bool? result;
     await tester.pumpWidget(
       _app(
@@ -194,5 +198,51 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('ignoredTokenContracts'), contains('0xabcd'));
     expect(find.text('No new tokens found'), findsOneWidget);
+  });
+
+  Future<bool? Function()> openReview(
+    WidgetTester tester,
+    _WalletStore store,
+    List<DiscoveredToken> tokens,
+  ) async {
+    bool? result;
+    await tester.pumpWidget(
+      _app(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () async {
+              result = await Navigator.of(context).push<bool>(
+                MaterialPageRoute(
+                  builder: (_) => TokenDiscoveryPage(tokens: tokens),
+                ),
+              );
+            },
+            child: const Text('Open review'),
+          ),
+        ),
+        store,
+      ),
+    );
+    await tester.tap(find.text('Open review'));
+    await tester.pumpAndSettle();
+    return () => result;
+  }
+
+  testWidgets('system back reports the added token', (tester) async {
+    _setPhoneViewport(tester);
+    final store = _WalletStore();
+    store.walletInfoList.add(
+      WalletInfo(walletName: 'Test wallet')..coinInfo = <String, dynamic>{},
+    );
+    store.walletIndex = 0;
+    await _addEthereum(store);
+    final result = await openReview(tester, store, [_token()]);
+    await tester.tap(find.text('Add (1)'));
+    await tester.pumpAndSettle();
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Open review'), findsOneWidget);
+    expect(result(), isTrue);
   });
 }

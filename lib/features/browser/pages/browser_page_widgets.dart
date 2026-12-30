@@ -324,8 +324,11 @@ extension _BrowserPageWidgets on _BrowserPageState {
             bValue.getBrowserSetting();
           },
         ),
-        if (ref.watch(wcpBridgeProvider).walletConnectState ==
-            WalletConnectState.connect)
+        if (ref.watch(
+          wcpBridgeProvider.select(
+            (w) => w.walletConnectState == WalletConnectState.connect,
+          ),
+        ))
           _buildWalletConnectButton(),
       ]),
     );

@@ -8,16 +8,24 @@ import 'package:flutter/services.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/wallet/aa/core/aa_config.dart';
 import 'package:n42_wallet/features/wallet/aa/models/smart_account.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/deployment_status_indicator.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 
-/// 智能账户卡片
+/// One icon per account type; the color stays the brand tint everywhere.
+IconData smartAccountTypeIcon(SmartAccountType type) => switch (type) {
+  SmartAccountType.simpleAccount => Icons.account_balance_wallet_outlined,
+  SmartAccountType.simple7702Account => Icons.flash_on_outlined,
+  SmartAccountType.safe => Icons.shield_outlined,
+  SmartAccountType.kernel => Icons.memory,
+  SmartAccountType.biconomy => Icons.auto_awesome_outlined,
+  SmartAccountType.custom => Icons.code,
+};
+
+/// Name, network, short address and deployment state of a smart account.
 ///
-/// 显示智能账户信息，包括:
-/// - 账户地址
-/// - 账户类型
-/// - 部署状态
-/// - 链标识
+/// Draws no card of its own: place it in a [SectionGroup].
 class SmartAccountCard extends StatelessWidget {
   final SmartAccount account;
   final VoidCallback? onTap;
@@ -32,199 +40,79 @@ class SmartAccountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      onTap: onTap,
-      padding: EdgeInsets.all(AppSpacing.space4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 顶部：账户类型和状态
-          Row(
-            children: [
-              _buildAccountTypeIcon(context),
-              SizedBox(width: AppSpacing.space4),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      account.displayName,
-                      style: AppTypography.body.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: AppColorTokens.of(context).textPrimary,
-                      ),
-                    ),
-                    Text(
-                      account.type.displayName,
-                      style: AppTypography.caption.copyWith(
-                        color: AppColorTokens.of(context).textSubtitle,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              DeploymentStatusIndicator(state: account.state),
-            ],
-          ),
-          SizedBox(height: AppSpacing.space4),
-
-          // 地址
-          _buildAddressRow(context),
-
-          // 详细信息
-          if (showDetails) ...[
-            SizedBox(height: AppSpacing.space4),
-            _buildDetailsSection(context),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAccountTypeIcon(BuildContext context) {
-    final color = _getAccountTypeColor(context, account.type);
-    return Container(
-      width: AppSpacing.space12,
-      height: AppSpacing.space12,
-      decoration: BoxDecoration(
-        color: color.withAlpha(30),
-        borderRadius: AppRadius.brMd,
-      ),
-      child: Center(
-        child: Icon(
-          _getAccountTypeIcon(account.type),
-          size: 14.0,
-          color: color,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAddressRow(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space4,
-      ),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgBase.withAlpha(100),
-        borderRadius: AppRadius.brMd,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              account.shortAddress,
-              style: AppTypography.bodySm.copyWith(
-                fontFamily: 'monospace',
-                color: AppColorTokens.of(context).textPrimary,
-              ),
-            ),
-          ),
-          AppTapArea(
-            tooltip: S.of(context).g_key_119,
-            onTap: () {
-              Clipboard.setData(ClipboardData(text: account.address));
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(S.of(context).g_key_119),
-                  duration: const Duration(seconds: 1),
-                ),
-              );
-            },
-            child: Icon(
-              Icons.copy,
-              size: AppSpacing.space6,
-              color: AppColorTokens.of(context).brand,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDetailsSection(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgBase.withAlpha(80),
-        borderRadius: AppRadius.brMd,
-      ),
-      child: Column(
-        children: [
-          _buildDetailRow(
-            context,
-            S.of(context).g_key_aa_chain_id,
-            account.chainId.toString(),
-          ),
-          Divider(height: AppSpacing.space4),
-          _buildDetailRow(
-            context,
-            S.of(context).g_key_aa_created,
-            _formatDate(account.createdAt),
-          ),
-          if (account.lastActivityAt != null) ...[
-            Divider(height: AppSpacing.space4),
-            _buildDetailRow(
-              context,
-              S.of(context).g_key_aa_last_activity,
-              _formatDate(account.lastActivityAt!),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDetailRow(BuildContext context, String label, String value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: AppTypography.caption.copyWith(
-            color: AppColorTokens.of(context).textSubtitle,
-          ),
-        ),
-        Text(
-          value,
-          style: AppTypography.caption.copyWith(
-            fontWeight: FontWeight.w500,
-            color: AppColorTokens.of(context).textPrimary,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Color _getAccountTypeColor(BuildContext context, SmartAccountType type) {
+    final s = S.of(context);
     final c = AppColorTokens.of(context);
-    return switch (type) {
-      SmartAccountType.simpleAccount => c.info,
-      SmartAccountType.simple7702Account => c.brand,
-      SmartAccountType.safe => c.success,
-      SmartAccountType.kernel => c.warning,
-      SmartAccountType.biconomy => c.danger,
-      SmartAccountType.custom => c.textTertiary,
-    };
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.space8,
+          10,
+          AppSpacing.space4,
+          10,
+        ),
+        child: Row(
+          children: [
+            SectionIcon(smartAccountTypeIcon(account.type)),
+            SizedBox(width: AppSpacing.space6),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    account.displayName,
+                    style: AppTypography.headline.copyWith(
+                      color: c.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    '${account.shortAddress} · ${_network()}',
+                    style: AppTypography.footnote.copyWith(
+                      color: c.textSecondary,
+                    ),
+                  ),
+                  if (showDetails)
+                    Text(
+                      '${account.type.displayName}\n${_activity(s)}',
+                      style: AppTypography.footnote.copyWith(
+                        color: c.textSecondary,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            SizedBox(width: AppSpacing.space4),
+            DeploymentStatusIndicator(state: account.state),
+            AppTapArea(
+              tooltip: s.g_key_119,
+              borderRadius: AppRadius.brPill,
+              onTap: () {
+                Clipboard.setData(ClipboardData(text: account.address));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(s.g_key_119),
+                    duration: const Duration(seconds: 1),
+                  ),
+                );
+              },
+              child: Icon(Icons.copy, size: 18, color: c.textSecondary),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
-  IconData _getAccountTypeIcon(SmartAccountType type) {
-    switch (type) {
-      case SmartAccountType.simpleAccount:
-        return Icons.account_balance_wallet;
-      case SmartAccountType.simple7702Account:
-        return Icons.flash_on;
-      case SmartAccountType.safe:
-        return Icons.security;
-      case SmartAccountType.kernel:
-        return Icons.memory;
-      case SmartAccountType.biconomy:
-        return Icons.auto_awesome;
-      case SmartAccountType.custom:
-        return Icons.code;
+  String _network() {
+    for (final entry in AAConfig.chainIds.entries) {
+      if (entry.value == account.chainId) return entry.key;
     }
+    return '#${account.chainId}';
   }
+
+  String _activity(S s) => account.lastActivityAt == null
+      ? '${s.g_key_aa_created} ${_formatDate(account.createdAt)}'
+      : '${s.g_key_aa_last_activity} ${_formatDate(account.lastActivityAt!)}';
 
   String _formatDate(DateTime date) {
     return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';

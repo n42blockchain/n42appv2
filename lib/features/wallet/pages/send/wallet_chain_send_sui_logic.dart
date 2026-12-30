@@ -8,7 +8,6 @@ mixin _SuiSendLogicMixin on ConsumerState<WalletChainSendSui> {
   CoinModel? chainModel;
 
   late final Regular regular = Regular();
-  late final DataUtils dataUtils = DataUtils();
   late final ChainDataApi chainDataApi = ChainDataApi();
 
   final NumberFormat oCcy = NumberFormat("#,##0.00########", "en_US");
@@ -609,18 +608,6 @@ mixin _SuiSendLogicMixin on ConsumerState<WalletChainSendSui> {
     return true;
   }
 
-  void scanQR() async {
-    final String? scanValue = await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => ScanPage()),
-    );
-    if (!mounted) return;
-    if (scanValue != null) {
-      toTextEditingController.text = scanValue;
-      toAddressCheck(scanValue);
-    }
-  }
-
   Future<void> maxTag() async {
     if (gasLimitLoad == Load.loading) return;
     if (widget.coinModel.config.isContract) {
@@ -643,16 +630,5 @@ mixin _SuiSendLogicMixin on ConsumerState<WalletChainSendSui> {
 
   void closeKeyboard() {
     FocusScope.of(context).unfocus();
-  }
-
-  void searchToAddressWidget() {
-    showAddressPickerSheet(
-      context,
-      coinModel: widget.coinModel,
-      onAddressSelected: (addr) {
-        toTextEditingController.text = addr;
-        toAddressCheck(addr);
-      },
-    );
   }
 }

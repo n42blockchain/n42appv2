@@ -13,42 +13,14 @@ import 'package:n42_wallet/features/wallet/api/coin_wallet_ops.dart';
 import 'package:n42_wallet/features/wallet/utils/decimal_amount.dart';
 import 'package:n42_wallet/features/wallet/utils/eip681.dart';
 import 'package:n42_wallet/features/wallet/utils/chain_payment_uri.dart';
-import 'package:n42_wallet/features/wallet/widgets/ens_address_display.dart';
+import 'package:n42_wallet/features/wallet/services/ens_service.dart';
+import 'package:n42_wallet/features/wallet/widgets/segmented_address.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
 part 'wallet_receive_qr_content.dart';
-
-// ─── 各链品牌色（keyed by coinType）──────────────────────────────────────────
-const Map<String, Color> _kChainColors = {
-  'N': Color(0xFF1E5EFF),
-  'ETH': Color(0xFF627EEA),
-  'BTC': Color(0xFFF7931A),
-  'BNB': Color(0xFFF0B90B),
-  'SOL': Color(0xFF9945FF),
-  'ARB': Color(0xFF28A0F0),
-  'OP': Color(0xFFFF0420),
-  'BASE': Color(0xFF0052FF),
-  'AVAX': Color(0xFFEF4444),
-  'MATIC': Color(0xFF8247E5),
-  'TON': Color(0xFF0098EA),
-  'TRX': Color(0xFFEF0027),
-  'XRP': Color(0xFF346AA9),
-  'ATOM': Color(0xFF6B7280),
-  'DOT': Color(0xFFE6007A),
-  'FIL': Color(0xFF0090FF),
-  'SUI': Color(0xFF6FBCF0),
-  'APT': Color(0xFF2ECC71),
-  'ALGO': Color(0xFF222222),
-  'XTZ': Color(0xFF2C7DF7),
-  'LTC': Color(0xFF9E9E9E),
-  'DOGE': Color(0xFFBA9F33),
-  'NEAR': Color(0xFF3DC28E),
-  'ZIL': Color(0xFF29CCC4),
-  'ETC': Color(0xFF388E3C),
-};
 
 final _amountInputRegex = RegExp(r'^\d*\.?\d*');
 
@@ -227,9 +199,11 @@ class _WalletReceiveQrState extends ConsumerState<WalletReceiveQr> {
   String logoUrl = '';
   String network = '';
   String address = '';
-  String coinType = ''; // 主链 coinType（用于颜色标签）
+  String coinType = ''; // 主链 coinType（用于选中态）
   String blockchainType = ''; // 主链区块链类型（用于 URI 生成）
   String qrData = '';
+  bool _deriving = false;
+  Future<String?>? _ensName;
 
   // 当前选中的链/代币。切链后 chainId/decimals/contract 必须跟着走，
   // 否则金额二维码会带上旧链参数（付款方会付错链/错代币）。
@@ -237,6 +211,7 @@ class _WalletReceiveQrState extends ConsumerState<WalletReceiveQr> {
   CoinModel? _selectedTokenModel;
 
   final TextEditingController amountCtrl = TextEditingController();
+  String _amount = '';
 
   @override
   void initState() {
@@ -272,7 +247,7 @@ class _WalletReceiveQrState extends ConsumerState<WalletReceiveQr> {
     network = chainModel.config.name;
     logoUrl = chainModel.config.icon;
     blockchainType = chainModel.config.blockchainType;
-    // coinType 始终取主链（用于品牌色；token 地址也在同一链上）
+    // coinType 始终取主链（token 地址也在同一链上）
     coinType = chainModel.config.coinType;
     symbol = dm.config.miniName;
     // 代币收款始终使用父链账户地址。token 模型本身可能尚未同步 address，
@@ -281,6 +256,12 @@ class _WalletReceiveQrState extends ConsumerState<WalletReceiveQr> {
     // 否则仅 addressType 有值的链通过筛选后会渲染空地址二维码。
     final chainAddr = _extractAddress(chainModel);
     address = chainAddr.isNotEmpty ? chainAddr : _extractAddress(dm);
+    _ensName = address.isNotEmpty && EnsService.chainSupportsEns(coinType)
+        ? EnsServiceProvider.instance.resolveAddress(
+            address,
+            coinType: coinType,
+          )
+        : null;
     qrData = _buildCurrentQrData();
   }
 
@@ -291,14 +272,15 @@ class _WalletReceiveQrState extends ConsumerState<WalletReceiveQr> {
   }
 
   Future<void> _hydrateMissingAddress() async {
-    if (address.isNotEmpty) return;
+    if (address.isNotEmpty || _deriving) return;
+    setState(() => _deriving = true);
     try {
       await buildCoinWallet(widget.chainCoinModel, ref.read(wapBridgeProvider));
     } catch (e) {
       debugPrint('WalletReceiveQr: derive address failed: $e');
-      return;
     }
     if (!mounted) return;
+    setState(() => _deriving = false);
     // 用户可能已切到别的链，补出来的初始链地址不能覆盖当前选择。
     if (!identical(_selectedChainModel, widget.chainCoinModel)) return;
     setState(() {
@@ -310,7 +292,12 @@ class _WalletReceiveQrState extends ConsumerState<WalletReceiveQr> {
   }
 
   void _onAmountChanged() {
-    setState(() => qrData = _buildCurrentQrData());
+    // The controller also fires on cursor moves; the QR only follows the text.
+    if (amountCtrl.text == _amount) return;
+    setState(() {
+      _amount = amountCtrl.text;
+      qrData = _buildCurrentQrData();
+    });
   }
 
   String _buildCurrentQrData() {
@@ -476,33 +463,35 @@ class _WalletReceiveQrState extends ConsumerState<WalletReceiveQr> {
 
   @override
   Widget build(BuildContext context) {
-    final waValue = ref.watch(wapBridgeProvider);
-    final bgColor = AppColorTokens.of(context).bgBase;
-    final mainText = AppColorTokens.of(context).textPrimary;
-    final blueColor = AppColorTokens.of(context).brand;
+    final s = S.of(context);
     return Scaffold(
-      appBar: AppBarWidget(
-        text: '${S.of(context).g_key_33}($symbol)',
-        actions: const [],
-      ),
+      appBar: AppBarWidget(text: '${s.g_key_33}($symbol)', actions: const []),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(vertical: AppSpacing.space6),
-          child: Column(
-            children: [
-              if (widget.allowChainSelection) ...[
-                // ── 链选择器（不进截图）
-                buildChainSelector(waValue.coinModels, blueColor, mainText),
-                SizedBox(height: AppSpacing.space6),
-              ],
-
-              // ── QR 卡片
-              buildQrCard(bgColor: bgColor, mainText: mainText),
-
-              // ── 交互区
-              buildInteractionArea(mainText: mainText),
-            ],
-          ),
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
+                children: [
+                  if (widget.allowChainSelection) buildChainSelector(),
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.space8,
+                    ),
+                    child: buildQrCard(),
+                  ),
+                  SizedBox(height: AppSpacing.space12),
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.space8,
+                    ),
+                    child: buildAmountField(),
+                  ),
+                ],
+              ),
+            ),
+            buildActions(),
+          ],
         ),
       ),
     );

@@ -239,17 +239,12 @@ class SolStakingApi {
       // 实际值取决于网络状态和通胀率
       final response = await _rpcCall('getInflationRate');
 
-      final mm = MessageModel();
-      if (response['result'] != null) {
-        // 通胀率约等于质押 APY
-        final total = response['result']['total'] ?? 0.07;
-        mm.data = (total * 100).toDouble();
-      } else {
-        mm.data = 7.0;
-      }
-      return mm;
+      // 通胀率约等于质押 APY. No figure is an error, never a default rate.
+      final total = response['result']?['total'];
+      if (total is! num) return MessageModel.error();
+      return MessageModel()..data = total.toDouble() * 100;
     } catch (e) {
-      return MessageModel()..data = 7.0;
+      return MessageModel.error()..data = e.toString();
     }
   }
 

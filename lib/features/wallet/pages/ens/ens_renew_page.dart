@@ -4,10 +4,11 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
+import 'package:n42_wallet/core/utils/app_logger.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet/services/ens_expiry_reminder_service.dart';
 import 'package:n42_wallet/features/wallet/services/ens_registration_service.dart';
 import 'package:n42_wallet/features/wallet/widgets/ens/ens_price_card.dart';
@@ -36,11 +37,10 @@ class _EnsRenewPageState extends State<EnsRenewPage> {
   final EnsRegistrationService _ensService =
       EnsRegistrationServiceProvider.instance;
 
-  Color _color(AppThemeKeys key) => AppColorTokens.resolve(context, key.name);
-
   int _selectedYears = 1;
   EnsPrice? _priceInfo;
   bool _isLoadingPrice = false;
+  int _priceRequest = 0;
   bool _isRenewing = false;
   RenewResult? _renewResult;
 
@@ -51,32 +51,28 @@ class _EnsRenewPageState extends State<EnsRenewPage> {
   }
 
   Future<void> _loadPrice() async {
-    setState(() => _isLoadingPrice = true);
+    // Only the newest request may answer; the button must never confirm a
+    // term with the price of another one.
+    final request = ++_priceRequest;
+    setState(() {
+      _isLoadingPrice = true;
+      _priceInfo = null;
+    });
+    EnsPrice? price;
     try {
       final result = await _ensService.getPrice(
         widget.ownedEns.name,
         _selectedYears,
       );
-
-      if (mounted) {
-        setState(() {
-          _isLoadingPrice = false;
-          if (!result.error) {
-            _priceInfo = result.data;
-          }
-        });
-      }
+      if (!result.error) price = result.data;
     } catch (e) {
-      if (mounted) {
-        setState(() => _isLoadingPrice = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(S.of(context).g_ui_ens_price_failed),
-            backgroundColor: AppColorTokens.of(context).danger,
-          ),
-        );
-      }
+      AppLogger.w('EnsRenew', 'price failed: $e');
     }
+    if (!mounted || request != _priceRequest) return;
+    setState(() {
+      _isLoadingPrice = false;
+      _priceInfo = price;
+    });
   }
 
   void _onYearsChanged(int years) {
@@ -129,47 +125,51 @@ class _EnsRenewPageState extends State<EnsRenewPage> {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
     return Scaffold(
-      appBar: AppBarWidget(text: S.of(context).g_key_ens_renew),
+      appBar: AppBarWidget(text: s.g_key_ens_renew),
+      bottomNavigationBar: PageActionBar(child: _buildActionButton()),
       // Keep the whole body clear of display cutouts (iPhone Duo right inset).
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(AppSpacing.space6),
+          padding: EdgeInsets.all(AppSpacing.space8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // 域名信息卡片
-              _buildDomainCard(),
-              SizedBox(height: AppSpacing.space6),
-
-              // 续费成功后显示结果
-              if (_renewResult?.success == true) ...[
+              _buildDomain(),
+              SizedBox(height: AppSpacing.space12),
+              if (_renewResult?.success == true)
                 EnsRenewSuccessCard(
                   ensName: widget.ownedEns.name,
                   renewResult: _renewResult!,
-                ),
-                SizedBox(height: AppSpacing.space6),
-              ],
-
-              // 续费期限选择
-              if (_renewResult?.success != true) ...[
+                )
+              else ...[
                 _buildYearsSelector(),
-                SizedBox(height: AppSpacing.space6),
-
-                // 价格信息
-                if (_isLoadingPrice)
-                  const Center(child: CircularProgressIndicator())
-                else if (_priceInfo != null)
-                  EnsPriceCard(price: _priceInfo!),
-                SizedBox(height: AppSpacing.space6),
-
-                // 新到期时间预览
-                if (_priceInfo != null) _buildExpiryPreview(),
                 SizedBox(height: AppSpacing.space8),
+                _buildExpiryPreview(),
+                SizedBox(height: AppSpacing.space12),
+                if (_isLoadingPrice)
+                  const AppCard(
+                    padding: EdgeInsets.symmetric(vertical: 64),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (_priceInfo != null)
+                  EnsPriceCard(price: _priceInfo!)
+                else
+                  AppCard(
+                    padding: EdgeInsets.zero,
+                    child: AppEmptyState(
+                      icon: Icons.cloud_off_outlined,
+                      title: s.g_ui_ens_price_failed,
+                      action: AppButton(
+                        label: s.g_swap_key_6,
+                        variant: AppButtonVariant.secondary,
+                        expand: false,
+                        onPressed: _loadPrice,
+                      ),
+                    ),
+                  ),
               ],
-
-              // 操作按钮
-              _buildActionButton(),
             ],
           ),
         ),
@@ -177,80 +177,49 @@ class _EnsRenewPageState extends State<EnsRenewPage> {
     );
   }
 
-  Widget _buildDomainCard() {
+  Widget _buildDomain() {
     final ens = widget.ownedEns;
+    final s = S.of(context);
     final c = AppColorTokens.of(context);
-    final (statusColor, statusIcon) = switch ((
-      ens.isExpired,
-      ens.isExpiringSoon,
-    )) {
-      (true, _) => (c.danger, Icons.error),
-      (_, true) => (c.warning, Icons.warning),
-      _ => (c.textSubtitle, Icons.access_time),
-    };
-
-    return AppCard(
-      child: Column(
-        children: [
-          Text(
-            ens.name,
-            style: AppTypography.title.copyWith(
-              fontWeight: FontWeight.w600,
-              color: _color(AppThemeKeys.mainTextColor),
-            ),
-          ),
-          SizedBox(height: AppSpacing.space4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(statusIcon, size: AppSpacing.space4, color: statusColor),
-              SizedBox(width: AppSpacing.space2),
-              Flexible(
-                child: Text(
-                  ens.isExpired
-                      ? S.of(context).g_key_ens_expired
-                      : '${S.of(context).g_key_ens_expires}: ${ens.formattedExpiresAt}',
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.caption.copyWith(color: statusColor),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildYearsSelector() {
-    final yearOptions = [1, 2, 3, 5];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          S.of(context).g_key_ens_extend_period,
-          style: AppTypography.body.copyWith(
-            fontWeight: FontWeight.w600,
-            color: _color(AppThemeKeys.mainTextColor),
-          ),
+          ens.name,
+          style: AppTypography.displayLg.copyWith(color: c.textPrimary),
         ),
-        SizedBox(height: AppSpacing.space4),
-        Row(
+        if (ens.isExpired || ens.isExpiringSoon) ...[
+          SizedBox(height: AppSpacing.space4),
+          AppBadge(
+            label: ens.isExpired
+                ? s.g_key_ens_expired
+                : '${ens.daysUntilExpiry} ${s.g_key_ens_days_left}',
+            tone: ens.isExpired ? AppBadgeTone.danger : AppBadgeTone.warning,
+            icon: ens.isExpired ? Icons.error : Icons.warning_amber,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildYearsSelector() {
+    final s = S.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionTitle(s.g_key_ens_extend_period),
+        Wrap(
+          spacing: AppSpacing.space4,
+          runSpacing: AppSpacing.space4,
           children: [
-            for (var i = 0; i < yearOptions.length; i++) ...[
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    right: i == yearOptions.length - 1 ? 0 : AppSpacing.space2,
-                  ),
-                  child: AppFilterChip(
-                    label:
-                        '+${yearOptions[i]} ${yearOptions[i] == 1 ? S.of(context).g_key_ens_year : S.of(context).g_key_ens_years}',
-                    selected: _selectedYears == yearOptions[i],
-                    onSelected: (_) => _onYearsChanged(yearOptions[i]),
-                  ),
-                ),
+            for (final years in const [1, 2, 3, 5])
+              AppFilterChip(
+                label:
+                    '+$years ${years == 1 ? s.g_key_ens_year : s.g_key_ens_years}',
+                selected: _selectedYears == years,
+                // The term is fixed once the renewal is on its way.
+                onSelected: _isRenewing ? null : (_) => _onYearsChanged(years),
               ),
-            ],
           ],
         ),
       ],
@@ -260,63 +229,18 @@ class _EnsRenewPageState extends State<EnsRenewPage> {
   Widget _buildExpiryPreview() {
     final currentExpiry = widget.ownedEns.expiresAt;
     final newExpiry = currentExpiry.add(Duration(days: _selectedYears * 365));
-
-    return AppCard(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Text(
-                  S.of(context).g_key_ens_current_expiry,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.caption.copyWith(
-                    color: _color(AppThemeKeys.itemSubtitleTextColor),
-                  ),
-                ),
-              ),
-              Text(
-                _formatDate(currentExpiry),
-                style: AppTypography.caption.copyWith(
-                  color: _color(AppThemeKeys.mainTextColor),
-                ),
-              ),
-            ],
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-            child: Icon(
-              Icons.arrow_downward,
-              size: AppSpacing.space6,
-              color: AppColorTokens.of(context).success,
-            ),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Text(
-                  S.of(context).g_key_ens_new_expiry,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.caption.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppColorTokens.of(context).success,
-                  ),
-                ),
-              ),
-              Text(
-                _formatDate(newExpiry),
-                style: AppTypography.bodySm.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColorTokens.of(context).success,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+    return SectionGroup(
+      indent: AppSpacing.space8,
+      children: [
+        FactRow(
+          label: S.of(context).g_key_ens_current_expiry,
+          value: _formatDate(currentExpiry),
+        ),
+        FactRow(
+          label: S.of(context).g_key_ens_new_expiry,
+          value: _formatDate(newExpiry),
+        ),
+      ],
     );
   }
 

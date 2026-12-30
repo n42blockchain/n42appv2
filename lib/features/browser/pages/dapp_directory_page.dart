@@ -63,36 +63,22 @@ class _DAppDirectoryPageState extends State<DAppDirectoryPage>
   }
 
   Widget _buildTabBar() {
-    final blueColor = AppColorTokens.of(context).brand;
-
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: AppColorTokens.of(context).brandSubtle,
-            width: 0.5,
-          ),
-        ),
+    final c = AppColorTokens.of(context);
+    return TabBar(
+      controller: _tabController,
+      isScrollable: true,
+      tabAlignment: TabAlignment.start,
+      labelColor: c.brandOnTint,
+      unselectedLabelColor: c.textSecondary,
+      labelStyle: AppTypography.subheadline.copyWith(
+        fontWeight: FontWeight.w600,
       ),
-      child: TabBar(
-        controller: _tabController,
-        isScrollable: true,
-        tabAlignment: TabAlignment.start,
-        labelColor: blueColor,
-        unselectedLabelColor: AppColorTokens.of(context).textSubtitle,
-        labelStyle: AppTypography.bodyStrong.copyWith(
-          fontWeight: FontWeight.w600,
-        ),
-        unselectedLabelStyle: AppTypography.body.copyWith(
-          fontWeight: FontWeight.normal,
-        ),
-        indicatorColor: blueColor,
-        indicatorWeight: 2,
-        dividerHeight: 0,
-        tabs: DAppCategory.all
-            .map((cat) => Tab(text: _categoryLabel(cat)))
-            .toList(),
-      ),
+      unselectedLabelStyle: AppTypography.subheadline,
+      indicatorColor: c.brand,
+      dividerHeight: 0,
+      tabs: DAppCategory.all
+          .map((cat) => Tab(text: _categoryLabel(cat)))
+          .toList(),
     );
   }
 
@@ -108,127 +94,65 @@ class _DAppDirectoryPageState extends State<DAppDirectoryPage>
 
   Widget _buildDAppList(List<RecommendedDApp> dapps) {
     if (dapps.isEmpty) {
-      return Center(
-        child: Text(
-          S.of(context).g_ui_no_dapps,
-          style: TextStyle(color: AppColorTokens.of(context).textSubtitle),
-        ),
+      return AppEmptyState(
+        icon: Icons.explore_outlined,
+        title: S.of(context).g_ui_no_dapps,
       );
     }
     return ListView.builder(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space4,
-      ),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
       itemCount: dapps.length,
-      itemBuilder: (context, index) {
-        return _buildDAppItem(dapps[index]);
-      },
+      itemBuilder: (context, index) => _buildDAppItem(dapps[index]),
     );
   }
 
   Widget _buildDAppItem(RecommendedDApp dapp) {
+    final c = AppColorTokens.of(context);
+    final note = AppTypography.footnote.copyWith(color: c.textSecondary);
     final host = Uri.tryParse(dapp.url)?.host ?? dapp.url;
-    final letter = dapp.name.isNotEmpty ? dapp.name[0].toUpperCase() : '?';
-    final subtitleColor = AppColorTokens.of(context).textSubtitle;
-    final radius = 10.0;
-
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-      child: InkWell(
-        onTap: () => Navigator.pop(context, dapp.url),
-        borderRadius: BorderRadius.circular(radius),
-        // Ink paints the fill on the Material so the ripple stays visible.
-        child: Ink(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.space6,
-            vertical: AppSpacing.space4,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(radius),
-            color: AppColorTokens.of(context).bgSurface,
-          ),
-          child: Row(
-            children: [
-              _buildAvatar(letter),
-              SizedBox(width: AppSpacing.space4),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _singleLineText(
-                      dapp.name,
-                      style: AppTypography.headline.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: AppColorTokens.of(context).textPrimary,
-                      ),
-                    ),
-                    SizedBox(height: AppSpacing.space2),
-                    _singleLineText(
-                      dapp.description,
-                      style: AppTypography.caption.copyWith(
-                        color: subtitleColor,
-                      ),
-                    ),
-                    SizedBox(height: AppSpacing.space2),
-                    _singleLineText(
-                      host,
-                      style: AppTypography.caption.copyWith(
-                        color: AppColorTokens.of(context).textTertiary,
-                      ),
-                    ),
-                  ],
-                ),
+    return InkWell(
+      onTap: () => Navigator.pop(context, dapp.url),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.space8,
+          vertical: AppSpacing.space6,
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: c.brandSubtle,
+                shape: BoxShape.circle,
               ),
-              Icon(Icons.chevron_right, color: subtitleColor, size: 20.0),
-            ],
-          ),
+              child: Text(
+                dapp.name.isNotEmpty ? dapp.name[0].toUpperCase() : '?',
+                style: AppTypography.headline.copyWith(color: c.brandOnTint),
+              ),
+            ),
+            SizedBox(width: AppSpacing.space6),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    dapp.name,
+                    style: AppTypography.headline.copyWith(
+                      color: c.textPrimary,
+                    ),
+                  ),
+                  Text(dapp.description, style: note),
+                  // The address is what tells a real site from a copy.
+                  Text(host, style: note.copyWith(color: c.brandOnTint)),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right, size: 20, color: c.textTertiary),
+          ],
         ),
       ),
     );
-  }
-
-  Widget _buildAvatar(String letter) {
-    return Container(
-      width: 40.0,
-      height: 40.0,
-      decoration: BoxDecoration(
-        color: _colorForLetter(letter),
-        borderRadius: AppRadius.brMd,
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        letter,
-        style: AppTypography.headline.copyWith(
-          fontWeight: FontWeight.w600,
-          color: Colors.white,
-        ),
-      ),
-    );
-  }
-
-  Widget _singleLineText(String text, {required TextStyle style}) {
-    return Text(
-      text,
-      style: style,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-    );
-  }
-
-  /// Generate a deterministic color from a letter for the avatar.
-  Color _colorForLetter(String letter) {
-    const colors = [
-      Color(0xFF5E97F6), // Blue
-      Color(0xFFEF4444), // Red
-      Color(0xFF2ECC71), // Green
-      Color(0xFFF7931A), // Orange
-      Color(0xFF9B59B6), // Purple
-      Color(0xFF1ABC9C), // Teal
-      Color(0xFFE67E22), // Dark orange
-      Color(0xFF3498DB), // Light blue
-    ];
-    final index = letter.codeUnitAt(0) % colors.length;
-    return colors[index];
   }
 }

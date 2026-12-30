@@ -14,7 +14,6 @@ import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/features/component/pages/scan_page.dart';
 import 'package:n42_wallet/features/sqlite/app_database.dart';
 import 'package:n42_wallet/features/wallet/data/transaction_record_dao.dart';
-import 'package:n42_wallet/features/utils/data_utils.dart';
 import 'package:n42_wallet/features/utils/regular.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/btc_api.dart';
 import 'package:n42_wallet/features/wallet/api/gas_tracker_api.dart';
@@ -28,6 +27,7 @@ import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/models/non_evm_fee_model.dart';
 import 'package:n42_wallet/features/wallet/pages/gas/non_evm_gas_settings_page.dart';
+import 'package:n42_wallet/features/wallet/pages/send/send_form.dart';
 import 'package:n42_wallet/features/wallet/pages/send/send_utils.dart';
 import 'package:n42_wallet/features/wallet/pages/send/wallet_base_send.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/transaction_providers.dart';
@@ -35,12 +35,9 @@ import 'package:n42_wallet/features/wallet/presentation/providers/wallet_provide
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/services/recent_address_service.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
+import 'package:n42_wallet/features/wallet/widgets/info_row.dart';
 import 'package:n42_wallet/features/wallet/widgets/non_evm_fee_selector.dart';
-import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
-import 'package:n42_wallet/features/widgets/container_widget.dart';
-import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/utils/transaction/utxo_order.dart';
 
@@ -82,6 +79,9 @@ class _WalletChainSendBtcState extends ConsumerState<WalletChainSendBtc>
     initData();
   }
 
+  /// An amount is fixed only if it came along with the address.
+  bool get _amountEnabled => toTextFieldEnabel || widget.toAmount == null;
+
   @override
   void dispose() {
     _amountDebounce?.cancel();
@@ -96,42 +96,53 @@ class _WalletChainSendBtcState extends ConsumerState<WalletChainSendBtc>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBarWidget(
-        text: '${S.of(context).g_key_37} ${widget.coinModel.config.miniName}',
-      ),
-      body: SafeArea(
-        child: GestureDetector(
-          onTap: closeKeyboard,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      RecentAddressBar(
-                        coinType: widget.coinModel.config.coinType,
-                        onSelected: (addr) {
-                          toTextEditingController.text = addr;
-                          toAddressCheck(addr);
-                        },
-                      ),
-                      toWidget(),
-                      amountWidget(),
-                      buildBtcFeeCompact(),
-                      totalPriceWidgegt(),
-                      errorMessageWidget(),
-                      // Clears the bottom send bar (44pt button + padding).
-                      SizedBox(height: AppTouch.target + AppSpacing.space8 * 3),
-                    ],
-                  ),
-                ),
-              ),
-              sendButtonWidget(),
-            ],
-          ),
+    return SendFormScaffold(
+      title: widget.coinModel.config.miniName,
+      onDismissKeyboard: closeKeyboard,
+      onSend: reviewTransaction,
+      loading: load == Load.loading || _sendPreparing,
+      children: [
+        SendRecipientField(
+          coinType: widget.coinModel.config.coinType,
+          controller: toTextEditingController,
+          focusNode: toNode,
+          errorMessage: toErrorMessage,
+          enabled: toTextFieldEnabel,
+          onAddress: toAddressCheck,
+          onEditingComplete: () {
+            FocusScope.of(context).requestFocus(valueNode);
+            toAddressCheck(toTextEditingController.text.trim());
+          },
+          onScan: scanQR,
         ),
-      ),
+        SendAmountCard(
+          coinModel: widget.coinModel,
+          controller: valueTextEditingController,
+          focusNode: valueNode,
+          errorMessage: amountErrorMessage,
+          enabled: _amountEnabled,
+          onChanged: (value) {
+            // A typed amount ends "send max", which would send everything.
+            _fee.maxPrice = 0;
+            // Debounced so typing does not start a UTXO/native call per key.
+            _amountDebounce?.cancel();
+            _amountDebounce = Timer(
+              const Duration(milliseconds: 300),
+              () => amountCheck(value: value),
+            );
+          },
+          onEditingComplete: () {
+            amountCheck();
+            FocusScope.of(context).requestFocus(toNode);
+          },
+          onMax: _amountEnabled ? maxTag : null,
+        ),
+        costCard(),
+        SendErrorWidget(
+          message: errorMessage,
+          margin: EdgeInsets.only(top: AppSpacing.space6),
+        ),
+      ],
     );
   }
 }

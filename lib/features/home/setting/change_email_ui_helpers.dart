@@ -32,10 +32,7 @@ Widget changeEmailCodeField({
       FilteringTextInputFormatter.digitsOnly,
       LengthLimitingTextInputFormatter(6),
     ],
-    style: AppTypography.caption.copyWith(
-      fontWeight: FontWeight.w600,
-      color: textColor,
-    ),
+    style: AppTypography.titleLg.copyWith(color: textColor, letterSpacing: 6),
     decoration: changeEmailInputDeco(
       hint: '------',
       fillColor: fillColor,
@@ -96,7 +93,7 @@ Widget changeEmailPrimaryButton({
 
 Widget changeEmailBackButton({
   required String label,
-  required VoidCallback onPressed,
+  required VoidCallback? onPressed,
   required Color subColor,
 }) {
   return Center(
@@ -128,23 +125,23 @@ InputDecoration changeEmailInputDeco({
     filled: true,
     fillColor: fillColor,
     contentPadding: EdgeInsets.symmetric(
-      horizontal: AppSpacing.space4,
-      vertical: AppSpacing.space4,
+      horizontal: AppSpacing.space8,
+      vertical: AppSpacing.space8,
     ),
     border: OutlineInputBorder(
-      borderRadius: AppRadius.brMd,
+      borderRadius: AppRadius.brLg,
       borderSide: BorderSide.none,
     ),
     focusedBorder: OutlineInputBorder(
-      borderRadius: AppRadius.brMd,
+      borderRadius: AppRadius.brLg,
       borderSide: BorderSide(color: accentColor, width: 1),
     ),
     errorBorder: OutlineInputBorder(
-      borderRadius: AppRadius.brMd,
+      borderRadius: AppRadius.brLg,
       borderSide: BorderSide(color: dangerColor, width: 1),
     ),
     focusedErrorBorder: OutlineInputBorder(
-      borderRadius: AppRadius.brMd,
+      borderRadius: AppRadius.brLg,
       borderSide: BorderSide(color: dangerColor, width: 1),
     ),
   );

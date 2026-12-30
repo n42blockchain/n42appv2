@@ -18,7 +18,6 @@ import 'package:n42_wallet/features/widgets/prompt_widget.dart';
 import 'package:n42_wallet/features/widgets/sheet_bottom.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -55,13 +54,7 @@ class _SettingShareState extends State<SettingShare> {
   final GlobalKey previewContainer = GlobalKey();
 
   String linkStr = "";
-  int inviteeTotalDown = 0;
-  int inviteeTotal = 0;
-  int miningTotal = 0;
-  double rewardTotal = 0;
   String? get _uuid => AppGlobals.userInfo?.uuid;
-
-  Color _color(AppThemeKeys key) => AppColorTokens.resolve(context, key.name);
 
   @override
   void initState() {
@@ -134,59 +127,22 @@ class _SettingShareState extends State<SettingShare> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(title: Text(S.of(context).g_share_v3_key_2)),
       body: SafeArea(
-        child: Stack(
+        child: Column(
           children: [
-            Positioned.fill(
+            Expanded(
               child: SingleChildScrollView(
                 child: Column(
-                  children: [
-                    Container(
-                      height: 50.0,
-                      alignment: Alignment.center,
-                      child: Text(
-                        S.of(context).g_share_v3_key_2,
-                        style: AppTypography.headline.copyWith(
-                          color: _color(AppThemeKeys.mainTextColor),
-                        ),
-                      ),
-                    ),
-                    _buildStatsRow(context),
-                    _buildShareContent(),
-                    SizedBox(height: 74.0),
-                  ],
+                  children: [_buildShareContent(), _buildStatsRow(context)],
                 ),
               ),
             ),
-            Positioned(
-              left: 10,
-              top: 0,
-              height: AppTouch.scaled(100),
-              child: IconButton(
-                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                icon: const Icon(Icons.arrow_back_ios),
-                color: _color(AppThemeKeys.mainTextColor),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ),
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: Column(
-                children: [
-                  Divider(height: 0.5),
-                  Container(
-                    padding: EdgeInsets.all(AppSpacing.space8),
-                    // minHeight: the fixed 148px left the button 42pt tall at
-                    // 375 and 31pt at 320.
-                    constraints: BoxConstraints(minHeight: 74.0),
-                    child: AppButton(
-                      label: S.of(context).g_share_v2_key_5,
-                      onPressed: _share,
-                    ),
-                  ),
-                ],
+            Padding(
+              padding: EdgeInsets.all(AppSpacing.space8),
+              child: AppButton(
+                label: S.of(context).g_share_v2_key_5,
+                onPressed: _share,
               ),
             ),
           ],
@@ -195,64 +151,49 @@ class _SettingShareState extends State<SettingShare> {
     );
   }
 
+  /// No endpoint feeds these figures yet, so they are unknown, not zero.
   Widget _buildStatsRow(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space6,
-      ),
-      padding: EdgeInsets.symmetric(
-        vertical: AppSpacing.space6,
-        horizontal: AppSpacing.space2,
-      ),
-      decoration: BoxDecoration(
-        borderRadius: AppRadius.brMd,
-        color: _color(AppThemeKeys.itemBgColor),
-      ),
-      child: Row(
-        children: [
-          _buildStatsCell(
-            context,
-            S.of(context).g_referral_invited,
-            inviteeTotal.toString(),
-          ),
-          _buildStatsCell(
-            context,
-            S.of(context).g_referral_downloaded,
-            inviteeTotalDown.toString(),
-          ),
-          _buildStatsCell(
-            context,
-            S.of(context).g_referral_mining,
-            miningTotal.toString(),
-          ),
-          _buildStatsCell(
-            context,
-            S.of(context).g_referral_reward,
-            rewardTotal.toStringAsFixed(2),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatsCell(BuildContext context, String label, String value) {
-    return Expanded(
+    final s = S.of(context);
+    final c = AppColorTokens.of(context);
+    return Padding(
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Column(
         children: [
-          Text(
-            value,
-            style: AppTypography.headline.copyWith(
-              color: _color(AppThemeKeys.mainTextColor),
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final label in [
+                s.g_referral_invited,
+                s.g_referral_downloaded,
+                s.g_referral_mining,
+                s.g_referral_reward,
+              ])
+                Expanded(
+                  child: Column(
+                    children: [
+                      Text(
+                        '—',
+                        style: AppTypography.headline.copyWith(
+                          color: c.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        style: AppTypography.footnote.copyWith(
+                          color: c.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ),
-          SizedBox(height: AppSpacing.space2),
+          SizedBox(height: AppSpacing.space4),
           Text(
-            label,
+            s.g_key_loyalty_unavailable,
             textAlign: TextAlign.center,
-            style: AppTypography.captionSm.copyWith(
-              color: _color(AppThemeKeys.itemSubtitleTextColor),
-            ),
+            style: AppTypography.footnote.copyWith(color: c.textSecondary),
           ),
         ],
       ),
@@ -260,43 +201,48 @@ class _SettingShareState extends State<SettingShare> {
   }
 
   Widget _buildCopyableRow(String label, String value) {
-    // The whole 52pt row copies (the 16pt copy icon alone was the target);
-    // the fill is on the Material so the ink stays visible.
+    // The whole row copies (the 16pt copy icon alone was the target); the fill
+    // is on the Material so the ink stays visible.
+    final c = AppColorTokens.of(context);
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+      padding: AppSpacing.pageHorizontal,
       child: Material(
-        color: _color(AppThemeKeys.itemBgColor),
-        borderRadius: AppRadius.brMd,
+        color: c.bgSurface,
+        borderRadius: AppRadius.brLg,
         child: InkWell(
-          onTap: () => _copyToClipboard(value),
-          borderRadius: AppRadius.brMd,
-          child: Container(
-            alignment: Alignment.centerLeft,
+          onTap: value.isEmpty ? null : () => _copyToClipboard(value),
+          borderRadius: AppRadius.brLg,
+          child: Padding(
             padding: EdgeInsets.all(AppSpacing.space8),
             child: Row(
               children: [
-                Text(
-                  label,
-                  style: AppTypography.bodySm.copyWith(
-                    color: AppColorTokens.of(context).textItem,
-                  ),
-                ),
                 Expanded(
-                  child: Text(
-                    value,
-                    textAlign: TextAlign.end,
-                    style: AppTypography.bodySm.copyWith(
-                      color: _color(AppThemeKeys.itemTextColor),
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: AppTypography.footnote.copyWith(
+                          color: c.textSecondary,
+                        ),
+                      ),
+                      Text(
+                        value.isEmpty ? '—' : value,
+                        style: AppTypography.subheadline.copyWith(
+                          color: c.textPrimary,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 SizedBox(width: AppSpacing.space4),
-                Icon(
-                  Icons.copy,
-                  color: _color(AppThemeKeys.mainBlueColor),
-                  size: AppSpacing.space8,
-                  semanticLabel: S.of(context).g_key_119,
-                ),
+                if (value.isNotEmpty)
+                  Icon(
+                    Icons.copy_rounded,
+                    color: c.textSecondary,
+                    size: 20,
+                    semanticLabel: S.of(context).g_key_119,
+                  ),
               ],
             ),
           ),
@@ -305,65 +251,54 @@ class _SettingShareState extends State<SettingShare> {
     );
   }
 
+  /// This block is also the shared picture, so it carries its own background.
   Widget _buildShareContent() {
+    final c = AppColorTokens.of(context);
     return RepaintBoundary(
       key: previewContainer,
       child: Container(
-        color: _color(AppThemeKeys.backGroundColor),
+        color: c.bgBase,
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.space8),
         child: Column(
           children: [
-            SizedBox(height: AppSpacing.space8),
+            Container(
+              width: 240,
+              height: 240,
+              decoration: BoxDecoration(
+                borderRadius: AppRadius.brXl,
+                color: Colors.white,
+              ),
+              clipBehavior: Clip.hardEdge,
+              // A QR code stays on white in dark mode, or it cannot be read.
+              child: QrImageView(
+                padding: const EdgeInsets.all(20.0),
+                backgroundColor: Colors.white,
+                data: linkStr,
+                version: QrVersions.min + 7,
+              ),
+            ),
+            SizedBox(height: AppSpacing.space6),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image.asset("assets/img/ast.png", width: 30.0, height: 30.0),
-                SizedBox(width: AppSpacing.space6),
-                Text(
-                  AppConfig.apiUrl['n42Browser'],
-                  style: AppTypography.body.copyWith(
-                    color: _color(AppThemeKeys.mainTextColor),
+                Image.asset("assets/img/ast.png", width: 24.0, height: 24.0),
+                SizedBox(width: AppSpacing.space4),
+                Flexible(
+                  child: Text(
+                    AppConfig.apiUrl['n42Browser'],
+                    style: AppTypography.headline.copyWith(
+                      color: c.textPrimary,
+                    ),
                   ),
                 ),
               ],
             ),
-            Container(
-              alignment: Alignment.centerLeft,
-              margin: EdgeInsets.symmetric(
-                horizontal: AppSpacing.space8,
-                vertical: AppSpacing.space8,
-              ),
-              child: Text(
-                S.of(context).g_share_v3_key_6,
-                style: AppTypography.headline.copyWith(
-                  color: _color(AppThemeKeys.mainTextColor),
-                ),
-              ),
-            ),
+            SizedBox(height: AppSpacing.space12),
             _buildCopyableRow(S.of(context).g_share_v3_key_7, linkStr),
-            SizedBox(height: AppSpacing.space8),
+            SizedBox(height: AppSpacing.space4),
             _buildCopyableRow(
               S.of(context).g_share_v3_key_8,
               AppGlobals.userInfo?.inviteCode ?? "",
-            ),
-            Container(
-              padding: EdgeInsets.symmetric(vertical: AppSpacing.space16),
-              alignment: Alignment.center,
-              child: Container(
-                width: 240,
-                height: 240,
-                decoration: BoxDecoration(
-                  border: Border.all(color: _color(AppThemeKeys.itemLineColor)),
-                  borderRadius: BorderRadius.circular(AppRadius.sheet),
-                  color: _color(AppThemeKeys.mainWhiteColor),
-                ),
-                clipBehavior: Clip.hardEdge,
-                child: QrImageView(
-                  padding: const EdgeInsets.all(20.0),
-                  backgroundColor: Colors.white,
-                  data: linkStr,
-                  version: QrVersions.min + 7,
-                ),
-              ),
             ),
           ],
         ),

@@ -8,7 +8,6 @@ mixin _DotSendLogicMixin on ConsumerState<WalletChainSendDot> {
   CoinModel? chainModel;
 
   final Regular _regular = Regular();
-  final DataUtils dataUtils = DataUtils();
   late final DotApi dotApi = DotApi(coinType: widget.coinModel.config.coinType);
   final ChainDataApi chainDataApi = ChainDataApi();
 
@@ -317,18 +316,6 @@ mixin _DotSendLogicMixin on ConsumerState<WalletChainSendDot> {
     }
   }
 
-  Future<void> scanQR() async {
-    final scanValue = await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => ScanPage()),
-    );
-    if (!mounted) return;
-    if (scanValue != null) {
-      toTextEditingController.text = scanValue;
-      toAddressCheck(scanValue);
-    }
-  }
-
   Future<void> maxTag() async {
     if (gasLimitLoad == Load.loading) return;
     if (widget.coinModel.config.isContract) {
@@ -355,16 +342,5 @@ mixin _DotSendLogicMixin on ConsumerState<WalletChainSendDot> {
 
   void closeKeyboard() {
     FocusScope.of(context).unfocus();
-  }
-
-  void searchToAddressWidget() {
-    showAddressPickerSheet(
-      context,
-      coinModel: widget.coinModel,
-      onAddressSelected: (addr) {
-        toTextEditingController.text = addr;
-        toAddressCheck(addr);
-      },
-    );
   }
 }

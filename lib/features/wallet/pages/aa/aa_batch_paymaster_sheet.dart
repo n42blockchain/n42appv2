@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/paymaster_option_card.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 
 /// Paymaster 选择底部弹层
 ///
@@ -27,7 +28,7 @@ class PaymasterSelectionSheet extends StatelessWidget {
     final options = [PaymasterOption.none, PaymasterOption.sponsored];
 
     return Padding(
-      padding: EdgeInsets.all(AppSpacing.space6),
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -41,16 +42,16 @@ class PaymasterSelectionSheet extends StatelessWidget {
               ),
             ),
             SizedBox(height: AppSpacing.space4),
-            ...options.map((option) {
-              return Padding(
-                padding: EdgeInsets.only(bottom: AppSpacing.space2),
-                child: PaymasterOptionCard(
-                  option: option,
-                  isSelected: option.type == selected.type,
-                  onTap: () => onSelect(option),
-                ),
-              );
-            }),
+            SectionGroup(
+              children: [
+                for (final option in options)
+                  PaymasterOptionCard(
+                    option: option,
+                    isSelected: option.type == selected.type,
+                    onTap: () => onSelect(option),
+                  ),
+              ],
+            ),
             SizedBox(height: AppSpacing.space2),
           ],
         ),

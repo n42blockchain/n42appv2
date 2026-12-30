@@ -107,7 +107,8 @@ void main() {
     expect(find.text('1senderAddress'), findsOneWidget);
     expect(find.text('1recipientAddress'), findsOneWidget);
     expect(find.text('0.0125 DOT'), findsOneWidget);
-    expect(find.text('0'), findsOneWidget);
+    // Same fee as the send page (partialFee in planck), not a bare 0.
+    expect(find.text('0.00000025 DOT'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

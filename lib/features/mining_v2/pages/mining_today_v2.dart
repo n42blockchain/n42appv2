@@ -86,29 +86,27 @@ class _MiningTodayV2State extends ConsumerState<MiningTodayV2>
                   child: Builder(
                     builder: (context) {
                       final mpValue = ref.watch(miningBridgeProvider);
+                      final staked = mpValue.depositsEnable == true;
+                      final gap = SizedBox(height: AppSpacing.space8);
                       return Column(
                         children: [
-                          // 顶部渐变 Banner
-                          buildMiningBanner(context, mpValue),
-                          //没有质押展示 选择plans
-                          if (mpValue.depositsEnable == false)
-                            Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                SizedBox(height: AppSpacing.space4),
-                                PlansWidget(onTap: null),
-                                SizedBox(height: AppSpacing.space2),
-                              ],
-                            ),
+                          SizedBox(height: AppSpacing.space4),
                           MiningStatusWidget(mpValue: mpValue),
-                          if (mpValue.depositsEnable == true)
-                            MiningRiskCard(mpValue: mpValue),
-                          if (mpValue.depositsEnable == true)
-                            buildBarChart(context, mpValue),
-                          if (mpValue.depositsEnable == true)
-                            SizedBox(height: AppSpacing.space4),
-                          BackgroundMiningWidget(mpValue: mpValue),
+                          gap,
+                          //没有质押展示 选择plans
+                          if (mpValue.depositsEnable == false) ...[
+                            const PlansWidget(),
+                            gap,
+                          ],
                           buildDataBroadRows(context, mpValue),
+                          gap,
+                          if (staked) ...[
+                            MiningRiskCard(mpValue: mpValue),
+                            gap,
+                            buildBarChart(context, mpValue),
+                            gap,
+                          ],
+                          BackgroundMiningWidget(mpValue: mpValue),
                           buildRedemptionSection(context, mpValue),
                           SizedBox(height: 70.0),
                         ],

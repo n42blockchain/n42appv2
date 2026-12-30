@@ -12,6 +12,7 @@ import 'package:n42_wallet/features/sqlite/app_database.dart';
 import 'package:n42_wallet/features/wallet/aa/models/smart_account.dart';
 import 'package:n42_wallet/features/wallet/aa/repository/session_key_repository.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 
 import 'session_key_card.dart';
 import 'session_key_models.dart';
@@ -46,6 +47,7 @@ class _SessionKeyManagePageState extends State<SessionKeyManagePage>
   late final SessionKeyRepository _repository =
       widget.repositoryForTesting ?? SessionKeyRepository(AppDatabase());
   bool _isLoading = true;
+  bool _loadFailed = false;
   List<SessionKeyData> _sessionKeys = [];
 
   @override
@@ -61,7 +63,10 @@ class _SessionKeyManagePageState extends State<SessionKeyManagePage>
   }
 
   Future<void> _loadSessionKeys() async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _loadFailed = false;
+    });
     try {
       final keys = await _repository.loadKeys(widget.account.chainId);
       if (!mounted) return;
@@ -72,7 +77,10 @@ class _SessionKeyManagePageState extends State<SessionKeyManagePage>
     } catch (e) {
       AppLogger.w('SessionKeyManage', '_loadSessionKeys error: $e');
       if (mounted) {
-        setState(() => _isLoading = false);
+        setState(() {
+          _isLoading = false;
+          _loadFailed = true;
+        });
       }
     }
   }
@@ -153,170 +161,59 @@ class _SessionKeyManagePageState extends State<SessionKeyManagePage>
       appBar: AppBarWidget(text: s.g_key_aa_session_keys),
       body: SafeArea(
         child: Column(
-          children: [
-            _buildInfoHeader(s, activeKeys, expiredKeys, revokedKeys),
-            _buildTabBar(s, c.brandFill, activeKeys, expiredKeys, revokedKeys),
-            Expanded(
-              child: _isLoading
-                  ? const Center(child: CircularProgressIndicator())
-                  : _buildTabContent(activeKeys, expiredKeys, revokedKeys),
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _createNewSessionKey,
-        backgroundColor: c.brandFill,
-        icon: Icon(Icons.add, color: c.onBrandFill),
-        label: Text(
-          s.g_key_aa_create_session,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: c.onBrandFill),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInfoHeader(
-    S s,
-    List<SessionKeyData> activeKeys,
-    List<SessionKeyData> expiredKeys,
-    List<SessionKeyData> revokedKeys,
-  ) {
-    final c = AppColorTokens.of(context);
-
-    return Padding(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      child: AppCard(
-        padding: EdgeInsets.all(AppSpacing.space4),
-        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Container(
-                  width: AppSpacing.space6,
-                  height: AppSpacing.space6,
-                  decoration: BoxDecoration(
-                    color: c.brand.withAlpha(25),
-                    borderRadius: AppRadius.brMd,
-                  ),
-                  child: Icon(Icons.key, size: 14.0, color: c.brand),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.space8,
+                AppSpacing.space4,
+                AppSpacing.space8,
+                AppSpacing.space8,
+              ),
+              child: Text(
+                s.g_key_aa_session_keys_desc,
+                style: AppTypography.subheadline.copyWith(
+                  color: c.textSecondary,
                 ),
-                SizedBox(width: AppSpacing.space4),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        s.g_key_aa_session_keys,
-                        style: AppTypography.bodyStrong.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: c.textPrimary,
-                        ),
-                      ),
-                      Text(
-                        s.g_key_aa_session_keys_desc,
-                        style: AppTypography.caption.copyWith(
-                          color: c.textSubtitle,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: AppSpacing.space4),
-            Row(
-              children: [
-                _buildStatItem(
-                  activeKeys.length.toString(),
-                  s.g_key_aa_active,
-                  c.success,
-                ),
-                SizedBox(width: AppSpacing.space4),
-                _buildStatItem(
-                  expiredKeys.length.toString(),
-                  s.g_key_aa_expired,
-                  c.warning,
-                ),
-                SizedBox(width: AppSpacing.space4),
-                _buildStatItem(
-                  revokedKeys.length.toString(),
-                  s.g_key_aa_revoked_status,
-                  c.danger,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStatItem(String value, String label, Color color) {
-    final c = AppColorTokens.of(context);
-    final foreground = c.textOnTintOf(color, alpha: 0.12);
-    return Expanded(
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space2,
-          vertical: AppSpacing.space2,
-        ),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: AppRadius.brMd,
-        ),
-        child: Column(
-          children: [
-            Text(
-              value,
-              style: AppTypography.headline.copyWith(
-                fontWeight: FontWeight.w600,
-                color: foreground,
               ),
             ),
-            Text(
-              label,
-              style: AppTypography.captionSm.copyWith(color: foreground),
+            TabBar(
+              controller: _tabController,
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              indicatorColor: c.brandFill,
+              labelColor: c.textPrimary,
+              unselectedLabelColor: c.textSecondary,
+              labelStyle: AppTypography.subheadline.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+              unselectedLabelStyle: AppTypography.subheadline,
+              dividerColor: Colors.transparent,
+              tabs: [
+                Tab(text: '${s.g_key_aa_active} (${activeKeys.length})'),
+                Tab(text: '${s.g_key_aa_expired} (${expiredKeys.length})'),
+                Tab(
+                  text: '${s.g_key_aa_revoked_status} (${revokedKeys.length})',
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTabBar(
-    S s,
-    Color blueColor,
-    List<SessionKeyData> activeKeys,
-    List<SessionKeyData> expiredKeys,
-    List<SessionKeyData> revokedKeys,
-  ) {
-    final c = AppColorTokens.of(context);
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
-      child: AppCard(
-        padding: EdgeInsets.zero,
-        child: TabBar(
-          controller: _tabController,
-          isScrollable: true,
-          indicator: BoxDecoration(
-            color: blueColor,
-            borderRadius: AppRadius.brMd,
-          ),
-          indicatorSize: TabBarIndicatorSize.tab,
-          labelColor: c.onBrandFill,
-          unselectedLabelColor: c.textSubtitle,
-          labelStyle: AppTypography.caption.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-          dividerColor: Colors.transparent,
-          tabs: [
-            Tab(text: '${s.g_key_aa_active} (${activeKeys.length})'),
-            Tab(text: '${s.g_key_aa_expired} (${expiredKeys.length})'),
-            Tab(text: '${s.g_key_aa_revoked_status} (${revokedKeys.length})'),
+            Expanded(
+              child: _isLoading
+                  ? SingleChildScrollView(
+                      padding: EdgeInsets.all(AppSpacing.space8),
+                      child: const SectionSkeleton(),
+                    )
+                  : _loadFailed
+                  ? _buildLoadFailed()
+                  : _buildTabContent(activeKeys, expiredKeys, revokedKeys),
+            ),
+            PageActionBar(
+              child: AppButton(
+                label: s.g_key_aa_create_session,
+                icon: Icons.add,
+                onPressed: _createNewSessionKey,
+              ),
+            ),
           ],
         ),
       ),
@@ -341,12 +238,29 @@ class _SessionKeyManagePageState extends State<SessionKeyManagePage>
   Widget _buildKeyList(List<SessionKeyData> keys, {required bool showActions}) {
     if (keys.isEmpty) return _buildEmptyState();
     return ListView.builder(
-      padding: EdgeInsets.all(AppSpacing.space6),
+      padding: EdgeInsets.all(AppSpacing.space8),
       itemCount: keys.length,
       itemBuilder: (context, index) => SessionKeyCard(
         keyData: keys[index],
         showActions: showActions,
         onRevoke: () => _performRevoke(keys[index]),
+      ),
+    );
+  }
+
+  Widget _buildLoadFailed() {
+    final s = S.of(context);
+    return SingleChildScrollView(
+      child: AppEmptyState(
+        icon: Icons.error_outline,
+        title: s.g_key_aa_no_session_keys,
+        message: s.g_key_5,
+        action: AppButton(
+          label: s.g_key_aa_retry,
+          variant: AppButtonVariant.secondary,
+          expand: false,
+          onPressed: _loadSessionKeys,
+        ),
       ),
     );
   }

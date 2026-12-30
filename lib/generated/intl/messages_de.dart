@@ -2082,10 +2082,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Speichern Sie nicht in E-Mail, Notizblock, Cloud-Speicher oder unsicherer Chat-Software.",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "Bitte Netzwerkuebertragung verwenden",
+      "Nicht über das Netzwerk senden",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "Bitte uebertragen Sie es unbedingt ueber Netzwerktools. Sobald Hacker es erhalten, fuehrt dies zu unwiederbringlichen finanziellen Verlusten",
+      "Senden Sie sie niemals über Netzwerktools. Wenn Hacker sie erhalten, ist der Verlust unwiederbringlich.",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage(
       "Verwenden Sie Tools zum Speichern",
@@ -2167,7 +2167,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Neues Gerät anschließen",
     ),
     "g_key_hw_connect_new_keystone": MessageLookupByLibrary.simpleMessage(
-      "Luftspalt mit Keystone (QR)",
+      "Keystone verbinden (QR)",
     ),
     "g_key_hw_connect_new_ledger": MessageLookupByLibrary.simpleMessage(
       "Ledger verbinden (Bluetooth)",
@@ -4296,7 +4296,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Melden Sie sich mit Ihrem sozialen Konto an, um eine sichere MPC-Wallet zu erstellen. Ihr privater Schlüssel wird in verschlüsselte Teile aufgeteilt – kein Seed-Phrasen-Code, den man verlieren könnte.",
     ),
     "g_ui_mpc_no_phrase": MessageLookupByLibrary.simpleMessage(
-      "Kein Seed-Phrasen-Code erforderlich",
+      "Keine Seed-Phrase erforderlich",
     ),
     "g_ui_mpc_security": MessageLookupByLibrary.simpleMessage(
       "Bereitgestellt durch MPC-TSS. Ihr Schlüssel wird in 3 verschlüsselte Teile aufgeteilt, die sich auf Ihrem Gerät, unseren Servern und einer Wiederherstellungs-Back-up befinden.",

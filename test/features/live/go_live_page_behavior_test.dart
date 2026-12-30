@@ -71,6 +71,10 @@ void main() {
       ]);
       expect(video.calls, ['join:$roomId', 'leave']);
       expect(find.text(l10n.g_ui3_live_video_unavailable), findsOneWidget);
+      expect(
+        tester.getCenter(find.byIcon(Icons.stop_circle)).dy,
+        lessThan(100),
+      );
       expect(find.text('Bad state: LiveKit unavailable'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());

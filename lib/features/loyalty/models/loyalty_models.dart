@@ -142,7 +142,12 @@ class LoyaltySnapshot {
     required this.history,
     required this.referrals,
     required this.leaderboard,
+    this.failedSections = const {},
   });
+
+  /// Paths of the optional sections that could not be read. Their lists are
+  /// empty, which must not be shown as "nothing here".
+  final Set<String> failedSections;
 
   final LoyaltyAccount account;
   final List<LoyaltyTask> tasks;

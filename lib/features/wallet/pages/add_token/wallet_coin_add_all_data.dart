@@ -206,6 +206,13 @@ extension _WalletCoinAddAllData on _WalletCoinAddAllState {
     return chainInfoMap;
   }
 
+  bool _shouldShowRow(dynamic row) {
+    final unit = row['unit']?.toString() ?? '';
+    return unit.isEmpty ||
+        unit.toUpperCase() ==
+            (row['coin_name']?.toString() ?? '').toUpperCase();
+  }
+
   Future<void> getChainList() async {
     updateView(() => load = Load.loading);
     final coinsData = await (widget.chainDataApi ?? ChainDataApi())
@@ -218,6 +225,7 @@ extension _WalletCoinAddAllData on _WalletCoinAddAllState {
       updateView(() {
         _catalogError = _localizedCatalogError(coinsData.data?.toString());
         coinlist = [];
+        _visibleCoins = [];
         netChains = {};
         coinlistSeach = [];
         _popularTokens = [];
@@ -228,15 +236,15 @@ extension _WalletCoinAddAllData on _WalletCoinAddAllState {
     coinlist = [];
     netChains = {};
     coinDeal(catalog, _readWalletMap());
+    _visibleCoins = coinlist.where(_shouldShowRow).toList();
     // 从全量列表中提取热门代币（仅带合约地址的代币条目）
     _extractPopularTokens();
     updateView(() {
       _catalogError = null;
       load = Load.finish;
     });
-    if (inputEditingController.text != "") {
-      seachCoin();
-    }
+    // Re-applies the query or network filter to the reloaded catalog.
+    if (_filtering || inputEditingController.text != "") seachCoin();
   }
 
   String _localizedCatalogError(String? reason) {

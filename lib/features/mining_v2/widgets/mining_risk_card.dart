@@ -6,10 +6,7 @@ import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/mining_v2/provider/mining_v2_provider.dart';
 
-/// Mining Risk Card Widget
-///
-/// Displays the inactivity risk score with visual progress bars
-/// and warning indicators based on risk level.
+/// Inactivity risk of a staked validator: level, score and what it means.
 class MiningRiskCard extends StatelessWidget {
   final MiningV2Provider mpValue;
 
@@ -17,257 +14,86 @@ class MiningRiskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final scoreValue =
-        double.tryParse(mpValue.inactivityScorePercentage) ?? 0.0;
-    final riskColor = _getRiskColor(context, scoreValue);
-
-    return Container(
-      margin: EdgeInsets.only(bottom: 10.0),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-        boxShadow: isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-      ),
-      child: Column(
-        children: [
-          _buildHeader(context, riskColor),
-          _buildProgressBars(context, riskColor),
-          SizedBox(height: AppSpacing.space4),
-          _buildScoreSection(context, isDark, riskColor),
-          if (mpValue.balanceInBeacon < 32) _buildWarningBanner(context),
-        ],
-      ),
-    );
-  }
-
-  Color _getRiskColor(BuildContext context, double scoreValue) {
+    final s = S.of(context);
     final c = AppColorTokens.of(context);
-    if (scoreValue <= kLowRiskThreshold) return c.success;
-    if (scoreValue <= kModerateRiskThreshold) return c.warning;
-    return c.danger;
-  }
+    final unknown = mpValue.inactivityTitle.isEmpty;
+    final score = double.tryParse(mpValue.inactivityScorePercentage) ?? 0.0;
+    final (color, tone) = score <= kLowRiskThreshold
+        ? (c.success, AppBadgeTone.success)
+        : score <= kModerateRiskThreshold
+        ? (c.warning, AppBadgeTone.warning)
+        : (c.danger, AppBadgeTone.danger);
 
-  Widget _buildHeader(BuildContext context, Color riskColor) {
-    return Padding(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      child: Row(
+    return AppCard(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: 40.0,
-            height: 40.0,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  riskColor.withValues(alpha: 0.2),
-                  riskColor.withValues(alpha: 0.1),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: AppRadius.brMd,
-            ),
-            child: Center(
-              child: Image.asset(
-                'assets/mining/Mascot.png',
-                width: AppSpacing.space12,
-                height: AppSpacing.space12,
-              ),
-            ),
-          ),
-          SizedBox(width: AppSpacing.space4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      mpValue.inactivityTitle,
-                      style: AppTypography.body.copyWith(
-                        color: AppColorTokens.of(context).textPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    SizedBox(width: AppSpacing.space2),
-                    Container(
-                      width: 6.0,
-                      height: 6.0,
-                      decoration: BoxDecoration(
-                        color: riskColor,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: AppSpacing.space2),
-                Text(
-                  S.of(context).g_mining_key_75,
-                  style: AppTypography.caption.copyWith(
-                    color: AppColorTokens.of(context).textSubtitle,
-                    height: 1.4,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  s.g_mining_key_76,
+                  style: AppTypography.footnote.copyWith(
+                    color: c.textSecondary,
                   ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                 ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildProgressBars(BuildContext context, Color riskColor) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
-      child: Row(
-        children: List.generate(3, (index) {
-          return Expanded(
-            child: Container(
-              margin: EdgeInsets.only(right: index < 2 ? AppSpacing.space2 : 0),
-              child: _buildProgressBar(
-                mpValue.inactivityScore[index],
-                riskColor,
               ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
-
-  Widget _buildProgressBar(double value, Color color) {
-    return Container(
-      height: 6.0,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: AppRadius.brSm,
-      ),
-      child: FractionallySizedBox(
-        alignment: Alignment.centerLeft,
-        widthFactor: value.clamp(0.0, 1.0),
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [color.withValues(alpha: 0.8), color],
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-            ),
-            borderRadius: AppRadius.brSm,
+              if (!unknown)
+                AppBadge(label: mpValue.inactivityTitle, tone: tone, dot: true),
+            ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildScoreSection(
-    BuildContext context,
-    bool isDark,
-    Color riskColor,
-  ) {
-    return Container(
-      margin: EdgeInsets.fromLTRB(
-        AppSpacing.space6,
-        0,
-        AppSpacing.space6,
-        AppSpacing.space6,
-      ),
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space4,
-      ),
-      decoration: BoxDecoration(
-        color: isDark
-            ? Colors.white.withValues(alpha: 0.04)
-            : riskColor.withValues(alpha: 0.06),
-        borderRadius: AppRadius.brMd,
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Row(
+          SizedBox(height: AppSpacing.space2),
+          Text(
+            unknown ? '—' : '${mpValue.inactivityScorePercentage}%',
+            style: AppTypography.titleLg.copyWith(color: c.textPrimary),
+          ),
+          SizedBox(height: AppSpacing.space6),
+          Row(
+            children: [
+              for (final (i, value) in mpValue.inactivityScore.indexed) ...[
+                if (i > 0) SizedBox(width: AppSpacing.space2),
+                Expanded(child: _segment(c, value, color)),
+              ],
+            ],
+          ),
+          SizedBox(height: AppSpacing.space6),
+          Text(
+            s.g_mining_key_75,
+            style: AppTypography.footnote.copyWith(color: c.textSecondary),
+          ),
+          if (!mpValue.beaconUnknown && mpValue.balanceInBeacon < 32) ...[
+            SizedBox(height: AppSpacing.space6),
+            Row(
               children: [
-                Icon(Icons.shield_outlined, size: 14.0, color: riskColor),
-                SizedBox(width: AppSpacing.space2),
-                Flexible(
+                Icon(Icons.warning_rounded, size: 18, color: c.warning),
+                SizedBox(width: AppSpacing.space4),
+                Expanded(
                   child: Text(
-                    S.of(context).g_mining_key_76,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.bodySm.copyWith(
-                      color: AppColorTokens.of(context).textPrimary,
-                      fontWeight: FontWeight.w500,
+                    s.g_mining_key_116(32),
+                    style: AppTypography.footnote.copyWith(
+                      color: c.textPrimary,
                     ),
                   ),
                 ),
               ],
             ),
-          ),
-          Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space4,
-              vertical: AppSpacing.space2,
-            ),
-            decoration: BoxDecoration(
-              color: riskColor.withValues(alpha: 0.15),
-              borderRadius: AppRadius.brMd,
-            ),
-            child: Text(
-              "${mpValue.inactivityScorePercentage}%",
-              style: AppTypography.bodySm.copyWith(
-                color: riskColor,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildWarningBanner(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.fromLTRB(
-        AppSpacing.space6,
-        0,
-        AppSpacing.space6,
-        AppSpacing.space6,
-      ),
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space6,
-      ),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).warning.withValues(alpha: 0.2),
-        borderRadius: AppRadius.brMd,
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.warning_rounded,
-            size: 14.0,
-            color: AppColorTokens.of(context).warning,
-          ),
-          SizedBox(width: AppSpacing.space2),
-          Expanded(
-            child: Text(
-              S.of(context).g_mining_key_116(32),
-              style: AppTypography.bodySm.copyWith(
-                color: AppColorTokens.of(context).warning,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ],
+  Widget _segment(AppColorTokens c, double value, Color color) {
+    return ClipRRect(
+      borderRadius: AppRadius.brPill,
+      child: ColoredBox(
+        color: c.disabledBg,
+        child: FractionallySizedBox(
+          alignment: AlignmentDirectional.centerStart,
+          widthFactor: value.clamp(0.0, 1.0),
+          child: ColoredBox(color: color, child: const SizedBox(height: 6)),
+        ),
       ),
     );
   }

@@ -1,7 +1,7 @@
 import 'package:n42_wallet/features/browser/pages/browser_setting.dart';
 import 'package:n42_wallet/features/home/setting/setting_sys_language.dart';
 import 'package:n42_wallet/features/home/setting/setting_theme.dart';
-import 'package:n42_wallet/features/home/widgets/nav_setting_item.dart';
+import 'package:n42_wallet/features/home/widgets/setting_group.dart';
 import 'package:n42_wallet/core/enums/mining_engine_kind.dart';
 import 'package:n42_wallet/core/constants/language_constants.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart';
@@ -45,66 +45,44 @@ class SettingHomePage extends ConsumerWidget {
     return languageCodeFromLocale(locale);
   }
 
-  Widget _settingCard(BuildContext context, {required Widget child}) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-      child: AppCard(padding: EdgeInsets.zero, child: child),
-    );
-  }
-
   Widget _buildNavEnter(
     BuildContext context,
     WidgetRef ref,
     String appSysLang,
   ) {
-    return Column(
+    return SettingGroup(
       children: [
-        _settingCard(
-          context,
-          child: NavSettingItem(
-            path: "assets/home/setting/language.png",
-            action: S.of(context).s_key_4,
-            imgColor: AppColorTokens.of(context).brand,
-            callback: () async {
-              final returnStr = await Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => SettingSysLanguage(appSysLang),
-                ),
-              );
-              if (!context.mounted) return;
-              if (returnStr != null && returnStr is String) {
-                ref.read(localeProvider.notifier).setLocale(returnStr);
-              }
-            },
-          ),
+        SettingRow(
+          icon: Icons.language,
+          title: S.of(context).s_key_4,
+          value: getLanguageByCode(appSysLang).name,
+          onTap: () async {
+            final returnStr = await Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => SettingSysLanguage(appSysLang),
+              ),
+            );
+            if (!context.mounted) return;
+            if (returnStr != null && returnStr is String) {
+              ref.read(localeProvider.notifier).setLocale(returnStr);
+            }
+          },
         ),
-        _settingCard(
-          context,
-          child: NavSettingItem(
-            path: "assets/home/setting/nav_img_7.png",
-            action: S.of(context).g_key_126,
-            imgColor: AppColorTokens.of(context).brand,
-            callback: () {
-              Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (_) => const SettingTheme()));
-            },
-          ),
+        SettingRow(
+          icon: Icons.palette_outlined,
+          title: S.of(context).g_key_126,
+          onTap: () => Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const SettingTheme())),
         ),
-        _settingCard(
-          context,
-          child: NavSettingItem(
-            path: "assets/home/setting/nav_img_2.png",
-            action: S.of(context).g_browser_key11,
-            imgColor: AppColorTokens.of(context).brand,
-            callback: () {
+        SettingRow(
+          icon: Icons.public,
+          title: S.of(context).g_browser_key11,
+          onTap: () =>
               Navigator.of(context)
-                  .push(MaterialPageRoute(builder: (_) => BrowserSetting()));
-            },
-          ),
+                  .push(MaterialPageRoute(builder: (_) => BrowserSetting())),
         ),
-        _settingCard(context, child: _buildMiningVersionToggle(context, ref)),
+        _buildMiningVersionToggle(context, ref),
       ],
     );
   }
@@ -116,73 +94,54 @@ class SettingHomePage extends ConsumerWidget {
       MiningEngineKind.v2,
       if (miningV3Available) MiningEngineKind.v3,
     ];
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space4,
-      ),
-      child: Row(
-        children: [
-          Image.asset(
-            'assets/home/setting/mining.png',
-            width: 20.0,
-            color: AppColorTokens.of(context).brand,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SettingRow(
+          icon: Icons.memory,
+          title: S.of(context).g_setting_mining_version,
+          subtitle: _miningEngineLabel(context, engine),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.space8,
+            0,
+            AppSpacing.space8,
+            AppSpacing.space8,
           ),
-          SizedBox(width: AppSpacing.space4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  S.of(context).g_setting_mining_version,
-                  style: AppTypography.body.copyWith(
-                    color: AppColorTokens.of(context).textPrimary,
-                  ),
+          child: SegmentedButton<MiningEngineKind>(
+            segments: [
+              for (final kind in kinds)
+                ButtonSegment(
+                  value: kind,
+                  label: Text(kind.name.toUpperCase()),
                 ),
-                Text(
-                  _miningEngineLabel(context, engine),
-                  style: AppTypography.caption.copyWith(
-                    color: AppColorTokens.of(context).textSubtitle,
-                  ),
-                ),
-                SizedBox(height: AppSpacing.space2),
-                SegmentedButton<MiningEngineKind>(
-                  segments: [
-                    for (final kind in kinds)
-                      ButtonSegment(
-                        value: kind,
-                        label: Text(kind.name.toUpperCase()),
-                      ),
-                  ],
-                  selected: {engine},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (selected) => ref
-                      .read(miningEngineKindProvider.notifier)
-                      .select(selected.single),
-                  style: ButtonStyle(
-                    side: WidgetStateProperty.all(BorderSide.none),
-                    backgroundColor: WidgetStateProperty.resolveWith((states) {
-                      return states.contains(WidgetState.selected)
-                          ? AppColorTokens.of(context).brandFill
-                          : AppColorTokens.of(context).disabledBg;
-                    }),
-                    foregroundColor: WidgetStateProperty.resolveWith((states) {
-                      final c = AppColorTokens.of(context);
-                      return states.contains(WidgetState.selected)
-                          ? c.onBrandFill
-                          : c.textSecondary;
-                    }),
-                    shape: WidgetStateProperty.all(
-                      RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-                    ),
-                  ),
-                ),
-              ],
+            ],
+            selected: {engine},
+            showSelectedIcon: false,
+            onSelectionChanged: (selected) => ref
+                .read(miningEngineKindProvider.notifier)
+                .select(selected.single),
+            style: ButtonStyle(
+              side: WidgetStateProperty.all(BorderSide.none),
+              backgroundColor: WidgetStateProperty.resolveWith((states) {
+                return states.contains(WidgetState.selected)
+                    ? AppColorTokens.of(context).brandFill
+                    : AppColorTokens.of(context).disabledBg;
+              }),
+              foregroundColor: WidgetStateProperty.resolveWith((states) {
+                final c = AppColorTokens.of(context);
+                return states.contains(WidgetState.selected)
+                    ? c.onBrandFill
+                    : c.textSecondary;
+              }),
+              shape: WidgetStateProperty.all(
+                RoundedRectangleBorder(borderRadius: AppRadius.brMd),
+              ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

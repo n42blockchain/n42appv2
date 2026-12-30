@@ -2,12 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/core/enums/load.dart';
+import 'package:n42_wallet/core/utils/responsive_utils.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/wallet/pages/wallet_manage/wallet_list.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
+import 'package:n42_wallet/features/wallet/widgets/wallet_flow_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -128,20 +129,7 @@ class _CreateFinishState extends ConsumerState<CreateFinish>
         if (didPop) return;
         _pageBack();
       },
-      child: Scaffold(
-        appBar: AppBar(
-          backgroundColor: AppColorTokens.of(context).bgBase,
-          actions: [SizedBox(width: 65.0)],
-          leadingWidth: 65.0,
-          leading: const SizedBox(),
-          title: _buildProgressIndicator(),
-        ),
-        body: SafeArea(
-          child: exportKeystore
-              ? _buildExportKeystoreContent()
-              : _buildMainContent(),
-        ),
-      ),
+      child: exportKeystore ? _buildExportKeystoreGuide() : _buildContent(),
     );
   }
 }

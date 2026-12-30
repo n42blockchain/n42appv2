@@ -90,9 +90,8 @@ class AtomStakingApi {
             address: v['operator_address'] ?? '',
             name: v['description']?['moniker'] ?? 'Unknown',
             description: v['description']?['details'] ?? '',
-            logoUri: v['description']?['identity'] != null
-                ? 'https://keybase.io/_/api/1.0/user/lookup.json?key_suffix=${v['description']['identity']}&fields=pictures'
-                : '',
+            // Keybase answers an identity lookup with JSON, not with an image.
+            logoUri: '',
             commission: commission * 100, // 转换为百分比
             apy: apy,
             totalStaked:
@@ -332,11 +331,10 @@ class AtomStakingApi {
         header: _headers,
       );
 
-      double inflation = 0.15; // 默认 15%
-      if (inflationResponse is Map && inflationResponse['inflation'] != null) {
-        inflation =
-            double.tryParse(inflationResponse['inflation'].toString()) ?? 0.15;
-      }
+      final inflation = inflationResponse is Map
+          ? double.tryParse('${inflationResponse['inflation']}')
+          : null;
+      if (inflation == null) return fallbackInflationApyResult();
 
       // 获取质押比例
       final poolResponse = await BaseApi.requestEmptyH.get(
@@ -345,7 +343,7 @@ class AtomStakingApi {
         header: _headers,
       );
 
-      double stakingRatio = 0.6; // 默认 60%
+      double stakingRatio = 0; // unknown: reported as an error below
       if (poolResponse is Map && poolResponse['pool'] != null) {
         final bonded =
             BigInt.tryParse(

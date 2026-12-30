@@ -57,7 +57,11 @@ class SwapAstPayWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = AppColorTokens.of(context);
     // Balance is neutral when valid; only a real insufficient state is red.
-    final balanceColor = hasValidInput ? tokens.textPrimary : tokens.danger;
+    final insufficient =
+        !hasValidInput &&
+        youPay?.load == Load.finish &&
+        (double.tryParse(payController.text) ?? 0) > 0;
+    final balanceColor = insufficient ? tokens.danger : tokens.textSecondary;
 
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,7 +78,8 @@ class SwapAstPayWidget extends ConsumerWidget {
         // Balance + optional "Add" chip live on one line: the previous
         // layout printed the same warning twice ("Balance: 0.0" in red and
         // "USDT Insufficient Balance.") which read as duplicate errors.
-        if (payCoinModel != null) _buildBalanceRow(context, ref, balanceColor),
+        if (payCoinModel != null)
+          _buildBalanceRow(context, ref, balanceColor, insufficient),
       ],
     );
 
@@ -98,21 +103,23 @@ class SwapAstPayWidget extends ConsumerWidget {
     final payConfig = payCoinModel?.config;
     return Row(
       children: [
-        Flexible(
+        Expanded(
           child: Text(
             S.of(context).g_swap_key_3,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.body.copyWith(
-              color: AppColorTokens.of(context).textPrimary,
+            style: AppTypography.footnote.copyWith(
+              color: AppColorTokens.of(context).textSecondary,
             ),
           ),
         ),
         SizedBox(width: AppSpacing.space2),
         Expanded(
           child: Text(
-            '${payConfig?.name ?? ""}(${payConfig?.miniName ?? ""})',
-            style: AppTypography.body.copyWith(
-              color: AppColorTokens.of(context).brand,
+            // The wallet may not hold this chain yet: name it from the offer.
+            payConfig == null
+                ? youPay?.payChain ?? ''
+                : '${payConfig.name} (${payConfig.miniName})',
+            style: AppTypography.footnote.copyWith(
+              color: AppColorTokens.of(context).textSecondary,
             ),
             textAlign: TextAlign.right,
           ),
@@ -122,16 +129,16 @@ class SwapAstPayWidget extends ConsumerWidget {
   }
 
   Widget _buildInputRow(BuildContext context) {
-    return SizedBox(
-      // Never below 44pt so the chain selector keeps its hit area at 320pt.
-      height: AppTouch.scaled(100),
-      width: double.infinity,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 50),
       child: Row(
         children: [
           Expanded(
             child: TextField(
               style: AppTypography.displayLg.copyWith(
                 color: AppColorTokens.of(context).textPrimary,
+                fontWeight: FontWeight.w600,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
               controller: payController,
               focusNode: payNode,
@@ -238,18 +245,20 @@ class SwapAstPayWidget extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     Color balanceColor,
+    bool showInsufficient,
   ) {
     final double balance = youPay?.balance ?? 0;
-    final String balanceText = regular
-        .formartNumDouble(
-          dec.Decimal.parse(balance.toString()).toDouble(),
-          14,
-          isCrop: true,
-          isFill0: false,
-        )
-        .toString();
-    final bool showInsufficient =
-        payController.text.isNotEmpty && !hasValidInput;
+    // A failed lookup is unknown, not zero.
+    final String balanceText = youPay?.load == Load.error
+        ? '—'
+        : regular
+              .formartNumDouble(
+                dec.Decimal.parse(balance.toString()).toDouble(),
+                14,
+                isCrop: true,
+                isFill0: false,
+              )
+              .toString();
     final bool showAdd = token == null;
 
     return Row(
@@ -263,16 +272,16 @@ class SwapAstPayWidget extends ConsumerWidget {
         Flexible(
           child: Text(
             "${S.of(context).g_key_29}: $balanceText ${youPay?.payCoin ?? ""}",
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.bodySm.copyWith(color: balanceColor),
+            style: AppTypography.footnote.copyWith(color: balanceColor),
           ),
         ),
-        if (youPay?.load == Load.loading)
-          SizedBox(
-            width: AppSpacing.space6,
-            height: AppSpacing.space6,
-            child: const CircularProgressIndicator(),
+        if (youPay?.load == Load.loading) ...[
+          SizedBox(width: AppSpacing.space4),
+          const SizedBox.square(
+            dimension: 12,
+            child: CircularProgressIndicator(strokeWidth: 2),
           ),
+        ],
         // Missing wallet token: offer "Add" inline instead of repeating the
         // whole "Insufficient Balance" warning on a second row.
         if (showAdd) ...[
@@ -304,17 +313,18 @@ class SwapAstPayWidget extends ConsumerWidget {
         }
       },
       child: Container(
-        height: AppSpacing.space12,
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-        alignment: Alignment.center,
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.space6,
+          vertical: AppSpacing.space2,
+        ),
         decoration: BoxDecoration(
-          color: AppColorTokens.of(context).brandFill,
+          color: AppColorTokens.of(context).brandSubtle,
           borderRadius: AppRadius.brPill,
         ),
         child: Text(
           S.of(context).g_key_wallet_k47,
-          style: AppTypography.captionSm.copyWith(
-            color: AppColorTokens.of(context).onBrandFill,
+          style: AppTypography.footnote.copyWith(
+            color: AppColorTokens.of(context).brandOnTint,
           ),
         ),
       ),

@@ -15,7 +15,7 @@ import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/pages/address_book/address_book_list.dart';
 import 'package:n42_wallet/features/wallet/services/recent_address_service.dart';
-import 'package:n42_wallet/features/widgets/sheet_bottom.dart';
+import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 
 /// Computes the largest transferable on-chain amount after fees and reserve.
 ///
@@ -30,49 +30,44 @@ BigInt maxTransferableAmount({
   return spendable > BigInt.zero ? spendable : BigInt.zero;
 }
 
-/// Small icon button for the address input field (scan / paste / address book).
-Widget buildSendIconBtn(BuildContext context, IconData icon) {
-  final button = Container(
-    width: AppSpacing.space12,
-    height: AppSpacing.space12,
-    padding: EdgeInsets.all(AppSpacing.space2),
-    child: Icon(icon, size: 19.0, color: AppColorTokens.of(context).brand),
-  );
-  // Icon-only field action: the tooltip doubles as its spoken label.
-  final String? label;
-  if (icon == Icons.qr_code_scanner) {
-    label = S.of(context).g_key_4;
-  } else if (icon == Icons.paste_outlined) {
-    label = S.of(context).g_key_166;
-  } else if (icon == Icons.menu_book_outlined) {
-    label = S.of(context).g_key_108;
-  } else {
-    label = null;
-  }
-  if (label == null) return button;
-  return Tooltip(message: label, child: button);
+/// Shows both ends of an address on one line; short values stay whole.
+String shortenAddress(String address) => address.length <= 18
+    ? address
+    : '${address.substring(0, 8)}…${address.substring(address.length - 8)}';
+
+/// Fiat value of [amount], or null when the price or amount is unknown.
+String? fiatText(double amount, double coinPrice) {
+  if (coinPrice <= 0 || amount <= 0) return null;
+  final usd = amount * coinPrice;
+  return usd < 0.01 ? '< \$0.01' : '≈ \$${usd.toStringAsFixed(2)}';
 }
 
-/// USD equivalent display below the amount input field.
-///
-/// Returns empty placeholder when price or amount is invalid.
-Widget buildUsdEquivalent(
-  BuildContext context,
-  String amountText,
-  double coinPrice,
-) {
-  final amount = double.tryParse(amountText) ?? 0.0;
-  if (coinPrice <= 0 || amount <= 0) return const SizedBox.shrink();
-  final usd = amount * coinPrice;
-  final usdStr = usd < 0.01 ? '< \$0.01' : '\$${usd.toStringAsFixed(2)}';
-  return Padding(
-    padding: EdgeInsets.only(left: AppSpacing.space8, bottom: 6.0),
-    child: Text(
-      '≈ $usdStr',
-      style: AppTypography.caption.copyWith(
-        color: AppColorTokens.of(context).textSubtitle,
-      ),
-    ),
+/// The coin that pays the network fee: the coin itself, or the chain's native
+/// coin for a token. Null while the native coin is not loaded.
+CoinModel? feeCoinOf(CoinModel coinModel, CoinModel? chainModel) =>
+    coinModel.config.isContract ? chainModel : coinModel;
+
+/// Fee amount with its unit. A fee that is not estimated yet shows as "—",
+/// never as 0; [allowZero] is for chains where a zero fee is a real answer.
+String sendFeeText(
+  CoinModel coinModel,
+  CoinModel? chainModel,
+  BigInt fee, {
+  bool allowZero = false,
+}) {
+  final payer = feeCoinOf(coinModel, chainModel);
+  if (payer == null || (fee == BigInt.zero && !allowZero)) return '—';
+  final amount = toEther(fee.toString(), payer.config.decimals);
+  return '$amount ${coinModel.config.coinType}';
+}
+
+/// Fiat value of the network fee, null when the native price is unknown.
+String? sendFeeFiat(CoinModel coinModel, CoinModel? chainModel, BigInt fee) {
+  final payer = feeCoinOf(coinModel, chainModel);
+  if (payer == null) return null;
+  return fiatText(
+    toEther(fee.toString(), payer.config.decimals).toDouble(),
+    payer.coinPrice,
   );
 }
 
@@ -111,118 +106,20 @@ Future<void> performPasteAddress(
   }
 }
 
-/// Show address picker bottom sheet (address book / scan / paste).
-Future<void> showAddressPickerSheet(
+/// Pick an address from the address book.
+Future<void> performPickAddress(
   BuildContext context, {
-  required CoinModel coinModel,
-  required ValueChanged<String> onAddressSelected,
-  VoidCallback? onScanQR,
+  required String coinType,
+  required TextEditingController controller,
+  required ValueChanged<String> onAddress,
 }) async {
-  void defaultScanQR() async {
-    final scanValue = await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => ScanPage()),
-    );
-    if (!context.mounted) return;
-    if (scanValue != null) {
-      if (tryHandleIdHubScan(scanValue as String)) {
-        if (context.mounted) Navigator.pop(context);
-        return;
-      }
-      onAddressSelected(Eip681.resolveRecipient(scanValue));
-    }
-    if (context.mounted) Navigator.pop(context);
-  }
-
-  final scanAction = onScanQR ?? defaultScanQR;
-  final blueColor = AppColorTokens.of(context).brand;
-  final divider = Divider(height: 0.5, indent: 0, endIndent: 0);
-  final iconSize = AppSpacing.space12;
-
-  Widget buildSheetRow(
-    BuildContext ctx, {
-    required Widget iconWidget,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      child: SizedBox(
-        height: AppTouch.target,
-        width: double.infinity,
-        child: Row(
-          children: [
-            Container(
-              height: iconSize,
-              width: iconSize,
-              margin: EdgeInsets.only(right: 10.0),
-              child: iconWidget,
-            ),
-            Expanded(
-              child: Text(
-                label,
-                style: AppTypography.body.copyWith(color: blueColor),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  final List<Widget> childs = [
-    buildSheetRow(
-      context,
-      iconWidget: Image.asset(
-        'assets/wallet/addressBook.png',
-        color: blueColor,
-        height: iconSize,
-        width: iconSize,
-      ),
-      label: S.of(context).g_key_108,
-      onTap: () async {
-        final value = await Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) =>
-                AddressBookList(coinName: coinModel.config.coinType),
-          ),
-        );
-        if (!context.mounted) return;
-        if (value != null) onAddressSelected(value as String);
-        if (context.mounted) Navigator.pop(context);
-      },
-    ),
-    divider,
-    buildSheetRow(
-      context,
-      iconWidget: Image.asset(
-        'assets/wallet/scan.png',
-        color: blueColor,
-        height: iconSize,
-        width: iconSize,
-      ),
-      label: S.of(context).g_key_4,
-      onTap: scanAction,
-    ),
-    divider,
-    buildSheetRow(
-      context,
-      iconWidget: Icon(Icons.paste_outlined, color: blueColor, size: iconSize),
-      label: S.of(context).g_key_166,
-      onTap: () async {
-        final cd = await Clipboard.getData(Clipboard.kTextPlain);
-        if (!context.mounted) return;
-        if (cd?.text != null && cd!.text != 'null') {
-          onAddressSelected(cd.text!);
-        }
-        if (context.mounted) Navigator.pop(context);
-      },
-    ),
-    divider,
-  ];
-
-  sheetBottom(context, S.of(context).g_key_108, Column(children: childs));
+  final address = await Navigator.push<dynamic>(
+    context,
+    MaterialPageRoute(builder: (_) => AddressBookList(coinName: coinType)),
+  );
+  if (!context.mounted || address is! String) return;
+  controller.text = address;
+  onAddress(address);
 }
 
 /// Recent address quick-select bar above the address input field.
@@ -319,11 +216,7 @@ class _RecentAddressBarState extends State<RecentAddressBar> {
     }
 
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: AppSpacing.space2,
-        left: AppSpacing.space8,
-        right: AppSpacing.space8,
-      ),
+      padding: EdgeInsets.only(bottom: AppSpacing.space4),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(

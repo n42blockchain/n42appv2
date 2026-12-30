@@ -51,6 +51,7 @@ class _IdHubSignPageState extends State<IdHubSignPage> {
   }
 
   Future<void> _load() async {
+    if (_stage != _Stage.loading) setState(() => _stage = _Stage.loading);
     // Anti-phishing: refuse a hub that is not on the allowlist.
     if (!IdHubBindSigner.isHubAllowed(widget.hubUrl)) {
       _fail(S.current.g_ui3_idhub_untrusted_server);
@@ -114,6 +115,7 @@ class _IdHubSignPageState extends State<IdHubSignPage> {
       // Runs through the wallet's existing unlock/biometric gate.
       final signature = await _bridge.signMessage(challenge.message);
       if (signature == null || signature.isEmpty) {
+        if (!mounted) return;
         setState(() => _stage = _Stage.ready);
         return;
       }
@@ -149,133 +151,127 @@ class _IdHubSignPageState extends State<IdHubSignPage> {
             ? S.of(context).g_ui3_idhub_login_request
             : S.of(context).g_ui3_idhub_bind_wallet_title,
       ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: _buildBody(colors),
-        ),
-      ),
+      body: SafeArea(child: _buildBody(colors)),
+      bottomNavigationBar: switch (_stage) {
+        _Stage.ready || _Stage.signing => _buildActions(),
+        _ => null,
+      },
     );
   }
 
   Widget _buildBody(AppColorTokens colors) {
-    switch (_stage) {
-      case _Stage.loading:
-        return Center(child: CircularProgressIndicator(color: colors.brand));
-      case _Stage.error:
-        return _centered(Icons.error_outline, colors.danger, _error, colors);
-      case _Stage.success:
-        return _centered(
-          Icons.check_circle_outline,
-          colors.success,
-          widget.isLogin
-              ? S.of(context).g_ui3_idhub_approved
-              : S.of(context).g_ui3_idhub_bound,
-          colors,
-        );
-      case _Stage.ready:
-      case _Stage.signing:
-        return _buildConfirm(colors);
-    }
-  }
-
-  Widget _buildConfirm(AppColorTokens colors) {
-    final signing = _stage == _Stage.signing;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Request details scroll so a long message or 130% text cannot
-        // overflow; the actions stay pinned at the bottom.
-        Expanded(
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  widget.isLogin
-                      ? S.of(context).g_ui3_idhub_approve_login_prompt
-                      : S.of(context).g_ui3_idhub_bind_prompt,
-                  style: AppTypography.headline.copyWith(
-                    color: colors.textPrimary,
-                  ),
+    final s = S.of(context);
+    return switch (_stage) {
+      _Stage.loading => _buildSkeleton(colors),
+      _Stage.error => AppEmptyState(
+        icon: Icons.error_outline,
+        title: _error,
+        // An untrusted server stays blocked; anything else runs all checks
+        // again from the start.
+        action: IdHubBindSigner.isHubAllowed(widget.hubUrl)
+            ? AppButton(label: s.g_key_retry, expand: false, onPressed: _load)
+            : null,
+      ),
+      _Stage.success => Center(
+        child: Padding(
+          padding: EdgeInsets.all(AppSpacing.space12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.check_circle, color: colors.success, size: 48),
+              SizedBox(height: AppSpacing.space8),
+              Text(
+                widget.isLogin ? s.g_ui3_idhub_approved : s.g_ui3_idhub_bound,
+                textAlign: TextAlign.center,
+                style: AppTypography.headline.copyWith(
+                  color: colors.textPrimary,
                 ),
-                const SizedBox(height: 24),
-                _row(
-                  S.of(context).g_ui3_idhub_request,
-                  widget.isLogin
-                      ? S.of(context).g_ui3_idhub_sign_in
-                      : S.of(context).g_ui3_idhub_bind_wallet,
-                  colors,
-                ),
-                _row(S.of(context).g_key_6, _short(_address ?? ''), colors),
-                _row(S.of(context).g_ui3_idhub_server, _hubHost, colors),
-                const SizedBox(height: 16),
-                Text(
-                  S.of(context).g_ui_message,
-                  style: AppTypography.caption.copyWith(
-                    color: colors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: colors.bgSurface,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    _message,
-                    style: AppTypography.body.copyWith(
-                      color: colors.textPrimary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 12),
-        ElevatedButton(
-          onPressed: signing ? null : _confirm,
-          child: signing
-              ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : Text(
-                  widget.isLogin
-                      ? S.of(context).g_key_aa_approve
-                      : S.of(context).g_ui3_idhub_bind,
+      ),
+      _Stage.ready || _Stage.signing => _buildDetails(colors),
+    };
+  }
+
+  /// Server first: it is what tells a real request from a phishing one.
+  Widget _buildDetails(AppColorTokens colors) {
+    final s = S.of(context);
+    return ListView(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      children: [
+        AppCard(
+          padding: EdgeInsets.all(AppSpacing.space8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _label(s.g_ui3_idhub_server, colors),
+              Text(
+                _hubHost,
+                style: AppTypography.titleLg.copyWith(
+                  color: colors.textPrimary,
+                  fontWeight: FontWeight.w600,
                 ),
+              ),
+              SizedBox(height: AppSpacing.space4),
+              Text(
+                widget.isLogin
+                    ? s.g_ui3_idhub_approve_login_prompt
+                    : s.g_ui3_idhub_bind_prompt,
+                style: AppTypography.bodySm.copyWith(color: colors.textPrimary),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 12),
-        TextButton(
-          onPressed: signing ? null : () => Navigator.of(context).maybePop(),
-          child: Text(
-            S.of(context).g_key_79,
-            style: AppTypography.body.copyWith(color: colors.textSecondary),
+        SizedBox(height: AppSpacing.space6),
+        AppCard(
+          padding: EdgeInsets.all(AppSpacing.space8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _label(s.g_ui3_idhub_request, colors),
+              _value(
+                widget.isLogin
+                    ? s.g_ui3_idhub_sign_in
+                    : s.g_ui3_idhub_bind_wallet,
+                colors,
+              ),
+              SizedBox(height: AppSpacing.space8),
+              _label(s.g_key_6, colors),
+              _value(_address ?? '—', colors),
+              SizedBox(height: AppSpacing.space8),
+              _label(s.g_ui_message, colors),
+              _value(_message, colors),
+            ],
           ),
         ),
       ],
     );
   }
 
-  Widget _row(String label, String value, AppColorTokens colors) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+  Widget _buildActions() {
+    final s = S.of(context);
+    final signing = _stage == _Stage.signing;
+    return SafeArea(
+      minimum: EdgeInsets.all(AppSpacing.space8),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: AppTypography.body.copyWith(color: colors.textSecondary),
+          Expanded(
+            child: AppButton(
+              label: s.g_key_79,
+              variant: AppButtonVariant.secondary,
+              onPressed: signing
+                  ? null
+                  : () => Navigator.of(context).maybePop(),
+            ),
           ),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.right,
-              style: AppTypography.body.copyWith(color: colors.textPrimary),
+          SizedBox(width: AppSpacing.space6),
+          Expanded(
+            child: AppButton(
+              label: widget.isLogin ? s.g_key_aa_approve : s.g_ui3_idhub_bind,
+              loading: signing,
+              onPressed: signing ? null : _confirm,
             ),
           ),
         ],
@@ -283,30 +279,49 @@ class _IdHubSignPageState extends State<IdHubSignPage> {
     );
   }
 
-  Widget _centered(
-    IconData icon,
-    Color color,
-    String text,
-    AppColorTokens colors,
-  ) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+  Widget _buildSkeleton(AppColorTokens colors) {
+    Widget bar(double width, double height) => Container(
+      width: width,
+      height: height,
+      margin: EdgeInsets.symmetric(vertical: AppSpacing.space2),
+      decoration: BoxDecoration(
+        color: colors.disabledBg,
+        borderRadius: AppRadius.brSm,
+      ),
+    );
+    return Semantics(
+      label: S.of(context).g_key_106,
+      child: ListView(
+        padding: EdgeInsets.all(AppSpacing.space8),
         children: [
-          Icon(icon, color: color, size: 48),
-          const SizedBox(height: 16),
-          Text(
-            text,
-            textAlign: TextAlign.center,
-            style: AppTypography.body.copyWith(color: colors.textPrimary),
-          ),
+          for (final widths in const [
+            [60.0, 180.0],
+            [60.0, 120.0, 280.0, 240.0],
+          ]) ...[
+            AppCard(
+              padding: EdgeInsets.all(AppSpacing.space8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [for (final width in widths) bar(width, 14)],
+              ),
+            ),
+            SizedBox(height: AppSpacing.space6),
+          ],
         ],
       ),
     );
   }
 
-  String _short(String addr) {
-    if (addr.length <= 14) return addr;
-    return '${addr.substring(0, 8)}...${addr.substring(addr.length - 6)}';
-  }
+  Widget _label(String text, AppColorTokens colors) => Padding(
+    padding: EdgeInsets.only(bottom: AppSpacing.space2),
+    child: Text(
+      text,
+      style: AppTypography.footnote.copyWith(color: colors.textSecondary),
+    ),
+  );
+
+  Widget _value(String text, AppColorTokens colors) => Text(
+    text,
+    style: AppTypography.bodySm.copyWith(color: colors.textPrimary),
+  );
 }

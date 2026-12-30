@@ -2,7 +2,6 @@ import 'package:n42_wallet/shared/utils/in_app_browser.dart';
 import 'package:n42_wallet/features/news/api/news_api.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/widgets/app_home_top_bar.dart';
-import 'package:n42_wallet/features/widgets/base_list.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:flutter/material.dart';
 
@@ -17,6 +16,33 @@ class NewsPage extends StatefulWidget {
 
 class _NewsPageState extends State<NewsPage> {
   final NewsApi _newsApi = NewsApi();
+  List<dynamic> _items = const [];
+  bool _loading = true;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (_failed) {
+      setState(() {
+        _loading = true;
+        _failed = false;
+      });
+    }
+    // The API keeps the merged feed (at most 120 items) in memory, so there is
+    // nothing to gain from paging it again here.
+    final data = await _newsApi.newsList(skip: 0, limit: 120);
+    if (!mounted) return;
+    setState(() {
+      _failed = data['code'] != 200;
+      if (!_failed) _items = data['data'] as List<dynamic>;
+      _loading = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,41 +57,54 @@ class _NewsPageState extends State<NewsPage> {
             onLeftImageUri: "assets/img/menu.png",
           ),
           Expanded(
-            child: BaseList(
-              buildItem:
-                  (BuildContext context, List<dynamic> results, int index) {
-                    final Map<String, dynamic> item = results[index];
-                    final dateTimeSte = _parsePubDate(item["pubDate"]);
-                    final link = item["link"] as String? ?? '';
-                    return _buildItem(
-                      item["title"] as String? ?? '',
-                      item["image"] as String? ?? '',
-                      dateTimeSte,
-                      onTap: link.isNotEmpty
-                          ? () {
-                              InAppBrowser.open(context, link);
-                            }
-                          : null,
-                    );
-                  },
-              getData: (int page, int pageSize) async {
-                final data = await _newsApi.newsList(
-                  skip: page,
-                  limit: pageSize,
-                );
-                if (data["code"] == 200) {
-                  return data["data"];
-                }
-                return [];
-              },
-              firstRefresh: true,
-              pageIndex: 0,
-              pageSize: 20,
-              mainAxisSpacing: AppSpacing.space8,
-            ),
+            child: _loading
+                ? const _NewsSkeleton()
+                : RefreshIndicator(onRefresh: _load, child: _buildList()),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildList() {
+    if (_items.isEmpty) {
+      final s = S.of(context);
+      return CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: AppEmptyState(
+              icon: _failed ? Icons.cloud_off_outlined : Icons.article_outlined,
+              title: _failed ? s.g_key_5 : s.g_news_empty,
+              message: _failed ? s.g_iap_check_network : null,
+              action: AppButton(
+                label: s.g_key_retry,
+                variant: AppButtonVariant.secondary,
+                expand: false,
+                onPressed: _load,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+    return ListView.builder(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.only(bottom: AppSpacing.space16),
+      itemCount: _items.length,
+      itemBuilder: (context, index) {
+        final item = _items[index] as Map<String, dynamic>;
+        final link = item["link"] as String? ?? '';
+        return _buildItem(
+          item["title"] as String? ?? '',
+          item["image"] as String? ?? '',
+          _parsePubDate(item["pubDate"]),
+          onTap: link.isNotEmpty
+              ? () => InAppBrowser.open(context, link)
+              : null,
+        );
+      },
     );
   }
 
@@ -83,64 +122,94 @@ class _NewsPageState extends State<NewsPage> {
     String time, {
     GestureTapCallback? onTap,
   }) {
-    final gap = AppSpacing.space8;
-    final radius = AppRadius.brMd;
-
-    // Card fill on the Material so the InkWell press is visible (the bare
-    // GestureDetector gave no feedback).
-    return Padding(
-      padding: EdgeInsets.only(bottom: gap, left: gap, right: gap),
-      child: Material(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: radius,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: radius,
-          child: Padding(
-            padding: EdgeInsets.all(gap),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: AppTypography.body.copyWith(
-                          color: AppColorTokens.of(context).textItem,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      SizedBox(height: AppSpacing.space4),
-                      Text(
-                        time,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.captionSm.copyWith(
-                          color: AppColorTokens.of(context).textSubtitle,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(width: gap),
-                if (imageUrl.isNotEmpty)
-                  Container(
-                    height: 54.0,
-                    width: 80.0,
-                    clipBehavior: Clip.hardEdge,
-                    decoration: BoxDecoration(borderRadius: radius),
-                    child: ImageNetWork(
-                      key: ValueKey(imageUrl),
-                      imageUrl: imageUrl,
-                      fit: BoxFit.cover,
-                      placeholder: "assets/img/default_img.png",
-                    ),
-                  ),
-              ],
+    final c = AppColorTokens.of(context);
+    return InkWell(
+      onTap: onTap,
+      child: _NewsRow(
+        text: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.headline.copyWith(color: c.textPrimary),
             ),
-          ),
+            SizedBox(height: AppSpacing.space2),
+            Text(
+              time,
+              style: AppTypography.footnote.copyWith(color: c.textSecondary),
+            ),
+          ],
         ),
+        image: imageUrl.isEmpty
+            ? null
+            : ImageNetWork(
+                key: ValueKey(imageUrl),
+                imageUrl: imageUrl,
+                // The size also bounds the decoded bitmap.
+                width: _NewsRow.imageSize.width,
+                height: _NewsRow.imageSize.height,
+                fit: BoxFit.cover,
+                placeholder: "assets/img/default_img.png",
+              ),
+      ),
+    );
+  }
+}
+
+class _NewsRow extends StatelessWidget {
+  const _NewsRow({required this.text, this.image});
+
+  static const imageSize = Size(96, 72);
+
+  final Widget text;
+  final Widget? image;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.symmetric(
+      horizontal: AppSpacing.space8,
+      vertical: AppSpacing.space6,
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(child: text),
+        if (image != null) ...[
+          SizedBox(width: AppSpacing.space6),
+          ClipRRect(
+            borderRadius: AppRadius.brMd,
+            child: SizedBox.fromSize(size: imageSize, child: image),
+          ),
+        ],
+      ],
+    ),
+  );
+}
+
+/// Static rows with the shape of [_NewsRow].
+class _NewsSkeleton extends StatelessWidget {
+  const _NewsSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final fill = AppColorTokens.of(context).disabledBg;
+    Widget bar(double width) => Container(
+      width: width,
+      height: 14,
+      margin: EdgeInsets.only(bottom: AppSpacing.space4),
+      decoration: BoxDecoration(color: fill, borderRadius: AppRadius.brPill),
+    );
+    return ListView.builder(
+      padding: EdgeInsets.zero,
+      itemCount: 8,
+      itemBuilder: (_, _) => _NewsRow(
+        text: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [bar(double.infinity), bar(160), bar(96)],
+        ),
+        image: ColoredBox(color: fill),
       ),
     );
   }

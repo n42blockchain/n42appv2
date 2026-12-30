@@ -98,7 +98,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "[# Ŗéṁöṽé çüšťöṁ ñéťŵöŗķ ${value}? Ɓàĺàñçéš öñ ťĥìš ñéťŵöŗķ ŵìĺĺ ñö ĺöñĝéŗ ƀé šĥöŵñ. Ýöüŗ àššéťš öñ çĥàìñ àŗé ñöť àƒƒéçťéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]";
 
   static String m31(max) =>
-      "[# Méṁö ìš ťöö ĺöñĝ. Ĺìṁìť ${max} ƀýťéš (à Çĥìñéšé çĥàŗàçťéŗ üšéš 3). ~~~~~~~~~~~~~~~~~~~~~#]";
+      "[# Ṁéṁö ìš ťöö ĺöñĝ: àť ṁöšť ${max} ƀýťéš (à Çĥìñéšé çĥàŗàçťéŗ çöüñťš àš 3). ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]";
 
   static String m32(value) => "[# Éšť. ĝàš: ~${value} üñìťš ~~~~~~~~#]";
 
@@ -126,7 +126,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "[# {count, plural, =1{1 new token detected} öťĥéŗ{${count} ñéŵ ťöķéñš ðéťéçťéð}} — ťàƥ ťö ŗéṽìéŵ ~~~~~~~~~~~~~~~~~~~~~~#]";
 
   static String m42(symbol, amount) =>
-      "[# Šéñðìñĝ ${symbol} ñééðš àť ĺéàšť ${amount} ŤÖÑ ìñ ťĥìš ŵàĺĺéť ƒöŗ ñéťŵöŗķ ƒééš. Üñüšéð ŤÖÑ ìš ŗéƒüñðéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]";
+      "[# Šéñðìñĝ ${symbol} ñééðš àť ĺéàšť ${amount} ŤÖÑ ìñ ťĥìš ŵàĺĺéť ƒöŗ ñéťŵöŗķ ƒééš. Üñüšéð ŤÖÑ ìš ŗéƒüñðéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]";
 
   static String m43(value) => "[# Ñö ${value} çĥàìñ àððéð. ~~~~~~~~#]";
 
@@ -374,40 +374,40 @@ class MessageLookup extends MessageLookupByLibrary {
       "[# Çĥéçķ àĝàìñ ŵìťĥ à ðìƒƒéŗéñť ŖƤÇ ĥöšť. ~~~~~~~~~~~~~~~~~~~#]",
     ),
     "falcon_broadcast": MessageLookupByLibrary.simpleMessage(
-      "[# Broadcast signed transfer ~~~#]",
+      "[# Ɓŗöàðçàšť šìĝñéð ťŗàñšƒéŗ ~~~~~~~~~~~~#]",
     ),
     "falcon_challenge": MessageLookupByLibrary.simpleMessage(
-      "[# New challenge (5 min) ~~~#]",
+      "[# Ñéŵ çĥàĺĺéñĝé (5 ṁìñ) ~~~~~~~~~~#]",
     ),
     "falcon_check_network": MessageLookupByLibrary.simpleMessage(
-      "[# Check network support ~~~#]",
+      "[# Çĥéçķ ñéťŵöŗķ šüƥƥöŗť ~~~~~~~~~~#]",
     ),
     "falcon_consumed": MessageLookupByLibrary.simpleMessage(
       "[# Ñöñçé üšéð. Ŗéçöŗð çĺéàŗéð. Ṽéŗìƒý ƥàýṁéñť ƀéƒöŗé ƥàýìñĝ àĝàìñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
     ),
     "falcon_invalid": MessageLookupByLibrary.simpleMessage(
-      "[# Invalid or expired proof or signature ~~~#]",
+      "[# Ìñṽàĺìð öŗ éẋƥìŗéð ƥŗööƒ öŗ šìĝñàťüŗé ~~~~~~~~~~~~~~~~~~#]",
     ),
     "falcon_limits": MessageLookupByLibrary.simpleMessage(
       "[# Öñĺý üšé Ƒàĺçöñ-éñàƀĺéð Ñ42. Ƒüñðš šéñť ĥéŗé öñ öťĥéŗ çĥàìñš ṁàý ƀé ĺöšť. Ñö ƥéŗšöñàĺ_šìĝñ, ÉÌƤ-712 öŗ ƥéŗṁìť. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
     ),
     "falcon_proof": MessageLookupByLibrary.simpleMessage(
-      "[# Address proof ~~~#]",
+      "[# Àððŗéšš ƥŗööƒ ~~~~~~#]",
     ),
     "falcon_replay": MessageLookupByLibrary.simpleMessage(
       "[# Ŗéšéñð ìðéñťìçàĺ šìĝñéð ťŗàñšàçťìöñ ~~~~~~~~~~~~~~~~~#]",
     ),
     "falcon_sign_challenge": MessageLookupByLibrary.simpleMessage(
-      "[# Sign challenge ~~~#]",
+      "[# Šìĝñ çĥàĺĺéñĝé ~~~~~~~#]",
     ),
     "falcon_verified": MessageLookupByLibrary.simpleMessage(
-      "[# Signature verified ~~~#]",
+      "[# Šìĝñàťüŗé ṽéŗìƒìéð ~~~~~~~~~#]",
     ),
     "falcon_verify_proof": MessageLookupByLibrary.simpleMessage(
-      "[# Verify address proof ~~~#]",
+      "[# Ṽéŗìƒý àððŗéšš ƥŗööƒ ~~~~~~~~~~#]",
     ),
     "falcon_verify_transfer": MessageLookupByLibrary.simpleMessage(
-      "[# Verify signed transfer ~~~#]",
+      "[# Ṽéŗìƒý šìĝñéð ťŗàñšƒéŗ ~~~~~~~~~~~#]",
     ),
     "file": MessageLookupByLibrary.simpleMessage("[# Ƒìĺé ~~#]"),
     "g_a11y_add_path": MessageLookupByLibrary.simpleMessage(
@@ -2331,10 +2331,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "[# Ðö ñöť šàṽé ťö àñý ṁàìĺƀöẋ, ñöťéƥàð, ñéťŵöŗķ ðìšķ öŗ çĥàť šöƒťŵàŗé ťĥàť ìšñ\'ť šéçüŗé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "[# Ƥĺéàšé üšé ñéťŵöŗķ ťŗàñšṁìššìöñ ~~~~~~~~~~~~~~~#]",
+      "[# Ðö ñöť šéñð ìť öṽéŗ ťĥé ñéťŵöŗķ ~~~~~~~~~~~~~~~#]",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "[# Ƥĺéàšé ƀé šüŗé ťö ťŗàñšṁìť ìť ťĥŗöüĝĥ ñéťŵöŗķ ťööĺš, Öñçé ĥàçķéŗš öƀťàìñ ìť, ìť ŵìĺĺ çàüšé ìŗŗéƥàŗàƀĺé éçöñöṁìç ĺöššéš ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
+      "[# Ñéṽéŗ šéñð ìť ťĥŗöüĝĥ ñéťŵöŗķ ťööĺš. Ìƒ ĥàçķéŗš öƀťàìñ ìť, ťĥé ĺöšš çàññöť ƀé ŗéçöṽéŗéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage(
       "[# Üšé ťööĺš ťö šàṽé ~~~~~~~~#]",
@@ -3021,7 +3021,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_ton_jetton_fee_needed": m42,
     "g_key_ton_recipient_is_jetton_wallet":
         MessageLookupByLibrary.simpleMessage(
-          "[# Ťĥìš àððŗéšš ìš à Ĵéťťöñ ŵàĺĺéť çöñťŗàçť. Ťöķéñš šéñť ĥéŗé çàññöť ƀé ŗéçöṽéŗéð. Éñťéŗ ťĥé ŗéçìƥìéñť\'š ŤÖÑ ŵàĺĺéť àððŗéšš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
+          "[# Ťĥìš àððŗéšš ìš à ťöķéñ (ĵéťťöñ) ŵàĺĺéť çöñťŗàçť, ñöť à ŤÖÑ ŵàĺĺéť. Ťöķéñš šéñť ťö ìť çàññöť ƀé ŗéçöṽéŗéð. Éñťéŗ ťĥé ŗéçìƥìéñť\'š ŤÖÑ ŵàĺĺéť àððŗéšš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#]",
         ),
     "g_key_tran_1": MessageLookupByLibrary.simpleMessage(
       "[# Ťŗàñšàçťìöñ ĥìšťöŗý ~~~~~~~~~#]",
@@ -3738,7 +3738,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "[# Šüšƥìçìöüš ÜŖĹ: ~~~~~~~#]",
     ),
     "g_pnl_add_trade": MessageLookupByLibrary.simpleMessage(
-      "[# Àðð Ťŗàðé ~~~~#]",
+      "[# Ŗéçöŗð ĥöĺðìñĝ ~~~~~~~#]",
     ),
     "g_pnl_avg_cost": MessageLookupByLibrary.simpleMessage(
       "[# Àṽĝ Çöšť ~~~~#]",

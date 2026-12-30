@@ -47,6 +47,45 @@ void main() {
     addTearDown(app.globalProviderContainer.dispose);
   });
 
+  Future<void> mountCoinList(
+    WidgetTester tester, {
+    required WalletActionProvider wallet,
+    required ValueNotifier<String> query,
+    double threshold = 0,
+    VoidCallback? onShowAll,
+    bool settle = true,
+  }) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      wrapForTest(
+        CustomScrollView(
+          slivers: [
+            WalletCoinListSliver(
+              waValue: wallet,
+              smallAssetsThreshold: threshold,
+              searchQuery: query,
+              discoveredTokens: const [],
+              onDiscoveryDismiss: () {},
+              onDiscoveryAdded: () {},
+              onShowAllTap: onShowAll ?? () {},
+              coinItemBuilder: (coin, key, group) => Text(
+                '$key:${coin.coin['miniName']}:$group',
+                key: ValueKey(key),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (settle) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump();
+    }
+  }
+
   testWidgets('measure compact home at standard phone width', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -101,10 +140,14 @@ void main() {
     );
     expect(find.text(r'$2,500'), findsOneWidget);
     expect(find.text('-1.24%'), findsOneWidget);
-    for (final label in ['ETH', r'$3,125.00']) {
+    // V4: symbol and fiat value lead the row, quote and quantity support them.
+    for (final (label, weight) in [
+      ('ETH', FontWeight.w600),
+      (r'$3,125.00', FontWeight.w500),
+    ]) {
       final style = tester.widget<Text>(find.text(label)).style!;
-      expect(style.fontSize, 15);
-      expect(style.fontWeight, FontWeight.w400);
+      expect(style.fontSize, 17);
+      expect(style.fontWeight, weight);
     }
     expect(tester.widget<Text>(find.text('1.25 ETH')).style!.fontSize, 13);
   });
@@ -240,6 +283,63 @@ void main() {
     expect(coin.isPinned, isFalse);
     expect(wap.walletInfo.pinnedCoins, isEmpty);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('only rows near the viewport are built', (tester) async {
+    final wallet = WalletActionProvider()
+      ..coinList = [for (var i = 0; i < 200; i++) sampleCoin()];
+    final query = ValueNotifier('');
+    addTearDown(wallet.dispose);
+    addTearDown(query.dispose);
+    await mountCoinList(tester, wallet: wallet, query: query);
+    final built = find.textContaining(':ETH:', skipOffstage: false);
+    expect(built.evaluate().length, inExclusiveRange(0, 100));
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('c199')),
+      600,
+      maxScrolls: 100,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('fiat value stays whole on a phone at 130% text', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      wrapForTest(
+        WalletCoinItem(
+          coinInfo: sampleCoin()..value = 78875,
+          itemKey: 'scaled',
+          group: 'test',
+        ),
+        textScaler: const TextScaler.linear(1.3),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final value = find.text(r'$78,875.00');
+    expect(tester.widget<Text>(value).overflow, isNull);
+    expect(
+      find.ancestor(of: value, matching: find.byType(FittedBox)),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('total shows a dash, not zero, without any quote', (
+    tester,
+  ) async {
+    await tester.pumpWidget(wrapForTest(const WalletBoard(accountPrice: 0)));
+    await tester.pumpAndSettle();
+    expect(find.text('—'), findsOneWidget);
+    expect(find.text(r'$0.00'), findsNothing);
+    await tester.pumpWidget(
+      wrapForTest(
+        WalletBoard(accountPrice: 0, priceLastUpdated: DateTime.now()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(r'$0.00'), findsOneWidget);
   });
 
   for (final editable in [false, true]) {
@@ -444,45 +544,6 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
-
-  Future<void> mountCoinList(
-    WidgetTester tester, {
-    required WalletActionProvider wallet,
-    required ValueNotifier<String> query,
-    double threshold = 0,
-    VoidCallback? onShowAll,
-    bool settle = true,
-  }) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      wrapForTest(
-        CustomScrollView(
-          slivers: [
-            WalletCoinListSliver(
-              waValue: wallet,
-              smallAssetsThreshold: threshold,
-              searchQuery: query,
-              discoveredTokens: const [],
-              onDiscoveryDismiss: () {},
-              onDiscoveryAdded: () {},
-              onShowAllTap: onShowAll ?? () {},
-              coinItemBuilder: (coin, key, group) => Text(
-                '$key:${coin.coin['miniName']}:$group',
-                key: ValueKey(key),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (settle) {
-      await tester.pumpAndSettle();
-    } else {
-      await tester.pump();
-    }
-  }
 
   testWidgets('coin list search normalizes input and updates in place', (
     tester,

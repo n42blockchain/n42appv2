@@ -1,7 +1,6 @@
 import 'package:n42_wallet/features/mining_v1/pages/full_node_page.dart';
 import 'package:n42_wallet/features/mining_v1/widgets/ast_mining_board.dart';
 import 'package:n42_wallet/core/utils/event_bus.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
@@ -77,7 +76,7 @@ class _SelectMiningPlansState extends State<SelectMiningPlans> {
                             if (currentPage > 0) {
                               _controller.animateToPage(
                                 currentPage - 1,
-                                duration: const Duration(milliseconds: 500),
+                                duration: AppMotion.slow,
                                 curve: Curves.easeInOut,
                               );
                             }
@@ -88,10 +87,7 @@ class _SelectMiningPlansState extends State<SelectMiningPlans> {
                             fit: BoxFit.cover,
                             color: currentPage > 0
                                 ? AppColorTokens.of(context).textPrimary
-                                : AppColorTokens.resolve(
-                                    context,
-                                    AppThemeKeys.ff888888.name,
-                                  ),
+                                : AppColorTokens.of(context).textSecondary,
                           ),
                         ),
                         SizedBox(width: AppSpacing.space12),
@@ -101,7 +97,7 @@ class _SelectMiningPlansState extends State<SelectMiningPlans> {
                             if (currentPage < depositsList.length - 1) {
                               _controller.animateToPage(
                                 currentPage + 1,
-                                duration: const Duration(milliseconds: 500),
+                                duration: AppMotion.slow,
                                 curve: Curves.easeInOut,
                               );
                             }
@@ -112,10 +108,7 @@ class _SelectMiningPlansState extends State<SelectMiningPlans> {
                             fit: BoxFit.cover,
                             color: currentPage < depositsList.length - 1
                                 ? AppColorTokens.of(context).textPrimary
-                                : AppColorTokens.resolve(
-                                    context,
-                                    AppThemeKeys.ff888888.name,
-                                  ),
+                                : AppColorTokens.of(context).textSecondary,
                           ),
                         ),
                       ],

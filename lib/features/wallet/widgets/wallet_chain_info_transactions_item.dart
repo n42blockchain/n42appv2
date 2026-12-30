@@ -2,7 +2,6 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/security/address_label_service.dart';
 import 'package:n42_wallet/features/wallet/api/chain_data_enhanced_api.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/btc_transaction_recode_model.dart';
@@ -37,9 +36,12 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
 
   bool get _isBtcType => type == 0;
 
+  CoinConfigView get _config =>
+      CoinConfigView(transactionModel.coin as Map<String, dynamic>);
+
   String get _amountLabel =>
-      '${toEther(transactionModel.price.toString(), transactionModel.coin['decimals'] ?? 0)} '
-      '${transactionModel.coin['unit'].toString().toUpperCase()}';
+      '${toEther(transactionModel.price.toString(), _config.decimals)} '
+      '${_config.unit.toUpperCase()}';
 
   bool _isOutgoing() {
     if (_isBtcType) {
@@ -61,10 +63,6 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
       return isOut ? tx.outputAddressStrValue : tx.inputAddressStrValue;
     }
     return isOut ? transactionModel.to1 : transactionModel.from1;
-  }
-
-  String _errorIcon() {
-    return _isBtcType ? "assets/img/remind.png" : "assets/img/error.png";
   }
 
   bool get _isMempoolTx => transactionModel is MempoolTxItem;
@@ -99,44 +97,143 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
     if (_isMempoolTx) return _buildMempoolTxCard(context);
 
     final isOut = _isOutgoing();
+    final counterparty = _counterpartyAddress(isOut);
+    final message = _isBtcType ? '' : '${transactionModel.message ?? ''}';
+    final secondary = _secondaryStyle(context);
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: AppSpacing.space8),
-      child: AppCard(
-        padding: EdgeInsets.symmetric(
-          vertical: AppSpacing.space8,
-          horizontal: AppSpacing.space8,
+    return _card(
+      context,
+      isOut: isOut,
+      onTap: () => _onItemTap(context),
+      children: [
+        _spread([
+          Text(
+            isOut ? S.of(context).g_key_t_4 : S.of(context).g_key_t_5,
+            style: AppTypography.headline.copyWith(
+              color: AppColorTokens.of(context).textPrimary,
+            ),
+          ),
+          // The sign repeats the direction, so it never rests on the icon
+          // alone. The amount wraps rather than being cut.
+          Text(
+            transactionModel.price.toString() == '0'
+                ? _amountLabel
+                : '${isOut ? '−' : '+'}$_amountLabel',
+            textAlign: TextAlign.end,
+            style: AppTypography.headline.copyWith(
+              color: AppColorTokens.of(context).textPrimary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ]),
+        SizedBox(height: AppSpacing.space2),
+        _spread([
+          EnsAddressText(
+            address: counterparty,
+            coinType: _coinTypeForEns,
+            style: secondary,
+          ),
+          Text(transactionModel.getTxTimeStr(), style: secondary),
+        ]),
+        SizedBox(height: AppSpacing.space2),
+        Wrap(
+          spacing: AppSpacing.space4,
+          runSpacing: AppSpacing.space2,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            // Settled rows are the norm and stay quiet; the rest stand out.
+            if (transactionModel.state == 1)
+              Text(_statusText, style: secondary)
+            else if (_statusText.isNotEmpty)
+              AppBadge(
+                label: _statusText,
+                tone: _statusTone,
+                icon: _statusIcon,
+              ),
+            ?_buildAddressLabel(counterparty),
+          ],
         ),
-        onTap: () => _onItemTap(context),
-        child: Column(
+        if (message.isNotEmpty) ...[
+          SizedBox(height: AppSpacing.space2),
+          Text(
+            message,
+            style: secondary,
+            overflow: TextOverflow.ellipsis,
+            maxLines: 2,
+          ),
+        ],
+        if (transactionModel.state == 2 &&
+            '${transactionModel.errorMessage}'.isNotEmpty) ...[
+          SizedBox(height: AppSpacing.space2),
+          Text(
+            '${transactionModel.errorMessage}',
+            style: secondary.copyWith(
+              color: _readable(
+                context,
+                AppColorTokens.of(context).danger,
+                AppColorTokens.of(context).bgSurface,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  IconData get _statusIcon => switch (transactionModel.state) {
+    2 => Icons.close_rounded,
+    _ => Icons.schedule_rounded,
+  };
+
+  TextStyle _secondaryStyle(BuildContext context) => AppTypography.footnote
+      .copyWith(color: AppColorTokens.of(context).textSecondary);
+
+  /// Two values at the row's ends; the second drops to its own line when they
+  /// do not fit, for example at large text sizes.
+  Widget _spread(List<Widget> children) => Wrap(
+    alignment: WrapAlignment.spaceBetween,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: AppSpacing.space4,
+    runSpacing: AppSpacing.space2,
+    children: children,
+  );
+
+  Widget _card(
+    BuildContext context, {
+    required bool isOut,
+    required List<Widget> children,
+    VoidCallback? onTap,
+  }) {
+    final c = AppColorTokens.of(context);
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.space4),
+      child: AppCard(
+        onTap: onTap,
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 时间 + 箭头
-            _buildTimeRow(context),
-            Divider(
-              height: 10.0,
-              color: AppColorTokens.of(context).brandSubtle,
-            ),
-            // 方向图标 + 地址
-            _buildDirectionRow(context, isOut),
-            SizedBox(height: AppSpacing.space4),
-            // 消息（仅非 BTC 类型）
-            if (!_isBtcType && (transactionModel.message ?? "") != "") ...[
-              Text(
-                '${transactionModel.message}',
-                style: AppTypography.bodySm.copyWith(
-                  color: AppColorTokens.of(context).textSubtitle,
-                ),
-                textAlign: TextAlign.left,
-                overflow: TextOverflow.ellipsis,
-                maxLines: 2,
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: c.disabledBg,
+                shape: BoxShape.circle,
               ),
-              SizedBox(height: AppSpacing.space4),
-            ],
-            // 金额 + 状态
-            _buildAmountRow(context),
-            // 错误状态
-            _buildErrorSection(context),
+              child: Icon(
+                isOut
+                    ? Icons.arrow_upward_rounded
+                    : Icons.arrow_downward_rounded,
+                size: 20,
+                color: c.textPrimary,
+              ),
+            ),
+            SizedBox(width: AppSpacing.space6),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
+            ),
           ],
         ),
       ),
@@ -148,144 +245,6 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
       AppContrast.ensure(color, [
         background,
       ], darken: Theme.of(context).brightness != Brightness.dark);
-
-  /// [color] as text on a [tint] layered over the card surface.
-  Color _readableOnTint(BuildContext context, Color color, Color tint) =>
-      _readable(
-        context,
-        color,
-        Color.alphaBlend(tint, AppColorTokens.of(context).bgSurface),
-      );
-
-  Widget _buildTimeRow(BuildContext context) {
-    return Row(
-      children: [
-        Text(
-          transactionModel.getTxTimeStr(),
-          style: AppTypography.bodySm.copyWith(
-            color: AppColorTokens.of(context).textSubtitle,
-          ),
-        ),
-        const Spacer(),
-        Icon(
-          Icons.arrow_forward_ios_sharp,
-          size: 20,
-          color: AppColorTokens.of(context).textPrimary,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDirectionRow(BuildContext context, bool isOut) {
-    return Row(
-      children: [
-        Container(
-          width: 40.0,
-          height: 40.0,
-          decoration: BoxDecoration(
-            color: AppColorTokens.of(context).info.withAlpha(24),
-            borderRadius: AppRadius.brPill,
-          ),
-          margin: EdgeInsets.only(right: AppSpacing.space4),
-          child: Icon(
-            isOut ? Icons.arrow_upward : Icons.arrow_downward,
-            color: AppColorTokens.of(context).info,
-          ),
-        ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                isOut ? S.of(context).g_key_t_4 : S.of(context).g_key_t_5,
-                // Raw system green is about 2.2:1 on the card.
-                style: AppTypography.bodyStrong.copyWith(
-                  color: _readable(
-                    context,
-                    AppColorTokens.resolve(
-                      context,
-                      isOut
-                          ? AppThemeKeys.errorTextColor.name
-                          : AppThemeKeys.rightTextColor.name,
-                    ),
-                    AppColorTokens.of(context).bgSurface,
-                  ),
-                ),
-              ),
-              EnsAddressText(
-                address: _counterpartyAddress(isOut),
-                coinType: _coinTypeForEns,
-                style: AppTypography.bodySm.copyWith(
-                  color: AppColorTokens.of(context).textItem,
-                ),
-              ),
-              _buildAddressLabel(context, _counterpartyAddress(isOut)),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildAmountRow(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Text(
-            _amountLabel,
-            style: AppTypography.bodySm.copyWith(
-              color: AppColorTokens.of(context).textPrimary,
-            ),
-          ),
-        ),
-        AppBadge(label: _statusText, tone: _statusTone),
-      ],
-    );
-  }
-
-  Widget _buildErrorSection(BuildContext context) {
-    return Visibility(
-      visible: transactionModel.state == 2,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Divider(height: 10.0, indent: 0, endIndent: 0),
-          Container(
-            padding: EdgeInsets.all(AppSpacing.space4),
-            alignment: Alignment.centerLeft,
-            decoration: BoxDecoration(
-              borderRadius: AppRadius.brMd,
-              color: AppColorTokens.of(context).dangerBg,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Image.asset(
-                  _errorIcon(),
-                  width: AppSpacing.space8,
-                  height: AppSpacing.space8,
-                ),
-                SizedBox(width: AppSpacing.space2),
-                Expanded(
-                  child: Text(
-                    transactionModel.errorMessage,
-                    style: AppTypography.caption.copyWith(
-                      color: _readableOnTint(
-                        context,
-                        AppColorTokens.of(context).danger,
-                        AppColorTokens.of(context).dangerBg,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Future<void> _pushAndCallback(BuildContext context, Widget page) async {
     final r = await Navigator.push(
@@ -325,7 +284,7 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
           to: transactionModel.to1,
           txHash: transactionModel.txHash,
           value: _amountLabel,
-          coinType: transactionModel.coin['coinType'],
+          coinType: _config.coinType,
           time: transactionModel.getTxTimeStr(),
           isTest: coinModel?.isTest,
           status: _isBtcType ? null : _statusText,
@@ -334,9 +293,7 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
               : null,
           // Only the sending BTC account may replace its own transaction.
           btcReplaceAccount:
-              !readOnly &&
-                  coinModel != null &&
-                  transactionModel.coin['coinType'] == 'BTC'
+              !readOnly && coinModel != null && _config.coinType == 'BTC'
               ? coinModel
               : null,
           onReplaced: (_) => onBack(),
@@ -353,117 +310,54 @@ class WalletChainInfoTransactionsItem extends StatelessWidget {
     _ => "",
   };
 
-  Widget _buildAddressLabel(BuildContext context, String address) {
+  Widget? _buildAddressLabel(String address) {
     final label = AddressLabelService.getLabel(address);
-    if (label == null) return const SizedBox.shrink();
+    if (label == null) return null;
 
     final tone = switch (label.riskLevel) {
       'danger' => AppBadgeTone.danger,
       'caution' => AppBadgeTone.warning,
       _ => AppBadgeTone.success,
     };
-
-    return Padding(
-      padding: EdgeInsets.only(top: AppSpacing.space2),
-      child: AppBadge(label: label.name, tone: tone),
-    );
+    return AppBadge(label: label.name, tone: tone);
   }
 
   Widget _buildMempoolTxCard(BuildContext context) {
     final tx = transactionModel as MempoolTxItem;
-
-    final warn = AppColorTokens.of(context).warning;
+    final s = S.of(context);
     final myAddr = coinModel?.address?.toString().toLowerCase() ?? '';
     final isOut = tx.from.toLowerCase() == myAddr;
     final counterparty = isOut ? tx.to : tx.from;
+    final secondary = _secondaryStyle(context);
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: AppSpacing.space8),
-      child: AppCard(
-        padding: EdgeInsets.symmetric(
-          vertical: AppSpacing.space8,
-          horizontal: AppSpacing.space8,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Mempool badge instead of time
-            Row(
-              children: [
-                AppBadge(
-                  label: S.of(context).g_ui_mempool,
-                  tone: AppBadgeTone.warning,
-                ),
-                const Spacer(),
-                Text(
-                  S.of(context).g_ui_pending_mempool,
-                  style: AppTypography.captionSm.copyWith(
-                    color: _readable(
-                      context,
-                      warn,
-                      AppColorTokens.of(context).bgSurface,
-                    ),
-                  ),
-                ),
-              ],
+    return _card(
+      context,
+      isOut: isOut,
+      children: [
+        _spread([
+          Text(
+            isOut ? s.g_key_t_4 : s.g_key_t_5,
+            style: AppTypography.headline.copyWith(
+              color: AppColorTokens.of(context).textPrimary,
             ),
-            const Divider(height: 10.0),
-            // Direction + address
-            Row(
-              children: [
-                Container(
-                  width: 40.0,
-                  height: 40.0,
-                  decoration: BoxDecoration(
-                    color: AppColorTokens.resolve(
-                      context,
-                      AppThemeKeys.mainButtonBgColor3.name,
-                    ),
-                    borderRadius: BorderRadius.circular(40.0),
-                  ),
-                  margin: EdgeInsets.only(right: AppSpacing.space4),
-                  child: Icon(
-                    isOut ? Icons.arrow_upward : Icons.arrow_downward,
-                    color: AppColorTokens.of(context).textItem,
-                  ),
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        isOut
-                            ? S.of(context).g_key_t_4
-                            : S.of(context).g_key_t_5,
-                        style: AppTypography.bodyStrong.copyWith(
-                          color: _readable(
-                            context,
-                            AppColorTokens.resolve(
-                              context,
-                              isOut
-                                  ? AppThemeKeys.errorTextColor.name
-                                  : AppThemeKeys.rightTextColor.name,
-                            ),
-                            AppColorTokens.of(context).bgSurface,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        counterparty.length > 16
-                            ? '${counterparty.substring(0, 8)}...${counterparty.substring(counterparty.length - 8)}'
-                            : counterparty,
-                        style: AppTypography.bodySm.copyWith(
-                          color: AppColorTokens.of(context).textItem,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+          ),
+          AppBadge(
+            label: s.g_ui_mempool,
+            tone: AppBadgeTone.warning,
+            icon: Icons.schedule_rounded,
+          ),
+        ]),
+        SizedBox(height: AppSpacing.space2),
+        _spread([
+          Text(
+            counterparty.length > 16
+                ? '${counterparty.substring(0, 8)}...${counterparty.substring(counterparty.length - 8)}'
+                : counterparty,
+            style: secondary,
+          ),
+          Text(s.g_ui_pending_mempool, style: secondary),
+        ]),
+      ],
     );
   }
 }

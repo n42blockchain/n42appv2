@@ -18,7 +18,7 @@ mixin _SectionsMixin on _WidgetsMixin {
       margin: EdgeInsets.only(bottom: 10.0),
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
+        borderRadius: AppRadius.brXl,
       ),
       child: Row(
         children: [
@@ -84,10 +84,7 @@ mixin _SectionsMixin on _WidgetsMixin {
             SizedBox(height: AppSpacing.space12),
             Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(AppSpacing.space4),
-                  topRight: Radius.circular(AppSpacing.space4),
-                ),
+                borderRadius: AppRadius.brXl,
                 color: AppColorTokens.of(context).bgSurface,
               ),
               child: Column(
@@ -226,8 +223,9 @@ mixin _SectionsMixin on _WidgetsMixin {
         SizedBox(width: AppSpacing.space6),
         _tierCard(
           title: "Tier Value",
-          value:
-              "\$${NumberFormat("#,##0.0#", "en_US").format(astPrice * currDepositsOfValue)}",
+          value: astPrice == 0
+              ? "—"
+              : "\$${NumberFormat("#,##0.0#", "en_US").format(astPrice * currDepositsOfValue)}",
         ),
       ],
     );
@@ -276,7 +274,7 @@ mixin _SectionsMixin on _WidgetsMixin {
       ),
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
+        borderRadius: AppRadius.brXl,
       ),
       child: Row(
         children: [

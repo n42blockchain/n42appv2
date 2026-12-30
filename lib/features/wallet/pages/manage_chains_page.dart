@@ -1,6 +1,9 @@
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
+import 'package:n42_wallet/features/wallet/models/coin_model.dart';
+import 'package:n42_wallet/features/wallet/widgets/transaction_rows_skeleton.dart';
+import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:flutter/material.dart';
@@ -15,99 +18,131 @@ class ManageChainsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final wap = ref.watch(wapBridgeProvider);
+    final s = S.of(context);
+    final chains = wap.coinModels;
 
     return Scaffold(
       key: const ValueKey<String>('manage_chains_page'),
-      appBar: AppBar(
-        title: Text(
-          S.of(context).g_key_manage_chains,
-          style: AppTypography.headline.copyWith(fontWeight: FontWeight.w600),
-        ),
-        centerTitle: true,
-      ),
-      body: ReorderableListView.builder(
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-        itemCount: wap.coinModels.length,
-        // onReorderItem 取代 onReorder（Flutter 3.41 后弃用）：新回调给出的
-        // newIndex 已按"移除 oldIndex 之后"计算，reorderChain 内部的
-        // newIndex-- 补偿随之移除。
-        onReorderItem: (oldIndex, newIndex) {
-          wap.reorderChain(oldIndex, newIndex);
-        },
-        itemBuilder: (context, i) {
-          final cm = wap.coinModels[i];
-          final coinType = cm.config.coinType;
-          final name = cm.config.name.isNotEmpty ? cm.config.name : coinType;
-          final icon = cm.config.icon;
-
-          Widget image;
-          if (coinType == 'N') {
-            image = Image.asset(
-              'assets/img/ast.png',
-              width: 20.0,
-              height: 20.0,
-            );
-          } else if (icon.isEmpty) {
-            image = Image.asset(
-              'assets/img/list_default.png',
-              width: 20.0,
-              height: 20.0,
-            );
-          } else {
-            image = ImageNetWork(
-              imageUrl: icon,
-              placeholder: 'assets/img/list_default.png',
-              width: 20.0,
-              height: 20.0,
-            );
-          }
-
-          return ListTile(
-            key: ValueKey(coinType),
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space6,
-              vertical: AppSpacing.space2,
+      appBar: AppBarWidget(text: s.g_key_manage_chains),
+      body: chains.isEmpty
+          ? wap.buildwallet
+                ? Padding(
+                    padding: EdgeInsets.all(AppSpacing.space8),
+                    child: const SingleChildScrollView(
+                      child: TransactionRowsSkeleton(rows: 6),
+                    ),
+                  )
+                : AppEmptyState(
+                    icon: Icons.hub_outlined,
+                    title: wap.walletInfoList.isEmpty
+                        ? s.g_ui_no_wallet
+                        : s.g_key_132,
+                  )
+          : ReorderableListView.builder(
+              padding: EdgeInsets.all(AppSpacing.space8),
+              buildDefaultDragHandles: false,
+              itemCount: chains.length,
+              // onReorderItem 取代 onReorder（Flutter 3.41 后弃用）：新回调给出的
+              // newIndex 已按"移除 oldIndex 之后"计算，reorderChain 内部的
+              // newIndex-- 补偿随之移除。
+              onReorderItem: wap.reorderChain,
+              itemBuilder: (context, i) => _ChainRow(
+                key: ValueKey(chains[i].config.coinType),
+                coin: chains[i],
+                index: i,
+                onToggle: () => wap.toggleChainVisibility(chains[i]),
+              ),
             ),
-            leading: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ReorderableDragStartListener(
-                  index: i,
-                  child: Padding(
-                    padding: EdgeInsets.only(right: 6.0),
-                    child: Icon(
-                      Icons.drag_handle_rounded,
-                      size: 18.0,
-                      color: AppColorTokens.of(context).textSubtitle,
+    );
+  }
+}
+
+class _ChainRow extends StatelessWidget {
+  const _ChainRow({
+    super.key,
+    required this.coin,
+    required this.index,
+    required this.onToggle,
+  });
+
+  final CoinModel coin;
+  final int index;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColorTokens.of(context);
+    final config = coin.config;
+    final coinType = config.coinType;
+    // Unsupported chains stay off: they have no address or signer.
+    final supported = !kUnsupportedChains.contains(coinType);
+    const placeholder = 'assets/img/list_default.png';
+    final icon = coinType == 'N'
+        ? 'assets/img/ast.png'
+        : config.icon.isEmpty
+        ? placeholder
+        : config.icon;
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.space4),
+      child: AppCard(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.space6,
+          AppSpacing.space4,
+          0,
+          AppSpacing.space4,
+        ),
+        child: Row(
+          children: [
+            ClipOval(
+              child: ImageNetWork(
+                imageUrl: icon,
+                placeholder: placeholder,
+                width: 40,
+                height: 40,
+              ),
+            ),
+            SizedBox(width: AppSpacing.space6),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    coinType,
+                    style: AppTypography.headline.copyWith(
+                      color: c.textPrimary,
                     ),
                   ),
+                  Text(
+                    config.name.isNotEmpty ? config.name : coinType,
+                    style: AppTypography.footnote.copyWith(
+                      color: c.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Semantics(
+              label: coinType,
+              child: Switch.adaptive(
+                value: coin.showList && supported,
+                activeTrackColor: c.brand,
+                onChanged: supported ? (_) => onToggle() : null,
+              ),
+            ),
+            ReorderableDragStartListener(
+              index: index,
+              child: SizedBox.square(
+                dimension: AppTouch.minTarget,
+                child: Icon(
+                  Icons.drag_handle_rounded,
+                  size: 20,
+                  color: c.textSecondary,
                 ),
-                ClipRRect(borderRadius: AppRadius.brMd, child: image),
-              ],
-            ),
-            title: Text(
-              coinType,
-              style: AppTypography.body.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppColorTokens.of(context).textPrimary,
               ),
             ),
-            subtitle: Text(
-              name,
-              style: AppTypography.caption.copyWith(
-                color: AppColorTokens.of(context).textSubtitle,
-              ),
-            ),
-            // Unsupported chains stay off: they have no address or signer.
-            trailing: Switch.adaptive(
-              value: cm.showList && !kUnsupportedChains.contains(coinType),
-              activeThumbColor: AppColorTokens.of(context).brand,
-              onChanged: kUnsupportedChains.contains(coinType)
-                  ? null
-                  : (_) => wap.toggleChainVisibility(cm),
-            ),
-          );
-        },
+          ],
+        ),
       ),
     );
   }
