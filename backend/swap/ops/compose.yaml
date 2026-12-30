@@ -1,0 +1,48 @@
+name: n42-swap
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: n42_swap_eth
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_admin
+    secrets: [db_admin, db_app]
+    volumes:
+      - swap:/var/lib/postgresql/data
+      - ./init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    networks: [ledger]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "n42_swap_eth"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  api:
+    image: n42-wallet-swap:${N42_TAG:?set N42_TAG}
+    restart: unless-stopped
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    mem_limit: 192m
+    pids_limit: 96
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      GIN_MODE: release
+      N42_SWAP_ETH_ONLY: "1"
+      ETH_RPC: "https://ethereum-rpc.publicnode.com"
+      PORT: "8080"
+    env_file: ${N42_CONFIG:?set N42_CONFIG}/swap.env
+    networks: [ledger, gateway]
+    ports: ["127.0.0.1:18094:8080"]
+volumes:
+  swap:
+networks:
+  ledger:
+    internal: true
+  gateway: {}
+secrets:
+  db_admin:
+    file: ${N42_CONFIG}/db_admin
+  db_app:
+    file: ${N42_CONFIG}/db_app
