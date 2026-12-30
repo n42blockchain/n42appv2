@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:n42_wallet/core/security/secure_storage.dart';
@@ -115,9 +116,12 @@ class PasskeyService {
         ? [credentialId]
         : credentials.map((c) => c.credentialId).toList();
 
-    final result = await PasskeyPlatformAdapter.authenticate(
-      challenge: challenge,
-      allowCredentialIds: allowIds,
+    final result = await LocalAnalytics.instance.measure(
+      ProductMetric.authChallenge,
+      () => PasskeyPlatformAdapter.authenticate(
+        challenge: challenge,
+        allowCredentialIds: allowIds,
+      ),
     );
 
     // Update last used timestamp

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
@@ -234,7 +235,13 @@ class _FalconPageState extends State<FalconPage> {
     setState(() => output = proof);
   }
 
-  Future<void> verifyChallenge() async {
+  Future<void> verifyChallenge() => LocalAnalytics.instance.measure(
+    ProductMetric.pqVerify,
+    () => _measuredVerifyChallenge(),
+    failure: ProductResult.rejected,
+  );
+
+  Future<void> _measuredVerifyChallenge() async {
     final pending = issued;
     if (pending == null ||
         pending.age.elapsed >= const Duration(minutes: 5) ||

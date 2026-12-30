@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:n42_wallet/features/wallet/aa/bundler/bundler_client.dart';
@@ -134,6 +135,8 @@ void main() {
   });
 
   test('sends a v0.8 UserOperation with request id and entry point', () async {
+    final metrics = LocalAnalytics.instance..enabled = true;
+    addTearDown(metrics.reset);
     final transport = _RecordingClient([_Reply(_response('0x${'d' * 64}'))]);
     final client = _client(transport);
     addTearDown(client.dispose);
@@ -150,6 +153,7 @@ void main() {
       ((request.body['params'] as List).first as Map)['eip7702Auth'],
       '0x06',
     );
+    expect(metrics.snapshot.keys.single.$2, ProductResult.success);
   });
 
   test('rejects non-string UserOperation hashes', () async {
@@ -275,6 +279,8 @@ void main() {
   });
 
   test('waits for a receipt then reports a bounded timeout', () async {
+    final metrics = LocalAnalytics.instance..enabled = true;
+    addTearDown(metrics.reset);
     final client = _client(_RecordingClient([_Reply(_response(null))]));
     addTearDown(client.dispose);
 
@@ -286,6 +292,7 @@ void main() {
       ),
       throwsA(isA<ReceiptTimeoutError>()),
     );
+    expect(metrics.snapshot.keys.single.$2, ProductResult.unknown);
   });
 
   test('disposes its injected HTTP client', () {
