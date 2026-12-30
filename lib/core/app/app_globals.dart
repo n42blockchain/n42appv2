@@ -6,6 +6,7 @@
 // Author: Jiang Yiwei
 
 import 'package:n42_wallet/core/analytics/local_analytics.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';

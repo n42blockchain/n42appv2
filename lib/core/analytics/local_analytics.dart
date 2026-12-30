@@ -38,6 +38,7 @@ final class LocalAnalytics {
   bool get enabled => _counts != null;
   set enabled(bool value) {
     if (enabled == value) return;
+    _counts?.clear();
     _counts = value ? {} : null;
     _views.clear();
     _last = null;

@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart' show kDebugMode;
+
 import 'local_diagnostics.dart';
+
 import 'package:n42_wallet/features/browser/pages/browser_setting.dart';
 import 'package:n42_wallet/features/home/setting/setting_sys_language.dart';
 import 'package:n42_wallet/features/home/setting/setting_theme.dart';
@@ -91,9 +93,9 @@ class SettingHomePage extends ConsumerWidget {
             title: Localizations.localeOf(context).languageCode == 'zh'
                 ? '本机统计'
                 : 'Local metrics',
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const LocalDiagnostics()),
-            ),
+            onTap: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const LocalDiagnostics())),
           ),
       ],
     );

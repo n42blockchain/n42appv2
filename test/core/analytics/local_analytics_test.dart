@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_chat/n42_chat.dart' show ChatMetric;
 import 'package:n42_wallet/core/analytics/local_analytics.dart';
 
 void main() {
@@ -45,6 +46,25 @@ void main() {
     expect(metrics.snapshot, isEmpty);
     metrics.start(ProductMetric.walletUnlock)(ProductResult.success);
     expect(metrics.snapshot.keys.single.$1, ProductMetric.walletUnlock);
+  });
+
+  test('runtime vocabulary is exactly the P0 catalog', () {
+    String name(Enum v) => v.name.replaceAllMapped(
+      RegExp('[A-Z]'),
+      (m) => '_${m[0]!.toLowerCase()}',
+    );
+    final names = File('docs/plans/analytics/events.csv')
+        .readAsLinesSync()
+        .where((row) => row.startsWith('P0,'))
+        .map((row) => row.split(',')[3]);
+    expect(
+      names,
+      unorderedEquals([
+        ...ProductMetric.values.map(name),
+        for (final metric in ChatMetric.values) 'chat_${metric.name}',
+        'surface_view',
+      ]),
+    );
   });
 
   test('native analytics collection disabled before Dart runs', () {
