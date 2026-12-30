@@ -6,6 +6,7 @@ import http.server
 import json
 import os
 import sqlite3
+import sys
 import threading
 import urllib.error
 import urllib.request
@@ -182,7 +183,8 @@ if __name__ == '__main__':
     key = os.environ.get('OPENROUTER_API_KEY', '').strip()
     if not key:
         raise SystemExit('OPENROUTER_API_KEY is required')
-    server = http.server.ThreadingHTTPServer(('127.0.0.1', int(os.environ.get('PORT', '8099'))), Handler)
+    host = '0.0.0.0' if sys.argv[1:] == ['--container'] else '127.0.0.1'
+    server = http.server.ThreadingHTTPServer((host, int(os.environ.get('PORT', '8099'))), Handler)
     server.gateway = Gateway(key, os.environ.get('AI_USAGE_DB', '/var/lib/n42-ai/usage.sqlite'),
                              'https://m.si46.world', 'https://openrouter.ai/api/v1/chat/completions')
     server.serve_forever()

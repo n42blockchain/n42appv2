@@ -7,3 +7,4 @@
 !backend/analytics/admin.css
 !backend/analytics/admin.js
 !backend/analytics/index.html
+!backend/ai-proxy/server.py

@@ -24,7 +24,8 @@ services:
     <<: *analytics
     build:
       context: ..
-      dockerfile: backend/analytics/Dockerfile
+      dockerfile: backend/Python.Dockerfile
+      target: analytics
     ports: ["127.0.0.1:8743:8743"]
     networks: [intake]
     healthcheck:
@@ -44,6 +45,25 @@ services:
     networks: [management]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u;u.urlopen('http://127.0.0.1:8742/',timeout=3).close()"]
+      interval: 30s
+      start_period: 10s
+      timeout: 5s
+
+  ai-proxy:
+    <<: *runtime
+    profiles: [ai]
+    image: n42-wallet-ai:${N42_TAG:-local}
+    build:
+      context: ..
+      dockerfile: backend/Python.Dockerfile
+      target: ai
+    env_file: ${N42_CONFIG:-${HOME}/.config/n42/wallet-backend}/ai-proxy.env
+    environment: {PORT: "8099", AI_USAGE_DB: /data/usage.sqlite}
+    ports: ["127.0.0.1:8099:8099"]
+    volumes: [ai-usage:/data]
+    networks: [ai]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u;u.urlopen('http://127.0.0.1:8099/health',timeout=3).close()"]
       interval: 30s
       start_period: 10s
       timeout: 5s
@@ -93,7 +113,9 @@ secrets:
     file: ${N42_CONFIG:-${HOME}/.config/n42/wallet-backend}/admin
 volumes:
   reports:
+  ai-usage:
 networks:
+  ai: {}
   intake: {}
   management: {}
   social: {}
