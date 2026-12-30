@@ -52,3 +52,14 @@ class CommunityTest(unittest.TestCase):
         self.assertEqual(self.call('balance')[1]['availablePoints'], 0)
         self.members.clear()
         self.assertEqual(self.call()[0], 403)
+
+    def test_room_revocation_takes_effect_without_restart(self):
+        path = Path(self.app.path).with_name('rooms.json')
+        self.app.rooms = path
+        self.assertEqual(self.call()[0], 503)
+        path.write_text('["!one"]')
+        self.assertEqual(self.call()[0], 201)
+        path.write_text('[]')
+        self.assertEqual(self.call('balance')[0], 403)
+        path.write_text('"!one"')
+        self.assertEqual(self.call()[0], 503)

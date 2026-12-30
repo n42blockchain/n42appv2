@@ -5,6 +5,7 @@ import urllib.error
 import urllib.request
 from contextlib import closing
 from http import HTTPStatus
+from pathlib import Path
 from urllib.parse import parse_qsl, quote
 
 HOME = 'https://m.si46.world/_matrix/client/v3'
@@ -34,7 +35,7 @@ def matrix_member(token, room):
 
 class Points:
     def __init__(self, path, rooms, member=matrix_member):
-        self.path, self.rooms, self.member = path, frozenset(rooms), member
+        self.path, self.rooms, self.member = path, rooms if isinstance(rooms, Path) else frozenset(rooms), member
         with closing(sqlite3.connect(path)) as db:
             db.execute("""CREATE TABLE IF NOT EXISTS checkins (
                 room TEXT, user TEXT, day TEXT DEFAULT CURRENT_DATE,
@@ -68,7 +69,15 @@ class Points:
             if not isinstance(args, dict) or not isinstance(args.get('roomId'), str):
                 return reply(400)
             room = args['roomId']
-            if room not in self.rooms:
+            rooms = self.rooms
+            if isinstance(rooms, Path):
+                try:
+                    rooms = json.loads(rooms.read_text())
+                except ValueError:
+                    return reply(503)
+                if not isinstance(rooms, list) or not all(isinstance(r, str) and r.startswith('!') for r in rooms):
+                    return reply(503)
+            if room not in rooms:
                 return reply(403)
             user = self.member(token[7:], room)
             if not user or args.get('userId', user) != user:
@@ -107,3 +116,7 @@ class Points:
             return reply(400)
         except (OSError, sqlite3.Error, KeyError, TypeError, AttributeError):
             return reply(503)
+
+
+def create_app():
+    return Points('/data/checkins.db', Path('/config/rooms.json'))
