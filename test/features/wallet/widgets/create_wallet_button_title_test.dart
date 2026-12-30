@@ -31,14 +31,6 @@ void main() {
     expect(rightGap, greaterThanOrEqualTo(expectedPadding));
     expect((leftGap - rightGap).abs(), lessThan(1.0));
 
-    final titleContainer = tester.widget<Container>(
-      find.ancestor(
-        of: titleFinder,
-        matching: find.byWidgetPredicate(
-          (w) => w is Container && w.constraints?.maxWidth == double.infinity,
-        ),
-      ),
-    );
-    expect(titleContainer.alignment, Alignment.center);
+    expect(tester.widget<Text>(titleFinder).textAlign, TextAlign.center);
   });
 }

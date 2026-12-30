@@ -44,6 +44,7 @@ class _CreateWalletButtonState extends State<CreateWalletButton> {
             padding: AppSpacing.pageHorizontal,
             child: Text(
               s.g_key_wallet_c32,
+              textAlign: TextAlign.center,
               style: AppTypography.titleLg.copyWith(
                 color: AppColorTokens.of(context).textPrimary,
                 fontWeight: FontWeight.w700,
