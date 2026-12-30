@@ -77,6 +77,8 @@ import 'package:n42_wallet/core/network/request_url.dart';
 late ProviderContainer globalProviderContainer;
 
 Future<void> main() async {
+  // Only pre-authorized in-process launches can observe this frame.
+  final finishReady = LocalAnalytics.instance.start(ProductMetric.appReady);
   WidgetsFlutterBinding.ensureInitialized();
 
   // iOS scenes can resize across displays independently of orientation.
@@ -144,6 +146,9 @@ Future<void> main() async {
       child: const N42AppV2(),
     ),
   );
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    finishReady(ProductResult.success);
+  });
 }
 
 /// 首次安装后清除残留 Keychain 数据

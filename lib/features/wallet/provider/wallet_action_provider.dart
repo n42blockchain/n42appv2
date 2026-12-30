@@ -258,6 +258,13 @@ class WalletActionProvider extends ChangeNotifier
   int walletIndex = -1; //钱包索引
   Future<void> setWalletIndex(int index) async {
     if (index == walletIndex) return;
+    // Reject stale selections before changing the active wallet or consent.
+    if (index < 0 || index >= walletInfoLsit.length) {
+      LocalAnalytics.instance.start(ProductMetric.walletSwitch)(
+        ProductResult.rejected,
+      );
+      throw RangeError.index(index, walletInfoLsit);
+    }
     LocalAnalytics.instance.reset();
     removeConRefreshMap(walletIndex);
     walletIndex = index;

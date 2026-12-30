@@ -353,6 +353,21 @@ void main() {
     },
   );
 
+  test(
+    'invalid wallet switch leaves the active index and consent intact',
+    () async {
+      final metrics = LocalAnalytics.instance..enabled = true;
+      addTearDown(metrics.reset);
+      store.walletInfoLsit.add(WalletInfo(walletName: 'Only'));
+      store.walletIndex = 0;
+      await expectLater(store.setWalletIndex(1), throwsRangeError);
+      expect(store.walletIndex, 0);
+      expect(metrics.enabled, isTrue);
+      expect(metrics.snapshot.keys.single.$1, ProductMetric.walletSwitch);
+      expect(metrics.snapshot.keys.single.$2, ProductResult.rejected);
+    },
+  );
+
   test('getWalletInfo restores the selected and mining indexes', () async {
     final firstWallet = WalletInfo(walletName: 'First');
     final selectedWallet = WalletInfo(walletName: 'Selected');
