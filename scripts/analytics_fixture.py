@@ -45,7 +45,9 @@ class Fixture(HTTPServer):
                 or latency not in LATENCY):
             return "invalid"
         if outcome not in RESULTS[key] and not (
-                event.startswith("chat_media_") and outcome == "cancelled"):
+                (event in PILOT and event.startswith("chat_") and outcome == "cancelled")
+                or (event in ("asset_refresh", "market_search") and outcome == "empty")
+                or (event == "asset_refresh" and outcome == "partial")):
             return "invalid"
         if (key, sample_id) in self.seen:
             return "duplicate"

@@ -24,9 +24,42 @@ enum ProductMetric {
   swap,
   payment,
   paymentReconcile,
+  aaSubmit,
+  aaExecution,
+  addressBook,
+  nameResolution,
+  pqSign,
+  pqVerify,
+  hardwareConnect,
+  hardwareSign,
+  wcDisconnect,
+  dappSign,
+  policyCheck,
+  approvalReview,
+  wcPair,
+  wcRequest,
+  dappConnect,
+  networkSwitch,
+  customNetwork,
+  tokenDiscovery,
+  assetRefresh,
+  marketSearch,
+  qrScan,
+  authChallenge,
+  bridgeTransfer,
+  approvalRevoke,
 }
 
-enum ProductResult { success, failed, rejected, cancelled, unknown, pending }
+enum ProductResult {
+  success,
+  failed,
+  rejected,
+  cancelled,
+  unknown,
+  pending,
+  empty,
+  partial,
+}
 
 enum Surface { wallet, market }
 
@@ -56,6 +89,23 @@ final class LocalAnalytics {
     _counts = value ? {} : null;
     _views.clear();
     _last = null;
+  }
+
+  Future<T> measure<T>(
+    ProductMetric metric,
+    Future<T> Function() operation, {
+    ProductResult Function(T)? outcome,
+    ProductResult failure = ProductResult.failed,
+  }) async {
+    final finish = start(metric);
+    try {
+      final result = await operation();
+      finish(outcome?.call(result) ?? ProductResult.success);
+      return result;
+    } catch (_) {
+      finish(failure);
+      rethrow;
+    }
   }
 
   void reset() {

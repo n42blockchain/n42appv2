@@ -56,7 +56,7 @@ void main() {
     final pilot = File('docs/plans/analytics/pilot.txt')
         .readAsLinesSync()
         .toSet();
-    expect(pilot, hasLength(10));
+    expect(pilot, hasLength(44));
     final names = File('docs/plans/analytics/events.csv')
         .readAsLinesSync()
         .where(

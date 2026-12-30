@@ -59,8 +59,9 @@ class AnalyticsFixtureTest(unittest.TestCase):
                      duration_bucket='lt1s', count=5)
         self.assertEqual(self.request('events', [
             event, dict(event, event_id=30001, event='payment_reconcile', outcome='success'),
-            dict(event, event='chat_media_preview'), dict(event, event='bridge_transfer'),
-        ]), (200, ['accepted', 'accepted', 'invalid', 'invalid']))
+            dict(event, event='chat_media_preview'), dict(event, event='unused_event'),
+            dict(event, event_id=30002, event='asset_refresh', outcome='partial'),
+        ]), (200, ['accepted', 'accepted', 'invalid', 'invalid', 'accepted']))
         self.assertEqual(self.request('quality', [
             media, dict(media, event='chat_sync'), dict(media, size=123),
         ]), (200, ['accepted', 'invalid', 'invalid']))
