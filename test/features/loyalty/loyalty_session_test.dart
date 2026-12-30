@@ -21,12 +21,13 @@ void main() {
         final data = switch (request.url.pathSegments.last) {
           'challenge' => {'nonce': nonce},
           'verify' => {'ledger': 'offchain', 'token': token},
-          'check-in' => {'points_earned': 10},
+          'check-in' => {'points_earned': 10, 'ledger': 'offchain'},
           'logout' => {},
           _ => throw StateError('unexpected request'),
         };
-        if (calls.length > 2)
+        if (calls.length > 2) {
           expect(request.headers['Authorization'], 'Bearer $token');
+        }
         return http.Response(jsonEncode({'code': 200, 'data': data}), 200);
       }),
     );

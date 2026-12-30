@@ -32,8 +32,15 @@ class LoyaltyService {
       _getOptional('/leaderboard', walletAddress, failed),
     ]);
 
+    final account = _mapData(results[0]);
+    if (offchain &&
+        (account['ledger'] != 'offchain' ||
+            account['wallet_address']?.toString().toLowerCase() !=
+                walletAddress.toLowerCase())) {
+      throw const LoyaltyServiceException('Invalid points account');
+    }
     return LoyaltySnapshot(
-      account: LoyaltyAccount.fromJson(_mapData(results[0])),
+      account: LoyaltyAccount.fromJson(account),
       tasks: _listData(results[1])
           .map(LoyaltyTask.fromJson)
           .toList(growable: false),
@@ -70,6 +77,9 @@ class LoyaltyService {
     String walletAddress,
     Set<String> failed,
   ) async {
+    if (offchain && (path == '/rewards' || path == '/referral/list')) {
+      return const <dynamic>[];
+    }
     try {
       return await _get(path, walletAddress);
     } catch (_) {
@@ -97,7 +107,9 @@ class LoyaltyService {
     final data = _mapData(result);
     final value = data['points_earned'];
     final points = value is num ? value.toInt() : int.tryParse('$value') ?? 0;
-    if (points <= 0) {
+    if (points <= 0 ||
+        (offchain &&
+            (data['ledger'] != 'offchain' || data['tx_hash'] != null))) {
       throw const LoyaltyServiceException('Invalid check-in response');
     }
     final txHash = data['tx_hash']?.toString().trim();

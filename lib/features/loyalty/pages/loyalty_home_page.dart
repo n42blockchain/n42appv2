@@ -246,10 +246,14 @@ class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
       final result = await _service.checkIn(widget.walletAddress);
       if (!mounted || generation != _walletGeneration) return;
       final tx = result.transactionHash;
+      final s = S.of(context);
+      final label = _service.offchain
+          ? s.g_key_loyalty_offchain
+          : s.g_key_loyalty_checkin_success;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            '${S.of(context).g_key_loyalty_checkin_success} +${result.points}'
+            '$label +${result.points}'
             '${tx == null ? '' : '\n$tx'}',
           ),
           action: tx == null
@@ -280,7 +284,7 @@ class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 5,
+      length: _service.offchain ? 3 : 5,
       child: Scaffold(
         appBar: AppBar(
           title: Text(
@@ -358,28 +362,32 @@ class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
           dividerColor: Colors.transparent,
           tabs: [
             Tab(text: S.of(context).g_key_loyalty_tasks),
-            Tab(text: S.of(context).g_key_loyalty_referral),
+            if (!_service.offchain)
+              Tab(text: S.of(context).g_key_loyalty_referral),
             Tab(text: S.of(context).g_key_loyalty_history),
             Tab(text: S.of(context).g_key_loyalty_leaderboard),
-            Tab(text: S.of(context).g_key_loyalty_rewards),
+            if (!_service.offchain)
+              Tab(text: S.of(context).g_key_loyalty_rewards),
           ],
         ),
         Expanded(
           child: TabBarView(
             children: [
               _TasksList(tasks: snapshot.tasks),
-              _ReferralsList(
-                snapshot.referrals,
-                onRetry: snapshot.failedSections.contains('/referral/list')
-                    ? _load
-                    : null,
-              ),
+              if (!_service.offchain)
+                _ReferralsList(
+                  snapshot.referrals,
+                  onRetry: snapshot.failedSections.contains('/referral/list')
+                      ? _load
+                      : null,
+                ),
               _section('/history', _HistoryList(history: snapshot.history)),
               _section(
                 '/leaderboard',
                 _LeaderboardList(entries: snapshot.leaderboard),
               ),
-              _section('/rewards', _RewardsList(rewards: snapshot.rewards)),
+              if (!_service.offchain)
+                _section('/rewards', _RewardsList(rewards: snapshot.rewards)),
             ],
           ),
         ),

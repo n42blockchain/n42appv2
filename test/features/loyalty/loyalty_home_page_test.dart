@@ -22,6 +22,42 @@ void main() {
   const walletA = '0x1111111111111111111111111111111111111111';
   const walletB = '0x2222222222222222222222222222222222222222';
 
+  testWidgets('offchain check-in never claims chain confirmation or rewards', (
+    tester,
+  ) async {
+    final paths = <String>[];
+    final service = LoyaltyService(
+      offchain: true,
+      client: MockClient((request) async {
+        paths.add(request.url.path);
+        final data = switch (request.url.pathSegments.last) {
+          'challenge' => {'nonce': 'a' * 64},
+          'verify' => {'ledger': 'offchain', 'token': 'b' * 64},
+          'account' => {'ledger': 'offchain', 'wallet_address': walletA},
+          'tasks' => [
+            {'id': 'daily-checkin', 'points': 10},
+          ],
+          'check-in' => {'points_earned': 10, 'ledger': 'offchain'},
+          _ => [],
+        };
+        return http.Response(jsonEncode({'data': data}), 200);
+      }),
+    );
+    addTearDown(service.dispose);
+    await service.signIn(walletA, (_) async => '0x${'1' * 130}');
+    await tester.pumpWidget(
+      wrapForTest(LoyaltyHomePage(walletAddress: walletA, service: service)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Off-chain points +10'), findsOneWidget);
+    expect(find.text('Referrals'), findsNothing);
+    expect(find.text('Rewards'), findsNothing);
+    expect(paths, isNot(contains('/loyalty/v1/rewards')));
+    expect(paths, isNot(contains('/loyalty/v1/referral/list')));
+  });
+
   testWidgets('local points use signing ETH model and stop on owner change', (
     tester,
   ) async {
