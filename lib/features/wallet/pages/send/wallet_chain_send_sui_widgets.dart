@@ -18,7 +18,7 @@ mixin _SuiSendWidgetsMixin on _SuiSendLogicMixin {
           ),
           SizedBox(height: AppSpacing.space4),
           AppTextField(
-            variant: AppTextFieldVariant.filled,
+            variant: AppTextFieldVariant.standard,
             controller: toTextEditingController,
             focusNode: toNode,
             hint: S.of(context).g_key_155,
@@ -27,25 +27,15 @@ mixin _SuiSendWidgetsMixin on _SuiSendLogicMixin {
               toAddressCheck(toTextEditingController.text.trim());
             },
             maxLines: 3,
-            height: 85.0,
+            hintStyle: AppTypography.body.copyWith(
+              color: AppColorTokens.of(context).textTertiary,
+            ),
+            minHeight: 96.0,
             errorMessage: toErrorMessage,
             // Icon-only field action: the tooltip doubles as its spoken label.
-            bgColor: AppColorTokens.of(context).bgSurface,
             actions: [
-              AppFieldAction(
-                child: Tooltip(
-                  message: S.of(context).g_key_108,
-                  child: Container(
-                    width: 30.0,
-                    height: 30.0,
-                    padding: EdgeInsets.all(AppSpacing.space2),
-                    child: Icon(
-                      Icons.add,
-                      size: AppSpacing.space12,
-                      color: AppColorTokens.of(context).brand,
-                    ),
-                  ),
-                ),
+              SendFormActions.addressBook(
+                context: context,
                 onTap: searchToAddressWidget,
               ),
             ],
@@ -72,7 +62,7 @@ mixin _SuiSendWidgetsMixin on _SuiSendLogicMixin {
             ),
             SizedBox(height: AppSpacing.space4),
             AppTextField(
-              variant: AppTextFieldVariant.filled,
+              variant: AppTextFieldVariant.standard,
               controller: noteTextEditingController,
               focusNode: noteNode,
               hint: S.of(context).nicknameMessage(100),
@@ -95,8 +85,6 @@ mixin _SuiSendWidgetsMixin on _SuiSendLogicMixin {
                 setState(() {});
               },
               maxLines: 2,
-              height: 54.0,
-              bgColor: AppColorTokens.of(context).bgSurface,
             ),
           ],
         ),
@@ -106,126 +94,87 @@ mixin _SuiSendWidgetsMixin on _SuiSendLogicMixin {
   }
 
   Widget amountWidget() {
-    return containerStyle1(
-      context,
+    return Container(
       margin: EdgeInsets.all(AppSpacing.space8),
-      child: Column(
-        children: [
-          Padding(
-            padding: EdgeInsets.only(
-              left: AppSpacing.space8,
-              right: AppSpacing.space8,
-              top: AppSpacing.space8,
-            ),
-            child: Row(
-              children: [
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: 100.0),
-                  child: Text(
-                    S.of(context).g_key_44,
-                    style: AppTypography.body.copyWith(
-                      color: AppColorTokens.of(context).textPrimary,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                SizedBox(width: AppSpacing.space4),
-                Expanded(child: amountBalanceWidget()),
-              ],
-            ),
-          ),
-          Container(
-            margin: EdgeInsets.only(top: 10.0),
-            decoration: BoxDecoration(
-              borderRadius: AppRadius.brMd,
-              color: AppColorTokens.of(context).bgSurface,
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF101828).withAlpha(0),
-                  offset: const Offset(0, 1),
-                  blurRadius: 2.0,
-                  spreadRadius: 0,
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppTextField(
-                  variant: AppTextFieldVariant.filled,
-                  controller: valueTextEditingController,
-                  focusNode: valueNode,
-                  hint: S.of(context).g_key_44,
-                  hintStyle: AppTypography.displayLg.copyWith(
-                    color: AppColorTokens.resolve(
-                      context,
-                      AppThemeKeys.textFieldHintColor.name,
+      child: AppCard(
+        child: Column(
+          children: [
+            Padding(
+              padding: EdgeInsets.only(
+                left: AppSpacing.space8,
+                right: AppSpacing.space8,
+                top: AppSpacing.space8,
+              ),
+              child: Row(
+                children: [
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: 100.0),
+                    child: Text(
+                      S.of(context).g_key_44,
+                      style: AppTypography.body.copyWith(
+                        color: AppColorTokens.of(context).textPrimary,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  onChanged: (value) {
-                    amountCheck(value: value);
-                  },
-                  onEditingComplete: () {
-                    amountCheck();
-                    FocusScope.of(context).requestFocus(toNode);
-                  },
-                  fontSize: AppTypography.displayXl.fontSize,
-                  height: 60.0,
-                  boxShadow: BoxShadow(
+                  SizedBox(width: AppSpacing.space4),
+                  Expanded(child: amountBalanceWidget()),
+                ],
+              ),
+            ),
+            Container(
+              margin: EdgeInsets.only(top: 10.0),
+              decoration: BoxDecoration(
+                borderRadius: AppRadius.brMd,
+                color: AppColorTokens.of(context).bgSurface,
+                boxShadow: [
+                  BoxShadow(
                     color: const Color(0xFF101828).withAlpha(0),
-                    offset: const Offset(0, 0),
-                    blurRadius: 0.0,
+                    offset: const Offset(0, 1),
+                    blurRadius: 2.0,
                     spreadRadius: 0,
                   ),
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(AppSpacing.space4),
-                    topRight: Radius.circular(AppSpacing.space4),
-                  ),
-                  bgColor: AppColorTokens.of(context).bgSurface,
-                  errorMessage: amountErrorMessage,
-                  messageMargin: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.space8,
-                  ),
-                  actions: [
-                    AppFieldAction(
-                      child: Container(
-                        margin: EdgeInsets.only(left: AppSpacing.space2),
-                        height: 30.0,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.space4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColorTokens.of(context).brandFill,
-                          borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          S.of(context).g_key_197,
-                          style: AppTypography.bodySm.copyWith(
-                            color: AppColorTokens.resolve(
-                              context,
-                              AppThemeKeys.mainWhiteColor.name,
-                            ),
-                          ),
-                        ),
-                      ),
-                      onTap: maxTag,
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppTextField(
+                    variant: AppTextFieldVariant.standard,
+                    controller: valueTextEditingController,
+                    focusNode: valueNode,
+                    hint: S.of(context).g_key_44,
+                    hintStyle: AppTypography.displayLg.copyWith(
+                      color: AppColorTokens.of(context).textTertiary,
                     ),
-                  ],
-                ),
-                Divider(
-                  height: 0.5,
-                  indent: AppSpacing.space8,
-                  endIndent: AppSpacing.space8,
-                ),
-                ownerAddress(),
-              ],
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    onChanged: (value) {
+                      amountCheck(value: value);
+                    },
+                    onEditingComplete: () {
+                      amountCheck();
+                      FocusScope.of(context).requestFocus(toNode);
+                    },
+                    fontSize: AppTypography.displayLg.fontSize,
+                    textAlignVertical: TextAlignVertical.center,
+                    errorMessage: amountErrorMessage,
+                    actions: [
+                      SendFormActions.max(context: context, onTap: maxTag),
+                    ],
+                  ),
+                  Divider(
+                    height: 0.5,
+                    indent: AppSpacing.space8,
+                    endIndent: AppSpacing.space8,
+                  ),
+                  ownerAddress(),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -296,10 +245,7 @@ mixin _SuiSendWidgetsMixin on _SuiSendLogicMixin {
                 Text(
                   '${chainModel?.balanceDoubleAll() ?? 0} ${(chainModel?.coin['unit'] ?? '').toString().toUpperCase()}',
                   style: AppTypography.body.copyWith(
-                    color: AppColorTokens.resolve(
-                      context,
-                      AppThemeKeys.mainButtonBgColor.name,
-                    ),
+                    color: AppColorTokens.of(context).brandFill,
                   ),
                 ),
               ],

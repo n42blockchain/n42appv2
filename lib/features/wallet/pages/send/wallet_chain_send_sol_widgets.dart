@@ -18,7 +18,7 @@ mixin _SolSendWidgetsMixin on _SolSendLogicMixin {
           ),
           SizedBox(height: AppSpacing.space4),
           AppTextField(
-            variant: AppTextFieldVariant.filled,
+            variant: AppTextFieldVariant.standard,
             controller: toTextEditingController,
             focusNode: toNode,
             hint: S.of(context).g_key_155,
@@ -27,9 +27,11 @@ mixin _SolSendWidgetsMixin on _SolSendLogicMixin {
               toAddressCheck(toTextEditingController.text.trim());
             },
             maxLines: 3,
-            height: 85.0,
+            hintStyle: AppTypography.body.copyWith(
+              color: AppColorTokens.of(context).textTertiary,
+            ),
+            minHeight: 96.0,
             errorMessage: toErrorMessage,
-            bgColor: AppColorTokens.of(context).bgSurface,
             actions: [
               AppFieldAction(
                 child: buildSendIconBtn(context, Icons.qr_code_scanner),
@@ -88,15 +90,12 @@ mixin _SolSendWidgetsMixin on _SolSendLogicMixin {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AppTextField(
-                  variant: AppTextFieldVariant.filled,
+                  variant: AppTextFieldVariant.standard,
                   controller: valueTextEditingController,
                   focusNode: valueNode,
                   hint: S.of(context).g_key_44,
                   hintStyle: AppTypography.displayLg.copyWith(
-                    color: AppColorTokens.resolve(
-                      context,
-                      AppThemeKeys.textFieldHintColor.name,
-                    ),
+                    color: AppColorTokens.of(context).textTertiary,
                   ),
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -106,43 +105,11 @@ mixin _SolSendWidgetsMixin on _SolSendLogicMixin {
                     amountCheck();
                     FocusScope.of(context).requestFocus(toNode);
                   },
-                  fontSize: AppTypography.displayXl.fontSize,
-                  height: 60.0,
-                  boxShadow: const BoxShadow(color: Color(0x00101828)),
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(AppSpacing.space4),
-                    topRight: Radius.circular(AppSpacing.space4),
-                  ),
-                  bgColor: AppColorTokens.of(context).bgSurface,
+                  fontSize: AppTypography.displayLg.fontSize,
+                  textAlignVertical: TextAlignVertical.center,
                   errorMessage: amountErrorMessage,
-                  messageMargin: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.space8,
-                  ),
                   actions: [
-                    AppFieldAction(
-                      child: Container(
-                        margin: EdgeInsets.only(left: AppSpacing.space2),
-                        height: 30.0,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.space4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColorTokens.of(context).brandFill,
-                          borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          S.of(context).g_key_197,
-                          style: AppTypography.bodySm.copyWith(
-                            color: AppColorTokens.resolve(
-                              context,
-                              AppThemeKeys.mainWhiteColor.name,
-                            ),
-                          ),
-                        ),
-                      ),
-                      onTap: maxTag,
-                    ),
+                    SendFormActions.max(context: context, onTap: maxTag),
                   ],
                 ),
                 Divider(height: 0.5, indent: 10.0, endIndent: 10.0),
@@ -226,10 +193,7 @@ mixin _SolSendWidgetsMixin on _SolSendLogicMixin {
                 Text(
                   '${chainModel?.balanceDoubleAll() ?? 0} ${(chainModel?.coin['unit'] ?? '').toString().toUpperCase()}',
                   style: AppTypography.body.copyWith(
-                    color: AppColorTokens.resolve(
-                      context,
-                      AppThemeKeys.mainButtonBgColor.name,
-                    ),
+                    color: AppColorTokens.of(context).brandFill,
                   ),
                 ),
               ],
@@ -252,7 +216,7 @@ mixin _SolSendWidgetsMixin on _SolSendLogicMixin {
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: AppRadius.brMd,
-        color: AppColorTokens.resolve(context, AppThemeKeys.errorBgColor2.name),
+        color: AppColorTokens.of(context).dangerBg,
       ),
       child: Text(
         errorMessage,

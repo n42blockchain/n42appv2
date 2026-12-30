@@ -37,6 +37,7 @@ import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dar
 import 'package:n42_wallet/features/wallet/utils/decimal_amount.dart';
 import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
 import 'package:n42_wallet/generated/l10n.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
 
 bool shouldBlockGasEstimateForAmountError({
   required String amountErrorMessage,
@@ -520,27 +521,16 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
         recent.map((entry) => entry.address),
       );
       if (similar != null) {
-        final proceed = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(S.of(context).g_ui3_similar_address_title),
-            content: Text(
+        final proceed = await AppDialog.show(
+          context,
+          title: S.of(context).g_ui3_similar_address_title,
+          message:
               '${S.of(context).g_ui3_similar_address_body}\n\n'
               '${S.of(context).g_wallet_receiver_address}: $toAddr\n\n'
               '${S.of(context).g_key_coin_search_recent}: $similar\n\n'
               '${S.of(context).g_ui3_similar_address_note}',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: Text(S.of(context).g_key_79),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(S.of(context).g_key_batch_continue),
-              ),
-            ],
-          ),
+          cancelText: S.of(context).g_key_79,
+          confirmText: S.of(context).g_key_batch_continue,
         );
         if (!mounted) return;
         if (proceed != true || !unchanged())

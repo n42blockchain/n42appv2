@@ -5,52 +5,32 @@ part of 'wallet_chain_send_fil.dart';
 /// Depends on [_FilSendLogicMixin] for all shared state and business methods.
 mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
   /// Theme color shortcut
-  Color _tc(String key) => AppColorTokens.resolve(context, key);
 
   EdgeInsets get _pageMargin => EdgeInsets.all(AppSpacing.space8);
 
   /// Pill-shaped action button (blue bg, white text, fully rounded)
-  Widget _pillButton({required String label, required VoidCallback onTap}) {
-    // 44pt hit area around the unchanged 30pt pill; fill is text-safe brand.
-    return AppTapArea(
-      onTap: onTap,
+  /// Visual pill used inside [AppFieldAction]; hit target comes from the field.
+  Widget _pastePill(String label, AppColorTokens c) {
+    return Padding(
+      padding: EdgeInsets.only(left: AppSpacing.space2),
       child: Container(
-        margin: EdgeInsets.only(left: AppSpacing.space2),
         height: 30.0,
         padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
         decoration: BoxDecoration(
-          color: AppColorTokens.of(context).brandFill,
-          borderRadius: BorderRadius.all(Radius.circular(AppSpacing.space16)),
+          color: c.brandFill,
+          borderRadius: AppRadius.brPill,
         ),
         alignment: Alignment.center,
         child: Text(
           label,
-          style: AppTypography.bodySm.copyWith(
-            color: _tc(AppThemeKeys.mainWhiteColor.name),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Inline error text below input fields
-  Widget _errorText(String message) {
-    if (message.isEmpty) return const SizedBox.shrink();
-    return Container(
-      alignment: Alignment.centerLeft,
-      child: Text(
-        message,
-        style: AppTypography.caption.copyWith(
-          color: _tc(AppThemeKeys.errorTextColor.name),
+          style: AppTypography.bodySm.copyWith(color: c.onBrandFill),
         ),
       ),
     );
   }
 
   Widget toWidget() {
-    final mainText = _tc(AppThemeKeys.mainTextColor.name);
-    final itemBg = _tc(AppThemeKeys.itemBgColor.name);
-
+    final c = AppColorTokens.of(context);
     return Container(
       margin: _pageMargin,
       child: Column(
@@ -58,97 +38,54 @@ mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
         children: [
           Text(
             S.of(context).g_wallet_receiver_address,
-            style: AppTypography.body.copyWith(color: mainText),
+            style: AppTypography.body.copyWith(color: c.textPrimary),
           ),
-          Container(
-            alignment: Alignment.center,
-            padding: EdgeInsets.only(
-              left: AppSpacing.space8,
-              right: AppSpacing.space2,
-            ),
-            margin: EdgeInsets.only(top: 10.0),
-            decoration: BoxDecoration(
-              borderRadius: AppRadius.brSm,
-              color: itemBg,
-            ),
-            height: AppTouch.target,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: // Plain style/hintStyle: headline's 22/17 leading pushes
-                      // the hint upward inside a single-line field.
-                      // Non-outline, non-dense decorator already centers short
-                      // text via interactiveAdjustment; `center` would double
-                      // count and push it down.
-                      // Collapsed shrinks to the text line and paints the hint
-                      // at its top, so it looks higher than the row icons.
-                      AppTextField(
-                        variant: AppTextFieldVariant.flat,
-                        hint: S.of(context).g_key_155,
-                        hintStyle: TextStyle(
-                          color: _tc(AppThemeKeys.textFieldHintColor.name),
-                          fontSize: AppTypography.headline.fontSize,
-                          fontWeight: FontWeight.w400,
-                        ),
-                        isDense: false,
-                        contentPadding: EdgeInsets.zero,
-                        style: TextStyle(
-                          color: mainText,
-                          fontSize: AppTypography.headline.fontSize,
-                          fontWeight: FontWeight.w400,
-                        ),
-                        textAlignVertical: TextAlignVertical.top,
-                        controller: toTextEditingController,
-                        focusNode: toNode,
-                        textInputAction: TextInputAction.next,
-                        keyboardType: TextInputType.text,
-                        maxLines: 1,
-                        onEditingComplete: () {
-                          FocusScope.of(context).requestFocus(valueNode);
-                          toAddressCheck(toTextEditingController.text);
-                        },
-                      ),
+          SizedBox(height: AppSpacing.space4),
+          AppTextField(
+            variant: AppTextFieldVariant.standard,
+            hint: S.of(context).g_key_155,
+            hintStyle: AppTypography.body.copyWith(color: c.textTertiary),
+            errorMessage: toErrorMessage,
+            controller: toTextEditingController,
+            focusNode: toNode,
+            textInputAction: TextInputAction.next,
+            keyboardType: TextInputType.text,
+            maxLines: 1,
+            onEditingComplete: () {
+              FocusScope.of(context).requestFocus(valueNode);
+              toAddressCheck(toTextEditingController.text);
+            },
+            actions: [
+              AppFieldAction(
+                child: Image.asset(
+                  'assets/wallet/scan.png',
+                  width: AppSpacing.space6,
+                  height: AppSpacing.space6,
+                  color: c.brand,
                 ),
-                AppTapArea(
-                  onTap: scanQR,
-                  tooltip: S.of(context).g_key_4,
-                  child: Container(
-                    width: 30.0,
-                    height: 30.0,
-                    padding: EdgeInsets.all(AppSpacing.space2),
-                    child: Image.asset(
-                      "assets/wallet/scan.png",
-                      color: _tc(AppThemeKeys.mainBlueColor.name),
-                    ),
-                  ),
-                ),
-                _pillButton(
-                  label: S.of(context).g_key_166,
-                  onTap: () async {
-                    final cd = await Clipboard.getData(Clipboard.kTextPlain);
-                    if (!mounted) return;
-                    if (cd?.text != null && cd!.text != "null") {
-                      toTextEditingController.text = cd.text ?? "";
-                      setState(() {});
-                      toAddressCheck(cd.text ?? "");
-                    }
-                  },
-                ),
-              ],
-            ),
+                onTap: scanQR,
+              ),
+              AppFieldAction(
+                child: _pastePill(S.of(context).g_key_166, c),
+                onTap: () async {
+                  final cd = await Clipboard.getData(Clipboard.kTextPlain);
+                  if (!mounted) return;
+                  if (cd?.text != null && cd!.text != 'null') {
+                    toTextEditingController.text = cd.text ?? '';
+                    setState(() {});
+                    toAddressCheck(cd.text ?? '');
+                  }
+                },
+              ),
+            ],
           ),
-          _errorText(toErrorMessage),
         ],
       ),
     );
   }
 
   Widget amountWidget() {
-    final mainText = _tc(AppThemeKeys.mainTextColor.name);
-    final itemBg = _tc(AppThemeKeys.itemBgColor.name);
-    final amountFontSize = AppTypography.displayXl.fontSize!;
-
+    final c = AppColorTokens.of(context);
     return Container(
       margin: _pageMargin,
       child: Column(
@@ -156,10 +93,10 @@ mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
           Row(
             children: [
               ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: 100.0),
+                constraints: const BoxConstraints(maxWidth: 100.0),
                 child: Text(
                   S.of(context).g_key_44,
-                  style: AppTypography.body.copyWith(color: mainText),
+                  style: AppTypography.body.copyWith(color: c.textPrimary),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -167,57 +104,42 @@ mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
               Expanded(child: amountBalanceWidget()),
             ],
           ),
-          Container(
-            alignment: Alignment.center,
-            padding: EdgeInsets.only(
-              left: AppSpacing.space8,
-              right: AppSpacing.space2,
-            ),
-            margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-            decoration: BoxDecoration(
-              borderRadius: AppRadius.brSm,
-              color: itemBg,
-            ),
+          SizedBox(height: AppSpacing.space4),
+          AppCard(
+            padding: EdgeInsets.zero,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: AppTextField(
-                        variant: AppTextFieldVariant.flat,
-                        hint: S.of(context).g_key_44,
-                        hintStyle: TextStyle(
-                          fontSize: amountFontSize,
-                          color: _tc(AppThemeKeys.textFieldHintColor.name),
-                        ),
-                        isDense: false,
-                        contentPadding: EdgeInsets.zero,
-                        style: TextStyle(
-                          color: mainText,
-                          fontSize: amountFontSize,
-                        ),
-                        textAlignVertical: TextAlignVertical.top,
-                        controller: valueTextEditingController,
-                        focusNode: valueNode,
-                        textInputAction: TextInputAction.next,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        maxLines: 1,
-                        onChanged: (value) => amountCheck(value: value),
-                        onEditingComplete: () {
-                          amountCheck();
-                          FocusScope.of(context).requestFocus(toNode);
-                        },
-                      ),
-                    ),
-                    _pillButton(label: S.of(context).g_key_197, onTap: maxTag),
+                AppTextField(
+                  variant: AppTextFieldVariant.standard,
+                  hint: S.of(context).g_key_44,
+                  hintStyle: AppTypography.displayLg.copyWith(
+                    color: c.textTertiary,
+                  ),
+                  controller: valueTextEditingController,
+                  focusNode: valueNode,
+                  textInputAction: TextInputAction.next,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  maxLines: 1,
+                  fontSize: AppTypography.displayLg.fontSize,
+                  textAlignVertical: TextAlignVertical.center,
+                  errorMessage: amountErrorMessage,
+                  onChanged: (value) => amountCheck(value: value),
+                  onEditingComplete: () {
+                    amountCheck();
+                    FocusScope.of(context).requestFocus(toNode);
+                  },
+                  actions: [
+                    SendFormActions.max(context: context, onTap: maxTag),
                   ],
                 ),
-                _errorText(amountErrorMessage),
-                Divider(height: 0.5, indent: 0, endIndent: AppSpacing.space4),
+                Divider(
+                  height: 0.5,
+                  indent: AppSpacing.space4,
+                  endIndent: AppSpacing.space4,
+                ),
                 ownerAddress(),
               ],
             ),
@@ -232,7 +154,7 @@ mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
     return Text(
       '${widget.coinModel.balanceStringAll()} $unit',
       style: AppTypography.body.copyWith(
-        color: _tc(AppThemeKeys.mainTextColor.name),
+        color: AppColorTokens.of(context).textPrimary,
       ),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
@@ -247,7 +169,7 @@ mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
       child: Text(
         widget.coinModel.address.toString(),
         style: AppTypography.body.copyWith(
-          color: _tc(AppThemeKeys.itemSubtitleTextColor.name),
+          color: AppColorTokens.of(context).textSubtitle,
         ),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
@@ -276,12 +198,12 @@ mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: AppRadius.brSm,
-        color: _tc(AppThemeKeys.errorBgColor2.name),
+        color: AppColorTokens.of(context).dangerBg,
       ),
       child: Text(
         errorMessage,
         style: AppTypography.body.copyWith(
-          color: _tc(AppThemeKeys.errorTextColor.name),
+          color: AppColorTokens.of(context).danger,
         ),
       ),
     );
@@ -300,7 +222,7 @@ mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
             padding: EdgeInsets.all(AppSpacing.space8),
             // Grows past the design height so the 44pt button is never clipped.
             constraints: BoxConstraints(minHeight: 74.0),
-            color: _tc(AppThemeKeys.backGroundColor.name),
+            color: AppColorTokens.of(context).bgBase,
             child: AppButton(
               label: S.of(context).g_key_48,
               onPressed: sendTransaction,

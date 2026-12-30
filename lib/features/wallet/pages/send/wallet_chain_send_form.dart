@@ -3,11 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/widgets/ens/ens_resolve_status.dart';
+import 'package:n42_wallet/features/wallet/pages/send/send_form_widgets.dart';
 import 'package:n42_wallet/features/wallet/pages/send/wallet_chain_send_ens.dart';
 import 'package:n42_wallet/features/wallet/services/ens_service.dart';
-import 'package:n42_wallet/features/widgets/container_widget.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 
 // ── Shared helpers ───────────────────────────────────────────────────────────
 
@@ -15,8 +14,6 @@ EdgeInsets _sectionMargin() => EdgeInsets.all(AppSpacing.space8);
 
 TextStyle _labelStyle(BuildContext context) =>
     AppTypography.body.copyWith(color: AppColorTokens.of(context).textPrimary);
-
-Color _itemBg(BuildContext context) => AppColorTokens.of(context).bgSurface;
 
 // ── SendToWidget ─────────────────────────────────────────────────────────────
 
@@ -55,36 +52,22 @@ class SendToWidget extends StatelessWidget {
           ),
           SizedBox(height: AppSpacing.space4),
           AppTextField(
-            variant: AppTextFieldVariant.filled,
+            variant: AppTextFieldVariant.standard,
             controller: controller,
             focusNode: focusNode,
             hint: S.of(context).g_key_155,
+            hintStyle: AppTypography.body.copyWith(
+              color: AppColorTokens.of(context).textTertiary,
+            ),
             onEditingComplete: () {
               FocusScope.of(context).requestFocus(nextFocusNode);
               onAddressValidate(controller.text.trim());
             },
             maxLines: 3,
-            height: 85.0,
+            minHeight: 96.0,
             errorMessage: toErrorMessage,
-            // Icon-only action: the tooltip doubles as its spoken label.
-            bgColor: _itemBg(context),
             actions: [
-              AppFieldAction(
-                child: Tooltip(
-                  message: S.of(context).g_key_108,
-                  child: Container(
-                    width: 30.0,
-                    height: 30.0,
-                    padding: EdgeInsets.all(AppSpacing.space2),
-                    child: Icon(
-                      Icons.add,
-                      size: AppSpacing.space12,
-                      color: AppColorTokens.of(context).brand,
-                    ),
-                  ),
-                ),
-                onTap: onSearchTap,
-              ),
+              SendFormActions.addressBook(context: context, onTap: onSearchTap),
             ],
           ),
           EnsStatusBanner(status: ensStatus, result: ensResult),
@@ -120,7 +103,7 @@ class SendNoteWidget extends StatelessWidget {
           Text(S.of(context).g_key_wallet_k58, style: _labelStyle(context)),
           SizedBox(height: AppSpacing.space4),
           AppTextField(
-            variant: AppTextFieldVariant.filled,
+            variant: AppTextFieldVariant.standard,
             controller: controller,
             focusNode: focusNode,
             hint: S.of(context).nicknameMessage(100),
@@ -128,7 +111,7 @@ class SendNoteWidget extends StatelessWidget {
             suffix: Text(
               '${controller.text.length}/100',
               style: AppTypography.captionSm.copyWith(
-                color: AppColorTokens.of(context).textSubtitle,
+                color: AppColorTokens.of(context).textTertiary,
               ),
             ),
             onEditingComplete: () {
@@ -136,8 +119,7 @@ class SendNoteWidget extends StatelessWidget {
             },
             onChanged: onChanged,
             maxLines: 2,
-            height: 54.0,
-            bgColor: _itemBg(context),
+            minHeight: 56.0,
           ),
         ],
       ),
@@ -171,98 +153,71 @@ class SendAmountWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final r16 = Radius.circular(AppRadius.md);
-
-    return containerStyle1(
-      context,
+    return Container(
       margin: _sectionMargin(),
-      child: Column(
-        children: [
-          Padding(
-            padding: EdgeInsets.only(
-              left: AppSpacing.space8,
-              right: AppSpacing.space8,
-              top: AppSpacing.space8,
-            ),
-            // spaceBetween keeps the balance on the trailing edge; with an
-            // Expanded next to a loose Flexible the unused half of the label's
-            // share stayed empty and the balance ended mid-card.
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Flexible(
-                  child: Text(
-                    S.of(context).g_key_44,
-                    style: _labelStyle(context),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                SizedBox(width: AppSpacing.space4),
-                Flexible(child: _BalanceLabel(coinModel: coinModel)),
-              ],
-            ),
-          ),
-          Container(
-            margin: EdgeInsets.only(top: AppSpacing.space4),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.all(r16),
-              color: _itemBg(context),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppTextField(
-                  variant: AppTextFieldVariant.filled,
-                  controller: controller,
-                  focusNode: focusNode,
-                  readOnly: isAmountLocked,
-                  hint: S.of(context).g_key_44,
-                  hintStyle: AppTypography.displayLg.copyWith(
-                    color: AppColorTokens.resolve(
-                      context,
-                      AppThemeKeys.textFieldHintColor.name,
+      child: AppCard(
+        padding: EdgeInsets.zero,
+        child: Column(
+          children: [
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.space4,
+                vertical: AppSpacing.space4,
+              ),
+              // spaceBetween keeps the balance on the trailing edge; with an
+              // Expanded next to a loose Flexible the unused half of the label's
+              // share stayed empty and the balance ended mid-card.
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: Text(
+                      S.of(context).g_key_44,
+                      style: _labelStyle(context),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  onChanged: onChanged,
-                  onEditingComplete: () {
-                    onEditingComplete();
-                    FocusScope.of(context).requestFocus(nextFocusNode);
-                  },
-                  fontSize: AppTypography.displayLg.fontSize,
-                  height: 60.0,
-                  boxShadow: const BoxShadow(color: Colors.transparent),
-                  borderRadius: BorderRadius.only(topLeft: r16, topRight: r16),
-                  bgColor: _itemBg(context),
-                  errorMessage: amountErrorMessage,
-                  messageMargin: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.space8,
-                  ),
-                  actions: [
-                    AppFieldAction(
-                      child: isAmountLocked
-                          ? Icon(
-                              Icons.lock_outline_rounded,
-                              color: AppColorTokens.of(context).textSubtitle,
-                              size: AppSpacing.space8,
-                            )
-                          : const _MaxButton(),
-                      onTap: isAmountLocked ? null : onMaxTap,
-                    ),
-                  ],
+                  SizedBox(width: AppSpacing.space4),
+                  Flexible(child: _BalanceLabel(coinModel: coinModel)),
+                ],
+              ),
+            ),
+            AppTextField(
+              variant: AppTextFieldVariant.standard,
+              controller: controller,
+              focusNode: focusNode,
+              readOnly: isAmountLocked,
+              hint: S.of(context).g_key_44,
+              hintStyle: AppTypography.displayLg.copyWith(
+                color: AppColorTokens.of(context).textTertiary,
+              ),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              onChanged: onChanged,
+              onEditingComplete: () {
+                onEditingComplete();
+                FocusScope.of(context).requestFocus(nextFocusNode);
+              },
+              fontSize: AppTypography.displayLg.fontSize,
+              textAlignVertical: TextAlignVertical.center,
+              errorMessage: amountErrorMessage,
+              actions: [
+                SendFormActions.max(
+                  context: context,
+                  onTap: isAmountLocked ? null : onMaxTap,
+                  locked: isAmountLocked,
                 ),
-                Divider(
-                  height: 0.5,
-                  indent: AppSpacing.space8,
-                  endIndent: AppSpacing.space8,
-                ),
-                _OwnerAddressRow(coinModel: coinModel),
               ],
             ),
-          ),
-        ],
+            Divider(
+              height: 0.5,
+              indent: AppSpacing.space8,
+              endIndent: AppSpacing.space8,
+            ),
+            _OwnerAddressRow(coinModel: coinModel),
+          ],
+        ),
       ),
     );
   }
@@ -282,39 +237,6 @@ class _BalanceLabel extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       textAlign: TextAlign.right,
-    );
-  }
-}
-
-class _MaxButton extends StatelessWidget {
-  const _MaxButton();
-
-  @override
-  Widget build(BuildContext context) {
-    // Ink (not a Container decoration) so the pill is painted on the
-    // field action's Material and the press ripple shows on top of it.
-    return Padding(
-      padding: EdgeInsets.only(left: AppSpacing.space2),
-      child: Ink(
-        height: 30.0,
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-        decoration: BoxDecoration(
-          color: AppColorTokens.of(context).brandFill,
-          borderRadius: AppRadius.brPill,
-        ),
-        child: Center(
-          widthFactor: 1,
-          child: Text(
-            S.of(context).g_key_197,
-            style: AppTypography.bodySm.copyWith(
-              color: AppColorTokens.resolve(
-                context,
-                AppThemeKeys.mainWhiteColor.name,
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

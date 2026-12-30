@@ -8,9 +8,7 @@ import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/models/gas_estimate_model.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/wallet/widgets/gas_selector_widget.dart';
-import 'package:n42_wallet/features/widgets/container_widget.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 
 /// 矿工费展示区块（标准模式）。
 ///
@@ -84,30 +82,31 @@ class StandardMinerFeeWidget extends StatelessWidget {
       gasPriceStr = '${toEther(gasPrice.toString(), decimals)} $coinType';
     }
 
-    return containerStyle1(
-      context,
-      alignment: Alignment.center,
+    return Container(
       margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space8,
-      ),
-      child: Column(
-        children: [
-          if (isContract) _ChainBalanceRow(chainModel: chainModel),
-          _FeeRow(
-            label: S.of(context).g_key_t_17,
-            value: gasPriceStr,
-            valueColor: AppColorTokens.of(context).textPrimary,
-          ),
-          gasLimitWidget,
-          _FeeRow(
-            label: S.of(context).g_key_t_16,
-            value: totalGasPriceStr,
-            valueColor: totalGasPriceColor,
-            topMargin: AppSpacing.space8,
-          ),
-        ],
+      alignment: Alignment.center,
+      child: AppCard(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.space8,
+          vertical: AppSpacing.space8,
+        ),
+        child: Column(
+          children: [
+            if (isContract) _ChainBalanceRow(chainModel: chainModel),
+            _FeeRow(
+              label: S.of(context).g_key_t_17,
+              value: gasPriceStr,
+              valueColor: AppColorTokens.of(context).textPrimary,
+            ),
+            gasLimitWidget,
+            _FeeRow(
+              label: S.of(context).g_key_t_16,
+              value: totalGasPriceStr,
+              valueColor: totalGasPriceColor,
+              topMargin: AppSpacing.space8,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -143,41 +142,39 @@ class AdvancedMinerFeeWidget extends StatelessWidget {
     return Column(
       children: [
         if (isContract)
-          containerStyle1(
-            context,
-            alignment: Alignment.center,
+          Container(
             margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space8,
-              vertical: AppSpacing.space4,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Flexible(
-                  child: Text(
-                    S.of(context).g_key_29,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.body.copyWith(
-                      color: AppColorTokens.of(context).textSubtitle,
-                    ),
-                  ),
-                ),
-                Flexible(
-                  child: Text(
-                    '${chainModel?.balanceDoubleAll() ?? 0} ${(chainModel?.coin['unit'] ?? '').toString().toUpperCase()}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.end,
-                    style: AppTypography.body.copyWith(
-                      color: AppColorTokens.resolve(
-                        context,
-                        AppThemeKeys.mainButtonBgColor.name,
+            alignment: Alignment.center,
+            child: AppCard(
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.space8,
+                vertical: AppSpacing.space4,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: Text(
+                      S.of(context).g_key_29,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.body.copyWith(
+                        color: AppColorTokens.of(context).textSubtitle,
                       ),
                     ),
                   ),
-                ),
-              ],
+                  Flexible(
+                    child: Text(
+                      '${chainModel?.balanceDoubleAll() ?? 0} ${(chainModel?.coin['unit'] ?? '').toString().toUpperCase()}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: AppTypography.body.copyWith(
+                        color: AppColorTokens.of(context).brandFill,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         SizedBox(height: AppSpacing.space4),
@@ -198,10 +195,7 @@ class AdvancedMinerFeeWidget extends StatelessWidget {
               vertical: AppSpacing.space2,
             ),
             decoration: BoxDecoration(
-              color: AppColorTokens.resolve(
-                context,
-                AppThemeKeys.errorBgColor2.name,
-              ),
+              color: AppColorTokens.of(context).dangerBg,
               borderRadius: AppRadius.brSm,
             ),
             child: Row(
@@ -250,7 +244,7 @@ class SendErrorWidget extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: AppRadius.brMd,
-        color: AppColorTokens.resolve(context, AppThemeKeys.errorBgColor2.name),
+        color: AppColorTokens.of(context).dangerBg,
       ),
       // Red body text on the red tint measured about 2.6:1; the icon carries
       // the error state and the message uses the primary label color.
@@ -306,10 +300,7 @@ class _ChainBalanceRow extends StatelessWidget {
             child: Text(
               '${chainModel?.balanceDoubleAll() ?? 0} ${(chainModel?.coin['unit'] ?? '').toString().toUpperCase()}',
               style: AppTypography.body.copyWith(
-                color: AppColorTokens.resolve(
-                  context,
-                  AppThemeKeys.mainButtonBgColor.name,
-                ),
+                color: AppColorTokens.of(context).brandFill,
               ),
               textAlign: TextAlign.right,
             ),

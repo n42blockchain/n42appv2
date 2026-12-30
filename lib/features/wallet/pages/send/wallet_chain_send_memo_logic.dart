@@ -824,22 +824,12 @@ mixin _MemoSendLogicMixin on ConsumerState<WalletChainSendMemo> {
   /// waiting for it, with a warning that it may still be included. The old
   /// record stays pending (never marked failed) and keeps being checked.
   Future<void> _offerDismissPending(TransationRecordModel trModel) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(S.current.g_memo_pending_unknown_title),
-        content: Text(S.current.g_memo_pending_unknown_body),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(S.current.g_memo_pending_keep_waiting),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(S.current.g_memo_pending_dismiss),
-          ),
-        ],
-      ),
+    final confirmed = await AppDialog.show(
+      context,
+      title: S.current.g_memo_pending_unknown_title,
+      message: S.current.g_memo_pending_unknown_body,
+      cancelText: S.current.g_memo_pending_keep_waiting,
+      confirmText: S.current.g_memo_pending_dismiss,
     );
     if (confirmed != true || !mounted) return;
     try {

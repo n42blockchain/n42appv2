@@ -5,7 +5,6 @@ import 'package:n42_wallet/core/security/tx_simulation_result.dart';
 import 'package:n42_wallet/features/wallet/services/tx_simulation_service.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/storage/sp_util.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/models/btc_transaction_recode_model.dart';
 import 'package:n42_wallet/features/wallet/models/transation_record_model.dart';
@@ -42,9 +41,6 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
   Map<String, dynamic> coinInfo = {};
   String gasPrice = "";
   TxSimulationResult _simResult = TxSimulationResult.simulating();
-
-  Color _themeColor(AppThemeKeys key) =>
-      AppColorTokens.resolve(context, key.name);
 
   GoplusSecurityResult? _goplResult;
   bool _goplLoading = false;
@@ -266,7 +262,7 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
                           child: Text(
                             S.of(context).g_key_202,
                             style: AppTypography.bodyStrong.copyWith(
-                              color: _themeColor(AppThemeKeys.mainTextColor),
+                              color: AppColorTokens.of(context).textPrimary,
                             ),
                           ),
                         ),
@@ -277,7 +273,7 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
                           ),
                           decoration: BoxDecoration(
                             borderRadius: AppRadius.brMd,
-                            color: _themeColor(AppThemeKeys.itemBgColor),
+                            color: AppColorTokens.of(context).bgSurface,
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -320,7 +316,7 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
                       Divider(height: 0.5, indent: 0, endIndent: 0),
                       Container(
                         padding: EdgeInsets.all(AppSpacing.space8),
-                        color: _themeColor(AppThemeKeys.backGroundColor),
+                        color: AppColorTokens.of(context).bgBase,
                         // Grows past the design height so the 44pt
                         // buttons are never clipped on narrow screens.
                         constraints: BoxConstraints(minHeight: 74.0),
@@ -386,7 +382,7 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
           Text(
             title,
             style: AppTypography.body.copyWith(
-              color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
+              color: AppColorTokens.of(context).textSubtitle,
             ),
           ),
           SizedBox(height: AppSpacing.space2),
@@ -419,7 +415,7 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
           Text(
             title,
             style: AppTypography.body.copyWith(
-              color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
+              color: AppColorTokens.of(context).textSubtitle,
             ),
           ),
           SizedBox(height: AppSpacing.space2),
@@ -429,7 +425,7 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
                 child: Text(
                   value,
                   style: AppTypography.headline.copyWith(
-                    color: _themeColor(AppThemeKeys.mainTextColor),
+                    color: AppColorTokens.of(context).textPrimary,
                   ),
                 ),
               ),
@@ -450,7 +446,7 @@ class _WalletBaseSendState extends State<WalletBaseSend> {
                     child: Icon(
                       Icons.copy,
                       size: 20.0,
-                      color: _themeColor(AppThemeKeys.mainBlueColor),
+                      color: AppColorTokens.of(context).brand,
                     ),
                   ),
                 ),

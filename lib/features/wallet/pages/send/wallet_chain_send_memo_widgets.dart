@@ -38,7 +38,7 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
           ),
           SizedBox(height: AppSpacing.space4),
           AppTextField(
-            variant: AppTextFieldVariant.filled,
+            variant: AppTextFieldVariant.standard,
             controller: toCtrl,
             focusNode: toNode,
             hint: S.of(context).g_key_155,
@@ -47,9 +47,11 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
               toAddressCheck(toCtrl.text.trim());
             },
             maxLines: 3,
-            height: 85.0,
+            hintStyle: AppTypography.body.copyWith(
+              color: AppColorTokens.of(context).textTertiary,
+            ),
+            minHeight: 96.0,
             errorMessage: toError,
-            bgColor: AppColorTokens.of(context).bgSurface,
             actions: [
               AppFieldAction(
                 child: buildSendIconBtn(context, Icons.qr_code_scanner),
@@ -121,15 +123,12 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AppTextField(
-                  variant: AppTextFieldVariant.filled,
+                  variant: AppTextFieldVariant.standard,
                   controller: valueCtrl,
                   focusNode: valueNode,
                   hint: S.of(context).g_key_44,
                   hintStyle: AppTypography.displayLg.copyWith(
-                    color: AppColorTokens.resolve(
-                      context,
-                      AppThemeKeys.textFieldHintColor.name,
-                    ),
+                    color: AppColorTokens.of(context).textTertiary,
                   ),
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -139,41 +138,11 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
                     amountCheck();
                     FocusScope.of(context).requestFocus(toNode);
                   },
-                  fontSize: AppTypography.displayXl.fontSize,
-                  height: 60.0,
-                  boxShadow: const BoxShadow(color: Colors.transparent),
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(AppSpacing.space4),
-                    topRight: Radius.circular(AppSpacing.space4),
-                  ),
-                  bgColor: itemBg,
+                  fontSize: AppTypography.displayLg.fontSize,
+                  textAlignVertical: TextAlignVertical.center,
                   errorMessage: amountError,
-                  messageMargin: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.space8,
-                  ),
                   actions: [
-                    AppFieldAction(
-                      child: Container(
-                        margin: EdgeInsets.only(left: AppSpacing.space2),
-                        height: 30.0,
-                        padding: EdgeInsets.symmetric(horizontal: 10.0),
-                        decoration: BoxDecoration(
-                          color: AppColorTokens.of(context).brandFill,
-                          borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          S.of(context).g_key_197,
-                          style: AppTypography.bodySm.copyWith(
-                            color: AppColorTokens.resolve(
-                              context,
-                              AppThemeKeys.mainWhiteColor.name,
-                            ),
-                          ),
-                        ),
-                      ),
-                      onTap: maxTag,
-                    ),
+                    SendFormActions.max(context: context, onTap: maxTag),
                   ],
                 ),
                 Divider(height: 0.5, indent: 10.0, endIndent: 10.0),
@@ -226,14 +195,12 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
           ),
           SizedBox(height: AppSpacing.space4),
           AppTextField(
-            variant: AppTextFieldVariant.filled,
+            variant: AppTextFieldVariant.standard,
             controller: memoCtrl,
             focusNode: memoNode,
             hint: S.of(context).g_key_send_memo_hint,
             onEditingComplete: () => FocusScope.of(context).unfocus(),
             maxLines: 2,
-            height: 60.0,
-            bgColor: AppColorTokens.of(context).bgSurface,
           ),
         ],
       ),
@@ -279,10 +246,7 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
                   '${chainModel?.balanceDoubleAll() ?? 0} '
                   '${(chainModel?.coin['unit'] ?? '').toString().toUpperCase()}',
                   style: AppTypography.body.copyWith(
-                    color: AppColorTokens.resolve(
-                      context,
-                      AppThemeKeys.mainButtonBgColor.name,
-                    ),
+                    color: AppColorTokens.of(context).brandFill,
                   ),
                 ),
               ],
@@ -290,11 +254,13 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
           ),
         NonEvmFeeCompact(feeText: feeText, onTap: null),
         if (_isStellarNative)
-          TextButton.icon(
+          AppButton(
             key: const ValueKey('stellar-refresh-quote'),
+            variant: AppButtonVariant.text,
+            expand: false,
             onPressed: load == Load.loading ? null : loadBalance,
-            icon: const Icon(Icons.refresh),
-            label: Text(S.of(context).g_key_bridge_refresh),
+            icon: Icons.refresh,
+            label: S.of(context).g_key_bridge_refresh,
           ),
       ],
     );
@@ -315,7 +281,7 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: AppRadius.brMd,
-        color: AppColorTokens.resolve(context, AppThemeKeys.errorBgColor2.name),
+        color: AppColorTokens.of(context).dangerBg,
       ),
       child: Text(
         errorMessage,

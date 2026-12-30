@@ -28,7 +28,6 @@ import 'package:n42_wallet/features/wallet/utils/decimal_amount.dart';
 import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:flutter/material.dart';
 
 import 'package:intl/intl.dart';
@@ -36,6 +35,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/transaction_providers.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
+import 'package:n42_wallet/features/wallet/pages/send/send_form_widgets.dart';
 
 part 'wallet_chain_send_apt_logic.dart';
 part 'wallet_chain_send_apt_widgets.dart';
@@ -97,10 +97,12 @@ class _WalletChainSendAptState extends ConsumerState<WalletChainSendApt>
                 Text(S.of(context).g_key_bridge_tx_pending),
                 if (_pendingSubmission != null)
                   SelectableText(_pendingSubmission!.hash),
-                TextButton(
+                AppButton(
                   key: const ValueKey('apt-recovery-refresh'),
+                  variant: AppButtonVariant.text,
+                  expand: false,
                   onPressed: _checkingPending ? null : recoverPending,
-                  child: Text(S.of(context).g_key_bridge_refresh),
+                  label: S.of(context).g_key_bridge_refresh,
                 ),
               ],
             ),

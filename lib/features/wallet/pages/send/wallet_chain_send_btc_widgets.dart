@@ -27,7 +27,7 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
           ),
           SizedBox(height: AppSpacing.space4),
           AppTextField(
-            variant: AppTextFieldVariant.filled,
+            variant: AppTextFieldVariant.standard,
             controller: toTextEditingController,
             focusNode: toNode,
             hint: S.of(context).g_key_155,
@@ -38,8 +38,10 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
             enabled: toTextFieldEnabel,
             errorMessage: toErrorMessage,
             maxLines: 3,
-            height: 85.0,
-            bgColor: AppColorTokens.of(context).bgSurface,
+            hintStyle: AppTypography.body.copyWith(
+              color: AppColorTokens.of(context).textTertiary,
+            ),
+            minHeight: 96.0,
             actions: [
               AppFieldAction(
                 child: buildSendIconBtn(context, Icons.qr_code_scanner),
@@ -85,98 +87,54 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
               Expanded(child: amountBalanceWidget()),
             ],
           ),
-          containerStyle1(
-            context,
+          Container(
             margin: EdgeInsets.only(top: 10.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppTextField(
-                  variant: AppTextFieldVariant.filled,
-                  controller: valueTextEditingController,
-                  focusNode: valueNode,
-                  hint: S.of(context).g_key_44,
-                  hintStyle: AppTypography.displayLg.copyWith(
-                    color: AppColorTokens.resolve(
-                      context,
-                      AppThemeKeys.textFieldHintColor.name,
+            child: AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppTextField(
+                    variant: AppTextFieldVariant.standard,
+                    controller: valueTextEditingController,
+                    focusNode: valueNode,
+                    hint: S.of(context).g_key_44,
+                    hintStyle: AppTypography.displayLg.copyWith(
+                      color: AppColorTokens.of(context).textTertiary,
                     ),
+                    enabled: toTextFieldEnabel,
+                    maxLines: 1,
+                    onChanged: (value) {
+                      // Perf#5: debounce to avoid triggering UTXO/native calls
+                      // on every keystroke.
+                      _amountDebounce?.cancel();
+                      _amountDebounce = Timer(
+                        const Duration(milliseconds: 300),
+                        () => amountCheck(value: value),
+                      );
+                    },
+                    onEditingComplete: () {
+                      amountCheck();
+                      FocusScope.of(context).requestFocus(toNode);
+                    },
+                    fontSize: AppTypography.displayLg.fontSize,
+                    textAlignVertical: TextAlignVertical.center,
+                    errorMessage: amountErrorMessage,
+                    actions: [
+                      SendFormActions.max(
+                        context: context,
+                        onTap: toTextFieldEnabel ? maxTag : null,
+                      ),
+                    ],
                   ),
-                  enabled: toTextFieldEnabel,
-                  maxLines: 1,
-                  onChanged: (value) {
-                    // Perf#5: debounce to avoid triggering UTXO/native calls
-                    // on every keystroke.
-                    _amountDebounce?.cancel();
-                    _amountDebounce = Timer(
-                      const Duration(milliseconds: 300),
-                      () => amountCheck(value: value),
-                    );
-                  },
-                  onEditingComplete: () {
-                    amountCheck();
-                    FocusScope.of(context).requestFocus(toNode);
-                  },
-                  fontSize: AppTypography.displayXl.fontSize,
-                  height: 60.0,
-                  boxShadow: BoxShadow(
-                    color: const Color(0xFF101828).withAlpha(0),
-                    offset: const Offset(0, 0),
-                    blurRadius: 0.0,
-                    spreadRadius: 0,
+                  buildUsdEquivalent(
+                    context,
+                    valueTextEditingController.text,
+                    widget.coinModel.coinPrice,
                   ),
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(AppSpacing.space4),
-                    topRight: Radius.circular(AppSpacing.space4),
-                  ),
-                  bgColor: AppColorTokens.of(context).bgSurface,
-                  errorMessage: amountErrorMessage,
-                  messageMargin: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.space8,
-                  ),
-                  actions: [
-                    AppFieldAction(
-                      child: toTextFieldEnabel
-                          ? Container(
-                              margin: EdgeInsets.only(left: AppSpacing.space2),
-                              height: AppSpacing.space16,
-                              padding: EdgeInsets.symmetric(
-                                horizontal: AppSpacing.space4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColorTokens.of(context).brandFill,
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
-                                ),
-                              ),
-                              alignment: Alignment.center,
-                              child: Text(
-                                S.of(context).g_key_197,
-                                style: AppTypography.bodySm.copyWith(
-                                  color: AppColorTokens.resolve(
-                                    context,
-                                    AppThemeKeys.mainWhiteColor.name,
-                                  ),
-                                ),
-                              ),
-                            )
-                          : null,
-                      onTap: toTextFieldEnabel
-                          ? () {
-                              maxTag();
-                            }
-                          : null,
-                    ),
-                  ],
-                ),
-                buildUsdEquivalent(
-                  context,
-                  valueTextEditingController.text,
-                  widget.coinModel.coinPrice,
-                ),
-                Divider(height: 0.5, indent: 10.0, endIndent: 10.0),
-                ownerAddress(),
-              ],
+                  Divider(height: 0.5, indent: 10.0, endIndent: 10.0),
+                  ownerAddress(),
+                ],
+              ),
             ),
           ),
         ],
@@ -257,7 +215,7 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
     final double gasFees = gasFeesInt / 100000000;
     final Color textColor = widget.coinModel.balanceDoubleAll() < gasFees
         ? AppColorTokens.of(context).danger
-        : AppColorTokens.resolve(context, AppThemeKeys.mainButtonBgColor.name);
+        : AppColorTokens.of(context).brandFill;
 
     return Container(
       padding: EdgeInsets.all(AppSpacing.space2),
@@ -306,7 +264,7 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: AppRadius.brMd,
-        color: AppColorTokens.resolve(context, AppThemeKeys.errorBgColor2.name),
+        color: AppColorTokens.of(context).dangerBg,
       ),
       child: Text(
         errorMessage,

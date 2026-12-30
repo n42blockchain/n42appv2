@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_wallet/core/design_system/app_color_tokens.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/pages/send/wallet_chain_send_fil.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
@@ -52,7 +53,7 @@ void main() {
     return state;
   }
 
-  testWidgets('FIL inputs have no borders and are vertically centered', (
+  testWidgets('FIL inputs follow standard input style and stay centered', (
     tester,
   ) async {
     await mount(tester);
@@ -60,21 +61,30 @@ void main() {
         .widgetList<TextField>(find.byType(TextField))
         .toList();
     expect(fields.length, 2, reason: 'To address + Amount');
+    final c = AppColorTokens.of(
+      tester.element(find.byType(WalletChainSendFil)),
+    );
 
     for (final field in fields) {
       final deco = field.decoration!;
-      expect(field.style?.height, isNull, reason: 'no line-height multiplier');
-      expect(field.textAlignVertical, TextAlignVertical.top);
-      expect(deco.hintStyle?.height, isNull, reason: 'hintStyle height');
-      expect(deco.isCollapsed, isNot(true), reason: 'not collapsed');
-      expect(deco.isDense, isNot(true), reason: 'non-dense centers short text');
-      expect(deco.contentPadding, EdgeInsets.zero);
-      expect(deco.border, InputBorder.none);
-      expect(deco.enabledBorder, InputBorder.none);
-      expect(deco.focusedBorder, InputBorder.none);
-      expect(deco.errorBorder, InputBorder.none);
-      expect(deco.focusedErrorBorder, InputBorder.none);
-      expect(deco.disabledBorder, InputBorder.none);
+      expect((deco.border! as OutlineInputBorder).borderSide.color, c.border);
+      expect(
+        (deco.enabledBorder! as OutlineInputBorder).borderSide.color,
+        c.border,
+      );
+      expect(
+        (deco.focusedBorder! as OutlineInputBorder).borderSide.color,
+        c.brand,
+      );
+      expect(
+        (deco.errorBorder! as OutlineInputBorder).borderSide.color,
+        c.danger,
+      );
+      expect(
+        (deco.focusedErrorBorder! as OutlineInputBorder).borderSide.color,
+        c.danger,
+      );
+      expect(deco.hintStyle?.color, c.textTertiary);
     }
 
     final toRect = tester.getRect(find.byType(TextField).at(0));

@@ -68,10 +68,7 @@ class _PillButton extends StatelessWidget {
         child: Text(
           label,
           style: AppTypography.caption.copyWith(
-            color: AppColorTokens.resolve(
-              context,
-              AppThemeKeys.mainButtonTextColor.name,
-            ),
+            color: AppColorTokens.of(context).onBrandFill,
           ),
         ),
       ),
@@ -167,8 +164,6 @@ extension _SecurityVerificationBuild on _WalletSecurityVerificationState {
     final h88 = AppTouch.target;
     final pad30 = AppSpacing.space8;
 
-    Color themeColor(String key) => AppColorTokens.resolve(context, key);
-
     return Column(
       children: [
         Divider(height: 0.5, indent: 0, endIndent: 0),
@@ -176,7 +171,7 @@ extension _SecurityVerificationBuild on _WalletSecurityVerificationState {
           // Grows past the design height so the 44pt button is never clipped.
           constraints: BoxConstraints(minHeight: 74.0),
           padding: EdgeInsets.all(pad30),
-          color: themeColor(AppThemeKeys.backGroundColor.name),
+          color: AppColorTokens.of(context).bgBase,
           child: Row(
             children: [
               Expanded(

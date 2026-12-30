@@ -4,9 +4,6 @@ part of 'wallet_chain_send_trx.dart';
 ///
 /// Depends on [_TrxSendLogicMixin] for all shared state and business methods.
 mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
-  Color _themeColor(AppThemeKeys key) =>
-      AppColorTokens.resolve(context, key.name);
-
   Widget toWidget() {
     return Container(
       margin: EdgeInsets.all(AppSpacing.space8),
@@ -16,12 +13,12 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
           Text(
             S.of(context).g_wallet_receiver_address,
             style: AppTypography.body.copyWith(
-              color: _themeColor(AppThemeKeys.mainTextColor),
+              color: AppColorTokens.of(context).textPrimary,
             ),
           ),
           SizedBox(height: AppSpacing.space4),
           AppTextField(
-            variant: AppTextFieldVariant.filled,
+            variant: AppTextFieldVariant.standard,
             controller: toTextEditingController,
             focusNode: toNode,
             hint: S.of(context).g_key_155,
@@ -30,25 +27,15 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
               toAddressCheck(toTextEditingController.text.trim());
             },
             maxLines: 3,
-            height: 85.0,
+            hintStyle: AppTypography.body.copyWith(
+              color: AppColorTokens.of(context).textTertiary,
+            ),
+            minHeight: 96.0,
             errorMessage: toErrorMessage,
             // Icon-only field action: the tooltip doubles as its spoken label.
-            bgColor: _themeColor(AppThemeKeys.itemBgColor),
             actions: [
-              AppFieldAction(
-                child: Tooltip(
-                  message: S.of(context).g_key_108,
-                  child: Container(
-                    width: AppSpacing.space16,
-                    height: AppSpacing.space16,
-                    padding: EdgeInsets.all(AppSpacing.space2),
-                    child: Icon(
-                      Icons.add,
-                      size: AppSpacing.space12,
-                      color: _themeColor(AppThemeKeys.mainBlueColor),
-                    ),
-                  ),
-                ),
+              SendFormActions.addressBook(
+                context: context,
                 onTap: searchToAddressWidget,
               ),
             ],
@@ -73,12 +60,12 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
           Text(
             S.of(context).g_key_wallet_k58,
             style: AppTypography.body.copyWith(
-              color: _themeColor(AppThemeKeys.mainTextColor),
+              color: AppColorTokens.of(context).textPrimary,
             ),
           ),
           SizedBox(height: AppSpacing.space4),
           AppTextField(
-            variant: AppTextFieldVariant.filled,
+            variant: AppTextFieldVariant.standard,
             controller: noteTextEditingController,
             focusNode: noteNode,
             hint: S.of(context).nicknameMessage(100),
@@ -86,7 +73,7 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
             suffix: Text(
               "${noteTextEditingController.text.length}/100",
               style: AppTypography.captionSm.copyWith(
-                color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
+                color: AppColorTokens.of(context).textSubtitle,
               ),
             ),
             onEditingComplete: () {
@@ -99,8 +86,6 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
               setState(() {});
             },
             maxLines: 2,
-            height: 54.0,
-            bgColor: _themeColor(AppThemeKeys.itemBgColor),
           ),
         ],
       ),
@@ -120,7 +105,7 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
                 child: Text(
                   S.of(context).g_key_44,
                   style: AppTypography.body.copyWith(
-                    color: _themeColor(AppThemeKeys.mainTextColor),
+                    color: AppColorTokens.of(context).textPrimary,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -133,7 +118,7 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
             margin: EdgeInsets.only(top: AppSpacing.space4),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.all(radius16),
-              color: _themeColor(AppThemeKeys.itemBgColor),
+              color: AppColorTokens.of(context).bgSurface,
               boxShadow: [
                 BoxShadow(
                   color: const Color(0xFF101828).withAlpha(13),
@@ -146,12 +131,12 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AppTextField(
-                  variant: AppTextFieldVariant.filled,
+                  variant: AppTextFieldVariant.standard,
                   controller: valueTextEditingController,
                   focusNode: valueNode,
                   hint: S.of(context).g_key_44,
                   hintStyle: AppTypography.displayLg.copyWith(
-                    color: _themeColor(AppThemeKeys.textFieldHintColor),
+                    color: AppColorTokens.of(context).textTertiary,
                   ),
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -161,43 +146,11 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
                     amountCheck();
                     FocusScope.of(context).requestFocus(toNode);
                   },
-                  fontSize: AppTypography.displayXl.fontSize,
-                  height: 60.0,
-                  boxShadow: const BoxShadow(color: Color(0x00000000)),
-                  borderRadius: BorderRadius.only(
-                    topLeft: radius16,
-                    topRight: radius16,
-                  ),
-                  bgColor: _themeColor(AppThemeKeys.itemBgColor),
+                  fontSize: AppTypography.displayLg.fontSize,
+                  textAlignVertical: TextAlignVertical.center,
                   errorMessage: amountErrorMessage,
-                  messageMargin: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.space8,
-                  ),
                   actions: [
-                    AppFieldAction(
-                      child: Container(
-                        margin: EdgeInsets.only(left: AppSpacing.space2),
-                        height: AppSpacing.space16,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.space4,
-                        ),
-                        decoration: BoxDecoration(
-                          // Text-safe brand fill (white on plain brand ~4.0:1).
-                          color: AppColorTokens.of(context).brandFill,
-                          borderRadius: BorderRadius.all(
-                            Radius.circular(AppSpacing.space16),
-                          ),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          S.of(context).g_key_197,
-                          style: AppTypography.bodySm.copyWith(
-                            color: _themeColor(AppThemeKeys.mainWhiteColor),
-                          ),
-                        ),
-                      ),
-                      onTap: maxTag,
-                    ),
+                    SendFormActions.max(context: context, onTap: maxTag),
                   ],
                 ),
                 Divider(
@@ -219,7 +172,7 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
     return Text(
       '${widget.coinModel.balanceStringAll()} $unit',
       style: AppTypography.body.copyWith(
-        color: _themeColor(AppThemeKeys.mainTextColor),
+        color: AppColorTokens.of(context).textPrimary,
       ),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
@@ -238,7 +191,7 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
       child: Text(
         addr,
         style: AppTypography.body.copyWith(
-          color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
+          color: AppColorTokens.of(context).textSubtitle,
         ),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
@@ -271,14 +224,14 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
                     S.of(context).g_key_29,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.body.copyWith(
-                      color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
+                      color: AppColorTokens.of(context).textSubtitle,
                     ),
                   ),
                 ),
                 Text(
                   '${chainModel?.balanceDoubleAll() ?? 0} ${(chainModel?.coin['unit'] ?? '').toString().toUpperCase()}',
                   style: AppTypography.body.copyWith(
-                    color: _themeColor(AppThemeKeys.mainButtonBgColor),
+                    color: AppColorTokens.of(context).brandFill,
                   ),
                 ),
               ],

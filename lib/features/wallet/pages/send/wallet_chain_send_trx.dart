@@ -5,7 +5,6 @@ import 'package:n42_wallet/features/sqlite/app_database.dart';
 import 'package:n42_wallet/features/wallet/data/transaction_record_dao.dart';
 import 'package:n42_wallet/features/utils/data_utils.dart';
 import 'package:n42_wallet/features/utils/regular.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/trx_api.dart';
 import 'package:n42_wallet/features/wallet/api/sender/chain_sender.dart';
@@ -32,6 +31,7 @@ import 'package:n42_wallet/features/wallet/services/recent_address_service.dart'
 import 'package:n42_wallet/features/wallet/widgets/non_evm_fee_selector.dart';
 
 import 'package:n42_wallet/features/wallet/utils/decimal_amount.dart';
+import 'package:n42_wallet/features/wallet/pages/send/send_form_widgets.dart';
 
 part 'wallet_chain_send_trx_logic.dart';
 part 'wallet_chain_send_trx_widgets.dart';
@@ -100,7 +100,7 @@ class _WalletChainSendTrxState extends ConsumerState<WalletChainSendTrx>
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.all(Radius.circular(AppSpacing.space4)),
-        color: AppColorTokens.resolve(context, AppThemeKeys.errorBgColor2.name),
+        color: AppColorTokens.of(context).dangerBg,
       ),
       child: Text(
         errorMessage,

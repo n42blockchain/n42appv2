@@ -251,6 +251,27 @@ class _AppTextFieldState extends State<AppTextField> {
       borderSide: BorderSide(color: color),
     );
 
+    final Widget? prefixIcon =
+        widget.prefix ??
+        (widget.leftWidget == null
+            ? null
+            : _FieldAction(
+                action: AppFieldAction(
+                  child: widget.leftWidget!,
+                  onTap: widget.leftOnTap,
+                ),
+              ));
+
+    final Widget? suffixIcon = widget.actions.isEmpty
+        ? widget.suffix
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.suffix != null) widget.suffix!,
+              for (final action in widget.actions) _FieldAction(action: action),
+            ],
+          );
+
     return _buildField(
       InputDecoration(
         labelText: widget.label,
@@ -258,8 +279,8 @@ class _AppTextFieldState extends State<AppTextField> {
         errorText:
             widget.errorText ??
             (widget.errorMessage.isEmpty ? null : widget.errorMessage),
-        prefixIcon: widget.prefix,
-        suffixIcon: widget.suffix,
+        prefixIcon: prefixIcon,
+        suffixIcon: suffixIcon,
         prefixText: widget.prefixText,
         prefixStyle: widget.prefixStyle,
         suffixText: widget.suffixText,
@@ -301,6 +322,7 @@ class _AppTextFieldState extends State<AppTextField> {
         color: c.textPrimary,
         fontSize: widget.fontSize,
       ),
+      alignVertical: widget.textAlignVertical,
     );
   }
 
@@ -351,6 +373,7 @@ class _AppTextFieldState extends State<AppTextField> {
         color: c.textPrimary,
         fontSize: widget.fontSize,
       ),
+      alignVertical: widget.textAlignVertical,
     );
   }
 

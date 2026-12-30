@@ -59,7 +59,7 @@ class _WalletPasswordSection extends StatelessWidget {
         children: [
           Expanded(
             child: AppTextField(
-              variant: AppTextFieldVariant.flat,
+              variant: AppTextFieldVariant.standard,
               hintStyle: _hintTextStyle(context),
               hint: S.of(context).g_key_t_35,
               style: _inputTextStyle(context),
@@ -238,7 +238,7 @@ class _GoogleAuthSectionState extends State<_GoogleAuthSection> {
                     ],
                   )
                 : AppTextField(
-                    variant: AppTextFieldVariant.flat,
+                    variant: AppTextFieldVariant.standard,
                     counterText: '',
                     hint: S.of(context).g_google_auth_key4,
                     hintStyle: AppTypography.bodySm.copyWith(

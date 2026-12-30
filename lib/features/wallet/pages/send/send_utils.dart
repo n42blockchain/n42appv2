@@ -304,14 +304,14 @@ class _RecentAddressBarState extends State<RecentAddressBar> {
       return const SizedBox.shrink();
     }
     if (_failed || _loading) {
-      return TextButton.icon(
+      return AppButton(
+        variant: AppButtonVariant.text,
+        expand: false,
         onPressed: _loading ? null : _load,
-        icon: Icon(_failed ? Icons.refresh : Icons.history),
-        label: Text(
-          _failed
-              ? '${S.of(context).g_key_5} ${S.of(context).g_key_retry}'
-              : S.of(context).g_key_coin_search_recent,
-        ),
+        icon: _failed ? Icons.refresh : Icons.history,
+        label: _failed
+            ? '${S.of(context).g_key_5} ${S.of(context).g_key_retry}'
+            : S.of(context).g_key_coin_search_recent,
       );
     }
     if (_entries.isEmpty) {

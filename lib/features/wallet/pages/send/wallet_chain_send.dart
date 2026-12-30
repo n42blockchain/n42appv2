@@ -29,7 +29,6 @@ import 'package:n42_wallet/features/wallet/utils/validation/address_validator.da
 import 'package:n42_wallet/features/wallet/widgets/ens_confirm_dialog.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 
 class WalletChainSend extends ConsumerStatefulWidget {
   final CoinModel coinModel;
@@ -288,9 +287,6 @@ class _WalletChainSendState extends ConsumerState<WalletChainSend>
     );
   }
 
-  Color _themeColor(AppThemeKeys key) =>
-      AppColorTokens.resolve(context, key.name);
-
   bool get _isEvm =>
       widget.coinModel.config.blockchainType == BlockchainType.Ethereum.name;
 
@@ -402,7 +398,7 @@ class _WalletChainSendState extends ConsumerState<WalletChainSend>
             padding: EdgeInsets.all(AppSpacing.space8),
             // Grows past the design height so the 44pt button is never clipped.
             constraints: BoxConstraints(minHeight: 74.0),
-            color: _themeColor(AppThemeKeys.backGroundColor),
+            color: AppColorTokens.of(context).bgBase,
             child: AppButton(
               label: S.of(context).g_key_48,
               onPressed: sendTransaction,
