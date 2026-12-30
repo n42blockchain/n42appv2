@@ -54,5 +54,25 @@ node backend/analytics/web_test.cjs
 - 正式入口为 `https://5.161.249.184/v1/analytics/reports`。构建时将此值写入受控发布配置的 `N42_ANALYTICS_URL`。应用仍需用户逐项选择。IP 变化前应先发新版并保留旧入口，避免旧版本发往已转让的地址。
 - 服务位于 `/opt/n42-wallet/current`，数据库使用 Compose 持久卷。该机使用 `sudo env DOCKER_API_VERSION=1.43 N42_CONFIG=/etc/n42-wallet N42_TAG=b338f87e0 docker-compose -f backend/compose.yaml ps`。升级时替换镜像标签。不要把管理令牌写到发布配置。
 - Nginx 使用 [wallet2.conf](ops/wallet2.conf)。端口 80 保留现有 ACME webroot。私有证书目录 `/etc/n42-wallet/acme` 挂载到 Certbot 的 /etc/letsencrypt，挑战目录 `/var/www/html/.well-known/acme-challenge` 挂载到 /web/.well-known/acme-challenge。使用 [IP 证书短周期配置](https://letsencrypt.org/2026/03/11/shorter-certs-certbot)。[定时器](ops/n42-wallet-cert.timer) 每八小时调用[续期服务](ops/n42-wallet-cert.service)，成功后校验并重载 Nginx。检查 `systemctl list-timers n42-wallet-cert.timer` 和 `journalctl -u n42-wallet-cert.service`。证书剩余时间低于 48 小时需立即排查。
-- 后台只走 SSH 隧道。在本机 8742 空闲时运行 `ssh -N -L 127.0.0.1:8742:127.0.0.1:8742 ubuntu@5.161.249.184`，然后打开 http://127.0.0.1:8742/ 。若本机调试容器占用此端口，先执行 `docker compose -f backend/compose.yaml stop dashboard`，使用完毕关闭隧道再启动本机后台。令牌仅存于节点的 /etc/n42-wallet/admin。
+- 后台只走 SSH 隧道。在本机 8742 空闲时运行 `ssh -N -L 127.0.0.1:8742:127.0.0.1:8742 ubuntu@5.161.249.184`，然后打开 http://127.0.0.1:8742/ 。若本机调试容器占用此端口，先执行 `docker compose -f backend/compose.yaml stop dashboard`，使用完毕关闭隧道再启动本机后台。节点的 /etc/n42-wallet/admin 和 /etc/n42-wallet/viewer 分别用于管理员与只读访问。
 - 立即停收可用后台「暂停接收」。移除公网入口只需撤下 /etc/nginx/conf.d/n42-wallet-analytics.conf 并在 nginx -t 通过后重载。回退保留报告卷，避免更改其他站点和链节点。
+
+### 私有管理后台与服务检查
+
+wallet2 的后台单独发布在 /opt/n42-wallet/management，统计接收端仍在 /opt/n42-wallet/current。两者使用同一 Compose 项目和原报告卷。升级时只重建目标服务，避免在旧目录执行整套 up 覆盖新后台。构建上下文需包含 scripts/wallet_service_check.py。
+
+[管理配置](ops/management.yaml) 仅给后台挂载独立的 viewer 文件。令牌至少 32 个 ASCII 字符，使用不同的随机值。节点上文件仅容器 UID 65532 可读，父目录仅 root 可进入。轮换时原子替换目标文件并强制重建后台，验证旧令牌 401、新令牌 200。撤权在重建后生效，已下载的数据不会被收回。只读角色可以查看汇总和服务状态，不能查操作记录、导入、暂停、恢复或清空。
+
+服务检查在后台启动后运行，每轮结束等待 300 秒。仅请求固定的四个公网地址，不携带后台凭据或用户数据。页面刷新只读取最新快照，超过 10 分钟标记过期。关闭管理配置时默认不启动检查，也不提供固定只读令牌。演示数据不包含生产状态。
+
+在服务器上按已构建的镜像版本选择下面一条命令。切换后核对后台健康和原接收端容器 ID。
+
+```sh
+# 启用管理配置或轮换令牌后重建
+cd /opt/n42-wallet/management
+sudo env DOCKER_API_VERSION=1.43 N42_CONFIG=/etc/n42-wallet N42_TAG=4388d0c18 docker-compose -f backend/compose.yaml -f backend/analytics/ops/management.yaml up -d --no-deps --no-build --force-recreate --wait dashboard
+
+# 仅在回滚时执行，回到原单管理员后台
+cd /opt/n42-wallet/current
+sudo env DOCKER_API_VERSION=1.43 N42_CONFIG=/etc/n42-wallet N42_TAG=b338f87e0 docker-compose -f backend/compose.yaml up -d --no-deps --no-build --wait dashboard
+```
