@@ -16,6 +16,11 @@ import (
 func main() {
 	// ─── 环境变量 ────────────────────────────────────────────────────────
 	port := getEnv("PORT", "8080")
+	if os.Getenv("N42_SWAP_CATALOG_ONLY") == "1" {
+		server := &http.Server{Addr: ":" + port, Handler: catalogRouter(),
+			ReadHeaderTimeout: 5 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: time.Minute}
+		log.Fatal(server.ListenAndServe())
+	}
 	dbDSN := mustEnv("DB_DSN")
 	inchAPIKey := mustEnv("INCH_API_KEY")
 

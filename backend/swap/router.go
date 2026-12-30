@@ -74,3 +74,11 @@ func setupRouter(
 
 	return r
 }
+
+// catalogRouter exposes no user, quote, or order operations.
+func catalogRouter() *gin.Engine {
+	r := gin.New()
+	r.Use(gin.Recovery())
+	r.GET("/v1/dex/tokens", handlers.CatalogTokens)
+	return r
+}
