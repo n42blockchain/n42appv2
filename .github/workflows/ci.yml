@@ -60,6 +60,7 @@ jobs:
         run: |
           python3 docs/plans/analytics/check.py
           python3 scripts/check_analytics_privacy.py
+          python3 scripts/analytics_coverage.py
 
       - name: Check wallet and chat localization integrity
         run: |
