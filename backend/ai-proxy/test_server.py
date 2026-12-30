@@ -69,6 +69,22 @@ class GatewayTests(unittest.TestCase):
         self.assertEqual(call[2]['model'], 'openrouter/free')
         self.assertEqual(call[2]['provider'], {'data_collection': 'deny'})
 
+    def test_unrelated_fields_never_leave_gateway(self):
+        for message in [
+            {'role': 'user', 'content': 'hello', 'local_metadata': 'private'},
+            {'role': 'user', 'content': [{'type': 'text', 'text': 'hello', 'extra': 1}]},
+            {'role': 'user', 'content': [{'type': 'text', 'text': 'hello'},
+              {'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,/9j/', 'extra': 1}}]},
+        ]:
+            with self.subTest(message=message):
+                self.assertFalse(valid_payload({'messages': [message]}))
+
+    def test_quota_is_separate_for_each_matrix_account(self):
+        self.gateway.user_daily = 1
+        self.assertTrue(self.gateway.reserve('@a:example'))
+        self.assertTrue(self.gateway.reserve('@b:example'))
+        self.assertFalse(self.gateway.reserve('@a:example'))
+
     def test_invalid_identity_never_calls_provider(self):
         self.gateway.request = Mock(return_value={})
         self.assertEqual(self.gateway.complete('bad', self.payload)[0], 401)
@@ -151,6 +167,8 @@ class GatewayTests(unittest.TestCase):
             with self.subTest(expected=expected, error=type(error).__name__):
                 self.gateway.request = Mock(side_effect=error)
                 status, response = self.gateway.complete('matrix-token', self.payload)
+                if isinstance(error, urllib.error.HTTPError):
+                    self.assertTrue(error.closed)
                 self.assertEqual(status, expected)
                 self.assertNotIn('secret', str(response))
 
@@ -185,6 +203,7 @@ class GatewayTests(unittest.TestCase):
         error = urllib.error.HTTPError('https://ai.example', 429, 'secret', {}, None)
         self.gateway.request = Mock(side_effect=[{'user_id': '@a:example'}, error])
         status, response = self.gateway.complete('token', self.payload)
+        self.assertTrue(error.closed)
         self.assertEqual(status, 429)
         self.assertNotIn('secret', str(response))
 

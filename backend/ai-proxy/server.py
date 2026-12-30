@@ -1,6 +1,7 @@
 """Authenticated, bounded text/image OpenRouter gateway. No third-party dependencies."""
 import base64
 import binascii
+from contextlib import closing
 import datetime
 import http.server
 import json
@@ -29,14 +30,14 @@ class Gateway:
         self.minute_limit = minute_limit
         self.slots = threading.BoundedSemaphore(4)
         self.opener = urllib.request.build_opener(NoRedirect)
-        with sqlite3.connect(database) as db:
+        with closing(sqlite3.connect(database)) as db, db:
             db.execute('CREATE TABLE IF NOT EXISTS usage (day TEXT, minute TEXT, user TEXT)')
             db.execute('CREATE INDEX IF NOT EXISTS usage_day ON usage(day)')
 
     def reserve(self, user, now=None):
         now = now or datetime.datetime.now(datetime.timezone.utc)
         day, minute = now.strftime('%Y-%m-%d'), now.strftime('%Y-%m-%dT%H:%M')
-        with sqlite3.connect(self.database, timeout=5) as db:
+        with closing(sqlite3.connect(self.database, timeout=5)) as db, db:
             db.execute('BEGIN IMMEDIATE')
             db.execute('DELETE FROM usage WHERE day < ?', (day,))
             total, personal, recent = db.execute(
@@ -64,6 +65,7 @@ class Gateway:
             if not isinstance(user, str) or not user.startswith('@'):
                 return 401, {'error': {'message': 'Authentication required'}}
         except urllib.error.HTTPError as error:
+            error.close()
             return (401 if error.code in (401, 403) else 503), {'error': {'message': 'Authentication unavailable'}}
         except Exception:
             return 503, {'error': {'message': 'Authentication unavailable'}}
@@ -84,6 +86,7 @@ class Gateway:
                 raise ValueError('Empty completion')
             return 200, {'choices': [{'message': {'role': 'assistant', 'content': content}}]}
         except urllib.error.HTTPError as error:
+            error.close()
             return (429 if error.code == 429 else 503), {'error': {'message': 'AI temporarily unavailable'}}
         except Exception:
             return 503, {'error': {'message': 'AI temporarily unavailable'}}
@@ -102,17 +105,21 @@ def valid_payload(body):
     for message in messages:
         if not isinstance(message, dict) or message.get('role') not in ('system', 'user', 'assistant'):
             return False
+        if set(message) != {'role', 'content'}:
+            return False
         content = message.get('content')
         if isinstance(content, str):
             total += len(content)
         elif isinstance(content, list) and message['role'] == 'user' and 1 <= len(content) <= 4:
             for part in content:
-                if not isinstance(part, dict):
+                if not isinstance(part, dict) or len(part) != 2:
                     return False
                 if part.get('type') == 'text' and isinstance(part.get('text'), str):
                     total += len(part['text'])
                 elif part.get('type') == 'image_url' and isinstance(part.get('image_url'), dict):
-                    url = part['image_url'].get('url', '')
+                    if set(part['image_url']) != {'url'}:
+                        return False
+                    url = part['image_url']['url']
                     if not isinstance(url, str) or ',' not in url:
                         return False
                     header, encoded = url.split(',', 1)
