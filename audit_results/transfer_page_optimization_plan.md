@@ -100,3 +100,18 @@
 - **P2**：`send/` 下 `AppThemeKeys` / `theme_adapter` / `containerStyle1` 归零，12 个旧键映射到 `AppColorTokens`（`errorBgColor2→dangerBg`、`rightTextColor→success`、`mainBlueColor→brand`、`mainButtonBgColor→brandFill` 等）；8 处 `containerStyle1` → `Container(margin) + AppCard`；3 处 bool 确认弹窗 → `AppDialog.show`；10 处裸 `TextButton` → `AppButton(variant: text, expand: false)`；清理全部未使用导入与旧主题辅助函数。
 - **P3**：更新 `algo_input_style_test.dart`、`fil_send_interaction_test.dart` 的旧「无边框」断言为 `standard` 规范断言；新增 `test/features/wallet/pages/send/send_form_style_test.dart` 覆盖三字段描边、尺寸、品牌动作与错误态。
 - **验证**：`dart format` 57 个文件 0 changed；`flutter analyze --no-fatal-infos` → 0 error / 0 warning（847 条既有 info）；`flutter test` → **8715 passed / 129 skipped / 0 failed**。转账页 35 处 `AppTextField` 均为 `standard`，`AppThemeKeys` / `containerStyle1` / 裸 `TextButton` / `InputBorder.none` 在该目录均归零。所有改动未提交。
+
+---
+
+## 7. EVM 转账页 Amount 区块再优化（2026-12-30，用户确认范围：仅 Amount）
+
+截图定位：`WalletChainSend` → `SendAmountWidget`（`wallet_chain_send_form.dart`）。
+
+- **问题**：`AppCard` 内嵌 `AppTextField.standard` + `Divider` + `_OwnerAddressRow`，造成双层边框、与 To/Note 左右边界错位；`0.01 N` 余额无标签易误读；初始化默认写入 `'0'` 覆盖浅色占位；缺少 USD 估值；完整发款地址折行占空间。
+- **改动**：
+  1. `SendAmountWidget` 去掉 `AppCard` / `Divider` / `_OwnerAddressRow`，改为与 To / Note 同宽的单个 `AppTextField.standard`（`hint: '0.00'`、`minHeight: 64`、`displayLg`），保留 `SendFormActions.max`。
+  2. 标题行右侧余额改为本地化 `S.of(context).g_ui_balance_value('${balanceStringAll()} $unit')`（`Balance: 0.01 N`），`footnote + textSubtitle`。
+  3. `wallet_chain_send.dart:95` 默认金额由 `'0'` 改为空串，让占位提示可见；`amountCheck` 已有空值校验分支，不影响发送流程。
+  4. 输入行下新增 `_AmountMetaRow`：左 `buildUsdEquivalent`（复用 `send_utils.dart`，新增可选 `padding` 参数以对齐输入左缘，默认行为不变），右单行缩略 `From 0x8157…7e47cC`（`g_key_75` + `_shortAddress`，`captionSm + textTertiary`）。
+- **测试**：`send_form_style_test.dart` 新增 Amount 结构断言（hint / 64pt 高度 / 空初始金额 / Balance 文案 / 缩略 From / 无 `SelectableText` / USD 估值）。
+- **未改动（后续可选）**：To address 的扫码 / 粘贴快捷入口（页内已有 `scanQR`、`performPasteAddress`）；Max 胶囊样式保持全链一致。

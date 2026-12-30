@@ -92,7 +92,7 @@ class _WalletChainSendState extends ConsumerState<WalletChainSend>
     final initialAmount = widget.initialAmount?.trim() ?? '';
     final hasRequestAmount =
         initialAmount.isNotEmpty && (double.tryParse(initialAmount) ?? 0) > 0;
-    valueTextEditingController.text = hasRequestAmount ? initialAmount : '0';
+    valueTextEditingController.text = hasRequestAmount ? initialAmount : '';
     _isPaymentRequestAmountLocked = hasRequestAmount;
     toTextEditingController.addListener(_onAddressInputChanged);
     if (widget.initialToAddress?.isNotEmpty == true) {

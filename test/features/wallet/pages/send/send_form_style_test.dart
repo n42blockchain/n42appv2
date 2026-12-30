@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/design_system/app_color_tokens.dart';
+import 'package:n42_wallet/core/design_system/app_spacing.dart';
 import 'package:n42_wallet/core/design_system/app_typography.dart';
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
@@ -92,8 +93,47 @@ void main() {
       find.byIcon(Icons.person_add_alt_1_rounded),
     );
     expect(addressBook.color, c.brand);
+    expect(addressBook.size, AppSpacing.space12);
     expect(find.text(S.of(context).g_key_197), findsOneWidget);
+
+    final amountField = tester.getRect(find.byType(TextField).at(1));
+    final maxLabel = tester.getRect(find.text(S.of(context).g_key_197));
+    expect(amountField.right - maxLabel.right, greaterThanOrEqualTo(24.0));
   });
+
+  testWidgets(
+    'amount uses one aligned field with balance, usd value and compact sender',
+    (tester) async {
+      final coin = makeCoin()..coinPrice = 2000;
+      await tester.pumpWidget(wrapForTest(WalletChainSend(coin)));
+      await tester.pumpAndSettle();
+      final dynamic state = tester.state(find.byType(WalletChainSend));
+      state.load = Load.finish;
+      await tester.pump(const Duration(seconds: 8));
+      final context = tester.element(find.byType(WalletChainSend));
+
+      final fields = tester
+          .widgetList<TextField>(find.byType(TextField))
+          .toList();
+      expect(fields[1].decoration!.hintText, '0.00');
+      expect(fields[1].decoration!.constraints?.minHeight, 64.0);
+      expect(state.valueTextEditingController.text, isEmpty);
+
+      expect(
+        find.text(
+          S.of(context).g_ui_balance_value('${coin.balanceStringAll()} ETH'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('From 0x1111…1111'), findsOneWidget);
+      expect(find.byType(SelectableText), findsNothing);
+
+      state.valueTextEditingController.text = '0.5';
+      state.setState(() {});
+      await tester.pump();
+      expect(find.text('≈ \$1000.00'), findsOneWidget);
+    },
+  );
 
   testWidgets('send form shows danger border and message on validation error', (
     tester,

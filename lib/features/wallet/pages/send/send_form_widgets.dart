@@ -17,10 +17,10 @@ abstract final class SendFormActions {
           ? Icon(
               Icons.lock_outline_rounded,
               color: c.textSubtitle,
-              size: AppSpacing.space6,
+              size: AppSpacing.space12,
             )
           : Padding(
-              padding: EdgeInsets.only(left: AppSpacing.space2),
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
               child: Ink(
                 height: 30.0,
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
@@ -47,12 +47,15 @@ abstract final class SendFormActions {
     required VoidCallback onTap,
   }) {
     return AppFieldAction(
-      child: Tooltip(
-        message: S.of(context).g_key_108,
-        child: Icon(
-          Icons.person_add_alt_1_rounded,
-          color: AppColorTokens.of(context).brand,
-          size: AppSpacing.space6,
+      child: Padding(
+        padding: EdgeInsets.only(right: AppSpacing.space4),
+        child: Tooltip(
+          message: S.of(context).g_key_108,
+          child: Icon(
+            Icons.person_add_alt_1_rounded,
+            color: AppColorTokens.of(context).brand,
+            size: AppSpacing.space12,
+          ),
         ),
       ),
       onTap: onTap,

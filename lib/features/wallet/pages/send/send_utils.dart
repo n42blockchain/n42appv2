@@ -59,14 +59,15 @@ Widget buildSendIconBtn(BuildContext context, IconData icon) {
 Widget buildUsdEquivalent(
   BuildContext context,
   String amountText,
-  double coinPrice,
-) {
+  double coinPrice, {
+  EdgeInsetsGeometry? padding,
+}) {
   final amount = double.tryParse(amountText) ?? 0.0;
   if (coinPrice <= 0 || amount <= 0) return const SizedBox.shrink();
   final usd = amount * coinPrice;
   final usdStr = usd < 0.01 ? '< \$0.01' : '\$${usd.toStringAsFixed(2)}';
   return Padding(
-    padding: EdgeInsets.only(left: AppSpacing.space8, bottom: 6.0),
+    padding: padding ?? EdgeInsets.only(left: AppSpacing.space8, bottom: 6.0),
     child: Text(
       '≈ $usdStr',
       style: AppTypography.caption.copyWith(
