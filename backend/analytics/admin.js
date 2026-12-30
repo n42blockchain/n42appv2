@@ -234,6 +234,7 @@ function renderServices() {
     ["ai", "Chat AI", "匿名请求应返回 401"],
     ["rtc", "音视频发现", "Matrix 发布约定的 LiveKit 地址"],
     ["rtc_auth", "LiveKit 授权", "空请求应返回 400 和 M_BAD_JSON，未测试通话"],
+    ["community", "Chat 群积分", "匿名配置查询应返回 401，不触发签到"],
     ["loyalty", "钱包积分", "匿名任务查询应返回 401"],
     ["swap", "Swap 目录", "ETH 代币列表应有有效数据"],
     ["swap_auth", "Swap 登录", "匿名查询订单应返回 401，未发起交易"],

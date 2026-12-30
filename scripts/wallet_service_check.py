@@ -12,6 +12,7 @@ URLS = {
     'rtc_auth': 'https://m.si46.world/livekit/jwt/sfu/get',
     'social': 'https://n42.world/v1/auth/n42/capabilities',
     'swap_auth': 'https://api.n42.world/swap/v2/dex/history',
+    'community': 'https://m.si46.world/n42/community/api/points/config',
 }
 
 
@@ -36,6 +37,8 @@ def fetch(name):
 def matches(name, status, payload):
     if not isinstance(payload, dict):
         return False
+    if name == 'community':
+        return status == 401 and payload == {}
     if name == 'ai':
         return status == 401 and payload.get('error') == {'message': 'Authentication required'}
     if name == 'loyalty':

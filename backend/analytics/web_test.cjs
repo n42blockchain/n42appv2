@@ -68,6 +68,7 @@ proc.stdout.once("data", async (line) => {
           ai: { status: 401, ok: true },
           rtc: { status: 200, ok: true },
           rtc_auth: { status: 400, ok: true },
+          community: { status: 401, ok: true },
           swap_auth: { status: 401, ok: true },
           social: { status: 200, ok: true },
           swap: { status: 404, ok: false },
@@ -78,9 +79,9 @@ proc.stdout.once("data", async (line) => {
     });
     await p.click("#refresh");
     await p.waitForSelector('#checks:has-text("TimeoutError")');
-    assert.equal(await p.locator("#checks tr").count(), 7);
+    assert.equal(await p.locator("#checks tr").count(), 8);
     assert.equal(await p.locator("#checks .issue").count(), 2);
-    assert.equal(await p.locator("#checks .pass").count(), 5);
+    assert.equal(await p.locator("#checks .pass").count(), 6);
     assert.equal(await p.locator("#quality tr").count(), 10);
     const call = await p.locator("#quality [data-metric=chat_call] td").allTextContents();
     assert.deepEqual(call.slice(1), ["20", "90.0%", "2", "≥30s"]);
