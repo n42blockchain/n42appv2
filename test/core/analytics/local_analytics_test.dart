@@ -35,6 +35,18 @@ void main() {
     expect(metrics.views, isEmpty);
   });
 
+  test('locking clears samples and rejects pending completions', () {
+    metrics.enabled = true;
+    final pending = metrics.start(ProductMetric.txSign);
+    metrics.view(Surface.wallet);
+    metrics.lock();
+    pending(ProductResult.success);
+    expect(metrics.views, isEmpty);
+    expect(metrics.snapshot, isEmpty);
+    metrics.start(ProductMetric.walletUnlock)(ProductResult.success);
+    expect(metrics.snapshot.keys.single.$1, ProductMetric.walletUnlock);
+  });
+
   test('native analytics collection disabled before Dart runs', () {
     final plist = File('ios/Runner/Info.plist').readAsStringSync();
     final manifest = File('android/app/src/main/AndroidManifest.xml')

@@ -1,3 +1,4 @@
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'dart:convert';
 
 import 'package:n42_wallet/core/app/app_globals.dart';
@@ -256,6 +257,7 @@ class WalletActionProvider extends ChangeNotifier
   int walletIndex = -1; //钱包索引
   Future<void> setWalletIndex(int index) async {
     if (index == walletIndex) return;
+    LocalAnalytics.instance.reset();
     removeConRefreshMap(walletIndex);
     walletIndex = index;
     await saveWalletInfo(walletInfoLsit[walletIndex], walletIndex);

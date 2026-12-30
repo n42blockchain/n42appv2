@@ -49,6 +49,14 @@ final class LocalAnalytics {
     _background = null;
   }
 
+  // Same account after unlocking, with no samples from before the lock.
+  void lock() {
+    final keepProduct = enabled;
+    reset();
+    enabled = keepProduct;
+    pause();
+  }
+
   void pause() => _background ??= Stopwatch()..start();
 
   void resume() {

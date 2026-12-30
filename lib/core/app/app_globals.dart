@@ -5,6 +5,7 @@
 //
 // Author: Jiang Yiwei
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -161,6 +162,7 @@ class AppGlobals {
   ///
   /// Clears user state from both SharedPreferences and SecureStorage.
   static Future<void> logout() async {
+    LocalAnalytics.instance.reset();
     try {
       await SPUtil().saveUserInfo(null);
       await SecureStorage().clearUserData();

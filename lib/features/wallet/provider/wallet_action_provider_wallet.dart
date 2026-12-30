@@ -3,6 +3,7 @@ part of 'wallet_action_provider.dart';
 /// Wallet CRUD operations: create, import, delete, save, find, backup, key management.
 extension WalletActionProviderWallet on WalletActionProvider {
   void _clearWalletListForOwner(String ownerUuid) {
+    LocalAnalytics.instance.reset();
     _walletInfoStorageOwnerUuid = ownerUuid;
     for (final wallet in _walletInfoLsit) {
       wallet.clearSensitiveData();
@@ -482,6 +483,7 @@ extension WalletActionProviderWallet on WalletActionProvider {
     if (ownerUuid != userUUID || ownerUuid != walletDataOwnerUuid) {
       throw StateError('Wallet owner changed during creation');
     }
+    LocalAnalytics.instance.reset();
     _walletInfoLsit.add(info);
     walletIndex = newIndex;
     if (walletMiningIndex == -1) {
@@ -552,6 +554,7 @@ extension WalletActionProviderWallet on WalletActionProvider {
   }
 
   void _removeWalletAt(int index) {
+    LocalAnalytics.instance.reset();
     _walletInfoLsit.removeAt(index);
     int adjustIndex(int value) {
       if (value > index) value--;
