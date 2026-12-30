@@ -197,6 +197,30 @@ function trend(days, rows) {
     "</svg>"
   );
 }
+function renderQuality() {
+  const since = new Date(Date.parse(data.today) - 6 * 86400000).toISOString().slice(0, 10);
+  const table = $("quality");
+  table.replaceChildren();
+  for (const [event, label] of Object.entries({
+    chat_ai: "Chat AI", chat_translate: "翻译", chat_call: "通话接通",
+    chat_voice_room: "语音房加入", live_play: "直播首帧", chat_login: "Chat 登录",
+    auth_challenge: "身份验证", reward_redeem: "积分兑换",
+    swap_quote: "Swap 报价", swap: "Swap 执行",
+  })) {
+    const rows = data.rows.filter(([day, key]) => key === event && day >= since && day <= data.today);
+    const count = sum(rows);
+    let rank = Math.ceil(count * 0.95);
+    const bucket = count && Object.keys(times).find((key) => {
+      rank -= sum(rows.filter((r) => r[3] === key));
+      return rank <= 0;
+    });
+    const row = table.insertRow();
+    row.dataset.metric = event;
+    for (const value of [label, count ? fmt(count) : "—", rate(rows),
+                         count ? fmt(failed(rows)) : "—", times[bucket] ?? "—"])
+      row.insertCell().textContent = value;
+  }
+}
 function renderServices() {
   const snapshot = data.services;
   const stamp = snapshot?.checked * 1000;
@@ -238,7 +262,7 @@ function render() {
   }
   for (const id of ["overview", "audit", "manage", "services"])
     $(id).hidden = id !== page;
-  if (page === "services") renderServices();
+  if (page === "services") { renderQuality(); renderServices(); }
   $("analysis").hidden = !["overview", "events"].includes(page);
   if ($("analysis").hidden) return;
   const days = Array.from({ length: Number($("days").value) }, (_, i) =>

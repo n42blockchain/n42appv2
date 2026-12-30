@@ -116,6 +116,14 @@
           </section>
         </div>
         <section id="services" class="card" hidden>
+          <h2>客户端质量 · 近 7 个 UTC 日</h2>
+          <p>仅统计有授权的可见样本，包含今天。成功占比以全部可见结果为分母。P95 显示耗时所在区间，含失败和取消。无样本时显示横线。</p>
+          <div class="scroll">
+            <table aria-label="客户端质量">
+              <thead><tr><th>流程</th><th>样本</th><th>成功占比</th><th>失败与超时</th><th>P95 耗时档</th></tr></thead>
+              <tbody id="quality"></tbody>
+            </table>
+          </div>
           <h2>公网接口检查</h2>
           <p id="checkTime" role="status"></p>
           <div class="scroll">

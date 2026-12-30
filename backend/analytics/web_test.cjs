@@ -56,6 +56,12 @@ proc.stdout.once("data", async (line) => {
     await p.route("**/api/dashboard", async (route) => {
       const response = await route.fetch();
       const json = await response.json();
+      const past = new Date(Date.parse(json.today) - 7 * 86400000).toISOString().slice(0,10);
+      json.rows = [
+        [json.today, "chat_call", "success", "lt1s", 18],
+        [json.today, "chat_call", "timeout", "longer", 2],
+        [past, "chat_call", "failed", "lt3s", 20],
+      ];
       json.services = {
         checked: Math.floor(Date.now() / 1000) - age,
         checks: {
@@ -75,6 +81,10 @@ proc.stdout.once("data", async (line) => {
     assert.equal(await p.locator("#checks tr").count(), 7);
     assert.equal(await p.locator("#checks .issue").count(), 2);
     assert.equal(await p.locator("#checks .pass").count(), 5);
+    assert.equal(await p.locator("#quality tr").count(), 10);
+    const call = await p.locator("#quality [data-metric=chat_call] td").allTextContents();
+    assert.deepEqual(call.slice(1), ["20", "90.0%", "2", "≥30s"]);
+    assert.equal(await p.locator("#quality [data-metric=chat_ai] td").last().textContent(), "—");
     age = 601;
     await p.click("#refresh");
     await p.waitForSelector('#checkTime:has-text("结果已过期")');
