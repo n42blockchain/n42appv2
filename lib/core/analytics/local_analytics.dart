@@ -19,6 +19,11 @@ enum ProductMetric {
   txSign,
   txSubmit,
   txFinality,
+  receive,
+  swapQuote,
+  swap,
+  payment,
+  paymentReconcile,
 }
 
 enum ProductResult { success, failed, rejected, cancelled, unknown, pending }

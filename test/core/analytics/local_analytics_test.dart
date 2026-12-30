@@ -48,20 +48,28 @@ void main() {
     expect(metrics.snapshot.keys.single.$1, ProductMetric.walletUnlock);
   });
 
-  test('runtime vocabulary is exactly the P0 catalog', () {
+  test('runtime vocabulary matches P0 and the active P1 subset', () {
     String name(Enum v) => v.name.replaceAllMapped(
       RegExp('[A-Z]'),
       (m) => '_${m[0]!.toLowerCase()}',
     );
+    final pilot = File('docs/plans/analytics/pilot.txt')
+        .readAsLinesSync()
+        .toSet();
+    expect(pilot, hasLength(10));
     final names = File('docs/plans/analytics/events.csv')
         .readAsLinesSync()
-        .where((row) => row.startsWith('P0,'))
+        .where(
+          (row) =>
+              row.startsWith('P0,') ||
+              (row.startsWith('P1,') && pilot.contains(row.split(',')[3])),
+        )
         .map((row) => row.split(',')[3]);
     expect(
       names,
       unorderedEquals([
         ...ProductMetric.values.map(name),
-        for (final metric in ChatMetric.values) 'chat_${metric.name}',
+        for (final metric in ChatMetric.values) 'chat_${name(metric)}',
         'surface_view',
       ]),
     );

@@ -27,7 +27,8 @@ class _LocalDiagnosticsState extends State<LocalDiagnostics> {
       for (final e in metrics.snapshot.entries)
         '${_name(e.key.$1)} · ${e.key.$2.name} · ${e.key.$3.name}': e.value,
       for (final e in ChatQuality.snapshot.entries)
-        'chat_${e.key.$1.name} · ${e.key.$2.name} · ${e.key.$3.name}': e.value,
+        'chat_${_name(e.key.$1)} · ${e.key.$2.name} · ${e.key.$3.name}':
+            e.value,
     };
     return Scaffold(
       appBar: AppBar(
