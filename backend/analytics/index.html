@@ -115,25 +115,27 @@
           </section>
         </div>
         <section id="manage" class="card" hidden>
-          <h2>本机报告 · <span id="state"></span></h2>
-          <p>
-            在调试版「本机统计」中结束并导出。仅选择最近 7 个 UTC 日的
-            JSON。每份独立校验，重复报告跳过。导入后请删除原文件。
-          </p>
-          <div class="actions">
-            <input
-              type="file"
-              id="files"
-              accept=".json"
-              multiple
-              aria-label="选择报告"
-            /><button class="primary" id="upload">导入报告</button>
+          <h2><span id="mode"></span> · <span id="state"></span></h2>
+          <div id="manual">
+            <p>
+              在调试版「本机统计」中结束并导出。仅选择最近 7 个 UTC 日的
+              JSON。每份独立校验，重复报告跳过。导入后请删除原文件。
+            </p>
+            <div class="actions">
+              <input
+                type="file"
+                id="files"
+                accept=".json"
+                multiple
+                aria-label="选择报告"
+              /><button class="primary" id="upload">导入报告</button>
+            </div>
+            <p id="receipt" role="status"></p>
           </div>
-          <p id="receipt" role="status"></p>
           <hr />
           <h2>数据保留</h2>
           <p>
-            暂停只阻止本机后台接收文件。汇总与操作记录保留 90
+            暂停后停止接收新报告。汇总与操作记录保留 90
             天。清空汇总后，去重编号保留至报告过期。此操作无法撤销。
           </p>
           <div class="actions">

@@ -140,7 +140,7 @@ ASSETS = {'/': ('index.html', 'text/html'), '/admin.js': ('admin.js', 'text/java
           '/admin.css': ('admin.css', 'text/css')}
 
 
-def make_server(store, port, admin, viewer, ticket=None):
+def make_server(store, port, admin, viewer, ticket=None, *, collector_db=False, bind="127.0.0.1"):
     expires = time.monotonic() + 60
     session = secrets.token_urlsafe(32) if ticket else None
     require(len(admin) >= 32 and len(viewer) >= 32 and admin != viewer
@@ -190,10 +190,10 @@ def make_server(store, port, admin, viewer, ticket=None):
                 if not is_admin:
                     data.pop('audit', None)
                 return self.reply(200, dict(data, catalog=CATALOG, demo=simulated,
-                                            admin=is_admin, today=str(today())))
+                                            admin=is_admin, collector=collector_db, today=str(today())))
             if self.command != 'POST' or self.path not in ('/api/import', '/api/collection', '/api/clear'):
                 return self.reply(404)
-            if not is_admin:
+            if not is_admin or (collector_db and self.path == '/api/import'):
                 return self.reply(403)
             length = int(self.headers.get('Content-Length', '0'))
             require(0 < length <= 262144 and self.headers.get_content_type() == 'application/json')
@@ -215,7 +215,7 @@ def make_server(store, port, admin, viewer, ticket=None):
 
         do_POST = do_GET
 
-    return HTTPServer(('127.0.0.1', port), Handler)
+    return HTTPServer((bind, port), Handler)
 
 
 if __name__ == '__main__':
@@ -223,6 +223,7 @@ if __name__ == '__main__':
     parser.add_argument('--db', type=Path, default=Path.home()/'.n42/analytics/admin.sqlite3')
     parser.add_argument('--port', type=int, default=8742)
     parser.add_argument('--open', action='store_true')
+    parser.add_argument('--collector-db', action='store_true')
     args = parser.parse_args()
     os.umask(0o077)
     args.db.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -232,7 +233,8 @@ if __name__ == '__main__':
     key = key or secrets.token_urlsafe(32)
     ticket = secrets.token_urlsafe(32) if args.open else None
     with make_server(Store(args.db), args.port, key,
-                     os.getenv('N42_ANALYTICS_VIEW_TOKEN', secrets.token_urlsafe(32)), ticket) as server:
+                     os.getenv('N42_ANALYTICS_VIEW_TOKEN', secrets.token_urlsafe(32)), ticket,
+                     collector_db=args.collector_db) as server:
         url = 'http://127.0.0.1:'+str(server.server_port)+'/'
         print(url, flush=True)
         if args.open:

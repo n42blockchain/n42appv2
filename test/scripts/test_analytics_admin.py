@@ -1,4 +1,5 @@
 import json
+from contextlib import closing
 import tempfile
 import threading
 import unittest
@@ -73,6 +74,21 @@ class AdminTest(unittest.TestCase):
             self.assertFalse(self.store.dashboard()['audit'])
             with self.assertRaises(ValueError):
                 self.store.ingest(data)
+
+    def test_collector_dashboard_cannot_mix_manual_reports(self):
+        server = make_server(self.store, 0, 'a'*32, 'b'*32, collector_db=True)
+        self.addCleanup(server.server_close)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        headers = {'Authorization': 'Bearer '+'a'*32, 'Content-Type': 'application/json'}
+        with closing(HTTPConnection(*server.server_address)) as conn:
+            conn.request('POST', '/api/import', json.dumps(report()), headers)
+            self.assertEqual(conn.getresponse().status, 403)
+        with closing(HTTPConnection(*server.server_address)) as conn:
+            conn.request('GET', '/api/dashboard', headers=headers)
+            view = json.loads(conn.getresponse().read())
+            self.assertTrue(view['collector'])
+            self.assertFalse(view['rows'])
 
     def test_roles_and_actions(self):
         server = make_server(self.store, 0, 'a'*32, 'b'*32, 'c'*32)

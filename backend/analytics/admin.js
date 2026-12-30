@@ -24,9 +24,9 @@ const times = {
   longer: "≥30s",
 };
 const actions = {
-  import: "导入报告",
-  pause: "暂停导入",
-  resume: "恢复导入",
+  import: "接收报告",
+  pause: "暂停接收",
+  resume: "恢复接收",
   clear: "清空汇总",
 };
 const fmt = (n) => n.toLocaleString("zh-CN");
@@ -93,9 +93,12 @@ async function load(demo = false) {
   sessionStorage.setItem("n42", token);
   $("login").hidden = true;
   $("app").hidden = false;
-  $("demo").textContent = demo ? "返回本机" : "查看演示";
+  const source = data.collector ? "接收服务" : "本机报告";
+  $("demo").textContent = demo ? "返回" + source : "查看演示";
+  $("manual").hidden = data.collector;
+  $("mode").textContent = source;
   $("source").textContent =
-    (demo ? "演示数据" : "本机报告") + " · " + data.today + " UTC";
+    (demo ? "演示数据" : source) + " · " + data.today + " UTC";
   $("source").className = demo ? "demo" : "";
   $("role").textContent = data.admin ? "管理员" : "只读";
   const manage = data.admin && !demo;
@@ -104,8 +107,8 @@ async function load(demo = false) {
       !manage && ["manage", "audit"].includes(button.dataset.page);
     if (button.hidden && page === button.dataset.page) page = "overview";
   }
-  $("state").textContent = data.enabled ? "允许导入" : "暂停中";
-  $("pause").textContent = data.enabled ? "暂停导入" : "恢复导入";
+  $("state").textContent = data.enabled ? "接收中" : "暂停中";
+  $("pause").textContent = data.enabled ? "暂停接收" : "恢复接收";
   $("upload").disabled = $("files").disabled = !data.enabled;
   $("log").innerHTML =
     (data.audit || [])
@@ -322,7 +325,7 @@ $("pause").onclick = () =>
   });
 $("clear").onclick = () =>
   run(async () => {
-    if (!confirm("确认永久清空本机所有已导入汇总？旧报告仍会被去重。")) return;
+    if (!confirm("确认永久清空当前数据库所有汇总？旧报告仍会被去重。")) return;
     await api("clear", '{"confirm":"CLEAR"}');
     $("receipt").textContent = "";
     await load();
