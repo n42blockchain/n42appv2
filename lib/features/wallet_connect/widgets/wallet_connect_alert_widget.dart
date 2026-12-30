@@ -1,5 +1,6 @@
 // Copyright 2021-2026 N42 Inc. All rights reserved.
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:n42_wallet/core/security/address_label_service.dart';
 import 'package:n42_wallet/core/security/signature_decoder.dart';
 import 'package:n42_wallet/core/security/tx_risk_analyzer.dart';
@@ -89,6 +90,14 @@ class WalletConnectAlertWidget extends ConsumerStatefulWidget {
 
 class _WalletConnectAlertWidgetState
     extends ConsumerState<WalletConnectAlertWidget> {
+  late final CompleteMetric _finishRequest;
+
+  @override
+  void dispose() {
+    _finishRequest(ProductResult.cancelled);
+    super.dispose();
+  }
+
   TxSimulationResult _simResult = TxSimulationResult.simulating();
   ContractCreatorInfo? _contractCreatorInfo;
   AddressLabel? _toAddressLabel;
@@ -96,6 +105,7 @@ class _WalletConnectAlertWidgetState
   @override
   void initState() {
     super.initState();
+    _finishRequest = LocalAnalytics.instance.start(ProductMetric.wcRequest);
     if (widget.actionDataMap['signType'] == 'transaction') {
       _runSimulation();
       _fetchContractCreatorInfo();
@@ -341,6 +351,7 @@ class _WalletConnectAlertWidgetState
       cancelLabel: s.g_connect_key3,
       onCancel: () {
         if (!_isTopRoute) return;
+        _finishRequest(ProductResult.rejected);
         wcp.cancelTap(cancelState);
         Navigator.pop(context);
       },
@@ -348,6 +359,7 @@ class _WalletConnectAlertWidgetState
       onConfirm: () {
         // A fast double tap must not pop the page under this sheet.
         if (!_isTopRoute) return;
+        _finishRequest(ProductResult.success);
         isTransaction ? wcp.transactionSignTap() : wcp.messageSignTap();
         Navigator.pop(context);
       },

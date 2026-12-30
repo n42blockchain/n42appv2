@@ -3,6 +3,7 @@
 // Apache License 2.0 and MIT License.
 // See LICENSE file in the project root for full license information.
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
@@ -99,24 +100,29 @@ class _TokenApprovalsPageState extends State<TokenApprovalsPage> {
         cm.config.pathForAddrType(cm.addrType) ?? "m/44'/60'/0'/0/0";
     final key = '${approval.token.address}:${approval.spender}';
     setState(() => _revoking = key);
-    final result = await SenderFactory.instance
-        .getSender(cm.config.coinType, chainConfig: cm.coin)
-        .send(
-          SendParams(
-            coinType: cm.config.coinType,
-            fromAddress: cm.address ?? '',
-            // A contract call: value 0 to the token with approve(spender, 0).
-            toAddress: approval.token.address,
-            amount: 0,
-            valueWeiOverride: BigInt.zero,
-            decimals: 18,
-            path: getPathWithIndex(basePath, cm.pathIndex),
-            isTest: cm.isTest,
-            privateKey: cm.privateKey,
-            chainConfig: cm.coin,
-            calldata: TokenApprovalService.revokeCalldata(approval.spender),
+    final result = await LocalAnalytics.instance.measure(
+      ProductMetric.approvalRevoke,
+      () => SenderFactory.instance
+          .getSender(cm.config.coinType, chainConfig: cm.coin)
+          .send(
+            SendParams(
+              coinType: cm.config.coinType,
+              fromAddress: cm.address ?? '',
+              // A contract call: value 0 to the token with approve(spender, 0).
+              toAddress: approval.token.address,
+              amount: 0,
+              valueWeiOverride: BigInt.zero,
+              decimals: 18,
+              path: getPathWithIndex(basePath, cm.pathIndex),
+              isTest: cm.isTest,
+              privateKey: cm.privateKey,
+              chainConfig: cm.coin,
+              calldata: TokenApprovalService.revokeCalldata(approval.spender),
+            ),
           ),
-        );
+      outcome: (r) => r.success ? ProductResult.pending : ProductResult.unknown,
+      failure: ProductResult.unknown,
+    );
     if (!mounted) return;
     setState(() => _revoking = null);
     if (result.success) {

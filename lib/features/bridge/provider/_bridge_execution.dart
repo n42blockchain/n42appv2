@@ -332,6 +332,9 @@ mixin BridgeExecutionMixin on ChangeNotifier {
           .where((tx) => tx.txHash == transaction.txHash)
           .firstOrNull;
       if (existing == null || _isTerminalStatus(existing.status)) return;
+      final finish = LocalAnalytics.instance.start(
+        ProductMetric.bridgeTransfer,
+      );
       final result = await _lifiApi.getStatus(
         txHash: transaction.txHash,
         fromChainId: transaction.fromChainId,
@@ -371,6 +374,11 @@ mixin BridgeExecutionMixin on ChangeNotifier {
         _pendingTxHashes.remove(transaction.txHash);
         unawaited(_savePersisted());
         if (newStatus != oldStatus) {
+          finish(
+            newStatus == BridgeTransactionStatus.completed
+                ? ProductResult.success
+                : ProductResult.failed,
+          );
           onStatusChanged?.call(updated, newStatus);
         }
       }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:n42_wallet/core/config/app_config.dart';
 import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
@@ -903,13 +904,18 @@ class BrowserProvider extends ChangeNotifier {
                 return;
               }
               AppLogger.i('Browser', 'connect request from $origin');
-              approved = await cb(
-                origin: origin,
-                method: 'eth_requestAccounts',
-                details: {
-                  'address': handler.address,
-                  'chainId': handler.chainIdHex,
-                },
+              approved = await LocalAnalytics.instance.measure(
+                ProductMetric.dappConnect,
+                () => cb(
+                  origin: origin,
+                  method: 'eth_requestAccounts',
+                  details: {
+                    'address': handler.address,
+                    'chainId': handler.chainIdHex,
+                  },
+                ),
+                outcome: (allowed) =>
+                    allowed ? ProductResult.success : ProductResult.rejected,
               );
             }
             if (!isCurrentDocument()) return;

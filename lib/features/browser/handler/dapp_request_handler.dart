@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:n42_wallet/core/utils/abi_string.dart';
 
 export 'package:n42_wallet/core/utils/abi_string.dart'
@@ -140,7 +141,10 @@ class DAppRequestHandler {
         return _handleWatchAsset(params, requestOrigin, validateRequest);
 
       case 'personal_sign':
-        return _handlePersonalSign(params, requestOrigin, validateRequest);
+        return LocalAnalytics.instance.measure(
+          ProductMetric.dappSign,
+          () => _handlePersonalSign(params, requestOrigin, validateRequest),
+        );
 
       case 'eth_sign':
         // eth_sign is dangerous (signs arbitrary data) — reject by default
@@ -151,11 +155,14 @@ class DAppRequestHandler {
       case 'eth_signTypedData':
       case 'eth_signTypedData_v3':
       case 'eth_signTypedData_v4':
-        return _handleSignTypedData(
-          method,
-          params,
-          requestOrigin,
-          validateRequest,
+        return LocalAnalytics.instance.measure(
+          ProductMetric.dappSign,
+          () => _handleSignTypedData(
+            method,
+            params,
+            requestOrigin,
+            validateRequest,
+          ),
         );
 
       case 'eth_sendTransaction':
@@ -171,7 +178,10 @@ class DAppRequestHandler {
         return _handleGetCallsStatus(params, requestOrigin);
 
       case 'eth_signTransaction':
-        return _handleSignTransaction(params, requestOrigin, validateRequest);
+        return LocalAnalytics.instance.measure(
+          ProductMetric.dappSign,
+          () => _handleSignTransaction(params, requestOrigin, validateRequest),
+        );
 
       // RPC pass-through methods
       case 'eth_call':
@@ -237,6 +247,18 @@ class DAppRequestHandler {
   }
 
   String? _handleSwitchChain(List<dynamic> params) {
+    final finish = LocalAnalytics.instance.start(ProductMetric.networkSwitch);
+    try {
+      final result = _switchChain(params);
+      finish(ProductResult.success);
+      return result;
+    } catch (_) {
+      finish(ProductResult.rejected);
+      rethrow;
+    }
+  }
+
+  String? _switchChain(List<dynamic> params) {
     final targetChainId = _parseChainIdParam(params);
     final i = _indexOfChain(targetChainId);
     if (i == null) throw {'code': 4902, 'message': 'Unrecognized chain ID'};

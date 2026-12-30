@@ -6,6 +6,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:n42_wallet/features/bridge/api/lifi_api.dart';
 import 'package:n42_wallet/features/bridge/models/bridge_models.dart';

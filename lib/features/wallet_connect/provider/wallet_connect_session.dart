@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:n42_wallet/core/security/dapp_security_service.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
@@ -94,15 +95,18 @@ mixin WalletConnectSession on ChangeNotifier, WalletConnectConnection {
   Future<void> disconnectSessionByTopic(String topic) async {
     final client = signClient;
     if (client == null) return;
+    final finish = LocalAnalytics.instance.start(ProductMetric.wcDisconnect);
     try {
       await client.disconnectSession(
         topic: topic,
         reason: _userDisconnectReason,
       );
+      finish(ProductResult.success);
       if (dAppTopic == topic) {
         cleanData();
       }
     } catch (e) {
+      finish(ProductResult.unknown);
       AppLogger.w('WalletConnect', 'disconnectSession($topic) error: $e');
       rethrow;
     } finally {
