@@ -34,7 +34,7 @@ App `exchangeHost`（`api.n42.world/swap`）背后的服务。接口需求与请
 ```bash
 go build ./...
 go test ./...
-docker build -t n42-swap .   # 仓库根 backend/swap/Dockerfile
+docker build -f ../Go.Dockerfile -t n42-swap .
 ```
 
 ## 鉴权说明（诚实标注）

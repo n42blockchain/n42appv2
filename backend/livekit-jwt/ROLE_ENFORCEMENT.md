@@ -87,7 +87,7 @@
 ```bash
 cd backend/livekit-jwt
 go test ./...                    # 应全绿
-docker build -t n42-livekit-jwt:role-enforced .
+docker build -f ../Go.Dockerfile -t n42-livekit-jwt:role-enforced .
 ```
 
 环境变量沿用现有配置（见 `README.md`），本次改动**没有新增配置项**。
