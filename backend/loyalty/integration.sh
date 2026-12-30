@@ -31,4 +31,6 @@ bytecode=$(python3 -c 'import json; print(json.load(open("../../contracts/loyalt
 args=$(cast abi-encode 'constructor(address)' "$operator")
 TEST_CONTRACT=$(cast send --rpc-url "$TEST_RPC" --unlocked --from "$owner" --json --create "$bytecode${args#0x}" | python3 -c 'import json,sys;print(json.load(sys.stdin)["contractAddress"])')
 export TEST_CONTRACT
+N42_RPC_URL="$TEST_RPC" LOYALTY_CONTRACT_ADDRESS="$TEST_CONTRACT" LOYALTY_OPERATOR="$operator" \
+  LOYALTY_OWNER="$owner" ../../contracts/loyalty/verify_deployment.sh 31337
 GIN_MODE=release go test -tags integration -run '^TestLocalCheckIn$' -count=1 -timeout 90s .
