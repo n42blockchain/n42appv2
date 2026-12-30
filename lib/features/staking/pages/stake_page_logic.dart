@@ -172,9 +172,12 @@ mixin _StakeLogicMixin on State<StakePage> {
         // 各自的专用签名流程，当前版本未接——如实提示，不再假装"成功"。
         if (widget.protocol.chainType == StakingChainType.ethereum &&
             result.txData != null) {
-          final broadcastError = await _broadcastEthStake(
-            result.txData!,
-            amountText,
+          final broadcastError = await LocalAnalytics.instance.measure(
+            ProductMetric.stake,
+            () => _broadcastEthStake(result.txData!, amountText),
+            outcome: (error) =>
+                error == null ? ProductResult.pending : ProductResult.unknown,
+            failure: ProductResult.unknown,
           );
           if (!mounted) return;
           if (broadcastError == null) {
@@ -291,10 +294,16 @@ mixin _StakeLogicMixin on State<StakePage> {
 
     final positionToUnstake = _selectedPosition!;
     try {
-      final result = await provider.buildUnstakeTransaction(
-        position: positionToUnstake,
-        fromAddress: widget.userAddress!,
-        amount: unstakeAmount,
+      final result = await LocalAnalytics.instance.measure(
+        ProductMetric.unstake,
+        () => provider.buildUnstakeTransaction(
+          position: positionToUnstake,
+          fromAddress: widget.userAddress!,
+          amount: unstakeAmount,
+        ),
+        outcome: (result) => result != null && result.success
+            ? ProductResult.rejected
+            : ProductResult.failed,
       );
 
       if (!mounted) return;

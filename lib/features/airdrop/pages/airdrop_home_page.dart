@@ -1,5 +1,6 @@
 // Copyright 2021-2026 N42 Inc. All rights reserved.
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/security/phishing_detector.dart';
@@ -67,12 +68,15 @@ class _AirdropHomePageState extends State<AirdropHomePage> {
     }
     // 无 URL 处理器的设备上 launchUrl 会抛 PlatformException，未捕获会直接
     // 崩掉整页；失败与「打不开」走同一条提示。
+    final finish = LocalAnalytics.instance.start(ProductMetric.airdropClaim);
     bool opened;
     try {
       opened = await launchUrl(url, mode: LaunchMode.externalApplication);
     } catch (_) {
       opened = false;
     }
+    // A successful external launch provides no evidence of a claim.
+    finish(opened ? ProductResult.unknown : ProductResult.failed);
     if (!opened && mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(S.of(context).g_key_error_4)));

@@ -3,6 +3,7 @@
 // Apache License 2.0 and MIT License.
 // See LICENSE file in the project root for full license information.
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 

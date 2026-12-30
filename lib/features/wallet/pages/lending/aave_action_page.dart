@@ -1,3 +1,4 @@
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 // Copyright 2021-2026 N42 Inc. All rights reserved.
 // Use of this source code is governed by a dual license:
@@ -220,19 +221,30 @@ class _AaveActionPageState extends ConsumerState<AaveActionPage> {
             onBehalfOf: widget.walletAddress,
           );
 
-    final result = await sender.send(
-      SendParams(
-        coinType: cm.config.coinType,
-        fromAddress: widget.walletAddress,
-        toAddress: poolAddr,
-        amount: 0.0,
-        decimals: 18,
-        path: path,
-        isTest: cm.isTest,
-        privateKey: cm.privateKey,
-        chainConfig: cm.coin,
-        calldata: '0x${bytesToHex(calldata)}',
-      ),
+    final finishSupply = widget.isSupply
+        ? LocalAnalytics.instance.start(ProductMetric.earnSubscribe)
+        : null;
+    final result = await sender
+        .send(
+          SendParams(
+            coinType: cm.config.coinType,
+            fromAddress: widget.walletAddress,
+            toAddress: poolAddr,
+            amount: 0.0,
+            decimals: 18,
+            path: path,
+            isTest: cm.isTest,
+            privateKey: cm.privateKey,
+            chainConfig: cm.coin,
+            calldata: '0x${bytesToHex(calldata)}',
+          ),
+        )
+        .onError((Object error, StackTrace stack) {
+          finishSupply?.call(ProductResult.unknown);
+          Error.throwWithStackTrace(error, stack);
+        });
+    finishSupply?.call(
+      result.success ? ProductResult.pending : ProductResult.unknown,
     );
     if (!mounted) return;
 
