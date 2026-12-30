@@ -74,6 +74,14 @@ func TestPublicSwapLogin(t *testing.T) {
 	key, _ := crypto.GenerateKey()
 	token := loginWallet(t, base, key)
 	request(t, base, token, "history", nil, 200)
+	if os.Getenv("SWAP_PUBLIC_QUOTE") == "1" {
+		q := quoteETH(t, base, token, crypto.PubkeyToAddress(key.PublicKey).Hex())
+		id := q["order_id"].(string)
+		request(t, base, token, "preflight?order_id="+id, nil, 200)
+		t.Logf("mainnet read-only RPC quote for 0.01 WETH: %s USDC base units", q["amount_out_raw"])
+		time.Sleep(31 * time.Second)
+		request(t, base, token, "preflight?order_id="+id, nil, 409)
+	}
 	request(t, base, token, "auth/logout", body{}, 200)
 	request(t, base, token, "history", nil, 401)
 }
