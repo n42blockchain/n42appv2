@@ -140,6 +140,8 @@ Future<void> _syncRecovery() async {
   when(() => client.userID).thenReturn(owner);
   when(() => client.getRoomById(room)).thenReturn(target);
   when(() => client.onSync).thenReturn(sync);
+  final events = CachedStreamController<matrix.Event>();
+  when(() => client.onTimelineEvent).thenReturn(events);
   when(() => client.encryptionEnabled).thenReturn(false);
   when(() => target.id).thenReturn(room);
   when(() => target.client).thenReturn(client);
@@ -195,6 +197,7 @@ Future<void> _syncRecovery() async {
   } finally {
     await stream.cancel();
     repo.disposeAllTimelines();
+    await events.close();
     await sync.close();
   }
 }
@@ -230,11 +233,24 @@ Future<void> _deviceCheck() async {
 Future<void> _screenChecks() async {
   final policy = _Policy();
   getIt.registerSingleton<MiniAppSecurityService>(policy);
+  // Catalog entries are unavailable until launch. Exercise policy refresh
+  // with an enabled fixture without changing the production catalog.
+  final app = BuiltInMiniApps.all.first;
   var active = true;
   runApp(
     MaterialApp(
       home: MiniAppPage(
-        app: BuiltInMiniApps.all.first,
+        app: MiniAppEntity(
+          id: app.id,
+          name: app.name,
+          description: app.description,
+          url: app.url,
+          iconUrl: app.iconUrl,
+          category: app.category,
+          permissions: app.permissions,
+          isBuiltIn: app.isBuiltIn,
+          isAvailable: true,
+        ),
         roomId: room,
         origin: AccountActionOrigin(Object(), () => active),
       ),
