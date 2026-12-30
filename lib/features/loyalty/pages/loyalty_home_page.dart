@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/component/pages/setting_share.dart';
 import 'package:n42_wallet/features/loyalty/models/loyalty_models.dart';
@@ -22,6 +23,8 @@ class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
   late final LoyaltyService _service = widget.service ?? LoyaltyService();
   late final bool _ownsService = widget.service == null;
   LoyaltySnapshot? _snapshot;
+  CompleteMetric Function(ProductMetric)? _baseline;
+  int _loadGeneration = 0;
   bool _loading = true;
   bool _checkingIn = false;
   String? _error;
@@ -33,12 +36,23 @@ class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
   }
 
   @override
+  void didUpdateWidget(LoyaltyHomePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.walletAddress != oldWidget.walletAddress) {
+      _baseline = null;
+      _snapshot = null;
+      _load();
+    }
+  }
+
+  @override
   void dispose() {
     if (_ownsService) _service.dispose();
     super.dispose();
   }
 
   Future<void> _load() async {
+    final generation = ++_loadGeneration;
     if (widget.walletAddress.trim().isEmpty) {
       setState(() {
         _loading = false;
@@ -52,14 +66,54 @@ class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
       _loading = true;
       _error = null;
     });
+    final capture = LocalAnalytics.instance.capture();
+    final previous = _snapshot;
+    final finish = _baseline?.call(ProductMetric.rewardRedeem);
     try {
       final snapshot = await _service.load(widget.walletAddress);
-      if (mounted) setState(() => _snapshot = snapshot);
+      if (!mounted || generation != _loadGeneration) return;
+      if (previous != null &&
+          finish != null &&
+          _hasNewRedemption(previous, snapshot)) {
+        finish(ProductResult.success);
+      }
+      _baseline = capture;
+      setState(() => _snapshot = snapshot);
     } catch (error) {
-      if (mounted) setState(() => _error = error.toString());
+      if (mounted && generation == _loadGeneration) {
+        setState(() => _error = error.toString());
+      }
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && generation == _loadGeneration) {
+        setState(() => _loading = false);
+      }
     }
+  }
+
+  // Count a refresh with confirmed new redemption activity, never an inferred
+  // expense. IDs stay in the existing page model and never enter analytics.
+  bool _hasNewRedemption(LoyaltySnapshot before, LoyaltySnapshot after) {
+    if (before.failedSections.contains('/history') ||
+        after.failedSections.contains('/history') ||
+        before.history.isEmpty) {
+      return false;
+    }
+    final delta = after.account.usedPoints - before.account.usedPoints;
+    if (delta <= 0) return false;
+    final latest = before.history
+        .map((e) => e.createdAt)
+        .whereType<DateTime>()
+        .fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a);
+    if (latest == null) return false;
+    return after.history.any(
+      (entry) =>
+          entry.isConfirmedRedemption &&
+          entry.points < 0 &&
+          -entry.points <= delta &&
+          entry.id.isNotEmpty &&
+          entry.createdAt?.isAfter(latest) == true &&
+          before.history.every((old) => old.id != entry.id),
+    );
   }
 
   Future<void> _checkIn() async {

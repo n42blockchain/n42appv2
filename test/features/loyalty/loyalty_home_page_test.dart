@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -9,6 +11,71 @@ import 'package:n42_wallet/features/loyalty/services/loyalty_service.dart';
 import '../../helpers/widget_test_helpers.dart';
 
 void main() {
+  testWidgets(
+    'count only new confirmed redemptions in the same opt-in window',
+    (tester) async {
+      final metrics = LocalAnalytics.instance..enabled = true;
+      addTearDown(metrics.reset);
+      var used = 5;
+      final entries = <Map<String, Object>>[];
+      void add(String action) {
+        used += 5;
+        entries.insert(0, {
+          'id': 'synthetic-$used',
+          'points': 5,
+          'action': action,
+          'status': 'completed',
+          'created_at': DateTime.utc(2026, 1, 1, 0, used).toIso8601String(),
+        });
+      }
+
+      add('redeem');
+      final service = LoyaltyService(
+        baseUrl: 'https://test',
+        client: MockClient((request) async {
+          expect(request.method, 'GET');
+          final data = switch (request.url.path) {
+            '/account' => {
+              'used_points': used,
+              'total_points': 100,
+              'available_points': 100 - used,
+            },
+            '/history' => entries,
+            _ => [],
+          };
+          return http.Response(jsonEncode({'code': 200, 'data': data}), 200);
+        }),
+      );
+      addTearDown(service.dispose);
+      await tester.pumpWidget(
+        wrapForTest(LoyaltyHomePage(walletAddress: '0x1', service: service)),
+      );
+      await tester.pumpAndSettle();
+      Future<void> refresh() async {
+        await tester.tap(find.byIcon(Icons.refresh_rounded));
+        await tester.pumpAndSettle();
+      }
+
+      for (final action in ['spend', 'expire', 'earn']) {
+        add(action);
+        await refresh();
+      }
+      expect(metrics.snapshot, isEmpty);
+      add('redeem');
+      await refresh();
+      await refresh();
+      expect(metrics.snapshot.keys.single.$1, ProductMetric.rewardRedeem);
+      expect(metrics.snapshot.values.single, 1);
+      expect(metrics.pendingCount, 0);
+      expect(metrics.snapshot.toString(), isNot(contains('synthetic')));
+      metrics.reset();
+      metrics.enabled = true;
+      add('redeem');
+      await refresh();
+      expect(metrics.snapshot, isEmpty);
+    },
+  );
+
   testWidgets('shows chain-configured daily points and referral action', (
     tester,
   ) async {

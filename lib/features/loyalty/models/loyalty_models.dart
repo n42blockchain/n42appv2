@@ -112,23 +112,27 @@ class LoyaltyHistoryItem {
     required this.description,
     required this.points,
     required this.createdAt,
+    this.isConfirmedRedemption = false,
   });
 
   final String id;
   final String description;
   final int points;
   final DateTime? createdAt;
+  final bool isConfirmedRedemption;
 
   factory LoyaltyHistoryItem.fromJson(Map<String, dynamic> json) {
     final action = json['action']?.toString().toLowerCase();
     final rawPoints = _integer(json['points']);
-    final signedPoints = action == 'spend' || action == 'expire'
+    final redeemed = action == 'redeem' && json['status'] == 'completed';
+    final signedPoints = redeemed || action == 'spend' || action == 'expire'
         ? -rawPoints.abs()
         : rawPoints;
     return LoyaltyHistoryItem(
       id: _text(json['id']),
       description: _text(json['description']),
       points: signedPoints,
+      isConfirmedRedemption: redeemed,
       createdAt: DateTime.tryParse(_text(json['created_at']))?.toLocal(),
     );
   }
