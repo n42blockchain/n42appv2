@@ -88,21 +88,20 @@ class _DanmuInputBarState extends State<DanmuInputBar> {
                   borderRadius: AppRadius.brPill,
                 ),
                 // 设计系统 §1.1 深色叠层例外：固定 overlay/onOverlay 配色，不随主题切换。
-                child: TextField(
+                child: AppTextField(
+                  variant: AppTextFieldVariant.flat,
                   controller: _controller,
                   textInputAction: TextInputAction.send,
                   style: AppTypography.body.copyWith(
                     color: AppColorTokens.onOverlayPrimary,
                   ),
-                  cursorColor: AppColorTokens.onOverlayPrimary,
-                  decoration: InputDecoration(
-                    hintText: S.of(context).g_ui3_live_say_something,
-                    hintStyle: const TextStyle(
-                      color: AppColorTokens.onOverlaySecondary,
-                    ),
-                    border: InputBorder.none,
-                    isDense: true,
+                  hint: S.of(context).g_ui3_live_say_something,
+                  hintStyle: const TextStyle(
+                    color: AppColorTokens.onOverlaySecondary,
                   ),
+                  cursorColor: AppColorTokens.onOverlayPrimary,
+                  isDense: true,
+                  contentPadding: EdgeInsets.zero,
                   onSubmitted: (_) => _handleSend(),
                 ),
               ),

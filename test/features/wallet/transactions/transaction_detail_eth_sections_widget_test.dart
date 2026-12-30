@@ -166,7 +166,7 @@ void main() {
         return hash == _hash ? oldResponse.future : _result({'status': '0x0'});
       });
       await tester.enterText(find.byType(TextField), newHash);
-      await tester.tap(find.byIcon(Icons.search));
+      await tester.tap(find.byIcon(Icons.search_rounded));
       await tester.pumpAndSettle();
       expect(find.text('Failed'), findsOneWidget);
       oldResponse.complete(_result({'status': '0x1'}));

@@ -335,15 +335,8 @@ class _Composer extends StatelessWidget {
           Expanded(
             child: AppTextField(
               variant: AppTextFieldVariant.standard,
-              borderRadius: BorderRadius.circular(8),
               hint: S.of(context).g_ui_assistant_hint,
               hintStyle: AppTypography.body.copyWith(color: c.textTertiary),
-              filled: true,
-              bgColor: c.bgSurface,
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.space6,
-                vertical: AppSpacing.space4,
-              ),
               controller: controller,
               enabled: !loading,
               minLines: 1,

@@ -151,7 +151,7 @@ void main() {
       }
       final searchField = tester.widget<TextField>(find.byType(TextField));
       final border = searchField.decoration!.border! as OutlineInputBorder;
-      expect(border.borderSide, BorderSide.none);
+      expect(border.borderSide.color, c.border);
 
       // Holdings render inside one V3 card with indented dividers.
       expect(

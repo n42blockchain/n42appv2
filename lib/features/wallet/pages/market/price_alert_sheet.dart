@@ -295,8 +295,6 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                     SizedBox(height: AppSpacing.space2),
                     AppTextField(
                       variant: AppTextFieldVariant.standard,
-                      borderRadius: AppRadius.brMd,
-                      focusedBorderColor: accentColor,
                       prefixText: '\$ ',
                       prefixStyle: AppTypography.caption.copyWith(
                         fontWeight: FontWeight.w400,
@@ -306,12 +304,6 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                       hintStyle: AppTypography.caption.copyWith(
                         fontWeight: FontWeight.w400,
                         color: subColor,
-                      ),
-                      filled: true,
-                      bgColor: AppColorTokens.of(context).bgBase,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: AppSpacing.space4,
-                        vertical: AppSpacing.space4,
                       ),
                       controller: _priceCtrl,
                       keyboardType: const TextInputType.numberWithOptions(

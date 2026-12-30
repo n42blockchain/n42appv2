@@ -45,8 +45,7 @@ void main() {
     for (final finder in [fields.at(0), fields.at(1)]) {
       final field = tester.widget<TextField>(finder);
       final deco = field.decoration!;
-      // Every border state must be overridden: the ambient theme's
-      // enabledBorder otherwise paints a second outline inside the card.
+      // 统一 AppTextField standard 变体：所有边框态由组件集中管理。
       expect(deco.enabledBorder, isA<OutlineInputBorder>());
       expect(deco.focusedBorder, isA<OutlineInputBorder>());
       expect(deco.errorBorder, isA<OutlineInputBorder>());
@@ -54,7 +53,7 @@ void main() {
       expect(deco.fillColor, tokens.bgSurface);
       expect(
         (deco.enabledBorder! as OutlineInputBorder).borderSide.color,
-        tokens.brandSubtle,
+        tokens.border,
       );
 
       final rect = tester.getRect(finder);

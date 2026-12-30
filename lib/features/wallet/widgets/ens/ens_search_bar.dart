@@ -63,40 +63,21 @@ class EnsSearchBar extends StatelessWidget {
   }
 
   Widget _buildInputRow(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgBase,
-        borderRadius: AppRadius.brMd,
+    return AppSearchBar(
+      controller: controller,
+      focusNode: focusNode,
+      onChanged: onChanged,
+      hint: S.of(context).g_key_ens_search_hint,
+      style: AppTypography.body.copyWith(
+        color: AppColorTokens.of(context).textPrimary,
       ),
-      child: Row(
-        children: [
-          SizedBox(width: AppSpacing.space4),
-          Icon(
-            Icons.search,
-            color: AppColorTokens.of(context).textSubtitle,
-            size: 14.0,
-          ),
-          SizedBox(width: AppSpacing.space4),
-          Expanded(
-            child: AppTextField(
-              variant: AppTextFieldVariant.borderless,
-              controller: controller,
-              focusNode: focusNode,
-              onChanged: onChanged,
-              hint: S.of(context).g_key_ens_search_hint,
-              style: AppTypography.body.copyWith(
-                color: AppColorTokens.of(context).textPrimary,
-              ),
-              hintStyle: AppTypography.body.copyWith(
-                color: AppColorTokens.of(context).textSubtitle,
-              ),
-              contentPadding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-            ),
-          ),
-          // .eth 后缀标签（只读状态，走设计系统徽章）
-          AppBadge(label: '.eth', tone: AppBadgeTone.brand),
-          SizedBox(width: AppSpacing.space4),
-        ],
+      hintStyle: AppTypography.body.copyWith(
+        color: AppColorTokens.of(context).textSubtitle,
+      ),
+      // .eth 后缀标签（只读状态，走设计系统徽章）
+      trailing: Padding(
+        padding: EdgeInsets.only(right: AppSpacing.space4),
+        child: AppBadge(label: '.eth', tone: AppBadgeTone.brand),
       ),
     );
   }

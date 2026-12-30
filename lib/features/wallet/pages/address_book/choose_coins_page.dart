@@ -86,11 +86,7 @@ class _ChooseCoinsPageState extends ConsumerState<ChooseCoinsPage> {
   }
 
   Widget _buildSearchField() {
-    return AppTextField(
-      variant: AppTextFieldVariant.flat,
-      bgColor: AppColorTokens.of(context).bgSurface,
-      borderRadius: BorderRadius.circular(AppSpacing.space8),
-      filled: true,
+    return AppSearchBar(
       contentPadding: EdgeInsets.symmetric(
         vertical: AppSpacing.space4,
         horizontal: AppSpacing.space6,

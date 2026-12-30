@@ -69,6 +69,7 @@ extension _BrowserPageWidgets on _BrowserPageState {
                   context,
                   AppThemeKeys.itemBgColor2.name,
                 ),
+                border: Border.all(color: AppColorTokens.of(context).border),
                 borderRadius: AppRadius.brMd,
                 boxShadow: [
                   BoxShadow(

@@ -5,7 +5,6 @@ import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/features/utils/regular.dart';
 import 'package:n42_wallet/features/wallet/api/coin_wallet_ops.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
@@ -330,117 +329,36 @@ class _WalletSearchCoinState extends ConsumerState<WalletSearchCoin> {
   }
 
   Widget _buildSearchBar(WalletActionProvider waValue) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-      margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-      // No max height: the field grows with Dynamic Type instead of clipping.
-      constraints: BoxConstraints(minHeight: 50.0),
-      decoration: BoxDecoration(
-        borderRadius: AppRadius.brMd,
-        color: AppColorTokens.of(context).bgSurface,
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space4,
+        vertical: AppSpacing.space4,
       ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.search,
-            size: 18.0,
-            color: AppColorTokens.of(context).textSubtitle,
-          ),
-          SizedBox(width: AppSpacing.space2),
-          Expanded(
-            child: // The container paints the field surface; every decorator
-            AppTextField(
-              variant: AppTextFieldVariant.flat,
-              contentPadding: EdgeInsets.symmetric(vertical: AppSpacing.space6),
-              isCollapsed: true,
-              hint: S.of(context).g_key_163,
-              hintStyle: AppTypography.headline.copyWith(
-                color: AppColorTokens.of(context).textSubtitle,
-                fontWeight: FontWeight.w400,
-              ),
-              controller: _inputCtrl,
-              focusNode: _focusNode,
-              style: AppTypography.headline.copyWith(
-                color: AppColorTokens.of(context).textPrimary,
-                fontWeight: FontWeight.w400,
-              ),
-              textInputAction: TextInputAction.search,
-              keyboardType: TextInputType.text,
-              onChanged: (v) => _onTextChanged(v, waValue),
-              onSubmitted: (v) {
-                _closeKeyboard();
-                final kw = v.trim();
-                if (kw.isNotEmpty) _saveToHistory(kw);
-                _runSearch(waValue);
-              },
-            ),
-          ),
-          // 有文字时显示清除按钮，否则显示搜索触发按钮
-          if (_inputCtrl.text.isNotEmpty)
-            AppTapArea(
-              onTap: () {
-                _inputCtrl.clear();
-                setState(() => _searchResults = []);
-                _focusNode.requestFocus();
-              },
-              tooltip: S.of(context).g_a11y_clear_text,
-              customBorder: const CircleBorder(),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.space2),
-                child: Icon(
-                  Icons.cancel,
-                  size: 18.0,
-                  color: AppColorTokens.of(context).textSubtitle,
-                ),
-              ),
-            )
-          else
-            // The pill stays 60px tall; the hit area grows to 44pt and the
-            // pill is painted with Ink so the splash shows on top of it.
-            // Transparent Material: the field fill would hide the Ink pill.
-            Material(
-              type: MaterialType.transparency,
-              child: InkWell(
-                onTap: () {
-                  _closeKeyboard();
-                  _runSearch(waValue);
-                },
-                borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: AppTouch.minTarget,
-                  ),
-                  child: Center(
-                    widthFactor: 1,
-                    heightFactor: 1,
-                    child: Ink(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: AppSpacing.space4,
-                      ),
-                      height: 30.0,
-                      decoration: BoxDecoration(
-                        color: AppColorTokens.of(context).brandFill,
-                        borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                      ),
-                      child: Center(
-                        widthFactor: 1,
-                        child: Text(
-                          S.of(context).search,
-                          style: AppTypography.bodySm.copyWith(
-                            color: AppColorTokens.resolve(
-                              context,
-                              AppThemeKeys.mainButtonTextColor.name,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
+      child: AppSearchBar(
+        hint: S.of(context).g_key_163,
+        hintStyle: AppTypography.headline.copyWith(
+          color: AppColorTokens.of(context).textSubtitle,
+          fontWeight: FontWeight.w400,
+        ),
+        controller: _inputCtrl,
+        focusNode: _focusNode,
+        style: AppTypography.headline.copyWith(
+          color: AppColorTokens.of(context).textPrimary,
+          fontWeight: FontWeight.w400,
+        ),
+        minHeight: 50.0,
+        onChanged: (v) => _onTextChanged(v, waValue),
+        onClear: () => _focusNode.requestFocus(),
+        onSubmitted: (v) {
+          _closeKeyboard();
+          final kw = v.trim();
+          if (kw.isNotEmpty) _saveToHistory(kw);
+          _runSearch(waValue);
+        },
+        onSearch: () {
+          _closeKeyboard();
+          _runSearch(waValue);
+        },
       ),
     );
   }

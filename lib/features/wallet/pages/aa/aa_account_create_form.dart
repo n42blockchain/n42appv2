@@ -45,14 +45,8 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
         SizedBox(height: AppSpacing.space2),
         AppTextField(
           variant: AppTextFieldVariant.standard,
-          borderRadius: AppRadius.brMd,
           hint: S.of(context).g_key_aa_account_name_hint,
           prefix: const Icon(Icons.label_outline),
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.space4,
-            vertical: AppSpacing.space4,
-          ),
-          filled: false,
           controller: labelController,
         ),
       ],

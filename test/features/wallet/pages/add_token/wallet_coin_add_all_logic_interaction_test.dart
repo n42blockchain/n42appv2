@@ -248,17 +248,17 @@ void main() {
 
     final search = find.byType(TextField).first;
     await tester.enterText(search, 'usd');
-    await tester.tap(find.text(S.current.search).last);
+    await tester.tap(find.byTooltip(S.current.search));
     await tester.pumpAndSettle();
     expect(find.text('USD Coin'), findsOneWidget);
 
     await tester.enterText(search, 'USDC');
-    await tester.tap(find.text(S.current.search).last);
+    await tester.tap(find.byTooltip(S.current.search));
     await tester.pumpAndSettle();
     expect(find.text('USD Coin'), findsOneWidget);
 
     await tester.enterText(search, 'missing');
-    await tester.tap(find.text(S.current.search).last);
+    await tester.tap(find.byTooltip(S.current.search));
     await tester.pumpAndSettle();
     expect(find.text('USD Coin'), findsNothing);
   });

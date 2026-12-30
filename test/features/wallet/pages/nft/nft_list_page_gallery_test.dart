@@ -225,7 +225,7 @@ void main() {
     expect(find.text('Game item'), findsOneWidget);
     expect(find.text('Azuki #1'), findsNothing);
 
-    await tester.tap(find.byIcon(Icons.clear));
+    await tester.tap(find.byIcon(Icons.close_rounded));
     await tester.pumpAndSettle();
     expect(find.text('Azuki #1'), findsOneWidget);
     expect(find.text('Game item'), findsOneWidget);

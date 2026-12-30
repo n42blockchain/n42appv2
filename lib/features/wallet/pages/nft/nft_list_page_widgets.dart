@@ -5,8 +5,6 @@ part of 'nft_list_page.dart';
 extension _NftListPageWidgets on _NftListPageState {
   Widget buildSearchBar(BuildContext context) {
     final subtitleColor = AppColorTokens.of(context).textSubtitle;
-    final borderRadius = BorderRadius.circular(6.0);
-    final borderSide = BorderSide(color: subtitleColor.withAlpha(60));
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -15,30 +13,9 @@ extension _NftListPageWidgets on _NftListPageState {
         AppSpacing.space4,
         2.0,
       ),
-      child: AppTextField(
-        variant: AppTextFieldVariant.standard,
-        borderRadius: borderRadius,
-        borderColor: borderSide.color,
+      child: AppSearchBar(
         hint: S.of(context).g_key_nft_search_hint,
         hintStyle: AppTypography.bodySm.copyWith(color: subtitleColor),
-        prefix: Icon(Icons.search, size: 14.0, color: subtitleColor),
-        suffix: _query.isNotEmpty
-            ? IconButton(
-                tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
-                icon: const Icon(Icons.clear),
-                iconSize: AppSpacing.space6,
-                onPressed: () {
-                  _searchController.clear();
-                  _updateView(() => _query = '');
-                },
-              )
-            : null,
-        contentPadding: EdgeInsets.symmetric(
-          vertical: 6.0,
-          horizontal: AppSpacing.space4,
-        ),
-        filled: true,
-        bgColor: AppColorTokens.of(context).bgBase,
         controller: _searchController,
         style: AppTypography.bodySm,
       ),

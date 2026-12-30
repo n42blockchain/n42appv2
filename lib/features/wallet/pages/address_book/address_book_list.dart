@@ -254,26 +254,7 @@ class _AddressBookListState extends ConsumerState<AddressBookList>
         horizontal: AppSpacing.space8,
         vertical: AppSpacing.space4,
       ),
-      child: AppTextField(
-        controller: _searchCtrl,
-        hint: S.of(context).search,
-        prefix: Icon(
-          Icons.search,
-          size: 20.0,
-          color: AppColorTokens.of(context).textTertiary,
-        ),
-        suffix: _searchCtrl.text.isNotEmpty
-            ? IconButton(
-                icon: Icon(
-                  Icons.clear,
-                  size: 18.0,
-                  color: AppColorTokens.of(context).textTertiary,
-                ),
-                onPressed: _searchCtrl.clear,
-                tooltip: S.of(context).g_a11y_clear_search,
-              )
-            : null,
-      ),
+      child: AppSearchBar(controller: _searchCtrl, hint: S.of(context).search),
     );
   }
 }

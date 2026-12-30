@@ -85,3 +85,37 @@ lib/core/design_system/widgets/
 - **全局主题收口**：`theme_adapter.dart` 删除 `buildLight` / `buildDark` 遗留的 `UnderlineInputBorder` 定义，统一在 `_finish` 注入 6 种状态的 `OutlineInputBorder`（补齐 `border` / `disabledBorder`），消除下划线边框泄漏。
 - **测试适配**：`change_email_page_interaction_test.dart` 的 helper 直测改为组件级 decoration 断言；`local_payment_lab_page_test.dart` / `local_packet_lab_page_test.dart` 新增 `field()` helper 取 `AppTextField` 内部 `TextField`，避免 key 强转失败。
 - **验证**：`dart format` 已过；`flutter analyze --no-fatal-infos` → 0 error / 0 warning（841 条既有 info）；`flutter test` → 8710 passed / 129 skipped / 0 failed。
+
+### 全量归零：最后 2 处例外收口（2026-12-29）
+
+- `DanmuInputBar`：取消 §1.1 深色叠层例外，改用 `AppTextField(variant: flat)`，通过 `style` / `hintStyle` / `cursorColor` 传入 `onOverlay*` 固定配色；`lib/` 下不再有任何页面级原生 `TextField`。
+- 新增 `lib/core/design_system/widgets/app_dropdown_field.dart`（`design_system.dart` 已导出）：简单封装 `DropdownButtonFormField`，与 `AppTextField.standard` 共用描边 / 填充 / 圆角 / 提示文字规范；`aa_batch_add_operation_sheet.dart` 的 Token 下拉框改用它，去掉最后一处手写 `InputDecoration`。
+- **现状**：`lib/` 下 `TextField` / `TextFormField` / `CupertinoTextField` / `InputDecoration` 仅出现在 `app_text_field.dart` 与 `app_dropdown_field.dart` 两个封装内部；全 app 共 138 处 `AppTextField` + 1 处 `AppDropdownField`。
+- **验证**：`dart format` 已过；`flutter analyze --no-fatal-infos` → 0 error / 0 warning（843 条既有 info）；`flutter test` → 8710 passed / 129 skipped / 0 failed。
+
+### 排查「仍像 Flutter 原生控件」并收敛容器样式（2026-12-29）
+
+- **问题根因**：Bookmark 页（`BrowserCollectionFormField`）虽已委托 `AppTextField`，但传了 `borderColor: brandSubtle`、`borderRadius`、`bgColor`、`contentPadding: 8/8`、`minHeight: 48/120` 等 5 项覆盖参数，原样复刻了旧版 `OutlineInputBorder` 外观，视觉上与未迁移无异；且 `AppTextField` 内部底层仍构建 Flutter `TextField`，DevTools 中必然可见该节点。
+- **排查范围**：全部 39 处 `standard` 变体（含默认变体）调用中，17 处 / 14 文件存在同类「逐页复刻旧样式」的容器覆盖；`filled`(46) / `flat`(43) / `password`(5) / `borderless`(4) 变体的参数属于组合卡片与搜索框的结构性布局，保留不动。
+- **收敛动作**：移除上述 17 处 `borderColor` / `focusedBorderColor` / `errorBorderColor` / `borderRadius` / `bgColor` / `filled` / `contentPadding` / `minHeight` 覆盖，全部回落到 `AppTextField.standard` 规范默认值（`c.border` 描边、`c.bgSurface` 填充、`brMd` 圆角、12/12 内距、minHeight 44、聚焦 `brand`、错误 `danger`）；保留各页 `style` / `hintStyle` / 前后图标等语义参数；清理 4 个随之失效的局部变量。
+- **测试适配**：`browser_collection_and_history_layout_test.dart` 中书签边框色断言由 `tokens.brandSubtle` 改为规范色 `tokens.border`。
+- **验证**：`dart format` 已过；`flutter analyze --no-fatal-infos` → 0 error / 0 warning（842 条既有 info）；`flutter test` → 8710 passed / 129 skipped / 0 failed。当前 39 处 `standard` 变体的容器样式覆盖为 0。
+
+### 搜索框统一加描边（2026-12-29）
+
+- **效果预览**：钱包主页搜索框由 `flat` 改为 `AppTextFieldVariant.standard`（`c.border` 描边 + `bgSurface` 填充 + `brMd` 圆角 + 12/12 内距），在亮/暗主题下与周边带边框卡片、"All networks" 药丸一致；实际截图 `test/screenshots/out/hig-main/wallet-search-border-{dark,light}.png`。
+- **同步推广到其余无边框搜索框**：
+  - 改为 `standard` 变体（去除各自的外层自绘底色容器）：DEX 选币搜索、地址簿选币搜索、质押验证者搜索、钱包主页 Token 搜索。
+  - 对外层自绘容器补 `border: Border.all(color: AppColorTokens.of(context).border)`（保留各行大字号 / 复合操作布局）：搜币页、添加代币两页、TRX 交易详情搜索、ENS 搜索栏、浏览器地址栏。
+  - 其余搜索框（Bridge、Market、NFT、地址簿列表、ETH 交易详情）原本已是 `standard` 变体，无需改动。
+- **测试适配**：`wallet_home_style_test.dart` 搜索框边框断言改为 `c.border`；`ens_search_bar_border_test.dart` 改为断言「外层单一描边 + 内层无嵌套边框」及聚焦时边框稳定。
+- **验证**：`dart format` 已过；`flutter analyze --no-fatal-infos` → 0 error / 0 warning（842 条既有 info）；`flutter test` → 8710 passed / 129 skipped / 0 failed（预览截图临时用例运行期 8712 passed，已移除）。
+
+### 全 app 搜索条统一（2026-12-29）
+
+- **问题**：15 处搜索条的放大镜颜色混用灰色（`textSubtitle` / `textTertiary`）与主题色（`brand`）；交易详情、添加代币、Bridge、地址簿选币等页面完全没有左侧放大镜；右侧叉号有的常显（钱包主页关闭搜索）、有的仅在有输入时显示（`Icons.clear` / `Icons.cancel` 灰色或默认色）、有的缺失。
+- **新增 `lib/core/design_system/widgets/app_search_bar.dart`**（`design_system.dart` 已导出）：委托 `AppTextField(variant: standard)`，统一视觉——左侧 `Icons.search_rounded` 18pt、右侧常显 `Icons.close_rounded` 18pt，颜色一律 `AppColorTokens.of(context).brand`（随主题与用户自定义强调色变化）；`AppTextField.standard` 同步补 `prefixIconConstraints: 44×44` 与 `suffixIconConstraints` 对齐，保证图标命中区 ≥ 44pt。
+- **交互语义保留**：`onSearch` 点击放大镜执行搜索（替代此前右侧的「搜索」提交按钮 / 放大镜提交按钮）；`onClose` 让叉号作为「关闭搜索条」（钱包主页）；默认叉号在有文本时清空并回调 `onChanged('')` + `onClear`，无文本时收起键盘；`trailing` 承载 ENS `.eth` 徽章。
+- **迁移 15 处**：钱包主页 `_TokenSearchField`、选币弹窗 `WalletSearchCoin`、ENS `EnsSearchBar`、质押验证者、DEX 选币、地址簿列表、地址簿选币、行情、NFT、TRX / ETH 交易详情、Bridge 选链 / 选币、添加代币两页；删除各页自绘外层边框与旧图标 / 清除按钮样板，统一由 `AppSearchBar` 提供描边、填充与图标。
+- **测试**：新增 `test/core/design_system/app_search_bar_test.dart`（亮/暗主题图标色、常显叉号与清空、onClose 与 onSearch、trailing 插槽）；更新 `ens_search_bar_border_test.dart`、`wallet_search_coin_behavior_test.dart`、`wallet_coin_add_all_interaction_test.dart` 的边框断言为规范 `standard`（`border/enabledBorder=c.border`、`focusedBorder=c.brand`、`errorBorder/focusedErrorBorder=c.danger`，无嵌套外边框）；更新 validator / NFT / market / ETH 交易详情 / 添加代币两页测试中的图标与搜索触发方式。
+- **验证**：`dart format` 通过；`flutter analyze --no-fatal-infos` → 0 error / 0 warning（845 条既有 info）；`flutter test` → 8714 passed / 129 skipped / 0 failed（含新增 `AppSearchBar` 4 个用例）。

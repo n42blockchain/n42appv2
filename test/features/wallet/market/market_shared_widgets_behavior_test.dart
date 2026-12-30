@@ -255,7 +255,9 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Search for a coin'), findsOneWidget);
-      expect(find.byIcon(Icons.search), findsNWidgets(2));
+      expect(find.byIcon(Icons.search), findsOneWidget);
+      expect(find.byIcon(Icons.search_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.close_rounded), findsOneWidget);
 
       await tester.tap(find.text(S.current.g_market_watchlist));
       await tester.pumpAndSettle();

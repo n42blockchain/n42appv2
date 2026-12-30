@@ -128,7 +128,7 @@ void main() {
     );
 
     await tester.enterText(find.byType(TextField), 'nEw');
-    await tester.tap(find.text(S.current.search));
+    await tester.tap(find.byTooltip(S.current.search));
     await tester.pumpAndSettle();
 
     expect(find.text('N42'), findsOneWidget);

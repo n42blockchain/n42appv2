@@ -158,7 +158,7 @@ void main() {
     expect(find.text('Gamma Pool'), findsOneWidget);
     expect(find.text('Alpha Stake'), findsNothing);
 
-    await tester.tap(find.byIcon(Icons.clear));
+    await tester.tap(find.byIcon(Icons.close_rounded));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'cosmosvaloper1beta');
     await tester.pumpAndSettle();
@@ -175,7 +175,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.search_off), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.clear));
+    await tester.tap(find.byIcon(Icons.close_rounded));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.search_off), findsNothing);
     expect(find.text('Alpha Stake'), findsOneWidget);

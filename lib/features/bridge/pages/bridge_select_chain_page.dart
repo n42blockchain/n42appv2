@@ -77,24 +77,10 @@ class _BridgeSelectChainPageState extends State<BridgeSelectChainPage> {
             // 搜索框（V3 统一输入框）
             Padding(
               padding: EdgeInsets.all(AppSpacing.space8),
-              child: AppTextField(
+              child: AppSearchBar(
                 controller: _searchController,
                 hint: S.of(context).g_key_bridge_search_chain,
                 onChanged: _filterChains,
-                suffix: _searchController.text.isNotEmpty
-                    ? AppTapArea(
-                        onTap: () {
-                          _searchController.clear();
-                          _filterChains('');
-                        },
-                        tooltip: S.of(context).g_a11y_clear_search,
-                        minSize: AppTouch.target,
-                        child: Icon(
-                          Icons.clear,
-                          color: AppColorTokens.of(context).textSubtitle,
-                        ),
-                      )
-                    : null,
               ),
             ),
 

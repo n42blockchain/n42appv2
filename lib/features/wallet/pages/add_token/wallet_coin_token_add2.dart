@@ -246,78 +246,28 @@ class _WalletCoinTokenAdd2State extends ConsumerState<WalletCoinTokenAdd2> {
   }
 
   Widget _buildSearchBar() {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: _sw(20.0)),
-      margin: EdgeInsets.symmetric(vertical: _sw(20.0)),
-      // No max height: the field grows with Dynamic Type instead of clipping.
-      constraints: BoxConstraints(minHeight: _sw(100.0)),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(_sw(20.0)),
-        color: _themeColor(AppThemeKeys.itemBgColor),
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space4,
+        vertical: AppSpacing.space4,
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: AppTextField(
-              variant: AppTextFieldVariant.flat,
-              contentPadding: EdgeInsets.symmetric(vertical: _sw(26.0)),
-              isCollapsed: true,
-              hint: S.of(context).g_key_163,
-              hintStyle: AppTypography.headline.copyWith(
-                color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
-                fontWeight: FontWeight.w400,
-              ),
-              controller: inputEditingController,
-              style: AppTypography.headline.copyWith(
-                color: _themeColor(AppThemeKeys.mainTextColor),
-                fontWeight: FontWeight.w400,
-              ),
-              textInputAction: TextInputAction.search,
-              keyboardType: TextInputType.text,
-              onSubmitted: (_) => seachCoin(),
-            ),
-          ),
-          // 30pt pill, 44pt hit area. Transparent Material: the field fill
-          // would hide the Ink pill's splash.
-          Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: () {
-                closeKeyboard();
-                seachCoin();
-              },
-              borderRadius: BorderRadius.circular(_sw(60.0)),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: AppTouch.minTarget,
-                ),
-                child: Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: Ink(
-                    padding: EdgeInsets.symmetric(horizontal: _sw(20.0)),
-                    height: _sw(60.0),
-                    decoration: BoxDecoration(
-                      color: AppColorTokens.of(context).brandFill,
-                      borderRadius: BorderRadius.circular(_sw(60.0)),
-                    ),
-                    child: Center(
-                      widthFactor: 1,
-                      child: Text(
-                        S.of(context).search,
-                        style: AppTypography.bodySm.copyWith(
-                          color: _themeColor(AppThemeKeys.mainButtonTextColor),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
+      child: AppSearchBar(
+        hint: S.of(context).g_key_163,
+        hintStyle: AppTypography.headline.copyWith(
+          color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
+          fontWeight: FontWeight.w400,
+        ),
+        controller: inputEditingController,
+        style: AppTypography.headline.copyWith(
+          color: _themeColor(AppThemeKeys.mainTextColor),
+          fontWeight: FontWeight.w400,
+        ),
+        minHeight: _sw(100.0),
+        onSubmitted: (_) => seachCoin(),
+        onSearch: () {
+          closeKeyboard();
+          seachCoin();
+        },
       ),
     );
   }

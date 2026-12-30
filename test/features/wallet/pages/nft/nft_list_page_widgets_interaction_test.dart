@@ -219,7 +219,7 @@ void main() {
     expect(find.text('Alpha Dragon'), findsOneWidget);
     expect(find.text('Beta Movie'), findsNothing);
 
-    await tester.tap(find.byIcon(Icons.clear));
+    await tester.tap(find.byIcon(Icons.close_rounded));
     await tester.pumpAndSettle();
     expect(find.text('Alpha Dragon'), findsOneWidget);
     expect(find.text('Beta Movie'), findsOneWidget);

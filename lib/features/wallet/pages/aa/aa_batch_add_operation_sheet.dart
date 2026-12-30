@@ -240,12 +240,9 @@ class _AddOperationSheetState extends State<AddOperationSheet> {
 
   Widget _buildTokenSelector(BuildContext context) {
     const tokens = ['ETH', 'USDT', 'USDC', 'DAI', 'WBTC'];
-    return DropdownButtonFormField<String>(
+    return AppDropdownField<String>(
       initialValue: _selectedToken,
-      decoration: InputDecoration(
-        labelText: S.of(context).g_ui3_token,
-        border: OutlineInputBorder(borderRadius: AppRadius.brMd),
-      ),
+      label: S.of(context).g_ui3_token,
       items: tokens
           .map((t) => DropdownMenuItem(value: t, child: Text(t)))
           .toList(),

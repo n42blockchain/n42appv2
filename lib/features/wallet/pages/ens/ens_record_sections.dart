@@ -34,14 +34,8 @@ class EnsAddressSection extends StatelessWidget {
           SizedBox(height: AppSpacing.space4),
           AppTextField(
             variant: AppTextFieldVariant.standard,
-            borderRadius: AppRadius.brMd,
-            borderColor: AppColorTokens.of(context).border,
             hint: '0x...',
             prefix: const Icon(Icons.account_balance_wallet_outlined, size: 20),
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space4,
-              vertical: AppSpacing.space4,
-            ),
             suffix: controller.text.isNotEmpty
                 ? IconButton(
                     tooltip: MaterialLocalizations.of(context)
@@ -53,7 +47,6 @@ class EnsAddressSection extends StatelessWidget {
                     },
                   )
                 : null,
-            filled: false,
             controller: controller,
             style: AppTypography.caption.copyWith(fontFamily: 'monospace'),
             onChanged: (_) => onChanged(),
@@ -110,14 +103,8 @@ class _RecordField extends StatelessWidget {
       padding: EdgeInsets.only(bottom: AppSpacing.space4),
       child: AppTextField(
         variant: AppTextFieldVariant.standard,
-        borderRadius: AppRadius.brMd,
         label: _labelFor(context, recordKey),
         prefix: Icon(_iconFor(recordKey), size: 20),
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space4,
-          vertical: AppSpacing.space4,
-        ),
-        filled: false,
         controller: controller,
         style: AppTypography.bodySm,
       ),

@@ -306,21 +306,10 @@ mixin BridgeHomeLogicMixin on ConsumerState<BridgeHomePage> {
                     padding: EdgeInsets.symmetric(
                       horizontal: AppSpacing.space8,
                     ),
-                    child: AppTextField(
+                    child: AppSearchBar(
                       controller: searchCtrl,
                       hint: S.of(context).g_key_dex_search_hint,
                       onChanged: (_) => setState(() {}),
-                      suffix: searchCtrl.text.isNotEmpty
-                          ? AppTapArea(
-                              onTap: () {
-                                searchCtrl.clear();
-                                setState(() {});
-                              },
-                              tooltip: S.of(context).g_a11y_clear_search,
-                              minSize: AppTouch.target,
-                              child: Icon(Icons.clear, color: c.textSubtitle),
-                            )
-                          : null,
                     ),
                   ),
                   SizedBox(height: AppSpacing.space4),

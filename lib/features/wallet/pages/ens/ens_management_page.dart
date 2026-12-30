@@ -279,12 +279,9 @@ class _EnsManagementPageState extends State<EnsManagementPage> {
                   SizedBox(height: AppSpacing.space4),
                   AppTextField(
                     variant: AppTextFieldVariant.standard,
-                    borderRadius: AppRadius.brMd,
-                    borderColor: AppColorTokens.of(ctx).border,
                     label: S.of(ctx).g_key_ens_new_owner,
                     hint: '0x...',
                     errorText: validationError,
-                    filled: false,
                     controller: controller,
                     onChanged: (_) =>
                         setDialogState(() => validationError = null),

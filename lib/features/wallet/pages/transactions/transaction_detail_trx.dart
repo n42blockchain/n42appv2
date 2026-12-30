@@ -305,46 +305,17 @@ class _TransactionDetailTrxState extends State<TransactionDetailTrx> {
   }
 
   Widget searchWidget() {
-    return Container(
-      margin: EdgeInsets.all(AppSpacing.space8),
-      padding: EdgeInsets.only(left: 10.0),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brSm,
-      ),
-      height: 36.0,
-      child: Row(
-        children: [
-          Expanded(
-            child: AppTextField(
-              variant: AppTextFieldVariant.flat,
-              contentPadding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-              hint: S.of(context).search,
-              isCollapsed: true,
-              style: AppTypography.bodySm.copyWith(
-                color: AppColorTokens.of(context).textPrimary,
-              ),
-              controller: searchEditingController,
-              textInputAction: TextInputAction.search,
-              keyboardType: TextInputType.text,
-              maxLines: 1,
-              onEditingComplete: _searchAndReload,
-            ),
-          ),
-          AppTapArea(
-            onTap: _searchAndReload,
-            tooltip: S.of(context).search,
-            child: SizedBox(
-              width: 30.0,
-              height: 30.0,
-              child: Icon(
-                Icons.search,
-                color: AppColorTokens.of(context).brand,
-                size: AppSpacing.space8,
-              ),
-            ),
-          ),
-        ],
+    return Padding(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      child: AppSearchBar(
+        hint: S.of(context).search,
+        style: AppTypography.bodySm.copyWith(
+          color: AppColorTokens.of(context).textPrimary,
+        ),
+        controller: searchEditingController,
+        onEditingComplete: _searchAndReload,
+        onSubmitted: (_) => _searchAndReload(),
+        onSearch: _searchAndReload,
       ),
     );
   }

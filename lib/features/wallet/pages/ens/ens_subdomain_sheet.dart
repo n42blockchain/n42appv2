@@ -225,8 +225,6 @@ class _EnsCreateSubdomainSheetState extends State<EnsCreateSubdomainSheet> {
   Widget _buildLabelField(BuildContext context) {
     return AppTextField(
       variant: AppTextFieldVariant.standard,
-      borderRadius: AppRadius.brMd,
-      borderColor: AppColorTokens.of(context).border,
       label: S.of(context).g_key_ens_subdomain_label,
       hint: S.of(context).g_key_ens_subdomain_label_hint,
       errorText: _labelError,
@@ -235,7 +233,6 @@ class _EnsCreateSubdomainSheetState extends State<EnsCreateSubdomainSheet> {
         color: widget.domainChain.color,
         fontWeight: FontWeight.w500,
       ),
-      filled: false,
       controller: _labelController,
       autofocus: true,
       textInputAction: TextInputAction.next,
@@ -246,12 +243,9 @@ class _EnsCreateSubdomainSheetState extends State<EnsCreateSubdomainSheet> {
   Widget _buildOwnerField(BuildContext context) {
     return AppTextField(
       variant: AppTextFieldVariant.standard,
-      borderRadius: AppRadius.brMd,
-      borderColor: AppColorTokens.of(context).border,
       label: S.of(context).g_key_ens_subdomain_owner,
       hint: S.of(context).g_key_ens_subdomain_owner_hint,
       errorText: _ownerError,
-      filled: false,
       controller: _ownerController,
       onChanged: (_) => setState(() => _ownerError = null),
       style: AppTypography.caption,

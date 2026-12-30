@@ -208,7 +208,6 @@ class _NftBatchSendPageState extends State<NftBatchSendPage> {
   Widget _buildAddressField(AppColorTokens tokens) {
     return AppTextField(
       variant: AppTextFieldVariant.standard,
-      borderRadius: AppRadius.brSm,
       label: S.of(context).g_key_38,
       hint: S.of(context).g_key_41,
       suffix: IconButton(
@@ -225,7 +224,6 @@ class _NftBatchSendPageState extends State<NftBatchSendPage> {
                 }
               },
       ),
-      filled: false,
       controller: _addressCtrl,
       enabled: !_sending && !_allSucceeded,
       style: AppTypography.bodySm.copyWith(color: tokens.textPrimary),

@@ -132,20 +132,12 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
 
     return Padding(
       padding: EdgeInsets.all(AppSpacing.space8),
-      child: AppTextField(
+      child: AppSearchBar(
         controller: searchEditingController,
         hint: S.of(context).search,
         keyboardType: TextInputType.text,
         onSubmitted: (_) => searchAction(),
-        suffix: AppTapArea(
-          onTap: searchAction,
-          tooltip: S.of(context).search,
-          child: SizedBox(
-            width: AppTouch.target,
-            height: AppTouch.target,
-            child: const Icon(Icons.search, size: 16),
-          ),
-        ),
+        onSearch: searchAction,
       ),
     );
   }

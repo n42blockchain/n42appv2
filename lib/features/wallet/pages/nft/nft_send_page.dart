@@ -173,7 +173,6 @@ class _NftSendPageState extends State<NftSendPage> {
                       SizedBox(height: AppSpacing.space2),
                       AppTextField(
                         variant: AppTextFieldVariant.standard,
-                        borderRadius: AppRadius.brSm,
                         hint: S.of(context).g_key_41,
                         hintStyle: AppTypography.bodySm.copyWith(
                           color: subtitleColor,
@@ -189,7 +188,6 @@ class _NftSendPageState extends State<NftSendPage> {
                             }
                           },
                         ),
-                        filled: false,
                         controller: _addressCtrl,
                         style: AppTypography.bodySm.copyWith(color: textColor),
                         validator: (v) {
@@ -212,12 +210,10 @@ class _NftSendPageState extends State<NftSendPage> {
                         SizedBox(height: AppSpacing.space2),
                         AppTextField(
                           variant: AppTextFieldVariant.standard,
-                          borderRadius: AppRadius.brSm,
                           hint: '1 ~ ${nft.balance}',
                           hintStyle: AppTypography.bodySm.copyWith(
                             color: subtitleColor,
                           ),
-                          filled: false,
                           controller: _quantityCtrl,
                           keyboardType: TextInputType.number,
                           inputFormatters: [

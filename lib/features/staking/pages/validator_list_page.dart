@@ -142,28 +142,12 @@ class _ValidatorListPageState extends State<ValidatorListPage> {
   Widget _buildSearchBar(BuildContext context) {
     return Container(
       margin: EdgeInsets.all(AppSpacing.space8),
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: _itemBgColor(),
-        borderRadius: AppRadius.brMd,
-      ),
-      child: AppTextField(
-        variant: AppTextFieldVariant.flat,
+      child: AppSearchBar(
         hint: S.of(context).g_key_stake_search_validator,
         hintStyle: TextStyle(color: AppColorTokens.of(context).textTertiary),
-        prefix: Icon(Icons.search, color: _subtitleColor()),
-        suffix: _searchController.text.isNotEmpty
-            ? IconButton(
-                tooltip: S.of(context).g_a11y_clear_search,
-                icon: const Icon(Icons.clear),
-                onPressed: () {
-                  _searchController.clear();
-                  _filterValidators('');
-                },
-              )
-            : null,
         controller: _searchController,
         onChanged: _filterValidators,
+        onClear: () => _filterValidators(''),
       ),
     );
   }

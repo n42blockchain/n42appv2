@@ -281,6 +281,10 @@ class _AppTextFieldState extends State<AppTextField> {
             const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
         constraints:
             widget.constraints ?? BoxConstraints(minHeight: widget.minHeight),
+        prefixIconConstraints: const BoxConstraints(
+          minWidth: 44,
+          minHeight: 44,
+        ),
         suffixIconConstraints: const BoxConstraints(
           minWidth: 44,
           minHeight: 44,

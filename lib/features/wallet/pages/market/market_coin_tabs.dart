@@ -134,8 +134,6 @@ class _SearchTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AppColorTokens.of(context);
-
     return Column(
       children: [
         Padding(
@@ -145,27 +143,11 @@ class _SearchTab extends StatelessWidget {
             AppSpacing.space8,
             AppSpacing.space2,
           ),
-          child: AppTextField(
+          child: AppSearchBar(
             key: const ValueKey<String>('market_search_input'),
             controller: controller,
             onChanged: onChanged,
             hint: S.of(context).g_market_search_hint,
-            prefix: Icon(Icons.search, color: tokens.textTertiary, size: 18.0),
-            suffix: controller.text.isNotEmpty
-                ? AppTapArea(
-                    tooltip: MaterialLocalizations.of(context)
-                        .clearButtonTooltip,
-                    onTap: () {
-                      controller.clear();
-                      onChanged('');
-                    },
-                    child: Icon(
-                      Icons.clear,
-                      color: tokens.textTertiary,
-                      size: 18.0,
-                    ),
-                  )
-                : null,
           ),
         ),
         Expanded(child: _buildBody(context)),

@@ -227,7 +227,6 @@ class _CreatePredictionSheetState extends ConsumerState<CreatePredictionSheet> {
       hint: hint,
       hintStyle: AppTypography.body.copyWith(color: t.textTertiary),
       isDense: true,
-      filled: false,
       controller: controller,
       style: AppTypography.body.copyWith(color: t.textPrimary),
     );

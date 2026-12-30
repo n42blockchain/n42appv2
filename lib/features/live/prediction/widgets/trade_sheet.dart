@@ -213,7 +213,6 @@ class _TradeSheetState extends ConsumerState<TradeSheet> {
             variant: AppTextFieldVariant.standard,
             label: S.of(context).g_pred_amount_input(symbol),
             labelStyle: TextStyle(color: c.textSecondary),
-            filled: false,
             controller: _amount,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [

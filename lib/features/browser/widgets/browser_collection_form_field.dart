@@ -27,7 +27,6 @@ class BrowserCollectionFormField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = AppColorTokens.of(context);
-    final singleLine = maxLines == 1;
 
     return Padding(
       padding: EdgeInsets.symmetric(
@@ -51,14 +50,6 @@ class BrowserCollectionFormField extends StatelessWidget {
             textInputAction: TextInputAction.next,
             keyboardType: TextInputType.text,
             style: AppTypography.body.copyWith(color: tokens.textPrimary),
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space4,
-              vertical: AppSpacing.space4,
-            ),
-            minHeight: singleLine ? 48.0 : 120.0,
-            borderRadius: AppRadius.brMd,
-            bgColor: tokens.bgSurface,
-            borderColor: tokens.brandSubtle,
             onSubmitted: (_) {
               FocusScope.of(context).requestFocus(nextFocusNode);
             },
