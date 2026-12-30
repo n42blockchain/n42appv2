@@ -42,7 +42,7 @@ func TestCommit_MissingTxHash(t *testing.T) {
 
 func TestCommit_Success(t *testing.T) {
 	store := &fakeStore{
-		order: &db.Order{OrderID: "ord_abc", UserUUID: "user-1", Chain: "ETH", TxHash: "0xhash"},
+		order: &db.Order{OrderID: "ord_abc", UserUUID: "user-1", Chain: "ETH"},
 	}
 	r := newCommitRouter(store)
 
@@ -142,5 +142,20 @@ func TestHistory_PageSizeClamp(t *testing.T) {
 	w := doGet(r, "/v1/dex/history?user=u&size=999&page=0")
 	if w.Code != http.StatusOK {
 		t.Errorf("status = %d", w.Code)
+	}
+}
+
+type committedStore struct{ fakeStore }
+
+func (s *committedStore) UpdateTxHash(_, _ string) error { panic("duplicate write") }
+
+func TestCommitRetry(t *testing.T) {
+	store := &committedStore{fakeStore{order: &db.Order{OrderID: "abc", UserUUID: "user", Status: 2, TxHash: "first"}}}
+	r := newCommitRouter(store)
+	for hash, status := range map[string]int{"first": 200, "second": 409} {
+		w := doPost(r, "/v1/dex/commit", `{"uuid":"user","order_id":"abc","tx_hash":"`+hash+`"}`)
+		if w.Code != status {
+			t.Errorf("retry %s: %d", hash, w.Code)
+		}
 	}
 }

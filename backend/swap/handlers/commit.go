@@ -1,10 +1,13 @@
 package handlers
 
 import (
+	"database/sql"
+	"errors"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 
+	"github.com/n42/n42appv2/backend/swap/db"
 	"github.com/n42/n42appv2/backend/swap/models"
 	"github.com/n42/n42appv2/backend/swap/monitor"
 )
@@ -34,7 +37,11 @@ func (h *CommitHandler) Commit(c *gin.Context) {
 
 	// 查询订单，验证所有者
 	order, err := h.db.GetOrder(req.OrderID)
-	if err != nil || order == nil {
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		c.JSON(http.StatusInternalServerError, models.Fail("query failed"))
+		return
+	}
+	if order == nil {
 		c.JSON(http.StatusNotFound, models.Fail("order not found"))
 		return
 	}
@@ -43,14 +50,27 @@ func (h *CommitHandler) Commit(c *gin.Context) {
 		return
 	}
 
-	// 更新订单 txHash 和 status → committed
-	if err := h.db.UpdateTxHash(req.OrderID, req.TxHash); err != nil {
-		c.JSON(http.StatusInternalServerError, models.Fail("update failed: "+err.Error()))
+	if order.Status == 0 && order.TxHash == "" {
+		err = h.db.UpdateTxHash(req.OrderID, req.TxHash)
+		if err == nil {
+			h.monitor.Watch(req.OrderID, order.Chain, req.TxHash)
+			c.JSON(http.StatusOK, models.OK(true))
+			return
+		}
+		if !errors.Is(err, db.ErrAlreadyCommitted) {
+			c.JSON(http.StatusInternalServerError, models.Fail("update failed"))
+			return
+		}
+		// A concurrent request won the conditional update.
+		order, err = h.db.GetOrder(req.OrderID)
+		if err != nil || order == nil || order.UserUUID != req.UUID {
+			c.JSON(http.StatusInternalServerError, models.Fail("query failed"))
+			return
+		}
+	}
+	if order.TxHash != req.TxHash {
+		c.JSON(http.StatusConflict, models.Fail("order already committed"))
 		return
 	}
-
-	// 启动 monitor 轮询
-	h.monitor.Watch(req.OrderID, order.Chain, req.TxHash)
-
 	c.JSON(http.StatusOK, models.OK(true))
 }

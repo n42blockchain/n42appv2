@@ -38,7 +38,7 @@ func (h *HistoryHandler) GetHistory(c *gin.Context) {
 
 	orders, err := h.db.ListOrders(userUUID, page, size)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, models.Fail("query failed: "+err.Error()))
+		c.JSON(http.StatusInternalServerError, models.Fail("query failed"))
 		return
 	}
 
