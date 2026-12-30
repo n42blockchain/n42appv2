@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:n42_wallet/features/sqlite/app_database.dart';
 import 'package:n42_wallet/features/wallet/models/transation_record_model.dart';
@@ -178,6 +179,8 @@ void main() {
       }
     }
     test('matching receipt btc=$btc is still persisted and returned', () async {
+      final metrics = LocalAnalytics.instance..enabled = true;
+      addTearDown(metrics.reset);
       final db = _Database();
       final resolver = _Resolver()..result.complete(btc ? 6 : 1);
       final provider = TransactionRecordItemProvider(
@@ -195,6 +198,14 @@ void main() {
             );
       expect(result, isNotNull);
       expect(db.connection.writes, 1);
+      expect(metrics.snapshot.keys.single.$1, ProductMetric.txFinality);
+      expect(metrics.snapshot.keys.single.$2, ProductResult.success);
+      if (result is BtcTransactionRecodeModel) {
+        await provider.checkUndoneTrBtcReturn(result);
+      } else {
+        await provider.checkUndoneTrReturn(result as TransationRecordModel);
+      }
+      expect(metrics.snapshot.values.single, 1);
     });
   }
   for (final returning in [false, true]) {
