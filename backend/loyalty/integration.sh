@@ -33,4 +33,6 @@ TEST_CONTRACT=$(cast send --rpc-url "$TEST_RPC" --unlocked --from "$owner" --jso
 export TEST_CONTRACT
 N42_RPC_URL="$TEST_RPC" LOYALTY_CONTRACT_ADDRESS="$TEST_CONTRACT" LOYALTY_OPERATOR="$operator" \
   LOYALTY_OWNER="$owner" ../../contracts/loyalty/verify_deployment.sh 31337
-GIN_MODE=release go test -tags integration -run '^TestLocalCheckIn$' -count=1 -timeout 90s .
+docker exec "$pg" createdb -U postgres n42_loyalty_offchain
+export TEST_OFFCHAIN_DSN="${TEST_DSN%/postgres*}/n42_loyalty_offchain?sslmode=disable"
+GIN_MODE=release go test -tags integration -run '^TestLocal(CheckIn|Offchain)$' -count=1 -timeout 90s .

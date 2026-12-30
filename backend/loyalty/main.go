@@ -3,9 +3,29 @@ package main
 import (
 	"context"
 	"log"
+	"os"
+	"strings"
 )
 
 func main() {
+	mode := env("LOYALTY_MODE", "onchain")
+	if mode != "onchain" && mode != "offchain" {
+		log.Fatal("unknown ledger mode")
+	}
+	if mode == "offchain" {
+		db, err := newOffchainStore(os.Getenv("DB_DSN"))
+		if err != nil {
+			log.Fatal(err)
+		}
+		defer db.Close()
+		if err := offchainRouter(db).Run(":" + env("PORT", "8080")); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+	if strings.Contains(os.Getenv("DB_DSN"), ledgerName) {
+		log.Fatal("refusing offchain database in chain mode")
+	}
 	cfg, err := loadConfig()
 	if err != nil {
 		log.Fatal(err)
