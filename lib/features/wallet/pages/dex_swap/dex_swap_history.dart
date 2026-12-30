@@ -7,6 +7,7 @@ import 'package:date_format/date_format.dart' as dformat;
 import 'package:n42_wallet/core/app/app_globals.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/api/dex_swap_api.dart';
+import 'package:n42_wallet/features/wallet/api/dex_session.dart';
 import 'package:n42_wallet/features/wallet/models/dex/dex_history_model.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/widgets/base_list.dart';
@@ -91,6 +92,19 @@ class _DexSwapHistoryState extends State<DexSwapHistory> {
 
   @override
   Widget build(BuildContext context) {
+    final session = _api;
+    if (session is! DexSession) return _history(context);
+    return FutureBuilder<void>(
+      future: session.ended,
+      builder: (context, _) => session.active
+          ? _history(context)
+          : Scaffold(
+              appBar: AppBarWidget(text: S.of(context).g_key_dex_history_title),
+            ),
+    );
+  }
+
+  Widget _history(BuildContext context) {
     final tokens = AppColorTokens.of(context);
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_key_dex_history_title),
@@ -116,7 +130,7 @@ class _DexSwapHistoryState extends State<DexSwapHistory> {
                           .trim();
                   // No logged-in user: skip a request the backend would reject
                   // with code=400, and show the empty state instead.
-                  if (uuid.isEmpty) {
+                  if (uuid.isEmpty && _api is! DexSession) {
                     if (page == 1 && mounted) {
                       setState(() {
                         _loadFailed = false;

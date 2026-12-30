@@ -16,6 +16,8 @@ import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 import 'package:n42_wallet/features/wallet/api/dex_swap_api.dart';
+import 'package:n42_wallet/features/wallet/api/dex_session.dart';
+import 'package:n42_wallet/features/wallet/n42_wallet_bridge.dart';
 import 'package:n42_wallet/features/wallet/api/market_api.dart';
 import 'package:n42_wallet/features/wallet/api/sender/chain_sender.dart';
 import 'package:n42_wallet/features/wallet/api/sender/sender_factory.dart';
@@ -57,6 +59,78 @@ class DexSwapHome extends ConsumerStatefulWidget {
 
 class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
   late final DexSwapApi _dexApi = widget.api ?? DexSwapApi();
+  DexSession? _session;
+  Object? _sessionOwner;
+  bool _loggingIn = false;
+  bool get _walletPair =>
+      widget.api == null &&
+      _chain == 'ETH' &&
+      !_useSmartAccount &&
+      DexSession.supports(_tokenIn?.address, _tokenOut?.address);
+  void _endSession() {
+    unawaited(_session?.close());
+    _session = null;
+    _sessionOwner = null;
+    _loggingIn = false;
+  }
+
+  Future<void> _login() async {
+    if (_loggingIn || !_walletPair || !_assertExecutableAccount()) return;
+    _endSession();
+    final session = DexSession(_userAddr);
+    _session = session;
+    _sessionOwner = _executionKey;
+    bool current() =>
+        mounted &&
+        identical(_session, session) &&
+        _sessionOwner == _executionKey &&
+        _walletPair;
+    setState(() => _loggingIn = true);
+    try {
+      await session.login((message) async {
+        if (!current()) return null;
+        final s = S.of(context);
+        final confirm = await showDialog<bool>(
+          context: context,
+          builder: (d) => AlertDialog(
+            title: Text(s.g_key_earn_dex_swap),
+            content: SingleChildScrollView(child: SelectableText(message)),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(d, false),
+                child: Text(s.g_key_79),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(d, true),
+                child: Text(s.g_key_msgsign_btn),
+              ),
+            ],
+          ),
+        );
+        if (confirm != true || !current()) return null;
+        final bridge = N42WalletBridge();
+        bool matches() =>
+            current() &&
+            bridge.walletAddress?.toLowerCase() == session.wallet.toLowerCase();
+        if (!matches()) throw StateError('wallet changed');
+        final signature = await bridge.signMessage(message);
+        if (!matches() || signature == null) {
+          throw StateError('signing unavailable');
+        }
+        return signature;
+      });
+      if (current() && session.active) _tryFetchQuote();
+    } catch (_) {
+      if (current()) {
+        setState(() => _errorMsg = S.of(context).g_ui3_idhub_sign_failed);
+      }
+    } finally {
+      if (mounted && identical(_session, session)) {
+        setState(() => _loggingIn = false);
+      }
+    }
+  }
+
   ChainSender _sender(String chain) =>
       widget.senderForChain?.call(chain) ??
       SenderFactory.instance.getSender(chain);
@@ -166,6 +240,7 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
 
   @override
   void dispose() {
+    _endSession();
     _debounce?.cancel();
     _expiryTicker?.cancel();
     _quoteSecsLeft.dispose();
@@ -219,6 +294,7 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
   }
 
   void _onChainChanged(String chain) {
+    _endSession();
     _clearQuote();
     setState(() {
       _chain = chain;
@@ -299,6 +375,22 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
       setState(() => _errorMsg = S.of(context).g_dex_execution_invalid);
       return;
     }
+    if (_walletPair &&
+        (_session?.active != true || _sessionOwner != _executionKey)) {
+      return;
+    }
+    if (_walletPair &&
+        (_slippageBps > 100 ||
+            !DexSession.validUnits(_tokenIn!.address, _tokenIn!.decimals) ||
+            !DexSession.validUnits(_tokenOut!.address, _tokenOut!.decimals))) {
+      final s = S.of(context);
+      setState(
+        () => _errorMsg = _slippageBps > 100
+            ? '${s.g_key_dex_slippage_label} ≤ 1%'
+            : s.g_dex_execution_invalid,
+      );
+      return;
+    }
     final BigInt amountWei = dexToWei(amountHuman, _tokenIn!.decimals);
     if (amountWei == BigInt.zero) return;
 
@@ -312,7 +404,8 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
     setState(() => _quoteLoad = Load.loading);
 
     final finish = LocalAnalytics.instance.start(ProductMetric.swapQuote);
-    final MessageModel res = await _dexApi.getQuote(
+    final api = _walletPair ? _session! : _dexApi;
+    final MessageModel res = await api.getQuote(
       uuid: ref.read(currentUserProvider)?.uuid,
       chain: _chain,
       tokenIn: _tokenIn!.address,
@@ -713,6 +806,23 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
       _errorMsg = '';
     });
 
+    final session = _walletPair ? _session : null;
+    if (_walletPair) {
+      final ready =
+          session != null &&
+          _sessionOwner == executionKey &&
+          await session.preflight(q.orderId);
+      if (!mounted) return;
+      if (!ready || !_isCurrentQuote(q) || !identical(session, _session)) {
+        _clearQuote();
+        setState(() {
+          _swapLoad = Load.finish;
+          _quoteFailed = true;
+          _errorMsg = S.of(context).g_audit_quote_changed;
+        });
+        return;
+      }
+    }
     String txHash;
 
     // Smart account path: attach the verified native value to the call.
@@ -784,7 +894,11 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
     }
     var recorded = false;
     try {
-      final result = await _dexApi.commit(executionUserId, q.orderId, txHash);
+      final result = await (session ?? _dexApi).commit(
+        executionUserId,
+        q.orderId,
+        txHash,
+      );
       recorded = !result.error;
     } catch (_) {
       // The broadcast succeeded; a history-service error must not invite resend.
@@ -1009,6 +1123,7 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
                 ? null
                 : (v) {
                     _clearQuote();
+                    _endSession();
                     setState(() => _useSmartAccount = v);
                     _tryFetchQuote();
                   },
@@ -1031,7 +1146,9 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DexSlippageRow(
-            slippageOptions: _slippageOptions,
+            slippageOptions: _walletPair
+                ? const [10, 50, 100]
+                : _slippageOptions,
             selectedBps: _slippageBps,
             onChanged: _onSlippageChanged,
           ),
@@ -1074,6 +1191,9 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
 
   void _accountChanged() {
     if (!mounted) return;
+    if (_sessionOwner != null && _sessionOwner != _executionKey) {
+      setState(_endSession);
+    }
     if (_requestAccountKey != null && _requestAccountKey != _executionKey) {
       _clearQuote();
       _tryFetchQuote();
@@ -1106,7 +1226,11 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
               MaterialPageRoute(
                 builder: (_) => _isLimitMode
                     ? DexLimitOrdersPage(api: _dexApi)
-                    : const DexSwapHistory(),
+                    : DexSwapHistory(
+                        api: _walletPair && _session?.active == true
+                            ? _session
+                            : null,
+                      ),
               ),
             ),
           ),
@@ -1157,6 +1281,14 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
                             SizedBox(height: AppSpacing.space6),
                           ],
                           _buildExchangeCard(context),
+                          if (_walletPair && _session?.active != true)
+                            FilledButton.icon(
+                              onPressed: _loggingIn ? null : _login,
+                              icon: const Icon(Icons.lock_outline),
+                              label: Text(
+                                '${s.g_ui3_idhub_sign_in} · WETH / USDC',
+                              ),
+                            ),
                           if (_errorMsg.isNotEmpty) ...[
                             SizedBox(height: AppSpacing.space6),
                             DexErrorBanner(
