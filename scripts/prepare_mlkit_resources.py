@@ -6,10 +6,35 @@ import json
 from pathlib import Path
 import shutil
 import tempfile
+import time
 import urllib.request
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+CACHE = ROOT / 'build/mlkit-resources-cache'
+
+
+def fetch_verified(name, expected, attempts=5):
+    """Return the verified zip bytes, reusing a checksum-matched local cache."""
+    cached = CACHE / f'{name}.bundle.zip'
+    if cached.is_file() and hashlib.sha256(cached.read_bytes()).hexdigest() == expected:
+        return cached.read_bytes()
+    url = f'https://github.com/d-date/google-mlkit-swiftpm/releases/download/9.0.2/{name}.bundle.zip'
+    last_error = None
+    for attempt in range(attempts):
+        try:
+            with urllib.request.urlopen(url, timeout=120) as response:
+                data = response.read()
+            if hashlib.sha256(data).hexdigest() != expected:
+                raise ValueError(f'Checksum mismatch: {name}')
+            CACHE.mkdir(parents=True, exist_ok=True)
+            CACHE.joinpath(f'{name}.bundle.zip').write_bytes(data)
+            return data
+        except (urllib.error.URLError, OSError) as error:
+            last_error = error
+            if attempt + 1 < attempts:
+                time.sleep(2 * (attempt + 1))
+    raise last_error
 
 
 def prepare():
@@ -17,11 +42,7 @@ def prepare():
     output = ROOT / 'ios/MLKitResources'
     output.mkdir(exist_ok=True)
     for name, expected in manifest.items():
-        url = f'https://github.com/d-date/google-mlkit-swiftpm/releases/download/9.0.2/{name}.bundle.zip'
-        with urllib.request.urlopen(url, timeout=120) as response:
-            data = response.read()
-        if hashlib.sha256(data).hexdigest() != expected:
-            raise ValueError(f'Checksum mismatch: {name}')
+        data = fetch_verified(name, expected)
         with tempfile.TemporaryDirectory(dir=output) as temporary:
             staging = Path(temporary)
             with zipfile.ZipFile(io.BytesIO(data)) as archive:
