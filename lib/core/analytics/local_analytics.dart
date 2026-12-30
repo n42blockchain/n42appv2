@@ -1,0 +1,93 @@
+import 'package:n42_chat/n42_chat.dart' show ChatQuality;
+
+/// Closed vocabulary. There is deliberately no arbitrary properties argument.
+enum ProductMetric {
+  appReady,
+  deepLink,
+  walletCreate,
+  walletRestore,
+  walletBackupCheck,
+  walletUnlock,
+  walletSwitch,
+  transfer,
+  feeEstimate,
+  transferReview,
+  txSign,
+  txSubmit,
+  txFinality,
+}
+
+enum ProductResult { success, failed, rejected, cancelled, unknown, pending }
+
+enum Surface { wallet, market }
+
+enum Latency { lt250ms, lt1s, lt3s, lt10s, lt30s, longer }
+
+typedef ProductBucket = (ProductMetric, ProductResult, Latency);
+typedef CompleteMetric = void Function(ProductResult);
+
+/// Ephemeral opt-in diagnostics. Never persist, transmit or log samples.
+final class LocalAnalytics {
+  LocalAnalytics._();
+  static final instance = LocalAnalytics._();
+  Map<ProductBucket, int>? _counts;
+  final _views = <Surface, int>{};
+  Surface? _last;
+  Stopwatch? _background;
+
+  bool get enabled => _counts != null;
+  set enabled(bool value) {
+    if (enabled == value) return;
+    _counts = value ? {} : null;
+    _views.clear();
+    _last = null;
+  }
+
+  void reset() {
+    enabled = false;
+    ChatQuality.enabled = false;
+    _background = null;
+  }
+
+  void pause() => _background ??= Stopwatch()..start();
+
+  void resume() {
+    if ((_background?.elapsed.inMinutes ?? 0) >= 30) reset();
+    _background = null;
+  }
+
+  Map<ProductBucket, int> get snapshot => Map.unmodifiable(_counts ?? {});
+  Map<Surface, int> get views => Map.unmodifiable(_views);
+
+  void view(Surface? surface) {
+    if (!enabled || surface == _last) return;
+    _last = surface;
+    if (surface != null) _increment(_views, surface);
+  }
+
+  static void _increment<T>(Map<T, int> counts, T key) {
+    final n = counts[key] ?? 0;
+    if (n < 100) counts[key] = n + 1;
+  }
+
+  static void _ignore(ProductResult _) {}
+
+  CompleteMetric start(ProductMetric metric) {
+    final counts = _counts;
+    if (counts == null) return _ignore;
+    final timer = Stopwatch()..start();
+    return (result) {
+      if (!timer.isRunning || !identical(counts, _counts)) return;
+      timer.stop();
+      final bucket = switch (timer.elapsedMilliseconds) {
+        < 250 => Latency.lt250ms,
+        < 1000 => Latency.lt1s,
+        < 3000 => Latency.lt3s,
+        < 10000 => Latency.lt10s,
+        < 30000 => Latency.lt30s,
+        _ => Latency.longer,
+      };
+      _increment(counts, (metric, result, bucket));
+    };
+  }
+}
