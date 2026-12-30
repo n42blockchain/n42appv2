@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:n42_wallet/features/payments/data/local_payment_pending_store.dart';
 
 import 'package:n42_wallet/features/payments/data/local_payment_client.dart';
@@ -120,6 +121,8 @@ void main() {
   testWidgets(
     'busy transfer sends once, shows synthetic receipt and fresh balance',
     (tester) async {
+      final metrics = LocalAnalytics.instance..enabled = true;
+      addTearDown(metrics.reset);
       final pending = Completer<http.Response>();
       final requests = <http.Request>[];
       await open(tester, (request) async {
@@ -157,6 +160,11 @@ void main() {
         findsOneWidget,
       );
       expect(requests.where((r) => r.method == 'GET'), hasLength(1));
+      metrics.pause();
+      expect(metrics.snapshot.keys.map((k) => (k.$1.name, k.$2.name)), [
+        ('payment', 'success'),
+      ]);
+      metrics.reset();
     },
   );
 
@@ -331,6 +339,8 @@ void main() {
   testWidgets(
     'check original result reads only and clears matching pending transfer',
     (tester) async {
+      final metrics = LocalAnalytics.instance..enabled = true;
+      addTearDown(metrics.reset);
       final requests = <http.Request>[];
       late http.Request original;
       await open(tester, (request) async {
@@ -369,6 +379,12 @@ void main() {
       await tap(tester, 'refresh');
       await tester.pumpAndSettle();
       expect(requests.where((r) => r.method == 'POST'), hasLength(1));
+      metrics.pause();
+      expect(metrics.snapshot.keys.map((k) => (k.$1.name, k.$2.name)), [
+        ('payment', 'unknown'),
+        ('paymentReconcile', 'success'),
+      ]);
+      metrics.reset();
     },
   );
 
@@ -560,6 +576,8 @@ void main() {
   testWidgets('failed journal save prevents POST and locks payment actions', (
     tester,
   ) async {
+    final metrics = LocalAnalytics.instance..enabled = true;
+    addTearDown(metrics.reset);
     final preferences = MockPreferences();
     when(() => preferences.reload()).thenAnswer((_) async {});
     when(() => preferences.get(any())).thenReturn(null);
@@ -573,6 +591,8 @@ void main() {
     await activate(tester);
     await tap(tester, 'transfer');
     await tester.pumpAndSettle();
+    metrics.pause();
+    expect(metrics.snapshot.keys.single.$2, ProductResult.failed);
     expect(posts, 0);
     expect(tester.widget<FilledButton>(key('transfer')).onPressed, isNull);
     await reveal(tester, key('error'));

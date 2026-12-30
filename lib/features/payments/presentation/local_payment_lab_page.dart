@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/design_system/design_system.dart';
@@ -267,6 +268,8 @@ class _LocalPaymentLabPageState extends State<LocalPaymentLabPage> {
       _balance = null;
       _balanceAsset = null;
     });
+    final finish = LocalAnalytics.instance.start(ProductMetric.payment);
+    var submitted = false;
     try {
       await _store!.save(
         _scope!,
@@ -281,6 +284,7 @@ class _LocalPaymentLabPageState extends State<LocalPaymentLabPage> {
         ),
       );
       if (!_isCurrent(generation)) return;
+      submitted = true;
       final receipt = await widget.client.transfer(
         recipient: attempt.recipient,
         asset: attempt.asset,
@@ -288,6 +292,7 @@ class _LocalPaymentLabPageState extends State<LocalPaymentLabPage> {
         key: attempt.key,
       );
       if (!_isCurrent(generation)) return;
+      finish(ProductResult.success);
       await _finishReceipt(receipt, attempt, token, generation);
       if (!_isCurrent(generation)) return;
       // The receipt remains visible if the subsequent balance refresh fails.
@@ -310,7 +315,10 @@ class _LocalPaymentLabPageState extends State<LocalPaymentLabPage> {
         });
       }
     } finally {
-      if (_isCurrent(generation)) setState(() => _busy = false);
+      if (_isCurrent(generation)) {
+        finish(submitted ? ProductResult.unknown : ProductResult.failed);
+        setState(() => _busy = false);
+      }
     }
   }
 
@@ -323,6 +331,9 @@ class _LocalPaymentLabPageState extends State<LocalPaymentLabPage> {
       _busy = true;
       _error = null;
     });
+    final finish = LocalAnalytics.instance.start(
+      ProductMetric.paymentReconcile,
+    );
     try {
       final result = await widget.client.recoverRequest(attempt.key);
       if (!_isCurrent(generation)) return;
@@ -340,6 +351,7 @@ class _LocalPaymentLabPageState extends State<LocalPaymentLabPage> {
           receipt['amount'] != attempt.amount.toString()) {
         throw const LocalPaymentException('invalid_response');
       }
+      finish(ProductResult.success);
       await _finishReceipt(receipt, attempt, token, generation);
       if (!_isCurrent(generation)) return;
       final balance = await widget.client.balance(attempt.asset);
@@ -360,7 +372,10 @@ class _LocalPaymentLabPageState extends State<LocalPaymentLabPage> {
             : _explain(error);
       });
     } finally {
-      if (_isCurrent(generation)) setState(() => _busy = false);
+      if (_isCurrent(generation)) {
+        finish(ProductResult.unknown);
+        setState(() => _busy = false);
+      }
     }
   }
 
