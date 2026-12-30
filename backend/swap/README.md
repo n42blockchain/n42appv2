@@ -42,3 +42,11 @@ docker build -f ../Go.Dockerfile -t n42-swap .
 当前所有接口按 `uuid` 归属校验、**无 token 鉴权**（与既有 dex 接口一致）。文档 §五
 请求里的 `token` 字段暂未校验——生产部署应在网关层（api.n42.world 反代）统一鉴权，
 或后续在本服务加中间件对接 `userInfoHost` 的 token 校验。
+
+## 独立只读目录（2026-12-31）
+
+生产网关以镜像 n42-wallet-swap:42711ae5b 启用 N42_SWAP_CATALOG_ONLY=1。复用同一 Go 入口，在读取交易依赖前仅注册 GET /v1/dex/tokens，未启动数据库、交易服务和监控。Linux amd64 二进制由该版本 CGO_ENABLED=0 交叉构建，传输后验证 SHA-256，使用网关系统 CA 与 scratch 非特权运行。常规重建仍使用共享 Go.Dockerfile。
+
+- 网关目录 /opt/n42-catalog/42711ae5b 下执行 `sudo env N42_TAG=42711ae5b docker compose -p n42-catalog -f backend/compose.yaml up -d --no-build --no-deps swap-catalog`。只监听宿主机 127.0.0.1:18093。
+- 只在 api.n42.world 的 server 内引入 [catalog.conf](ops/catalog.conf)，精确匹配 /swap/v1/dex/tokens，保留原 /swap/。验证 nginx -t 后重载。用 ETH 合约地址查询并核对返回链、地址及小数位。回滚先移除此 include，检查重载后再停止 swap-catalog。原配置快照为上述目录下 api.n42.world.before，避免覆盖其它后续变更。
+- ETH、BSC、POLYGON、ARB、OP、BASE 按链筛选 Uniswap 代币列表，缓存 30 分钟。拉取失败时返回 503，客户端可使用内置列表。SOL 仅展示与钱包内置地址一致的 SOL、USDC、USDT。列表数据不代表资产背书或报价可用。
