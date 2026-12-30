@@ -11,6 +11,7 @@ URLS = {
     'swap': 'https://api.n42.world/swap/v1/dex/tokens?chain=ETH',
     'rtc_auth': 'https://m.si46.world/livekit/jwt/sfu/get',
     'social': 'https://n42.world/v1/auth/n42/capabilities',
+    'swap_auth': 'https://api.n42.world/swap/v2/dex/history',
 }
 
 
@@ -41,6 +42,8 @@ def matches(name, status, payload):
         return status == 401 and payload.get('code') == 1 and payload.get('message') == 'unauthorized'
     if name == 'rtc_auth':
         return status == 400 and payload.get('errcode') == 'M_BAD_JSON'
+    if name == 'swap_auth':
+        return status == 401 and payload.get('code') == 400 and payload.get('err') == 'unauthorized'
     if name == 'social':
         native = payload.get('native_oidc_providers')
         web = payload.get('web_providers')

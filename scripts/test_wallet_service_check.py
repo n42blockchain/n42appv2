@@ -11,6 +11,7 @@ class ServiceCheckTest(unittest.TestCase):
             'rtc': (200, {'org.matrix.msc4143.rtc_foci': [
                 {'type': 'livekit', 'livekit_service_url': 'https://m.si46.world/livekit/jwt'}
             ]}),
+            'swap_auth': (401, {'code': 400, 'err': 'unauthorized'}),
             'rtc_auth': (400, {'errcode': 'M_BAD_JSON'}),
             'social': (200, {'web_oauth': True,
                              'web_providers': ['google', 'apple', 'facebook'],
@@ -45,7 +46,7 @@ class ServiceCheckTest(unittest.TestCase):
     def test_snapshot_does_not_include_response_contents(self):
         with patch.object(check, 'fetch', side_effect=[
             (401, {'error': {'message': 'Authentication required'}}),
-            TimeoutError('private'), (404, None), (200, {'data': 'private'}), (400, None), (200, None),
+            TimeoutError('private'), (404, None), (200, {'data': 'private'}), (400, None), (200, None), (401, None),
         ]):
             snapshot = check.snapshot()
         self.assertNotIn('private', str(snapshot))
@@ -56,7 +57,7 @@ class ServiceCheckTest(unittest.TestCase):
     def test_network_failure_keeps_other_checks_running(self):
         with patch.object(check, 'fetch', side_effect=TimeoutError), patch('builtins.print') as log:
             self.assertEqual(check.main(), 1)
-            self.assertEqual(log.call_count, 6)
+            self.assertEqual(log.call_count, 7)
 
 
 if __name__ == '__main__':

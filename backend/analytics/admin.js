@@ -211,7 +211,8 @@ function renderServices() {
     ["rtc", "音视频发现", "Matrix 发布约定的 LiveKit 地址"],
     ["rtc_auth", "LiveKit 授权", "空请求应返回 400 和 M_BAD_JSON，未测试通话"],
     ["loyalty", "钱包积分", "匿名任务查询应返回 401"],
-    ["swap", "Swap", "ETH 代币列表应有有效数据"],
+    ["swap", "Swap 目录", "ETH 代币列表应有有效数据"],
+    ["swap_auth", "Swap 登录", "匿名查询订单应返回 401，未发起交易"],
     ["social", "社交认证", "原生 Apple、Facebook 及网页三渠道配置，未测试登录"],
   ]) {
     const result = snapshot?.checks[id];

@@ -62,6 +62,7 @@ proc.stdout.once("data", async (line) => {
           ai: { status: 401, ok: true },
           rtc: { status: 200, ok: true },
           rtc_auth: { status: 400, ok: true },
+          swap_auth: { status: 401, ok: true },
           social: { status: 200, ok: true },
           swap: { status: 404, ok: false },
           loyalty: { status: "TimeoutError", ok: false },
@@ -71,9 +72,9 @@ proc.stdout.once("data", async (line) => {
     });
     await p.click("#refresh");
     await p.waitForSelector('#checks:has-text("TimeoutError")');
-    assert.equal(await p.locator("#checks tr").count(), 6);
+    assert.equal(await p.locator("#checks tr").count(), 7);
     assert.equal(await p.locator("#checks .issue").count(), 2);
-    assert.equal(await p.locator("#checks .pass").count(), 4);
+    assert.equal(await p.locator("#checks .pass").count(), 5);
     age = 601;
     await p.click("#refresh");
     await p.waitForSelector('#checkTime:has-text("结果已过期")');
