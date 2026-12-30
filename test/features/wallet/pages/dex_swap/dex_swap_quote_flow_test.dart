@@ -55,6 +55,7 @@ class _Request {
 }
 
 class _Api extends DexSwapApi {
+  final quoteOwners = <String?>[];
   final commits = <(String, String, String)>[];
   Future<MessageModel> Function() record = () async =>
       MessageModel()..data = true;
@@ -71,9 +72,11 @@ class _Api extends DexSwapApi {
     required String tokenIn,
     required String tokenOut,
     required String amountIn,
+    String? uuid,
     required String userAddr,
     int slippageBps = 50,
   }) {
+    quoteOwners.add(uuid);
     final request = _Request(amountIn, userAddr, slippageBps);
     requests.add(request);
     return request.result.future;
@@ -230,6 +233,7 @@ void main() {
       expect(params.coinType, 'ETH');
       expect(params.calldata, q.calldata);
       expect(params.chainConfig, same(f.coin.coin));
+      expect(f.api.quoteOwners.first, 'alice');
       expect(f.api.commits, [('alice', q.orderId, '0xbroadcast')]);
       expect(f.buttons(tester).quote, isNull);
       expect(find.text(S.current.g_key_dex_swap_success), findsOneWidget);
@@ -334,6 +338,7 @@ void main() {
       await tester.pump();
       pending.complete(const SendResult.ok('0xbroadcast'));
       await tester.pumpAndSettle();
+      expect(f.api.quoteOwners.first, 'alice');
       expect(f.api.commits, [('alice', q.orderId, '0xbroadcast')]);
       expect(find.text(S.current.g_key_dex_swap_success), findsNothing);
       await f.dispose(tester);

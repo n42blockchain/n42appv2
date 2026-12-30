@@ -219,3 +219,26 @@ func TestQuote_RejectInvalidSlippage(t *testing.T) {
 		}
 	}
 }
+
+type quoteOwnerStore struct{ fakeStore }
+
+func (s *quoteOwnerStore) InsertOrder(id, owner, chain, _, _, _, _, _, _, _ string) error {
+	s.order = &db.Order{OrderID: id, UserUUID: owner, Chain: chain}
+	return nil
+}
+func TestQuoteAndCommitUseSameAccount(t *testing.T) {
+	var req models.QuoteReq
+	agg := services.NewAggregator(&captureStub{chains: []string{"ETH"}, resp: goodResp(), capture: &req})
+	store := &quoteOwnerStore{}
+	w := doPost(newQuoteRouter(agg, store), "/v1/dex/quote", `{"chain":"ETH","token_in":"0xA","token_out":"0xB","amount_in":"1000","user_addr":"0xWallet","uuid":"alice"}`)
+	if w.Code != 200 || req.UserAddr != "0xWallet" {
+		t.Fatal("adapter lost signing address")
+	}
+	r := newCommitRouter(store)
+	for user, want := range map[string]int{"alice": 200, "bob": 403, "0xWallet": 403} {
+		w = doPost(r, "/v1/dex/commit", `{"uuid":"`+user+`","order_id":"`+store.order.OrderID+`","tx_hash":"0x123"}`)
+		if w.Code != want {
+			t.Errorf("%s: got %d want %d", user, w.Code, want)
+		}
+	}
+}

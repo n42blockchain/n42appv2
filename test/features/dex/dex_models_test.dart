@@ -60,6 +60,7 @@ class _StubDexSwapApi extends DexSwapApi {
     required String tokenIn,
     required String tokenOut,
     required String amountIn,
+    String? uuid,
     required String userAddr,
     int slippageBps = 50,
   }) async {

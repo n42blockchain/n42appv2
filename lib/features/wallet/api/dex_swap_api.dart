@@ -46,6 +46,7 @@ class DexSwapApi {
     required String tokenIn,
     required String tokenOut,
     required String amountIn,
+    String? uuid,
     required String userAddr,
     int slippageBps = 50,
   }) async {
@@ -59,6 +60,7 @@ class DexSwapApi {
           'token_out': tokenOut,
           'amount_in': amountIn,
           'user_addr': userAddr,
+          if (uuid != null && uuid.isNotEmpty) 'uuid': uuid,
           'slippage_bps': slippageBps,
         },
         header: _header,

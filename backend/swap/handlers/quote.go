@@ -24,11 +24,21 @@ func NewQuoteHandler(agg *services.Aggregator, database DEXStore) *QuoteHandler 
 
 // Quote 处理 POST /v1/dex/quote
 func (h *QuoteHandler) Quote(c *gin.Context) {
-	var req models.QuoteReq
-	if err := c.ShouldBindJSON(&req); err != nil {
+	// Keep account identity out of the request passed to pricing adapters.
+	var body struct {
+		models.QuoteReq
+		UUID string `json:"uuid" binding:"max=64"`
+	}
+	if err := c.ShouldBindJSON(&body); err != nil {
 		c.JSON(http.StatusBadRequest, models.Fail("invalid request: "+err.Error()))
 		return
 	}
+
+	req := body.QuoteReq
+	owner := body.UUID
+	if owner == "" {
+		owner = req.UserAddr
+	} // Legacy address-scoped quotes.
 
 	// 校验必填字段
 	if req.Chain == "" || req.TokenIn == "" || req.TokenOut == "" ||
@@ -60,7 +70,7 @@ func (h *QuoteHandler) Quote(c *gin.Context) {
 	}
 
 	// 生成订单 ID 并持久化
-	orderID := "ord_" + uuid.New().String()[:8]
+	orderID := "ord_" + uuid.New().String()
 	resp.OrderID = orderID
 
 	// gas 估算：简单以 source 类型给出固定估算文字（可接 RPC 查实际 gas）
@@ -75,7 +85,7 @@ func (h *QuoteHandler) Quote(c *gin.Context) {
 
 	// 写入数据库（status=0 quoted）
 	if err := h.db.InsertOrder(
-		orderID, req.UserAddr, req.Chain,
+		orderID, owner, req.Chain,
 		req.TokenIn, req.TokenOut,
 		resp.TokenInSymbol, resp.TokenOutSymbol,
 		req.AmountIn, resp.AmountOut,

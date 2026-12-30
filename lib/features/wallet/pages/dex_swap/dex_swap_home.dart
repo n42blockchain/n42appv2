@@ -313,6 +313,7 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
 
     final finish = LocalAnalytics.instance.start(ProductMetric.swapQuote);
     final MessageModel res = await _dexApi.getQuote(
+      uuid: ref.read(currentUserProvider)?.uuid,
       chain: _chain,
       tokenIn: _tokenIn!.address,
       tokenOut: _tokenOut!.address,
