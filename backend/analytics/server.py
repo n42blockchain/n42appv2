@@ -1,5 +1,6 @@
 """Loopback-only dashboard for explicitly exported N42 diagnostic summaries."""
 import argparse
+import hashlib
 import json
 import os
 import random
@@ -69,6 +70,7 @@ class Store:
                 CREATE TABLE IF NOT EXISTS totals(day, event, result, latency, n, reports,
                     PRIMARY KEY(day,event,result,latency));
                 CREATE TABLE IF NOT EXISTS audit(day, action);
+                CREATE TABLE IF NOT EXISTS operations(stamp, action, actor);
                 CREATE TABLE IF NOT EXISTS config(id PRIMARY KEY, enabled);
                 INSERT OR IGNORE INTO config VALUES(1,1);
             """)
@@ -82,6 +84,7 @@ class Store:
             cutoff = str(today()-timedelta(days=89))
             db.execute('DELETE FROM totals WHERE day < ?', (cutoff,))
             db.execute('DELETE FROM audit WHERE day < ?', (cutoff,))
+            db.execute('DELETE FROM operations WHERE stamp < ?', (cutoff,))
             yield db
 
     @staticmethod
@@ -102,9 +105,11 @@ class Store:
             db.execute("INSERT INTO audit VALUES(?,'import')", (str(today()),))
             return True
 
-    def change(self, route, body):
+    def change(self, route, body, actor=None):
         with self.transaction() as db:
-            if route == 'clear':
+            if route == 'request_clear' and actor:
+                action = 'request_clear'
+            elif route == 'clear':
                 require(body == {'confirm': 'CLEAR'})
                 db.execute('DELETE FROM totals')
                 action = 'clear'
@@ -113,13 +118,19 @@ class Store:
                         and body.keys() == {'enabled'} and type(body['enabled']) is bool)
                 db.execute('UPDATE config SET enabled=?', (body['enabled'],))
                 action = 'resume' if body['enabled'] else 'pause'
-            db.execute('INSERT INTO audit VALUES(?,?)', (str(today()), action))
+            if actor:
+                stamp = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S.%f')
+                db.execute('INSERT INTO operations VALUES(?,?,?)', (stamp, action, actor))
+            else:
+                db.execute('INSERT INTO audit VALUES(?,?)', (str(today()), action))
 
     def dashboard(self):
         with self.transaction() as db:
             rows = [r[:5] for r in db.execute('SELECT * FROM totals ORDER BY day,event')
                     if r[5] >= 30 or CATALOG[r[1]]['kind'] != 'aggregate']
-            audit = db.execute('SELECT * FROM audit ORDER BY rowid DESC LIMIT 100').fetchall()
+            audit = db.execute('''SELECT stamp,action,actor FROM operations
+                                 UNION ALL SELECT day,action,NULL FROM audit
+                                 ORDER BY 1 DESC LIMIT 100''').fetchall()
             return dict(enabled=self.enabled(db), rows=rows, audit=audit)
 
 
@@ -140,7 +151,20 @@ ASSETS = {'/': ('index.html', 'text/html'), '/admin.js': ('admin.js', 'text/java
           '/admin.css': ('admin.css', 'text/css')}
 
 
-def make_server(store, port, admin, viewer, ticket=None, *, collector_db=False, services=None, bind="127.0.0.1"):
+def read_operators(path):
+    # Read the current atomic snapshot on every request. No fallback to old keys.
+    users = json.loads(path.read_text(encoding='ascii'), object_pairs_hook=unique_object)
+    require(isinstance(users, dict))
+    for digest, record in users.items():
+        require(re.fullmatch('[a-f0-9]{64}', digest) and isinstance(record, list)
+                and len(record) == 2 and isinstance(record[0], str)
+                and re.fullmatch('[a-zA-Z0-9_.-]{1,48}', record[0])
+                and record[1] in ('admin', 'viewer'))
+    return users
+
+
+def make_server(store, port, admin, viewer, ticket=None, *, collector_db=False, services=None, operators=None, bind="127.0.0.1"):
+    pending = None
     expires = time.monotonic() + 60
     session = secrets.token_urlsafe(32) if ticket else None
     require(len(admin) >= 32 and len(viewer) >= 32 and admin != viewer
@@ -173,22 +197,40 @@ def make_server(store, port, admin, viewer, ticket=None, *, collector_db=False, 
                 name, mime = ASSETS[self.path]
                 return self.reply(200, (ROOT/name).read_bytes(), mime)
             auth = self.headers.get('Authorization', '').encode()
-            nonlocal ticket
+            nonlocal ticket, pending
             if self.command == 'POST' and self.path == '/api/session':
-                if (ticket and time.monotonic() < expires and
+                if (operators is None and ticket and time.monotonic() < expires and
                         secrets.compare_digest(auth, ('Bearer '+ticket).encode())):
                     ticket = None
                     return self.reply(200, dict(token=session))
                 return self.reply(401)
-            is_admin = any(secrets.compare_digest(auth, ('Bearer '+key).encode())
-                           for key in (admin, session) if key)
-            if not is_admin and not secrets.compare_digest(auth, ('Bearer '+viewer).encode()):
-                return self.reply(401)
+            actor = None
+            if operators is not None:
+                users = read_operators(operators)
+                if pending and (time.monotonic() >= pending['until'] or
+                                users.get(pending['key']) != [pending['operator'], 'admin']):
+                    pending = None
+                if not auth.startswith(b'Bearer ') or len(auth) < 39:
+                    return self.reply(401)
+                digest = hashlib.sha256(auth[7:]).hexdigest()
+                if digest not in users:
+                    return self.reply(401)
+                actor, role = users[digest]
+                is_admin = role == 'admin'
+            else:
+                is_admin = any(secrets.compare_digest(auth, ('Bearer '+key).encode())
+                               for key in (admin, session) if key)
+                if not is_admin and not secrets.compare_digest(auth, ('Bearer '+viewer).encode()):
+                    return self.reply(401)
             if self.command == 'GET' and self.path in ('/api/dashboard', '/api/dashboard?demo=1'):
                 simulated = '?' in self.path
                 data = demo() if simulated else store.dashboard()
                 if services and not simulated:
                     data['services'] = services()
+                if actor and not simulated:
+                    data['operator'] = actor
+                    if is_admin and pending:
+                        data['approval'] = {k: pending[k] for k in ('request', 'operator')}
                 if not is_admin:
                     data.pop('audit', None)
                 return self.reply(200, dict(data, catalog=CATALOG, demo=simulated,
@@ -202,7 +244,20 @@ def make_server(store, port, admin, viewer, ticket=None, *, collector_db=False, 
             body = json.loads(self.rfile.read(length).decode(), object_pairs_hook=unique_object)
             if self.path == '/api/import':
                 return self.reply(200, dict(accepted=store.ingest(body)))
-            store.change(self.path[5:], body)
+            if actor and self.path == '/api/clear':
+                if actor.startswith('legacy-'):
+                    return self.reply(403)
+                if body == {'confirm': 'CLEAR'} and not pending:
+                    store.change('request_clear', body, actor)
+                    pending = dict(operator=actor, key=digest, request=secrets.token_hex(16),
+                                   until=time.monotonic()+300)
+                    return self.reply(202, {'request': pending['request']})
+                if (not pending or actor == pending['operator'] or
+                        body != {'confirm': 'CLEAR', 'request': pending['request']}):
+                    return self.reply(403)
+                pending = None
+                body = {'confirm': 'CLEAR'}
+            store.change(self.path[5:], body, actor)
             self.reply(200, {})
 
         def do_GET(self):

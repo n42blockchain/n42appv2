@@ -1,3 +1,4 @@
+import hashlib
 import json
 from contextlib import closing
 import tempfile
@@ -89,6 +90,53 @@ class AdminTest(unittest.TestCase):
             view = json.loads(conn.getresponse().read())
             self.assertTrue(view['collector'])
             self.assertFalse(view['rows'])
+
+    def test_named_operator_revocation_and_second_approval(self):
+        path = self.path.parent / 'operators.json'
+        def digest(key):
+            return hashlib.sha256((key*32).encode()).hexdigest()
+        users = {digest('x'): ['alice', 'admin'], digest('y'): ['bob', 'admin'],
+                 digest('z'): ['eve', 'viewer']}
+        path.write_text(json.dumps(users))
+        server = make_server(self.store, 0, 'a'*32, 'b'*32, collector_db=True, operators=path)
+        self.addCleanup(server.server_close)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+
+        def call(key, path='dashboard', body=None):
+            with closing(HTTPConnection(*server.server_address)) as conn:
+                conn.request('GET' if body is None else 'POST', '/api/'+path,
+                             json.dumps(body) if body is not None else None,
+                             {'Authorization': 'Bearer '+key*32, 'Content-Type': 'application/json'})
+                result = conn.getresponse()
+                return result.status, json.loads(result.read())
+
+        self.assertEqual(call('a')[0], 401)
+        self.assertEqual(call('z', 'collection', {'enabled': False})[0], 403)
+        self.assertEqual(call('x', 'collection', {'enabled': False})[0], 200)
+        self.assertEqual(call('x', 'collection', {'enabled': True})[0], 200)
+        self.store.ingest(report())
+        first = call('x', 'clear', {'confirm': 'CLEAR'})
+        self.assertEqual(first[0], 202)
+        approval = {'confirm': 'CLEAR', 'request': first[1]['request']}
+        self.assertEqual(call('x', 'clear', approval)[0], 403)
+        self.assertTrue(call('x')[1]['rows'])
+        self.assertNotIn('approval', call('z')[1])
+        path.write_text(json.dumps({k: v for k, v in users.items() if k != digest('x')}))
+        self.assertEqual(call('x')[0], 401)
+        self.assertNotEqual(call('y', 'clear', approval)[0], 200)
+        self.assertTrue(call('y')[1]['rows'])
+        path.write_text(json.dumps(users))
+        approval['request'] = call('x', 'clear', {'confirm': 'CLEAR'})[1]['request']
+        self.assertEqual(call('y')[1]['approval']['operator'], 'alice')
+        self.assertEqual(call('y', 'clear', approval)[0], 200)
+        self.assertNotEqual(call('y', 'clear', approval)[0], 200)
+        view = call('y')[1]
+        self.assertFalse(view['rows'])
+        self.assertEqual(view['audit'][0][1:], ['clear', 'bob'])
+        self.assertNotIn(digest('x'), str(view))
+        path.write_text('{}')
+        self.assertEqual(call('y')[0], 401)
 
     def test_roles_and_actions(self):
         snapshot = {'checked': 123, 'checks': {'swap': {'status': 404, 'ok': False}}}

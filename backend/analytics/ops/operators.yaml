@@ -1,0 +1,6 @@
+services:
+  dashboard:
+    environment:
+      N42_OPERATORS: "1"
+    volumes:
+      - ${N42_CONFIG:?Set N42_CONFIG}/operators:/run/operators:ro

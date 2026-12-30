@@ -28,6 +28,7 @@ const actions = {
   pause: "暂停接收",
   resume: "恢复接收",
   clear: "清空汇总",
+  request_clear: "申请清空汇总",
 };
 const fmt = (n) => n.toLocaleString("zh-CN");
 const pct = (n, total) => (total ? ((100 * n) / total).toFixed(1) + "%" : "—");
@@ -102,6 +103,14 @@ async function load(demo = false) {
   $("source").className = demo ? "demo" : "";
   $("role").textContent = data.admin ? "管理员" : "只读";
   const manage = data.admin && !demo;
+  if (data.operator) $("role").textContent += " · " + data.operator;
+  const legacy = data.operator?.startsWith("legacy-");
+  const waiting = data.approval && data.approval.operator === data.operator;
+  $("clear").disabled = !!(legacy || waiting);
+  $("clear").textContent = legacy ? "共享账号不可清空"
+    : waiting ? "等待另一位管理员确认"
+    : data.approval ? "复核 " + data.approval.operator + " 的清空申请"
+    : data.operator ? "申请清空汇总" : "清空汇总";
   for (const button of nav) {
     button.hidden =
       (demo && button.dataset.page === "services") ||
@@ -111,13 +120,15 @@ async function load(demo = false) {
   $("state").textContent = data.enabled ? "接收中" : "暂停中";
   $("pause").textContent = data.enabled ? "暂停接收" : "恢复接收";
   $("upload").disabled = $("files").disabled = !data.enabled;
-  $("log").innerHTML =
-    (data.audit || [])
-      .map(
-        ([day, action]) =>
-          "<tr><td>" + day + "</td><td>" + actions[action] + "</td></tr>",
-      )
-      .join("") || "<tr><td>暂无操作</td></tr>";
+  $("log").replaceChildren();
+  for (const [stamp, action, actor] of data.audit || []) {
+    const row = $("log").insertRow();
+    row.insertCell().textContent = stamp.slice(0, 19);
+    row.insertCell().textContent = actions[action];
+    row.insertCell().textContent = actor || "—";
+  }
+  if (!$("log").rows.length)
+    $("log").insertRow().insertCell().textContent = "暂无操作";
   render();
 }
 function bars(rows, index, dict) {
@@ -359,8 +370,10 @@ $("pause").onclick = () =>
   });
 $("clear").onclick = () =>
   run(async () => {
-    if (!confirm("确认永久清空当前数据库所有汇总？旧报告仍会被去重。")) return;
-    await api("clear", '{"confirm":"CLEAR"}');
+    const applying = data.operator && !data.approval;
+    if (!confirm(applying ? "申请清空汇总？另一位管理员须在 5 分钟内确认。"
+      : "确认永久清空当前数据库所有汇总？旧报告仍会被去重。")) return;
+    await api("clear", JSON.stringify({confirm:"CLEAR", request:data.approval?.request}));
     $("receipt").textContent = "";
     await load();
   });
