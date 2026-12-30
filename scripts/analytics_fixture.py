@@ -1,27 +1,18 @@
 """Loopback-only synthetic analytics fixture. No app traffic or persistent data."""
-import csv
 import json
 from collections import Counter
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from pathlib import Path
+from backend.analytics.contract import CATALOG as EVENTS, CATALOG_PATH as CATALOG, LATENCY, outcomes
 
-CATALOG = Path(__file__).resolve().parents[1] / "docs/plans/analytics/events.csv"
 ROUTES = {"/v1/analytics/events": "event_id", "/v1/analytics/quality": "batch_id"}
-LATENCY = ("lt250ms", "lt1s", "lt3s", "lt10s", "lt30s", "longer")
-RESULTS = {
-    "event_id": ("success", "failed", "rejected", "cancelled", "unknown", "pending"),
-    "batch_id": ("success", "failed", "empty", "timeout", "unknown"),
-}
 
 
 class Fixture(HTTPServer):
     def __init__(self, port):
-        with CATALOG.open(encoding="utf-8", newline="") as stream:
-            self.routes = {
-                row["event"]: "batch_id" if row["kind"] == "aggregate" else "event_id"
-                for row in csv.DictReader(stream)
-                if row["kind"] != "view"
-            }
+        self.routes = {
+            name: "batch_id" if item["kind"] == "aggregate" else "event_id"
+            for name, item in EVENTS.items() if item["kind"] != "view"
+        }
         self.counts = Counter()
         self.seen = set()
         super().__init__(("127.0.0.1", port), Handler)
@@ -40,18 +31,7 @@ class Fixture(HTTPServer):
                 or not isinstance(event, str) or self.routes.get(event) != key
                 or not isinstance(outcome, str) or latency not in LATENCY):
             return "invalid"
-        allowed = RESULTS[key]
-        if key == "batch_id":
-            if not event.startswith("chat_"):
-                allowed += ("cancelled", "pending", "rejected")
-            elif event not in {"chat_login", "chat_restore", "chat_sync",
-                               "chat_send", "chat_open", "chat_gap"}:
-                allowed += ("cancelled",)
-        elif event == "asset_refresh":
-            allowed += ("empty", "partial")
-        elif event == "market_search":
-            allowed += ("empty",)
-        if outcome not in allowed:
+        if outcome not in outcomes(event):
             return "invalid"
         if (key, sample_id) in self.seen:
             return "duplicate"

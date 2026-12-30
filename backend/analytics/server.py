@@ -1,6 +1,5 @@
 """Loopback-only dashboard for explicitly exported N42 diagnostic summaries."""
 import argparse
-import csv
 import json
 import os
 import random
@@ -14,17 +13,12 @@ from datetime import date, datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
+if __package__:
+    from .contract import CATALOG, LATENCY, outcomes
+else:
+    from contract import CATALOG, LATENCY, outcomes
+
 ROOT = Path(__file__).resolve().parent
-with (ROOT.parents[1] / 'docs/plans/analytics/events.csv').open(encoding='utf8') as file:
-    CATALOG = {
-        item['event']: dict(item, scope='chat' if item['event'].startswith('chat_') else 'wallet')
-        for item in csv.DictReader(file)
-    }
-OUTCOMES = {
-    'wallet': 'success failed rejected cancelled unknown pending empty partial'.split(),
-    'chat': 'success failed empty timeout unknown cancelled'.split(),
-}
-LATENCY = 'lt250ms lt1s lt3s lt10s lt30s longer'.split()
 
 
 def today():
@@ -46,7 +40,7 @@ def validate(data):
     require(isinstance(data, dict) and data.keys() == {'schema', 'scope', 'day', 'id', 'rows'})
     require(type(data['schema']) is int and data['schema'] == 1)
     scope = data['scope']
-    require(isinstance(scope, str) and scope in OUTCOMES)
+    require(scope in ('chat', 'wallet'))
     require(isinstance(data['id'], str) and re.fullmatch('[a-f0-9]{32}', data['id']))
     require(isinstance(data['day'], str))
     day = date.fromisoformat(data['day'])
@@ -58,10 +52,8 @@ def validate(data):
         event, result, latency, n = row
         require(isinstance(event, str) and event in CATALOG and CATALOG[event]['scope'] == scope)
         kind = CATALOG[event]['kind']
-        if kind == 'view':
-            require(result in ('wallet', 'market') and latency == 'none')
-        else:
-            require(result in OUTCOMES[scope] and latency in LATENCY)
+        require(result in outcomes(event))
+        require(latency == 'none' if kind == 'view' else latency in LATENCY)
         require(type(n) is int and (5 if kind == 'aggregate' else 1) <= n <= 100)
         key = (event, result, latency)
         require(key not in seen)
@@ -138,7 +130,7 @@ def demo():
         for event, item in CATALOG.items():
             view = item['kind'] == 'view'
             result = rng.choice(('wallet', 'market') if view else
-                                ['success']*36 + OUTCOMES[item['scope']])
+                                ('success',)*36 + outcomes(event))
             rows.append([str(today()-timedelta(days=i)), event, result,
                          'none' if view else rng.choice(LATENCY), rng.randint(150, 850)])
     return dict(rows=rows, enabled=False)

@@ -5,6 +5,7 @@ import unittest
 from datetime import timedelta
 from http.client import HTTPConnection
 from pathlib import Path
+from unittest.mock import patch
 
 from backend.analytics.server import CATALOG, Store, make_server, today
 
@@ -56,6 +57,22 @@ class AdminTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.store.ingest(data)
         self.assertFalse(self.store.dashboard()['rows'])
+
+    def test_retention_and_split_buckets(self):
+        data = report(0, 'chat')
+        for i in range(30):
+            row = ['chat_sync', 'success', 'lt1s' if i else 'lt3s', 5]
+            self.store.ingest(dict(data, id=f'{i:032x}', rows=[row]))
+        self.assertFalse(self.store.dashboard()['rows'])
+        self.store.ingest(report())
+        day = today()
+        with patch('backend.analytics.server.today', return_value=day+timedelta(days=89)):
+            self.assertTrue(self.store.dashboard()['rows'])
+        with patch('backend.analytics.server.today', return_value=day+timedelta(days=90)):
+            self.assertFalse(self.store.dashboard()['rows'])
+            self.assertFalse(self.store.dashboard()['audit'])
+            with self.assertRaises(ValueError):
+                self.store.ingest(data)
 
     def test_roles_and_actions(self):
         server = make_server(self.store, 0, 'a'*32, 'b'*32, 'c'*32)
