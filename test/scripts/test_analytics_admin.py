@@ -1,0 +1,98 @@
+import json
+import tempfile
+import threading
+import unittest
+from datetime import timedelta
+from http.client import HTTPConnection
+from pathlib import Path
+
+from backend.analytics.server import CATALOG, Store, make_server, today
+
+
+def report(i=0, scope='wallet'):
+    rows = [[event, 'wallet', 'none', 1] if item['kind'] == 'view'
+            else [event, 'success', 'lt250ms', 5]
+            for event, item in CATALOG.items() if item['scope'] == scope]
+    return dict(schema=1, id=f'{i:032x}', day=str(today()), scope=scope, rows=rows)
+
+
+class AdminTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name) / 'stats.db'
+        self.store = Store(self.path)
+
+    def test_catalog_and_threshold(self):
+        for scope in ('wallet', 'chat'):
+            for i in range(29):
+                self.assertTrue(self.store.ingest(report(i, scope)))
+        rows = Store(self.path).dashboard()['rows']
+        self.assertEqual(len(rows), 43)
+        self.assertFalse(self.store.ingest(report()))
+        for scope in ('wallet', 'chat'):
+            self.store.ingest(report(29, scope))
+        rows = self.store.dashboard()['rows']
+        self.assertEqual(len(rows), 83)
+        self.assertEqual({r[1] for r in rows}, set(CATALOG))
+        for _, event, _, _, count in rows:
+            self.assertEqual(count, 30 if event == 'surface_view' else 150)
+
+    def test_atomic_validation(self):
+        for patch in [dict(schema=True), dict(scope='chat'), dict(id='email'),
+                      dict(address='private'), dict(day=str(today()-timedelta(days=7))),
+                      dict(day=str(today()+timedelta(days=1))), dict(rows=[])]:
+            with self.assertRaises(ValueError):
+                self.store.ingest({**report(), **patch})
+        for row in [['tx_submit', 'success', 'lt250ms', 1],
+                    ['tx_submit', 'success', 'longer', True],
+                    ['tx_submit', 'private', 'lt1s', 1],
+                    ['tx_submit', 'failed', 'private', 1],
+                    ['reward_redeem', 'failed', 'lt1s', 4],
+                    ['chat_sync', 'failed', 'lt1s', 5],
+                    ['surface_view', 'account', 'none', 2]]:
+            data = report()
+            data['rows'].append(row)
+            with self.assertRaises(ValueError):
+                self.store.ingest(data)
+        self.assertFalse(self.store.dashboard()['rows'])
+
+    def test_roles_and_actions(self):
+        server = make_server(self.store, 0, 'a'*32, 'b'*32, 'c'*32)
+        self.addCleanup(server.server_close)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(server.shutdown)
+
+        def request(route, data=None, token='a', **headers):
+            con = HTTPConnection(*server.server_address)
+            try:
+                con.request('GET' if data is None else 'POST', '/api/'+route,
+                            json.dumps(data) if data is not None else None,
+                            {'Authorization': 'Bearer '+token*32,
+                             'Content-Type': 'application/json', **headers})
+                res = con.getresponse()
+                return res.status, json.loads(res.read())
+            finally:
+                con.close()
+
+        self.assertEqual(request('session', {}, 'c')[0], 200)
+        self.assertEqual(request('session', {}, 'c')[0], 401)
+        self.assertEqual(request('dashboard', token='x')[0], 401)
+        self.assertEqual(request('dashboard', Origin='https://example.com')[0], 403)
+        self.assertEqual(request('dashboard', Host='example.com')[0], 403)
+        self.assertEqual(request('import', report(), 'b')[0], 403)
+        self.assertEqual(request('import', report(), **{'Content-Type': 'text/plain'})[0], 400)
+        self.assertEqual(request('import', report())[0], 200)
+        self.assertEqual(request('collection', {'enabled': False})[0], 200)
+        self.assertEqual(request('import', report(2))[0], 409)
+        self.assertFalse(Store(self.path).dashboard()['enabled'])
+        self.assertEqual(request('clear', {})[0], 400)
+        self.assertEqual(request('clear', {'confirm': 'CLEAR'})[0], 200)
+        self.assertEqual(request('collection', {'enabled': True})[0], 200)
+        self.assertFalse(request('import', report())[1]['accepted'])
+        view = request('dashboard', token='b')[1]
+        self.assertEqual(view['rows'], [])
+        self.assertNotIn('audit', view)
+        self.assertEqual(len(request('dashboard?demo=1')[1]['rows']), 83*7)
+        self.assertTrue(request('dashboard')[1]['audit'])
