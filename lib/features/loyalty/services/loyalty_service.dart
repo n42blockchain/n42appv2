@@ -7,7 +7,7 @@ import 'package:n42_wallet/core/app/app_globals.dart';
 import 'package:n42_wallet/features/loyalty/models/loyalty_models.dart';
 
 class LoyaltyService {
-  LoyaltyService({http.Client? client, String? baseUrl})
+  LoyaltyService({http.Client? client, String? baseUrl, this.offchain = false})
     : _client = client ?? http.Client(),
       _baseUrl = _normalizeBaseUrl(baseUrl ?? configuredBaseUrl);
 
@@ -107,35 +107,105 @@ class LoyaltyService {
     );
   }
 
-  Future<dynamic> _get(String path, String walletAddress) async {
+  final bool offchain;
+  String? _session;
+  String? _wallet;
+  bool get signedIn => !offchain || _session != null;
+  int _epoch = 0;
+
+  Future<void> signIn(
+    String address,
+    Future<String?> Function(String) sign,
+  ) async {
+    if (!offchain ||
+        _baseUrl != 'https://api.n42.world/loyalty/v1' ||
+        !RegExp(r'^0x[0-9a-fA-F]{40}$').hasMatch(address)) {
+      throw const LoyaltyServiceException('Invalid points login');
+    }
+    final epoch = ++_epoch;
+    final wallet = address.toLowerCase();
+    final challenge = _mapData(
+      await _send('/auth/challenge', body: {'wallet': wallet}),
+    );
+    final nonce = challenge['nonce'];
+    if (nonce is! String || !RegExp(r'^[a-f0-9]{64}$').hasMatch(nonce)) {
+      throw const LoyaltyServiceException('Invalid points challenge');
+    }
+    if (_epoch != epoch) return;
+    final signature = await sign(
+      'N42 Wallet | api.n42.world\nSign in to off-chain points only. No transaction or asset approval.\nWallet: $wallet\nNonce: $nonce',
+    );
+    if (signature == null || _epoch != epoch) return;
+    final reply = _mapData(
+      await _send(
+        '/auth/verify',
+        body: {'wallet': wallet, 'nonce': nonce, 'signature': signature},
+      ),
+    );
+    final token = reply['token'];
+    if (reply['ledger'] != 'offchain' ||
+        token is! String ||
+        !RegExp(r'^[0-9a-f]{64}$').hasMatch(token)) {
+      throw const LoyaltyServiceException('Invalid points session');
+    }
+    if (_epoch != epoch) return;
+    _wallet = wallet;
+    _session = token;
+  }
+
+  Future<void> logout() async {
+    _epoch++;
+    final token = _session;
+    _session = null;
+    _wallet = null;
+    if (token == null) return;
+    try {
+      await _send('/auth/logout', body: const {}, token: token);
+    } catch (_) {
+      // The local session is already gone. Server sessions expire in 15 minutes.
+    }
+  }
+
+  Future<dynamic> _get(String path, String walletAddress) =>
+      _send(path, address: walletAddress);
+
+  Future<dynamic> _post(String path, String walletAddress) =>
+      _send(path, address: walletAddress, body: {'wallet': walletAddress});
+
+  Future<dynamic> _send(
+    String path, {
+    String? address,
+    Map<String, String>? body,
+    String? token,
+  }) async {
+    if (offchain && address != null) {
+      if (_wallet != address.toLowerCase() || _session == null) {
+        throw const LoyaltyServiceException('Sign in required');
+      }
+      token = _session;
+    }
     final uri = Uri.parse('$_baseUrl$path')
-        .replace(queryParameters: {'wallet': walletAddress});
-    final response = await _client
-        .get(uri, headers: _headers)
-        .timeout(const Duration(seconds: 12));
-    return _decode(response);
-  }
-
-  Future<dynamic> _post(String path, String walletAddress) async {
-    final uri = Uri.parse('$_baseUrl$path');
-    final response = await _client
-        .post(
-          uri,
-          headers: _headers,
-          body: jsonEncode({'wallet': walletAddress}),
-        )
-        .timeout(const Duration(seconds: 12));
-    return _decode(response);
-  }
-
-  Map<String, String> get _headers {
+        .replace(queryParameters: body == null ? {'wallet': address!} : null);
     final user = AppGlobals.userInfo;
-    return {
-      'Accept': 'application/json',
-      'Content-Type': 'application/json',
-      if (user?.uuid?.isNotEmpty == true) 'UUID': user!.uuid!,
-      if (user?.token?.isNotEmpty == true) 'Token': user!.token!,
-    };
+    final request = http.Request(body == null ? 'GET' : 'POST', uri)
+      ..followRedirects = false
+      ..headers.addAll({
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
+        if (token != null) 'Authorization': 'Bearer $token',
+        if (!offchain && user?.uuid?.isNotEmpty == true) 'UUID': user!.uuid!,
+        if (!offchain && user?.token?.isNotEmpty == true) 'Token': user!.token!,
+      });
+    if (body != null) request.body = jsonEncode(body);
+    final response = await _client
+        .send(request)
+        .then(http.Response.fromStream)
+        .timeout(const Duration(seconds: 12));
+    if (response.statusCode == 401 && token != null && token == _session) {
+      _session = null;
+      _wallet = null;
+    }
+    return _decode(response);
   }
 
   dynamic _decode(http.Response response) {
@@ -177,7 +247,9 @@ class LoyaltyService {
         .toList(growable: false);
   }
 
-  void dispose() => _client.close();
+  void dispose() {
+    logout().whenComplete(_client.close);
+  }
 
   static String _normalizeBaseUrl(String value) {
     final trimmed = value.trim();
