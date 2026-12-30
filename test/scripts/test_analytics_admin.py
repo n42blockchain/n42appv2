@@ -91,7 +91,9 @@ class AdminTest(unittest.TestCase):
             self.assertFalse(view['rows'])
 
     def test_roles_and_actions(self):
-        server = make_server(self.store, 0, 'a'*32, 'b'*32, 'c'*32)
+        snapshot = {'checked': 123, 'checks': {'swap': {'status': 404, 'ok': False}}}
+        server = make_server(self.store, 0, 'a'*32, 'b'*32, 'c'*32,
+                             services=lambda: snapshot)
         self.addCleanup(server.server_close)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -125,6 +127,11 @@ class AdminTest(unittest.TestCase):
         self.assertEqual(request('collection', {'enabled': True})[0], 200)
         self.assertFalse(request('import', report())[1]['accepted'])
         view = request('dashboard', token='b')[1]
+        self.assertEqual(view['services'], snapshot)
+        self.assertEqual(request('dashboard')[1]['services'], snapshot)
+        self.assertNotIn('services', request('dashboard?demo=1')[1])
+        self.assertEqual(request('clear', {'confirm': 'CLEAR'}, 'b')[0], 403)
+        self.assertEqual(request('collection', {'enabled': False}, 'b')[0], 403)
         self.assertEqual(view['rows'], [])
         self.assertNotIn('audit', view)
         self.assertEqual(len(request('dashboard?demo=1')[1]['rows']), 83*7)

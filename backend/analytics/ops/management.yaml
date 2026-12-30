@@ -1,0 +1,9 @@
+services:
+  dashboard:
+    environment:
+      N42_SERVICE_CHECKS: "1"
+      N42_VIEWER: "1"
+    secrets: [viewer]
+secrets:
+  viewer:
+    file: ${N42_CONFIG:?Set N42_CONFIG}/viewer

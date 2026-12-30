@@ -29,6 +29,17 @@ class ServiceCheckTest(unittest.TestCase):
             {'type': 'livekit', 'livekit_service_url': 'https://example.org'}
         ]}))
 
+    def test_snapshot_does_not_include_response_contents(self):
+        with patch.object(check, 'fetch', side_effect=[
+            (401, {'error': {'message': 'Authentication required'}}),
+            TimeoutError('private'), (404, None), (200, {'data': 'private'}),
+        ]):
+            snapshot = check.snapshot()
+        self.assertNotIn('private', str(snapshot))
+        self.assertTrue(snapshot['checks']['ai']['ok'])
+        self.assertEqual(snapshot['checks']['rtc']['status'], 'TimeoutError')
+        self.assertFalse(snapshot['checks']['swap']['ok'])
+
     def test_network_failure_keeps_other_checks_running(self):
         with patch.object(check, 'fetch', side_effect=TimeoutError), patch('builtins.print') as log:
             self.assertEqual(check.main(), 1)

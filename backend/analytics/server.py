@@ -140,7 +140,7 @@ ASSETS = {'/': ('index.html', 'text/html'), '/admin.js': ('admin.js', 'text/java
           '/admin.css': ('admin.css', 'text/css')}
 
 
-def make_server(store, port, admin, viewer, ticket=None, *, collector_db=False, bind="127.0.0.1"):
+def make_server(store, port, admin, viewer, ticket=None, *, collector_db=False, services=None, bind="127.0.0.1"):
     expires = time.monotonic() + 60
     session = secrets.token_urlsafe(32) if ticket else None
     require(len(admin) >= 32 and len(viewer) >= 32 and admin != viewer
@@ -187,6 +187,8 @@ def make_server(store, port, admin, viewer, ticket=None, *, collector_db=False, 
             if self.command == 'GET' and self.path in ('/api/dashboard', '/api/dashboard?demo=1'):
                 simulated = '?' in self.path
                 data = demo() if simulated else store.dashboard()
+                if services and not simulated:
+                    data['services'] = services()
                 if not is_admin:
                     data.pop('audit', None)
                 return self.reply(200, dict(data, catalog=CATALOG, demo=simulated,

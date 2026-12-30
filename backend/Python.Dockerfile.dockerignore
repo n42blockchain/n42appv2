@@ -8,3 +8,4 @@
 !backend/analytics/admin.js
 !backend/analytics/index.html
 !backend/ai-proxy/server.py
+!scripts/wallet_service_check.py

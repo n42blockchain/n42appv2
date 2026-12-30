@@ -1,6 +1,7 @@
 """Check public wallet contracts without accounts, transactions or chat content."""
 import http.client
 import json
+import time
 from urllib.parse import urlsplit
 
 URLS = {
@@ -51,17 +52,23 @@ def matches(name, status, payload):
             ))
 
 
-def main():
-    failed = False
+def snapshot():
+    checks = {}
     for name in URLS:
         try:
             status, payload = fetch(name)
             ok = matches(name, status, payload)
-        except (OSError, http.client.HTTPException) as exc:
+        except (OSError, http.client.HTTPException, RecursionError) as exc:
             status, ok = type(exc).__name__, False
-        print(name, status, 'PASS' if ok else 'FAIL')
-        failed |= not ok
-    return int(failed)
+        checks[name] = {'status': status, 'ok': ok}
+    return {'checked': int(time.time()), 'checks': checks}
+
+
+def main():
+    checks = snapshot()['checks']
+    for name, result in checks.items():
+        print(name, result['status'], 'PASS' if result['ok'] else 'FAIL')
+    return int(not all(result['ok'] for result in checks.values()))
 
 
 if __name__ == '__main__':
