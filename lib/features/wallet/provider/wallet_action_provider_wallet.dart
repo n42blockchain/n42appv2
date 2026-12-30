@@ -25,6 +25,9 @@ extension WalletActionProviderWallet on WalletActionProvider {
 
   /// 从 JSON 列表解析钱包，填充 _walletInfoLsit 并设置 index。
   void _loadWalletList(Map<String, dynamic> source, String ownerUuid) {
+    if (_walletInfoStorageOwnerUuid != ownerUuid) {
+      LocalAnalytics.instance.reset();
+    }
     _walletInfoStorageOwnerUuid = ownerUuid;
     _walletInfoLsit = (source['wallet'] as List<dynamic>? ?? [])
         .map((e) => WalletInfo.fromJson(e))

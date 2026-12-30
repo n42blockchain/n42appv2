@@ -1,3 +1,5 @@
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -109,6 +111,16 @@ class _HomePageState extends ConsumerState<HomePage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    ref.listenManual(homeTabIndexProvider, (_, index) {
+      final market = defaultTargetPlatform == TargetPlatform.android ? 3 : 2;
+      LocalAnalytics.instance.view(
+        index == 0
+            ? Surface.wallet
+            : index == market
+            ? Surface.market
+            : null,
+      );
+    });
     _listenDeviceLogin();
     initData();
   }

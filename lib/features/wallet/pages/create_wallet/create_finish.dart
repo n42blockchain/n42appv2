@@ -1,3 +1,4 @@
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
@@ -61,6 +62,11 @@ class _CreateFinishState extends ConsumerState<CreateFinish>
     _wInfo = widget.wInfo;
     final walletActionProvider = ref.read(wapBridgeProvider);
 
+    final finish = LocalAnalytics.instance.start(
+      widget.createMetod == 'Create'
+          ? ProductMetric.walletCreate
+          : ProductMetric.walletRestore,
+    );
     var saved = false;
     try {
       if (_wInfo == null) {
@@ -104,6 +110,7 @@ class _CreateFinishState extends ConsumerState<CreateFinish>
     } catch (_) {
       AppLogger.w('CreateFinish', 'Wallet creation failed');
     } finally {
+      finish(saved ? ProductResult.success : ProductResult.failed);
       if (mounted) {
         setState(() => load = saved ? Load.finish : Load.error);
       }

@@ -1,3 +1,4 @@
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:n42_wallet/features/utils/data_utils.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/models/mess_mnemonic_words_item.dart';
@@ -38,10 +39,15 @@ class _BackupTwoState extends State<BackupTwo> {
   }
 
   void _onConfirmTap() {
+    final finish = LocalAnalytics.instance.start(
+      ProductMetric.walletBackupCheck,
+    );
     if (mnemonicWordsList.isEmpty) {
+      finish(ProductResult.unknown);
       ToastUtils.show(S.of(context).g_ui3_backup_phrase_unavailable);
       return;
     }
+    finish(isCanClick ? ProductResult.success : ProductResult.failed);
     if (isCanClick) {
       Navigator.pushReplacement(
         context,
