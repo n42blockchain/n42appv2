@@ -1,0 +1,54 @@
+import json
+import threading
+import unittest
+from http.client import HTTPConnection
+
+from scripts.analytics_fixture import make_server
+
+
+class AnalyticsFixtureTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = make_server()
+        cls.worker = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.worker.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.worker.join()
+        cls.server.server_close()
+
+    def request(self, path, data):
+        conn = HTTPConnection('127.0.0.1', self.server.server_port, timeout=5)
+        try:
+            conn.request('POST', '/v1/analytics/' + path, json.dumps(data),
+                         {'Content-Type': 'application/json'})
+            response = conn.getresponse()
+            return response.status, json.loads(response.read())
+        finally:
+            conn.close()
+
+    def test_replayed_batches(self):
+        for offset in range(0, 10000, 20):
+            batch = [dict(event_id=i, event='tx_submit', outcome='unknown',
+                          duration_bucket='lt1s') for i in range(offset, offset + 20)]
+            self.assertEqual(self.request('events', batch), (200, ['accepted'] * 20))
+            self.assertEqual(self.request('events', batch), (200, ['duplicate'] * 20))
+        self.assertEqual(self.server.counts[('tx_submit', 'unknown', 'lt1s')], 10000)
+
+    def test_batch_envelopes(self):
+        sample = dict(batch_id=1, event='chat_sync', outcome='timeout',
+                      duration_bucket='longer', count=5)
+        invalid = [dict(sample, **{k: v}) for k, v in (
+            ('text', 'synthetic'), ('address', 'synthetic'), ('session_id', 1),
+            ('event', 'wallet_unlock'), ('count', True), ('count', 4),
+            ('count', 101), ('duration_bucket', []), ('outcome', 'raw'),
+            ('batch_id', 'synthetic'))]
+        self.assertEqual(self.request('quality', invalid + [sample, sample]),
+                         (200, ['invalid'] * len(invalid) + ['accepted', 'duplicate']))
+        self.assertEqual(self.server.counts[('chat_sync', 'timeout', 'longer')], 5)
+        self.assertEqual(self.request('events', [sample]), (200, ['invalid']))
+        self.assertEqual(self.request('quality', [sample] * 21)[0], 400)
+        self.assertEqual(self.request('quality', ['x' * 32768])[0], 413)
+        self.assertEqual(self.request('unknown', [sample])[0], 404)
