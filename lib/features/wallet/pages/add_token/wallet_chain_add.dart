@@ -9,7 +9,6 @@ import 'package:n42_wallet/features/wallet/utils/chain/chain_url_registry.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/widgets/dialog_widget/tips_dialog_2.dart';
-import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 
@@ -325,23 +324,23 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
     }
 
     final field = useStyle3
-        ? textFieldStyle3(
-            context,
+        ? AppTextField(
+            variant: AppTextFieldVariant.filled,
             controller: controller,
             focusNode: focusNode,
-            hintText: hintText,
+            hint: hintText,
             maxLines: 1,
-            maxLengths: maxLengths ?? 30,
+            maxLength: maxLengths ?? 30,
             height: h,
             errorMessage: errorMsg,
             onEditingComplete: onComplete,
             onChanged: (_) {},
           )
-        : textFieldStyle2(
-            context,
+        : AppTextField(
+            variant: AppTextFieldVariant.filled,
             controller: controller,
             focusNode: focusNode,
-            hintText: hintText,
+            hint: hintText,
             maxLines: 1,
             height: h,
             readOnly: readOnly,
@@ -470,11 +469,11 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
                           must: false,
                         ),
                         SizedBox(height: AppSpacing.space2),
-                        textFieldStyle2(
-                          context,
+                        AppTextField(
+                          variant: AppTextFieldVariant.filled,
                           controller: browserController,
                           focusNode: browserNode,
-                          hintText: 'https://…',
+                          hint: 'https://…',
                           maxLines: 1,
                           height: AppTouch.target,
                           errorMessage: browserErrorMessage,

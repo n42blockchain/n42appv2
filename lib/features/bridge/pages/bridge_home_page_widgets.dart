@@ -70,7 +70,15 @@ mixin BridgeHomeWidgetsMixin
           children: [
             Expanded(
               child: isFrom
-                  ? TextField(
+                  ? AppTextField(
+                      variant: AppTextFieldVariant.flat,
+                      hint: '0.0',
+                      hintStyle: AppTypography.titleLg.copyWith(
+                        color: c.textTertiary,
+                        fontWeight: FontWeight.w400,
+                      ),
+                      isCollapsed: true,
+                      contentPadding: EdgeInsets.zero,
                       controller: amountController,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
@@ -79,7 +87,6 @@ mixin BridgeHomeWidgetsMixin
                         fontWeight: FontWeight.w400,
                         color: c.textItem,
                       ),
-                      decoration: _amountDecoration(context),
                       onChanged: provider.setFromAmount,
                     )
                   : Text(
@@ -102,26 +109,6 @@ mixin BridgeHomeWidgetsMixin
           ],
         ),
       ],
-    );
-  }
-
-  /// 无边框金额输入：清除全局主题注入的各种下划线/描边状态。
-  InputDecoration _amountDecoration(BuildContext context) {
-    final c = AppColorTokens.of(context);
-    return InputDecoration(
-      hintText: '0.0',
-      hintStyle: AppTypography.titleLg.copyWith(
-        color: c.textTertiary,
-        fontWeight: FontWeight.w400,
-      ),
-      border: InputBorder.none,
-      enabledBorder: InputBorder.none,
-      focusedBorder: InputBorder.none,
-      disabledBorder: InputBorder.none,
-      errorBorder: InputBorder.none,
-      focusedErrorBorder: InputBorder.none,
-      isCollapsed: true,
-      contentPadding: EdgeInsets.zero,
     );
   }
 

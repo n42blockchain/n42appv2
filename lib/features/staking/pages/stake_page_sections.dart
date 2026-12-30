@@ -248,7 +248,10 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
-                child: TextField(
+                child: AppTextField(
+                  variant: AppTextFieldVariant.flat,
+                  hint: '0.0',
+                  hintStyle: TextStyle(color: c.textTertiary),
                   controller: _unstakeAmountController,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -259,10 +262,6 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
                   style: AppTypography.displayLg.copyWith(
                     fontWeight: FontWeight.w600,
                     color: c.textPrimary,
-                  ),
-                  decoration: _borderlessInputDecoration(
-                    hintText: '0.0',
-                    hintStyle: TextStyle(color: c.textTertiary),
                   ),
                   onChanged: (_) => setState(() => _errorMessage = ''),
                 ),

@@ -76,46 +76,39 @@ mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
-                  child: TextField(
-                    // Plain style/hintStyle: headline's 22/17 leading pushes
-                    // the hint upward inside a single-line field.
-                    style: TextStyle(
-                      color: mainText,
-                      fontSize: AppTypography.headline.fontSize,
-                      fontWeight: FontWeight.w400,
-                    ),
-                    // Non-outline, non-dense decorator already centers short
-                    // text via interactiveAdjustment; `center` would double
-                    // count and push it down.
-                    textAlignVertical: TextAlignVertical.top,
-                    controller: toTextEditingController,
-                    focusNode: toNode,
-                    textInputAction: TextInputAction.next,
-                    keyboardType: TextInputType.text,
-                    decoration: InputDecoration(
-                      hintText: S.of(context).g_key_155,
-                      hintStyle: TextStyle(
-                        color: _tc(AppThemeKeys.textFieldHintColor.name),
-                        fontSize: AppTypography.headline.fontSize,
-                        fontWeight: FontWeight.w400,
-                      ),
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      errorBorder: InputBorder.none,
-                      focusedErrorBorder: InputBorder.none,
-                      disabledBorder: InputBorder.none,
+                  child: // Plain style/hintStyle: headline's 22/17 leading pushes
+                      // the hint upward inside a single-line field.
+                      // Non-outline, non-dense decorator already centers short
+                      // text via interactiveAdjustment; `center` would double
+                      // count and push it down.
                       // Collapsed shrinks to the text line and paints the hint
                       // at its top, so it looks higher than the row icons.
-                      isDense: false,
-                      contentPadding: EdgeInsets.zero,
-                    ),
-                    maxLines: 1,
-                    onEditingComplete: () {
-                      FocusScope.of(context).requestFocus(valueNode);
-                      toAddressCheck(toTextEditingController.text);
-                    },
-                  ),
+                      AppTextField(
+                        variant: AppTextFieldVariant.flat,
+                        hint: S.of(context).g_key_155,
+                        hintStyle: TextStyle(
+                          color: _tc(AppThemeKeys.textFieldHintColor.name),
+                          fontSize: AppTypography.headline.fontSize,
+                          fontWeight: FontWeight.w400,
+                        ),
+                        isDense: false,
+                        contentPadding: EdgeInsets.zero,
+                        style: TextStyle(
+                          color: mainText,
+                          fontSize: AppTypography.headline.fontSize,
+                          fontWeight: FontWeight.w400,
+                        ),
+                        textAlignVertical: TextAlignVertical.top,
+                        controller: toTextEditingController,
+                        focusNode: toNode,
+                        textInputAction: TextInputAction.next,
+                        keyboardType: TextInputType.text,
+                        maxLines: 1,
+                        onEditingComplete: () {
+                          FocusScope.of(context).requestFocus(valueNode);
+                          toAddressCheck(toTextEditingController.text);
+                        },
+                      ),
                 ),
                 AppTapArea(
                   onTap: scanQR,
@@ -192,7 +185,15 @@ mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Expanded(
-                      child: TextField(
+                      child: AppTextField(
+                        variant: AppTextFieldVariant.flat,
+                        hint: S.of(context).g_key_44,
+                        hintStyle: TextStyle(
+                          fontSize: amountFontSize,
+                          color: _tc(AppThemeKeys.textFieldHintColor.name),
+                        ),
+                        isDense: false,
+                        contentPadding: EdgeInsets.zero,
                         style: TextStyle(
                           color: mainText,
                           fontSize: amountFontSize,
@@ -203,21 +204,6 @@ mixin _FilSendWidgetsMixin on _FilSendLogicMixin {
                         textInputAction: TextInputAction.next,
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: S.of(context).g_key_44,
-                          hintStyle: TextStyle(
-                            fontSize: amountFontSize,
-                            color: _tc(AppThemeKeys.textFieldHintColor.name),
-                          ),
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          errorBorder: InputBorder.none,
-                          focusedErrorBorder: InputBorder.none,
-                          disabledBorder: InputBorder.none,
-                          isDense: false,
-                          contentPadding: EdgeInsets.zero,
                         ),
                         maxLines: 1,
                         onChanged: (value) => amountCheck(value: value),

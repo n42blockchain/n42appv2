@@ -268,7 +268,16 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
-            child: TextField(
+            child: // The container supplies the surface; every decorator state
+            AppTextField(
+              variant: AppTextFieldVariant.flat,
+              contentPadding: EdgeInsets.symmetric(vertical: AppSpacing.space6),
+              isCollapsed: true,
+              hint: S.of(context).g_key_163,
+              hintStyle: AppTypography.headline.copyWith(
+                color: _color(AppThemeKeys.itemSubtitleTextColor),
+                fontWeight: FontWeight.w400,
+              ),
               controller: inputEditingController,
               style: AppTypography.headline.copyWith(
                 color: _color(AppThemeKeys.mainTextColor),
@@ -276,26 +285,6 @@ class _WalletCoinAddAllState extends ConsumerState<WalletCoinAddAll> {
               ),
               textInputAction: TextInputAction.search,
               keyboardType: TextInputType.text,
-              decoration: InputDecoration(
-                contentPadding: EdgeInsets.symmetric(
-                  vertical: AppSpacing.space6,
-                ),
-                isCollapsed: true,
-                hintText: S.of(context).g_key_163,
-                hintStyle: AppTypography.headline.copyWith(
-                  color: _color(AppThemeKeys.itemSubtitleTextColor),
-                  fontWeight: FontWeight.w400,
-                ),
-                // The container supplies the surface; every decorator state
-                // must stay borderless, including enabledBorder (the app
-                // theme adds a global outline that otherwise shows here).
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                errorBorder: InputBorder.none,
-                focusedErrorBorder: InputBorder.none,
-                disabledBorder: InputBorder.none,
-              ),
               onChanged: (_) {},
               onSubmitted: (_) => seachCoin(),
             ),

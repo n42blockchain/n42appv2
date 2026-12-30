@@ -92,33 +92,29 @@ extension _BrowserPageWidgets on _BrowserPageState {
                         // extra descender space below; lift its center by 1.25pt
                         // so the rendered glyphs sit on the bar's center axis.
                         offset: const Offset(0, -1.25),
-                        child: TextField(
-                          controller: bValue.titleEditingController,
-                          focusNode: bValue.titleFocusNode,
-                          maxLines: 1,
-                          textAlignVertical: TextAlignVertical.center,
-                          style: AppTypography.bodySm.copyWith(
-                            color: _mainTextColor(),
-                            fontWeight: focused
-                                ? FontWeight.w600
-                                : FontWeight.normal,
-                          ),
-                          // The ambient InputDecorationTheme enforces minHeight 44;
-                          // override it locally so the collapsed field shrinks to its
-                          // 20pt line box and Center aligns it with the icon.
-                          decoration: const InputDecoration(
-                            isCollapsed: true,
-                            constraints: BoxConstraints(),
-                            contentPadding: EdgeInsets.zero,
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                          ),
-                          onEditingComplete: () {
-                            bValue.loadRequest();
-                            FocusScope.of(context).unfocus();
-                          },
-                        ),
+                        child: // The ambient InputDecorationTheme enforces minHeight 44;
+                            // override it locally so the collapsed field shrinks to its
+                            // 20pt line box and Center aligns it with the icon.
+                            AppTextField(
+                              variant: AppTextFieldVariant.flat,
+                              isCollapsed: true,
+                              constraints: BoxConstraints(),
+                              contentPadding: EdgeInsets.zero,
+                              controller: bValue.titleEditingController,
+                              focusNode: bValue.titleFocusNode,
+                              maxLines: 1,
+                              textAlignVertical: TextAlignVertical.center,
+                              style: AppTypography.bodySm.copyWith(
+                                color: _mainTextColor(),
+                                fontWeight: focused
+                                    ? FontWeight.w600
+                                    : FontWeight.normal,
+                              ),
+                              onEditingComplete: () {
+                                bValue.loadRequest();
+                                FocusScope.of(context).unfocus();
+                              },
+                            ),
                       ),
                     ),
                   ),

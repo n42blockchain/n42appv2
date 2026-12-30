@@ -100,7 +100,10 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
-                child: TextField(
+                child: AppTextField(
+                  variant: AppTextFieldVariant.flat,
+                  hint: '0.0',
+                  hintStyle: TextStyle(color: c.textTertiary),
                   controller: _amountController,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -109,10 +112,6 @@ mixin _StakeFormsMixin on _StakeLogicMixin {
                     FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
                   ],
                   style: AppTypography.displayLg.copyWith(color: mainText),
-                  decoration: _borderlessInputDecoration(
-                    hintText: '0.0',
-                    hintStyle: TextStyle(color: c.textTertiary),
-                  ),
                   onChanged: (_) {
                     setState(() {
                       _errorMessage = '';

@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../data/local_payment_client.dart';
 import '../data/local_payment_pending_store.dart';
 
+import 'package:n42_wallet/core/design_system/design_system.dart';
+
 /// Debug-only synthetic payment UI; the caller owns [client] and its transport.
 /// This page clears its active client session on departure, but never closes it.
 class LocalPaymentLabPage extends StatefulWidget {
@@ -410,15 +412,14 @@ class _LocalPaymentLabPageState extends State<LocalPaymentLabPage> {
               'Test accounts only. No real money or wallet connection.',
             ),
             const SizedBox(height: 16),
-            TextField(
+            AppTextField(
+              variant: AppTextFieldVariant.flat,
+              label: 'Synthetic account token',
               key: const ValueKey('lab_token'),
               controller: _token,
-              obscureText: true,
+              obscure: true,
               autocorrect: false,
               enableSuggestions: false,
-              decoration: const InputDecoration(
-                labelText: 'Synthetic account token',
-              ),
             ),
             const SizedBox(height: 8),
             FilledButton(
@@ -436,14 +437,13 @@ class _LocalPaymentLabPageState extends State<LocalPaymentLabPage> {
                   : 'No synthetic account active',
             ),
             const SizedBox(height: 16),
-            TextField(
+            AppTextField(
+              variant: AppTextFieldVariant.flat,
+              label: 'Synthetic asset identifier',
               key: const ValueKey('lab_asset'),
               controller: _asset,
               enabled: canEdit,
               autocorrect: false,
-              decoration: const InputDecoration(
-                labelText: 'Synthetic asset identifier',
-              ),
               onChanged: (_) => setState(() {
                 _balance = null;
                 _balanceAsset = null;
@@ -462,24 +462,22 @@ class _LocalPaymentLabPageState extends State<LocalPaymentLabPage> {
               key: const ValueKey('lab_balance'),
             ),
             const SizedBox(height: 16),
-            TextField(
+            AppTextField(
+              variant: AppTextFieldVariant.flat,
+              label: 'Synthetic recipient',
               key: const ValueKey('lab_recipient'),
               controller: _recipient,
               enabled: canEdit,
               autocorrect: false,
-              decoration: const InputDecoration(
-                labelText: 'Synthetic recipient',
-              ),
             ),
             const SizedBox(height: 8),
-            TextField(
+            AppTextField(
+              variant: AppTextFieldVariant.flat,
+              label: 'Amount in whole base units',
               key: const ValueKey('lab_amount'),
               controller: _amount,
               enabled: canEdit,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Amount in whole base units',
-              ),
             ),
             const SizedBox(height: 16),
             FilledButton(

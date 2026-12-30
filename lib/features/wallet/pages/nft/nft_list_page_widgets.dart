@@ -15,38 +15,31 @@ extension _NftListPageWidgets on _NftListPageState {
         AppSpacing.space4,
         2.0,
       ),
-      child: TextField(
-        controller: _searchController,
-        decoration: InputDecoration(
-          hintText: S.of(context).g_key_nft_search_hint,
-          hintStyle: AppTypography.bodySm.copyWith(color: subtitleColor),
-          prefixIcon: Icon(Icons.search, size: 14.0, color: subtitleColor),
-          suffixIcon: _query.isNotEmpty
-              ? IconButton(
-                  tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
-                  icon: const Icon(Icons.clear),
-                  iconSize: AppSpacing.space6,
-                  onPressed: () {
-                    _searchController.clear();
-                    _updateView(() => _query = '');
-                  },
-                )
-              : null,
-          contentPadding: EdgeInsets.symmetric(
-            vertical: 6.0,
-            horizontal: AppSpacing.space4,
-          ),
-          border: OutlineInputBorder(
-            borderRadius: borderRadius,
-            borderSide: borderSide,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: borderRadius,
-            borderSide: borderSide,
-          ),
-          filled: true,
-          fillColor: AppColorTokens.of(context).bgBase,
+      child: AppTextField(
+        variant: AppTextFieldVariant.standard,
+        borderRadius: borderRadius,
+        borderColor: borderSide.color,
+        hint: S.of(context).g_key_nft_search_hint,
+        hintStyle: AppTypography.bodySm.copyWith(color: subtitleColor),
+        prefix: Icon(Icons.search, size: 14.0, color: subtitleColor),
+        suffix: _query.isNotEmpty
+            ? IconButton(
+                tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
+                icon: const Icon(Icons.clear),
+                iconSize: AppSpacing.space6,
+                onPressed: () {
+                  _searchController.clear();
+                  _updateView(() => _query = '');
+                },
+              )
+            : null,
+        contentPadding: EdgeInsets.symmetric(
+          vertical: 6.0,
+          horizontal: AppSpacing.space4,
         ),
+        filled: true,
+        bgColor: AppColorTokens.of(context).bgBase,
+        controller: _searchController,
         style: AppTypography.bodySm,
       ),
     );

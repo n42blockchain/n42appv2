@@ -14,7 +14,6 @@ import 'package:n42_wallet/features/wallet/utils/wallet_backup_crypto.dart';
 import 'package:n42_wallet/features/wallet/utils/wallet_backup_payload.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/features/widgets/comm_input.dart';
 import 'package:n42_wallet/features/widgets/container_widget.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -311,9 +310,11 @@ class _ExportCloudBackupState extends ConsumerState<ExportCloudBackup> {
     height: 60.0,
     padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
     margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-    child: CommInput(
-      type: InputFieldType.password,
-      hintText: hintText,
+    child: AppTextField(
+      variant: AppTextFieldVariant.password,
+      obscure: true,
+      passwordToggle: true,
+      hint: hintText,
       controller: controller,
       maxLines: 1,
       style: AppTypography.bodySm.copyWith(

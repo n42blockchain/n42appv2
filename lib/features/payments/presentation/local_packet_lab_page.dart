@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../data/local_payment_client.dart';
 import '../data/local_payment_pending_store.dart';
 
+import 'package:n42_wallet/core/design_system/design_system.dart';
+
 enum _Operation { create, claim, refund }
 
 class _Attempt {
@@ -533,13 +535,14 @@ class _LocalPacketLabPageState extends State<LocalPacketLabPage> {
     bool? enabled,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 12),
-    child: TextField(
+    child: AppTextField(
+      variant: AppTextFieldVariant.flat,
+      label: label,
       key: ValueKey('packet_$name'),
       controller: controller,
       enabled: enabled ?? _canStart,
       keyboardType: numeric ? TextInputType.number : TextInputType.text,
       autocorrect: false,
-      decoration: InputDecoration(labelText: label),
       onChanged:
           onChanged ??
           (name == 'asset' ? (_) => setState(() => _balance = null) : null),
@@ -562,15 +565,14 @@ class _LocalPacketLabPageState extends State<LocalPacketLabPage> {
             'No real money, wallet or chain connection. Refund eligibility and expiry are checked by the local service.',
           ),
           const SizedBox(height: 16),
-          TextField(
+          AppTextField(
+            variant: AppTextFieldVariant.flat,
+            label: 'Synthetic account token',
             key: const ValueKey('packet_token'),
             controller: _token,
-            obscureText: true,
+            obscure: true,
             autocorrect: false,
             enableSuggestions: false,
-            decoration: const InputDecoration(
-              labelText: 'Synthetic account token',
-            ),
           ),
           FilledButton(
             key: const ValueKey('packet_activate'),

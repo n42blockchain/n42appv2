@@ -8,7 +8,6 @@ import 'package:n42_wallet/core/providers/service_providers.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/main.dart' show globalProviderContainer;
-import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
 class MiningOutputPk extends StatefulWidget {
@@ -154,19 +153,23 @@ class _MiningOutputPkState extends State<MiningOutputPk> {
                     ),
                   ),
                   SizedBox(height: AppSpacing.space2),
-                  textFieldStyle3(
-                    context,
+                  AppTextField(
+                    variant: AppTextFieldVariant.filled,
                     controller: _pwdController,
                     focusNode: _pwdFocus,
-                    hintText: S.of(context).g_mining_key_98(8),
+                    hint: S.of(context).g_mining_key_98(8),
                     textInputAction: TextInputAction.next,
                     errorMessage: pwdErrorMessage,
                     onEditingComplete: () {
                       FocusScope.of(context).requestFocus(_confirmFocus);
                     },
                     obscure: obscure,
-                    rightWidget1: _buildObscureToggle(),
-                    rightOnTap1: _toggleObscure,
+                    actions: [
+                      AppFieldAction(
+                        child: _buildObscureToggle(),
+                        onTap: _toggleObscure,
+                      ),
+                    ],
                   ),
                   SizedBox(height: AppSpacing.space12),
                   Text(
@@ -176,19 +179,23 @@ class _MiningOutputPkState extends State<MiningOutputPk> {
                     ),
                   ),
                   SizedBox(height: AppSpacing.space2),
-                  textFieldStyle3(
-                    context,
+                  AppTextField(
+                    variant: AppTextFieldVariant.filled,
                     controller: _confirmController,
                     focusNode: _confirmFocus,
-                    hintText: S.of(context).rest_Confirm_password,
+                    hint: S.of(context).rest_Confirm_password,
                     textInputAction: TextInputAction.done,
                     errorMessage: confirmErrorMessage,
                     onEditingComplete: () {
                       FocusScope.of(context).unfocus();
                     },
                     obscure: obscure,
-                    rightWidget1: _buildObscureToggle(),
-                    rightOnTap1: _toggleObscure,
+                    actions: [
+                      AppFieldAction(
+                        child: _buildObscureToggle(),
+                        onTap: _toggleObscure,
+                      ),
+                    ],
                   ),
                 ],
 

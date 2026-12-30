@@ -201,20 +201,18 @@ class _NonEvmGasSettingsPageState extends State<NonEvmGasSettingsPage> {
             child: Row(
               children: [
                 Expanded(
-                  child: TextField(
+                  child: AppTextField(
+                    variant: AppTextFieldVariant.flat,
+                    hint: S.of(context).g_key_t_43,
+                    hintStyle: AppTypography.bodySm.copyWith(
+                      color: subtitleText,
+                    ),
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
                     controller: _customRateCtrl,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     style: AppTypography.body.copyWith(color: mainText),
-                    decoration: InputDecoration(
-                      hintText: S.of(context).g_key_t_43,
-                      hintStyle: AppTypography.bodySm.copyWith(
-                        color: subtitleText,
-                      ),
-                      border: InputBorder.none,
-                      isDense: true,
-                      contentPadding: EdgeInsets.zero,
-                    ),
                     onChanged: (v) {
                       _isCustom = v.isNotEmpty;
                       _validateCustomRate(v);

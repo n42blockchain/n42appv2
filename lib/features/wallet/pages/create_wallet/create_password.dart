@@ -9,7 +9,6 @@ import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/wallet/pages/create_wallet/create_finish.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 import 'package:flutter/material.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
@@ -158,17 +157,17 @@ class _CreatePasswordState extends ConsumerState<CreatePassword> {
                         must: true,
                       ),
                       _buildFieldContainer(
-                        child: textFieldStyle3(
-                          context,
+                        child: AppTextField(
+                          variant: AppTextFieldVariant.filled,
                           onEditingComplete: () {
                             FocusScope.of(context)
                                 .requestFocus(_uPasswordFocusNode);
                           },
                           height: 54.0,
-                          maxLengths: AppConfig.walletNameMaxLength,
+                          maxLength: AppConfig.walletNameMaxLength,
                           controller: _titleController,
                           focusNode: _titleFocusNode,
-                          hintText: S.of(context).g_key_wallet_c34,
+                          hint: S.of(context).g_key_wallet_c34,
                           keyboardType: TextInputType.text,
                           textInputAction: TextInputAction.next,
                           errorMessage: titleErrorMessage,
@@ -181,8 +180,8 @@ class _CreatePasswordState extends ConsumerState<CreatePassword> {
                         must: true,
                       ),
                       _buildFieldContainer(
-                        child: textFieldStyle3(
-                          context,
+                        child: AppTextField(
+                          variant: AppTextFieldVariant.filled,
                           onEditingComplete: () {
                             FocusScope.of(context)
                                 .requestFocus(_uPasswordConfirmFocusNode);
@@ -190,18 +189,22 @@ class _CreatePasswordState extends ConsumerState<CreatePassword> {
                           height: 54.0,
                           controller: _uPasswordController,
                           focusNode: _uPasswordFocusNode,
-                          hintText: S.of(context).rest_Choose_password,
+                          hint: S.of(context).rest_Choose_password,
                           keyboardType: TextInputType.visiblePassword,
                           textInputAction: TextInputAction.next,
                           errorMessage: uPasswordErrorMessage,
                           hintStyle: _hintStyle(),
                           obscure: showPwd1,
-                          rightWidget1: _buildPasswordToggle(showPwd1),
-                          rightOnTap1: () {
-                            setState(() {
-                              showPwd1 = !showPwd1;
-                            });
-                          },
+                          actions: [
+                            AppFieldAction(
+                              child: _buildPasswordToggle(showPwd1),
+                              onTap: () {
+                                setState(() {
+                                  showPwd1 = !showPwd1;
+                                });
+                              },
+                            ),
+                          ],
                         ),
                       ),
                       LoginTitle(
@@ -211,26 +214,30 @@ class _CreatePasswordState extends ConsumerState<CreatePassword> {
                       ),
                       _buildFieldContainer(
                         bottomMargin: 0,
-                        child: textFieldStyle3(
-                          context,
+                        child: AppTextField(
+                          variant: AppTextFieldVariant.filled,
                           onEditingComplete: () {
                             FocusScope.of(context).unfocus();
                           },
                           height: 54.0,
                           controller: _uPasswordConfirmController,
                           focusNode: _uPasswordConfirmFocusNode,
-                          hintText: S.of(context).repeatPassword,
+                          hint: S.of(context).repeatPassword,
                           keyboardType: TextInputType.visiblePassword,
                           textInputAction: TextInputAction.done,
                           errorMessage: uPasswordConfirmErrorMessage,
                           hintStyle: _hintStyle(),
                           obscure: showPwd2,
-                          rightWidget1: _buildPasswordToggle(showPwd2),
-                          rightOnTap1: () {
-                            setState(() {
-                              showPwd2 = !showPwd2;
-                            });
-                          },
+                          actions: [
+                            AppFieldAction(
+                              child: _buildPasswordToggle(showPwd2),
+                              onTap: () {
+                                setState(() {
+                                  showPwd2 = !showPwd2;
+                                });
+                              },
+                            ),
+                          ],
                         ),
                       ),
                       // Room for the bottom bar: 48pt button + padding.

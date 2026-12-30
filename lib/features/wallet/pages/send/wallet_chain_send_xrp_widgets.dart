@@ -32,26 +32,22 @@ mixin _XrpSendWidgetsMixin on _XrpSendLogicMixin {
             ],
           ),
           SizedBox(height: AppSpacing.space4),
-          TextField(
+          AppTextField(
+            variant: AppTextFieldVariant.flat,
+            hint: S.of(context).g_xrp_dest_tag_hint,
+            hintStyle: AppTypography.caption.copyWith(color: subtitleText),
+            borderRadius: AppRadius.brSm,
+            filled: true,
+            bgColor: _themeColor(AppThemeKeys.itemBgColor.name),
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.space4,
+              vertical: AppSpacing.space4,
+            ),
             controller: destTagCtrl,
             focusNode: destTagNode,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             style: AppTypography.body.copyWith(color: mainText),
-            decoration: InputDecoration(
-              hintText: S.of(context).g_xrp_dest_tag_hint,
-              hintStyle: AppTypography.caption.copyWith(color: subtitleText),
-              filled: true,
-              fillColor: _themeColor(AppThemeKeys.itemBgColor.name),
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.space4,
-                vertical: AppSpacing.space4,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: AppRadius.brSm,
-                borderSide: BorderSide.none,
-              ),
-            ),
           ),
         ],
       ),
@@ -70,11 +66,11 @@ mixin _XrpSendWidgetsMixin on _XrpSendLogicMixin {
               color: _themeColor(AppThemeKeys.mainTextColor.name),
             ),
           ),
-          textFieldStyle2(
-            context,
+          AppTextField(
+            variant: AppTextFieldVariant.filled,
             controller: toTextEditingController,
             focusNode: toNode,
-            hintText: S.of(context).g_key_155,
+            hint: S.of(context).g_key_155,
             onEditingComplete: () {
               FocusScope.of(context).requestFocus(valueNode);
               toAddressCheck(toTextEditingController.text.trim());
@@ -83,21 +79,25 @@ mixin _XrpSendWidgetsMixin on _XrpSendLogicMixin {
             errorMessage: toErrorMessage,
             height: 85.0,
             // Icon-only field action: the tooltip doubles as its spoken label.
-            rightWidget1: Tooltip(
-              message: S.of(context).g_key_108,
-              child: Container(
-                width: 30.0,
-                height: 30.0,
-                padding: EdgeInsets.all(AppSpacing.space2),
-                child: Icon(
-                  Icons.add,
-                  size: AppSpacing.space12,
-                  color: _themeColor(AppThemeKeys.mainBlueColor.name),
-                ),
-              ),
-            ),
-            rightOnTap1: searchToAddressWidget,
             bgColor: _themeColor(AppThemeKeys.itemBgColor.name),
+            actions: [
+              AppFieldAction(
+                child: Tooltip(
+                  message: S.of(context).g_key_108,
+                  child: Container(
+                    width: 30.0,
+                    height: 30.0,
+                    padding: EdgeInsets.all(AppSpacing.space2),
+                    child: Icon(
+                      Icons.add,
+                      size: AppSpacing.space12,
+                      color: _themeColor(AppThemeKeys.mainBlueColor.name),
+                    ),
+                  ),
+                ),
+                onTap: searchToAddressWidget,
+              ),
+            ],
           ),
         ],
       ),
@@ -143,11 +143,11 @@ mixin _XrpSendWidgetsMixin on _XrpSendLogicMixin {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                textFieldStyle2(
-                  context,
+                AppTextField(
+                  variant: AppTextFieldVariant.filled,
                   controller: valueTextEditingController,
                   focusNode: valueNode,
-                  hintText: S.of(context).g_key_44,
+                  hint: S.of(context).g_key_44,
                   hintStyle: AppTypography.displayLg.copyWith(
                     color: _themeColor(AppThemeKeys.textFieldHintColor.name),
                   ),
@@ -171,26 +171,32 @@ mixin _XrpSendWidgetsMixin on _XrpSendLogicMixin {
                   messageMargin: EdgeInsets.symmetric(
                     horizontal: AppSpacing.space8,
                   ),
-                  rightWidget1: Container(
-                    margin: EdgeInsets.only(left: AppSpacing.space2),
-                    height: 30.0,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppSpacing.space4,
-                    ),
-                    decoration: BoxDecoration(
-                      // Text-safe brand fill (white on plain brand ~4.0:1).
-                      color: AppColorTokens.of(context).brandFill,
-                      borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      S.of(context).g_key_197,
-                      style: AppTypography.bodySm.copyWith(
-                        color: _themeColor(AppThemeKeys.mainWhiteColor.name),
+                  actions: [
+                    AppFieldAction(
+                      child: Container(
+                        margin: EdgeInsets.only(left: AppSpacing.space2),
+                        height: 30.0,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppSpacing.space4,
+                        ),
+                        decoration: BoxDecoration(
+                          // Text-safe brand fill (white on plain brand ~4.0:1).
+                          color: AppColorTokens.of(context).brandFill,
+                          borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          S.of(context).g_key_197,
+                          style: AppTypography.bodySm.copyWith(
+                            color: _themeColor(
+                              AppThemeKeys.mainWhiteColor.name,
+                            ),
+                          ),
+                        ),
                       ),
+                      onTap: maxTag,
                     ),
-                  ),
-                  rightOnTap1: maxTag,
+                  ],
                 ),
                 Divider(height: 0.5, indent: 10.0, endIndent: 10.0),
                 ownerAddress(),

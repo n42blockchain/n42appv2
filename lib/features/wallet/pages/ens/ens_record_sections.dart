@@ -32,36 +32,29 @@ class EnsAddressSection extends StatelessWidget {
             onSave: onSave,
           ),
           SizedBox(height: AppSpacing.space4),
-          TextField(
-            controller: controller,
-            decoration: InputDecoration(
-              hintText: '0x...',
-              prefixIcon: const Icon(
-                Icons.account_balance_wallet_outlined,
-                size: 20,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: AppRadius.brMd,
-                borderSide: BorderSide(
-                  color: AppColorTokens.of(context).border,
-                ),
-              ),
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.space4,
-                vertical: AppSpacing.space4,
-              ),
-              suffixIcon: controller.text.isNotEmpty
-                  ? IconButton(
-                      tooltip: MaterialLocalizations.of(context)
-                          .clearButtonTooltip,
-                      icon: const Icon(Icons.clear, size: 18),
-                      onPressed: () {
-                        controller.clear();
-                        onChanged();
-                      },
-                    )
-                  : null,
+          AppTextField(
+            variant: AppTextFieldVariant.standard,
+            borderRadius: AppRadius.brMd,
+            borderColor: AppColorTokens.of(context).border,
+            hint: '0x...',
+            prefix: const Icon(Icons.account_balance_wallet_outlined, size: 20),
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.space4,
+              vertical: AppSpacing.space4,
             ),
+            suffix: controller.text.isNotEmpty
+                ? IconButton(
+                    tooltip: MaterialLocalizations.of(context)
+                        .clearButtonTooltip,
+                    icon: const Icon(Icons.clear, size: 18),
+                    onPressed: () {
+                      controller.clear();
+                      onChanged();
+                    },
+                  )
+                : null,
+            filled: false,
+            controller: controller,
             style: AppTypography.caption.copyWith(fontFamily: 'monospace'),
             onChanged: (_) => onChanged(),
           ),
@@ -115,17 +108,17 @@ class _RecordField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(bottom: AppSpacing.space4),
-      child: TextField(
-        controller: controller,
-        decoration: InputDecoration(
-          labelText: _labelFor(context, recordKey),
-          prefixIcon: Icon(_iconFor(recordKey), size: 20),
-          border: OutlineInputBorder(borderRadius: AppRadius.brMd),
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.space4,
-            vertical: AppSpacing.space4,
-          ),
+      child: AppTextField(
+        variant: AppTextFieldVariant.standard,
+        borderRadius: AppRadius.brMd,
+        label: _labelFor(context, recordKey),
+        prefix: Icon(_iconFor(recordKey), size: 20),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.space4,
+          vertical: AppSpacing.space4,
         ),
+        filled: false,
+        controller: controller,
         style: AppTypography.bodySm,
       ),
     );

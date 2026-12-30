@@ -1,4 +1,3 @@
-import 'package:n42_wallet/features/widgets/comm_input.dart';
 import 'package:n42_wallet/shared/widgets/tips_dialog_3.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -55,9 +54,11 @@ Future<bool?> tipsDialog4(
                       top: 10.0,
                       bottom: AppSpacing.space12,
                     ),
-                    child: CommInput(
-                      type: InputFieldType.password,
-                      hintText: hintText ?? S.of(context).g_key_21,
+                    child: AppTextField(
+                      variant: AppTextFieldVariant.password,
+                      obscure: true,
+                      passwordToggle: true,
+                      hint: hintText ?? S.of(context).g_key_21,
                       controller: controller,
                       maxLines: 1,
                     ),

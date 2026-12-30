@@ -297,7 +297,21 @@ class _ChangeEmailPageState extends ConsumerState<ChangeEmailPage> {
           style: AppTypography.bodyStrong.copyWith(color: colors.textPrimary),
         ),
         SizedBox(height: AppSpacing.space4),
-        TextField(
+        AppTextField(
+          variant: AppTextFieldVariant.standard,
+          hint: S.of(context).login_email,
+          hintStyle: TextStyle(color: colors.textSubtitle),
+          errorText: _emailError,
+          suffix: Icon(Icons.mail_outline, color: colors.textSubtitle),
+          filled: true,
+          bgColor: colors.bgElevated,
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.space4,
+            vertical: AppSpacing.space4,
+          ),
+          borderRadius: AppRadius.brMd,
+          borderColor: Colors.transparent,
+          errorBorderColor: colors.danger,
           key: const Key('change_email_email_field'),
           controller: _emailController,
           keyboardType: TextInputType.emailAddress,
@@ -306,15 +320,6 @@ class _ChangeEmailPageState extends ConsumerState<ChangeEmailPage> {
           autofillHints: const [AutofillHints.email],
           inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'\s'))],
           style: AppTypography.body.copyWith(color: colors.textPrimary),
-          decoration: changeEmailInputDeco(
-            hint: S.of(context).login_email,
-            fillColor: colors.bgElevated,
-            accentColor: colors.brand,
-            subColor: colors.textSubtitle,
-            dangerColor: colors.danger,
-            errorText: _emailError,
-            suffixIcon: Icon(Icons.mail_outline, color: colors.textSubtitle),
-          ),
           onChanged: (_) {
             if (_emailError != null) {
               setState(() => _emailError = null);

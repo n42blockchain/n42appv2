@@ -356,24 +356,20 @@ class _GasSettingsPageState extends State<GasSettingsPage> {
       children: [
         Text(label, style: AppTypography.bodySm.copyWith(color: subtitleColor)),
         SizedBox(height: AppSpacing.space2),
-        TextField(
+        AppTextField(
+          variant: AppTextFieldVariant.flat,
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: 10.0,
+            vertical: AppSpacing.space4,
+          ),
+          borderRadius: BorderRadius.circular(6.0),
+          filled: true,
+          bgColor: AppColorTokens.of(context).bgBase,
+          suffixText: suffix,
+          suffixStyle: AppTypography.bodySm.copyWith(color: subtitleColor),
           controller: controller,
           keyboardType: TextInputType.numberWithOptions(decimal: true),
           inputFormatters: [_numericFilter],
-          decoration: InputDecoration(
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: 10.0,
-              vertical: AppSpacing.space4,
-            ),
-            filled: true,
-            fillColor: AppColorTokens.of(context).bgBase,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(6.0),
-              borderSide: BorderSide.none,
-            ),
-            suffixText: suffix,
-            suffixStyle: AppTypography.bodySm.copyWith(color: subtitleColor),
-          ),
           style: AppTypography.body.copyWith(
             color: AppColorTokens.of(context).textPrimary,
           ),

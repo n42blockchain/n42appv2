@@ -260,20 +260,18 @@ class _MessageSignPageState extends State<MessageSignPage> {
         horizontal: AppSpacing.space12,
         vertical: AppSpacing.space8,
       ),
-      child: TextField(
+      child: AppTextField(
+        variant: AppTextFieldVariant.flat,
+        isCollapsed: true,
+        hint: S.of(context).g_key_msgsign_input_hint,
+        hintStyle: AppTypography.body.copyWith(
+          color: _c(AppThemeKeys.mainTextColor4),
+        ),
         controller: _controller,
         maxLines: 6,
         minLines: 4,
         style: AppTypography.body.copyWith(
           color: _c(AppThemeKeys.mainTextColor),
-        ),
-        decoration: InputDecoration(
-          isCollapsed: true,
-          border: InputBorder.none,
-          hintText: S.of(context).g_key_msgsign_input_hint,
-          hintStyle: AppTypography.body.copyWith(
-            color: _c(AppThemeKeys.mainTextColor4),
-          ),
         ),
       ),
     );

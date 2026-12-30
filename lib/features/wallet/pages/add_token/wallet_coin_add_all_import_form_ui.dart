@@ -56,27 +56,19 @@ extension _WalletCoinAddAllImportFormUI on _WalletCoinAddAllState {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
-                child: TextField(
+                child: // box drawn on top of it in any focus/error state.
+                AppTextField(
+                  variant: AppTextFieldVariant.flat,
+                  hint: hintText,
+                  hintStyle: fieldStyle.copyWith(color: hintColor),
+                  isCollapsed: false,
+                  isDense: false,
+                  contentPadding: EdgeInsets.zero,
                   style: fieldStyle,
                   controller: controller,
                   focusNode: focusNode,
                   textInputAction: TextInputAction.next,
                   keyboardType: keyboardType,
-                  decoration: InputDecoration(
-                    hintText: hintText,
-                    hintStyle: fieldStyle.copyWith(color: hintColor),
-                    // Fill the whole grey field surface, with no decorator
-                    // box drawn on top of it in any focus/error state.
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    errorBorder: InputBorder.none,
-                    focusedErrorBorder: InputBorder.none,
-                    disabledBorder: InputBorder.none,
-                    isCollapsed: false,
-                    isDense: false,
-                    contentPadding: EdgeInsets.zero,
-                  ),
                   maxLines: 1,
                   onChanged: onChanged,
                   onEditingComplete: onEditingComplete,

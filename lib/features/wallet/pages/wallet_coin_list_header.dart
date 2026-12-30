@@ -392,37 +392,25 @@ class _TokenSearchField extends StatelessWidget {
     final colors = AppColorTokens.of(context);
     return SizedBox(
       height: _searchFieldHeight(context),
-      child: TextField(
+      child: AppTextField(
+        variant: AppTextFieldVariant.flat,
+        hint: S.of(context).g_token_m_key_12,
+        hintStyle: AppTypography.body.copyWith(color: colors.textSubtitle),
+        prefix: Icon(Icons.search_rounded, color: colors.brand),
+        suffix: IconButton(
+          tooltip: S.of(context).g_key_79,
+          onPressed: onClose,
+          icon: Icon(Icons.close_rounded, color: colors.brand),
+        ),
+        borderRadius: AppRadius.brMd,
+        filled: true,
+        bgColor: colors.bgSurface,
+        contentPadding: EdgeInsets.zero,
         controller: controller,
         focusNode: focusNode,
         onChanged: onChanged,
         textInputAction: TextInputAction.search,
         style: AppTypography.body.copyWith(color: colors.textPrimary),
-        decoration: InputDecoration(
-          hintText: S.of(context).g_token_m_key_12,
-          hintStyle: AppTypography.body.copyWith(color: colors.textSubtitle),
-          prefixIcon: Icon(Icons.search_rounded, color: colors.brand),
-          suffixIcon: IconButton(
-            tooltip: S.of(context).g_key_79,
-            onPressed: onClose,
-            icon: Icon(Icons.close_rounded, color: colors.brand),
-          ),
-          filled: true,
-          fillColor: colors.bgSurface,
-          contentPadding: EdgeInsets.zero,
-          border: OutlineInputBorder(
-            borderRadius: AppRadius.brMd,
-            borderSide: BorderSide.none,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: AppRadius.brMd,
-            borderSide: BorderSide.none,
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: AppRadius.brMd,
-            borderSide: BorderSide.none,
-          ),
-        ),
       ),
     );
   }

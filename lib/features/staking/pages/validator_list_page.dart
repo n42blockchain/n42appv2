@@ -147,24 +147,22 @@ class _ValidatorListPageState extends State<ValidatorListPage> {
         color: _itemBgColor(),
         borderRadius: AppRadius.brMd,
       ),
-      child: TextField(
+      child: AppTextField(
+        variant: AppTextFieldVariant.flat,
+        hint: S.of(context).g_key_stake_search_validator,
+        hintStyle: TextStyle(color: AppColorTokens.of(context).textTertiary),
+        prefix: Icon(Icons.search, color: _subtitleColor()),
+        suffix: _searchController.text.isNotEmpty
+            ? IconButton(
+                tooltip: S.of(context).g_a11y_clear_search,
+                icon: const Icon(Icons.clear),
+                onPressed: () {
+                  _searchController.clear();
+                  _filterValidators('');
+                },
+              )
+            : null,
         controller: _searchController,
-        decoration: InputDecoration(
-          hintText: S.of(context).g_key_stake_search_validator,
-          hintStyle: TextStyle(color: AppColorTokens.of(context).textTertiary),
-          border: InputBorder.none,
-          prefixIcon: Icon(Icons.search, color: _subtitleColor()),
-          suffixIcon: _searchController.text.isNotEmpty
-              ? IconButton(
-                  tooltip: S.of(context).g_a11y_clear_search,
-                  icon: const Icon(Icons.clear),
-                  onPressed: () {
-                    _searchController.clear();
-                    _filterValidators('');
-                  },
-                )
-              : null,
-        ),
         onChanged: _filterValidators,
       ),
     );

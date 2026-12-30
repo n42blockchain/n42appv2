@@ -20,11 +20,11 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
             ),
           ),
           SizedBox(height: AppSpacing.space4),
-          textFieldStyle2(
-            context,
+          AppTextField(
+            variant: AppTextFieldVariant.filled,
             controller: toTextEditingController,
             focusNode: toNode,
-            hintText: S.of(context).g_key_155,
+            hint: S.of(context).g_key_155,
             onEditingComplete: () {
               FocusScope.of(context).requestFocus(valueNode);
               toAddressCheck(toTextEditingController.text.trim());
@@ -33,21 +33,25 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
             height: 85.0,
             errorMessage: toErrorMessage,
             // Icon-only field action: the tooltip doubles as its spoken label.
-            rightWidget1: Tooltip(
-              message: S.of(context).g_key_108,
-              child: Container(
-                width: AppSpacing.space16,
-                height: AppSpacing.space16,
-                padding: EdgeInsets.all(AppSpacing.space2),
-                child: Icon(
-                  Icons.add,
-                  size: AppSpacing.space12,
-                  color: _themeColor(AppThemeKeys.mainBlueColor),
-                ),
-              ),
-            ),
-            rightOnTap1: searchToAddressWidget,
             bgColor: _themeColor(AppThemeKeys.itemBgColor),
+            actions: [
+              AppFieldAction(
+                child: Tooltip(
+                  message: S.of(context).g_key_108,
+                  child: Container(
+                    width: AppSpacing.space16,
+                    height: AppSpacing.space16,
+                    padding: EdgeInsets.all(AppSpacing.space2),
+                    child: Icon(
+                      Icons.add,
+                      size: AppSpacing.space12,
+                      color: _themeColor(AppThemeKeys.mainBlueColor),
+                    ),
+                  ),
+                ),
+                onTap: searchToAddressWidget,
+              ),
+            ],
           ),
         ],
       ),
@@ -73,11 +77,11 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
             ),
           ),
           SizedBox(height: AppSpacing.space4),
-          textFieldStyle2(
-            context,
+          AppTextField(
+            variant: AppTextFieldVariant.filled,
             controller: noteTextEditingController,
             focusNode: noteNode,
-            hintText: S.of(context).nicknameMessage(100),
+            hint: S.of(context).nicknameMessage(100),
             errorMessage: noteErrorMessage,
             suffix: Text(
               "${noteTextEditingController.text.length}/100",
@@ -141,11 +145,11 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                textFieldStyle2(
-                  context,
+                AppTextField(
+                  variant: AppTextFieldVariant.filled,
                   controller: valueTextEditingController,
                   focusNode: valueNode,
-                  hintText: S.of(context).g_key_44,
+                  hint: S.of(context).g_key_44,
                   hintStyle: AppTypography.displayLg.copyWith(
                     color: _themeColor(AppThemeKeys.textFieldHintColor),
                   ),
@@ -169,28 +173,32 @@ mixin _TrxSendWidgetsMixin on _TrxSendLogicMixin {
                   messageMargin: EdgeInsets.symmetric(
                     horizontal: AppSpacing.space8,
                   ),
-                  rightWidget1: Container(
-                    margin: EdgeInsets.only(left: AppSpacing.space2),
-                    height: AppSpacing.space16,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppSpacing.space4,
-                    ),
-                    decoration: BoxDecoration(
-                      // Text-safe brand fill (white on plain brand ~4.0:1).
-                      color: AppColorTokens.of(context).brandFill,
-                      borderRadius: BorderRadius.all(
-                        Radius.circular(AppSpacing.space16),
+                  actions: [
+                    AppFieldAction(
+                      child: Container(
+                        margin: EdgeInsets.only(left: AppSpacing.space2),
+                        height: AppSpacing.space16,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppSpacing.space4,
+                        ),
+                        decoration: BoxDecoration(
+                          // Text-safe brand fill (white on plain brand ~4.0:1).
+                          color: AppColorTokens.of(context).brandFill,
+                          borderRadius: BorderRadius.all(
+                            Radius.circular(AppSpacing.space16),
+                          ),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          S.of(context).g_key_197,
+                          style: AppTypography.bodySm.copyWith(
+                            color: _themeColor(AppThemeKeys.mainWhiteColor),
+                          ),
+                        ),
                       ),
+                      onTap: maxTag,
                     ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      S.of(context).g_key_197,
-                      style: AppTypography.bodySm.copyWith(
-                        color: _themeColor(AppThemeKeys.mainWhiteColor),
-                      ),
-                    ),
-                  ),
-                  rightOnTap1: maxTag,
+                  ],
                 ),
                 Divider(
                   height: 0.5,

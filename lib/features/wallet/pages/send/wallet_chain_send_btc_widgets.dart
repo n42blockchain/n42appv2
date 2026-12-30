@@ -26,11 +26,11 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
             ),
           ),
           SizedBox(height: AppSpacing.space4),
-          textFieldStyle2(
-            context,
+          AppTextField(
+            variant: AppTextFieldVariant.filled,
             controller: toTextEditingController,
             focusNode: toNode,
-            hintText: S.of(context).g_key_155,
+            hint: S.of(context).g_key_155,
             onEditingComplete: () {
               FocusScope.of(context).requestFocus(valueNode);
               toAddressCheck(toTextEditingController.text.trim());
@@ -39,17 +39,25 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
             errorMessage: toErrorMessage,
             maxLines: 3,
             height: 85.0,
-            rightWidget3: buildSendIconBtn(context, Icons.qr_code_scanner),
-            rightOnTap3: scanQR,
-            rightWidget1: buildSendIconBtn(context, Icons.paste_outlined),
-            rightOnTap1: () => performPasteAddress(
-              context,
-              controller: toTextEditingController,
-              onAddress: toAddressCheck,
-            ),
-            rightWidget2: buildSendIconBtn(context, Icons.menu_book_outlined),
-            rightOnTap2: searchToAddressWidget,
             bgColor: AppColorTokens.of(context).bgSurface,
+            actions: [
+              AppFieldAction(
+                child: buildSendIconBtn(context, Icons.qr_code_scanner),
+                onTap: scanQR,
+              ),
+              AppFieldAction(
+                child: buildSendIconBtn(context, Icons.paste_outlined),
+                onTap: () => performPasteAddress(
+                  context,
+                  controller: toTextEditingController,
+                  onAddress: toAddressCheck,
+                ),
+              ),
+              AppFieldAction(
+                child: buildSendIconBtn(context, Icons.menu_book_outlined),
+                onTap: searchToAddressWidget,
+              ),
+            ],
           ),
         ],
       ),
@@ -83,11 +91,11 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                textFieldStyle2(
-                  context,
+                AppTextField(
+                  variant: AppTextFieldVariant.filled,
                   controller: valueTextEditingController,
                   focusNode: valueNode,
-                  hintText: S.of(context).g_key_44,
+                  hint: S.of(context).g_key_44,
                   hintStyle: AppTypography.displayLg.copyWith(
                     color: AppColorTokens.resolve(
                       context,
@@ -126,36 +134,40 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
                   messageMargin: EdgeInsets.symmetric(
                     horizontal: AppSpacing.space8,
                   ),
-                  rightWidget1: toTextFieldEnabel
-                      ? Container(
-                          margin: EdgeInsets.only(left: AppSpacing.space2),
-                          height: AppSpacing.space16,
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppSpacing.space4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColorTokens.of(context).brandFill,
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(30.0),
-                            ),
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            S.of(context).g_key_197,
-                            style: AppTypography.bodySm.copyWith(
-                              color: AppColorTokens.resolve(
-                                context,
-                                AppThemeKeys.mainWhiteColor.name,
+                  actions: [
+                    AppFieldAction(
+                      child: toTextFieldEnabel
+                          ? Container(
+                              margin: EdgeInsets.only(left: AppSpacing.space2),
+                              height: AppSpacing.space16,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: AppSpacing.space4,
                               ),
-                            ),
-                          ),
-                        )
-                      : null,
-                  rightOnTap1: toTextFieldEnabel
-                      ? () {
-                          maxTag();
-                        }
-                      : null,
+                              decoration: BoxDecoration(
+                                color: AppColorTokens.of(context).brandFill,
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(30.0),
+                                ),
+                              ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                S.of(context).g_key_197,
+                                style: AppTypography.bodySm.copyWith(
+                                  color: AppColorTokens.resolve(
+                                    context,
+                                    AppThemeKeys.mainWhiteColor.name,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : null,
+                      onTap: toTextFieldEnabel
+                          ? () {
+                              maxTag();
+                            }
+                          : null,
+                    ),
+                  ],
                 ),
                 buildUsdEquivalent(
                   context,

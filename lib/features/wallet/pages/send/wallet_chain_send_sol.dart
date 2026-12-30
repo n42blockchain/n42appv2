@@ -28,7 +28,6 @@ import 'package:n42_wallet/features/wallet/widgets/non_evm_fee_selector.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
-import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 
 import 'package:n42_wallet/features/wallet/utils/decimal_amount.dart';
 

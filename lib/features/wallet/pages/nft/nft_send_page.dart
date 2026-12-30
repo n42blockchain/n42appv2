@@ -171,30 +171,26 @@ class _NftSendPageState extends State<NftSendPage> {
                         ),
                       ),
                       SizedBox(height: AppSpacing.space2),
-                      TextFormField(
-                        controller: _addressCtrl,
-                        decoration: InputDecoration(
-                          hintText: S.of(context).g_key_41,
-                          hintStyle: AppTypography.bodySm.copyWith(
-                            color: subtitleColor,
-                          ),
-                          suffixIcon: IconButton(
-                            tooltip: S.of(context).g_key_166,
-                            icon: Icon(Icons.paste, color: blueColor),
-                            onPressed: () async {
-                              final data = await Clipboard.getData(
-                                'text/plain',
-                              );
-                              if (!mounted) return;
-                              if (data?.text != null) {
-                                _addressCtrl.text = data!.text!;
-                              }
-                            },
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: AppRadius.brSm,
-                          ),
+                      AppTextField(
+                        variant: AppTextFieldVariant.standard,
+                        borderRadius: AppRadius.brSm,
+                        hint: S.of(context).g_key_41,
+                        hintStyle: AppTypography.bodySm.copyWith(
+                          color: subtitleColor,
                         ),
+                        suffix: IconButton(
+                          tooltip: S.of(context).g_key_166,
+                          icon: Icon(Icons.paste, color: blueColor),
+                          onPressed: () async {
+                            final data = await Clipboard.getData('text/plain');
+                            if (!mounted) return;
+                            if (data?.text != null) {
+                              _addressCtrl.text = data!.text!;
+                            }
+                          },
+                        ),
+                        filled: false,
+                        controller: _addressCtrl,
                         style: AppTypography.bodySm.copyWith(color: textColor),
                         validator: (v) {
                           if (v == null || v.trim().isEmpty) {
@@ -214,21 +210,19 @@ class _NftSendPageState extends State<NftSendPage> {
                           ),
                         ),
                         SizedBox(height: AppSpacing.space2),
-                        TextFormField(
+                        AppTextField(
+                          variant: AppTextFieldVariant.standard,
+                          borderRadius: AppRadius.brSm,
+                          hint: '1 ~ ${nft.balance}',
+                          hintStyle: AppTypography.bodySm.copyWith(
+                            color: subtitleColor,
+                          ),
+                          filled: false,
                           controller: _quantityCtrl,
                           keyboardType: TextInputType.number,
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
                           ],
-                          decoration: InputDecoration(
-                            hintText: '1 ~ ${nft.balance}',
-                            hintStyle: AppTypography.bodySm.copyWith(
-                              color: subtitleColor,
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: AppRadius.brSm,
-                            ),
-                          ),
                           style: AppTypography.bodySm.copyWith(
                             color: textColor,
                           ),

@@ -89,7 +89,18 @@ class _CsvImportPageState extends State<CsvImportPage>
     return Container(
       margin: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
       decoration: BoxDecoration(color: itemBg, borderRadius: AppRadius.brMd),
-      child: TextField(
+      child: AppTextField(
+        variant: AppTextFieldVariant.flat,
+        hint:
+            '# Comments start with #\n'
+            'address,amount,memo\n'
+            '0x1234...5678,1.0,Alice\n'
+            '0xabcd...efgh,2.5,Bob',
+        hintStyle: AppTypography.caption.copyWith(
+          color: subText.withValues(alpha: 0.6),
+          height: 1.6,
+        ),
+        contentPadding: EdgeInsets.all(AppSpacing.space4),
         controller: _textController,
         maxLines: null,
         expands: true,
@@ -98,19 +109,6 @@ class _CsvImportPageState extends State<CsvImportPage>
           fontFamily: 'monospace',
           color: mainText,
           height: 1.6,
-        ),
-        decoration: InputDecoration(
-          hintText:
-              '# Comments start with #\n'
-              'address,amount,memo\n'
-              '0x1234...5678,1.0,Alice\n'
-              '0xabcd...efgh,2.5,Bob',
-          hintStyle: AppTypography.caption.copyWith(
-            color: subText.withValues(alpha: 0.6),
-            height: 1.6,
-          ),
-          border: InputBorder.none,
-          contentPadding: EdgeInsets.all(AppSpacing.space4),
         ),
       ),
     );

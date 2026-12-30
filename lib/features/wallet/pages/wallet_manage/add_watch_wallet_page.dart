@@ -90,24 +90,22 @@ class _AddWatchWalletPageState extends ConsumerState<AddWatchWalletPage> {
             color: bgColor,
             borderRadius: AppRadius.brMd,
           ),
-          child: TextField(
+          child: AppTextField(
+            variant: AppTextFieldVariant.flat,
+            hint: hint,
+            hintStyle: AppTypography.body.copyWith(
+              color: hintColor,
+              fontSize: fontSize,
+            ),
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.space6,
+              vertical: AppSpacing.space4,
+            ),
             controller: controller,
             maxLines: maxLines,
             style: AppTypography.body.copyWith(
               fontSize: fontSize,
               color: textColor,
-            ),
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: AppTypography.body.copyWith(
-                color: hintColor,
-                fontSize: fontSize,
-              ),
-              border: InputBorder.none,
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.space6,
-                vertical: AppSpacing.space4,
-              ),
             ),
           ),
         ),

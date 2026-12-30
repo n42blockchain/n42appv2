@@ -118,36 +118,12 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
-                  child: TextField(
-                    // Keep a plain TextStyle (no `height`): the 22/17 leading
-                    // in AppTypography.headline shifts the hint upward.
-                    style: TextStyle(
-                      color: mainText,
-                      fontSize: AppTypography.headline.fontSize,
-                      fontWeight: FontWeight.w400,
-                    ),
-                    // Counter-intuitive but required for a non-outline,
-                    // non-dense InputDecorator: its interactiveAdjustment
-                    // already centers short text; passing `center` here would
-                    // add another half of the free space and push text down.
-                    textAlignVertical: TextAlignVertical.top,
-                    controller: toTextEditingController,
-                    focusNode: toNode,
-                    textInputAction: TextInputAction.next,
-                    keyboardType: TextInputType.text,
-                    decoration: InputDecoration(
-                      hintText: S.of(context).g_key_155,
-                      hintStyle: TextStyle(
-                        color: _tc(AppThemeKeys.textFieldHintColor.name),
-                        fontSize: AppTypography.headline.fontSize,
-                        fontWeight: FontWeight.w400,
-                      ),
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      errorBorder: InputBorder.none,
-                      focusedErrorBorder: InputBorder.none,
-                      disabledBorder: InputBorder.none,
+                  child: // Keep a plain TextStyle (no `height`): the 22/17 leading
+                      // in AppTypography.headline shifts the hint upward.
+                      // Counter-intuitive but required for a non-outline,
+                      // non-dense InputDecorator: its interactiveAdjustment
+                      // already centers short text; passing `center` here would
+                      // add another half of the free space and push text down.
                       // Do NOT collapse the decorator. A collapsed field
                       // shrinks to the text line height; the Row then centers
                       // that short box while InputDecorator paints the hint
@@ -157,15 +133,32 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
                       // that centers short text inside the 44pt row. isDense
                       // would drop that minimum to the text height and pin
                       // the hint to the top again.
-                      isDense: false,
-                      contentPadding: EdgeInsets.zero,
-                    ),
-                    maxLines: 1,
-                    onEditingComplete: () {
-                      FocusScope.of(context).requestFocus(valueNode);
-                      toAddressCheck(toTextEditingController.text);
-                    },
-                  ),
+                      AppTextField(
+                        variant: AppTextFieldVariant.flat,
+                        hint: S.of(context).g_key_155,
+                        hintStyle: TextStyle(
+                          color: _tc(AppThemeKeys.textFieldHintColor.name),
+                          fontSize: AppTypography.headline.fontSize,
+                          fontWeight: FontWeight.w400,
+                        ),
+                        isDense: false,
+                        contentPadding: EdgeInsets.zero,
+                        style: TextStyle(
+                          color: mainText,
+                          fontSize: AppTypography.headline.fontSize,
+                          fontWeight: FontWeight.w400,
+                        ),
+                        textAlignVertical: TextAlignVertical.top,
+                        controller: toTextEditingController,
+                        focusNode: toNode,
+                        textInputAction: TextInputAction.next,
+                        keyboardType: TextInputType.text,
+                        maxLines: 1,
+                        onEditingComplete: () {
+                          FocusScope.of(context).requestFocus(valueNode);
+                          toAddressCheck(toTextEditingController.text);
+                        },
+                      ),
                 ),
                 AppTapArea(
                   onTap: scanQR,
@@ -242,7 +235,15 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Expanded(
-                      child: TextField(
+                      child: AppTextField(
+                        variant: AppTextFieldVariant.flat,
+                        hint: S.of(context).g_key_44,
+                        hintStyle: TextStyle(
+                          fontSize: amountFontSize,
+                          color: _tc(AppThemeKeys.textFieldHintColor.name),
+                        ),
+                        isCollapsed: true,
+                        contentPadding: const EdgeInsets.all(10.0),
                         style: TextStyle(
                           color: mainText,
                           fontSize: amountFontSize,
@@ -252,21 +253,6 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
                         textInputAction: TextInputAction.next,
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: S.of(context).g_key_44,
-                          hintStyle: TextStyle(
-                            fontSize: amountFontSize,
-                            color: _tc(AppThemeKeys.textFieldHintColor.name),
-                          ),
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          errorBorder: InputBorder.none,
-                          focusedErrorBorder: InputBorder.none,
-                          disabledBorder: InputBorder.none,
-                          isCollapsed: true,
-                          contentPadding: const EdgeInsets.all(10.0),
                         ),
                         maxLines: 1,
                         onChanged: (value) => amountCheck(value: value),

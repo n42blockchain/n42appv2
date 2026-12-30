@@ -562,9 +562,11 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
       decoration: BoxDecoration(color: AppColorTokens.of(context).bgSurface),
-      child: CommInput(
-        type: InputFieldType.password,
-        hintText: hint,
+      child: AppTextField(
+        variant: AppTextFieldVariant.password,
+        obscure: true,
+        passwordToggle: true,
+        hint: hint,
         controller: ctrl,
         maxLines: 1,
       ),

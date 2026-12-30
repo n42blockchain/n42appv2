@@ -223,41 +223,37 @@ class _EnsCreateSubdomainSheetState extends State<EnsCreateSubdomainSheet> {
   }
 
   Widget _buildLabelField(BuildContext context) {
-    return TextField(
+    return AppTextField(
+      variant: AppTextFieldVariant.standard,
+      borderRadius: AppRadius.brMd,
+      borderColor: AppColorTokens.of(context).border,
+      label: S.of(context).g_key_ens_subdomain_label,
+      hint: S.of(context).g_key_ens_subdomain_label_hint,
+      errorText: _labelError,
+      suffixText: '.${widget.parentName}',
+      suffixStyle: AppTypography.caption.copyWith(
+        color: widget.domainChain.color,
+        fontWeight: FontWeight.w500,
+      ),
+      filled: false,
       controller: _labelController,
       autofocus: true,
       textInputAction: TextInputAction.next,
       onChanged: (_) => setState(() => _labelError = null),
-      decoration: InputDecoration(
-        labelText: S.of(context).g_key_ens_subdomain_label,
-        hintText: S.of(context).g_key_ens_subdomain_label_hint,
-        errorText: _labelError,
-        border: OutlineInputBorder(
-          borderRadius: AppRadius.brMd,
-          borderSide: BorderSide(color: AppColorTokens.of(context).border),
-        ),
-        suffixText: '.${widget.parentName}',
-        suffixStyle: AppTypography.caption.copyWith(
-          color: widget.domainChain.color,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
     );
   }
 
   Widget _buildOwnerField(BuildContext context) {
-    return TextField(
+    return AppTextField(
+      variant: AppTextFieldVariant.standard,
+      borderRadius: AppRadius.brMd,
+      borderColor: AppColorTokens.of(context).border,
+      label: S.of(context).g_key_ens_subdomain_owner,
+      hint: S.of(context).g_key_ens_subdomain_owner_hint,
+      errorText: _ownerError,
+      filled: false,
       controller: _ownerController,
       onChanged: (_) => setState(() => _ownerError = null),
-      decoration: InputDecoration(
-        labelText: S.of(context).g_key_ens_subdomain_owner,
-        hintText: S.of(context).g_key_ens_subdomain_owner_hint,
-        errorText: _ownerError,
-        border: OutlineInputBorder(
-          borderRadius: AppRadius.brMd,
-          borderSide: BorderSide(color: AppColorTokens.of(context).border),
-        ),
-      ),
       style: AppTypography.caption,
     );
   }

@@ -13,7 +13,6 @@ import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/features/widgets/comm_input.dart';
 import 'package:n42_wallet/shared/widgets/tips_dialog_3.dart';
 import 'package:n42_wallet/features/widgets/dialog_widget/tips_dialog_4.dart';
 import 'package:n42_wallet/features/widgets/sheet_bottom.dart';

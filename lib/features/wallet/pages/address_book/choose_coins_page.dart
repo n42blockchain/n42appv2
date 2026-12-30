@@ -86,12 +86,12 @@ class _ChooseCoinsPageState extends ConsumerState<ChooseCoinsPage> {
   }
 
   Widget _buildSearchField() {
-    return CupertinoTextField(
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: BorderRadius.circular(AppSpacing.space8),
-      ),
-      padding: EdgeInsets.symmetric(
+    return AppTextField(
+      variant: AppTextFieldVariant.flat,
+      bgColor: AppColorTokens.of(context).bgSurface,
+      borderRadius: BorderRadius.circular(AppSpacing.space8),
+      filled: true,
+      contentPadding: EdgeInsets.symmetric(
         vertical: AppSpacing.space4,
         horizontal: AppSpacing.space6,
       ),
@@ -99,8 +99,8 @@ class _ChooseCoinsPageState extends ConsumerState<ChooseCoinsPage> {
         fontWeight: FontWeight.w400,
         color: AppColorTokens.of(context).textPrimary,
       ),
-      placeholder: S.of(context).g_key_address_7,
-      placeholderStyle: AppTypography.headline.copyWith(
+      hint: S.of(context).g_key_address_7,
+      hintStyle: AppTypography.headline.copyWith(
         fontWeight: FontWeight.w400,
         color: AppColorTokens.of(context).textTertiary,
       ),

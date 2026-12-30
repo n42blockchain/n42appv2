@@ -421,41 +421,34 @@ class _AlertConfigSheetState extends State<_AlertConfigSheet> {
           Expanded(
             child: SizedBox(
               height: AppTouch.target,
-              child: TextField(
-                enabled: !_saving,
-                controller: _thresholdCtrl,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                inputFormatters: [
-                  // A Gwei threshold never needs more than ~12 chars; capping
-                  // it keeps the centred value inside the unit gutter.
-                  LengthLimitingTextInputFormatter(12),
-                  FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
-                ],
-                textAlign: TextAlign.center,
-                textAlignVertical: TextAlignVertical.center,
-                style: AppTypography.body.copyWith(color: mainText),
-                decoration: InputDecoration(
-                  hintText: '0',
-                  hintStyle: AppTypography.body.copyWith(color: subtitleText),
-                  // Explicitly clear every state: the global theme sets
-                  // underline borders that otherwise show through.
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  disabledBorder: InputBorder.none,
-                  errorBorder: InputBorder.none,
-                  focusedErrorBorder: InputBorder.none,
-                  // Keep the decorator's natural height so the field fills
+              child: // Keep the decorator's natural height so the field fills
                   // the 44pt box instead of collapsing to a single text line.
-                  filled: false,
-                  contentPadding: EdgeInsets.symmetric(
-                    vertical: AppSpacing.space6,
+                  AppTextField(
+                    variant: AppTextFieldVariant.flat,
+                    hint: '0',
+                    hintStyle: AppTypography.body.copyWith(color: subtitleText),
+                    filled: false,
+                    contentPadding: EdgeInsets.symmetric(
+                      vertical: AppSpacing.space6,
+                    ),
+                    enabled: !_saving,
+                    controller: _thresholdCtrl,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [
+                      // A Gwei threshold never needs more than ~12 chars; capping
+                      // it keeps the centred value inside the unit gutter.
+                      LengthLimitingTextInputFormatter(12),
+                      FilteringTextInputFormatter.allow(
+                        RegExp(r'^\d+\.?\d{0,2}'),
+                      ),
+                    ],
+                    textAlign: TextAlign.center,
+                    textAlignVertical: TextAlignVertical.center,
+                    style: AppTypography.body.copyWith(color: mainText),
+                    onChanged: _validate,
                   ),
-                ),
-                onChanged: _validate,
-              ),
             ),
           ),
           SizedBox(

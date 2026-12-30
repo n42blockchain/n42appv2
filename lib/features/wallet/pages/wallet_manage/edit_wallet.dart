@@ -2,7 +2,6 @@ import 'package:n42_wallet/core/config/app_config.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/features/widgets/comm_input.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
@@ -78,8 +77,8 @@ class _EditWalletState extends ConsumerState<EditWallet> {
                       Container(
                         margin: EdgeInsets.all(AppSpacing.space8),
                         color: AppColorTokens.of(context).bgSurface,
-                        child: CommInput(
-                          type: InputFieldType.account,
+                        child: AppTextField(
+                          variant: AppTextFieldVariant.borderless,
                           controller: _controller,
                           autofocus: true,
                           maxLength: AppConfig.walletNameMaxLength,

@@ -6,7 +6,6 @@ import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 
@@ -60,13 +59,13 @@ class _BackupThreeState extends ConsumerState<BackupThree> {
           margin ??
           EdgeInsets.only(top: AppSpacing.space2, bottom: AppSpacing.space4),
       width: double.infinity,
-      child: textFieldStyle3(
-        context,
+      child: AppTextField(
+        variant: AppTextFieldVariant.filled,
         onEditingComplete: onEditingComplete,
         height: 54.0,
         controller: controller,
         focusNode: focusNode,
-        hintText: hintText,
+        hint: hintText,
         keyboardType: TextInputType.visiblePassword,
         textInputAction: textInputAction,
         errorMessage: errorMessage,
@@ -77,23 +76,27 @@ class _BackupThreeState extends ConsumerState<BackupThree> {
           ),
         ),
         obscure: obscure,
-        rightWidget1: Semantics(
-          button: true,
-          label: obscure
-              ? S.of(context).g_a11y_show_password
-              : S.of(context).g_a11y_hide_password,
-          child: Container(
-            width: AppSpacing.space12,
-            height: AppSpacing.space12,
-            alignment: Alignment.center,
-            child: Image.asset(
-              'assets/login/${obscure ? "icon_denglu_yincang" : "icon_denglu_xianshi"}.png',
-              width: AppSpacing.space8,
-              color: AppColorTokens.of(context).brand,
+        actions: [
+          AppFieldAction(
+            child: Semantics(
+              button: true,
+              label: obscure
+                  ? S.of(context).g_a11y_show_password
+                  : S.of(context).g_a11y_hide_password,
+              child: Container(
+                width: AppSpacing.space12,
+                height: AppSpacing.space12,
+                alignment: Alignment.center,
+                child: Image.asset(
+                  'assets/login/${obscure ? "icon_denglu_yincang" : "icon_denglu_xianshi"}.png',
+                  width: AppSpacing.space8,
+                  color: AppColorTokens.of(context).brand,
+                ),
+              ),
             ),
+            onTap: onToggleObscure,
           ),
-        ),
-        rightOnTap1: onToggleObscure,
+        ],
       ),
     );
   }

@@ -277,21 +277,17 @@ class _EnsManagementPageState extends State<EnsManagementPage> {
                     ),
                   ),
                   SizedBox(height: AppSpacing.space4),
-                  TextField(
+                  AppTextField(
+                    variant: AppTextFieldVariant.standard,
+                    borderRadius: AppRadius.brMd,
+                    borderColor: AppColorTokens.of(ctx).border,
+                    label: S.of(ctx).g_key_ens_new_owner,
+                    hint: '0x...',
+                    errorText: validationError,
+                    filled: false,
                     controller: controller,
                     onChanged: (_) =>
                         setDialogState(() => validationError = null),
-                    decoration: InputDecoration(
-                      labelText: S.of(ctx).g_key_ens_new_owner,
-                      hintText: '0x...',
-                      errorText: validationError,
-                      border: OutlineInputBorder(
-                        borderRadius: AppRadius.brMd,
-                        borderSide: BorderSide(
-                          color: AppColorTokens.of(ctx).border,
-                        ),
-                      ),
-                    ),
                   ),
                 ],
               ),

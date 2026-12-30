@@ -8,20 +8,6 @@ TextStyle _inputTextStyle(BuildContext context) =>
 TextStyle _hintTextStyle(BuildContext context) =>
     AppTypography.body.copyWith(color: AppColorTokens.of(context).textSubtitle);
 
-/// Common InputDecoration with no borders.
-InputDecoration _noBorderDecoration(
-  BuildContext context,
-  String hintText, {
-  String? counterText,
-}) => InputDecoration(
-  hintText: hintText,
-  hintStyle: _hintTextStyle(context),
-  border: InputBorder.none,
-  errorBorder: InputBorder.none,
-  focusedBorder: InputBorder.none,
-  counterText: counterText,
-);
-
 class _WalletPasswordSection extends StatelessWidget {
   const _WalletPasswordSection({
     required this.showPasswordInput,
@@ -72,15 +58,14 @@ class _WalletPasswordSection extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: TextField(
+            child: AppTextField(
+              variant: AppTextFieldVariant.flat,
+              hintStyle: _hintTextStyle(context),
+              hint: S.of(context).g_key_t_35,
               style: _inputTextStyle(context),
-              obscureText: obscure,
+              obscure: obscure,
               controller: pwdController,
               textInputAction: TextInputAction.done,
-              decoration: _noBorderDecoration(
-                context,
-                S.of(context).g_key_t_35,
-              ),
               maxLines: 1,
               onEditingComplete: onEditingComplete,
             ),
@@ -252,21 +237,19 @@ class _GoogleAuthSectionState extends State<_GoogleAuthSection> {
                       ),
                     ],
                   )
-                : TextField(
+                : AppTextField(
+                    variant: AppTextFieldVariant.flat,
+                    counterText: '',
+                    hint: S.of(context).g_google_auth_key4,
+                    hintStyle: AppTypography.bodySm.copyWith(
+                      color: subtitleColor,
+                    ),
                     controller: _ctrl,
                     keyboardType: TextInputType.number,
                     maxLength: 6,
                     style: AppTypography.body.copyWith(
                       color: mainText,
                       letterSpacing: 4,
-                    ),
-                    decoration: InputDecoration(
-                      border: InputBorder.none,
-                      counterText: '',
-                      hintText: S.of(context).g_google_auth_key4,
-                      hintStyle: AppTypography.bodySm.copyWith(
-                        color: subtitleColor,
-                      ),
                     ),
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     onSubmitted: widget.onVerify,

@@ -17,7 +17,6 @@ import 'package:n42_wallet/features/wallet/utils/wallet_backup_crypto.dart';
 import 'package:n42_wallet/features/wallet/utils/wallet_backup_payload.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/features/widgets/comm_input.dart';
 import 'package:n42_wallet/features/widgets/container_widget.dart';
 
 /// 从 iCloud Drive / Google Drive 加密备份文件导入钱包。
@@ -277,9 +276,11 @@ class _ImportCloudBackupState extends ConsumerState<ImportCloudBackup> {
             height: 60.0,
             padding: EdgeInsets.symmetric(horizontal: 10.0),
             margin: EdgeInsets.symmetric(vertical: 10.0),
-            child: CommInput(
-              type: InputFieldType.password,
-              hintText: S.of(context).g_ui_backup_restore_password_hint,
+            child: AppTextField(
+              variant: AppTextFieldVariant.password,
+              obscure: true,
+              passwordToggle: true,
+              hint: S.of(context).g_ui_backup_restore_password_hint,
               controller: _passwordController,
               maxLines: 1,
               style: AppTypography.bodySm.copyWith(

@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
+import 'package:n42_wallet/features/wallet/widgets/ens/ens_resolve_status.dart';
 import 'package:n42_wallet/features/wallet/pages/send/wallet_chain_send_ens.dart';
 import 'package:n42_wallet/features/wallet/services/ens_service.dart';
-import 'package:n42_wallet/features/wallet/widgets/ens_address_field.dart';
 import 'package:n42_wallet/features/widgets/container_widget.dart';
-import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 
@@ -55,11 +54,11 @@ class SendToWidget extends StatelessWidget {
             style: _labelStyle(context),
           ),
           SizedBox(height: AppSpacing.space4),
-          textFieldStyle2(
-            context,
+          AppTextField(
+            variant: AppTextFieldVariant.filled,
             controller: controller,
             focusNode: focusNode,
-            hintText: S.of(context).g_key_155,
+            hint: S.of(context).g_key_155,
             onEditingComplete: () {
               FocusScope.of(context).requestFocus(nextFocusNode);
               onAddressValidate(controller.text.trim());
@@ -68,21 +67,25 @@ class SendToWidget extends StatelessWidget {
             height: 85.0,
             errorMessage: toErrorMessage,
             // Icon-only action: the tooltip doubles as its spoken label.
-            rightWidget1: Tooltip(
-              message: S.of(context).g_key_108,
-              child: Container(
-                width: 30.0,
-                height: 30.0,
-                padding: EdgeInsets.all(AppSpacing.space2),
-                child: Icon(
-                  Icons.add,
-                  size: AppSpacing.space12,
-                  color: AppColorTokens.of(context).brand,
-                ),
-              ),
-            ),
-            rightOnTap1: onSearchTap,
             bgColor: _itemBg(context),
+            actions: [
+              AppFieldAction(
+                child: Tooltip(
+                  message: S.of(context).g_key_108,
+                  child: Container(
+                    width: 30.0,
+                    height: 30.0,
+                    padding: EdgeInsets.all(AppSpacing.space2),
+                    child: Icon(
+                      Icons.add,
+                      size: AppSpacing.space12,
+                      color: AppColorTokens.of(context).brand,
+                    ),
+                  ),
+                ),
+                onTap: onSearchTap,
+              ),
+            ],
           ),
           EnsStatusBanner(status: ensStatus, result: ensResult),
         ],
@@ -116,11 +119,11 @@ class SendNoteWidget extends StatelessWidget {
         children: [
           Text(S.of(context).g_key_wallet_k58, style: _labelStyle(context)),
           SizedBox(height: AppSpacing.space4),
-          textFieldStyle2(
-            context,
+          AppTextField(
+            variant: AppTextFieldVariant.filled,
             controller: controller,
             focusNode: focusNode,
-            hintText: S.of(context).nicknameMessage(100),
+            hint: S.of(context).nicknameMessage(100),
             errorMessage: noteErrorMessage,
             suffix: Text(
               '${controller.text.length}/100',
@@ -208,12 +211,12 @@ class SendAmountWidget extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                textFieldStyle2(
-                  context,
+                AppTextField(
+                  variant: AppTextFieldVariant.filled,
                   controller: controller,
                   focusNode: focusNode,
                   readOnly: isAmountLocked,
-                  hintText: S.of(context).g_key_44,
+                  hint: S.of(context).g_key_44,
                   hintStyle: AppTypography.displayLg.copyWith(
                     color: AppColorTokens.resolve(
                       context,
@@ -237,14 +240,18 @@ class SendAmountWidget extends StatelessWidget {
                   messageMargin: EdgeInsets.symmetric(
                     horizontal: AppSpacing.space8,
                   ),
-                  rightWidget1: isAmountLocked
-                      ? Icon(
-                          Icons.lock_outline_rounded,
-                          color: AppColorTokens.of(context).textSubtitle,
-                          size: AppSpacing.space8,
-                        )
-                      : const _MaxButton(),
-                  rightOnTap1: isAmountLocked ? null : onMaxTap,
+                  actions: [
+                    AppFieldAction(
+                      child: isAmountLocked
+                          ? Icon(
+                              Icons.lock_outline_rounded,
+                              color: AppColorTokens.of(context).textSubtitle,
+                              size: AppSpacing.space8,
+                            )
+                          : const _MaxButton(),
+                      onTap: isAmountLocked ? null : onMaxTap,
+                    ),
+                  ],
                 ),
                 Divider(
                   height: 0.5,

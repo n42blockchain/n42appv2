@@ -43,17 +43,17 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
       children: [
         _buildSectionTitle(S.of(context).g_key_aa_account_name),
         SizedBox(height: AppSpacing.space2),
-        TextField(
-          controller: labelController,
-          decoration: InputDecoration(
-            hintText: S.of(context).g_key_aa_account_name_hint,
-            prefixIcon: const Icon(Icons.label_outline),
-            border: OutlineInputBorder(borderRadius: AppRadius.brMd),
-            contentPadding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space4,
-              vertical: AppSpacing.space4,
-            ),
+        AppTextField(
+          variant: AppTextFieldVariant.standard,
+          borderRadius: AppRadius.brMd,
+          hint: S.of(context).g_key_aa_account_name_hint,
+          prefix: const Icon(Icons.label_outline),
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.space4,
+            vertical: AppSpacing.space4,
           ),
+          filled: false,
+          controller: labelController,
         ),
       ],
     );

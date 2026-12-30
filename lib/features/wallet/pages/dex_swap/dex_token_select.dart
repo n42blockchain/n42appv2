@@ -200,43 +200,36 @@ class _DexTokenSelectState extends State<DexTokenSelect> {
               horizontal: AppSpacing.space8,
               vertical: AppSpacing.space4,
             ),
-            child: TextField(
+            child: AppTextField(
+              variant: AppTextFieldVariant.flat,
+              hint: S.of(context).g_key_dex_search_hint,
+              hintStyle: AppTypography.body.copyWith(
+                color: AppColorTokens.of(context).textTertiary,
+              ),
+              prefix: Icon(
+                Icons.search,
+                color: AppColorTokens.of(context).textSubtitle,
+              ),
+              suffix: _searchCtrl.text.isNotEmpty
+                  ? IconButton(
+                      tooltip: MaterialLocalizations.of(context)
+                          .clearButtonTooltip,
+                      icon: Icon(
+                        Icons.clear,
+                        color: AppColorTokens.of(context).textSubtitle,
+                      ),
+                      onPressed: () {
+                        _searchCtrl.clear();
+                        _onSearch();
+                      },
+                    )
+                  : null,
+              filled: true,
+              bgColor: AppColorTokens.of(context).bgSurface,
+              contentPadding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
               controller: _searchCtrl,
               style: AppTypography.body.copyWith(
                 color: AppColorTokens.of(context).textPrimary,
-              ),
-              decoration: InputDecoration(
-                hintText: S.of(context).g_key_dex_search_hint,
-                hintStyle: AppTypography.body.copyWith(
-                  color: AppColorTokens.of(context).textTertiary,
-                ),
-                prefixIcon: Icon(
-                  Icons.search,
-                  color: AppColorTokens.of(context).textSubtitle,
-                ),
-                suffixIcon: _searchCtrl.text.isNotEmpty
-                    ? IconButton(
-                        tooltip: MaterialLocalizations.of(context)
-                            .clearButtonTooltip,
-                        icon: Icon(
-                          Icons.clear,
-                          color: AppColorTokens.of(context).textSubtitle,
-                        ),
-                        onPressed: () {
-                          _searchCtrl.clear();
-                          _onSearch();
-                        },
-                      )
-                    : null,
-                filled: true,
-                fillColor: AppColorTokens.of(context).bgSurface,
-                border: OutlineInputBorder(
-                  borderRadius: AppRadius.brSm,
-                  borderSide: BorderSide.none,
-                ),
-                contentPadding: EdgeInsets.symmetric(
-                  vertical: AppSpacing.space4,
-                ),
               ),
             ),
           ),

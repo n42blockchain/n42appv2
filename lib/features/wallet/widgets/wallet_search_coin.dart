@@ -349,7 +349,16 @@ class _WalletSearchCoinState extends ConsumerState<WalletSearchCoin> {
           ),
           SizedBox(width: AppSpacing.space2),
           Expanded(
-            child: TextField(
+            child: // The container paints the field surface; every decorator
+            AppTextField(
+              variant: AppTextFieldVariant.flat,
+              contentPadding: EdgeInsets.symmetric(vertical: AppSpacing.space6),
+              isCollapsed: true,
+              hint: S.of(context).g_key_163,
+              hintStyle: AppTypography.headline.copyWith(
+                color: AppColorTokens.of(context).textSubtitle,
+                fontWeight: FontWeight.w400,
+              ),
               controller: _inputCtrl,
               focusNode: _focusNode,
               style: AppTypography.headline.copyWith(
@@ -358,26 +367,6 @@ class _WalletSearchCoinState extends ConsumerState<WalletSearchCoin> {
               ),
               textInputAction: TextInputAction.search,
               keyboardType: TextInputType.text,
-              decoration: InputDecoration(
-                contentPadding: EdgeInsets.symmetric(
-                  vertical: AppSpacing.space6,
-                ),
-                isCollapsed: true,
-                hintText: S.of(context).g_key_163,
-                hintStyle: AppTypography.headline.copyWith(
-                  color: AppColorTokens.of(context).textSubtitle,
-                  fontWeight: FontWeight.w400,
-                ),
-                // The container paints the field surface; every decorator
-                // state must stay borderless, including enabledBorder (the
-                // app theme injects a global outline otherwise).
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                errorBorder: InputBorder.none,
-                focusedErrorBorder: InputBorder.none,
-                disabledBorder: InputBorder.none,
-              ),
               onChanged: (v) => _onTextChanged(v, waValue),
               onSubmitted: (v) {
                 _closeKeyboard();

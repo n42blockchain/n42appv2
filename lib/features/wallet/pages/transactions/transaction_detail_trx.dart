@@ -316,23 +316,17 @@ class _TransactionDetailTrxState extends State<TransactionDetailTrx> {
       child: Row(
         children: [
           Expanded(
-            child: TextField(
+            child: AppTextField(
+              variant: AppTextFieldVariant.flat,
+              contentPadding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
+              hint: S.of(context).search,
+              isCollapsed: true,
               style: AppTypography.bodySm.copyWith(
                 color: AppColorTokens.of(context).textPrimary,
               ),
               controller: searchEditingController,
               textInputAction: TextInputAction.search,
               keyboardType: TextInputType.text,
-              decoration: InputDecoration(
-                contentPadding: EdgeInsets.symmetric(
-                  vertical: AppSpacing.space2,
-                ),
-                hintText: S.of(context).search,
-                border: InputBorder.none,
-                errorBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                isCollapsed: true,
-              ),
               maxLines: 1,
               onEditingComplete: _searchAndReload,
             ),

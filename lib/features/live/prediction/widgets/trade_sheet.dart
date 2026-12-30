@@ -209,23 +209,17 @@ class _TradeSheetState extends ConsumerState<TradeSheet> {
         ),
         SizedBox(height: AppSpacing.space4),
         if (tradable) ...[
-          TextField(
+          AppTextField(
+            variant: AppTextFieldVariant.standard,
+            label: S.of(context).g_pred_amount_input(symbol),
+            labelStyle: TextStyle(color: c.textSecondary),
+            filled: false,
             controller: _amount,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [
               FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
             ],
             style: AppTypography.body.copyWith(color: c.textPrimary),
-            decoration: InputDecoration(
-              labelText: S.of(context).g_pred_amount_input(symbol),
-              labelStyle: TextStyle(color: c.textSecondary),
-              enabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: c.border),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: c.brand),
-              ),
-            ),
           ),
           SizedBox(height: AppSpacing.space4),
           if (_quote != null)

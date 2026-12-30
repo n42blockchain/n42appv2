@@ -78,28 +78,19 @@ class EnsSearchBar extends StatelessWidget {
           ),
           SizedBox(width: AppSpacing.space4),
           Expanded(
-            child: TextField(
+            child: AppTextField(
+              variant: AppTextFieldVariant.borderless,
               controller: controller,
               focusNode: focusNode,
               onChanged: onChanged,
+              hint: S.of(context).g_key_ens_search_hint,
               style: AppTypography.body.copyWith(
                 color: AppColorTokens.of(context).textPrimary,
               ),
-              decoration: InputDecoration(
-                hintText: S.of(context).g_key_ens_search_hint,
-                hintStyle: AppTypography.body.copyWith(
-                  color: AppColorTokens.of(context).textSubtitle,
-                ),
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                errorBorder: InputBorder.none,
-                focusedErrorBorder: InputBorder.none,
-                disabledBorder: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(
-                  vertical: AppSpacing.space4,
-                ),
+              hintStyle: AppTypography.body.copyWith(
+                color: AppColorTokens.of(context).textSubtitle,
               ),
+              contentPadding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
             ),
           ),
           // .eth 后缀标签（只读状态，走设计系统徽章）

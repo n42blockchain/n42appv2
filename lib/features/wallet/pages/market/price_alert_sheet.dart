@@ -293,7 +293,26 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                       ),
                     ),
                     SizedBox(height: AppSpacing.space2),
-                    TextField(
+                    AppTextField(
+                      variant: AppTextFieldVariant.standard,
+                      borderRadius: AppRadius.brMd,
+                      focusedBorderColor: accentColor,
+                      prefixText: '\$ ',
+                      prefixStyle: AppTypography.caption.copyWith(
+                        fontWeight: FontWeight.w400,
+                        color: subColor,
+                      ),
+                      hint: '0.00',
+                      hintStyle: AppTypography.caption.copyWith(
+                        fontWeight: FontWeight.w400,
+                        color: subColor,
+                      ),
+                      filled: true,
+                      bgColor: AppColorTokens.of(context).bgBase,
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: AppSpacing.space4,
+                        vertical: AppSpacing.space4,
+                      ),
                       controller: _priceCtrl,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
@@ -306,32 +325,6 @@ class _PriceAlertSheetState extends State<_PriceAlertSheet> {
                       style: AppTypography.caption.copyWith(
                         fontWeight: FontWeight.w600,
                         color: textColor,
-                      ),
-                      decoration: InputDecoration(
-                        prefixText: '\$ ',
-                        prefixStyle: AppTypography.caption.copyWith(
-                          fontWeight: FontWeight.w400,
-                          color: subColor,
-                        ),
-                        hintText: '0.00',
-                        hintStyle: AppTypography.caption.copyWith(
-                          fontWeight: FontWeight.w400,
-                          color: subColor,
-                        ),
-                        filled: true,
-                        fillColor: AppColorTokens.of(context).bgBase,
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.space4,
-                          vertical: AppSpacing.space4,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: AppRadius.brMd,
-                          borderSide: BorderSide.none,
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: AppRadius.brMd,
-                          borderSide: BorderSide(color: accentColor, width: 1),
-                        ),
                       ),
                     ),
                     SizedBox(height: AppSpacing.space4),

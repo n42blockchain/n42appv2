@@ -87,6 +87,7 @@ class _DanmuInputBarState extends State<DanmuInputBar> {
                   color: AppColorTokens.overlay,
                   borderRadius: AppRadius.brPill,
                 ),
+                // 设计系统 §1.1 深色叠层例外：固定 overlay/onOverlay 配色，不随主题切换。
                 child: TextField(
                   controller: _controller,
                   textInputAction: TextInputAction.send,

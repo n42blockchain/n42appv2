@@ -10,7 +10,6 @@ import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:n42_wallet/features/mining/presentation/providers/mining_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -286,8 +285,8 @@ class _MiningImportState extends ConsumerState<MiningImport> {
 
   /// 构建加密数据输入框
   Widget _buildEncryptedDataField() {
-    return textFieldStyle2(
-      context,
+    return AppTextField(
+      variant: AppTextFieldVariant.filled,
       controller: _encryptedDataController,
       focusNode: _encryptedDataFocusNode,
       textInputAction: TextInputAction.next,
@@ -298,14 +297,14 @@ class _MiningImportState extends ConsumerState<MiningImport> {
       maxLines: 20,
       height: 250.0,
       errorMessage: _encryptedDataErrorMessage,
-      hintText: S.of(context).g_mining_key_112,
+      hint: S.of(context).g_mining_key_112,
     );
   }
 
   /// 构建密码输入框
   Widget _buildPasswordField() {
-    return textFieldStyle3(
-      context,
+    return AppTextField(
+      variant: AppTextFieldVariant.filled,
       controller: _passwordController,
       focusNode: _passwordFocusNode,
       textInputAction: TextInputAction.done,
@@ -315,19 +314,23 @@ class _MiningImportState extends ConsumerState<MiningImport> {
       },
       height: AppTouch.target,
       errorMessage: _passwordErrorMessage,
-      hintText: S.of(context).g_mining_key_98(_passwordLength),
+      hint: S.of(context).g_mining_key_98(_passwordLength),
       obscure: obscure,
-      rightWidget1: Container(
-        width: AppSpacing.space12,
-        height: AppSpacing.space12,
-        alignment: Alignment.center,
-        child: Image.asset(
-          'assets/login/${obscure ? "icon_denglu_yincang" : "icon_denglu_xianshi"}.png',
-          width: AppSpacing.space8,
-          color: AppColorTokens.of(context).brand,
+      actions: [
+        AppFieldAction(
+          child: Container(
+            width: AppSpacing.space12,
+            height: AppSpacing.space12,
+            alignment: Alignment.center,
+            child: Image.asset(
+              'assets/login/${obscure ? "icon_denglu_yincang" : "icon_denglu_xianshi"}.png',
+              width: AppSpacing.space8,
+              color: AppColorTokens.of(context).brand,
+            ),
+          ),
+          onTap: () => setState(() => obscure = !obscure),
         ),
-      ),
-      rightOnTap1: () => setState(() => obscure = !obscure),
+      ],
     );
   }
 

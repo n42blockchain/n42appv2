@@ -13,6 +13,8 @@ import 'falcon_network.dart';
 import 'falcon_transaction.dart';
 import 'falcon_vault.dart';
 
+import 'package:n42_wallet/core/design_system/design_system.dart';
+
 /// Independent, offline Falcon account. Never routes a PQ signature through EVM.
 class FalconPage extends StatefulWidget {
   const FalconPage({
@@ -416,7 +418,13 @@ class _FalconPageState extends State<FalconPage> {
     title: Text(l.falcon_proof),
     children: [
       for (final field in ['proofSender', 'challenge', 'signedInput'])
-        TextField(
+        AppTextField(
+          variant: AppTextFieldVariant.flat,
+          label: switch (field) {
+            'proofSender' => l.g_key_75,
+            'challenge' => 'challenge (0x)',
+            _ => '${l.g_key_msgsign_result} (JSON)',
+          },
           key: ValueKey(field),
           controller: fields[field],
           enabled: !busy,
@@ -428,13 +436,6 @@ class _FalconPageState extends State<FalconPage> {
               ? 66
               : 42,
           maxLines: field == 'signedInput' ? 3 : 1,
-          decoration: InputDecoration(
-            labelText: switch (field) {
-              'proofSender' => l.g_key_75,
-              'challenge' => 'challenge (0x)',
-              _ => '${l.g_key_msgsign_result} (JSON)',
-            },
-          ),
           onChanged: (_) => setState(() {
             status = null;
             output = null;
@@ -619,7 +620,9 @@ class _FalconPageState extends State<FalconPage> {
                 'tipCap',
                 'feeCap',
               ])
-                TextField(
+                AppTextField(
+                  variant: AppTextFieldVariant.flat,
+                  label: name,
                   controller: fields[name],
                   onChanged: (_) => setState(() {
                     if (name == 'rpc' || name == 'chainId') {
@@ -630,7 +633,6 @@ class _FalconPageState extends State<FalconPage> {
                     status = null;
                     output = null;
                   }),
-                  decoration: InputDecoration(labelText: name),
                   enabled: !busy,
                 ),
               TextButton.icon(
@@ -660,12 +662,11 @@ class _FalconPageState extends State<FalconPage> {
                     : () => run(() => sign(recover: true)),
                 child: Text(S.of(context).g_ui3_falcon_query_previous),
               ),
-              TextField(
+              AppTextField(
+                variant: AppTextFieldVariant.flat,
+                label: S.of(context).g_ui3_falcon_backup_password,
                 controller: fields['backupPassword'],
-                obscureText: true,
-                decoration: InputDecoration(
-                  labelText: S.of(context).g_ui3_falcon_backup_password,
-                ),
+                obscure: true,
                 enabled: !busy,
               ),
               TextButton(
@@ -681,12 +682,11 @@ class _FalconPageState extends State<FalconPage> {
                       }),
                 child: Text(S.of(context).g_ui3_falcon_export_backup),
               ),
-              TextField(
+              AppTextField(
+                variant: AppTextFieldVariant.flat,
+                label: S.of(context).g_ui3_falcon_backup_to_restore,
                 controller: fields['backupBlob'],
                 maxLines: 3,
-                decoration: InputDecoration(
-                  labelText: S.of(context).g_ui3_falcon_backup_to_restore,
-                ),
                 enabled: !busy,
               ),
               TextButton(

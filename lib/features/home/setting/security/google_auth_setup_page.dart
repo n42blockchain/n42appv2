@@ -185,22 +185,20 @@ class _GoogleAuthSetupPageState extends State<GoogleAuthSetupPage> {
                   borderRadius: AppRadius.brSm,
                 ),
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
-                child: TextField(
+                child: AppTextField(
+                  variant: AppTextFieldVariant.flat,
+                  counterText: '',
+                  hint: '000000',
+                  hintStyle: AppTypography.headline.copyWith(
+                    color: subtitleColor,
+                    fontWeight: FontWeight.w400,
+                  ),
                   controller: _codeController,
                   keyboardType: TextInputType.number,
                   maxLength: 6,
                   style: AppTypography.headline.copyWith(
                     color: mainText,
                     fontWeight: FontWeight.w400,
-                  ),
-                  decoration: InputDecoration(
-                    border: InputBorder.none,
-                    counterText: '',
-                    hintText: '000000',
-                    hintStyle: AppTypography.headline.copyWith(
-                      color: subtitleColor,
-                      fontWeight: FontWeight.w400,
-                    ),
                   ),
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   onChanged: (_) {

@@ -9,7 +9,6 @@ import 'package:n42_wallet/features/wallet/utils/chain/chain_url_registry.dart';
 import 'package:n42_wallet/features/wallet/widgets/choose_import_coin.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/features/widgets/comm_input.dart';
 import 'package:n42_wallet/features/widgets/container_widget.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:flutter/material.dart';
@@ -117,9 +116,9 @@ class _ImportKeystoreState extends ConsumerState<ImportKeystore> {
                       height: 220.0,
                       padding: EdgeInsets.all(AppSpacing.space4),
                       margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-                      child: CommInput(
-                        type: InputFieldType.account,
-                        hintText: S.of(context).g_key_ex_keystore_17,
+                      child: AppTextField(
+                        variant: AppTextFieldVariant.borderless,
+                        hint: S.of(context).g_key_ex_keystore_17,
                         controller: _keystoreController,
                         maxLines: 30,
                         style: AppTypography.bodySm.copyWith(
@@ -138,9 +137,11 @@ class _ImportKeystoreState extends ConsumerState<ImportKeystore> {
                         horizontal: AppSpacing.space4,
                       ),
                       margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-                      child: CommInput(
-                        type: InputFieldType.password,
-                        hintText: S.of(context).g_key_21,
+                      child: AppTextField(
+                        variant: AppTextFieldVariant.password,
+                        obscure: true,
+                        passwordToggle: true,
+                        hint: S.of(context).g_key_21,
                         controller: _passwordController,
                         maxLines: 1,
                         style: AppTypography.bodySm.copyWith(

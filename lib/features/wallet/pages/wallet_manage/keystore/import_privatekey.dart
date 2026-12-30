@@ -14,7 +14,6 @@ import 'package:n42_wallet/features/wallet/utils/chain/chain_url_registry.dart';
 import 'package:n42_wallet/features/wallet/widgets/choose_import_coin.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/features/widgets/comm_input.dart';
 import 'package:n42_wallet/features/widgets/container_widget.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:flutter/material.dart';
@@ -237,9 +236,9 @@ class _ImportPrivatekeyState extends ConsumerState<ImportPrivatekey> {
                       height: 220.0,
                       padding: EdgeInsets.all(AppSpacing.space6),
                       margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-                      child: CommInput(
-                        type: InputFieldType.account,
-                        hintText: S.of(context).g_key_209,
+                      child: AppTextField(
+                        variant: AppTextFieldVariant.borderless,
+                        hint: S.of(context).g_key_209,
                         controller: _keystoreController,
                         maxLines: 30,
                         style: AppTypography.bodySm.copyWith(

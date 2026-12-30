@@ -82,7 +82,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(S.current.g_ui_invalid_email), findsNothing);
     expect(
-      tester.widget<TextField>(emailField).controller!.text,
+      tester
+          .widget<TextField>(
+            find.descendant(of: emailField, matching: find.byType(TextField)),
+          )
+          .controller!
+          .text,
       'valid@example.comwith-space',
     );
   });
@@ -243,26 +248,25 @@ void main() {
     expect(taps, 1);
   });
 
-  test(
-    'input decoration carries its hint, error and counter configuration',
-    () {
-      final decoration = changeEmailInputDeco(
-        hint: 'email',
-        fillColor: Colors.white,
-        accentColor: Colors.blue,
-        subColor: Colors.grey,
-        dangerColor: Colors.red,
-        errorText: 'invalid',
-        counterText: '',
-        suffixIcon: const Icon(Icons.mail_outline),
-      );
+  testWidgets('email field carries its hint, error and decoration', (
+    tester,
+  ) async {
+    await tester.pumpWidget(wrapForTest(const ChangeEmailPage()));
+    await tester.pumpAndSettle();
 
-      expect(decoration.hintText, 'email');
-      expect(decoration.errorText, 'invalid');
-      expect(decoration.counterText, '');
-      expect(decoration.suffixIcon, isA<Icon>());
-      expect(decoration.filled, isTrue);
-      expect(decoration.border, isA<OutlineInputBorder>());
-    },
-  );
+    final emailField = find.byKey(const Key('change_email_email_field'));
+    TextField field() => tester.widget<TextField>(
+      find.descendant(of: emailField, matching: find.byType(TextField)),
+    );
+
+    expect(field().decoration?.hintText, S.current.login_email);
+    expect(field().decoration?.filled, isTrue);
+    expect(field().decoration?.border, isA<OutlineInputBorder>());
+    expect(field().decoration?.suffixIcon, isA<Icon>());
+
+    await tester.enterText(emailField, 'not-an-email');
+    await tester.tap(find.text(S.current.g_ui_send_code));
+    await tester.pumpAndSettle();
+    expect(field().decoration?.errorText, isNotNull);
+  });
 }

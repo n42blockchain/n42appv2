@@ -17,11 +17,11 @@ mixin _TonSendWidgetsMixin on _TonSendLogicMixin {
             ),
           ),
           SizedBox(height: AppSpacing.space4),
-          textFieldStyle2(
-            context,
+          AppTextField(
+            variant: AppTextFieldVariant.filled,
             controller: toTextEditingController,
             focusNode: toNode,
-            hintText: S.of(context).g_key_155,
+            hint: S.of(context).g_key_155,
             onEditingComplete: () {
               FocusScope.of(context).requestFocus(valueNode);
               toAddressCheck(toTextEditingController.text.trim());
@@ -29,13 +29,21 @@ mixin _TonSendWidgetsMixin on _TonSendLogicMixin {
             maxLines: 3,
             height: 85.0,
             errorMessage: toErrorMessage,
-            rightWidget3: buildSendIconBtn(context, Icons.qr_code_scanner),
-            rightOnTap3: scanQR,
-            rightWidget1: buildSendIconBtn(context, Icons.paste_outlined),
-            rightOnTap1: pasteAddress,
-            rightWidget2: buildSendIconBtn(context, Icons.menu_book_outlined),
-            rightOnTap2: searchToAddressWidget,
             bgColor: AppColorTokens.of(context).bgSurface,
+            actions: [
+              AppFieldAction(
+                child: buildSendIconBtn(context, Icons.qr_code_scanner),
+                onTap: scanQR,
+              ),
+              AppFieldAction(
+                child: buildSendIconBtn(context, Icons.paste_outlined),
+                onTap: pasteAddress,
+              ),
+              AppFieldAction(
+                child: buildSendIconBtn(context, Icons.menu_book_outlined),
+                onTap: searchToAddressWidget,
+              ),
+            ],
           ),
         ],
       ),
@@ -60,11 +68,11 @@ mixin _TonSendWidgetsMixin on _TonSendLogicMixin {
             ),
           ),
           SizedBox(height: AppSpacing.space4),
-          textFieldStyle2(
-            context,
+          AppTextField(
+            variant: AppTextFieldVariant.filled,
             controller: noteTextEditingController,
             focusNode: noteNode,
-            hintText: S.of(context).nicknameMessage(100),
+            hint: S.of(context).nicknameMessage(100),
             errorMessage: noteErrorMessage,
             suffix: Text(
               '${noteTextEditingController.text.length}/100',
@@ -136,11 +144,11 @@ mixin _TonSendWidgetsMixin on _TonSendLogicMixin {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                textFieldStyle2(
-                  context,
+                AppTextField(
+                  variant: AppTextFieldVariant.filled,
                   controller: valueTextEditingController,
                   focusNode: valueNode,
-                  hintText: S.of(context).g_key_44,
+                  hint: S.of(context).g_key_44,
                   hintStyle: AppTypography.displayLg.copyWith(
                     color: AppColorTokens.resolve(
                       context,
@@ -172,28 +180,32 @@ mixin _TonSendWidgetsMixin on _TonSendLogicMixin {
                   messageMargin: EdgeInsets.symmetric(
                     horizontal: AppSpacing.space8,
                   ),
-                  rightWidget1: Container(
-                    margin: EdgeInsets.only(left: AppSpacing.space2),
-                    height: 30.0,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppSpacing.space4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColorTokens.of(context).brandFill,
-                      borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      S.of(context).g_key_197,
-                      style: AppTypography.bodySm.copyWith(
-                        color: AppColorTokens.resolve(
-                          context,
-                          AppThemeKeys.mainWhiteColor.name,
+                  actions: [
+                    AppFieldAction(
+                      child: Container(
+                        margin: EdgeInsets.only(left: AppSpacing.space2),
+                        height: 30.0,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppSpacing.space4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColorTokens.of(context).brandFill,
+                          borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          S.of(context).g_key_197,
+                          style: AppTypography.bodySm.copyWith(
+                            color: AppColorTokens.resolve(
+                              context,
+                              AppThemeKeys.mainWhiteColor.name,
+                            ),
+                          ),
                         ),
                       ),
+                      onTap: maxTag,
                     ),
-                  ),
-                  rightOnTap1: maxTag,
+                  ],
                 ),
                 Divider(
                   height: 0.5,

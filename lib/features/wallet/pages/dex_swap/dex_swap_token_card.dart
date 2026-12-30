@@ -65,7 +65,15 @@ class DexTokenCard extends StatelessWidget {
 
   Widget _amountWidget(BuildContext context) {
     if (controller != null) {
-      return TextField(
+      return AppTextField(
+        variant: AppTextFieldVariant.flat,
+        hint: '0.00',
+        hintStyle: AppTypography.titleLg.copyWith(
+          color: AppColorTokens.of(context).textTertiary,
+          fontWeight: FontWeight.w400,
+        ),
+        isCollapsed: true,
+        contentPadding: EdgeInsets.zero,
         controller: controller,
         enabled: enabled,
         style: AppTypography.titleLg.copyWith(
@@ -73,22 +81,6 @@ class DexTokenCard extends StatelessWidget {
           fontWeight: FontWeight.w400,
         ),
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: InputDecoration(
-          hintText: '0.00',
-          hintStyle: AppTypography.titleLg.copyWith(
-            color: AppColorTokens.of(context).textTertiary,
-            fontWeight: FontWeight.w400,
-          ),
-          // Clear every state: the global theme injects underline borders.
-          border: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
-          disabledBorder: InputBorder.none,
-          errorBorder: InputBorder.none,
-          focusedErrorBorder: InputBorder.none,
-          isCollapsed: true,
-          contentPadding: EdgeInsets.zero,
-        ),
       );
     }
     return Text(

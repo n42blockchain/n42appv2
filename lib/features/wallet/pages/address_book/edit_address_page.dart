@@ -16,7 +16,6 @@ import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/widgets/container_widget.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart';
-import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:flutter/services.dart';
@@ -275,11 +274,11 @@ class _EditAddressPageState extends ConsumerState<EditAddressPage> {
   }
 
   Widget scanItem() {
-    return textFieldStyle2(
-      context,
+    return AppTextField(
+      variant: AppTextFieldVariant.filled,
       controller: addressController,
       focusNode: addressFocusNode,
-      hintText: S.of(context).please_input_address,
+      hint: S.of(context).please_input_address,
       errorMessage: errorMessage,
       onEditingComplete: () {
         FocusScope.of(context).requestFocus(nameFocusNode);
@@ -287,59 +286,65 @@ class _EditAddressPageState extends ConsumerState<EditAddressPage> {
       boxShadow: _noShadow,
       messageMargin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
       // Icon-only field action: the tooltip doubles as its spoken label.
-      rightWidget1: Tooltip(
-        message: S.of(context).g_key_4,
-        child: Image.asset(
-          "assets/wallet/scan.png",
-          color: AppColorTokens.of(context).textPrimary,
-          width: AppSpacing.space12,
-          height: AppSpacing.space12,
-        ),
-      ),
-      rightOnTap1: () async {
-        final data = await Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => ScanPage()),
-        );
-        if (!mounted) return;
-        if (data != null) {
-          setState(
-            () => addressController.text = normalizeAddressBookInput(data),
-          );
-        }
-      },
-      rightWidget2: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        margin: EdgeInsets.only(left: 10),
-        height: 30.0,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: AppColorTokens.of(context).brandFill,
-          borderRadius: BorderRadius.all(Radius.circular(60.0)),
-        ),
-        child: Text(
-          S.of(context).g_key_166,
-          style: AppTypography.bodySm.copyWith(
-            color: AppColorTokens.of(context).onBrandFill,
+      actions: [
+        AppFieldAction(
+          child: Tooltip(
+            message: S.of(context).g_key_4,
+            child: Image.asset(
+              "assets/wallet/scan.png",
+              color: AppColorTokens.of(context).textPrimary,
+              width: AppSpacing.space12,
+              height: AppSpacing.space12,
+            ),
           ),
+          onTap: () async {
+            final data = await Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => ScanPage()),
+            );
+            if (!mounted) return;
+            if (data != null) {
+              setState(
+                () => addressController.text = normalizeAddressBookInput(data),
+              );
+            }
+          },
         ),
-      ),
-      rightOnTap2: () async {
-        final data = await Clipboard.getData(Clipboard.kTextPlain);
-        if (!mounted) return;
-        if (data?.text != null && data!.text != "null") {
-          addressController.text = normalizeAddressBookInput(data.text!);
-        }
-      },
+        AppFieldAction(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            margin: EdgeInsets.only(left: 10),
+            height: 30.0,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColorTokens.of(context).brandFill,
+              borderRadius: BorderRadius.all(Radius.circular(60.0)),
+            ),
+            child: Text(
+              S.of(context).g_key_166,
+              style: AppTypography.bodySm.copyWith(
+                color: AppColorTokens.of(context).onBrandFill,
+              ),
+            ),
+          ),
+          onTap: () async {
+            final data = await Clipboard.getData(Clipboard.kTextPlain);
+            if (!mounted) return;
+            if (data?.text != null && data!.text != "null") {
+              addressController.text = normalizeAddressBookInput(data.text!);
+            }
+          },
+        ),
+      ],
     );
   }
 
   Widget name() {
-    return textFieldStyle2(
-      context,
+    return AppTextField(
+      variant: AppTextFieldVariant.filled,
       controller: nameController,
       focusNode: nameFocusNode,
-      hintText: S.of(context).g_key_nft_2,
+      hint: S.of(context).g_key_nft_2,
       boxShadow: _noShadow,
       onEditingComplete: () {
         FocusScope.of(context).requestFocus(descFocusNode);
@@ -348,11 +353,11 @@ class _EditAddressPageState extends ConsumerState<EditAddressPage> {
   }
 
   Widget desc() {
-    return textFieldStyle2(
-      context,
+    return AppTextField(
+      variant: AppTextFieldVariant.filled,
       controller: descController,
       focusNode: descFocusNode,
-      hintText: S.of(context).descO,
+      hint: S.of(context).descO,
       boxShadow: _noShadow,
       onEditingComplete: () {
         FocusScope.of(context).requestFocus(addressFocusNode);

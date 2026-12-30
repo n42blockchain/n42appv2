@@ -37,11 +37,11 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
             ),
           ),
           SizedBox(height: AppSpacing.space4),
-          textFieldStyle2(
-            context,
+          AppTextField(
+            variant: AppTextFieldVariant.filled,
             controller: toCtrl,
             focusNode: toNode,
-            hintText: S.of(context).g_key_155,
+            hint: S.of(context).g_key_155,
             onEditingComplete: () {
               FocusScope.of(context).requestFocus(valueNode);
               toAddressCheck(toCtrl.text.trim());
@@ -50,12 +50,20 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
             height: 85.0,
             errorMessage: toError,
             bgColor: AppColorTokens.of(context).bgSurface,
-            rightWidget3: buildSendIconBtn(context, Icons.qr_code_scanner),
-            rightOnTap3: scanQR,
-            rightWidget1: buildSendIconBtn(context, Icons.paste_outlined),
-            rightOnTap1: pasteAddress,
-            rightWidget2: buildSendIconBtn(context, Icons.menu_book_outlined),
-            rightOnTap2: showAddressPicker,
+            actions: [
+              AppFieldAction(
+                child: buildSendIconBtn(context, Icons.qr_code_scanner),
+                onTap: scanQR,
+              ),
+              AppFieldAction(
+                child: buildSendIconBtn(context, Icons.paste_outlined),
+                onTap: pasteAddress,
+              ),
+              AppFieldAction(
+                child: buildSendIconBtn(context, Icons.menu_book_outlined),
+                onTap: showAddressPicker,
+              ),
+            ],
           ),
         ],
       ),
@@ -112,11 +120,11 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                textFieldStyle2(
-                  context,
+                AppTextField(
+                  variant: AppTextFieldVariant.filled,
                   controller: valueCtrl,
                   focusNode: valueNode,
-                  hintText: S.of(context).g_key_44,
+                  hint: S.of(context).g_key_44,
                   hintStyle: AppTypography.displayLg.copyWith(
                     color: AppColorTokens.resolve(
                       context,
@@ -143,26 +151,30 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
                   messageMargin: EdgeInsets.symmetric(
                     horizontal: AppSpacing.space8,
                   ),
-                  rightWidget1: Container(
-                    margin: EdgeInsets.only(left: AppSpacing.space2),
-                    height: 30.0,
-                    padding: EdgeInsets.symmetric(horizontal: 10.0),
-                    decoration: BoxDecoration(
-                      color: AppColorTokens.of(context).brandFill,
-                      borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      S.of(context).g_key_197,
-                      style: AppTypography.bodySm.copyWith(
-                        color: AppColorTokens.resolve(
-                          context,
-                          AppThemeKeys.mainWhiteColor.name,
+                  actions: [
+                    AppFieldAction(
+                      child: Container(
+                        margin: EdgeInsets.only(left: AppSpacing.space2),
+                        height: 30.0,
+                        padding: EdgeInsets.symmetric(horizontal: 10.0),
+                        decoration: BoxDecoration(
+                          color: AppColorTokens.of(context).brandFill,
+                          borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          S.of(context).g_key_197,
+                          style: AppTypography.bodySm.copyWith(
+                            color: AppColorTokens.resolve(
+                              context,
+                              AppThemeKeys.mainWhiteColor.name,
+                            ),
+                          ),
                         ),
                       ),
+                      onTap: maxTag,
                     ),
-                  ),
-                  rightOnTap1: maxTag,
+                  ],
                 ),
                 Divider(height: 0.5, indent: 10.0, endIndent: 10.0),
                 buildOwnerAddress(),
@@ -213,11 +225,11 @@ mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
             ),
           ),
           SizedBox(height: AppSpacing.space4),
-          textFieldStyle2(
-            context,
+          AppTextField(
+            variant: AppTextFieldVariant.filled,
             controller: memoCtrl,
             focusNode: memoNode,
-            hintText: S.of(context).g_key_send_memo_hint,
+            hint: S.of(context).g_key_send_memo_hint,
             onEditingComplete: () => FocusScope.of(context).unfocus(),
             maxLines: 2,
             height: 60.0,

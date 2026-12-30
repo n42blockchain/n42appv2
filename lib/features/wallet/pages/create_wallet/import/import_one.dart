@@ -220,23 +220,19 @@ class _ImportOneState extends ConsumerState<ImportOne>
                           color: AppColorTokens.of(context).bgSurface,
                           borderRadius: AppRadius.brSm,
                         ),
-                        child: TextField(
+                        child: AppTextField(
+                          variant: AppTextFieldVariant.flat,
+                          hint: S.of(context).g_key_wallet_m21,
+                          isCollapsed: true,
+                          contentPadding: EdgeInsets.symmetric(
+                            vertical: AppSpacing.space2,
+                          ),
                           style: AppTypography.headline.copyWith(
                             color: AppColorTokens.of(context).brand,
                           ),
                           controller: inputEditingController,
                           textInputAction: TextInputAction.done,
                           keyboardType: TextInputType.text,
-                          decoration: InputDecoration(
-                            hintText: S.of(context).g_key_wallet_m21,
-                            border: InputBorder.none,
-                            errorBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            isCollapsed: true,
-                            contentPadding: EdgeInsets.symmetric(
-                              vertical: AppSpacing.space2,
-                            ),
-                          ),
                           maxLines: 8,
                           onChanged: checkInput,
                           onEditingComplete: () =>

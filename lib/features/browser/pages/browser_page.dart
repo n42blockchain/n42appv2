@@ -13,7 +13,6 @@ import 'package:n42_wallet/features/wallet_connect/pages/wallet_connect_sheet.da
 import 'package:n42_wallet/shared/utils/wallet_connect_uri.dart';
 import 'package:n42_wallet/features/wallet_connect/presentation/providers/wallet_connect_providers.dart';
 import 'package:n42_wallet/features/wallet_connect/provider/wallet_connect_provider.dart';
-import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 
 import 'dart:async';

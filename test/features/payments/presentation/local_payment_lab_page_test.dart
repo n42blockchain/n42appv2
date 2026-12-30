@@ -36,6 +36,8 @@ http.Response receipt(http.Request request) => http.Response(
 );
 
 Finder key(String name) => find.byKey(ValueKey('lab_$name'));
+Finder field(String name) =>
+    find.descendant(of: key(name), matching: find.byType(TextField));
 
 Future<void> reveal(WidgetTester tester, Finder finder) async {
   if (finder.evaluate().isEmpty) {
@@ -107,7 +109,7 @@ Future<LocalPaymentClient> open(
 
 Future<void> activate(WidgetTester tester) async {
   await reveal(tester, key('token'));
-  expect(tester.widget<TextField>(key('token')).controller!.text, isEmpty);
+  expect(tester.widget<TextField>(field('token')).controller!.text, isEmpty);
   await enter(tester, 'token', tokenA);
   await tap(tester, 'activate');
   await enter(tester, 'asset', 'test-usdc');
@@ -132,7 +134,7 @@ void main() {
       await tap(tester, 'transfer');
       expect(requests.where((r) => r.method == 'POST'), hasLength(1));
       expect(tester.widget<FilledButton>(key('transfer')).onPressed, isNull);
-      expect(tester.widget<TextField>(key('amount')).enabled, isFalse);
+      expect(tester.widget<TextField>(field('amount')).enabled, isFalse);
       final transfer = requests.single;
       expect(transfer.headers['Authorization'], 'Bearer $tokenA');
       expect(jsonDecode(transfer.body), {
@@ -359,7 +361,7 @@ void main() {
       await tap(tester, 'transfer');
       await tester.pumpAndSettle();
       await reveal(tester, key('amount'));
-      expect(tester.widget<TextField>(key('amount')).enabled, isFalse);
+      expect(tester.widget<TextField>(field('amount')).enabled, isFalse);
       await tap(tester, 'recover');
       await tester.pumpAndSettle();
       expect(requests.where((r) => r.method == 'POST'), hasLength(1));
@@ -414,7 +416,7 @@ void main() {
       await tap(tester, 'recover');
       await tester.pumpAndSettle();
       await reveal(tester, key('recipient'));
-      expect(tester.widget<TextField>(key('recipient')).enabled, isFalse);
+      expect(tester.widget<TextField>(field('recipient')).enabled, isFalse);
       await tap(tester, 'transfer');
       await tester.pumpAndSettle();
       expect(posts, hasLength(2));
@@ -478,8 +480,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       await reveal(tester, key('amount'));
-      expect(tester.widget<TextField>(key('amount')).controller!.text, '25');
-      expect(tester.widget<TextField>(key('amount')).enabled, isFalse);
+      expect(tester.widget<TextField>(field('amount')).controller!.text, '25');
+      expect(tester.widget<TextField>(field('amount')).enabled, isFalse);
       await tap(tester, 'recover');
       await tester.pumpAndSettle();
       expect(checks, hasLength(2));
@@ -506,8 +508,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(requests, 1);
     await reveal(tester, key('amount'));
-    expect(tester.widget<TextField>(key('amount')).enabled, isFalse);
-    expect(tester.widget<TextField>(key('amount')).controller!.text, '25');
+    expect(tester.widget<TextField>(field('amount')).enabled, isFalse);
+    expect(tester.widget<TextField>(field('amount')).controller!.text, '25');
   });
   testWidgets('page recreation recovers original durable key and parameters', (
     tester,
@@ -532,8 +534,8 @@ void main() {
     await tap(tester, 'activate');
     await tester.pumpAndSettle();
     await reveal(tester, key('recipient'));
-    expect(tester.widget<TextField>(key('recipient')).controller!.text, 'b');
-    expect(tester.widget<TextField>(key('recipient')).enabled, isFalse);
+    expect(tester.widget<TextField>(field('recipient')).controller!.text, 'b');
+    expect(tester.widget<TextField>(field('recipient')).enabled, isFalse);
     await tap(tester, 'transfer');
     await tester.pumpAndSettle();
     expect(posts, hasLength(2));

@@ -129,7 +129,14 @@ class SwapAstPayWidget extends ConsumerWidget {
       child: Row(
         children: [
           Expanded(
-            child: TextField(
+            child: AppTextField(
+              variant: AppTextFieldVariant.flat,
+              hint: S.of(context).g_key_44,
+              hintStyle: AppTypography.displayLg.copyWith(
+                color: AppColorTokens.of(context).textTertiary,
+              ),
+              isCollapsed: true,
+              contentPadding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
               style: AppTypography.displayLg.copyWith(
                 color: AppColorTokens.of(context).textPrimary,
               ),
@@ -138,24 +145,6 @@ class SwapAstPayWidget extends ConsumerWidget {
               textInputAction: TextInputAction.next,
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
-              ),
-              decoration: InputDecoration(
-                hintText: S.of(context).g_key_44,
-                hintStyle: AppTypography.displayLg.copyWith(
-                  color: AppColorTokens.of(context).textTertiary,
-                ),
-                // Clear every state: the global theme installs underline
-                // borders that otherwise leak into these borderless fields.
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                disabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                errorBorder: InputBorder.none,
-                focusedErrorBorder: InputBorder.none,
-                isCollapsed: true,
-                contentPadding: EdgeInsets.symmetric(
-                  vertical: AppSpacing.space2,
-                ),
               ),
               maxLines: 1,
               onChanged: onPayChanged,

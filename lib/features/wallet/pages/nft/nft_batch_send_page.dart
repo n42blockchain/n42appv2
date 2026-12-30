@@ -206,28 +206,28 @@ class _NftBatchSendPageState extends State<NftBatchSendPage> {
   }
 
   Widget _buildAddressField(AppColorTokens tokens) {
-    return TextFormField(
+    return AppTextField(
+      variant: AppTextFieldVariant.standard,
+      borderRadius: AppRadius.brSm,
+      label: S.of(context).g_key_38,
+      hint: S.of(context).g_key_41,
+      suffix: IconButton(
+        tooltip: S.of(context).g_key_166,
+        icon: Icon(Icons.paste, color: tokens.brand),
+        onPressed: _sending || _allSucceeded
+            ? null
+            : () async {
+                final data = await Clipboard.getData(Clipboard.kTextPlain);
+                if (!mounted) return;
+                final text = data?.text?.trim();
+                if (text != null && text.isNotEmpty) {
+                  _addressCtrl.text = text;
+                }
+              },
+      ),
+      filled: false,
       controller: _addressCtrl,
       enabled: !_sending && !_allSucceeded,
-      decoration: InputDecoration(
-        labelText: S.of(context).g_key_38,
-        hintText: S.of(context).g_key_41,
-        suffixIcon: IconButton(
-          tooltip: S.of(context).g_key_166,
-          icon: Icon(Icons.paste, color: tokens.brand),
-          onPressed: _sending || _allSucceeded
-              ? null
-              : () async {
-                  final data = await Clipboard.getData(Clipboard.kTextPlain);
-                  if (!mounted) return;
-                  final text = data?.text?.trim();
-                  if (text != null && text.isNotEmpty) {
-                    _addressCtrl.text = text;
-                  }
-                },
-        ),
-        border: OutlineInputBorder(borderRadius: AppRadius.brSm),
-      ),
       style: AppTypography.bodySm.copyWith(color: tokens.textPrimary),
       validator: (value) {
         if (value == null || value.trim().isEmpty) {

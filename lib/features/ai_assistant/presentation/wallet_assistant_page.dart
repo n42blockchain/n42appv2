@@ -333,7 +333,17 @@ class _Composer extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: TextField(
+            child: AppTextField(
+              variant: AppTextFieldVariant.standard,
+              borderRadius: BorderRadius.circular(8),
+              hint: S.of(context).g_ui_assistant_hint,
+              hintStyle: AppTypography.body.copyWith(color: c.textTertiary),
+              filled: true,
+              bgColor: c.bgSurface,
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.space6,
+                vertical: AppSpacing.space4,
+              ),
               controller: controller,
               enabled: !loading,
               minLines: 1,
@@ -341,28 +351,6 @@ class _Composer extends StatelessWidget {
               textInputAction: TextInputAction.send,
               onSubmitted: onSubmitted,
               style: AppTypography.body.copyWith(color: c.textPrimary),
-              decoration: InputDecoration(
-                hintText: S.of(context).g_ui_assistant_hint,
-                hintStyle: AppTypography.body.copyWith(color: c.textTertiary),
-                filled: true,
-                fillColor: c.bgSurface,
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: AppSpacing.space6,
-                  vertical: AppSpacing.space4,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: c.border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: c.border),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: c.brand),
-                ),
-              ),
             ),
           ),
           SizedBox(width: AppSpacing.space4),

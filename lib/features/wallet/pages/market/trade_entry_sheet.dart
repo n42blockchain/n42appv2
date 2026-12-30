@@ -420,7 +420,32 @@ class _NumField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
+    return AppTextField(
+      variant: AppTextFieldVariant.flat,
+      label: label,
+      labelStyle: AppTypography.caption.copyWith(
+        color: subColor,
+        fontWeight: FontWeight.w400,
+      ),
+      hint: hint,
+      hintStyle: AppTypography.caption.copyWith(
+        color: subColor.withAlpha(100),
+        fontWeight: FontWeight.w400,
+      ),
+      helperText: helperText,
+      helperMaxLines: 2,
+      helperStyle: AppTypography.captionSm.copyWith(
+        color: subColor,
+        fontWeight: FontWeight.w400,
+      ),
+      borderRadius: AppRadius.brMd,
+      filled: true,
+      bgColor: AppColorTokens.of(context).bgBase,
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space4,
+        vertical: AppSpacing.space2,
+      ),
+      errorStyle: AppTypography.captionSm.copyWith(fontWeight: FontWeight.w400),
       controller: controller,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: const [BoundedDecimalInputFormatter()],
@@ -429,37 +454,6 @@ class _NumField extends StatelessWidget {
         fontWeight: FontWeight.w400,
       ),
       validator: validator,
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: AppTypography.caption.copyWith(
-          color: subColor,
-          fontWeight: FontWeight.w400,
-        ),
-        hintText: hint,
-        hintStyle: AppTypography.caption.copyWith(
-          color: subColor.withAlpha(100),
-          fontWeight: FontWeight.w400,
-        ),
-        helperText: helperText,
-        helperMaxLines: 2,
-        helperStyle: AppTypography.captionSm.copyWith(
-          color: subColor,
-          fontWeight: FontWeight.w400,
-        ),
-        filled: true,
-        fillColor: AppColorTokens.of(context).bgBase,
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space4,
-          vertical: AppSpacing.space2,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: AppRadius.brMd,
-          borderSide: BorderSide.none,
-        ),
-        errorStyle: AppTypography.captionSm.copyWith(
-          fontWeight: FontWeight.w400,
-        ),
-      ),
     );
   }
 }

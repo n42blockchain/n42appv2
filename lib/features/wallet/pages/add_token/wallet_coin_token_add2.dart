@@ -260,7 +260,15 @@ class _WalletCoinTokenAdd2State extends ConsumerState<WalletCoinTokenAdd2> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
-            child: TextField(
+            child: AppTextField(
+              variant: AppTextFieldVariant.flat,
+              contentPadding: EdgeInsets.symmetric(vertical: _sw(26.0)),
+              isCollapsed: true,
+              hint: S.of(context).g_key_163,
+              hintStyle: AppTypography.headline.copyWith(
+                color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
+                fontWeight: FontWeight.w400,
+              ),
               controller: inputEditingController,
               style: AppTypography.headline.copyWith(
                 color: _themeColor(AppThemeKeys.mainTextColor),
@@ -268,18 +276,6 @@ class _WalletCoinTokenAdd2State extends ConsumerState<WalletCoinTokenAdd2> {
               ),
               textInputAction: TextInputAction.search,
               keyboardType: TextInputType.text,
-              decoration: InputDecoration(
-                contentPadding: EdgeInsets.symmetric(vertical: _sw(26.0)),
-                isCollapsed: true,
-                hintText: S.of(context).g_key_163,
-                hintStyle: AppTypography.headline.copyWith(
-                  color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
-                  fontWeight: FontWeight.w400,
-                ),
-                border: InputBorder.none,
-                errorBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-              ),
               onSubmitted: (_) => seachCoin(),
             ),
           ),
