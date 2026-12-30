@@ -33,6 +33,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('tx_submit'), findsOneWidget);
     expect(find.textContaining('chat_sync'), findsOneWidget);
+    final exportWallet = find.byIcon(Icons.download_outlined).first;
+    await tester.ensureVisible(exportWallet);
+    await tester.tap(exportWallet);
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.tap(find.byType(TextButton).last);
+    await tester.pumpAndSettle();
+    expect(metrics.enabled, isTrue);
+    expect(metrics.snapshot, isNotEmpty);
+    expect(ChatQuality.enabled, isTrue);
     await tester.ensureVisible(switches.first);
     await tester.tap(switches.first);
     await tester.pumpAndSettle();

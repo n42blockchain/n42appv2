@@ -60,12 +60,13 @@ class _LocalDiagnosticsState extends State<LocalDiagnostics> {
         bytes: const Utf8Encoder().convert(jsonEncode(report)),
       );
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         messenger.showSnackBar(
           SnackBar(
             content: Text(zh ? '统计文件保存失败' : 'Report could not be saved'),
           ),
         );
+      }
     }
   }
 
