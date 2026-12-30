@@ -2271,6 +2271,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "Žádná aktivní peněženka",
     ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "Body mimo blockchain",
+    ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage("Odkazy"),
     "g_key_loyalty_rewards": MessageLookupByLibrary.simpleMessage("Odměny"),
     "g_key_loyalty_tasks": MessageLookupByLibrary.simpleMessage("Úkoly"),

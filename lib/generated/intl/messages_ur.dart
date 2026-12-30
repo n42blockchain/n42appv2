@@ -2272,6 +2272,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "کوئی فعال والیٹ نہیں",
     ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "آف چین پوائنٹس",
+    ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage("دعوتیں"),
     "g_key_loyalty_rewards": MessageLookupByLibrary.simpleMessage("انعامات"),
     "g_key_loyalty_tasks": MessageLookupByLibrary.simpleMessage("کام"),

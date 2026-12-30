@@ -2315,6 +2315,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "Активный кошелёк отсутствует",
     ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "Внеблокчейновые баллы",
+    ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage("Рефералы"),
     "g_key_loyalty_rewards": MessageLookupByLibrary.simpleMessage("Награды"),
     "g_key_loyalty_tasks": MessageLookupByLibrary.simpleMessage("Задания"),

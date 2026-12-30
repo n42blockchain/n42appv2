@@ -2237,6 +2237,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "Không có ví đang hoạt động",
     ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "Điểm ngoài chuỗi",
+    ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage(
       "Giới thiệu",
     ),

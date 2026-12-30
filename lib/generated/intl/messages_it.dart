@@ -2317,6 +2317,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "Nessun wallet attivo",
     ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "Punti off-chain",
+    ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage("Rinvii"),
     "g_key_loyalty_rewards": MessageLookupByLibrary.simpleMessage("Ricompense"),
     "g_key_loyalty_tasks": MessageLookupByLibrary.simpleMessage("Compiti"),

@@ -2185,6 +2185,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "لا توجد محفظة نشطة",
     ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "نقاط خارج السلسلة",
+    ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage("الإحالات"),
     "g_key_loyalty_rewards": MessageLookupByLibrary.simpleMessage("المكافآت"),
     "g_key_loyalty_tasks": MessageLookupByLibrary.simpleMessage("المهام"),

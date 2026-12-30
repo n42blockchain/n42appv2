@@ -2253,6 +2253,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "Etkin cüzdan yok",
     ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "Zincir dışı puanlar",
+    ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage("İlanlar"),
     "g_key_loyalty_rewards": MessageLookupByLibrary.simpleMessage("Ödüller"),
     "g_key_loyalty_tasks": MessageLookupByLibrary.simpleMessage("Görevler"),

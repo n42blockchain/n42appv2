@@ -2351,6 +2351,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "సక్రియమైన వాలెట్ లేదు",
     ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "ఆఫ్‌చైన్ పాయింట్లు",
+    ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage("రిఫరల్స్"),
     "g_key_loyalty_rewards": MessageLookupByLibrary.simpleMessage("బహుమతులు"),
     "g_key_loyalty_tasks": MessageLookupByLibrary.simpleMessage("పనులు"),

@@ -2315,6 +2315,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "Hakuna pochi inayotumika",
     ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "Pointi nje ya mnyororo",
+    ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage("Mialiko"),
     "g_key_loyalty_rewards": MessageLookupByLibrary.simpleMessage("Zawadi"),
     "g_key_loyalty_tasks": MessageLookupByLibrary.simpleMessage("Kazi"),

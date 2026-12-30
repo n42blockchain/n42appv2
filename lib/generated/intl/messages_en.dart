@@ -2203,6 +2203,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "No active wallet",
     ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "Off-chain points",
+    ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage("Referrals"),
     "g_key_loyalty_rewards": MessageLookupByLibrary.simpleMessage("Rewards"),
     "g_key_loyalty_tasks": MessageLookupByLibrary.simpleMessage("Tasks"),

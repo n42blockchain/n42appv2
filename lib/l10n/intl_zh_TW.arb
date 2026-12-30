@@ -1474,6 +1474,7 @@
   "g_key_airdrop_discover": "發現",
   "g_key_airdrop_sources": "來源",
   "g_key_airdrop_distribute": "分發",
+  "g_key_loyalty_offchain": "鏈下積分",
   "g_key_loyalty_title": "積分",
   "g_key_loyalty_available_points": "可用積分",
   "g_key_loyalty_tasks": "任務",

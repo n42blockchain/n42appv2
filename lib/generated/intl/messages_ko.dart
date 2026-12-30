@@ -1774,6 +1774,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "사용 가능한 작업이 없습니다",
     ),
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage("활성 지갑 없음"),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage("오프체인 포인트"),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage("추천"),
     "g_key_loyalty_rewards": MessageLookupByLibrary.simpleMessage("보상"),
     "g_key_loyalty_tasks": MessageLookupByLibrary.simpleMessage("작업"),

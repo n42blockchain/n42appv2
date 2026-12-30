@@ -1833,6 +1833,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "アクティブなウォレットがありません",
     ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "オフチェーンポイント",
+    ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage("紹介"),
     "g_key_loyalty_rewards": MessageLookupByLibrary.simpleMessage("報酬"),
     "g_key_loyalty_tasks": MessageLookupByLibrary.simpleMessage("タスク"),

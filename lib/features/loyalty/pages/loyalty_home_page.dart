@@ -1,11 +1,14 @@
 // Copyright 2021-2026 N42 Inc. All rights reserved.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart';
 import 'package:n42_wallet/features/loyalty/loyalty_wallet_address.dart';
+import 'package:n42_wallet/features/wallet/n42_wallet_bridge.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/component/pages/setting_share.dart';
@@ -13,8 +16,12 @@ import 'package:n42_wallet/features/loyalty/models/loyalty_models.dart';
 import 'package:n42_wallet/features/loyalty/services/loyalty_service.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
+const _offchain = bool.fromEnvironment('LOYALTY_OFFCHAIN', defaultValue: true);
+
 void openLoyaltyWalletPage(BuildContext context, WidgetRef ref) {
-  final owner = ref.read(currentUserProvider)?.uuid;
+  final owner =
+      ref.read(currentUserProvider)?.uuid ??
+      (_offchain ? ref.read(wapBridgeProvider).userUUID : null);
   Navigator.push(
     context,
     MaterialPageRoute<void>(
@@ -33,13 +40,26 @@ class LoyaltyWalletPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider);
     final wallet = ref.watch(wapBridgeProvider);
+    final offchain = service?.offchain ?? _offchain;
+    final currentOwner = user?.uuid ?? (offchain ? wallet.userUUID : null);
     var address = '';
     if (ownerUuid?.isNotEmpty == true &&
-        user?.uuid == ownerUuid &&
+        currentOwner == ownerUuid &&
         wallet.walletDataOwnerUuid == ownerUuid) {
       // A previous wallet's list can remain visible during a rebuild.
       if (wallet.hasCurrentCoinModels) {
-        address = selectLoyaltyWalletAddress(wallet.coinList);
+        // The personal-sign bridge uses the first native ETH model.
+        address = selectLoyaltyWalletAddress(
+          offchain
+              ? wallet.coinModels
+                    .where(
+                      (coin) =>
+                          coin.coin['coinType'] == 'ETH' &&
+                          coin.coin['isContract'] != true,
+                    )
+                    .take(1)
+              : wallet.coinList,
+        );
       }
     }
     return LoyaltyHomePage(walletAddress: address, service: service);
@@ -57,7 +77,8 @@ class LoyaltyHomePage extends StatefulWidget {
 }
 
 class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
-  late final LoyaltyService _service = widget.service ?? LoyaltyService();
+  late final LoyaltyService _service =
+      widget.service ?? LoyaltyService(offchain: _offchain);
   late final bool _ownsService = widget.service == null;
   LoyaltySnapshot? _snapshot;
   CompleteMetric Function(ProductMetric)? _baseline;
@@ -78,6 +99,7 @@ class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
     super.didUpdateWidget(oldWidget);
     if (widget.walletAddress != oldWidget.walletAddress) {
       _walletGeneration++;
+      unawaited(_service.logout());
       _checkingIn = false;
       _baseline = null;
       _snapshot = null;
@@ -106,6 +128,10 @@ class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
       _loading = true;
       _error = null;
     });
+    if (!_service.signedIn) {
+      setState(() => _loading = false);
+      return;
+    }
     final capture = LocalAnalytics.instance.capture();
     final previous = _snapshot;
     final finish = _baseline?.call(ProductMetric.rewardRedeem);
@@ -161,6 +187,57 @@ class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
     return outcome;
   }
 
+  Future<void> _login() async {
+    if (_loading || _service.signedIn) return;
+    final generation = _walletGeneration;
+    final address = widget.walletAddress.toLowerCase();
+    bool current() => mounted && generation == _walletGeneration;
+    setState(() {
+      _error = null;
+      _loading = true;
+    });
+    try {
+      await _service.signIn(address, (message) async {
+        if (!current()) return null;
+        final s = S.of(context);
+        final approved = await showDialog<bool>(
+          context: context,
+          builder: (dialog) => AlertDialog(
+            title: Text(s.g_key_loyalty_offchain),
+            content: SingleChildScrollView(child: SelectableText(message)),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialog, false),
+                child: Text(s.g_key_79),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialog, true),
+                child: Text(s.g_key_msgsign_btn),
+              ),
+            ],
+          ),
+        );
+        if (!current() || approved != true) return null;
+        final bridge = N42WalletBridge();
+        if (bridge.walletAddress?.toLowerCase() != address) {
+          throw StateError('wallet changed');
+        }
+        final signature = await bridge.signMessage(message);
+        if (!current()) return null;
+        if (signature == null ||
+            bridge.walletAddress?.toLowerCase() != address) {
+          throw StateError('signing unavailable');
+        }
+        return signature;
+      });
+      if (current() && _service.signedIn) await _load();
+    } catch (_) {
+      if (current()) setState(() => _error = S.current.g_ui3_idhub_sign_failed);
+    } finally {
+      if (current()) setState(() => _loading = false);
+    }
+  }
+
   Future<void> _checkIn() async {
     if (_checkingIn || _snapshot?.checkedInToday == true) return;
     final generation = _walletGeneration;
@@ -206,12 +283,16 @@ class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
       length: 5,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(S.of(context).g_key_loyalty_title),
+          title: Text(
+            _service.offchain
+                ? S.of(context).g_key_loyalty_offchain
+                : S.of(context).g_key_loyalty_title,
+          ),
           actions: [
             IconButton(
               tooltip: MaterialLocalizations.of(context)
                   .refreshIndicatorSemanticLabel,
-              onPressed: _loading ? null : _load,
+              onPressed: _loading || !_service.signedIn ? null : _load,
               icon: const Icon(Icons.refresh_rounded),
             ),
           ],
@@ -224,6 +305,30 @@ class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
   Widget _buildBody() {
     if (_loading && _snapshot == null) {
       return const _LoyaltySkeleton();
+    }
+    if (!_service.signedIn && widget.walletAddress.isNotEmpty) {
+      final s = S.of(context);
+      return Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            children: [
+              Text(
+                s.g_key_loyalty_offchain,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 12),
+              SelectableText(widget.walletAddress, textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              if (_error != null) Text(s.g_ui3_idhub_sign_failed),
+              FilledButton(
+                onPressed: _loading ? null : _login,
+                child: Text(s.g_ui3_idhub_sign_in),
+              ),
+            ],
+          ),
+        ),
+      );
     }
     if (_snapshot == null) {
       return _LoyaltyStatusView(

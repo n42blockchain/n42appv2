@@ -2391,6 +2391,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "செயல்பாட்டில் உள்ள பணப்பை இல்லை",
     ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "பிளாக்செயினுக்கு வெளியே உள்ள புள்ளிகள்",
+    ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage(
       "அழைப்புகள்",
     ),

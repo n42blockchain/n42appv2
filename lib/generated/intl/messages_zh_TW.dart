@@ -1627,6 +1627,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_loyalty_no_rewards": MessageLookupByLibrary.simpleMessage("暫無可兌換獎勵"),
     "g_key_loyalty_no_tasks": MessageLookupByLibrary.simpleMessage("暫無可用任務"),
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage("沒有可用的錢包"),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage("鏈下積分"),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage("推薦"),
     "g_key_loyalty_rewards": MessageLookupByLibrary.simpleMessage("獎勵"),
     "g_key_loyalty_tasks": MessageLookupByLibrary.simpleMessage("任務"),

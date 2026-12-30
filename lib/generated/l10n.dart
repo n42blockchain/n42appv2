@@ -12169,6 +12169,16 @@ class S {
     );
   }
 
+  /// `Off-chain points`
+  String get g_key_loyalty_offchain {
+    return Intl.message(
+      'Off-chain points',
+      name: 'g_key_loyalty_offchain',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Points`
   String get g_key_loyalty_title {
     return Intl.message(

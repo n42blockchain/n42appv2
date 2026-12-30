@@ -2595,6 +2595,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "[# Ñö àçťìṽé ŵàĺĺéť ~~~~~~~~#]",
     ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "[# Öƒƒ-çĥåîñ þöîñţš ~~~~#]",
+    ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage(
       "[# Ŗéƒéŗŗàĺš ~~~~#]",
     ),

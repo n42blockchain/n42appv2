@@ -2273,6 +2273,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "কোনো সক্রিয় ওয়ালেট নেই",
     ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "অফ-চেইন পয়েন্ট",
+    ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage("রেফারাল"),
     "g_key_loyalty_rewards": MessageLookupByLibrary.simpleMessage("পুরস্কার"),
     "g_key_loyalty_tasks": MessageLookupByLibrary.simpleMessage("কাজ"),

@@ -22,6 +22,77 @@ void main() {
   const walletA = '0x1111111111111111111111111111111111111111';
   const walletB = '0x2222222222222222222222222222222222222222';
 
+  testWidgets('local points use signing ETH model and stop on owner change', (
+    tester,
+  ) async {
+    final user = TestCurrentUser('');
+    final wallet = _Wallet()..select(walletA);
+    wallet.coinModels.addAll([
+      ...wallet.coinList,
+      CoinModel()
+        ..coin = {'coinType': 'ETH'}
+        ..address = walletB,
+    ]);
+    final service = LoyaltyService(offchain: true);
+    addTearDown(service.dispose);
+    await tester.pumpWidget(
+      wrapForTest(
+        LoyaltyWalletPage(ownerUuid: 'alice', service: service),
+        overrides: [
+          currentUserProvider.overrideWith((ref) => user),
+          wapBridgeProvider.overrideWith((ref) => wallet),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<LoyaltyHomePage>(find.byType(LoyaltyHomePage))
+          .walletAddress,
+      walletB,
+    );
+    user.select('bob');
+    await tester.pumpAndSettle();
+    expect(find.byType(FilledButton), findsNothing);
+  });
+
+  testWidgets(
+    'offchain login waits for confirmation and cancel sends no signature',
+    (tester) async {
+      final requests = <String>[];
+      final service = LoyaltyService(
+        offchain: true,
+        client: MockClient((request) async {
+          requests.add(request.url.path);
+          return http.Response(
+            jsonEncode({
+              'data': {'nonce': 'a' * 64},
+            }),
+            200,
+          );
+        }),
+      );
+      addTearDown(service.dispose);
+      await tester.pumpWidget(
+        wrapForTest(LoyaltyHomePage(walletAddress: walletA, service: service)),
+      );
+      await tester.pumpAndSettle();
+      expect(requests, isEmpty);
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(TextButton),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(requests, ['/loyalty/v1/auth/challenge']);
+      expect(service.signedIn, false);
+    },
+  );
+
   testWidgets(
     'loyalty follows current wallet models and rejects another owner',
     (tester) async {
@@ -454,6 +525,8 @@ LoyaltySnapshot _snapshot(int points) {
 }
 
 class _Wallet extends WalletActionProvider {
+  @override
+  String get userUUID => 'alice';
   @override
   String get walletDataOwnerUuid => 'alice';
   @override

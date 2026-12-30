@@ -2315,6 +2315,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "Немає активного гаманця",
     ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "Бали поза блокчейном",
+    ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage("Реферали"),
     "g_key_loyalty_rewards": MessageLookupByLibrary.simpleMessage("Нагороди"),
     "g_key_loyalty_tasks": MessageLookupByLibrary.simpleMessage("Завдання"),

@@ -2266,6 +2266,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "Tidak ada dompet aktif",
     ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "Poin di luar blockchain",
+    ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage("Rujukan"),
     "g_key_loyalty_rewards": MessageLookupByLibrary.simpleMessage("Hadiah"),
     "g_key_loyalty_tasks": MessageLookupByLibrary.simpleMessage("Tugas"),

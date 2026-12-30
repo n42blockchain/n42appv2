@@ -2341,6 +2341,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "Aucun portefeuille actif",
     ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "Points hors chaîne",
+    ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage(
       "Invitations",
     ),
