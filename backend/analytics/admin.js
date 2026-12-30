@@ -197,10 +197,11 @@ function renderServices() {
   $("checks").replaceChildren();
   for (const [id, name, scope] of [
     ["ai", "Chat AI", "匿名请求应返回 401"],
-    ["rtc", "音视频", "Matrix 发布约定的 LiveKit 地址"],
+    ["rtc", "音视频发现", "Matrix 发布约定的 LiveKit 地址"],
+    ["rtc_auth", "LiveKit 授权", "空请求应返回 400 和 M_BAD_JSON，未测试通话"],
     ["loyalty", "钱包积分", "匿名任务查询应返回 401"],
     ["swap", "Swap", "ETH 代币列表应有有效数据"],
-    ["social", "社交认证", "需使用测试账号单独验收"],
+    ["social", "社交认证", "原生 Apple、Facebook 及网页三渠道配置，未测试登录"],
   ]) {
     const result = snapshot?.checks[id];
     const row = $("checks").insertRow();

@@ -9,6 +9,8 @@ URLS = {
     'rtc': 'https://m.si46.world/.well-known/matrix/client',
     'loyalty': 'https://api.n42.world/loyalty/v1/tasks?wallet=0x' + '0' * 40,
     'swap': 'https://api.n42.world/swap/v1/dex/tokens?chain=ETH',
+    'rtc_auth': 'https://m.si46.world/livekit/jwt/sfu/get',
+    'social': 'https://n42.world/v1/auth/n42/capabilities',
 }
 
 
@@ -17,7 +19,7 @@ def fetch(name):
     conn = http.client.HTTPSConnection(url.hostname, timeout=12)
     try:
         path = url.path + ('?' + url.query if url.query else '')
-        if name == 'ai':
+        if name in ('ai', 'rtc_auth'):
             conn.request('POST', path, b'{}', {'Content-Type': 'application/json'})
         else:
             conn.request('GET', path)
@@ -37,6 +39,15 @@ def matches(name, status, payload):
         return status == 401 and payload.get('error') == {'message': 'Authentication required'}
     if name == 'loyalty':
         return status == 401 and payload.get('code') == 1 and payload.get('message') == 'unauthorized'
+    if name == 'rtc_auth':
+        return status == 400 and payload.get('errcode') == 'M_BAD_JSON'
+    if name == 'social':
+        native = payload.get('native_oidc_providers')
+        web = payload.get('web_providers')
+        return (status == 200 and payload.get('web_oauth') is True
+                and isinstance(native, list) and isinstance(web, list)
+                and all(p in native for p in ('apple', 'facebook'))
+                and all(p in web for p in ('google', 'apple', 'facebook')))
     if name == 'rtc':
         foci = payload.get('org.matrix.msc4143.rtc_foci')
         return status == 200 and isinstance(foci, list) and any(
