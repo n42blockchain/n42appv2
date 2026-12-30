@@ -37,6 +37,8 @@ node backend/analytics/web_test.cjs
 
 ## 生产接收服务
 
+可选用[统一 Compose 部署](../README.md)，此时无需另装 systemd 服务。手工部署时，为管理服务指定同一数据库并传入 `--collector-db` 关闭文件导入。
+
 生产部署只对外提供 HTTPS POST /v1/analytics/reports。不得将管理页、调试接收器或整个本机端口转发到公网。先确认接收主机、地区、数据负责人、保留和披露范围。
 
 1. 将 backend/analytics 和 docs/plans/analytics/events.csv 按仓库相对路径安装在 /opt/n42-analytics。使用独立的 n42-analytics 系统用户、系统 Gunicorn 与 [systemd 单元](collector.service)。运行目录只读，数据库在 /var/lib/n42-analytics 下。不要复用调试数据库。
