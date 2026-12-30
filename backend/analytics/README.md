@@ -48,3 +48,11 @@ node backend/analytics/web_test.cjs
 5. 配置生效后在设置中分别开启钱包或聊天用途。每次授权重新计数，每 60 至 90 秒尝试发送新增样本，转后台尝试尾批。仅 HTTP 204 确认，临时失败在内存中保留原报告编号并退避。每格最多 100 次，质量格子每次新增至少 5 个样本才发。锁定、账户重置或跨 UTC 日停止投递，撤销会尝试中止在途请求。无法撤回已接收的报告。
 
 回退时先暂停接收，在 TLS 主机移除上报路径并停止接收进程。移除构建配置后重新发布可关闭客户端入口。
+
+### wallet2 接收节点
+
+- 正式入口为 `https://5.161.249.184/v1/analytics/reports`。构建时将此值写入受控发布配置的 `N42_ANALYTICS_URL`。应用仍需用户逐项选择。IP 变化前应先发新版并保留旧入口，避免旧版本发往已转让的地址。
+- 服务位于 `/opt/n42-wallet/current`，数据库使用 Compose 持久卷。该机使用 `sudo env DOCKER_API_VERSION=1.43 N42_CONFIG=/etc/n42-wallet N42_TAG=b338f87e0 docker-compose -f backend/compose.yaml ps`。升级时替换镜像标签。不要把管理令牌写到发布配置。
+- Nginx 使用 [wallet2.conf](ops/wallet2.conf)。端口 80 保留现有 ACME webroot。私有证书目录 `/etc/n42-wallet/acme` 挂载到 Certbot 的 /etc/letsencrypt，挑战目录 `/var/www/html/.well-known/acme-challenge` 挂载到 /web/.well-known/acme-challenge。使用 [IP 证书短周期配置](https://letsencrypt.org/2026/03/11/shorter-certs-certbot)。[定时器](ops/n42-wallet-cert.timer) 每八小时调用[续期服务](ops/n42-wallet-cert.service)，成功后校验并重载 Nginx。检查 `systemctl list-timers n42-wallet-cert.timer` 和 `journalctl -u n42-wallet-cert.service`。证书剩余时间低于 48 小时需立即排查。
+- 后台只走 SSH 隧道。在本机 8742 空闲时运行 `ssh -N -L 127.0.0.1:8742:127.0.0.1:8742 ubuntu@5.161.249.184`，然后打开 http://127.0.0.1:8742/ 。若本机调试容器占用此端口，先执行 `docker compose -f backend/compose.yaml stop dashboard`，使用完毕关闭隧道再启动本机后台。令牌仅存于节点的 /etc/n42-wallet/admin。
+- 立即停收可用后台「暂停接收」。移除公网入口只需撤下 /etc/nginx/conf.d/n42-wallet-analytics.conf 并在 nginx -t 通过后重载。回退保留报告卷，避免更改其他站点和链节点。
