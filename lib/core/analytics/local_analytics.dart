@@ -1,5 +1,9 @@
 import 'package:n42_chat/n42_chat.dart' show ChatQuality;
 
+import 'batch_scheduler.dart';
+
+typedef _Observation = ({ProductBucket? flow, Surface? page});
+
 /// Closed vocabulary. There is deliberately no arbitrary properties argument.
 enum ProductMetric {
   appReady,
@@ -32,12 +36,17 @@ final class LocalAnalytics {
   static final instance = LocalAnalytics._();
   Map<ProductBucket, int>? _counts;
   final _views = <Surface, int>{};
+  BatchScheduler<_Observation>? _queue;
+  int get pendingCount => _queue?.pending.length ?? 0;
   Surface? _last;
   Stopwatch? _background;
 
   bool get enabled => _counts != null;
   set enabled(bool value) {
     if (enabled == value) return;
+    _queue?.close();
+    _queue = value ? BatchScheduler<_Observation>(_receive) : null;
+    if (_background != null) _queue?.pause();
     _counts?.clear();
     _counts = value ? {} : null;
     _views.clear();
@@ -58,20 +67,50 @@ final class LocalAnalytics {
     pause();
   }
 
-  void pause() => _background ??= Stopwatch()..start();
+  void pause() {
+    _background ??= Stopwatch()..start();
+    _queue?.pause();
+  }
 
   void resume() {
     if ((_background?.elapsed.inMinutes ?? 0) >= 30) reset();
     _background = null;
+    _queue?.resume();
   }
 
-  Map<ProductBucket, int> get snapshot => Map.unmodifiable(_counts ?? {});
-  Map<Surface, int> get views => Map.unmodifiable(_views);
+  // The only receiver is this in-process aggregate. Preview pending samples
+  // without forcing delivery or incrementing the committed counts twice.
+  bool _receive(List<Sample<_Observation>> batch) {
+    final counts = _counts;
+    if (counts == null) return false;
+    for (final entry in batch) {
+      final value = entry.value;
+      if (value.flow case final bucket?) _increment(counts, bucket);
+      if (value.page case final surface?) _increment(_views, surface);
+    }
+    return true;
+  }
+
+  Map<ProductBucket, int> get snapshot {
+    final counts = {...?_counts};
+    for (final value in _queue?.pending ?? const <_Observation>[]) {
+      if (value.flow case final bucket?) _increment(counts, bucket);
+    }
+    return Map.unmodifiable(counts);
+  }
+
+  Map<Surface, int> get views {
+    final views = {..._views};
+    for (final value in _queue?.pending ?? const <_Observation>[]) {
+      if (value.page case final surface?) _increment(views, surface);
+    }
+    return Map.unmodifiable(views);
+  }
 
   void view(Surface? surface) {
     if (!enabled || surface == _last) return;
     _last = surface;
-    if (surface != null) _increment(_views, surface);
+    if (surface != null) _queue?.add((flow: null, page: surface));
   }
 
   static void _increment<T>(Map<T, int> counts, T key) {
@@ -104,7 +143,7 @@ final class LocalAnalytics {
         < 30000 => Latency.lt30s,
         _ => Latency.longer,
       };
-      _increment(counts, (metric, result, bucket));
+      _queue?.add((flow: (metric, result, bucket), page: null));
     };
   }
 }

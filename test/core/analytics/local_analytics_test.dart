@@ -67,6 +67,25 @@ void main() {
     );
   });
 
+  test('local preview includes queued rows once and drains on pause', () {
+    metrics.enabled = true;
+    metrics.view(Surface.market);
+    metrics.start(ProductMetric.txSign)(ProductResult.success);
+    expect(metrics.pendingCount, 2);
+    expect(metrics.views[Surface.market], 1);
+    expect(metrics.snapshot.values.single, 1);
+    metrics.pause();
+    metrics.pause();
+    expect(metrics.pendingCount, 0);
+    expect(metrics.views[Surface.market], 1);
+    expect(metrics.snapshot.values.single, 1);
+    metrics.resume();
+    metrics.view(Surface.wallet);
+    metrics.reset();
+    expect(metrics.pendingCount, 0);
+    expect(metrics.views, isEmpty);
+  });
+
   test('native analytics collection disabled before Dart runs', () {
     final plist = File('ios/Runner/Info.plist').readAsStringSync();
     final manifest = File('android/app/src/main/AndroidManifest.xml')
