@@ -2,12 +2,49 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:n42_wallet/core/analytics/local_analytics.dart';
+import 'package:n42_wallet/core/providers/core_providers.dart';
+import 'package:n42_wallet/features/loyalty/loyalty_wallet_address.dart';
+import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/component/pages/setting_share.dart';
 import 'package:n42_wallet/features/loyalty/models/loyalty_models.dart';
 import 'package:n42_wallet/features/loyalty/services/loyalty_service.dart';
 import 'package:n42_wallet/generated/l10n.dart';
+
+void openLoyaltyWalletPage(BuildContext context, WidgetRef ref) {
+  final owner = ref.read(currentUserProvider)?.uuid;
+  Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) => LoyaltyWalletPage(ownerUuid: owner),
+    ),
+  );
+}
+
+class LoyaltyWalletPage extends ConsumerWidget {
+  const LoyaltyWalletPage({super.key, required this.ownerUuid, this.service});
+
+  final String? ownerUuid;
+  final LoyaltyService? service;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(currentUserProvider);
+    final wallet = ref.watch(wapBridgeProvider);
+    var address = '';
+    if (ownerUuid?.isNotEmpty == true &&
+        user?.uuid == ownerUuid &&
+        wallet.walletDataOwnerUuid == ownerUuid) {
+      // A previous wallet's list can remain visible during a rebuild.
+      if (wallet.hasCurrentCoinModels) {
+        address = selectLoyaltyWalletAddress(wallet.coinList);
+      }
+    }
+    return LoyaltyHomePage(walletAddress: address, service: service);
+  }
+}
 
 class LoyaltyHomePage extends StatefulWidget {
   const LoyaltyHomePage({super.key, required this.walletAddress, this.service});
@@ -25,6 +62,7 @@ class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
   LoyaltySnapshot? _snapshot;
   CompleteMetric Function(ProductMetric)? _baseline;
   int _loadGeneration = 0;
+  int _walletGeneration = 0;
   bool _loading = true;
   bool _checkingIn = false;
   String? _error;
@@ -39,6 +77,8 @@ class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
   void didUpdateWidget(LoyaltyHomePage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.walletAddress != oldWidget.walletAddress) {
+      _walletGeneration++;
+      _checkingIn = false;
       _baseline = null;
       _snapshot = null;
       _load();
@@ -123,10 +163,11 @@ class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
 
   Future<void> _checkIn() async {
     if (_checkingIn || _snapshot?.checkedInToday == true) return;
+    final generation = _walletGeneration;
     setState(() => _checkingIn = true);
     try {
       final result = await _service.checkIn(widget.walletAddress);
-      if (!mounted) return;
+      if (!mounted || generation != _walletGeneration) return;
       final tx = result.transactionHash;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -144,7 +185,7 @@ class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
       );
       await _load();
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || generation != _walletGeneration) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -153,7 +194,9 @@ class _LoyaltyHomePageState extends State<LoyaltyHomePage> {
         ),
       );
     } finally {
-      if (mounted) setState(() => _checkingIn = false);
+      if (mounted && generation == _walletGeneration) {
+        setState(() => _checkingIn = false);
+      }
     }
   }
 

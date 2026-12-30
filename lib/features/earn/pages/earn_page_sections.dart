@@ -106,10 +106,7 @@ mixin EarnPageSectionsMixin
                 icon: Icons.workspace_premium_outlined,
                 title: s.g_key_loyalty_title,
                 subtitle: Text(s.g_key_earn_daily_bonus, style: note),
-                onTap: () => _open(
-                  context,
-                  LoyaltyHomePage(walletAddress: walletAddress),
-                ),
+                onTap: () => openLoyaltyWalletPage(context, ref),
               ),
             ],
           ),

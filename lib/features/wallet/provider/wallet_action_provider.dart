@@ -375,6 +375,9 @@ class WalletActionProvider extends ChangeNotifier
 
   bool Function()? _coinModelsOriginIsCurrent;
 
+  bool get hasCurrentCoinModels =>
+      !isDisposed && !buildwallet && _coinModelsOriginIsCurrent?.call() == true;
+
   /// Capture only a completed model build belonging to the selected wallet.
   ({List<CoinModel> models, bool Function() isCurrent})
   captureSigningCoinModels() {
