@@ -10,16 +10,13 @@ import (
 
 	"github.com/n42/n42appv2/backend/swap/db"
 	"github.com/n42/n42appv2/backend/swap/handlers"
-	"github.com/n42/n42appv2/backend/swap/monitor"
 )
 
 // ─── Commit 测试 ──────────────────────────────────────────────────────────────
 
 func newCommitRouter(store handlers.DEXStore) *gin.Engine {
 	r := gin.New()
-	// db=nil 时 Monitor.Watch 直接返回（生产安全，测试无副作用）
-	mon := monitor.New(nil, nil)
-	h := handlers.NewCommitHandler(store, mon)
+	h := handlers.NewCommitHandler(store)
 	r.POST("/v1/dex/commit", h.Commit)
 	return r
 }

@@ -46,11 +46,11 @@ func main() {
 	aggregator := services.NewAggregator(uniswap, inch, jupiter)
 
 	// ─── 监控器 ──────────────────────────────────────────────────────────
-	mon := monitor.New(database, rpcURLs)
+	go monitor.Run(context.Background(), database, rpcURLs)
 
 	// ─── HTTP 处理器 ─────────────────────────────────────────────────────
 	quoteHandler := handlers.NewQuoteHandler(aggregator, database)
-	commitHandler := handlers.NewCommitHandler(database, mon)
+	commitHandler := handlers.NewCommitHandler(database)
 	historyHandler := handlers.NewHistoryHandler(database)
 	limitHandler := handlers.NewLimitHandler(database)
 

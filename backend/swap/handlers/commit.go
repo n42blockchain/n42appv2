@@ -9,18 +9,16 @@ import (
 
 	"github.com/n42/n42appv2/backend/swap/db"
 	"github.com/n42/n42appv2/backend/swap/models"
-	"github.com/n42/n42appv2/backend/swap/monitor"
 )
 
 // CommitHandler 处理提交 txHash
 type CommitHandler struct {
-	db      DEXStore
-	monitor *monitor.Monitor
+	db DEXStore
 }
 
 // NewCommitHandler 创建 CommitHandler
-func NewCommitHandler(database DEXStore, mon *monitor.Monitor) *CommitHandler {
-	return &CommitHandler{db: database, monitor: mon}
+func NewCommitHandler(database DEXStore) *CommitHandler {
+	return &CommitHandler{db: database}
 }
 
 // Commit 处理 POST /v1/dex/commit
@@ -53,7 +51,6 @@ func (h *CommitHandler) Commit(c *gin.Context) {
 	if order.Status == 0 && order.TxHash == "" {
 		err = h.db.UpdateTxHash(req.OrderID, req.TxHash)
 		if err == nil {
-			h.monitor.Watch(req.OrderID, order.Chain, req.TxHash)
 			c.JSON(http.StatusOK, models.OK(true))
 			return
 		}

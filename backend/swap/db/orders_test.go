@@ -40,6 +40,11 @@ func TestNewOrdersAndCommitRetry(t *testing.T) {
 	if err = d.UpdateTxHash(id, "first"); err != nil {
 		t.Fatal(err)
 	}
+	if rows, e := d.PendingAfter(0); e != nil || len(rows) != 1 || rows[0].OrderID != id || rows[0].TxHash != "first" {
+		t.Fatalf("pending after restart: %v", e)
+	} else if next, e := d.PendingAfter(rows[0].ID); e != nil || len(next) != 0 {
+		t.Fatal("cursor repeated order")
+	}
 	if err = d.UpdateStatus(id, 2); err != nil {
 		t.Fatal(err)
 	}
@@ -48,6 +53,9 @@ func TestNewOrdersAndCommitRetry(t *testing.T) {
 	}
 	if err = d.UpdateTxHash(id, "second"); err != ErrAlreadyCommitted {
 		t.Error("replaced committed hash")
+	}
+	if rows, e := d.PendingAfter(0); e != nil || len(rows) != 0 {
+		t.Fatal("terminal order queued again")
 	}
 	if o, e := d.GetOrder(id); e != nil || o.TxHash != "first" || o.Status != 2 {
 		t.Errorf("terminal state changed: %v", e)

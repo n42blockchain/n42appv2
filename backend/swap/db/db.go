@@ -31,6 +31,8 @@ CREATE TABLE IF NOT EXISTS dex_orders (
 CREATE INDEX IF NOT EXISTS idx_dex_orders_user
     ON dex_orders(user_uuid, created_at DESC);
 
+CREATE INDEX IF NOT EXISTS idx_dex_orders_pending ON dex_orders(id) WHERE status=1;
+
 CREATE TABLE IF NOT EXISTS dex_limit_orders (
     id           BIGSERIAL    PRIMARY KEY,
     order_id     VARCHAR(64)  NOT NULL UNIQUE,
@@ -278,6 +280,16 @@ func (d *DB) UpdateTxHash(orderID, txHash string) error {
 		return ErrAlreadyCommitted
 	}
 	return err
+}
+
+const ReceiptBatchSize = 16
+
+func (d *DB) PendingAfter(id int64) ([]Order, error) {
+	var orders []Order
+	err := d.db.Select(&orders, `SELECT id,order_id,chain,tx_hash FROM dex_orders
+ WHERE status=1 AND id>$1 AND tx_hash IS NOT NULL AND tx_hash<>''
+ ORDER BY id LIMIT $2`, id, ReceiptBatchSize)
+	return orders, err
 }
 
 // UpdateStatus 更新订单状态（2=confirmed / 3=failed）
