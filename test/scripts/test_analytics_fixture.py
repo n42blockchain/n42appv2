@@ -52,3 +52,15 @@ class AnalyticsFixtureTest(unittest.TestCase):
         self.assertEqual(self.request('quality', [sample] * 21)[0], 400)
         self.assertEqual(self.request('quality', ['x' * 32768])[0], 413)
         self.assertEqual(self.request('unknown', [sample])[0], 404)
+
+    def test_p1_pilot(self):
+        event = dict(event_id=30000, event='swap', outcome='pending', duration_bucket='lt1s')
+        media = dict(batch_id=30001, event='chat_media_preview', outcome='cancelled',
+                     duration_bucket='lt1s', count=5)
+        self.assertEqual(self.request('events', [
+            event, dict(event, event_id=30001, event='payment_reconcile', outcome='success'),
+            dict(event, event='chat_media_preview'), dict(event, event='bridge_transfer'),
+        ]), (200, ['accepted', 'accepted', 'invalid', 'invalid']))
+        self.assertEqual(self.request('quality', [
+            media, dict(media, event='chat_sync'), dict(media, size=123),
+        ]), (200, ['accepted', 'invalid', 'invalid']))

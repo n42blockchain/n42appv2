@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 CATALOG = Path(__file__).resolve().parents[1] / "docs/plans/analytics/events.csv"
+PILOT = set(CATALOG.with_name("pilot.txt").read_text(encoding="utf-8").splitlines())
 ROUTES = {"/v1/analytics/events": "event_id", "/v1/analytics/quality": "batch_id"}
 LATENCY = ("lt250ms", "lt1s", "lt3s", "lt10s", "lt30s", "longer")
 RESULTS = {
@@ -20,7 +21,10 @@ class Fixture(HTTPServer):
             self.routes = {
                 row["event"]: "batch_id" if row["kind"] == "aggregate" else "event_id"
                 for row in csv.DictReader(stream)
-                if row["phase"] == "P0" and row["kind"] != "view"
+                if row["kind"] != "view" and (
+                    row["phase"] == "P0" or
+                    (row["phase"] == "P1" and row["event"] in PILOT)
+                )
             }
         self.counts = Counter()
         self.seen = set()
@@ -38,7 +42,10 @@ class Fixture(HTTPServer):
         if (type(sample_id) is not int or not 0 <= sample_id < 100_000
                 or type(count) is not int or (key == "batch_id" and not 5 <= count <= 100)
                 or not isinstance(event, str) or self.routes.get(event) != key
-                or outcome not in RESULTS[key] or latency not in LATENCY):
+                or latency not in LATENCY):
+            return "invalid"
+        if outcome not in RESULTS[key] and not (
+                event.startswith("chat_media_") and outcome == "cancelled"):
             return "invalid"
         if (key, sample_id) in self.seen:
             return "duplicate"
