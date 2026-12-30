@@ -104,7 +104,8 @@ async function load(demo = false) {
   const manage = data.admin && !demo;
   for (const button of nav) {
     button.hidden =
-      !manage && ["manage", "audit"].includes(button.dataset.page);
+      (demo && button.dataset.page === "services") ||
+      (!manage && ["manage", "audit"].includes(button.dataset.page));
     if (button.hidden && page === button.dataset.page) page = "overview";
   }
   $("state").textContent = data.enabled ? "接收中" : "暂停中";
@@ -185,6 +186,36 @@ function trend(days, rows) {
     "</svg>"
   );
 }
+function renderServices() {
+  const snapshot = data.services;
+  const stamp = snapshot?.checked * 1000;
+  const stale = Date.now() - stamp > 600000;
+  $("checkTime").textContent = snapshot
+    ? (stale ? "结果已过期 · " : "上次检查 · ") +
+      new Date(stamp).toLocaleString("zh-CN")
+    : snapshot === null ? "首次检查中，请稍后刷新" : "当前环境未启用公网检查";
+  $("checks").replaceChildren();
+  for (const [id, name, scope] of [
+    ["ai", "Chat AI", "匿名请求应返回 401"],
+    ["rtc", "音视频", "Matrix 发布约定的 LiveKit 地址"],
+    ["loyalty", "钱包积分", "匿名任务查询应返回 401"],
+    ["swap", "Swap", "ETH 代币列表应有有效数据"],
+    ["social", "社交认证", "需使用测试账号单独验收"],
+  ]) {
+    const result = snapshot?.checks[id];
+    const row = $("checks").insertRow();
+    row.insertCell().textContent = name;
+    const state = row.insertCell();
+    state.textContent = !result ? "未检查" : stale ? "已过期" : result.ok ? "符合预期" : "异常";
+    if (result && !stale) state.className = result.ok ? "pass" : "issue";
+    row.insertCell().textContent = result?.status ?? "—";
+    row.insertCell().textContent = scope;
+  }
+}
+setInterval(() => {
+  if (page === "services" && !$("app").hidden && !document.hidden)
+    renderServices();
+}, 30000);
 function render() {
   for (const button of nav) {
     if (button.dataset.page === page) {
@@ -192,7 +223,9 @@ function render() {
       $("title").textContent = button.textContent;
     } else button.removeAttribute("aria-current");
   }
-  for (const id of ["overview", "audit", "manage"]) $(id).hidden = id !== page;
+  for (const id of ["overview", "audit", "manage", "services"])
+    $(id).hidden = id !== page;
+  if (page === "services") renderServices();
   $("analysis").hidden = !["overview", "events"].includes(page);
   if ($("analysis").hidden) return;
   const days = Array.from({ length: Number($("days").value) }, (_, i) =>

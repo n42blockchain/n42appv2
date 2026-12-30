@@ -26,6 +26,7 @@
         <nav aria-label="主导航">
           <button data-page="overview">数据总览</button>
           <button data-page="events">事件字典</button>
+          <button data-page="services">服务状态</button>
           <button data-page="manage">数据管理</button>
           <button data-page="audit">操作记录</button>
         </nav>
@@ -114,6 +115,24 @@
             </div>
           </section>
         </div>
+        <section id="services" class="card" hidden>
+          <h2>公网接口检查</h2>
+          <p id="checkTime" role="status"></p>
+          <div class="scroll">
+            <table aria-label="服务检查结果">
+              <thead>
+                <tr>
+                  <th>业务</th>
+                  <th>结果</th>
+                  <th>响应</th>
+                  <th>检查范围</th>
+                </tr>
+              </thead>
+              <tbody id="checks"></tbody>
+            </table>
+          </div>
+          <p>检查约每 5 分钟运行一次。刷新读取最近结果，不触发登录、通话、模型推理或交易。</p>
+        </section>
         <section id="manage" class="card" hidden>
           <h2><span id="mode"></span> · <span id="state"></span></h2>
           <div id="manual">

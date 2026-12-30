@@ -301,7 +301,7 @@ dialog form {
   }
   nav {
     grid-column: 1/-1;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(65px, 1fr));
   }
   nav button {
     text-align: center;
@@ -350,4 +350,15 @@ dialog form {
   aside small {
     font-size: 9px;
   }
+}
+
+#checks .issue {
+  color: #ab3924;
+  font-weight: 600;
+}
+#checks .pass {
+  color: #006e61;
+}
+#services .scroll {
+  margin-bottom: 16px;
 }

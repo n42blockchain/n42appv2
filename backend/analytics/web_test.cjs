@@ -50,8 +50,35 @@ proc.stdout.once("data", async (line) => {
     };
     await p.goto(String(line).trim());
     await login(a);
+    await p.click("[data-page=services]");
+    await p.waitForSelector('#checkTime:has-text("未启用")');
+    let age = 0;
+    await p.route("**/api/dashboard", async (route) => {
+      const response = await route.fetch();
+      const json = await response.json();
+      json.services = {
+        checked: Math.floor(Date.now() / 1000) - age,
+        checks: {
+          ai: { status: 401, ok: true },
+          rtc: { status: 200, ok: true },
+          swap: { status: 404, ok: false },
+          loyalty: { status: "TimeoutError", ok: false },
+        },
+      };
+      await route.fulfill({ response, json });
+    });
+    await p.click("#refresh");
+    await p.waitForSelector('#checks:has-text("TimeoutError")');
+    assert.equal(await p.locator("#checks tr").count(), 5);
+    assert.equal(await p.locator("#checks .issue").count(), 2);
+    age = 601;
+    await p.click("#refresh");
+    await p.waitForSelector('#checkTime:has-text("结果已过期")');
+    assert.equal(await p.locator("#checks .pass").count(), 0);
+    await p.unroute("**/api/dashboard");
     await p.click("#demo");
     await p.waitForSelector("#source.demo");
+    assert(!(await p.locator("[data-page=services]").isVisible()));
     if (dir) await p.screenshot({ path: dir + "/desktop.png" });
     assert.equal(await p.locator("#rows tr").count(), 83);
     await p.selectOption("#scope", "chat");
@@ -105,6 +132,9 @@ proc.stdout.once("data", async (line) => {
     await p.click("#logout");
     await login(v);
     assert(!(await p.locator("[data-page=manage]").isVisible()));
+    await p.click("[data-page=services]");
+    await p.waitForSelector("#checks");
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= 390));
     assert.deepEqual(errors, []);
     console.log("Browser tests passed");
   } catch (e) {
