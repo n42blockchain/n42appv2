@@ -56,7 +56,7 @@
 
 ## 数据出口
 
-- 本机计数器默认只在内存中，主动确认才生成 JSON 报告，无自动上传接口，不连接任何分析厂商。iOS 和 Android 原生配置停用 Firebase Analytics 采集、自动页面报告、Facebook 自动事件和广告标识采集。现有 Firebase 启动、Crashlytics、推送、Facebook 登录等仍独立运行。不能由配置推断应用没有外部流量。
+- 本机计数器默认只在内存中，主动确认才生成 JSON 报告，Debug 无自动上传接口，不连接任何分析厂商。配置了专用接收地址的发布版可按用途单独授权[自动上报](../../../backend/analytics/README.md#生产接收服务)。iOS 和 Android 原生配置停用 Firebase Analytics 采集、自动页面报告、Facebook 自动事件和广告标识采集。现有 Firebase 启动、Crashlytics、推送、Facebook 登录等仍独立运行。不能由配置推断应用没有外部流量。
 - scripts/analytics_fixture.py 仅供独立合成测试。HTTP 服务绑定 IPv4 回环随机端口，进程内存去重。两种请求分别用整数 event_id、batch_id 作为合成编号，同一端点每个编号只可使用一次。Chat 每条合成汇总必须有 5 到 100 个样本。无持久化、认证、真实上传或生产转发。严禁部署为公网服务。
 - 生产试点仍需真机首装及升级流量核查、撤销期间在途请求验证、用途与保留策略批准、持久去重、独立数据域与权限审查。不得将本地调试开关当作生产授权。
 
