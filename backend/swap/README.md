@@ -56,3 +56,20 @@ docker build -f ../Go.Dockerfile -t n42-swap .
 - 网关目录 /opt/n42-catalog/42711ae5b 下执行 `sudo env N42_TAG=42711ae5b docker compose -p n42-catalog -f backend/compose.yaml up -d --no-build --no-deps swap-catalog`。只监听宿主机 127.0.0.1:18093。
 - 只在 api.n42.world 的 server 内引入 [catalog.conf](ops/catalog.conf)，精确匹配 /swap/v1/dex/tokens，保留原 /swap/。验证 nginx -t 后重载。用 ETH 合约地址查询并核对返回链、地址及小数位。回滚先移除此 include，检查重载后再停止 swap-catalog。原配置快照为上述目录下 api.n42.world.before，避免覆盖其它后续变更。
 - ETH、BSC、POLYGON、ARB、OP、BASE 按链筛选 Uniswap 代币列表，缓存 30 分钟。拉取失败时返回 503，客户端可使用内置列表。SOL 仅展示与钱包内置地址一致的 SOL、USDC、USDT。列表数据不代表资产背书或报价可用。
+
+## ETH 钱包签名试点 · 2026-12-31
+
+公网入口为 https://api.n42.world/swap/v2/dex 。V1 目录和旧服务保留。V2 仅支持 Ethereum 主网普通账户 WETH 与 USDC 双向兑换，滑点 1 至 100 基点。客户端见 [DexSession](../../lib/features/wallet/api/dex_session.dart)。
+
+1. POST auth/challenge 提交 wallet。按客户端固定模板签署包含钱包地址和一次性 nonce 的 UTF-8 登录消息（personal_sign）。120 秒内 POST auth/verify 提交 wallet、nonce、signature。后续使用 Bearer，15 分钟过期，POST auth/logout 可提前退出。重启使内存会话失效。不会使用 UUID 作登录凭据。
+2. POST quote 使用最小单位输入。签名前 GET preflight?order_id=...，超过 30 秒需重新报价。客户端逐字段核对路由、接收方、输入、最小输出及原生币金额。预检不构成链上截止时间。
+3. 钱包自行确认、签名和广播。POST commit 提交 order_id 和 tx_hash。服务核对链上交易。广播后可用原哈希补交，禁止因登记失败再次发送。GET history 只读当前钱包订单。登记成功不代表成交或最终确认。
+
+在 backend/swap 下运行以下独立检查。第一条使用本机 Docker、Foundry 与主网只读状态，所有写入限定在 Anvil 31337。第二条在生产创建一次性地址的未提交报价，不广播。
+
+```sh
+bash integration.sh
+SWAP_PUBLIC_CHECK=1 SWAP_PUBLIC_QUOTE=1 go test -count=1 -tags integration -v -run '^TestPublicSwapLogin$' .
+```
+
+网关使用 /opt/n42-swap/853f0a284 的 [Compose](ops/compose.yaml)，N42_TAG=853f0a284，N42_CONFIG=/etc/n42-swap。独立 PostgreSQL 保存订单，API 仅监听宿主回环 18094。先在 nginx 的 http 层加载 [rate.conf](ops/rate.conf)，再在 api.n42.world 引入 [swap.conf](ops/swap.conf)。检查 nginx -t 后重载。回滚先停新报价，保留已广播订单的登记和确认，核对待处理交易后移除 V2 include 并检查重载，再停止 api。保留数据库和 V1 配置。

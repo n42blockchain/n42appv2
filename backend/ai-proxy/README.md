@@ -46,3 +46,13 @@ using synthetic text. Invalid Matrix credentials returned 401. Disposable Matrix
 accounts were deactivated. A 160-token free-router attempt returned an empty/failing
 completion (gateway 503); the 1,024-token smoke succeeded. Native App acceptance
 and sustained production load remain unverified.
+
+## Production update (2026-12-31)
+
+The m.si46.world gateway runs n42-ai.service. Release cb5b38f42 passed
+21 tests on the host. Only server.py changed. The restart retained the
+existing /var/lib/n42-ai/usage.sqlite quota database. Anonymous requests
+returned 401. Two temporary Matrix accounts received nonempty completions
+for synthetic prompts and were deactivated. For rollback, restore
+/opt/n42-ai/server.py.before-cb5b38f42 atomically as server.py and restart
+only n42-ai.service. Keep the current quota database.
