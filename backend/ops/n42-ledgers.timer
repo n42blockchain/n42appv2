@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily wallet ledger recovery check
+
+[Timer]
+OnCalendar=*-*-* 04:00:00 UTC
+RandomizedDelaySec=20m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,9 @@
+[Unit]
+Description=Back up and restore-test N42 wallet points and Swap
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/n42-backup-ledgers
+TimeoutStartSec=30min
