@@ -32,3 +32,7 @@ internal tokens through the deployment secret manager.
 Deploy the contract first, fund only the relayer address with N42 gas, and set
 the environment values from `.env.example`. `RELAYER_PRIVATE_KEY`, database
 credentials, and tokens must never be committed or passed to the Flutter app.
+
+## 隔离联调
+
+在仓库根目录执行 `backend/loyalty/integration.sh`。需要 Docker、Foundry、Python 3、Go、OpenSSL 和本地 Solidity 0.8.30。脚本在回环地址启动临时 PostgreSQL 16 与 Anvil（31337），用随机测试账户部署真实合约，模拟身份服务，执行 Go HTTP 路由、合约回执和数据库流水核对。退出时删除临时实例和测试配置。此结果不覆盖 N42 测试网、正式身份绑定或生产中继。

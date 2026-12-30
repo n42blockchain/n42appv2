@@ -166,7 +166,7 @@ func (s *postgresStore) Tasks(ctx context.Context, checkedIn bool) ([]taskRecord
 		return nil, err
 	}
 	defer rows.Close()
-	var result []taskRecord
+	result := make([]taskRecord, 0)
 	for rows.Next() {
 		var item taskRecord
 		if err := rows.Scan(&item.ID, &item.Title, &item.Description, &item.Points); err != nil {
@@ -187,7 +187,7 @@ func (s *postgresStore) Rewards(ctx context.Context) ([]rewardRecord, error) {
 		return nil, err
 	}
 	defer rows.Close()
-	var result []rewardRecord
+	result := make([]rewardRecord, 0)
 	for rows.Next() {
 		var item rewardRecord
 		if err := rows.Scan(&item.ID, &item.Name, &item.Description, &item.PointsCost, &item.Available); err != nil {
@@ -204,7 +204,7 @@ func (s *postgresStore) History(ctx context.Context, wallet string) ([]historyRe
 		return nil, err
 	}
 	defer rows.Close()
-	var result []historyRecord
+	result := make([]historyRecord, 0)
 	for rows.Next() {
 		var item historyRecord
 		if err := rows.Scan(&item.ID, &item.Action, &item.Points, &item.Description, &item.TxHash, &item.CreatedAt); err != nil {
@@ -221,7 +221,7 @@ func (s *postgresStore) Referrals(ctx context.Context, wallet string) ([]referra
 		return nil, err
 	}
 	defer rows.Close()
-	var result []referralRecord
+	result := make([]referralRecord, 0)
 	for rows.Next() {
 		var item referralRecord
 		if err := rows.Scan(&item.Address, &item.PointsEarned, &item.CreatedAt); err != nil {
@@ -238,7 +238,7 @@ func (s *postgresStore) Leaderboard(ctx context.Context) ([]leaderboardRecord, e
 		return nil, err
 	}
 	defer rows.Close()
-	var result []leaderboardRecord
+	result := make([]leaderboardRecord, 0)
 	for rows.Next() {
 		var item leaderboardRecord
 		if err := rows.Scan(&item.Rank, &item.Address, &item.Points); err != nil {
