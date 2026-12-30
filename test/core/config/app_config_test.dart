@@ -9,6 +9,18 @@ import 'package:n42_wallet/core/config/app_config.dart';
 
 void main() {
   group('AppConfig', () {
+    test('community check-in needs an explicit room and respects iOS', () {
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      expect(AppConfig.checkInRoom(''), isNull);
+      expect(AppConfig.checkInRoom('https://example.org'), isNull);
+      expect(AppConfig.checkInRoom('!one two'), isNull);
+      expect(AppConfig.checkInRoom('!one:server'), '!one:server');
+      expect(AppConfig.checkInRoom('!opaque'), '!opaque');
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      expect(AppConfig.checkInRoom('!one:server'), isNull);
+    });
+
     // ── Constants ─────────────────────────────────────────────────────────
 
     test('walletNameMaxLength is 12', () {

@@ -135,6 +135,9 @@ mixin ChatInitializationMixin<T extends ConsumerStatefulWidget>
       const envGiphyApiKey = String.fromEnvironment('GIPHY_API_KEY');
       const envTenorApiKey = String.fromEnvironment('TENOR_API_KEY');
       const envFiatRampApiKey = String.fromEnvironment('FIATRAMP_API_KEY');
+      final checkInRoom = AppConfig.checkInRoom(
+        const String.fromEnvironment('N42_CHAT_POINTS_ROOM'),
+      );
       const envAiProxyUrl = String.fromEnvironment(
         'AI_PROXY_URL',
         defaultValue: 'https://m.si46.world/n42/ai/v1/chat/completions',
@@ -219,6 +222,11 @@ mixin ChatInitializationMixin<T extends ConsumerStatefulWidget>
       await N42Chat.initialize(
         N42ChatConfig(
           miniAppSecurity: resolveChatMiniAppSecurity(),
+          enablePoints: checkInRoom != null,
+          pointsCheckInRoom: checkInRoom,
+          pointsApiBaseUrl: checkInRoom == null
+              ? null
+              : 'https://m.si46.world/n42/community',
           // Actual uploads are also capped by the homeserver media policy.
           maxFileSize: 1024 * 1024 * 1024,
           defaultHomeserver: 'https://m.si46.world',

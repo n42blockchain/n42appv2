@@ -59,6 +59,14 @@ class AppConfig {
   static bool get pointsAirdropEnabled =>
       kIsWeb || defaultTargetPlatform != TargetPlatform.iOS;
 
+  /// Only an explicit Matrix room can enable the Chat check-in pilot.
+  static String? checkInRoom(String room) =>
+      pointsAirdropEnabled &&
+          room.length <= 255 &&
+          RegExp(r'^![^\s/?#]+$').hasMatch(room)
+      ? room
+      : null;
+
   /// Production environment flag.
   /// Use `--dart-define=ENV=development` to switch to test endpoints.
   static const bool isOnline =
