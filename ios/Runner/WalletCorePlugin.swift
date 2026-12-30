@@ -201,22 +201,19 @@ public class WalletCorePlugin: NSObject, FlutterPlugin {
             let mnemonic = args["mnemonic"] ?? ""
             let pkStr = args["pk"] ?? ""
 
-            let walletKS: HDWallet
+            let privateKey: PrivateKey?
             if mnemonic.isEmpty {
-                guard let d = Base64.decode(string: pkStr),
-                      let w = HDWallet(entropy: d, passphrase: "") else {
-                    result(FlutterError(code: "no_wallet", message: "Could not generate wallet", details: nil))
-                    return
-                }
-                walletKS = w
+                privateKey = Base64.decode(string: pkStr).flatMap { PrivateKey(data: $0) }
+            } else if let type = getCoinTypeWithCoinString(coin: coin) {
+                privateKey = HDWallet(mnemonic: mnemonic, passphrase: "")?.getKey(coin: type, derivationPath: path)
             } else {
-                guard let w = HDWallet(mnemonic: mnemonic, passphrase: "") else {
-                    result(FlutterError(code: "no_wallet", message: "Could not generate wallet", details: nil))
-                    return
-                }
-                walletKS = w
+                privateKey = nil
             }
-            let keystore = getKeyStore(wallet: walletKS, path: path, coin: coin,
+            guard let pk = privateKey else {
+                result(FlutterError(code: "no_wallet", message: "Invalid wallet key", details: nil))
+                return
+            }
+            let keystore = getKeyStore(privateKey: pk, path: path, coin: coin,
                                        passphrase: passphrase, addressType: addressType)
             if keystore.isEmpty {
                 result(FlutterError(code: "KeyStore_error", message: "Failed to KeyStore", details: nil))

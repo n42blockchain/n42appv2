@@ -11,57 +11,41 @@ import WalletCore
 
 extension WalletCorePlugin {
 
-    public func getKeyStore(wallet: HDWallet, path: String,coin: String,passphrase:String,addressType:String)->String{
-        var coinType: CoinType? = getCoinTypeWithCoinString(coin: coin)
-        if coinType == nil{
+    func getKeyStore(privateKey: PrivateKey, path: String, coin: String,
+                     passphrase: String, addressType: String) -> String {
+        guard let type = getCoinTypeWithCoinString(coin: coin),
+              let key = StoredKey.importPrivateKey(privateKey: privateKey.data, name: coin,
+                                                   password: Data(passphrase.utf8), coin: type) else {
             return ""
         }
-        guard let pk = wallet.getKey(coin: coinType!, derivationPath: path) else {
-            return ""
+        if coin == "BTC" || coin == "LTC" {
+            guard let account = key.account(index: 0) else { return "" }
+            let address: String
+            if addressType == "legacy" {
+                let publicKey = privateKey.getPublicKeySecp256k1(compressed: true)
+                guard let legacy = BitcoinAddress(publicKey: publicKey, prefix: coin == "BTC" ? 0 : 48) else {
+                    return ""
+                }
+                address = legacy.description
+            } else {
+                address = type.deriveAddress(privateKey: privateKey)
+            }
+            key.removeAccountForCoin(coin: account.coin)
+            key.addAccount(address: address, coin: account.coin, derivationPath: path,
+                           publicKey: account.publicKey, extendedPublicKey: account.extendedPublicKey)
         }
-        var address:String = ""
-        switch coin {
-        case "BTC":
-            guard let privateKey = wallet.getKey(coin: CoinType.bitcoin, derivationPath: path) else {
-                return ""
-            }
-            let publicKey = privateKey.getPublicKeySecp256k1(compressed: true)
-            if addressType == "legacy"{
-                address=BitcoinAddress(publicKey: publicKey, prefix: 0)!.description
-            }else{
-                address=CoinType.bitcoin.deriveAddress(privateKey: privateKey)
-            }
-        case "LTC":
-            guard let privateKey = wallet.getKey(coin: CoinType.litecoin, derivationPath: path) else {
-                return ""
-            }
-            let publicKey = privateKey.getPublicKeySecp256k1(compressed: true)
-            if addressType == "legacy"{
-                address=BitcoinAddress(publicKey: publicKey, prefix: 48)!.description
-            }else{
-                address=CoinType.litecoin.deriveAddress(privateKey: privateKey)
-            }
-        default:
-            address=""
-        }
-
-        var key:StoredKey? = StoredKey.importPrivateKey(privateKey: pk.data, name: coin, password: Data(passphrase.utf8), coin: coinType!)
-        if address != "" {
-            var account: Account = key!.account(index: 0)!
-            key!.removeAccountForCoin(coin: account.coin)
-            key!.addAccount(address: address, coin: account.coin, derivationPath: path, publicKey: account.publicKey, extendedPublicKey: account.extendedPublicKey)
-        }
-        let jsonString : String = String(data:key!.exportJSON()!,encoding: String.Encoding.utf8)!
-        return jsonString
+        guard let json = key.exportJSON() else { return "" }
+        return String(data: json, encoding: .utf8) ?? ""
     }
 
     public func getWalletInfoWithKeyStore(keyStore:String,passphrase:String,coinType:String) ->[String: Any?]{
-        let ksArray : Data? = keyStore.data(using: String.Encoding.utf8)//try? JSONSerialization.data(withJSONObject: keyStore, options: [])
-        let pwArray : Data? = passphrase.data(using: String.Encoding.utf8)
-        let storedKey = StoredKey.importJSON(json: ksArray!)
-        let coint:CoinType = storedKey!.account(index: 0)!.coin
-        let privateKey : PrivateKey  = storedKey!.privateKey(coin: coint, password: pwArray!)!
-        let path:String = storedKey!.account(index: 0)!.derivationPath
+        guard let storedKey = StoredKey.importJSON(json: Data(keyStore.utf8)),
+              let account = storedKey.account(index: 0),
+              let privateKey = storedKey.privateKey(coin: account.coin, password: Data(passphrase.utf8)) else {
+            return [:]
+        }
+        let coint = account.coin
+        let path = account.derivationPath
         var addressType : String = "legacy"
         let chainType=self.getChainTypeWithCoinString(coin: coinType)
         var isBitcoin=false

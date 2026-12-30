@@ -185,14 +185,21 @@ class KeyManagementHandler {
         val pkStr: String? = call.argument("pk")
         if (path != null && coin != null && passphrase != null && addressType != null) {
 
-            val wallet: HDWallet?
-            if (mnemonic == "") {
-                val pk: ByteArray = aBase64.decode(pkStr, 64)
-                wallet = HDWallet(pk, "")
+            val key = if (mnemonic.isNullOrEmpty()) {
+                val bytes = try {
+                    aBase64.decode(pkStr.orEmpty(), aBase64.DEFAULT)
+                } catch (_: IllegalArgumentException) {
+                    null
+                }
+                bytes?.takeIf { it.size == 32 }?.let { getPrivateKeyFromBytes(it) }
             } else {
-                wallet = HDWallet(mnemonic, "")
+                HDWallet(mnemonic, "").getKey(getCoinTypeWithCoinString(coin), path)
             }
-            val keystore: String = getKeyStore(wallet, path, coin, passphrase, addressType)
+            if (key == null) {
+                result.error("KeyStore_error", "Invalid wallet key", null)
+                return
+            }
+            val keystore = getKeyStore(key, path, coin, passphrase, addressType)
             if (keystore == "") result.error("KeyStore_error", "failed to get KeyStore", null) else result.success(keystore)
         } else {
             result.error("arguments_null", "[path] and [coin] and [mnemonic] and [passphrase] cannot be null", null)
@@ -221,31 +228,16 @@ class KeyManagementHandler {
         }
     }
 
-    private fun getKeyStore(wallet: HDWallet, path: String, coin: String, passphrase: String, addressType: String): String {
+    private fun getKeyStore(pk: PrivateKey, path: String, coin: String, passphrase: String, addressType: String): String {
         val coinType: CoinType = getCoinTypeWithCoinString(coin)
-        val pk: PrivateKey = wallet.getKey(coinType, path)
-        val address = when (coin) {
-            "BTC" -> {
-                val privateKey = wallet.getKey(CoinType.BITCOIN, path)
-                val publicKey = privateKey.getPublicKeySecp256k1(true)
-                if (addressType == "legacy") {
-                    val address = BitcoinAddress(publicKey, CoinType.BITCOIN.p2pkhPrefix())
-                    address.description()
-                } else {
-                    CoinType.BITCOIN.deriveAddress(privateKey)
-                }
+        val address = if (coin == "BTC" || coin == "LTC") {
+            if (addressType == "legacy") {
+                BitcoinAddress(pk.getPublicKeySecp256k1(true), coinType.p2pkhPrefix()).description()
+            } else {
+                coinType.deriveAddress(pk)
             }
-            "LTC" -> {
-                val privateKey = wallet.getKey(CoinType.LITECOIN, path)
-                val publicKey = privateKey.getPublicKeySecp256k1(true)
-                if (addressType == "legacy") {
-                    val address = BitcoinAddress(publicKey, CoinType.LITECOIN.p2pkhPrefix())
-                    address.description()
-                } else {
-                    CoinType.LITECOIN.deriveAddress(privateKey)
-                }
-            }
-            else -> ""
+        } else {
+            ""
         }
         val key = StoredKey.importPrivateKey(pk.data(), coinType.name, passphrase.encodeToByteArray(), coinType)
         if (address != "") {
@@ -260,10 +252,12 @@ class KeyManagementHandler {
     private fun getWalletInfoWithKeyStore(keyStore: String, passphrase: String, coinType: String): Map<String, Any?> {
         val ksArray: ByteArray = keyStore.encodeToByteArray()
         val pwArray: ByteArray = passphrase.toByteArray()
-        val storedKey = StoredKey.importJSON(ksArray)
-        val coint: CoinType = storedKey.account(0).coin()
-        val privateKey: PrivateKey = storedKey.privateKey(coint, pwArray)
-        val path: String = storedKey.account(0).derivationPath()
+        val storedKey = StoredKey.importJSON(ksArray) ?: return emptyMap()
+        if (storedKey.accountCount() == 0) return emptyMap()
+        val account = storedKey.account(0) ?: return emptyMap()
+        val coint = account.coin()
+        val privateKey = storedKey.privateKey(coint, pwArray) ?: return emptyMap()
+        val path = account.derivationPath()
         var addressType = "legacy"
         val chainType = getChainTypeWithCoinString(coinType)
         var isBitcoin = false
