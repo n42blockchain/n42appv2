@@ -1,0 +1,39 @@
+import unittest
+from unittest.mock import patch
+
+import wallet_service_check as check
+
+
+class ServiceCheckTest(unittest.TestCase):
+    def test_contracts(self):
+        valid = {
+            'ai': (401, {'error': {'message': 'Authentication required'}}),
+            'rtc': (200, {'org.matrix.msc4143.rtc_foci': [
+                {'type': 'livekit', 'livekit_service_url': 'https://m.si46.world/livekit/jwt'}
+            ]}),
+            'loyalty': (401, {'code': 1, 'message': 'unauthorized'}),
+            'swap': (200, {'code': 200, 'data': [
+                {'address': '0x' + '1' * 40, 'chain': 'ETH', 'symbol': 'TEST'}
+            ]}),
+        }
+        for name, (status, payload) in valid.items():
+            with self.subTest(name=name):
+                self.assertTrue(check.matches(name, status, payload))
+                self.assertFalse(check.matches(name, 404, payload))
+                self.assertFalse(check.matches(name, status, {}))
+                self.assertFalse(check.matches(name, status, []))
+
+    def test_empty_tokens_and_wrong_rtc_host(self):
+        self.assertFalse(check.matches('swap', 200, {'code': 200, 'data': []}))
+        self.assertFalse(check.matches('rtc', 200, {'org.matrix.msc4143.rtc_foci': [
+            {'type': 'livekit', 'livekit_service_url': 'https://example.org'}
+        ]}))
+
+    def test_network_failure_keeps_other_checks_running(self):
+        with patch.object(check, 'fetch', side_effect=TimeoutError), patch('builtins.print') as log:
+            self.assertEqual(check.main(), 1)
+            self.assertEqual(log.call_count, 4)
+
+
+if __name__ == '__main__':
+    unittest.main()
