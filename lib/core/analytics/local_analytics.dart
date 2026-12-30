@@ -134,7 +134,11 @@ final class LocalAnalytics {
     }
   }
 
+  void Function()? onReset;
+  void Function(bool)? onBackground;
+
   void reset() {
+    onReset?.call();
     enabled = false;
     ChatQuality.enabled = false;
     _background = null;
@@ -142,13 +146,14 @@ final class LocalAnalytics {
 
   // Same account after unlocking, with no samples from before the lock.
   void lock() {
-    final keepProduct = enabled;
+    final keepProduct = enabled && onReset == null;
     reset();
     enabled = keepProduct;
     pause();
   }
 
   void pause() {
+    if (_background == null) onBackground?.call(true);
     _background ??= Stopwatch()..start();
     _queue?.pause();
   }
@@ -157,6 +162,7 @@ final class LocalAnalytics {
     if ((_background?.elapsed.inMinutes ?? 0) >= 30) reset();
     _background = null;
     _queue?.resume();
+    onBackground?.call(false);
   }
 
   // The only receiver is this in-process aggregate. Preview pending samples
