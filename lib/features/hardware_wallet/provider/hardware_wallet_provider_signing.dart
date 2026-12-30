@@ -22,7 +22,15 @@ mixin _HardwareWalletSigningMixin on ChangeNotifier {
       return HardwareWalletSignResponse.error('No device connected');
     }
     try {
-      return await action();
+      return await LocalAnalytics.instance.measure(
+        ProductMetric.hardwareSign,
+        action,
+        outcome: (r) => r.needsKeystoneQr
+            ? ProductResult.pending
+            : r.success
+            ? ProductResult.success
+            : ProductResult.failed,
+      );
     } on HardwareWalletError catch (e) {
       return HardwareWalletSignResponse.error(e.userFriendlyMessage);
     }

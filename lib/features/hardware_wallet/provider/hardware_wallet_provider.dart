@@ -6,6 +6,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/features/hardware_wallet/models/hardware_wallet_models.dart';
