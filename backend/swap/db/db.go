@@ -28,6 +28,9 @@ CREATE TABLE IF NOT EXISTS dex_orders (
     created_at   BIGINT       NOT NULL,
     updated_at   BIGINT       NOT NULL
 );
+ALTER TABLE dex_orders ADD COLUMN IF NOT EXISTS swap_data TEXT NOT NULL DEFAULT '';
+CREATE UNIQUE INDEX IF NOT EXISTS idx_dex_wallet_transaction ON dex_orders(chain,tx_hash)
+ WHERE swap_data<>'' AND tx_hash IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_dex_orders_user
     ON dex_orders(user_uuid, created_at DESC);
 
@@ -99,6 +102,7 @@ func New(dsn string) (*DB, error) {
 
 // Order 对应数据库行（导出供 handlers / monitor 使用）
 type Order struct {
+	SwapData  string `db:"swap_data"`
 	ID        int64  `db:"id"`
 	OrderID   string `db:"order_id"`
 	UserUUID  string `db:"user_uuid"`
@@ -265,6 +269,14 @@ func (d *DB) InsertOrder(
 	return err
 }
 
+func (d *DB) SaveWalletQuote(o Order) error {
+	_, err := d.db.Exec(`INSERT INTO dex_orders
+ (order_id,user_uuid,chain,token_in,token_out,symbol_in,symbol_out,amount_in,amount_out,source,swap_data,status,created_at,updated_at)
+ VALUES ($1,$2,'ETH',$3,$4,$5,$6,$7,$8,'Uniswap V3',$9,0,$10,$10)`,
+		o.OrderID, o.UserUUID, o.TokenIn, o.TokenOut, o.SymbolIn, o.SymbolOut, o.AmountIn, o.AmountOut, o.SwapData, o.CreatedAt)
+	return err
+}
+
 var ErrAlreadyCommitted = errors.New("order already committed")
 
 // UpdateTxHash binds the first submission only, even across concurrent requests.
@@ -309,7 +321,7 @@ func (d *DB) GetOrder(orderID string) (*Order, error) {
 	var o Order
 	if err := d.db.Get(&o,
 		`SELECT id, order_id, user_uuid, chain, token_in, token_out, symbol_in, symbol_out,
-          amount_in, amount_out, source, COALESCE(tx_hash,'') AS tx_hash, status, created_at, updated_at
+          amount_in, amount_out, source, swap_data, COALESCE(tx_hash,'') AS tx_hash, status, created_at, updated_at
         FROM dex_orders WHERE order_id=$1`, orderID); err != nil {
 		return nil, err
 	}
