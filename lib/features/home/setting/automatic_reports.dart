@@ -28,8 +28,9 @@ final class AutomaticReports extends ChangeNotifier {
         uri.hasQuery ||
         uri.hasFragment ||
         uri.path != '/v1/analytics/reports' ||
-        uri.port != 443)
+        uri.port != 443) {
       return null;
+    }
     return uri;
   }
 

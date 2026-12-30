@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart' show kDebugMode;
 
+import 'automatic_reports.dart';
 import 'local_diagnostics.dart';
+import 'reporting_settings.dart';
 
 import 'package:n42_wallet/features/browser/pages/browser_setting.dart';
 import 'package:n42_wallet/features/home/setting/setting_sys_language.dart';
@@ -87,6 +89,19 @@ class SettingHomePage extends ConsumerWidget {
                   .push(MaterialPageRoute(builder: (_) => BrowserSetting())),
         ),
         _buildMiningVersionToggle(context, ref),
+        if (!kDebugMode && AutomaticReports.instance.destination != null)
+          SettingRow(
+            icon: Icons.insights_outlined,
+            title: Localizations.localeOf(context).languageCode == 'zh'
+                ? '使用统计'
+                : 'Usage analytics',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) =>
+                    ReportingSettings(reports: AutomaticReports.instance),
+              ),
+            ),
+          ),
         if (kDebugMode)
           SettingRow(
             icon: Icons.insights_outlined,
