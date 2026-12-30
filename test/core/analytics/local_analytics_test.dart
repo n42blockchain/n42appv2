@@ -48,23 +48,24 @@ void main() {
     expect(metrics.snapshot.keys.single.$1, ProductMetric.walletUnlock);
   });
 
-  test('runtime vocabulary matches P0 and the active P1 subset', () {
+  test('runtime names and aggregate routes match the full catalog', () {
     String name(Enum v) => v.name.replaceAllMapped(
       RegExp('[A-Z]'),
       (m) => '_${m[0]!.toLowerCase()}',
     );
-    final pilot = File('docs/plans/analytics/pilot.txt')
+    final rows = File('docs/plans/analytics/events.csv')
         .readAsLinesSync()
-        .toSet();
-    expect(pilot, hasLength(44));
-    final names = File('docs/plans/analytics/events.csv')
-        .readAsLinesSync()
-        .where(
-          (row) =>
-              row.startsWith('P0,') ||
-              (row.startsWith('P1,') && pilot.contains(row.split(',')[3])),
-        )
-        .map((row) => row.split(',')[3]);
+        .skip(1)
+        .map((row) => row.split(','));
+    final names = rows.map((row) => row[3]);
+    expect(
+      rows.where((r) => r[4] == 'aggregate').map((r) => r[3]),
+      unorderedEquals([
+        for (final metric in ProductMetric.values)
+          if (metric.aggregateOnly) name(metric),
+        for (final metric in ChatMetric.values) 'chat_${name(metric)}',
+      ]),
+    );
     expect(
       names,
       unorderedEquals([
@@ -74,6 +75,31 @@ void main() {
       ]),
     );
   });
+
+  test('all quality counters stay local and expire with consent', () {
+    metrics.enabled = true;
+    for (final metric in ProductMetric.values.where((m) => m.aggregateOnly)) {
+      metrics.start(metric)(ProductResult.unknown);
+    }
+    expect(metrics.snapshot, hasLength(11));
+    expect(metrics.pendingCount, 0);
+    metrics.enabled = false;
+    expect(metrics.snapshot, isEmpty);
+  });
+
+  test(
+    'revocation while a measured request is running discards its result',
+    () async {
+      metrics.enabled = true;
+      final result = metrics.measure(ProductMetric.nameResolution, () async {
+        metrics.reset();
+        metrics.enabled = true;
+        return 'synthetic';
+      });
+      expect(await result, 'synthetic');
+      expect(metrics.snapshot, isEmpty);
+    },
+  );
 
   test('local preview includes queued rows once and drains on pause', () {
     metrics.enabled = true;

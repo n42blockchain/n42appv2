@@ -1,9 +1,10 @@
+import csv
 import json
 import threading
 import unittest
 from http.client import HTTPConnection
 
-from scripts.analytics_fixture import make_server
+from scripts.analytics_fixture import CATALOG, make_server
 
 
 class AnalyticsFixtureTest(unittest.TestCase):
@@ -65,3 +66,25 @@ class AnalyticsFixtureTest(unittest.TestCase):
         self.assertEqual(self.request('quality', [
             media, dict(media, event='chat_sync'), dict(media, size=123),
         ]), (200, ['accepted', 'invalid', 'invalid']))
+
+    def test_catalog_routes_and_sensitive_canary(self):
+        with CATALOG.open(encoding="utf-8", newline="") as source:
+            rows = list(csv.DictReader(source))
+        self.assertEqual(len(rows), 83)
+        marker = "SYNTHETIC_NEVER_COLLECT"
+        for index, row in enumerate(rows, 40000):
+            quality = row["kind"] == "aggregate"
+            route = "quality" if quality else "events"
+            sample = dict(event=row["event"], outcome="success", duration_bucket="lt1s")
+            if quality:
+                sample.update(batch_id=index, count=5)
+            else:
+                sample.update(event_id=index)
+            poison = [dict(sample, **{field: marker}) for field in
+                      ("address", "message", "token", "query", "amount", "url", "error")]
+            expected = "invalid" if row["kind"] == "view" else "accepted"
+            self.assertEqual(self.request(route, poison + [sample]),
+                             (200, ["invalid"] * len(poison) + [expected]))
+            self.assertEqual(self.request("events" if quality else "quality", [sample]),
+                             (200, ["invalid"]))
+        self.assertNotIn(marker, repr(self.server.counts))

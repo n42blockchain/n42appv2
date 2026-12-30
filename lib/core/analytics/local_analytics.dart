@@ -48,6 +48,32 @@ enum ProductMetric {
   authChallenge,
   bridgeTransfer,
   approvalRevoke,
+  miningStart,
+  miningReconnect,
+  stake,
+  unstake,
+  earnSubscribe,
+  airdropClaim,
+  rewardRedeem,
+  identityVerify,
+  assistantRequest,
+  livePlay,
+  newsLoad;
+
+  bool get aggregateOnly => switch (this) {
+    ProductMetric.miningStart ||
+    ProductMetric.miningReconnect ||
+    ProductMetric.stake ||
+    ProductMetric.unstake ||
+    ProductMetric.earnSubscribe ||
+    ProductMetric.airdropClaim ||
+    ProductMetric.rewardRedeem ||
+    ProductMetric.identityVerify ||
+    ProductMetric.assistantRequest ||
+    ProductMetric.livePlay ||
+    ProductMetric.newsLoad => true,
+    _ => false,
+  };
 }
 
 enum ProductResult {
@@ -198,7 +224,11 @@ final class LocalAnalytics {
         < 30000 => Latency.lt30s,
         _ => Latency.longer,
       };
-      _queue?.add((flow: (metric, result, bucket), page: null));
+      if (metric.aggregateOnly) {
+        _increment(counts, (metric, result, bucket));
+      } else {
+        _queue?.add((flow: (metric, result, bucket), page: null));
+      }
     };
   }
 }

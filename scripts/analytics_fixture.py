@@ -6,7 +6,6 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 CATALOG = Path(__file__).resolve().parents[1] / "docs/plans/analytics/events.csv"
-PILOT = set(CATALOG.with_name("pilot.txt").read_text(encoding="utf-8").splitlines())
 ROUTES = {"/v1/analytics/events": "event_id", "/v1/analytics/quality": "batch_id"}
 LATENCY = ("lt250ms", "lt1s", "lt3s", "lt10s", "lt30s", "longer")
 RESULTS = {
@@ -21,10 +20,7 @@ class Fixture(HTTPServer):
             self.routes = {
                 row["event"]: "batch_id" if row["kind"] == "aggregate" else "event_id"
                 for row in csv.DictReader(stream)
-                if row["kind"] != "view" and (
-                    row["phase"] == "P0" or
-                    (row["phase"] == "P1" and row["event"] in PILOT)
-                )
+                if row["kind"] != "view"
             }
         self.counts = Counter()
         self.seen = set()
@@ -42,12 +38,20 @@ class Fixture(HTTPServer):
         if (type(sample_id) is not int or not 0 <= sample_id < 100_000
                 or type(count) is not int or (key == "batch_id" and not 5 <= count <= 100)
                 or not isinstance(event, str) or self.routes.get(event) != key
-                or latency not in LATENCY):
+                or not isinstance(outcome, str) or latency not in LATENCY):
             return "invalid"
-        if outcome not in RESULTS[key] and not (
-                (event in PILOT and event.startswith("chat_") and outcome == "cancelled")
-                or (event in ("asset_refresh", "market_search") and outcome == "empty")
-                or (event == "asset_refresh" and outcome == "partial")):
+        allowed = RESULTS[key]
+        if key == "batch_id":
+            if not event.startswith("chat_"):
+                allowed += ("cancelled", "pending", "rejected")
+            elif event not in {"chat_login", "chat_restore", "chat_sync",
+                               "chat_send", "chat_open", "chat_gap"}:
+                allowed += ("cancelled",)
+        elif event == "asset_refresh":
+            allowed += ("empty", "partial")
+        elif event == "market_search":
+            allowed += ("empty",)
+        if outcome not in allowed:
             return "invalid"
         if (key, sample_id) in self.seen:
             return "duplicate"
