@@ -1,3 +1,5 @@
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -97,12 +99,14 @@ void main() {
 
   SendParams params({
     String coinType = 'ETH',
+    Future<void> Function(String)? persist,
     BigInt? cap,
     BigInt? tip,
     BigInt? tipOverride,
     BigInt? gasPriceOverride,
   }) => SendParams(
     coinType: coinType,
+    beforeBroadcast: persist,
     fromAddress: '0x0000000000000000000000000000000000000001',
     toAddress: '0x0000000000000000000000000000000000000002',
     amount: 0,
@@ -137,8 +141,40 @@ void main() {
     });
   }
 
+  test('broadcast hash mismatch stays unknown in local metrics', () async {
+    final metrics = LocalAnalytics.instance..enabled = true;
+    addTearDown(metrics.reset);
+    final result = await sender.send(params(persist: (_) async {}));
+    expect(result.success, isFalse);
+    expect(result.txHash, isNotNull);
+    expect(metrics.snapshot.keys.map((k) => (k.$1, k.$2)), [
+      (ProductMetric.txSign, ProductResult.success),
+      (ProductMetric.txSubmit, ProductResult.unknown),
+    ]);
+  });
+
+  test('a new session cannot observe an earlier queued broadcast', () async {
+    final metrics = LocalAnalytics.instance..enabled = true;
+    addTearDown(metrics.reset);
+    await sender.send(
+      params(
+        persist: (_) async {
+          metrics.reset();
+          metrics.enabled = true;
+        },
+      ),
+    );
+    expect(metrics.snapshot, isEmpty);
+  });
+
   test('without a selection the fee is derived from eth_gasPrice', () async {
+    final metrics = LocalAnalytics.instance..enabled = true;
+    addTearDown(metrics.reset);
     final r = await sender.send(params());
+    expect(metrics.snapshot.keys.map((k) => (k.$1, k.$2)), [
+      (ProductMetric.txSign, ProductResult.success),
+      (ProductMetric.txSubmit, ProductResult.success),
+    ]);
     expect(r.success, isTrue);
     expect(signer.payloads.single['gasPrice'], hex(2000000));
     expect(signer.payloads.single['gasPrice2'], hex(1000000));

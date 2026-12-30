@@ -80,6 +80,14 @@ final class LocalAnalytics {
 
   static void _ignore(ProductResult _) {}
 
+  /// Capture consent before queueing work. Later stages must not start under
+  /// a newly granted session, even if the same account signs in again.
+  CompleteMetric Function(ProductMetric) capture() {
+    final owner = _counts;
+    return (metric) =>
+        owner != null && identical(_counts, owner) ? start(metric) : _ignore;
+  }
+
   CompleteMetric start(ProductMetric metric) {
     final counts = _counts;
     if (counts == null) return _ignore;

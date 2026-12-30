@@ -83,6 +83,7 @@ class _WalletChainSendState extends ConsumerState<WalletChainSend>
   @override
   void initState() {
     super.initState();
+    beginTransferMeasurement();
     // EIP-681 value=0 视为未指定金额：0 过不了金额校验，锁定输入只会让表单卡死。
     final initialAmount = widget.initialAmount?.trim() ?? '';
     final hasRequestAmount =
@@ -98,6 +99,7 @@ class _WalletChainSendState extends ConsumerState<WalletChainSend>
 
   @override
   void dispose() {
+    closeTransferMeasurement();
     toTextEditingController.removeListener(_onAddressInputChanged);
     cancelEnsTimer();
     toTextEditingController.dispose();

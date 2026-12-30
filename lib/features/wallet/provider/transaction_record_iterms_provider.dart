@@ -1,3 +1,5 @@
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
+
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -216,6 +218,7 @@ class TransactionRecordItemProvider with ChangeNotifier {
   Future<void> checkUndoneTr(TransationRecordModel trm) async {
     final session = _session;
     if (!_isCurrent(session) || trm.userUuid != _userUuid()) return;
+    final finish = LocalAnalytics.instance.start(ProductMetric.txFinality);
     final (resolved, reason) = await _resolve(trm);
     if (!_isCurrent(session) || trm.userUuid != _userUuid()) return;
 
@@ -228,6 +231,9 @@ class TransactionRecordItemProvider with ChangeNotifier {
     if (resolved == 2 && reason != null) candidate.errorMessage = reason;
     final updated = await db.updateTransationRecordTxhash(candidate);
     if (!_isCurrent(session) || updated == 0) return;
+    if (trm.state != resolved && (resolved == 1 || resolved == 2)) {
+      finish(resolved == 1 ? ProductResult.success : ProductResult.failed);
+    }
     trm.state = resolved;
     if (resolved == 2 && reason != null) trm.errorMessage = reason;
 

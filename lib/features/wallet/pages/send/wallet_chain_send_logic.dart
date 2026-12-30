@@ -1,3 +1,4 @@
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:n42_wallet/core/security/address_similarity.dart';
 
 import 'dart:async';
@@ -564,7 +565,10 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
       }
     }
 
+    final start = LocalAnalytics.instance.capture();
+    final estimate = start(ProductMetric.feeEstimate);
     final estimated = await estimateGasEthLocal(resolvedRecipient: toAddr);
+    estimate(estimated == true ? ProductResult.success : ProductResult.failed);
     if (!mounted) return;
     if (estimated != true || !unchanged()) {
       return setState(() => load = Load.finish);
@@ -588,12 +592,14 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
     final chainUnit = (chainModel?.coin['unit'] ?? coinModel.coin['unit'])
         .toString()
         .toUpperCase();
+    final review = start(ProductMetric.transferReview);
     final check = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
         builder: (_) => buildWalletBaseSend(trModel, chainUnit),
       ),
     );
+    review(check == true ? ProductResult.success : ProductResult.cancelled);
     if (!mounted) return;
     if (check == true && unchanged()) {
       await signTx(trModel);
@@ -630,6 +636,17 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
 
   bool _signing = false;
   String? _preparedHash;
+  CompleteMetric? _finishTransfer;
+
+  void beginTransferMeasurement() {
+    _finishTransfer = LocalAnalytics.instance.start(ProductMetric.transfer);
+  }
+
+  void closeTransferMeasurement() {
+    _finishTransfer?.call(
+      _signing ? ProductResult.unknown : ProductResult.cancelled,
+    );
+  }
 
   Future<int> persistPreparedTransaction(TransationRecordModel record) =>
       AppDatabase().insertTransationRecord(record);
@@ -700,6 +717,13 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
         ),
       );
 
+      _finishTransfer?.call(
+        result.success && (result.txHash?.isNotEmpty ?? false)
+            ? ProductResult.success
+            : result.definitelyNotSubmitted || result.definitelyRejected
+            ? ProductResult.failed
+            : ProductResult.unknown,
+      );
       if (result.success || (_preparedHash != null && result.txHash != null)) {
         trModel.txHash = result.txHash ?? '';
         if (trModel.trId == 0) {
@@ -726,6 +750,7 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
         ToastUtils.show(errorMessage);
       }
     } catch (e) {
+      _finishTransfer?.call(ProductResult.unknown);
       errorMessage = e.toString();
       if (mounted) ToastUtils.show(e.toString());
     } finally {
