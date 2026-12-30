@@ -16,7 +16,7 @@ func loginSocialHandler(cfg *Config) http.HandlerFunc {
 		}
 		var req LoginSocialRequest
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-			writeJSON(w, http.StatusBadRequest, fail(400, "invalid json: "+err.Error()))
+			writeJSON(w, http.StatusBadRequest, fail(400, "invalid json"))
 			return
 		}
 		if req.Provider == "" {
@@ -27,20 +27,18 @@ func loginSocialHandler(cfg *Config) http.HandlerFunc {
 		identity, err := verifyProvider(cfg, &req)
 		if err != nil {
 			// 校验失败 = 凭据无效/未配置,返回 401(不泄漏内部细节到 msg 之外)。
-			log.Printf("[social-auth] verify %s failed: %v", req.Provider, err)
+			log.Print("[social-auth] verification failed")
 			writeJSON(w, http.StatusUnauthorized, fail(401, "provider verification failed"))
 			return
 		}
 
 		creds, err := issueMatrixAccount(cfg, identity)
 		if err != nil {
-			log.Printf("[social-auth] issue matrix account for %s:%s failed: %v",
-				identity.Provider, identity.UID, err)
+			log.Printf("[social-auth] Matrix issuance failed provider=%s", identity.Provider)
 			writeJSON(w, http.StatusInternalServerError, fail(500, "failed to issue account"))
 			return
 		}
-		log.Printf("[social-auth] login ok provider=%s uid=%s matrix=%s",
-			identity.Provider, identity.UID, creds.MatrixUserID)
+		log.Printf("[social-auth] login ok provider=%s", identity.Provider)
 		writeJSON(w, http.StatusOK, ok(creds))
 	}
 }
@@ -50,6 +48,7 @@ func healthHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
+	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(v)
