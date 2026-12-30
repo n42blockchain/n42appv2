@@ -319,11 +319,23 @@ extension WalletActionProviderMarket on WalletActionProvider {
       _load = Load.refresh;
       this.refresh();
     }
+    final finish = LocalAnalytics.instance.start(ProductMetric.assetRefresh);
     try {
       await getCoinInfo(force: forcePrices);
       addCoinRefreshMap();
       await refreshAggregatedBalances();
+      final failed = coinList.where((coin) => coin.loadError).length;
+      finish(
+        coinList.isEmpty
+            ? ProductResult.empty
+            : failed == 0
+            ? ProductResult.success
+            : failed == coinList.length
+            ? ProductResult.failed
+            : ProductResult.partial,
+      );
     } finally {
+      finish(ProductResult.failed);
       if (refresh) {
         _load = Load.finish;
         this.refresh();

@@ -5,6 +5,7 @@
 
 import 'dart:async';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
@@ -78,6 +79,20 @@ class EnsService {
   /// [preferredChain] — 期望返回的链地址（对 UD 多链域名有效）
   /// [useCache]       — 是否使用缓存
   Future<EnsResolutionResult> resolveName(
+    String domainName, {
+    String? preferredChain,
+    bool useCache = true,
+  }) => LocalAnalytics.instance.measure(
+    ProductMetric.nameResolution,
+    () => _measuredResolveName(
+      domainName,
+      preferredChain: preferredChain,
+      useCache: useCache,
+    ),
+    outcome: (r) => r.success ? ProductResult.success : ProductResult.failed,
+  );
+
+  Future<EnsResolutionResult> _measuredResolveName(
     String domainName, {
     String? preferredChain,
     bool useCache = true,

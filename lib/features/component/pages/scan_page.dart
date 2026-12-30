@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter/material.dart';
 
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -20,12 +21,14 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
   bool _cameraAllowed = false;
   bool _checkingPermission = true;
   bool _hasPopped = false;
+  late final CompleteMetric _finishScan;
   bool _permissionCheckInFlight = false;
   Future<void> _cameraLifecycle = Future<void>.value();
 
   @override
   void initState() {
     super.initState();
+    _finishScan = LocalAnalytics.instance.start(ProductMetric.qrScan);
     WidgetsBinding.instance.addObserver(this);
     _checkCameraPermission();
   }
@@ -122,6 +125,9 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _finishScan(
+      _cameraAllowed ? ProductResult.cancelled : ProductResult.rejected,
+    );
     WidgetsBinding.instance.removeObserver(this);
     final controller = _controller;
     _controller = null;
@@ -159,6 +165,7 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
   Future<void> _returnResult(String result) async {
     await _setCameraRunning(false);
     if (!mounted) return;
+    _finishScan(ProductResult.success);
     Navigator.of(context).pop(result);
   }
 

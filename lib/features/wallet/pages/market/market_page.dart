@@ -5,6 +5,7 @@
 
 import 'dart:async';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -297,6 +298,7 @@ class _MarketPageState extends ConsumerState<MarketPage>
         return;
       }
       setState(() => _searchLoading = true);
+      final finish = LocalAnalytics.instance.start(ProductMetric.marketSearch);
       try {
         final injectedSearch = widget.searchLoader;
         final result = injectedSearch != null
@@ -310,6 +312,9 @@ class _MarketPageState extends ConsumerState<MarketPage>
               activeQuery: _activeSearchQuery,
             )) {
           setState(() {
+            finish(
+              result.isEmpty ? ProductResult.empty : ProductResult.success,
+            );
             _searchResults = result;
             _searchLoading = false;
             _searchError = null;
@@ -326,9 +331,12 @@ class _MarketPageState extends ConsumerState<MarketPage>
             )) {
           setState(() {
             _searchLoading = false;
+            finish(ProductResult.failed);
             _searchError = e.toString();
           });
         }
+      } finally {
+        finish(ProductResult.cancelled);
       }
     });
   }
