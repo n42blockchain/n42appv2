@@ -1,3 +1,4 @@
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 // Copyright 2021-2026 N42 Inc. All rights reserved.
 // Use of this source code is governed by a dual license:
@@ -56,7 +57,12 @@ class _WalletAssistantPageState extends State<WalletAssistantPage> {
 
     String reply;
     try {
-      reply = await _engine.answer(text, widget.snapshot);
+      reply = await LocalAnalytics.instance.measure(
+        ProductMetric.assistantRequest,
+        () => _engine.answer(text, widget.snapshot),
+        outcome: (reply) =>
+            reply.trim().isEmpty ? ProductResult.empty : ProductResult.success,
+      );
     } catch (_) {
       reply = const WalletAssistantEngine().fallbackAnswer();
     }

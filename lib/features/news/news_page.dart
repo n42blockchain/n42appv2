@@ -1,3 +1,4 @@
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:n42_wallet/shared/utils/in_app_browser.dart';
 import 'package:n42_wallet/features/news/api/news_api.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -35,7 +36,15 @@ class _NewsPageState extends State<NewsPage> {
     }
     // The API keeps the merged feed (at most 120 items) in memory, so there is
     // nothing to gain from paging it again here.
-    final data = await _newsApi.newsList(skip: 0, limit: 120);
+    final data = await LocalAnalytics.instance.measure(
+      ProductMetric.newsLoad,
+      () => _newsApi.newsList(skip: 0, limit: 120),
+      outcome: (data) => data['code'] != 200 || data['data'] is! List
+          ? ProductResult.failed
+          : (data['data'] as List).isEmpty
+          ? ProductResult.empty
+          : ProductResult.success,
+    );
     if (!mounted) return;
     setState(() {
       _failed = data['code'] != 200;

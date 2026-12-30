@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:go_router/go_router.dart';
@@ -49,6 +50,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
   Stream<List<LiveDanmu>>? _danmu;
   Stream<String>? _enter;
   StreamSubscription<bool>? _liveSub;
+  CompleteMetric? _finishPlay;
   bool _joining = true;
   bool _ended = false;
   String? _error;
@@ -60,10 +62,15 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
   }
 
   Future<void> _join() async {
+    _finishPlay?.call(ProductResult.cancelled);
+    final finish = _finishPlay = LocalAnalytics.instance.start(
+      ProductMetric.livePlay,
+    );
     final chatFuture = _joinChat();
     try {
       await _video.joinAsViewer(widget.roomId);
     } catch (e) {
+      finish(ProductResult.failed);
       if (mounted) setState(() => _error = '$e');
     }
     await chatFuture;
@@ -116,6 +123,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
 
   @override
   void dispose() {
+    _finishPlay?.call(ProductResult.cancelled);
     _likes.dispose();
     _liveSub?.cancel();
     // 用 dispose()（非 leave()）：若 _join() 里的 joinAsViewer 仍在进行中
@@ -241,7 +249,13 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
       );
     }
     if (_ended) return const _EndedView();
-    return LivePlayerView(videoService: _video);
+    final finish = _finishPlay;
+    return LivePlayerView(
+      videoService: _video,
+      onTrackReady: () {
+        if (mounted) finish?.call(ProductResult.success);
+      },
+    );
   }
 }
 

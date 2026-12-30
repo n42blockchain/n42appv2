@@ -12,12 +12,14 @@ class LivePlayerView extends StatelessWidget {
     super.key,
     required this.videoService,
     this.showLocal = false,
+    this.onTrackReady,
   });
 
   final LiveVideoService videoService;
 
   /// true：渲染本地摄像头预览（主播端）；false：渲染主播远端轨道（观众端）。
   final bool showLocal;
+  final VoidCallback? onTrackReady;
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +35,14 @@ class LivePlayerView extends StatelessWidget {
             : videoService.primaryVideoTrack;
         if (track == null) {
           return _Placeholder(text: S.of(context).g_ui3_live_waiting_video);
+        }
+        final ready = onTrackReady;
+        if (ready != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted &&
+                identical(videoService.primaryVideoTrack, track))
+              ready();
+          });
         }
         return VideoTrackRenderer(track, fit: VideoViewFit.cover);
       },

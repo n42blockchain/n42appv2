@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_mining/mobileverify.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -146,6 +147,21 @@ void main() {
     store = _MemoryStore();
     timers = _Timers();
   });
+
+  test(
+    'mining results stay aggregated and never enter the flow queue',
+    () async {
+      final metrics = LocalAnalytics.instance..enabled = true;
+      addTearDown(metrics.reset);
+      final e = engine();
+      addTearDown(e.dispose);
+      await e.start('http://node');
+      expect(metrics.snapshot.keys.single.$1.name, 'miningStart');
+      expect(metrics.snapshot.keys.single.$2, ProductResult.success);
+      expect(metrics.pendingCount, 0);
+      expect(metrics.snapshot.toString(), isNot(contains('http://node')));
+    },
+  );
 
   test('starts the miner with the device key, created once', () async {
     final e = engine();
