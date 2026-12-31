@@ -52,6 +52,7 @@ class MainActivity: FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        UpdateChannel.register(this, flutterEngine.dartExecutor.binaryMessenger)
         flutterEngine.plugins.add(TrustdartPlugin())
         flutterEngine.plugins.add(RingtonePlugin())
 
