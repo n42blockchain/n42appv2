@@ -27,7 +27,7 @@ import 'package:n42_wallet/features/wallet/n42_api_hub_bridge.dart';
 import 'package:n42_wallet/features/wallet/n42_wallet_bridge.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
-import 'package:n42_wallet/main.dart' show globalProviderContainer;
+import 'package:n42_wallet/core/di/provider_container.dart' show globalProviderContainer;
 import 'package:n42_chat/n42_chat.dart';
 
 /// 宿主接管 chat 外观期间，阻止 chat 内部保存外观设置（如切换气泡样式/字体）

@@ -13,7 +13,7 @@ import 'package:n42_wallet/core/utils/event_bus.dart';
 import 'package:n42_wallet/core/storage/sp_util.dart';
 import 'package:n42_wallet/core/security/secure_storage.dart';
 import 'package:n42_wallet/core/providers/service_providers.dart';
-import 'package:n42_wallet/main.dart' show globalProviderContainer;
+import 'package:n42_wallet/core/di/provider_container.dart' show globalProviderContainer;
 import 'package:n42_wallet/core/network/external_http.dart';
 import 'package:n42_wallet/features/wallet/api/coin_wallet_ops.dart';
 import 'package:n42_wallet/features/wallet/api/market_api.dart';

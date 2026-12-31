@@ -26,6 +26,7 @@ import 'package:n42_wallet/core/security/auto_lock_service.dart';
 import 'package:n42_wallet/features/home/widgets/auto_lock_overlay.dart';
 import 'package:n42_wallet/core/storage/sp_util.dart';
 import 'package:n42_wallet/core/di/injection.dart';
+import 'package:n42_wallet/core/di/provider_container.dart';
 import 'package:n42_wallet/core/providers/service_providers.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/home/home_page.dart';
@@ -72,9 +73,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:n42_wallet/features/widgets/eso_image_cachemanager.dart';
 import 'package:n42_wallet/core/network/request_url.dart';
 
-/// Global ProviderContainer for Riverpod
-/// This is used during the migration phase to bridge Provider and Riverpod
-late ProviderContainer globalProviderContainer;
+// Keep existing integration tests and host callers on the same container.
+export 'package:n42_wallet/core/di/provider_container.dart' show globalProviderContainer;
 
 Future<void> main() async {
   // Only pre-authorized in-process launches can observe this frame.
@@ -94,10 +94,10 @@ Future<void> main() async {
     Firebase.initializeApp(),
   ]);
 
-  globalProviderContainer = ProviderContainer();
+  final container = ProviderContainer();
   await configureDependencies(
     kReleaseMode ? Env.prod : Env.dev,
-    container: globalProviderContainer,
+    container: container,
   );
 
   // Create shared adapter/provider instances (Riverpod bridge)

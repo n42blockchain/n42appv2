@@ -9,7 +9,7 @@ import 'package:n42_wallet/core/storage/sp_util.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/features/utils/chat_push_routing.dart';
 import 'package:n42_wallet/features/utils/chat_tap_dedup.dart';
-import 'package:n42_wallet/main.dart' show globalProviderContainer;
+import 'package:n42_wallet/core/di/provider_container.dart' show globalProviderContainer;
 import 'package:n42_wallet/core/utils/event_bus.dart';
 import 'package:n42_wallet/shared/domain/entities/device_login_info.dart';
 import 'package:n42_wallet/shared/utils/push_route_registry.dart';

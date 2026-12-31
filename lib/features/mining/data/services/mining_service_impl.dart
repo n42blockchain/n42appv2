@@ -9,7 +9,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:n42_wallet/core/providers/service_providers.dart';
-import 'package:n42_wallet/main.dart' show globalProviderContainer;
+import 'package:n42_wallet/core/di/provider_container.dart' show globalProviderContainer;
 import 'package:n42_wallet/shared/domain/services/mining_service_interface.dart';
 import 'package:n42_wallet/shared/domain/services/wallet_service_interface.dart';
 import 'package:n42_wallet/shared/events/event_manager.dart';

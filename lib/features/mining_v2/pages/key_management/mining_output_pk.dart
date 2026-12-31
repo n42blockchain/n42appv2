@@ -7,7 +7,7 @@ import 'package:n42_wallet/features/mining_v2/pages/key_management/data_encrypti
 import 'package:n42_wallet/core/providers/service_providers.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/main.dart' show globalProviderContainer;
+import 'package:n42_wallet/core/di/provider_container.dart' show globalProviderContainer;
 import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 

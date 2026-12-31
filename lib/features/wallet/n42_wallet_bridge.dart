@@ -30,7 +30,7 @@ import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dar
 import 'package:n42_wallet/features/wallet/utils/decimal_amount.dart';
 import 'package:n42_wallet/features/wallet/utils/wallet_payment_asset.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
-import 'package:n42_wallet/main.dart' show globalProviderContainer;
+import 'package:n42_wallet/core/di/provider_container.dart' show globalProviderContainer;
 import 'package:n42_wallet/core/providers/service_providers.dart';
 import 'package:web3dart/web3dart.dart' as web3;
 import 'package:eip712/eip712.dart';

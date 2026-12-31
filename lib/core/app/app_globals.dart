@@ -20,7 +20,7 @@ import 'package:n42_wallet/core/utils/app_logger.dart';
 // TODO(arch): Extract provider interfaces to shared/ to eliminate layer violation
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/features/wallet_connect/presentation/providers/wallet_connect_providers.dart';
-import 'package:n42_wallet/main.dart' show globalProviderContainer;
+import 'package:n42_wallet/core/di/provider_container.dart' show globalProviderContainer;
 import 'package:n42_wallet/shared/domain/entities/wallet_info.dart';
 
 /// Application Globals

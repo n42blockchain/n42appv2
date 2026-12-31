@@ -1,5 +1,5 @@
 import 'package:n42_wallet/core/providers/service_providers.dart';
-import 'package:n42_wallet/main.dart' show globalProviderContainer;
+import 'package:n42_wallet/core/di/provider_container.dart' show globalProviderContainer;
 
 /// If [scanValue] is an `n42id://` scan-to-sign link, route it through the deep
 /// link pipeline (same allowlist validation as an OS-delivered link) and return

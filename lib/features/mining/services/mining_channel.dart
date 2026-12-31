@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
-import 'package:n42_wallet/main.dart' show globalProviderContainer;
+import 'package:n42_wallet/core/di/provider_container.dart' show globalProviderContainer;
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 
 /// Dedicated MethodChannel wrapper for mining operations.

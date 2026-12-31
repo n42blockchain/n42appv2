@@ -6,6 +6,7 @@
 // Author: Jiang Yiwei
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:n42_wallet/core/di/provider_container.dart';
 import 'package:n42_wallet/core/providers/service_providers.dart';
 import 'package:n42_wallet/features/mining/data/services/mining_service_impl.dart';
 import 'package:n42_wallet/features/wallet/data/services/wallet_service_impl.dart';
@@ -24,9 +25,6 @@ import 'package:n42_wallet/features/wallet/data/services/wallet_service_impl.dar
 /// Environment Types
 enum Env { dev, staging, prod }
 
-/// Global ProviderContainer reference (set during initialization)
-ProviderContainer? _providerContainer;
-
 /// Concrete [MiningServiceImpl] view of the registered [IMiningService].
 ///
 /// Exposed for [main.dart]'s post-init `attachToV2Provider` wiring, which
@@ -44,15 +42,8 @@ MiningServiceImpl get miningServiceImpl {
   return svc;
 }
 
-/// Get the global ProviderContainer
-ProviderContainer get providerContainer {
-  if (_providerContainer == null) {
-    throw StateError(
-      'ProviderContainer not initialized. Call configureDependencies() first.',
-    );
-  }
-  return _providerContainer!;
-}
+/// Compatibility accessor for the container used by the application.
+ProviderContainer get providerContainer => globalProviderContainer;
 
 /// Configure Dependencies
 ///
@@ -64,7 +55,7 @@ Future<void> configureDependencies(
   Env env, {
   required ProviderContainer container,
 }) async {
-  _providerContainer = container;
+  globalProviderContainer = container;
 
   if (currentWalletService == null) {
     registerWalletService(WalletServiceImpl(container));
@@ -78,5 +69,5 @@ Future<void> configureDependencies(
 /// Reset dependencies (for testing)
 Future<void> resetDependencies() async {
   resetCrossFeatureServices();
-  _providerContainer = null;
+  resetProviderContainer();
 }
