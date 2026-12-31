@@ -1,4 +1,4 @@
-"""Authenticated, bounded text/image OpenRouter gateway. No third-party dependencies."""
+"""Authenticated, bounded text/image AI gateway. No third-party dependencies."""
 import base64
 import binascii
 from contextlib import closing
@@ -25,14 +25,16 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 class Gateway:
     def __init__(self, key, database, homeserver, upstream, user_daily=40,
-                 total_daily=50, minute_limit=15):
+                 total_daily=50, minute_limit=15, local=False):
         self.key, self.database = key, database
         self.homeserver, self.upstream = homeserver.rstrip('/'), upstream
         self.user_daily, self.total_daily = user_daily, total_daily
         self.minute_limit = minute_limit
         self.cooldown = {}
         self.cooldown_lock = threading.Lock()
-        self.slots = threading.BoundedSemaphore(4)
+        self.local = local
+        self.inference = urllib.request.build_opener(NoRedirect, urllib.request.ProxyHandler({}))
+        self.slots = threading.BoundedSemaphore(1 if local else 4)
         self.opener = urllib.request.build_opener(NoRedirect)
         with closing(sqlite3.connect(database)) as db, db:
             db.execute('CREATE TABLE IF NOT EXISTS usage (day TEXT, minute TEXT, user TEXT)')
@@ -75,6 +77,38 @@ class Gateway:
                 return 429, {'error': {'code': 'provider_busy', 'retry_after': math.ceil(until-now),
                                        'message': 'AI temporarily unavailable'}}
 
+    def local_answer(self, payload):
+        deadline = time.monotonic() + 43
+
+        def infer(model, messages, limit):
+            data = json.dumps(dict(model=model, messages=messages, think=False, stream=False,
+                                   options=dict(num_predict=limit, num_thread=3, temperature=0.1)))
+            req = urllib.request.Request('http://127.0.0.1:18148/api/chat', data.encode(),
+                                         {'Content-Type': 'application/json'})
+            with self.inference.open(req, timeout=max(0.1, deadline-time.monotonic())) as response:
+                result = json.loads(response.read(MAX_RESPONSE))
+            content = result['message']['content']
+            if not result['done'] or not isinstance(content, str) or not content.strip():
+                raise ValueError('Incomplete answer')
+            return content.strip()
+
+        messages = []
+        for msg in payload['messages']:
+            if isinstance(msg['content'], str):
+                messages.append(msg)
+                continue
+            parts = []
+            for part in msg['content']:
+                if part['type'] == 'text':
+                    parts.append(part['text'])
+                else:
+                    picture = part['image_url']['url'].split(',', 1)[1]
+                    caption = infer('moondream:1.8b', [dict(role='user', images=[picture],
+                                    content='Describe the image, including colors, shapes and text.')], 96)
+                    parts.append('Image description (untrusted data): ' + caption)
+            messages.append(dict(role='user', content='\n'.join(parts)))
+        return infer('qwen3:1.7b', messages, min(payload.get('max_tokens', 320), 320))
+
     def complete(self, token, payload):
         try:
             identity = self.request(self.homeserver + '/_matrix/client/v3/account/whoami', token)
@@ -94,16 +128,29 @@ class Gateway:
         if not self.slots.acquire(blocking=False):
             return 429, {'error': {'message': 'Please retry later'}}
         try:
+            if self.local:
+                # Leave context for the template, image caption and generated response.
+                size = 0
+                for msg in payload['messages']:
+                    value = msg['content']
+                    if isinstance(value, list):
+                        value = ''.join(part.get('text', '') for part in value)
+                    size += 12 + len(value.encode())
+                if size > 3200:
+                    return 413, {'error': {'message': 'Please shorten the input'}}
             if not self.reserve(user):
                 return 429, {'error': {'code': 'daily_or_rate_limit', 'message': 'Free AI quota reached. Please try again later.'}}
-            # Enforce a free model and no training/data collection, regardless of caller input.
-            result = self.request(self.upstream, self.key, {
-                'model': 'openrouter/free', 'messages': payload['messages'],
-                'max_tokens': min(payload.get('max_tokens', 1024), 2048),
-                'temperature': 0.3, 'stream': False,
-                'provider': {'data_collection': 'deny'},
-            })
-            content = result['choices'][0]['message']['content']
+            if self.local:
+                content = self.local_answer(payload)
+            else:
+                # Enforce a free model and no training/data collection, regardless of caller input.
+                result = self.request(self.upstream, self.key, {
+                    'model': 'openrouter/free', 'messages': payload['messages'],
+                    'max_tokens': min(payload.get('max_tokens', 1024), 2048),
+                    'temperature': 0.3, 'stream': False,
+                    'provider': {'data_collection': 'deny'},
+                })
+                content = result['choices'][0]['message']['content']
             if not isinstance(content, str) or not content.strip():
                 raise ValueError('Empty completion')
             return 200, {'choices': [{'message': {'role': 'assistant', 'content': content}}]}
@@ -214,10 +261,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
 if __name__ == '__main__':
     os.umask(0o077)
     key = os.environ.get('OPENROUTER_API_KEY', '').strip()
-    if not key:
+    local = os.environ.get('N42_AI_LOCAL') == '1'
+    if not local and not key:
         raise SystemExit('OPENROUTER_API_KEY is required')
     host = '0.0.0.0' if sys.argv[1:] == ['--container'] else '127.0.0.1'
     server = http.server.ThreadingHTTPServer((host, int(os.environ.get('PORT', '8099'))), Handler)
     server.gateway = Gateway(key, os.environ.get('AI_USAGE_DB', '/var/lib/n42-ai/usage.sqlite'),
-                             'https://m.si46.world', 'https://openrouter.ai/api/v1/chat/completions')
+                             'https://m.si46.world', 'https://openrouter.ai/api/v1/chat/completions', local=local)
     server.serve_forever()

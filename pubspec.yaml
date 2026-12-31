@@ -2,7 +2,7 @@ name: n42_wallet
 description: "N42 Wallet - Enterprise cryptocurrency wallet application"
 publish_to: 'none'
 
-version: 2.5.5+2026122576
+version: 2.5.5+2026122591
 
 environment:
   sdk: ">=3.14.0 <4.0.0"
@@ -13,7 +13,7 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  # 3.9.4 omits sqlite3_key and sqlite3_rekey in its prebuilt iOS SQLCipher library.
+  # 3.9.4 and 3.9.5 omit sqlite3_key and sqlite3_rekey in the prebuilt iOS SQLCipher library.
   sqlite3: 3.9.2
   mobile_scanner: ^7.5.1
   # === UI Components ===
@@ -49,7 +49,7 @@ dependencies:
       path: packages/flutter_secure_storage
 
   # === Network ===
-  dio: ^5.11.1
+  dio: ^5.12.0
   # NewsApi 解析 RSS feed（已在 transitive 树里，这里显式声明以避免依赖飘移）
   xml: ^7.4.0
   unorm_dart: ^0.3.4
@@ -94,11 +94,11 @@ dependencies:
 
   # === Media & Files ===
   image_picker: ^1.2.4
-  photo_manager: ^3.12.0
+  photo_manager: ^3.13.0
   file_picker: ^13.6.3
   video_compress: ^3.1.4
   video_player: ^2.14.1
-  pro_image_editor: ^14.38.1
+  pro_image_editor: ^14.39.0
   open_filex: ^5.0.0
   share_plus: ^13.3.1
 
@@ -153,7 +153,7 @@ dependencies:
   n42_chat:
     git:
       url: https://github.com/n42blockchain/n42_chat
-      ref: beaba66e3d6aaf7c7584ca90cdd02f640f36ee9f
+      ref: f1ad6ad3b889955b8057da495611f36415cccae9
 
   # === Live Streaming (features/live, 复用 n42_chat 自部署 LiveKit) ===
   # livekit_client / flutter_webrtc 原为 n42_chat 间接依赖，提升为直接依赖以显式使用

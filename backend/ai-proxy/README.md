@@ -2,11 +2,24 @@
 
 Text summaries and image descriptions use `https://m.si46.world/n42/ai/v1/chat/completions`.
 The mobile app sends its current Matrix access token. The gateway validates it
-against the fixed homeserver and replaces it with the server-only OpenRouter key.
+against the fixed homeserver. Local inference receives no credentials.
 The app never receives the provider key. Account switching resolves the current
 token for every request.
 
-## Trial policy
+## Production inference (2026-12-31)
+
+Use inference.yaml on the gateway host with the preloaded n42-inference volume.
+Run docker-compose -f inference.yaml up -d and verify ollama list inside the service
+for qwen3:1.7b (8f68893c685c) and moondream:1.8b (55fc3abd3867).
+Install local.conf in /etc/systemd/system/n42-ai.service.d, daemon-reload and
+restart n42-ai. One concurrent request, same UTC quotas as below, no cloud
+fallback. Inputs over 3200 UTF-8 bytes including 12 bytes per message return
+413 before reservation. Answers capped at 320 tokens. Image answers use a
+96-token English caption as context, unsuitable for precise OCR or transactions.
+For explicit rollback remove local.conf, reload units and restart with the
+original protected environment file. Preserve the SQLite database.
+
+## Legacy OpenRouter trial policy
 
 - Only `openrouter/free`; caller-selected paid models are ignored.
 - Provider data collection is denied; no fallback to training-permitted providers.

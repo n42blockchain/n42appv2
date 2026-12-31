@@ -29,6 +29,9 @@ class ReleaseBuilderTest(unittest.TestCase):
                      'scripts/release/wallet_capability_manifest.py']:
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, self.root / name)
+        # Fixture archives have no real Android signing block or binary manifest.
+        (self.root / 'scripts/release/android_updates.py').write_text(
+            'import pathlib,sys; assert pathlib.Path(sys.argv[1]).is_file()')
         (self.root / 'scripts/build_ipa.sh').write_text(
             '#!/bin/bash\nexec flutter ipa-helper "$@"\n')
         (self.root / 'scripts/prepare_mlkit_resources.py').write_text(
@@ -47,6 +50,7 @@ code = int(os.environ.get("FIXTURE_EXIT", "0"))
 if code and (not os.environ.get("FIXTURE_BUILD_ONLY") or sys.argv[1] == "build"):
     sys.exit(code)
 if sys.argv[1:3] in [["build", "apk"], ["build", "appbundle"]]:
+    assert os.environ["N42_WEBSITE_APK"] == ("1" if sys.argv[2] == "apk" else "0")
     artifact = ("build/app/outputs/flutter-apk/app-release.apk"
                 if sys.argv[2] == "apk" else
                 "build/app/outputs/bundle/release/app-release.aab")

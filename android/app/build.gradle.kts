@@ -38,6 +38,15 @@ fun escapeResValue(value: String): String {
         .replace("\"", "\\\"")
 }
 
+// Default builds, including direct Gradle invocations, are store-safe.
+val websiteApk = providers.environmentVariable("N42_WEBSITE_APK").orNull == "1"
+val distribution = if (websiteApk) "website" else "play"
+if (websiteApk) {
+    tasks.matching { it.name.startsWith("bundle") && it.name.endsWith("Release") }.configureEach {
+        doFirst { error("Website updates must never be included in an app bundle") }
+    }
+}
+
 android {
     namespace = "ai.n42.www"
     buildFeatures {
@@ -55,7 +64,15 @@ android {
     }
 
     sourceSets {
-        getByName("main").java.srcDirs("src/main/kotlin")
+        getByName("main").java.srcDirs("src/main/kotlin", "src/$distribution/kotlin")
+        // The debug/profile overlays only add INTERNET, already present in main.
+        listOf("release", "debug", "profile").forEach { type ->
+            maybeCreate(type).manifest.srcFile("src/$distribution/AndroidManifest.xml")
+        }
+        if (websiteApk) {
+            getByName("main").res.srcDir("src/website/res")
+            getByName("test").java.srcDir("src/websiteTest/kotlin")
+        }
     }
 
     defaultConfig {
@@ -159,6 +176,13 @@ kotlin {
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
+    if (websiteApk) {
+        implementation("androidx.work:work-runtime:2.11.0")
+        implementation("androidx.lifecycle:lifecycle-process:2.9.3")
+        testImplementation("org.json:json:20260522")
+    } else {
+        implementation("com.google.android.play:app-update:2.1.0")
+    }
     // n42_chat image OCR: the Flutter package includes Latin by default;
     // bundle the additional scripts used by chat image extraction.
     implementation("com.google.mlkit:text-recognition-chinese:16.0.1")

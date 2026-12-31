@@ -86,7 +86,7 @@ extension _ProfileHomePageWidgets on ProfileHomePage {
   void _rateApp(BuildContext context) {
     RateUsOnStore(
       androidPackageName: 'ai.n42.www',
-      appstoreAppId: '1622941204',
+      appstoreAppId: '6738644072',
     ).launch();
   }
 

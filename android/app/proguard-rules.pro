@@ -126,6 +126,8 @@
 -keep class androidx.camera.** { *; }
 -dontwarn androidx.camera.**
 -keep class com.google.mlkit.** { *; }
+# libxeno_native registers these methods at load time, even without Java callers.
+-keep class com.google.android.gms.internal.mlkit_vision_mediapipe.** { *; }
 -dontwarn com.google.mlkit.**
 -keep class com.google.android.gms.vision.** { *; }
 -dontwarn com.google.android.gms.vision.**

@@ -1,3 +1,5 @@
+import 'setting/update_settings.dart';
+
 import 'package:n42_wallet/core/analytics/local_analytics.dart';
 
 import 'dart:async';
@@ -157,12 +159,75 @@ class _HomePageState extends ConsumerState<HomePage>
     Future.delayed(const Duration(seconds: 2), _checkVersionOnStartup);
   }
 
+  int _promptedBuild = 0;
+  bool _checkedMinimum = false;
+
+  Future<void> _promptWebsiteUpdate() async {
+    if (!AppConfig.isOpenAppUpdate || !mounted || !Platform.isAndroid) return;
+    final status = await UpdateStatus.read();
+    if (!mounted || status == null || status.channel != 'website') return;
+    var mandatory = status.requiredUpdate;
+    if (!_checkedMinimum && !mandatory) {
+      _checkedMinimum = true;
+      mandatory = await status.belowMinimum();
+    }
+    if (!mounted ||
+        (!mandatory && (!status.enabled || status.ready <= _promptedBuild)) ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    _promptedBuild = status.ready;
+    final zh = Localizations.localeOf(context).languageCode == 'zh';
+    final open = await showDialog<bool>(
+      context: context,
+      barrierDismissible: !mandatory,
+      builder: (context) => PopScope(
+        canPop: !mandatory,
+        child: AlertDialog(
+          title: Text(
+            mandatory
+                ? (zh ? '需要升级钱包' : 'Wallet update required')
+                : (zh ? '钱包更新已就绪' : 'Wallet update ready'),
+          ),
+          content: Text(
+            mandatory
+                ? (zh
+                      ? '当前版本低于最低支持版本。请前往自动更新页面升级。'
+                      : 'This build is no longer supported. Open Automatic updates to upgrade.')
+                : zh
+                ? '版本 ${status.ready} 已通过校验。请在自动更新页面确认安装。'
+                : 'Build ${status.ready} has been verified. Review it in Automatic updates.',
+          ),
+          actions: [
+            if (!mandatory)
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(zh ? '稍后' : 'Later'),
+              ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(zh ? '查看更新' : 'Review update'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (open == true && mounted) await UpdateSettings.open(context);
+  }
+
   /// 冷启动版本检查。
   /// - 强制更新（isForce=true）：弹出不可关闭的对话框，用户必须更新才能继续使用。
   /// - 可选更新：静默（不弹窗），让用户在 About 页面主动查看。
   Future<void> _checkVersionOnStartup() async {
     if (!AppConfig.isOpenAppUpdate || !mounted) return;
     try {
+      final status = await UpdateStatus.read();
+      if (status?.channel == 'website') {
+        await _promptWebsiteUpdate();
+        return;
+      }
+      if (status?.usesStoreVersion != true) return;
       final packageInfo = await PackageInfo.fromPlatform();
       final versionInfo = await VersionApi().getVersionInfo();
       if (versionInfo == null || !mounted) return;
@@ -183,7 +248,6 @@ class _HomePageState extends ConsumerState<HomePage>
           updateTitle: versionInfo.updateTitle ?? '',
           introduction: versionInfo.updateContent ?? '',
           isForce: 1,
-          downloadUrl: versionInfo.downloadUrl,
         ),
       );
     } catch (_) {
@@ -250,6 +314,7 @@ class _HomePageState extends ConsumerState<HomePage>
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed) {
       MiningBackground().backgroundEnd();
+      unawaited(_promptWebsiteUpdate());
     }
   }
 }

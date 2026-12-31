@@ -1,8 +1,8 @@
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:rate_us_on_store/rate_us_on_store.dart';
-import 'package:url_launcher/url_launcher.dart';
+
+import '../setting/update_settings.dart';
 
 class CheckVersionAlert extends StatelessWidget {
   final String newVersion;
@@ -16,36 +16,15 @@ class CheckVersionAlert extends StatelessWidget {
   /// 1 = 强制更新（不可跳过），其他值 = 可选
   final int isForce;
 
-  /// 自定义下载地址（TestFlight 链接 / 直接 APK）。
-  /// 为空时回退至 App Store / Play Store。
-  final String? downloadUrl;
-
   const CheckVersionAlert({
     super.key,
     required this.newVersion,
     required this.introduction,
     required this.isForce,
     this.updateTitle = '',
-    this.downloadUrl,
   });
 
   bool get _forced => isForce == 1;
-
-  Future<void> _openUpdate(BuildContext context) async {
-    final url = downloadUrl;
-    if (url != null && url.isNotEmpty) {
-      final uri = Uri.tryParse(url);
-      if (uri != null && await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-        return;
-      }
-    }
-    // 回退：App Store / Play Store
-    RateUsOnStore(
-      androidPackageName: "ai.n42.www",
-      appstoreAppId: "1622941204",
-    ).launch();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +116,12 @@ class CheckVersionAlert extends StatelessWidget {
                     elevation: 0,
                   ),
                   onPressed: () async {
-                    await _openUpdate(context);
+                    final status = await UpdateStatus.read();
+                    final opened = await status?.openStore() ?? false;
+                    if (!opened && context.mounted) {
+                      await UpdateSettings.open(context);
+                      return;
+                    }
                     if (!_forced && context.mounted) {
                       Navigator.of(context).pop();
                     }
