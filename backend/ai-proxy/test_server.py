@@ -302,5 +302,43 @@ class GatewayTests(unittest.TestCase):
             self.assertEqual(gateway.calls, [])
 
 
+class LocalTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.g = Gateway('', tmp.name+'/usage', 'https://matrix', '', local=True)
+        self.g.request = Mock(return_value={'user_id':'@member:server'})
+        self.body = dict(model='paid', messages=[dict(role='user', content='translate')], max_tokens=10)
+
+    def test_caption_then_answer_without_credentials(self):
+        self.body['messages'][0]['content'] = [
+            dict(type='image_url', image_url=dict(url='data:image/png;base64,AAAA')),
+            dict(type='text', text='describe')]
+        responses = [_Response(json.dumps(dict(done=True, message=dict(content=x))).encode())
+                     for x in ('circle', 'answer')]
+        with patch.object(self.g.inference, 'open', side_effect=responses) as send:
+            status, result = self.g.complete('private', self.body)
+        self.assertEqual(status, 200)
+        self.assertEqual(result['choices'][0]['message']['content'], 'answer')
+        requests = [call.args[0] for call in send.call_args_list]
+        for req in requests:
+            self.assertFalse(req.has_header('Authorization'))
+            self.assertEqual(req.full_url, 'http://127.0.0.1:18148/api/chat')
+        vision, text = [json.loads(req.data) for req in requests]
+        self.assertEqual(vision['model'], 'moondream:1.8b')
+        self.assertEqual(vision['messages'][0]['images'], ['AAAA'])
+        self.assertEqual(text['model'], 'qwen3:1.7b')
+        self.assertIn('circle', text['messages'][0]['content'])
+        self.assertEqual(text['options']['num_predict'], 10)
+        self.g.request.assert_called_once()
+
+    def test_no_remote_fallback_or_silent_truncation(self):
+        with patch.object(self.g.inference, 'open', side_effect=TimeoutError):
+            self.assertEqual(self.g.complete('private', self.body)[0], 503)
+        self.g.request.assert_called_once()
+        self.body['messages'][0]['content'] = 'x'*5000
+        self.assertEqual(self.g.complete('private', self.body)[0], 413)
+
+
 if __name__ == '__main__':
     unittest.main()
