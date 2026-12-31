@@ -143,7 +143,8 @@ class BatchTransferApi {
     final lines = csvContent
         .split('\n')
         .map((e) => e.trim())
-        .where((e) => e.isNotEmpty)
+        // The documented format allows '#' comment lines.
+        .where((e) => e.isNotEmpty && !e.startsWith('#'))
         .toList();
 
     if (lines.isEmpty) {

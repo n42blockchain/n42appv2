@@ -54,6 +54,26 @@ class ThemeAdapter {
 
       iconTheme: const IconThemeData(color: Color(0xff222222)),
 
+      // Input Decoration Theme
+      inputDecorationTheme: InputDecorationTheme(
+        hintStyle: const TextStyle(color: Color(0xFFBAC2CC), fontSize: 16),
+        focusedBorder: UnderlineInputBorder(
+          borderSide: BorderSide(color: accent, style: BorderStyle.solid),
+        ),
+        border: const UnderlineInputBorder(
+          borderSide: BorderSide(
+            color: Color(0xffc6c6c6),
+            style: BorderStyle.solid,
+          ),
+        ),
+        errorBorder: const UnderlineInputBorder(
+          borderSide: BorderSide(
+            color: Color(0xffd9445a),
+            style: BorderStyle.solid,
+          ),
+        ),
+      ),
+
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: accent,
       ),
@@ -111,6 +131,26 @@ class ThemeAdapter {
       ),
 
       iconTheme: const IconThemeData(color: Color(0xffffffff)),
+
+      // Input Decoration Theme
+      inputDecorationTheme: InputDecorationTheme(
+        hintStyle: const TextStyle(color: Color(0xFFBEBEBE), fontSize: 16),
+        focusedBorder: UnderlineInputBorder(
+          borderSide: BorderSide(color: accent, style: BorderStyle.solid),
+        ),
+        border: const UnderlineInputBorder(
+          borderSide: BorderSide(
+            color: Color(0xff545454),
+            style: BorderStyle.solid,
+          ),
+        ),
+        errorBorder: const UnderlineInputBorder(
+          borderSide: BorderSide(
+            color: Color(0xffd9445a),
+            style: BorderStyle.solid,
+          ),
+        ),
+      ),
 
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: accent.withValues(alpha: 0.5),
@@ -275,18 +315,6 @@ class ThemeAdapter {
           minWidth: 44,
           minHeight: 44,
         ),
-        border: OutlineInputBorder(
-          borderRadius: AppRadius.brMd,
-          borderSide: BorderSide(color: border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: AppRadius.brMd,
-          borderSide: BorderSide(color: border),
-        ),
-        disabledBorder: OutlineInputBorder(
-          borderRadius: AppRadius.brMd,
-          borderSide: BorderSide(color: border),
-        ),
         focusedBorder: OutlineInputBorder(
           borderRadius: AppRadius.brMd,
           borderSide: BorderSide(color: primary),
@@ -302,6 +330,10 @@ class ThemeAdapter {
           borderSide: BorderSide(
             color: colors[AppThemeKeys.errorTextColor.name]!,
           ),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: AppRadius.brMd,
+          borderSide: BorderSide(color: border),
         ),
       ),
       dialogTheme: DialogThemeData(

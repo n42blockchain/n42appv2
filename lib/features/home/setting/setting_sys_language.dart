@@ -13,27 +13,41 @@ class SettingSysLanguage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentCode = normalizeLanguageCode(appSysLang);
+    final c = AppColorTokens.of(context);
 
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_key_149),
       body: SafeArea(
-        child: ListView.builder(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.space8,
-            vertical: AppSpacing.space4,
-          ),
-          itemCount: kSupportedLanguages.length,
-          itemBuilder: (context, index) {
-            final lang = kSupportedLanguages[index];
-            final isSelected = isLanguageSelected(currentCode, lang.code);
-            return _LanguageItem(
-              lang: lang,
-              isSelected: isSelected,
-              onTap: () {
-                Navigator.pop(context, lang.code);
-              },
-            );
-          },
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.all(AppSpacing.space8),
+              sliver: DecoratedSliver(
+                decoration: BoxDecoration(
+                  color: c.bgSurface,
+                  borderRadius: AppRadius.brXl,
+                ),
+                sliver: SliverList.separated(
+                  itemCount: kSupportedLanguages.length,
+                  separatorBuilder: (_, _) => Divider(
+                    height: 0.5,
+                    thickness: 0.5,
+                    indent: AppSpacing.space8 + 24 + AppSpacing.space6,
+                    endIndent: 0,
+                    color: c.border,
+                  ),
+                  itemBuilder: (context, index) {
+                    final lang = kSupportedLanguages[index];
+                    return _LanguageItem(
+                      lang: lang,
+                      isSelected: isLanguageSelected(currentCode, lang.code),
+                      onTap: () => Navigator.pop(context, lang.code),
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -53,28 +67,18 @@ class _LanguageItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final itemBgColor = AppColorTokens.of(context).bgSurface;
-    final mainTextColor = AppColorTokens.of(context).textPrimary;
-    final subTextColor = AppColorTokens.of(context).textSecondary;
-    final accentColor = AppColorTokens.of(context).brand;
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: AppSpacing.space4),
+    final c = AppColorTokens.of(context);
+    return Semantics(
+      selected: isSelected,
       child: Material(
-        color: Colors.transparent,
+        type: MaterialType.transparency,
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.brMd,
-          child: Ink(
+          borderRadius: AppRadius.brXl,
+          child: Padding(
             padding: EdgeInsets.symmetric(
               horizontal: AppSpacing.space8,
-              vertical: AppSpacing.space8,
-            ),
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? AppColorTokens.of(context).brandSubtle
-                  : itemBgColor,
-              borderRadius: AppRadius.brXl,
+              vertical: AppSpacing.space6,
             ),
             child: Row(
               children: [
@@ -82,22 +86,12 @@ class _LanguageItem extends StatelessWidget {
                   borderRadius: AppRadius.brSm,
                   child: Image.asset(
                     lang.icon,
-                    width: AppSpacing.space12,
-                    height: AppSpacing.space8,
+                    width: 24,
+                    height: 16,
+                    cacheWidth: 96,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Container(
-                      width: AppSpacing.space12,
-                      height: AppSpacing.space8,
-                      decoration: BoxDecoration(
-                        color: subTextColor.withAlpha(40),
-                        borderRadius: AppRadius.brSm,
-                      ),
-                      child: Icon(
-                        Icons.language,
-                        size: 18,
-                        color: subTextColor,
-                      ),
-                    ),
+                    errorBuilder: (_, _, _) =>
+                        Icon(Icons.language, size: 24, color: c.textSecondary),
                   ),
                 ),
                 SizedBox(width: AppSpacing.space6),
@@ -108,24 +102,21 @@ class _LanguageItem extends StatelessWidget {
                       Text(
                         lang.name,
                         style: AppTypography.body.copyWith(
-                          color: mainTextColor,
-                          fontWeight: isSelected
-                              ? FontWeight.w600
-                              : FontWeight.normal,
+                          color: c.textPrimary,
+                          fontWeight: isSelected ? FontWeight.w600 : null,
                         ),
                       ),
-                      SizedBox(height: AppSpacing.space2),
                       Text(
                         lang.englishName,
-                        style: AppTypography.caption.copyWith(
-                          color: subTextColor,
+                        style: AppTypography.footnote.copyWith(
+                          color: c.textSecondary,
                         ),
                       ),
                     ],
                   ),
                 ),
                 if (isSelected)
-                  Icon(Icons.check_circle, color: accentColor, size: 21.0),
+                  Icon(Icons.check_rounded, color: c.brand, size: 22),
               ],
             ),
           ),

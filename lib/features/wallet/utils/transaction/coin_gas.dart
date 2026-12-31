@@ -81,3 +81,7 @@ int getCoinGas(String coinType, {bool contract = false}) {
       return 0;
   }
 }
+
+/// Leave room for small differences between N42 RPC nodes. Round up once.
+BigInt n42TransferGasLimit(BigInt estimate) =>
+    (estimate * BigInt.from(102) + BigInt.from(99)) ~/ BigInt.from(100);

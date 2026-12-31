@@ -9,6 +9,7 @@ import 'package:n42_wallet/features/wallet/mpc/mpc_provider.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/wallet/widgets/wallet_flow_widgets.dart';
 
 /// MPC 无助记词钱包创建页面
 ///
@@ -27,48 +28,13 @@ class _CreateMpcWalletState extends ConsumerState<CreateMpcWallet> {
   MpcLoginType? _selectedType;
 
   static const _loginOptions = [
-    (
-      type: MpcLoginType.google,
-      icon: Icons.g_mobiledata,
-      label: 'Google',
-      color: Color(0xFF3C85FF),
-    ),
-    (
-      type: MpcLoginType.apple,
-      icon: Icons.apple,
-      label: 'Apple',
-      color: Color(0xFF373739),
-    ),
-    (
-      type: MpcLoginType.facebook,
-      icon: Icons.facebook,
-      label: 'Facebook',
-      color: Color(0xFF1877F2),
-    ),
-    (
-      type: MpcLoginType.email,
-      icon: Icons.email_outlined,
-      label: 'Email',
-      color: Color(0xFF6C63FF),
-    ),
-    (
-      type: MpcLoginType.phone,
-      icon: Icons.phone_outlined,
-      label: 'Phone',
-      color: Color(0xFF00BFA5),
-    ),
-    (
-      type: MpcLoginType.twitter,
-      icon: Icons.close,
-      label: 'X (Twitter)',
-      color: Color(0xFF28A0F0),
-    ),
-    (
-      type: MpcLoginType.discord,
-      icon: Icons.discord,
-      label: 'Discord',
-      color: Color(0xFF6366F1),
-    ),
+    (type: MpcLoginType.google, icon: Icons.g_mobiledata, label: 'Google'),
+    (type: MpcLoginType.apple, icon: Icons.apple, label: 'Apple'),
+    (type: MpcLoginType.facebook, icon: Icons.facebook, label: 'Facebook'),
+    (type: MpcLoginType.email, icon: Icons.email_outlined, label: 'Email'),
+    (type: MpcLoginType.phone, icon: Icons.phone_outlined, label: 'Phone'),
+    (type: MpcLoginType.twitter, icon: Icons.close, label: 'X (Twitter)'),
+    (type: MpcLoginType.discord, icon: Icons.discord, label: 'Discord'),
   ];
 
   Future<void> _loginWith(MpcLoginType type) async {
@@ -156,115 +122,36 @@ class _CreateMpcWalletState extends ConsumerState<CreateMpcWallet> {
 
   @override
   Widget build(BuildContext context) {
-    final blueColor = AppColorTokens.of(context).brand;
-    final textColor = AppColorTokens.of(context).textPrimary;
-    final subColor = AppColorTokens.of(context).textSubtitle;
-
-    return Scaffold(
-      appBar: AppBarWidget(text: S.of(context).g_ui_create_wallet),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(AppSpacing.space8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: AppSpacing.space4),
-
-              // Header
-              Icon(Icons.shield_outlined, size: 48, color: blueColor),
-              SizedBox(height: AppSpacing.space4),
-              Text(
-                S.of(context).g_ui_mpc_no_phrase,
-                style: AppTypography.titleLg.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: textColor,
-                ),
-              ),
-              SizedBox(height: AppSpacing.space4),
-              Text(
-                S.of(context).g_ui_mpc_intro,
-                style: AppTypography.bodySm.copyWith(
-                  color: subColor,
-                  height: 1.5,
-                ),
-              ),
-              SizedBox(height: AppSpacing.space12),
-
-              if (MpcProviderRegistry.instance.defaultProvider == null)
-                Padding(
-                  padding: EdgeInsets.only(bottom: AppSpacing.space4),
-                  child: Text(
-                    S.of(context).g_key_error_19,
-                    style: AppTypography.bodySm.copyWith(color: subColor),
-                  ),
-                ),
-              // Login options
-              ...(_loginOptions.map(
-                (opt) => Padding(
-                  padding: EdgeInsets.only(bottom: AppSpacing.space4),
-                  child: _buildLoginButton(
-                    type: opt.type,
-                    icon: opt.icon,
-                    // Brand names stay as-is; generic methods are localized.
-                    label: switch (opt.type) {
-                      MpcLoginType.email => S.of(context).login_email,
-                      MpcLoginType.phone => S.of(context).g_ui3_phone,
-                      _ => opt.label,
-                    },
-                    color: opt.color,
-                    textColor: textColor,
-                  ),
-                ),
-              )),
-
-              // Error
-              if (_errorMsg.isNotEmpty) ...[
-                SizedBox(height: AppSpacing.space4),
-                Container(
-                  padding: EdgeInsets.all(AppSpacing.space4),
-                  decoration: BoxDecoration(
-                    color: AppColorTokens.of(context).danger
-                        .withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    _errorMsg,
-                    style: AppTypography.caption.copyWith(
-                      color: AppColorTokens.of(context).danger,
-                    ),
-                  ),
-                ),
-              ],
-
-              SizedBox(height: AppSpacing.space4),
-
-              // Security note
-              Container(
-                padding: EdgeInsets.all(AppSpacing.space4),
-                decoration: BoxDecoration(
-                  color: blueColor.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.info_outline, size: 18, color: blueColor),
-                    SizedBox(width: AppSpacing.space4),
-                    Expanded(
-                      child: Text(
-                        S.of(context).g_ui_mpc_security,
-                        style: AppTypography.caption.copyWith(
-                          color: subColor,
-                          height: 1.4,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+    final s = S.of(context);
+    return WalletFlowPage(
+      appBar: AppBarWidget(text: s.g_ui_create_wallet),
+      title: s.g_ui_mpc_no_phrase,
+      description: s.g_ui_mpc_intro,
+      children: [
+        if (MpcProviderRegistry.instance.defaultProvider == null) ...[
+          WalletNotice(s.g_key_error_19, tone: WalletNoticeTone.warning),
+          SizedBox(height: AppSpacing.space6),
+        ],
+        for (final option in _loginOptions) ...[
+          _buildLoginButton(
+            type: option.type,
+            icon: option.icon,
+            // Brand names stay as-is; generic methods are localized.
+            label: switch (option.type) {
+              MpcLoginType.email => s.login_email,
+              MpcLoginType.phone => s.g_ui3_phone,
+              _ => option.label,
+            },
           ),
-        ),
-      ),
+          SizedBox(height: AppSpacing.space4),
+        ],
+        if (_errorMsg.isNotEmpty) ...[
+          WalletNotice(_errorMsg, tone: WalletNoticeTone.danger),
+          SizedBox(height: AppSpacing.space4),
+        ],
+        SizedBox(height: AppSpacing.space4),
+        WalletNotice(s.g_ui_mpc_security, icon: Icons.shield_outlined),
+      ],
     );
   }
 
@@ -272,45 +159,34 @@ class _CreateMpcWalletState extends ConsumerState<CreateMpcWallet> {
     required MpcLoginType type,
     required IconData icon,
     required String label,
-    required Color color,
-    required Color textColor,
   }) {
+    final c = AppColorTokens.of(context);
     final isLoading = _loginLoad == Load.loading && _selectedType == type;
     final isDisabled =
         _loginLoad == Load.loading ||
         MpcProviderRegistry.instance.defaultProvider == null;
 
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: OutlinedButton.icon(
-        onPressed: isDisabled ? null : () => _loginWith(type),
-        icon: isLoading
-            ? SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2, color: color),
-              )
-            : Icon(icon, color: color, size: 24),
-        label: Text(
-          label,
-          style: AppTypography.body.copyWith(
-            fontWeight: FontWeight.w600,
-            color: isDisabled
-                ? AppColorTokens.of(context).textTertiary
-                : textColor,
-          ),
-        ),
-        style: OutlinedButton.styleFrom(
-          side: BorderSide(
-            color: isDisabled
-                ? AppColorTokens.of(context).brand.withValues(alpha: 0.3)
-                : color.withValues(alpha: 0.4),
-          ),
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.brLg),
-          alignment: Alignment.centerLeft,
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
-        ),
+    return OutlinedButton.icon(
+      onPressed: isDisabled ? null : () => _loginWith(type),
+      icon: isLoading
+          ? const SizedBox.square(
+              dimension: 24,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : Icon(icon, size: 24),
+      label: Text(label),
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size.fromHeight(52),
+        side: BorderSide.none,
+        backgroundColor: c.bgSurface,
+        foregroundColor: c.textPrimary,
+        disabledForegroundColor: c.textTertiary,
+        iconColor: c.textPrimary,
+        disabledIconColor: c.textTertiary,
+        textStyle: AppTypography.body,
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.brLg),
+        alignment: AlignmentDirectional.centerStart,
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
       ),
     );
   }

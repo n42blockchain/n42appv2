@@ -1,12 +1,16 @@
 """Authenticated, bounded text/image OpenRouter gateway. No third-party dependencies."""
 import base64
 import binascii
+from contextlib import closing
 import datetime
 import http.server
 import json
+import math
 import os
 import sqlite3
+import sys
 import threading
+import time
 import urllib.error
 import urllib.request
 
@@ -26,16 +30,18 @@ class Gateway:
         self.homeserver, self.upstream = homeserver.rstrip('/'), upstream
         self.user_daily, self.total_daily = user_daily, total_daily
         self.minute_limit = minute_limit
+        self.cooldown = {}
+        self.cooldown_lock = threading.Lock()
         self.slots = threading.BoundedSemaphore(4)
         self.opener = urllib.request.build_opener(NoRedirect)
-        with sqlite3.connect(database) as db:
+        with closing(sqlite3.connect(database)) as db, db:
             db.execute('CREATE TABLE IF NOT EXISTS usage (day TEXT, minute TEXT, user TEXT)')
             db.execute('CREATE INDEX IF NOT EXISTS usage_day ON usage(day)')
 
     def reserve(self, user, now=None):
         now = now or datetime.datetime.now(datetime.timezone.utc)
         day, minute = now.strftime('%Y-%m-%d'), now.strftime('%Y-%m-%dT%H:%M')
-        with sqlite3.connect(self.database, timeout=5) as db:
+        with closing(sqlite3.connect(self.database, timeout=5)) as db, db:
             db.execute('BEGIN IMMEDIATE')
             db.execute('DELETE FROM usage WHERE day < ?', (day,))
             total, personal, recent = db.execute(
@@ -56,6 +62,19 @@ class Gateway:
                 raise ValueError('Response too large')
             return json.loads(body)
 
+    def throttle(self, image, headers=None):
+        with self.cooldown_lock:
+            now = time.monotonic()
+            until = self.cooldown.get(image, 0)
+            if headers is not None:
+                raw = headers.get('Retry-After', '')
+                delay = int(raw) if raw.isascii() and raw.isdigit() and len(raw) <= 6 else 60
+                until = max(until, now + min(300, max(1, delay)))
+                self.cooldown[image] = until
+            if until > now:
+                return 429, {'error': {'code': 'provider_busy', 'retry_after': math.ceil(until-now),
+                                       'message': 'AI temporarily unavailable'}}
+
     def complete(self, token, payload):
         try:
             identity = self.request(self.homeserver + '/_matrix/client/v3/account/whoami', token)
@@ -63,9 +82,15 @@ class Gateway:
             if not isinstance(user, str) or not user.startswith('@'):
                 return 401, {'error': {'message': 'Authentication required'}}
         except urllib.error.HTTPError as error:
+            error.close()
             return (401 if error.code in (401, 403) else 503), {'error': {'message': 'Authentication unavailable'}}
         except Exception:
             return 503, {'error': {'message': 'Authentication unavailable'}}
+        image = any(part['type'] == 'image_url' for msg in payload['messages']
+                    if isinstance(msg['content'], list) for part in msg['content'])
+        limited = self.throttle(image)
+        if limited:
+            return limited
         if not self.slots.acquire(blocking=False):
             return 429, {'error': {'message': 'Please retry later'}}
         try:
@@ -83,7 +108,10 @@ class Gateway:
                 raise ValueError('Empty completion')
             return 200, {'choices': [{'message': {'role': 'assistant', 'content': content}}]}
         except urllib.error.HTTPError as error:
-            return (429 if error.code == 429 else 503), {'error': {'message': 'AI temporarily unavailable'}}
+            error.close()
+            if error.code == 429:
+                return self.throttle(image, error.headers or {})
+            return 503, {'error': {'message': 'AI temporarily unavailable'}}
         except Exception:
             return 503, {'error': {'message': 'AI temporarily unavailable'}}
         finally:
@@ -101,17 +129,21 @@ def valid_payload(body):
     for message in messages:
         if not isinstance(message, dict) or message.get('role') not in ('system', 'user', 'assistant'):
             return False
+        if set(message) != {'role', 'content'}:
+            return False
         content = message.get('content')
         if isinstance(content, str):
             total += len(content)
         elif isinstance(content, list) and message['role'] == 'user' and 1 <= len(content) <= 4:
             for part in content:
-                if not isinstance(part, dict):
+                if not isinstance(part, dict) or len(part) != 2:
                     return False
                 if part.get('type') == 'text' and isinstance(part.get('text'), str):
                     total += len(part['text'])
                 elif part.get('type') == 'image_url' and isinstance(part.get('image_url'), dict):
-                    url = part['image_url'].get('url', '')
+                    if set(part['image_url']) != {'url'}:
+                        return False
+                    url = part['image_url']['url']
                     if not isinstance(url, str) or ',' not in url:
                         return False
                     header, encoded = url.split(',', 1)
@@ -150,6 +182,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header('Content-Type', 'application/json')
         self.send_header('Cache-Control', 'no-store')
+        if status == 429 and 'retry_after' in body['error']:
+            self.send_header('Retry-After', str(body['error']['retry_after']))
         self.send_header('Content-Length', str(len(data)))
         self.end_headers()
         self.wfile.write(data)
@@ -182,7 +216,8 @@ if __name__ == '__main__':
     key = os.environ.get('OPENROUTER_API_KEY', '').strip()
     if not key:
         raise SystemExit('OPENROUTER_API_KEY is required')
-    server = http.server.ThreadingHTTPServer(('127.0.0.1', int(os.environ.get('PORT', '8099'))), Handler)
+    host = '0.0.0.0' if sys.argv[1:] == ['--container'] else '127.0.0.1'
+    server = http.server.ThreadingHTTPServer((host, int(os.environ.get('PORT', '8099'))), Handler)
     server.gateway = Gateway(key, os.environ.get('AI_USAGE_DB', '/var/lib/n42-ai/usage.sqlite'),
                              'https://m.si46.world', 'https://openrouter.ai/api/v1/chat/completions')
     server.serve_forever()

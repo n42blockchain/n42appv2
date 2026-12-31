@@ -182,6 +182,19 @@ class GasEstimateModel {
     this.selectedSpeed = GasSpeed.standard,
   });
 
+  GasEstimateModel withGasLimit(BigInt limit) => GasEstimateModel(
+    supportsEIP1559: supportsEIP1559,
+    slow: slow,
+    standard: standard,
+    fast: fast,
+    baseFee: baseFee,
+    gasLimit: limit,
+    chainSymbol: chainSymbol,
+    decimals: decimals,
+    unit: unit,
+    selectedSpeed: selectedSpeed,
+  );
+
   /// 获取当前选择的 Gas 选项
   GasOption get currentOption {
     switch (selectedSpeed) {

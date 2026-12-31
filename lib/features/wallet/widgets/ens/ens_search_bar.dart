@@ -30,18 +30,12 @@ class EnsSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = AppColorTokens.of(context);
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        color: c.bgSurface,
-        boxShadow: [
-          BoxShadow(
-            color: AppColorTokens.shadow.withValues(alpha: 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        AppSpacing.space4,
+        AppSpacing.space8,
+        AppSpacing.space4,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,7 +46,7 @@ class EnsSearchBar extends StatelessWidget {
               padding: EdgeInsets.only(top: AppSpacing.space2),
               child: Text(
                 S.of(context).g_key_ens_invalid_name,
-                style: AppTypography.caption.copyWith(
+                style: AppTypography.footnote.copyWith(
                   color: AppColorTokens.of(context).danger,
                 ),
               ),
@@ -63,21 +57,49 @@ class EnsSearchBar extends StatelessWidget {
   }
 
   Widget _buildInputRow(BuildContext context) {
-    return AppSearchBar(
-      controller: controller,
-      focusNode: focusNode,
-      onChanged: onChanged,
-      hint: S.of(context).g_key_ens_search_hint,
-      style: AppTypography.body.copyWith(
-        color: AppColorTokens.of(context).textPrimary,
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColorTokens.of(context).bgSurface,
+        borderRadius: AppRadius.brLg,
       ),
-      hintStyle: AppTypography.body.copyWith(
-        color: AppColorTokens.of(context).textSubtitle,
-      ),
-      // .eth 后缀标签（只读状态，走设计系统徽章）
-      trailing: Padding(
-        padding: EdgeInsets.only(right: AppSpacing.space4),
-        child: AppBadge(label: '.eth', tone: AppBadgeTone.brand),
+      child: Row(
+        children: [
+          SizedBox(width: AppSpacing.space4),
+          Icon(
+            Icons.search,
+            color: AppColorTokens.of(context).textSubtitle,
+            size: 20,
+          ),
+          SizedBox(width: AppSpacing.space4),
+          Expanded(
+            child: TextField(
+              controller: controller,
+              focusNode: focusNode,
+              onChanged: onChanged,
+              style: AppTypography.body.copyWith(
+                color: AppColorTokens.of(context).textPrimary,
+              ),
+              decoration: InputDecoration(
+                hintText: S.of(context).g_key_ens_search_hint,
+                hintStyle: AppTypography.body.copyWith(
+                  color: AppColorTokens.of(context).textSubtitle,
+                ),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                errorBorder: InputBorder.none,
+                focusedErrorBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
+                contentPadding: EdgeInsets.symmetric(
+                  vertical: AppSpacing.space6,
+                ),
+              ),
+            ),
+          ),
+          // .eth 后缀标签（只读状态，走设计系统徽章）
+          AppBadge(label: '.eth', tone: AppBadgeTone.brand),
+          SizedBox(width: AppSpacing.space4),
+        ],
       ),
     );
   }

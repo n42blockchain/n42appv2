@@ -87,8 +87,15 @@ class SwapAstHome extends ConsumerStatefulWidget {
   final double? getAstNum;
   @visibleForTesting
   final SwapAstApi? swapAstApiForTesting;
+  @visibleForTesting
+  final ChainDataApi? chainDataApiForTesting;
 
-  const SwapAstHome({this.getAstNum, this.swapAstApiForTesting, super.key});
+  const SwapAstHome({
+    this.getAstNum,
+    this.swapAstApiForTesting,
+    this.chainDataApiForTesting,
+    super.key,
+  });
 
   @override
   ConsumerState<SwapAstHome> createState() => _SwapAstHomeState();
@@ -113,6 +120,7 @@ class _SwapAstHomeState extends ConsumerState<SwapAstHome> {
 
   Load getLoad = Load.finish;
   Load payLoad = Load.finish;
+  CoinModel? _payBalanceRequest;
 
   List<SwapAstModel> swapAstList = [];
   List<dynamic> coinMarketInfo = [];
@@ -127,11 +135,37 @@ class _SwapAstHomeState extends ConsumerState<SwapAstHome> {
 
   late final SwapAstApi _swapAstApi =
       widget.swapAstApiForTesting ?? SwapAstApi();
-  late final ChainDataApi _chainDataApi = ChainDataApi();
+  late final ChainDataApi _chainDataApi =
+      widget.chainDataApiForTesting ?? ChainDataApi();
 
   Map<String, dynamic> get _payCoinData => payCoinModel?.coin ?? const {};
 
   String get _payCoinType => _swapStringValue(_payCoinData['coinType']);
+
+  /// Null when a token payment has no known decimals: guessing them would send
+  /// a wildly different amount.
+  SendParams? buildPayParams(double payAmount) {
+    final cm = payCoinModel!;
+    final basePath =
+        cm.config.pathForAddrType(cm.addrType) ?? "m/44'/60'/0'/0/0";
+    final contractAddress = youPay?.payCoinContract ?? '';
+    final tokenDecimals = contractAddress.isEmpty ? 0 : youPay?.payCoinDecimal;
+    if (tokenDecimals == null) return null;
+    final coinDecimals = cm.config.decimals;
+    return SendParams(
+      coinType: _payCoinType,
+      fromAddress: cm.address.toString(),
+      toAddress: youPay?.payAddr ?? '',
+      amount: payAmount,
+      decimals: coinDecimals > 0 ? coinDecimals : 18,
+      path: getPathWithIndex(basePath, cm.pathIndex),
+      isTest: cm.isTest,
+      privateKey: cm.privateKey,
+      contractAddress: contractAddress,
+      tokenDecimals: tokenDecimals,
+      chainConfig: cm.coin,
+    );
+  }
 
   String get _payBlockchainType =>
       _swapStringValue(_payCoinData['blockchainType']);
@@ -198,14 +232,18 @@ class _SwapAstHomeState extends ConsumerState<SwapAstHome> {
   // ---------------------------------------------------------------------------
 
   Future<void> init() async {
+    if (load != Load.loading) setState(() => load = Load.loading);
     getAstChainModel();
-    final bool ok =
-        await getAstList() && await getCoinPrice() && await getGasPrice();
+    final bool listOk = await getAstList();
+    final pay = youPay;
+    final bool ok = listOk && await getCoinPrice() && await getGasPrice();
     if (!mounted) return;
-    if (ok) {
+    // Another chain was chosen meanwhile: its own requests continue.
+    final superseded = listOk && !identical(pay, youPay);
+    if (ok && !superseded) {
       estimateGasEth();
     }
-    load = ok ? Load.finish : Load.error;
+    load = ok || superseded ? Load.finish : Load.error;
     setState(() {});
   }
 
@@ -308,46 +346,50 @@ class _SwapAstHomeState extends ConsumerState<SwapAstHome> {
   }
 
   Future<void> getBalanceChainPay() async {
-    if (payCoinModel == null || payLoad == Load.loading) return;
+    final model = payCoinModel;
+    // A request for another chain must not block or answer this one.
+    if (model == null || identical(model, _payBalanceRequest)) return;
     if (_payBlockchainType.isEmpty || _payCoinType.isEmpty) {
       setState(() => payLoad = Load.finish);
       return;
     }
+    _payBalanceRequest = model;
     setState(() => payLoad = Load.loading);
-    payCoinModel!.balance = await _fetchBalance(
+    model.balance = await _fetchBalance(
       _payBlockchainType,
       _payCoinType,
-      payCoinModel!.address.toString(),
+      model.address.toString(),
     );
-    if (!mounted) return;
+    if (!mounted || !identical(model, _payBalanceRequest)) return;
+    _payBalanceRequest = null;
     setState(() => payLoad = Load.finish);
   }
 
   Future<void> getBalancePay() async {
-    if (youPay == null || payCoinModel == null) return;
+    // The selection can change while the balance is on its way.
+    final pay = youPay;
+    if (pay == null || payCoinModel == null) return;
     if (_payBlockchainType.isEmpty || _payCoinType.isEmpty) {
-      youPay!.balance = 0;
+      pay.balance = 0;
       return;
     }
-    setState(() => youPay!.load = Load.loading);
+    setState(() => pay.load = Load.loading);
 
     final MessageModel rData =
         await _chainDataApi.getBalance(
           _payBlockchainType,
           _payCoinType.toUpperCase(),
           payCoinModel?.address ?? "",
-          contract: youPay?.payCoinContract ?? "",
+          contract: pay.payCoinContract ?? "",
         ) ??
         MessageModel.error();
 
-    youPay!.balance = rData.error
+    pay.balance = rData.error
         ? 0
-        : toEther(
-            rData.data.toString(),
-            youPay?.payCoinDecimal ?? 6,
-          ).toDouble();
+        : toEther(rData.data.toString(), pay.payCoinDecimal ?? 6).toDouble();
+    pay.load = rData.error ? Load.error : Load.finish;
     if (!mounted) return;
-    setState(() => youPay!.load = Load.finish);
+    setState(() {});
   }
 
   Future<void> getBalanceGet() async {
@@ -378,11 +420,12 @@ class _SwapAstHomeState extends ConsumerState<SwapAstHome> {
   // ---------------------------------------------------------------------------
 
   Future<bool> getCoinPrice() async {
-    final String keys = 'n,${youPay!.payCoin?.toLowerCase() ?? ""}';
+    final pay = youPay;
+    final String keys = 'n,${pay!.payCoin?.toLowerCase() ?? ""}';
     final Map<String, dynamic> list = await MarketApi().getWalletCoinsInfo(
       keys,
     );
-    if (!mounted) return false;
+    if (!mounted || !identical(pay, youPay)) return false;
     if (_swapBoolValue(list['error'])) {
       errorMessage = S.of(context).g_swap_key_15;
       return false;

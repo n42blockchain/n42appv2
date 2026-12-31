@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:n42_wallet/features/wallet/services/ens_service.dart';
-import 'package:n42_wallet/features/wallet/widgets/ens/ens_resolve_status.dart';
 import 'package:n42_wallet/features/wallet/utils/validation/address_validator.dart';
+import 'package:n42_wallet/features/wallet/widgets/ens_address_field.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 

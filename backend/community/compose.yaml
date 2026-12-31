@@ -1,0 +1,22 @@
+name: n42-community
+services:
+  api:
+    image: n42-community:${N42_TAG:?set release}
+    build: .
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    pids_limit: 32
+    ports: ["127.0.0.1:18095:8080"]
+    volumes:
+      - checkins:/data
+      - /etc/n42-community:/config:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import http.client as h;c=h.HTTPConnection('127.0.0.1',8080,timeout=3);c.request('GET','/api/points/config');assert c.getresponse().status==401"]
+      interval: 15s
+      timeout: 5s
+volumes:
+  checkins: {}

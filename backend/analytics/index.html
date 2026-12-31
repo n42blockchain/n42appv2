@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>N42 · 埋点管理</title>
+    <link rel="stylesheet" href="/admin.css" />
+    <script defer src="/admin.js"></script>
+  </head>
+  <body>
+    <form id="login" class="card">
+      <strong>N42 / ANALYTICS</strong>
+      <h1>登录埋点管理</h1>
+      <label
+        >本机访问令牌<input
+          id="token"
+          required
+          type="password"
+          autocomplete="off"
+      /></label>
+      <button class="primary">登录</button>
+    </form>
+    <div id="app" hidden>
+      <aside>
+        <strong>N42 <small>ANALYTICS</small></strong>
+        <nav aria-label="主导航">
+          <button data-page="overview">数据总览</button>
+          <button data-page="events">事件字典</button>
+          <button data-page="services">服务状态</button>
+          <button data-page="manage">数据管理</button>
+          <button data-page="audit">操作记录</button>
+        </nav>
+        <footer>
+          <span id="role"></span> <button id="logout">退出</button>
+        </footer>
+      </aside>
+      <main>
+        <header>
+          <div>
+            <small id="source"></small>
+            <h1 id="title"></h1>
+          </div>
+          <div class="actions">
+            <button id="refresh">刷新</button
+            ><button id="demo" class="primary">查看演示</button>
+          </div>
+        </header>
+        <div id="analysis">
+          <div class="filters">
+            <select id="days" aria-label="时间范围">
+              <option value="1">今天</option>
+              <option value="7" selected>近 7 天</option>
+              <option value="30">近 30 天</option>
+              <option value="90">近 90 天</option>
+            </select>
+            <select id="scope" aria-label="范围">
+              <option value="">全部范围</option>
+              <option value="wallet">钱包与页面</option>
+              <option value="chat">Chat</option>
+            </select>
+            <select id="phase" aria-label="优先级">
+              <option value="">全部优先级</option>
+              <option>P0</option>
+              <option>P1</option>
+              <option>P2</option>
+            </select>
+            <select id="kind" aria-label="类型">
+              <option value="">全部类型</option>
+              <option value="flow">流程</option>
+              <option value="aggregate">质量</option>
+              <option value="view">页面</option>
+            </select>
+            <input
+              id="search"
+              type="search"
+              placeholder="搜索事件、模块、触发条件"
+              aria-label="搜索事件"
+            />
+            <button id="csv">导出 CSV</button>
+          </div>
+          <div id="overview">
+            <div id="stats"></div>
+            <div class="graphs">
+              <section class="card">
+                <h2>样本趋势 <small>按报告导出日 · UTC</small></h2>
+                <div id="trend"></div>
+              </section>
+              <section class="card">
+                <h2>结果分布 <small>不含页面</small></h2>
+                <div id="results"></div>
+              </section>
+            </div>
+          </div>
+          <section class="card">
+            <h2>事件明细 <small id="count"></small></h2>
+            <p>
+              点击事件查看采集条件、结果和耗时分布。质量指标同日同格满 30
+              份报告才显示。空白包含样本不足的情况。
+            </p>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>事件</th>
+                    <th>模块</th>
+                    <th>优先级</th>
+                    <th>类型</th>
+                    <th>样本</th>
+                    <th>成功占比</th>
+                    <th>失败 / 超时</th>
+                  </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+        <section id="services" class="card" hidden>
+          <h2>客户端质量 · 近 7 个 UTC 日</h2>
+          <p>仅统计有授权的可见样本，包含今天。成功占比以全部可见结果为分母。P95 显示耗时所在区间，含失败和取消。无样本时显示横线。</p>
+          <div class="scroll">
+            <table aria-label="客户端质量">
+              <thead><tr><th>流程</th><th>样本</th><th>成功占比</th><th>失败与超时</th><th>P95 耗时档</th></tr></thead>
+              <tbody id="quality"></tbody>
+            </table>
+          </div>
+          <h2>公网接口检查</h2>
+          <p id="checkTime" role="status"></p>
+          <div class="scroll">
+            <table aria-label="服务检查结果">
+              <thead>
+                <tr>
+                  <th>业务</th>
+                  <th>结果</th>
+                  <th>响应</th>
+                  <th>检查范围</th>
+                </tr>
+              </thead>
+              <tbody id="checks"></tbody>
+            </table>
+          </div>
+          <p>检查约每 5 分钟运行一次。刷新读取最近结果，不触发登录、通话、模型推理或交易。</p>
+        </section>
+        <section id="manage" class="card" hidden>
+          <h2><span id="mode"></span> · <span id="state"></span></h2>
+          <div id="manual">
+            <p>
+              在调试版「本机统计」中结束并导出。仅选择最近 7 个 UTC 日的
+              JSON。每份独立校验，重复报告跳过。导入后请删除原文件。
+            </p>
+            <div class="actions">
+              <input
+                type="file"
+                id="files"
+                accept=".json"
+                multiple
+                aria-label="选择报告"
+              /><button class="primary" id="upload">导入报告</button>
+            </div>
+            <p id="receipt" role="status"></p>
+          </div>
+          <hr />
+          <h2>数据保留</h2>
+          <p>
+            暂停后停止接收新报告。汇总与操作记录保留 90
+            天。清空汇总后，去重编号保留至报告过期。此操作无法撤销。
+          </p>
+          <div class="actions">
+            <button id="pause"></button><button id="clear">清空汇总</button>
+          </div>
+        </section>
+        <section class="card" id="audit" hidden>
+          <h2>最近 100 次操作</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>日期 · UTC</th>
+                <th>管理员操作</th>
+                <th>操作账号</th>
+              </tr>
+            </thead>
+            <tbody id="log"></tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+    <dialog id="detail">
+      <form method="dialog"><button>关闭</button></form>
+      <div id="info"></div>
+    </dialog>
+    <div id="notice" role="alert" hidden></div>
+  </body>
+</html>

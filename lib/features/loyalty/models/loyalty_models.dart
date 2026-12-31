@@ -112,23 +112,32 @@ class LoyaltyHistoryItem {
     required this.description,
     required this.points,
     required this.createdAt,
+    this.isConfirmedRedemption = false,
+    this.isUnconfirmedRedemption = false,
   });
 
   final String id;
   final String description;
   final int points;
   final DateTime? createdAt;
+  final bool isConfirmedRedemption;
+  final bool isUnconfirmedRedemption;
 
   factory LoyaltyHistoryItem.fromJson(Map<String, dynamic> json) {
     final action = json['action']?.toString().toLowerCase();
     final rawPoints = _integer(json['points']);
-    final signedPoints = action == 'spend' || action == 'expire'
+    final redeemed = action == 'redeem' && json['status'] == 'completed';
+    final unconfirmed = action == 'redeem' && json['status'] == null;
+    final signedPoints =
+        redeemed || unconfirmed || action == 'spend' || action == 'expire'
         ? -rawPoints.abs()
         : rawPoints;
     return LoyaltyHistoryItem(
       id: _text(json['id']),
       description: _text(json['description']),
       points: signedPoints,
+      isConfirmedRedemption: redeemed,
+      isUnconfirmedRedemption: unconfirmed,
       createdAt: DateTime.tryParse(_text(json['created_at']))?.toLocal(),
     );
   }
@@ -142,7 +151,12 @@ class LoyaltySnapshot {
     required this.history,
     required this.referrals,
     required this.leaderboard,
+    this.failedSections = const {},
   });
+
+  /// Paths of the optional sections that could not be read. Their lists are
+  /// empty, which must not be shown as "nothing here".
+  final Set<String> failedSections;
 
   final LoyaltyAccount account;
   final List<LoyaltyTask> tasks;

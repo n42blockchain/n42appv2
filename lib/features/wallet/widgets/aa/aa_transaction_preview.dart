@@ -9,6 +9,7 @@ import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/aa/utils/gas_estimator.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/gas_sponsorship_badge.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 
 /// AA 交易预览数据
 class AATransactionPreviewData {
@@ -53,312 +54,98 @@ class AATransactionPreview extends StatelessWidget {
     this.isLoading = false,
   });
 
-  // ─── Theme helpers ──────────────────────────────────────────────────────
-
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
+    final c = AppColorTokens.of(context);
+    final ops = data.batchOperations ?? const <String>[];
     return Padding(
-      padding: EdgeInsets.all(AppSpacing.space6),
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // 标题
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Flexible(
+              Expanded(
                 child: Text(
-                  S.of(context).g_key_202,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.headline.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppColorTokens.of(context).textPrimary,
-                  ),
+                  s.g_key_202,
+                  style: AppTypography.headline.copyWith(color: c.textPrimary),
                 ),
               ),
               if (data.isGasSponsored)
                 const GasSponsoredIcon(isSponsored: true),
             ],
           ),
-          SizedBox(height: AppSpacing.space6),
-
-          // 转账金额
-          _buildAmountSection(context),
-          SizedBox(height: AppSpacing.space4),
-
-          // 地址信息
-          _buildAddressSection(context),
-          SizedBox(height: AppSpacing.space4),
-
-          // Gas 信息
-          _buildGasSection(context),
-
-          // 批量操作列表
-          if (data.batchOperations != null &&
-              data.batchOperations!.isNotEmpty) ...[
-            SizedBox(height: AppSpacing.space4),
-            _buildBatchOperationsSection(context),
+          SizedBox(height: AppSpacing.space8),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: AppSpacing.space4,
+            children: [
+              Text(
+                data.amount,
+                textAlign: TextAlign.center,
+                style: AppTypography.displayXl.copyWith(color: c.textPrimary),
+              ),
+              Text(
+                data.tokenSymbol,
+                style: AppTypography.title.copyWith(color: c.textSecondary),
+              ),
+            ],
+          ),
+          SizedBox(height: AppSpacing.space8),
+          SectionGroup(
+            indent: AppSpacing.space8,
+            children: [
+              FactRow(
+                label: s.g_key_75,
+                value: _shortenAddress(data.fromAddress),
+              ),
+              FactRow(
+                label: s.g_key_38,
+                value: _shortenAddress(data.toAddress),
+              ),
+              _buildGasRow(context),
+            ],
+          ),
+          if (ops.isNotEmpty) ...[
+            SizedBox(height: AppSpacing.space8),
+            SectionTitle('${s.g_key_aa_batch_operations} (${ops.length})'),
+            SectionGroup(
+              indent: AppSpacing.space8,
+              children: [
+                for (final (i, op) in ops.indexed)
+                  FactRow(label: '${i + 1}', value: op),
+              ],
+            ),
           ],
-          SizedBox(height: AppSpacing.space6),
-
-          // 操作按钮
+          SizedBox(height: AppSpacing.space12),
           _buildActionButtons(context),
         ],
       ),
     );
   }
 
-  Widget _buildAmountSection(BuildContext context) {
-    final accentColor = AppColorTokens.of(context).brandOnTint;
-    return AppCard(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      child: Column(
-        children: [
-          Text(
-            S.of(context).g_key_44,
-            style: AppTypography.caption.copyWith(
-              fontWeight: FontWeight.w400,
-              color: AppColorTokens.of(context).textSubtitle,
-            ),
+  Widget _buildGasRow(BuildContext context) {
+    final s = S.of(context);
+    final c = AppColorTokens.of(context);
+    if (!data.isGasSponsored) {
+      return FactRow(label: s.g_key_t_17, value: data.formattedGasCost);
+    }
+    return FactRow(
+      label: s.g_key_t_17,
+      value: s.g_key_aa_free,
+      valueColor: c.textOnTintOf(c.success, alpha: 0.12),
+      trailing: Padding(
+        padding: EdgeInsets.only(left: AppSpacing.space4),
+        child: Text(
+          data.formattedGasCost,
+          style: AppTypography.subheadline.copyWith(
+            decoration: TextDecoration.lineThrough,
+            color: c.textSecondary,
           ),
-          SizedBox(height: AppSpacing.space2),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                data.amount,
-                style: AppTypography.displayLg.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColorTokens.of(context).textPrimary,
-                ),
-              ),
-              SizedBox(width: AppSpacing.space2),
-              Padding(
-                padding: EdgeInsets.only(bottom: AppSpacing.space2),
-                child: Text(
-                  data.tokenSymbol,
-                  style: AppTypography.bodyStrong.copyWith(color: accentColor),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAddressSection(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgBase,
-        borderRadius: AppRadius.brMd,
-      ),
-      child: Column(
-        children: [
-          _buildAddressRow(
-            context,
-            S.of(context).g_key_75,
-            data.fromAddress,
-            Icons.account_balance_wallet,
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-            child: Icon(
-              Icons.arrow_downward,
-              size: AppSpacing.space6,
-              color: AppColorTokens.of(context).brandOnTint,
-            ),
-          ),
-          _buildAddressRow(
-            context,
-            S.of(context).g_key_38,
-            data.toAddress,
-            Icons.person,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAddressRow(
-    BuildContext context,
-    String label,
-    String address,
-    IconData icon,
-  ) {
-    final subtitleColor = AppColorTokens.of(context).textSubtitle;
-    return Row(
-      children: [
-        Icon(icon, size: AppSpacing.space6, color: subtitleColor),
-        SizedBox(width: AppSpacing.space2),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              style: AppTypography.captionSm.copyWith(
-                fontWeight: FontWeight.w400,
-                color: subtitleColor,
-              ),
-            ),
-            Text(
-              _shortenAddress(address),
-              style: AppTypography.caption.copyWith(
-                fontWeight: FontWeight.w400,
-                fontFamily: 'monospace',
-                color: AppColorTokens.of(context).textPrimary,
-              ),
-            ),
-          ],
         ),
-      ],
-    );
-  }
-
-  Widget _buildGasSection(BuildContext context) {
-    final c = AppColorTokens.of(context);
-    final sponsored = data.isGasSponsored;
-    final subtitleColor = c.textSubtitle;
-    final successColor = sponsored
-        ? c.textOnTintOf(c.success, alpha: 0.12)
-        : c.textPrimary;
-
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(color: c.bgBase, borderRadius: AppRadius.brMd),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Row(
-              children: [
-                Icon(
-                  Icons.local_gas_station,
-                  size: AppSpacing.space6,
-                  color: sponsored ? successColor : subtitleColor,
-                ),
-                SizedBox(width: AppSpacing.space2),
-                Expanded(
-                  child: Text(
-                    S.of(context).g_key_t_17,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.caption.copyWith(
-                      fontWeight: FontWeight.w400,
-                      color: subtitleColor,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (sponsored)
-            Expanded(
-              child: Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      data.formattedGasCost,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.caption.copyWith(
-                        fontWeight: FontWeight.w400,
-                        decoration: TextDecoration.lineThrough,
-                        color: subtitleColor,
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: AppSpacing.space2),
-                  Flexible(
-                    child: Text(
-                      S.of(context).g_key_aa_free,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodySm.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: successColor,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            )
-          else
-            Flexible(
-              child: Text(
-                data.formattedGasCost,
-                textAlign: TextAlign.end,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.bodySm.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColorTokens.of(context).textPrimary,
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBatchOperationsSection(BuildContext context) {
-    final c = AppColorTokens.of(context);
-    final accentColor = c.brandOnTint;
-    final ops = data.batchOperations!;
-
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgBase,
-        borderRadius: AppRadius.brMd,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '${S.of(context).g_key_aa_batch_operations} (${ops.length})',
-            style: AppTypography.caption.copyWith(
-              fontWeight: FontWeight.w600,
-              color: AppColorTokens.of(context).textPrimary,
-            ),
-          ),
-          SizedBox(height: AppSpacing.space2),
-          for (final (i, op) in ops.indexed)
-            Padding(
-              padding: EdgeInsets.only(top: AppSpacing.space2),
-              child: Row(
-                children: [
-                  Container(
-                    width: AppSpacing.space6,
-                    height: AppSpacing.space6,
-                    decoration: BoxDecoration(
-                      color: c.brand.withAlpha(20),
-                      borderRadius: AppRadius.brMd,
-                    ),
-                    child: Center(
-                      child: Text(
-                        '${i + 1}',
-                        style: AppTypography.captionSm.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: accentColor,
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: AppSpacing.space2),
-                  Expanded(
-                    child: Text(
-                      op,
-                      style: AppTypography.caption.copyWith(
-                        fontWeight: FontWeight.w400,
-                        color: c.textSubtitle,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
       ),
     );
   }

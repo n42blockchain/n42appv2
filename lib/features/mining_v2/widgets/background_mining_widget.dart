@@ -22,139 +22,44 @@ class BackgroundMiningWidget extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final s = S.of(context);
+    final c = AppColorTokens.of(context);
     final isEnabled = mpValue.depositsEnable == true;
 
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      margin: EdgeInsets.only(bottom: 10.0),
-      decoration: BoxDecoration(
-        gradient: isEnabled
-            ? LinearGradient(
-                colors: [
-                  AppColorTokens.of(context).brand.withValues(alpha: 0.08),
-                  AppColorTokens.of(context).brand.withValues(alpha: 0.02),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              )
-            : null,
-        color: isEnabled ? null : AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-        border: Border.all(
-          color: isEnabled
-              ? AppColorTokens.of(context).brand.withValues(alpha: 0.2)
-              : (isDark
-                    ? Colors.white.withValues(alpha: 0.06)
-                    : Colors.black.withValues(alpha: 0.04)),
-          width: 1,
-        ),
-      ),
+    return AppCard(
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Row(
         children: [
-          _buildIcon(context),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  s.g_mining_key_9,
+                  style: AppTypography.body.copyWith(color: c.textPrimary),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  isEnabled
+                      ? s.g_key_mining_available
+                      : s.g_key_mining_requires_staking,
+                  style: AppTypography.footnote.copyWith(
+                    color: c.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
           SizedBox(width: AppSpacing.space4),
-          _buildTitleSection(context, isEnabled),
-          _buildLaunchButton(context, isEnabled, isDark),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildIcon(BuildContext context) {
-    return Container(
-      width: 36.0,
-      height: 36.0,
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).brand.withValues(alpha: 0.12),
-        borderRadius: AppRadius.brMd,
-      ),
-      child: Center(
-        child: Image.asset(
-          'assets/mining/backgroundmining.png',
-          height: 22.0,
-          width: 22.0,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTitleSection(BuildContext context, bool isEnabled) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            S.of(context).g_mining_key_9,
-            style: AppTypography.body.copyWith(
-              color: AppColorTokens.of(context).textPrimary,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          SizedBox(height: AppSpacing.space2),
-          Text(
-            isEnabled
-                ? S.of(context).g_key_mining_available
-                : S.of(context).g_key_mining_requires_staking,
-            style: AppTypography.caption.copyWith(
-              color: isEnabled
-                  ? AppColorTokens.of(context).brand
-                  : AppColorTokens.of(context).textSubtitle,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLaunchButton(BuildContext context, bool isEnabled, bool isDark) {
-    final tokens = AppColorTokens.of(context);
-    final disabledBgColor = tokens.disabledBg;
-    final disabledTextColor = tokens.disabledText;
-
-    return Material(
-      color: Colors.transparent,
-      // 44pt hit area around the unchanged ~32pt pill.
-      child: AppTapArea(
-        onTap: isEnabled ? () => MiningBackground().backgroundStart() : null,
-        borderRadius: AppRadius.brXl,
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.space8,
-            vertical: AppSpacing.space4,
-          ),
-          decoration: BoxDecoration(
-            gradient: isEnabled
-                ? LinearGradient(
-                    colors: [
-                      AppColorTokens.of(context).brand,
-                      AppColorTokens.of(context).brand.withValues(alpha: 0.85),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  )
-                : null,
-            color: isEnabled ? null : disabledBgColor,
-            borderRadius: AppRadius.brXl,
-            boxShadow: isEnabled
-                ? [
-                    BoxShadow(
-                      color: AppColorTokens.of(context).brand
-                          .withValues(alpha: 0.3),
-                      blurRadius: 8,
-                      offset: const Offset(0, 4),
-                    ),
-                  ]
+          AppButton(
+            label: s.g_key_wallet_c4,
+            variant: AppButtonVariant.secondary,
+            expand: false,
+            onPressed: isEnabled
+                ? () => MiningBackground().backgroundStart()
                 : null,
           ),
-          child: Text(
-            S.of(context).g_key_wallet_c4,
-            style: AppTypography.caption.copyWith(
-              fontWeight: FontWeight.w600,
-              color: isEnabled ? Colors.white : disabledTextColor,
-            ),
-          ),
-        ),
+        ],
       ),
     );
   }

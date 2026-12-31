@@ -2,39 +2,10 @@ part of 'aa_account_create_page.dart';
 
 /// Helper functions mixin for [_AAAccountCreatePageState].
 ///
-/// Provides per-type color, icon, and localised description lookups.
+/// Provides the localised description of each account type.
 /// Applied before [_AAAccountCreateFormMixin] in the with-clause so that
-/// form widgets can access these helpers directly.
+/// form widgets can access it directly.
 mixin _AAAccountCreateHelpersMixin on State<AAAccountCreatePage> {
-  Color _getTypeColor(SmartAccountType type) {
-    final c = AppColorTokens.of(context);
-    return switch (type) {
-      SmartAccountType.simpleAccount => c.info,
-      SmartAccountType.simple7702Account => c.brand,
-      SmartAccountType.safe => c.success,
-      SmartAccountType.kernel => c.warning,
-      SmartAccountType.biconomy => c.danger,
-      SmartAccountType.custom => c.textTertiary,
-    };
-  }
-
-  IconData _getTypeIcon(SmartAccountType type) {
-    switch (type) {
-      case SmartAccountType.simpleAccount:
-        return Icons.account_balance_wallet;
-      case SmartAccountType.simple7702Account:
-        return Icons.flash_on;
-      case SmartAccountType.safe:
-        return Icons.security;
-      case SmartAccountType.kernel:
-        return Icons.memory;
-      case SmartAccountType.biconomy:
-        return Icons.auto_awesome;
-      case SmartAccountType.custom:
-        return Icons.code;
-    }
-  }
-
   String _getTypeDescription(SmartAccountType type) {
     switch (type) {
       case SmartAccountType.simpleAccount:

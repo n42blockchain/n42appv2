@@ -38,7 +38,12 @@ class HyperliquidService {
   // ==================== Market Data ====================
 
   /// Fetch all available perpetual markets with current prices.
-  static Future<List<PerpMarket>> getMarkets() async {
+  ///
+  /// Failures yield an empty result unless [throwOnError] is set; the same
+  /// holds for the account and order lookups below.
+  static Future<List<PerpMarket>> getMarkets({
+    bool throwOnError = false,
+  }) async {
     try {
       final response = await _dio.post(
         _infoUrl,
@@ -46,6 +51,7 @@ class HyperliquidService {
       );
 
       if (response.data is! List || (response.data as List).length < 2) {
+        if (throwOnError) throw const FormatException('markets response');
         return [];
       }
 
@@ -79,6 +85,7 @@ class HyperliquidService {
       return markets;
     } catch (e) {
       AppLogger.w('Hyperliquid', 'markets error: $e');
+      if (throwOnError) rethrow;
       return [];
     }
   }
@@ -88,8 +95,9 @@ class HyperliquidService {
   /// Avoids duplicate requests since both getPositions and getMarginSummary
   /// need the same endpoint.
   static Future<ClearinghouseState> getClearinghouseState(
-    String address,
-  ) async {
+    String address, {
+    bool throwOnError = false,
+  }) async {
     try {
       final response = await _dio.post(
         _infoUrl,
@@ -142,6 +150,7 @@ class HyperliquidService {
       return ClearinghouseState(positions: positions, margin: margin);
     } catch (e) {
       AppLogger.w('Hyperliquid', 'clearinghouse error: $e');
+      if (throwOnError) rethrow;
       return ClearinghouseState.empty();
     }
   }
@@ -153,20 +162,27 @@ class HyperliquidService {
   }
 
   /// Fetch user's open orders.
-  static Future<List<PerpOrder>> getOpenOrders(String address) async {
+  static Future<List<PerpOrder>> getOpenOrders(
+    String address, {
+    bool throwOnError = false,
+  }) async {
     try {
       final response = await _dio.post(
         _infoUrl,
         data: jsonEncode({'type': 'openOrders', 'user': address.toLowerCase()}),
       );
 
-      if (response.data is! List) return [];
+      if (response.data is! List) {
+        if (throwOnError) throw const FormatException('orders response');
+        return [];
+      }
 
       return (response.data as List<dynamic>)
           .map((o) => PerpOrder.fromJson(o as Map<String, dynamic>))
           .toList();
     } catch (e) {
       AppLogger.w('Hyperliquid', 'orders error: $e');
+      if (throwOnError) rethrow;
       return [];
     }
   }
@@ -319,6 +335,16 @@ class HyperliquidService {
 
 // ==================== Data Models ====================
 
+/// Price with enough digits for low-priced coins; "—" when it is unknown,
+/// which the models below store as 0.
+String formatPerpPrice(double price) {
+  if (price <= 0) return '—';
+  if (price >= 100) return '\$${price.toStringAsFixed(2)}';
+  if (price >= 1) return '\$${price.toStringAsFixed(4)}';
+  final text = price.toStringAsFixed(8).replaceFirst(RegExp(r'0+$'), '');
+  return text == '0.' ? '<\$0.00000001' : '\$$text';
+}
+
 /// A perpetual futures market on Hyperliquid.
 class PerpMarket {
   final String symbol;
@@ -348,6 +374,10 @@ class PerpMarket {
     if (priceChange24h == 0) return 0;
     return ((markPrice - priceChange24h) / priceChange24h) * 100;
   }
+
+  /// False when the current or the previous price is missing, in which case
+  /// [priceChangePct] says nothing.
+  bool get hasPriceChange => markPrice > 0 && priceChange24h > 0;
 
   /// Annualized funding rate.
   double get fundingRateAnnualized => fundingRate * 24 * 365 * 100;

@@ -1508,14 +1508,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "2. Vai alla scheda NFT",
     ),
     "g_key_burn_nft_step3": MessageLookupByLibrary.simpleMessage(
-      "3. Seleziona l\'NFT che desideri masterizzare",
+      "3. Seleziona l\'NFT che desideri bruciare",
     ),
     "g_key_burn_nft_step4": MessageLookupByLibrary.simpleMessage(
-      "4. Tocca il pulsante \"Masterizza\".",
+      "4. Tocca il pulsante \"Brucia\"",
     ),
     "g_key_burn_nft_steps": MessageLookupByLibrary.simpleMessage("Passaggi:"),
     "g_key_burn_nft_tip": MessageLookupByLibrary.simpleMessage(
-      "Per masterizzare un NFT, vai alla pagina dei dettagli NFT e tocca il pulsante \"Masterizza\".",
+      "Per bruciare un NFT, vai alla pagina dei dettagli NFT e tocca il pulsante \"Brucia\".",
     ),
     "g_key_chain_presets": MessageLookupByLibrary.simpleMessage(
       "Reti popolari (tocca per compilare)",
@@ -2077,10 +2077,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Non salvare in nessuna casella di posta, blocco note, cloud o software di chat non sicuro.",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "Utilizza la trasmissione di rete",
+      "Non inviarlo in rete",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "Assicurati di trasmetterla tramite strumenti di rete. Una volta che gli hacker la ottengono, causerà perdite economiche irreparabili",
+      "Non inviarlo mai tramite strumenti di rete. Se gli hacker lo ottengono, la perdita è irrecuperabile.",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage(
       "Usa strumenti per salvare",
@@ -2164,10 +2164,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Connetti il nuovo dispositivo",
     ),
     "g_key_hw_connect_new_keystone": MessageLookupByLibrary.simpleMessage(
-      "Air-gap con Keystone (QR)",
+      "Connetti Keystone (QR)",
     ),
     "g_key_hw_connect_new_ledger": MessageLookupByLibrary.simpleMessage(
-      "Connetti registro (Bluetooth)",
+      "Connetti Ledger (Bluetooth)",
     ),
     "g_key_hw_connect_new_trezor": MessageLookupByLibrary.simpleMessage(
       "Connetti Trezor (USB)",
@@ -2192,7 +2192,7 @@ class MessageLookup extends MessageLookupByLibrary {
           "Punta la fotocamera verso il codice QR visualizzato sul tuo dispositivo Keystone",
         ),
     "g_key_hw_keystone_scan_response_title":
-        MessageLookupByLibrary.simpleMessage("Scansiona la firma trapezoidale"),
+        MessageLookupByLibrary.simpleMessage("Scansiona la firma Keystone"),
     "g_key_hw_keystone_scan_xpub_hint": MessageLookupByLibrary.simpleMessage(
       "Scansiona il codice QR dal tuo dispositivo Keystone per importare gli account",
     ),
@@ -2317,6 +2317,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "Nessun wallet attivo",
     ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "Punti off-chain",
+    ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage("Rinvii"),
     "g_key_loyalty_rewards": MessageLookupByLibrary.simpleMessage("Ricompense"),
     "g_key_loyalty_tasks": MessageLookupByLibrary.simpleMessage("Compiti"),
@@ -2387,11 +2390,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_nft_balance": MessageLookupByLibrary.simpleMessage("Equilibrio"),
     "g_key_nft_burn_confirm": MessageLookupByLibrary.simpleMessage(
-      "Questa azione è irreversibile. L\'NFT verrà inviato all\'indirizzo di masterizzazione.",
+      "Questa azione è irreversibile. L\'NFT verrà inviato all\'indirizzo di burn.",
     ),
-    "g_key_nft_burn_title": MessageLookupByLibrary.simpleMessage(
-      "Masterizza NFT",
-    ),
+    "g_key_nft_burn_title": MessageLookupByLibrary.simpleMessage("Brucia NFT"),
     "g_key_nft_collection": MessageLookupByLibrary.simpleMessage("Raccolta"),
     "g_key_nft_contract": MessageLookupByLibrary.simpleMessage("Contratto"),
     "g_key_nft_description": MessageLookupByLibrary.simpleMessage(

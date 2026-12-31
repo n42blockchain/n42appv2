@@ -56,6 +56,12 @@ jobs:
       - name: Get dependencies
         run: flutter pub get --enforce-lockfile
 
+      - name: Validate analytics event catalog
+        run: |
+          python3 docs/plans/analytics/check.py
+          python3 scripts/check_analytics_privacy.py
+          python3 scripts/analytics_coverage.py
+
       - name: Check wallet and chat localization integrity
         run: |
           python3 scripts/audit_localizations.py --mode all
@@ -477,6 +483,7 @@ jobs:
           WALLET_CORE_KEY: ${{ secrets.WALLET_CORE_KEY || github.token }}
         run: |
           flutter build apk --debug 2>&1 | tee android_build.txt
+          python3 scripts/check_analytics_privacy.py --android build/app/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml
           
           # 获取 APK 大小
           APK_SIZE=$(ls -lh build/app/outputs/flutter-apk/app-debug.apk | awk '{print $5}')
@@ -523,6 +530,7 @@ jobs:
           IOS_SDK_VERSION="$(xcrun --sdk iphoneos --show-sdk-version)"
           test "${IOS_SDK_VERSION%%.*}" -ge 26
           flutter build ios --no-codesign --release 2>&1 | tee ios_build.txt
+          python3 scripts/check_analytics_privacy.py --ios build/ios/iphoneos/Runner.app/Info.plist
           # Exercise the same native asset check as the signed IPA before release.
           audit_dir="$(mktemp -d)"
           mkdir "$audit_dir/Payload"

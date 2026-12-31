@@ -86,15 +86,11 @@ class DexActionButtons extends StatelessWidget {
     required AppButtonVariant variant,
     required bool isLoading,
   }) {
-    return SizedBox(
-      height: AppTouch.target,
-      width: double.infinity,
-      child: AppButton(
-        label: label,
-        onPressed: onTap,
-        variant: variant,
-        loading: isLoading,
-      ),
+    return AppButton(
+      label: label,
+      onPressed: onTap,
+      variant: variant,
+      loading: isLoading,
     );
   }
 }

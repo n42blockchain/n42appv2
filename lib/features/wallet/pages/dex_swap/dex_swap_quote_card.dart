@@ -37,8 +37,12 @@ class DexQuoteCard extends StatelessWidget {
   // ── Derived values ──────────────────────────────────────────────────────
 
   Color _impactColor(BuildContext context) => switch (quote.priceImpactNum) {
-    >= 3.0 => AppColorTokens.of(context).danger,
-    >= 1.0 => AppColorTokens.of(context).warning,
+    >= 3.0 => AppColorTokens.of(
+      context,
+    ).textOnTintOf(AppColorTokens.of(context).danger),
+    >= 1.0 => AppColorTokens.of(
+      context,
+    ).textOnTintOf(AppColorTokens.of(context).warning),
     _ => AppColorTokens.of(context).textPrimary,
   };
 
@@ -50,7 +54,10 @@ class DexQuoteCard extends StatelessWidget {
     final impactColor = _impactColor(context);
 
     return AppCard(
-      padding: EdgeInsets.all(AppSpacing.space6),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space6,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -60,27 +67,16 @@ class DexQuoteCard extends StatelessWidget {
             quote.source,
             trailing: secsLeft > 0 ? _countdownText(context, s) : null,
           ),
-          // Impact and gas share one row to keep the card compact.
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _rowWidget(
-                  context,
-                  s.g_key_dex_price_impact,
-                  quote.priceImpact.isEmpty ? '—' : quote.priceImpact,
-                  valueColor: impactColor,
-                ),
-              ),
-              SizedBox(width: AppSpacing.space4),
-              Expanded(
-                child: _rowWidget(
-                  context,
-                  s.g_key_dex_gas_estimate,
-                  quote.gasEstimate,
-                ),
-              ),
-            ],
+          _rowWidget(
+            context,
+            s.g_key_dex_price_impact,
+            quote.priceImpact.isEmpty ? '—' : quote.priceImpact,
+            valueColor: impactColor,
+          ),
+          _rowWidget(
+            context,
+            s.g_key_dex_gas_estimate,
+            quote.gasEstimate.isEmpty ? '—' : quote.gasEstimate,
           ),
           _rowWidget(
             context,
@@ -105,33 +101,31 @@ class DexQuoteCard extends StatelessWidget {
   Widget _countdownText(BuildContext context, S s) {
     return Text(
       s.g_key_dex_quote_expires(secsLeft.toString()),
-      style: AppTypography.caption.copyWith(
-        color: secsLeft <= 10
-            ? AppColorTokens.of(context).danger
-            : AppColorTokens.of(context).textTertiary,
+      style: AppTypography.footnote.copyWith(
+        color: AppColorTokens.of(context).textSecondary,
+        fontWeight: secsLeft <= 10 ? FontWeight.w600 : null,
+        fontFeatures: const [FontFeature.tabularFigures()],
       ),
     );
   }
 
   Widget _highImpactBanner(BuildContext context, S s) {
-    final dangerColor = AppColorTokens.of(context).danger;
+    final c = AppColorTokens.of(context);
+    final dangerColor = c.textOnTintOf(c.danger);
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space2,
-      ),
+      padding: EdgeInsets.all(AppSpacing.space6),
       decoration: BoxDecoration(
-        color: dangerColor.withAlpha(20),
-        borderRadius: AppRadius.brSm,
+        color: c.dangerBg,
+        borderRadius: AppRadius.brLg,
       ),
       child: Row(
         children: [
-          Icon(Icons.warning_amber_rounded, color: dangerColor, size: 14.0),
-          SizedBox(width: AppSpacing.space2),
+          Icon(Icons.warning_amber_rounded, color: dangerColor, size: 18.0),
+          SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Text(
               s.g_key_dex_price_impact_high(quote.priceImpact),
-              style: AppTypography.caption.copyWith(color: dangerColor),
+              style: AppTypography.footnote.copyWith(color: dangerColor),
             ),
           ),
         ],
@@ -140,27 +134,25 @@ class DexQuoteCard extends StatelessWidget {
   }
 
   Widget _approvalBanner(BuildContext context, S s) {
-    final warningColor = AppColorTokens.of(context).warning;
+    final c = AppColorTokens.of(context);
+    final warningColor = c.textOnTintOf(c.warning);
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space2,
-      ),
+      padding: EdgeInsets.all(AppSpacing.space6),
       decoration: BoxDecoration(
-        color: warningColor.withAlpha(20),
-        borderRadius: AppRadius.brSm,
+        color: c.warning.withValues(alpha: 0.12),
+        borderRadius: AppRadius.brLg,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.lock_outline, color: warningColor, size: 14.0),
-              SizedBox(width: AppSpacing.space2),
+              Icon(Icons.lock_outline, color: warningColor, size: 18.0),
+              SizedBox(width: AppSpacing.space4),
               Expanded(
                 child: Text(
                   s.g_key_dex_approve_required(tokenInSymbol),
-                  style: AppTypography.caption.copyWith(color: warningColor),
+                  style: AppTypography.footnote.copyWith(color: warningColor),
                 ),
               ),
             ],
@@ -188,9 +180,7 @@ class DexQuoteCard extends StatelessWidget {
             SizedBox(height: AppSpacing.space2),
             Text(
               s.g_key_dex_approve_unlimited_info,
-              style: AppTypography.captionSm.copyWith(
-                color: warningColor.withValues(alpha: 0.75),
-              ),
+              style: AppTypography.footnote.copyWith(color: warningColor),
             ),
           ],
         ],
@@ -205,7 +195,7 @@ class DexQuoteCard extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     final c = AppColorTokens.of(context);
-    final mainText = c.textSecondary;
+    final mainText = c.textPrimary;
     final warningColor = c.warning;
     // Orange on its own 20% tint is ~2:1; use a 4.5:1 shade for the label.
     final warningText = AppContrast.textOnTint(
@@ -225,12 +215,12 @@ class DexQuoteCard extends StatelessWidget {
         // V3 filter-chip language: no outline, filled pill. Contrast-safe
         // warning tint keeps meaning without a stroke.
         decoration: BoxDecoration(
-          color: selected ? warningColor.withValues(alpha: 0.2) : c.disabledBg,
+          color: selected ? warningColor.withValues(alpha: 0.2) : c.bgSurface,
           borderRadius: AppRadius.brPill,
         ),
         child: Text(
           label,
-          style: AppTypography.caption.copyWith(
+          style: AppTypography.footnote.copyWith(
             color: selected ? warningText : mainText,
             fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
           ),
@@ -258,7 +248,7 @@ class DexQuoteCard extends StatelessWidget {
                 Text(
                   label,
                   style: AppTypography.bodySm.copyWith(
-                    color: AppColorTokens.of(context).textSubtitle,
+                    color: AppColorTokens.of(context).textSecondary,
                   ),
                 ),
                 ?trailing,
@@ -279,6 +269,46 @@ class DexQuoteCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Placeholder with the height of a plain quote while one is loading.
+class DexQuoteSkeleton extends StatelessWidget {
+  const DexQuoteSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColorTokens.of(context);
+    Widget bar(double width) => Container(
+      width: width,
+      height: 14,
+      decoration: BoxDecoration(
+        color: c.disabledBg,
+        borderRadius: AppRadius.brSm,
+      ),
+    );
+    return Semantics(
+      label: S.of(context).g_key_106,
+      liveRegion: true,
+      child: AppCard(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.space8,
+          vertical: AppSpacing.space6,
+        ),
+        child: Column(
+          children: [
+            for (final width in const [110.0, 64.0, 96.0, 140.0])
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: AppSpacing.space2 + 3),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [bar(72), bar(width)],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

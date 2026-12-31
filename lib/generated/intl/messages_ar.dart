@@ -1416,14 +1416,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "2. انتقل إلى علامة التبويب NFT",
     ),
     "g_key_burn_nft_step3": MessageLookupByLibrary.simpleMessage(
-      "3. حدد NFT الذي تريد نسخه",
+      "3. حدد NFT الذي تريد حرقه",
     ),
     "g_key_burn_nft_step4": MessageLookupByLibrary.simpleMessage(
       "4. اضغط على زر \"حرق\".",
     ),
     "g_key_burn_nft_steps": MessageLookupByLibrary.simpleMessage("الخطوات:"),
     "g_key_burn_nft_tip": MessageLookupByLibrary.simpleMessage(
-      "لنسخ NFT، يرجى الانتقال إلى صفحة تفاصيل NFT والضغط على زر \"حرق\".",
+      "لحرق NFT، يرجى الانتقال إلى صفحة تفاصيل NFT والضغط على زر \"حرق\".",
     ),
     "g_key_chain_presets": MessageLookupByLibrary.simpleMessage(
       "الشبكات الشائعة (اضغط للتعبئة)",
@@ -1951,10 +1951,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "لا تقم بالحفظ في أي صندوق بريد أو مفكرة أو قرص شبكة أو برنامج دردشة غير آمن.",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "الرجاء استخدام نقل الشبكة",
+      "لا ترسله عبر الشبكة",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "يرجى التأكد من إرسالها عبر أدوات الشبكة، وبمجرد حصول المتسللين عليها، فإنها ستتسبب في خسائر اقتصادية لا يمكن إصلاحها",
+      "لا ترسله أبدًا عبر أدوات الشبكة. إذا حصل عليه المخترقون فلن يمكن استرداد الخسارة.",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage(
       "استخدم الأدوات للحفظ",
@@ -2034,13 +2034,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "قم بتوصيل جهاز جديد",
     ),
     "g_key_hw_connect_new_keystone": MessageLookupByLibrary.simpleMessage(
-      "فجوة الهواء مع حجر الزاوية (QR)",
+      "ربط Keystone (QR)",
     ),
     "g_key_hw_connect_new_ledger": MessageLookupByLibrary.simpleMessage(
-      "ربط دفتر الأستاذ (بلوتوث)",
+      "ربط Ledger (Bluetooth)",
     ),
     "g_key_hw_connect_new_trezor": MessageLookupByLibrary.simpleMessage(
-      "توصيل تريزور (USB)",
+      "ربط Trezor (USB)",
     ),
     "g_key_hw_connected": MessageLookupByLibrary.simpleMessage("متصل"),
     "g_key_hw_connecting": MessageLookupByLibrary.simpleMessage(
@@ -2052,7 +2052,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_hw_go_back": MessageLookupByLibrary.simpleMessage("العودة"),
     "g_key_hw_import_failed": m24,
     "g_key_hw_keystone_connect_title": MessageLookupByLibrary.simpleMessage(
-      "ربط كيستون",
+      "ربط Keystone",
     ),
     "g_key_hw_keystone_scan_request_hint": MessageLookupByLibrary.simpleMessage(
       "قم بمسح رمز الاستجابة السريعة هذا ضوئيًا باستخدام جهاز Keystone الخاص بك لتوقيع المعاملة",
@@ -2062,7 +2062,7 @@ class MessageLookup extends MessageLookupByLibrary {
           "قم بتوجيه الكاميرا نحو رمز الاستجابة السريعة المعروض على جهاز Keystone الخاص بك",
         ),
     "g_key_hw_keystone_scan_response_title":
-        MessageLookupByLibrary.simpleMessage("مسح توقيع كيستون"),
+        MessageLookupByLibrary.simpleMessage("مسح توقيع Keystone"),
     "g_key_hw_keystone_scan_xpub_hint": MessageLookupByLibrary.simpleMessage(
       "امسح رمز QR ضوئيًا من جهاز Keystone الخاص بك لاستيراد الحسابات",
     ),
@@ -2106,7 +2106,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "فشل الاتصال بـ Trezor. تأكد من توصيل USB.",
     ),
     "g_key_hw_trezor_connect_title": MessageLookupByLibrary.simpleMessage(
-      "ربط تريزور",
+      "ربط Trezor",
     ),
     "g_key_hw_trezor_connected": MessageLookupByLibrary.simpleMessage(
       "تم توصيل Trezor بنجاح",
@@ -2185,6 +2185,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "لا توجد محفظة نشطة",
     ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "نقاط خارج السلسلة",
+    ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage("الإحالات"),
     "g_key_loyalty_rewards": MessageLookupByLibrary.simpleMessage("المكافآت"),
     "g_key_loyalty_tasks": MessageLookupByLibrary.simpleMessage("المهام"),
@@ -2247,7 +2250,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_nft_balance": MessageLookupByLibrary.simpleMessage("التوازن"),
     "g_key_nft_burn_confirm": MessageLookupByLibrary.simpleMessage(
-      "هذا الإجراء لا رجعة فيه. سيتم إرسال NFT إلى عنوان النسخ.",
+      "هذا الإجراء لا رجعة فيه. سيتم إرسال NFT إلى عنوان الحرق.",
     ),
     "g_key_nft_burn_title": MessageLookupByLibrary.simpleMessage("حرق NFT"),
     "g_key_nft_collection": MessageLookupByLibrary.simpleMessage("المجموعة"),

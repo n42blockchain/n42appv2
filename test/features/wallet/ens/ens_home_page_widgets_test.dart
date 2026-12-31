@@ -64,15 +64,7 @@ void main() {
 
     expect(find.text('ENS'), findsOneWidget);
 
-    final searchAction = tester.widget<GestureDetector>(
-      find
-          .ancestor(
-            of: find.byIcon(Icons.search_rounded),
-            matching: find.byType(GestureDetector),
-          )
-          .first,
-    );
-    searchAction.onTap!();
+    await tester.tap(find.widgetWithText(FilledButton, 'Search'));
     await tester.pumpAndSettle();
     expect(find.byType(SnackBar), findsOneWidget);
 
@@ -81,15 +73,9 @@ void main() {
     );
     messenger.hideCurrentSnackBar();
     await tester.pumpAndSettle();
-    final renewAction = tester.widget<GestureDetector>(
-      find
-          .ancestor(
-            of: find.byIcon(Icons.autorenew_rounded),
-            matching: find.byType(GestureDetector),
-          )
-          .first,
-    );
-    renewAction.onTap!();
+    await tester.ensureVisible(find.byIcon(Icons.autorenew_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.autorenew_rounded));
     await tester.pumpAndSettle();
     expect(find.byType(SnackBar), findsOneWidget);
   });
@@ -100,7 +86,7 @@ void main() {
     await pumpHome(tester);
 
     final cards = find.byType(AppCard);
-    expect(cards, findsNWidgets(4));
+    expect(cards, findsNWidgets(2));
     expect(find.byType(AppEmptyState), findsOneWidget);
     for (final element in cards.evaluate()) {
       final card = element.widget as AppCard;
@@ -131,7 +117,7 @@ void main() {
   });
 
   testWidgets(
-    'empty-state and floating search actions stay on home and show guidance',
+    'empty-state and bottom search actions stay on home and show guidance',
     (tester) async {
       await pumpHome(tester);
 
@@ -144,10 +130,10 @@ void main() {
       expect(find.byType(SnackBar), findsOneWidget);
       expect(find.byType(EnsHomePage), findsOneWidget);
 
-      final searchFab = tester.widget<FloatingActionButton>(
-        find.byType(FloatingActionButton),
-      );
-      searchFab.onPressed!();
+      ScaffoldMessenger.of(tester.element(find.byType(EnsHomePage)))
+          .hideCurrentSnackBar();
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Search'));
       await tester.pumpAndSettle();
       expect(find.text('Chain not supported'), findsWidgets);
       expect(find.byType(EnsHomePage), findsOneWidget);

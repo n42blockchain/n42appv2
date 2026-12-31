@@ -96,150 +96,77 @@ class _NonEvmGasSettingsPageState extends State<NonEvmGasSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final blueColor = AppColorTokens.of(context).brand;
-    final mainText = AppColorTokens.of(context).textPrimary;
-    final subtitleText = AppColorTokens.of(context).textSubtitle;
-    final itemBg = AppColorTokens.of(context).bgSurface;
-
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_key_gas_settings),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(height: AppSpacing.space4),
-                  NonEvmFeeSelector(
-                    feeModel: _feeModel,
-                    onSpeedChanged: _onSpeedChanged,
-                    showDetails: true,
-                  ),
-                  if (_feeModel.isEditable) ...[
-                    SizedBox(height: AppSpacing.space4),
-                    _buildCustomRateSection(
-                      context,
-                      blueColor: blueColor,
-                      mainText: mainText,
-                      subtitleText: subtitleText,
-                      itemBg: itemBg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.space8,
+                  AppSpacing.space4,
+                  AppSpacing.space8,
+                  AppSpacing.space12,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    NonEvmFeeSelector(
+                      feeModel: _feeModel,
+                      onSpeedChanged: _onSpeedChanged,
                     ),
+                    if (_feeModel.isEditable) ...[
+                      SizedBox(height: AppSpacing.space8),
+                      _buildCustomRateSection(context),
+                    ],
                   ],
-                  SizedBox(height: AppSpacing.space8),
-                ],
-              ),
-            ),
-          ),
-          // The body has no SafeArea: keep the button above the home bar.
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.space8,
-                vertical: AppSpacing.space8,
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                height: AppTouch.target,
-                child: AppButton(
-                  label: S.of(context).g_key_78,
-                  onPressed: _confirm,
                 ),
               ),
             ),
-          ),
-        ],
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.space8,
+                AppSpacing.space4,
+                AppSpacing.space8,
+                AppSpacing.space8,
+              ),
+              child: AppButton(
+                label: S.of(context).g_key_78,
+                onPressed: _confirm,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildCustomRateSection(
-    BuildContext context, {
-    required Color blueColor,
-    required Color mainText,
-    required Color subtitleText,
-    required Color itemBg,
-  }) {
+  Widget _buildCustomRateSection(BuildContext context) {
+    final c = AppColorTokens.of(context);
     final feeRateUnit = _feeModel.currentOption.feeRateUnit ?? 'sat/byte';
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+    return AppCard(
       padding: EdgeInsets.all(AppSpacing.space8),
-      decoration: BoxDecoration(color: itemBg, borderRadius: AppRadius.brMd),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Icon(Icons.tune, size: AppSpacing.space8, color: blueColor),
-              SizedBox(width: AppSpacing.space4),
-              Flexible(
-                child: Text(
-                  S.of(context).g_key_gas_custom,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.body.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: mainText,
-                  ),
-                ),
-              ),
-            ],
+          AppTextField(
+            controller: _customRateCtrl,
+            label: '${S.of(context).g_key_gas_custom} ($feeRateUnit)',
+            hint: S.of(context).g_key_t_43,
+            errorText: _customRateError.isEmpty ? null : _customRateError,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: (v) {
+              _isCustom = v.isNotEmpty;
+              _validateCustomRate(v);
+            },
           ),
-          SizedBox(height: AppSpacing.space4),
-          Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space4,
-              vertical: AppSpacing.space4,
-            ),
-            decoration: BoxDecoration(
-              color: _customRateError.isNotEmpty
-                  ? AppColorTokens.of(context).danger.withValues(alpha: 0.10)
-                  : AppColorTokens.of(context).disabledBg,
-              borderRadius: AppRadius.brMd,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: AppTextField(
-                    variant: AppTextFieldVariant.flat,
-                    hint: S.of(context).g_key_t_43,
-                    hintStyle: AppTypography.bodySm.copyWith(
-                      color: subtitleText,
-                    ),
-                    isDense: true,
-                    contentPadding: EdgeInsets.zero,
-                    controller: _customRateCtrl,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    style: AppTypography.body.copyWith(color: mainText),
-                    onChanged: (v) {
-                      _isCustom = v.isNotEmpty;
-                      _validateCustomRate(v);
-                    },
-                  ),
-                ),
-                Text(
-                  feeRateUnit,
-                  style: AppTypography.caption.copyWith(color: subtitleText),
-                ),
-              ],
-            ),
-          ),
-          if (_customRateError.isNotEmpty) ...[
-            SizedBox(height: AppSpacing.space2),
-            Text(
-              _customRateError,
-              style: AppTypography.caption.copyWith(
-                color: AppColorTokens.of(context).danger,
-              ),
-            ),
-          ],
           SizedBox(height: AppSpacing.space4),
           Text(
             '${S.of(context).g_key_t_37}: '
-            '${_feeModel.standard.feeRate ?? '-'} $feeRateUnit',
-            style: AppTypography.caption.copyWith(color: subtitleText),
+            '${_feeModel.standard.feeRate ?? '—'} $feeRateUnit',
+            style: AppTypography.footnote.copyWith(color: c.textSecondary),
           ),
         ],
       ),

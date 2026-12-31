@@ -23,14 +23,16 @@ import 'package:n42_wallet/shared/domain/entities/wallet_info.dart';
 enum _ChangeEmailStep { email, code, update }
 
 class ChangeEmailPage extends ConsumerStatefulWidget {
-  const ChangeEmailPage({super.key});
+  const ChangeEmailPage({super.key, @visibleForTesting this.apiForTesting});
+
+  final ChangeEmailApi? apiForTesting;
 
   @override
   ConsumerState<ChangeEmailPage> createState() => _ChangeEmailPageState();
 }
 
 class _ChangeEmailPageState extends ConsumerState<ChangeEmailPage> {
-  final _api = ChangeEmailApi();
+  late final _api = widget.apiForTesting ?? ChangeEmailApi();
   final _emailController = TextEditingController();
   final _codeController = TextEditingController();
   final _codeFocus = FocusNode();
@@ -91,11 +93,13 @@ class _ChangeEmailPageState extends ConsumerState<ChangeEmailPage> {
     final email = _emailController.text.trim();
     final code = _codeController.text.trim();
     if (!_validateEmail(email) || !_validateCode(code)) return;
+    // Read before the request: ref is gone if the page closes meanwhile.
+    final currentUser = ref.read(currentUserProvider.notifier);
     await _runRequest(
       successMessage: S.of(context).g_key_185,
       request: () => _api.updateEmail(newEmail: email, code: code),
       onSuccess: () async {
-        await _syncLocalEmail(email);
+        await _syncLocalEmail(email, currentUser);
       },
     );
   }
@@ -169,14 +173,17 @@ class _ChangeEmailPageState extends ConsumerState<ChangeEmailPage> {
     });
   }
 
-  Future<void> _syncLocalEmail(String email) async {
+  Future<void> _syncLocalEmail(
+    String email,
+    CurrentUserNotifier currentUser,
+  ) async {
     final current = AppGlobals.userInfo;
     if (current == null) return;
     final updated = current.copyWith(email: email);
     AppGlobals.userInfo = updated;
-    final profileWrite = ref
-        .read(currentUserProvider.notifier)
-        .setUser(SharedUserInfo.fromLegacyUserInfo(updated));
+    final profileWrite = currentUser.setUser(
+      SharedUserInfo.fromLegacyUserInfo(updated),
+    );
     await Future.wait([
       profileWrite,
       SPUtil().saveUserInfo(updated),
@@ -202,26 +209,75 @@ class _ChangeEmailPageState extends ConsumerState<ChangeEmailPage> {
       appBar: AppBarWidget(text: S.of(context).g_ui_change_email),
       backgroundColor: colors.bgBase,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: AppSpacing.pageHorizontal.add(
-            EdgeInsets.only(top: AppSpacing.space8, bottom: AppSpacing.space16),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildHeader(colors),
-              SizedBox(height: AppSpacing.space8),
-              _buildStepIndicator(colors),
-              SizedBox(height: AppSpacing.space8),
-              _buildCurrentStep(colors),
-              if (_statusText != null) ...[
-                SizedBox(height: AppSpacing.space6),
-                _buildStatus(colors),
-              ],
-            ],
-          ),
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(AppSpacing.space8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildHeader(colors),
+                    SizedBox(height: AppSpacing.space8),
+                    _buildStepIndicator(colors),
+                    SizedBox(height: AppSpacing.space12),
+                    _buildCurrentStep(colors),
+                    if (_statusText != null) ...[
+                      SizedBox(height: AppSpacing.space8),
+                      _buildStatus(colors),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.space8,
+                AppSpacing.space4,
+                AppSpacing.space8,
+                AppSpacing.space8,
+              ),
+              child: _buildActions(colors),
+            ),
+          ],
         ),
       ),
+    );
+  }
+
+  Widget _buildActions(AppColorTokens colors) {
+    final (label, action) = switch (_step) {
+      _ChangeEmailStep.email => (S.of(context).g_ui_send_code, _sendCode),
+      _ChangeEmailStep.code => (S.of(context).g_ui_verify_code, _verifyCode),
+      _ChangeEmailStep.update => (
+        S.of(context).g_ui_update_email,
+        _updateEmail,
+      ),
+    };
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        changeEmailPrimaryButton(
+          label: label,
+          onPressed: action,
+          loading: _loading,
+          accentColor: colors.brand,
+        ),
+        if (_step == _ChangeEmailStep.code)
+          changeEmailBackButton(
+            label: S.of(context).g_ui_back_email,
+            onPressed: _loading ? null : _resetToEmailStep,
+            subColor: colors.textSubtitle,
+          ),
+        if (_step == _ChangeEmailStep.update)
+          changeEmailBackButton(
+            label: S.of(context).g_ui_back_code,
+            onPressed: _loading
+                ? null
+                : () => setState(() => _step = _ChangeEmailStep.code),
+            subColor: colors.textSubtitle,
+          ),
+      ],
     );
   }
 
@@ -273,19 +329,11 @@ class _ChangeEmailPageState extends ConsumerState<ChangeEmailPage> {
   }
 
   Widget _buildCurrentStep(AppColorTokens colors) {
-    return Container(
-      width: double.infinity,
-      padding: AppSpacing.cardInset,
-      decoration: BoxDecoration(
-        color: colors.bgSurface,
-        borderRadius: AppRadius.brMd,
-      ),
-      child: switch (_step) {
-        _ChangeEmailStep.email => _buildEmailStep(colors),
-        _ChangeEmailStep.code => _buildCodeStep(colors),
-        _ChangeEmailStep.update => _buildUpdateStep(colors),
-      },
-    );
+    return switch (_step) {
+      _ChangeEmailStep.email => _buildEmailStep(colors),
+      _ChangeEmailStep.code => _buildCodeStep(colors),
+      _ChangeEmailStep.update => _buildUpdateStep(colors),
+    };
   }
 
   Widget _buildEmailStep(AppColorTokens colors) {
@@ -297,12 +345,7 @@ class _ChangeEmailPageState extends ConsumerState<ChangeEmailPage> {
           style: AppTypography.bodyStrong.copyWith(color: colors.textPrimary),
         ),
         SizedBox(height: AppSpacing.space4),
-        AppTextField(
-          variant: AppTextFieldVariant.standard,
-          hint: S.of(context).login_email,
-          hintStyle: TextStyle(color: colors.textSubtitle),
-          errorText: _emailError,
-          suffix: Icon(Icons.mail_outline, color: colors.textSubtitle),
+        TextField(
           key: const Key('change_email_email_field'),
           controller: _emailController,
           keyboardType: TextInputType.emailAddress,
@@ -311,19 +354,21 @@ class _ChangeEmailPageState extends ConsumerState<ChangeEmailPage> {
           autofillHints: const [AutofillHints.email],
           inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'\s'))],
           style: AppTypography.body.copyWith(color: colors.textPrimary),
+          decoration: changeEmailInputDeco(
+            hint: S.of(context).login_email,
+            fillColor: colors.bgSurface,
+            accentColor: colors.brand,
+            subColor: colors.textSubtitle,
+            dangerColor: colors.danger,
+            errorText: _emailError,
+            suffixIcon: Icon(Icons.mail_outline, color: colors.textSubtitle),
+          ),
           onChanged: (_) {
             if (_emailError != null) {
               setState(() => _emailError = null);
             }
           },
           onSubmitted: (_) => _sendCode(),
-        ),
-        SizedBox(height: AppSpacing.space8),
-        changeEmailPrimaryButton(
-          label: S.of(context).g_ui_send_code,
-          onPressed: _sendCode,
-          loading: _loading,
-          accentColor: colors.brand,
         ),
       ],
     );
@@ -342,7 +387,7 @@ class _ChangeEmailPageState extends ConsumerState<ChangeEmailPage> {
           ctrl: _codeController,
           focus: _codeFocus,
           textColor: colors.textPrimary,
-          fillColor: colors.bgElevated,
+          fillColor: colors.bgSurface,
           accentColor: colors.brand,
           subColor: colors.textSubtitle,
           dangerColor: colors.danger,
@@ -363,18 +408,6 @@ class _ChangeEmailPageState extends ConsumerState<ChangeEmailPage> {
           accentColor: colors.brandOnTint,
           subColor: colors.textSubtitle,
         ),
-        SizedBox(height: AppSpacing.space4),
-        changeEmailPrimaryButton(
-          label: S.of(context).g_ui_verify_code,
-          onPressed: _verifyCode,
-          loading: _loading,
-          accentColor: colors.brand,
-        ),
-        changeEmailBackButton(
-          label: S.of(context).g_ui_back_email,
-          onPressed: _loading ? () {} : _resetToEmailStep,
-          subColor: colors.textSubtitle,
-        ),
       ],
     );
   }
@@ -391,20 +424,6 @@ class _ChangeEmailPageState extends ConsumerState<ChangeEmailPage> {
         Text(
           _emailController.text.trim(),
           style: AppTypography.bodySm.copyWith(color: colors.textSubtitle),
-        ),
-        SizedBox(height: AppSpacing.space8),
-        changeEmailPrimaryButton(
-          label: S.of(context).g_ui_update_email,
-          onPressed: _updateEmail,
-          loading: _loading,
-          accentColor: colors.brand,
-        ),
-        changeEmailBackButton(
-          label: S.of(context).g_ui_back_code,
-          onPressed: _loading
-              ? () {}
-              : () => setState(() => _step = _ChangeEmailStep.code),
-          subColor: colors.textSubtitle,
         ),
       ],
     );

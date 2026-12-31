@@ -15,6 +15,7 @@ import 'package:n42_wallet/features/hardware_wallet/pages/trezor_connect_page.da
 import 'package:n42_wallet/features/hardware_wallet/provider/hardware_wallet_provider.dart';
 import 'package:n42_wallet/features/hardware_wallet/service/keystone_service.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 
 part 'hardware_wallet_page_widgets.dart';
 part 'hardware_wallet_page_logic.dart';
@@ -61,29 +62,22 @@ class _HardwareWalletPageState extends State<HardwareWalletPage> {
               padding: EdgeInsets.all(AppSpacing.space8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: AppSpacing.space12,
                 children: [
-                  // 连接状态卡片
                   _buildConnectionStatusCard(context, s, provider),
-
-                  SizedBox(height: AppSpacing.space6),
-
-                  // 已保存的设备
-                  if (provider.savedDevices.isNotEmpty) ...[
-                    _buildSectionTitle(context, s.g_key_hw_saved_devices),
-                    SizedBox(height: AppSpacing.space4),
-                    ...provider.savedDevices.map(
-                      (device) =>
-                          _buildSavedDeviceCard(context, s, provider, device),
+                  if (provider.savedDevices.isNotEmpty)
+                    Column(
+                      children: [
+                        SectionTitle(s.g_key_hw_saved_devices),
+                        SectionGroup(
+                          children: [
+                            for (final device in provider.savedDevices)
+                              _buildSavedDevice(context, s, provider, device),
+                          ],
+                        ),
+                      ],
                     ),
-                    SizedBox(height: AppSpacing.space6),
-                  ],
-
-                  // 添加新设备按钮
                   _buildAddDeviceSection(context, s),
-
-                  SizedBox(height: AppSpacing.space6),
-
-                  // 支持的设备说明
                   _buildSupportedDevicesInfo(context, s),
                 ],
               ),
@@ -95,16 +89,6 @@ class _HardwareWalletPageState extends State<HardwareWalletPage> {
   }
 
   // ==================== Helpers ====================
-
-  Widget _buildSectionTitle(BuildContext context, String title) {
-    return Text(
-      title,
-      style: AppTypography.body.copyWith(
-        fontWeight: FontWeight.w600,
-        color: AppColorTokens.of(context).textPrimary,
-      ),
-    );
-  }
 
   String _formatDate(BuildContext context, S s, DateTime date) {
     final now = DateTime.now();

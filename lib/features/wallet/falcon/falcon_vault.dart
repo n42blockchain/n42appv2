@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -50,7 +51,12 @@ final class FalconVault {
     }
   }
 
-  Future<Uint8List> sign(Uint8List digest) async {
+  Future<Uint8List> sign(Uint8List digest) => LocalAnalytics.instance.measure(
+    ProductMetric.pqSign,
+    () => _measuredSign(digest),
+  );
+
+  Future<Uint8List> _measuredSign(Uint8List digest) async {
     final signingDigest = Uint8List.fromList(digest);
     final record = await _read();
     if (record == null) throw StateError('No Falcon account');

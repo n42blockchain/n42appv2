@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:n42_chat/n42_chat.dart' show ChatQuality;
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // ignore: depend_on_referenced_packages
 import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
@@ -351,6 +353,21 @@ void main() {
     },
   );
 
+  test(
+    'invalid wallet switch leaves the active index and consent intact',
+    () async {
+      final metrics = LocalAnalytics.instance..enabled = true;
+      addTearDown(metrics.reset);
+      store.walletInfoLsit.add(WalletInfo(walletName: 'Only'));
+      store.walletIndex = 0;
+      await expectLater(store.setWalletIndex(1), throwsRangeError);
+      expect(store.walletIndex, 0);
+      expect(metrics.enabled, isTrue);
+      expect(metrics.snapshot.keys.single.$1, ProductMetric.walletSwitch);
+      expect(metrics.snapshot.keys.single.$2, ProductResult.rejected);
+    },
+  );
+
   test('getWalletInfo restores the selected and mining indexes', () async {
     final firstWallet = WalletInfo(walletName: 'First');
     final selectedWallet = WalletInfo(walletName: 'Selected');
@@ -365,7 +382,15 @@ void main() {
     });
     FlutterSecureStoragePlatform.instance = secureStorage;
 
+    final metrics = LocalAnalytics.instance..enabled = true;
+    ChatQuality.enabled = true;
+    addTearDown(metrics.reset);
+    final stale = metrics.start(ProductMetric.walletBackupCheck);
     await store.getWalletInfo();
+    stale(ProductResult.failed);
+    expect(metrics.enabled, isFalse);
+    expect(ChatQuality.enabled, isFalse);
+    expect(metrics.snapshot, isEmpty);
 
     expect(store.walletInfoLsit.map((wallet) => wallet.walletName), [
       'First',

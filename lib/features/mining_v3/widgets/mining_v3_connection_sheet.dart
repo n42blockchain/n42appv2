@@ -84,7 +84,7 @@ class _MiningV3ConnectionSheetState extends State<MiningV3ConnectionSheet> {
       key: ValueKey('mining_v3_node_$id'),
       enabled: enabled,
       contentPadding: EdgeInsets.zero,
-      leading: Icon(Icons.dns_outlined, color: c.brand),
+      leading: Icon(Icons.dns_outlined, color: c.textSecondary),
       title: Text(
         title,
         style: AppTypography.bodySm.copyWith(color: c.textPrimary),

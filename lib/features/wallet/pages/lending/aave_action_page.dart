@@ -1,8 +1,11 @@
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 // Copyright 2021-2026 N42 Inc. All rights reserved.
 // Use of this source code is governed by a dual license:
 // Apache License 2.0 and MIT License.
 // See LICENSE file in the project root for full license information.
+
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
@@ -50,9 +53,11 @@ class _AaveActionPageState extends ConsumerState<AaveActionPage> {
   bool _submitting = false;
   String? _error;
   int _approvalRequest = 0;
+  Timer? _approvalDebounce;
 
   @override
   void dispose() {
+    _approvalDebounce?.cancel();
     _amountCtrl.dispose();
     super.dispose();
   }
@@ -78,12 +83,31 @@ class _AaveActionPageState extends ConsumerState<AaveActionPage> {
     }
   }
 
+  /// One allowance lookup per pause in typing. It is a hint only: _submit
+  /// always reads the allowance again.
+  void _onAmountChanged() {
+    _approvalDebounce?.cancel();
+    if (_amountWei() == BigInt.zero) {
+      _refreshApprovalState();
+      return;
+    }
+    _approvalDebounce = Timer(
+      const Duration(milliseconds: 400),
+      _refreshApprovalState,
+    );
+  }
+
   Future<void> _refreshApprovalState() async {
     if (!widget.isSupply) return;
     final request = ++_approvalRequest;
     final amountWei = _amountWei();
     if (amountWei == BigInt.zero) {
-      if (mounted) setState(() => _needsApproval = false);
+      if (mounted) {
+        setState(() {
+          _needsApproval = false;
+          _checkingApproval = false;
+        });
+      }
       return;
     }
     final cm = _resolveNativeCoin();
@@ -197,19 +221,30 @@ class _AaveActionPageState extends ConsumerState<AaveActionPage> {
             onBehalfOf: widget.walletAddress,
           );
 
-    final result = await sender.send(
-      SendParams(
-        coinType: cm.config.coinType,
-        fromAddress: widget.walletAddress,
-        toAddress: poolAddr,
-        amount: 0.0,
-        decimals: 18,
-        path: path,
-        isTest: cm.isTest,
-        privateKey: cm.privateKey,
-        chainConfig: cm.coin,
-        calldata: '0x${bytesToHex(calldata)}',
-      ),
+    final finishSupply = widget.isSupply
+        ? LocalAnalytics.instance.start(ProductMetric.earnSubscribe)
+        : null;
+    final result = await sender
+        .send(
+          SendParams(
+            coinType: cm.config.coinType,
+            fromAddress: widget.walletAddress,
+            toAddress: poolAddr,
+            amount: 0.0,
+            decimals: 18,
+            path: path,
+            isTest: cm.isTest,
+            privateKey: cm.privateKey,
+            chainConfig: cm.coin,
+            calldata: '0x${bytesToHex(calldata)}',
+          ),
+        )
+        .onError((Object error, StackTrace stack) {
+          finishSupply?.call(ProductResult.unknown);
+          Error.throwWithStackTrace(error, stack);
+        });
+    finishSupply?.call(
+      result.success ? ProductResult.pending : ProductResult.unknown,
     );
     if (!mounted) return;
 
@@ -268,33 +303,36 @@ class _AaveActionPageState extends ConsumerState<AaveActionPage> {
           SliverFillRemaining(
             hasScrollBody: false,
             child: Padding(
-              padding: EdgeInsets.all(AppSpacing.space4),
+              padding: EdgeInsets.all(AppSpacing.space8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   AppCard(
-                    padding: EdgeInsets.all(AppSpacing.space4),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    padding: EdgeInsets.all(AppSpacing.space8),
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.space8,
                       children: [
-                        Text(
-                          widget.reserve.symbol,
-                          style: AppTypography.body.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: c.textPrimary,
+                        SizedBox(
+                          width: double.infinity,
+                          child: Text(
+                            widget.reserve.name,
+                            style: AppTypography.footnote.copyWith(
+                              color: c.textSecondary,
+                            ),
                           ),
                         ),
                         Text(
                           '${apy.toStringAsFixed(2)}% $apyLabel',
-                          style: AppTypography.caption.copyWith(
-                            color: widget.isSupply ? c.success : c.warning,
-                            fontWeight: FontWeight.w600,
+                          style: AppTypography.titleLg.copyWith(
+                            color: c.textPrimary,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  SizedBox(height: AppSpacing.space6),
+                  SizedBox(height: AppSpacing.space12),
                   AppTextField(
                     controller: _amountCtrl,
                     label: S.of(context).g_key_stake_amount,
@@ -302,15 +340,15 @@ class _AaveActionPageState extends ConsumerState<AaveActionPage> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    onChanged: (_) => _refreshApprovalState(),
+                    onChanged: (_) => _onAmountChanged(),
                     enabled: !_submitting,
                   ),
                   if (_checkingApproval) ...[
                     SizedBox(height: AppSpacing.space2),
                     Text(
                       S.of(context).g_ui_checking_approval,
-                      style: AppTypography.caption.copyWith(
-                        color: c.textSubtitle,
+                      style: AppTypography.footnote.copyWith(
+                        color: c.textSecondary,
                       ),
                     ),
                   ],
@@ -325,18 +363,17 @@ class _AaveActionPageState extends ConsumerState<AaveActionPage> {
                       ),
                       child: Text(
                         _error!,
-                        style: AppTypography.caption.copyWith(color: c.danger),
+                        style: AppTypography.footnote.copyWith(
+                          color: c.textOnTintOf(c.danger),
+                        ),
                       ),
                     ),
                   ],
                   const Spacer(),
-                  SizedBox(
-                    width: double.infinity,
-                    height: AppTouch.target,
-                    child: AppButton(
-                      label: buttonLabel,
-                      onPressed: _submitting ? null : _submit,
-                    ),
+                  SizedBox(height: AppSpacing.space8),
+                  AppButton(
+                    label: buttonLabel,
+                    onPressed: _submitting ? null : _submit,
                   ),
                 ],
               ),

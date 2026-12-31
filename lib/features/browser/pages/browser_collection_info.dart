@@ -1,6 +1,6 @@
 import 'package:n42_wallet/features/browser/api/browser_api.dart';
-import 'package:n42_wallet/features/browser/widgets/browser_collection_form_field.dart';
 import 'package:n42_wallet/features/browser/models/browser_collection_model.dart';
+import 'package:n42_wallet/features/browser/pages/browser_collection_form.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
@@ -18,15 +18,11 @@ class BrowserCollectionInfo extends StatefulWidget {
 class _BrowserCollectionInfoState extends State<BrowserCollectionInfo> {
   late final BrowserApi browserApi = BrowserApi();
   final TextEditingController titleEditingController = TextEditingController();
-  final FocusNode titleNode = FocusNode();
   final TextEditingController urlEditingController = TextEditingController();
-  final FocusNode urlNode = FocusNode();
   final TextEditingController descEditingController = TextEditingController();
-  final FocusNode descNode = FocusNode();
 
   String titleErrorMessage = "";
   String urlErrorMessage = "";
-  String descErrorMessage = "";
   bool _saving = false;
   bool _deleting = false;
 
@@ -43,9 +39,6 @@ class _BrowserCollectionInfoState extends State<BrowserCollectionInfo> {
     titleEditingController.dispose();
     urlEditingController.dispose();
     descEditingController.dispose();
-    titleNode.dispose();
-    urlNode.dispose();
-    descNode.dispose();
     super.dispose();
   }
 
@@ -76,17 +69,21 @@ class _BrowserCollectionInfoState extends State<BrowserCollectionInfo> {
 
   Future<void> _saveUrl() async {
     if (_saving) return;
-    widget.collectionModel.name = titleEditingController.text.trim();
-    if (widget.collectionModel.name == "") {
-      setState(() => titleErrorMessage = S.of(context).g_browser_key4);
+    final title = titleEditingController.text.trim();
+    if (title == "") {
+      setState(() => titleErrorMessage = S.of(context).g_browser_key7);
       return;
     }
-    widget.collectionModel.url = urlEditingController.text.trim();
-    if (widget.collectionModel.url == "") {
-      setState(() => urlErrorMessage = S.of(context).g_browser_key4);
+    final url = urlEditingController.text.trim();
+    if (url == "") {
+      setState(() => urlErrorMessage = S.of(context).g_browser_key1);
       return;
     }
-    widget.collectionModel.desc = descEditingController.text;
+    // The list shows this very object: change it only once the input is valid.
+    widget.collectionModel
+      ..name = title
+      ..url = url
+      ..desc = descEditingController.text;
     setState(() {
       _saving = true;
       titleErrorMessage = "";
@@ -112,106 +109,27 @@ class _BrowserCollectionInfoState extends State<BrowserCollectionInfo> {
       appBar: AppBarWidget(
         text: S.of(context).g_browser_key5,
         actions: [
-          AppTapArea(
-            onTap: _deleting ? null : deleteCollection,
+          IconButton(
             tooltip: S.of(context).g_key_113,
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-              height: 20.0,
-              child: _deleting
-                  ? SizedBox(
-                      height: AppSpacing.space6,
-                      width: AppSpacing.space6,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColorTokens.of(context).brand,
-                      ),
-                    )
-                  : Icon(Icons.delete, color: AppColorTokens.of(context).brand),
-            ),
+            onPressed: _deleting ? null : deleteCollection,
+            icon: _deleting
+                ? const SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.delete),
           ),
         ],
       ),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    titleWidget(),
-                    urlWidget(),
-                    descWidget(),
-                    SizedBox(height: 60.0),
-                  ],
-                ),
-              ),
-            ),
-            Positioned(bottom: 0, left: 0, right: 0, child: saveWidget()),
-          ],
-        ),
+      body: BrowserCollectionForm(
+        title: titleEditingController,
+        url: urlEditingController,
+        desc: descEditingController,
+        titleError: titleErrorMessage,
+        urlError: urlErrorMessage,
+        saving: _saving,
+        onSave: _saveUrl,
       ),
-    );
-  }
-
-  /// Shared form field builder to eliminate repetition across title/url/desc.
-  Widget _buildFormField({
-    required String label,
-    required String hintText,
-    required TextEditingController controller,
-    required FocusNode focusNode,
-    required FocusNode nextFocusNode,
-    required String errorMessage,
-    int maxLines = 1,
-  }) {
-    return BrowserCollectionFormField(
-      label: label,
-      hintText: hintText,
-      controller: controller,
-      focusNode: focusNode,
-      nextFocusNode: nextFocusNode,
-      errorMessage: errorMessage,
-      maxLines: maxLines,
-    );
-  }
-
-  Widget titleWidget() => _buildFormField(
-    label: S.of(context).g_browser_key6,
-    hintText: S.of(context).g_browser_key7,
-    controller: titleEditingController,
-    focusNode: titleNode,
-    nextFocusNode: urlNode,
-    errorMessage: titleErrorMessage,
-  );
-
-  Widget urlWidget() => _buildFormField(
-    label: S.of(context).g_browser_key8,
-    hintText: S.of(context).g_browser_key1,
-    controller: urlEditingController,
-    focusNode: urlNode,
-    nextFocusNode: descNode,
-    errorMessage: urlErrorMessage,
-  );
-
-  Widget descWidget() => _buildFormField(
-    label: S.of(context).g_browser_key9,
-    hintText: S.of(context).g_browser_key10,
-    controller: descEditingController,
-    focusNode: descNode,
-    nextFocusNode: titleNode,
-    errorMessage: descErrorMessage,
-    maxLines: 5,
-  );
-  Widget saveWidget() {
-    return Container(
-      // minHeight, not height: a fixed 74px box squeezed the 44pt button
-      // to 42pt@375 / 31pt@320.
-      constraints: BoxConstraints(minHeight: 74.0),
-      width: double.infinity,
-      color: AppColorTokens.of(context).bgBase,
-      padding: EdgeInsets.all(AppSpacing.space8),
-      child: AppButton(label: S.of(context).g_key_115, onPressed: _saveUrl),
     );
   }
 }

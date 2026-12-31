@@ -17,6 +17,8 @@ import 'package:n42_wallet/features/wallet/pages/manage_chains_page.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/main.dart' as app;
 
+import 'flows/reorder_drag.dart';
+
 const _runManualSystemUi = bool.fromEnvironment('T26_RUN_MANUAL_SYSTEM_UI');
 
 void main() {
@@ -157,7 +159,7 @@ Future<void> _verifyWalletChainReorder(WidgetTester tester) async {
   await _waitForKey(tester, 'manage_chains_page');
   await _waitForKey(tester, original[0]);
   await _waitForKey(tester, original[2]);
-  await _dragItemDownTwo(
+  await dragItemDownTwo(
     tester,
     itemKey: original[0],
     dragIcon: Icons.drag_handle_rounded,
@@ -170,7 +172,7 @@ Future<void> _verifyWalletChainReorder(WidgetTester tester) async {
   debugPrint('T26_B1 wallet after: ${after.join(' > ')}');
   expect(after, <String>[original[1], original[2], original[0]]);
 
-  await _dragItemToTop(
+  await dragItemToTop(
     tester,
     itemKey: original[0],
     dragIcon: Icons.drag_handle_rounded,
@@ -202,7 +204,7 @@ Future<void> _verifyQuickReplyReorder(WidgetTester tester) async {
     await _waitForKey(tester, 't26_a');
     debugPrint('T26_B1 quick replies before: t26_a > t26_b > t26_c');
 
-    await _dragItemDownTwo(
+    await dragItemDownTwo(
       tester,
       itemKey: 't26_a',
       dragIcon: Icons.drag_handle,
@@ -213,7 +215,7 @@ Future<void> _verifyQuickReplyReorder(WidgetTester tester) async {
     debugPrint('T26_B1 quick replies after: ${afterIds.join(' > ')}');
     expect(afterIds, <String>['t26_b', 't26_c', 't26_a']);
 
-    await _dragItemToTop(
+    await dragItemToTop(
       tester,
       itemKey: 't26_a',
       dragIcon: Icons.drag_handle,
@@ -300,47 +302,6 @@ Future<void> _waitForNativePickerRoundTrip() async {
     await Future<void>.delayed(const Duration(milliseconds: 250));
   }
   fail('Native file picker did not complete an open/cancel round trip.');
-}
-
-Future<void> _dragItemDownTwo(
-  WidgetTester tester, {
-  required String itemKey,
-  required IconData dragIcon,
-  required String thirdItemKey,
-}) async {
-  final source = find.descendant(
-    of: find.byKey(ValueKey<String>(itemKey)),
-    matching: find.byIcon(dragIcon),
-  );
-  final destination = find.byKey(ValueKey<String>(thirdItemKey));
-  await tester.ensureVisible(destination);
-  final delta =
-      tester.getCenter(destination) -
-      tester.getCenter(source) +
-      const Offset(0, 24);
-  await tester.timedDrag(source, delta, const Duration(milliseconds: 900));
-  await tester.pump(const Duration(seconds: 1));
-  _expectNoException(tester, 'drag $itemKey down two rows');
-}
-
-Future<void> _dragItemToTop(
-  WidgetTester tester, {
-  required String itemKey,
-  required IconData dragIcon,
-  required String topItemKey,
-}) async {
-  final source = find.descendant(
-    of: find.byKey(ValueKey<String>(itemKey)),
-    matching: find.byIcon(dragIcon),
-  );
-  final destination = find.byKey(ValueKey<String>(topItemKey));
-  final delta =
-      tester.getCenter(destination) -
-      tester.getCenter(source) -
-      const Offset(0, 24);
-  await tester.timedDrag(source, delta, const Duration(milliseconds: 900));
-  await tester.pump(const Duration(seconds: 1));
-  _expectNoException(tester, 'drag $itemKey back to top');
 }
 
 Future<void> _waitForSwitchValue(

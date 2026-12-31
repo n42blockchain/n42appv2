@@ -21,8 +21,8 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
       child: Center(
         child: Text(
           S.of(context).g_key_stake_no_wallet,
-          style: AppTypography.bodySm.copyWith(
-            color: AppColorTokens.of(context).textSubtitle,
+          style: AppTypography.subheadline.copyWith(
+            color: AppColorTokens.of(context).textSecondary,
           ),
         ),
       ),
@@ -41,7 +41,7 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
             Icon(
               Icons.swap_horiz,
               size: 40.0,
-              color: AppColorTokens.of(context).brand,
+              color: AppColorTokens.of(context).brandOnTint,
             ),
             SizedBox(height: AppSpacing.space4),
             Text(
@@ -55,15 +55,15 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
             RichText(
               textAlign: TextAlign.center,
               text: TextSpan(
-                style: AppTypography.bodySm.copyWith(
-                  color: AppColorTokens.of(context).textSubtitle,
+                style: AppTypography.subheadline.copyWith(
+                  color: AppColorTokens.of(context).textSecondary,
                 ),
                 children: [
                   TextSpan(
                     text: widget.protocol.liquidTokenSymbol,
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      color: AppColorTokens.of(context).brand,
+                      color: AppColorTokens.of(context).brandOnTint,
                     ),
                   ),
                   const TextSpan(text: ' — '),
@@ -114,7 +114,9 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
                   .g_key_stake_unbonding_warning(
                     widget.protocol.unbondingPeriodDays.toString(),
                   ),
-              style: AppTypography.caption.copyWith(color: c.warning),
+              style: AppTypography.footnote.copyWith(
+                color: c.textOnTintOf(c.warning),
+              ),
             ),
           ),
         ],
@@ -126,16 +128,29 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
 
   Widget _buildPositionSelector(BuildContext context) {
     if (_loadingPositions) {
-      return Center(
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-          child: const CircularProgressIndicator(strokeWidth: 2),
-        ),
-      );
+      return const StakingSkeleton();
     }
 
     if (widget.userAddress?.isEmpty ?? true) {
       return _buildNoWalletHint(context);
+    }
+
+    if (_activePositions.isEmpty && _provider.positionsIncomplete) {
+      return AppCard(
+        child: SizedBox(
+          width: double.infinity,
+          child: AppEmptyState(
+            icon: Icons.cloud_off_outlined,
+            title: S.of(context).g_key_5,
+            action: AppButton(
+              label: S.of(context).g_key_retry,
+              variant: AppButtonVariant.secondary,
+              expand: false,
+              onPressed: _loadActivePositions,
+            ),
+          ),
+        ),
+      );
     }
 
     if (_activePositions.isEmpty) {
@@ -148,8 +163,8 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
         child: Center(
           child: Text(
             S.of(context).g_key_stake_no_active_positions,
-            style: AppTypography.bodySm.copyWith(
-              color: AppColorTokens.of(context).textSubtitle,
+            style: AppTypography.subheadline.copyWith(
+              color: AppColorTokens.of(context).textSecondary,
             ),
           ),
         ),
@@ -189,8 +204,7 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
                 decoration: BoxDecoration(
                   borderRadius: AppRadius.brMd,
                   color: isSelected
-                      ? AppColorTokens.of(context).warning
-                            .withValues(alpha: 0.10)
+                      ? AppColorTokens.of(context).brandSubtle
                       : null,
                 ),
                 child: Row(
@@ -209,8 +223,8 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
                           SizedBox(height: AppSpacing.space2),
                           Text(
                             '${S.of(context).g_key_stake_staked}: ${_formatBigInt(pos.stakedAmount)} ${widget.protocol.chainSymbol}',
-                            style: AppTypography.caption.copyWith(
-                              color: AppColorTokens.of(context).textSubtitle,
+                            style: AppTypography.footnote.copyWith(
+                              color: AppColorTokens.of(context).textSecondary,
                             ),
                           ),
                         ],
@@ -219,8 +233,8 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
                     if (isSelected)
                       Icon(
                         Icons.check_circle,
-                        color: AppColorTokens.of(context).warning,
-                        size: 18.0,
+                        color: AppColorTokens.of(context).brandOnTint,
+                        size: 20,
                       ),
                   ],
                 ),
@@ -248,10 +262,7 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
-                child: AppTextField(
-                  variant: AppTextFieldVariant.flat,
-                  hint: '0.0',
-                  hintStyle: TextStyle(color: c.textTertiary),
+                child: TextField(
                   controller: _unstakeAmountController,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
@@ -262,6 +273,10 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
                   style: AppTypography.displayLg.copyWith(
                     fontWeight: FontWeight.w600,
                     color: c.textPrimary,
+                  ),
+                  decoration: _borderlessInputDecoration(
+                    hintText: '0.0',
+                    hintStyle: TextStyle(color: c.textTertiary),
                   ),
                   onChanged: (_) => setState(() => _errorMessage = ''),
                 ),
@@ -318,19 +333,15 @@ mixin _StakeSectionsMixin on _StakeLogicMixin {
                 padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
                 margin: EdgeInsets.only(right: AppSpacing.space4),
                 decoration: BoxDecoration(
-                  color: pct.$2 >= 1.0
-                      ? AppColorTokens.of(context).brandFill
-                      : AppColorTokens.of(context).disabledBg,
+                  color: AppColorTokens.of(context).brandSubtle,
                   borderRadius: AppRadius.brMd,
                 ),
                 child: Center(
                   child: Text(
                     pct.$1,
-                    style: AppTypography.caption.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: pct.$2 >= 1.0
-                          ? AppColorTokens.of(context).onBrandFill
-                          : AppColorTokens.of(context).textSecondary,
+                    style: AppTypography.footnote.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: AppColorTokens.of(context).brandOnTint,
                     ),
                   ),
                 ),

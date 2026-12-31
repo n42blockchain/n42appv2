@@ -1,6 +1,5 @@
 import 'package:n42_wallet/core/security/rpc_endpoint_policy.dart';
 import 'package:n42_wallet/core/enums/load.dart';
-import 'package:n42_wallet/features/widgets/login_title.dart';
 import 'package:n42_wallet/features/utils/regular.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/eth_api.dart';
@@ -10,6 +9,7 @@ import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/widgets/dialog_widget/tips_dialog_2.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
@@ -309,69 +309,80 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
     required FocusNode focusNode,
     required String hintText,
     required String errorMsg,
-    required FocusNode? nextFocus,
-    int? maxLengths,
-    bool useStyle3 = true,
+    FocusNode? nextFocus,
+    int? maxLength,
     bool readOnly = false,
+    TextInputType? keyboardType,
   }) {
-    final h = (useStyle3 ? 120.0 : 88.0) * 0.5;
-    void onComplete() {
-      if (nextFocus != null) {
-        FocusScope.of(context).requestFocus(nextFocus);
-      } else {
-        FocusScope.of(context).unfocus();
-      }
-    }
-
-    final field = useStyle3
-        ? AppTextField(
-            variant: AppTextFieldVariant.filled,
+    final c = AppColorTokens.of(context);
+    OutlineInputBorder border(Color color) => OutlineInputBorder(
+      borderRadius: AppRadius.brLg,
+      borderSide: BorderSide(color: color),
+    );
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.space8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: AppTypography.footnote.copyWith(color: c.textSecondary),
+          ),
+          SizedBox(height: AppSpacing.space4),
+          TextField(
             controller: controller,
             focusNode: focusNode,
-            hint: hintText,
-            maxLines: 1,
-            maxLength: maxLengths ?? 30,
-            height: h,
-            errorMessage: errorMsg,
-            onEditingComplete: onComplete,
-            onChanged: (_) {},
-          )
-        : AppTextField(
-            variant: AppTextFieldVariant.filled,
-            controller: controller,
-            focusNode: focusNode,
-            hint: hintText,
-            maxLines: 1,
-            height: h,
             readOnly: readOnly,
-            errorMessage: errorMsg,
-            onEditingComplete: onComplete,
-            onChanged: (_) {},
-          );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        LoginTitle(title: title, must: true),
-        SizedBox(height: AppSpacing.space2),
-        field,
-        SizedBox(height: AppSpacing.space4),
-      ],
+            keyboardType: keyboardType,
+            autocorrect: false,
+            textInputAction: nextFocus == null
+                ? TextInputAction.done
+                : TextInputAction.next,
+            inputFormatters: [
+              if (maxLength != null)
+                LengthLimitingTextInputFormatter(maxLength),
+            ],
+            style: AppTypography.body.copyWith(
+              color: readOnly ? c.textSecondary : c.textPrimary,
+            ),
+            decoration: InputDecoration(
+              hintText: hintText,
+              hintStyle: AppTypography.body.copyWith(color: c.textSecondary),
+              errorText: errorMsg.isEmpty ? null : errorMsg,
+              errorMaxLines: 3,
+              errorStyle: AppTypography.footnote.copyWith(color: c.danger),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.space8,
+                vertical: AppSpacing.space6,
+              ),
+              constraints: const BoxConstraints(minHeight: 50),
+              filled: true,
+              fillColor: readOnly ? c.disabledBg : c.bgSurface,
+              enabledBorder: border(Colors.transparent),
+              focusedBorder: border(readOnly ? Colors.transparent : c.brand),
+              errorBorder: border(c.danger),
+              focusedErrorBorder: border(c.danger),
+            ),
+            onEditingComplete: () => nextFocus != null
+                ? FocusScope.of(context).requestFocus(nextFocus)
+                : FocusScope.of(context).unfocus(),
+          ),
+        ],
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    final bgColor = AppColorTokens.of(context).bgBase;
+    final c = AppColorTokens.of(context);
 
     return Scaffold(
-      backgroundColor: bgColor,
       appBar: AppBarWidget(text: s.g_token_m_key_19),
       body: SafeArea(
-        child: Stack(
+        child: Column(
           children: [
-            Positioned.fill(
+            Expanded(
               child: SingleChildScrollView(
                 padding: EdgeInsets.all(AppSpacing.space8),
                 child: Column(
@@ -380,39 +391,28 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
                     // 热门链一键填充（仅填表；提交仍走全部校验）
                     Text(
                       s.g_key_chain_presets,
-                      style: AppTypography.caption.copyWith(
-                        color: AppColorTokens.of(context).textSubtitle,
-                      ),
-                    ),
-                    SizedBox(height: AppSpacing.space2),
-                    // 48pt row: the padded chips keep their 48pt hit area
-                    // (a 64px row clamped them to 32pt).
-                    SizedBox(
-                      height: kMinInteractiveDimension,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: evmChainPresets.length,
-                        separatorBuilder: (_, _) =>
-                            SizedBox(width: AppSpacing.space2),
-                        itemBuilder: (context, i) {
-                          final p = evmChainPresets[i];
-                          return Semantics(
-                            button: true,
-                            label: p.name,
-                            child: ActionChip(
-                              label: Text(
-                                p.name,
-                                style: AppTypography.caption.copyWith(
-                                  color: AppColorTokens.of(context).textPrimary,
-                                ),
-                              ),
-                              onPressed: () => _applyPreset(p),
-                            ),
-                          );
-                        },
+                      style: AppTypography.footnote.copyWith(
+                        color: c.textSecondary,
                       ),
                     ),
                     SizedBox(height: AppSpacing.space4),
+                    // Highlights the preset whose chain ID is in the form.
+                    ValueListenableBuilder(
+                      valueListenable: chainIdController,
+                      builder: (context, chainId, _) => Wrap(
+                        spacing: AppSpacing.space4,
+                        runSpacing: AppSpacing.space4,
+                        children: [
+                          for (final p in evmChainPresets)
+                            AppFilterChip(
+                              label: p.name,
+                              selected: chainId.text == '${p.chainId}',
+                              onSelected: (_) => _applyPreset(p),
+                            ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: AppSpacing.space12),
                     _buildField(
                       title: s.g_token_m_key_13,
                       controller: nameController,
@@ -420,7 +420,7 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
                       hintText: s.g_token_m_key_1(30),
                       errorMsg: nameErrorMessage,
                       nextFocus: symbolNode,
-                      maxLengths: 30,
+                      maxLength: 30,
                     ),
                     _buildField(
                       title: s.g_token_m_key_14,
@@ -429,7 +429,7 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
                       hintText: s.g_token_m_key_1(10),
                       errorMsg: symbolErrorMessage,
                       nextFocus: chainIdNode,
-                      maxLengths: 10,
+                      maxLength: 10,
                     ),
                     _buildField(
                       title: s.g_token_m_key_15,
@@ -437,8 +437,9 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
                       focusNode: chainIdNode,
                       hintText: s.g_token_m_key_15,
                       errorMsg: chainIdErrorMessage,
-                      nextFocus: decimalNode,
-                      maxLengths: 10,
+                      nextFocus: rpcNode,
+                      maxLength: 10,
+                      keyboardType: TextInputType.number,
                     ),
                     _buildField(
                       title: s.g_token_m_key_16,
@@ -447,9 +448,7 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
                       hintText: s.g_token_m_key_2,
                       errorMsg: decimalErrorMessage,
                       nextFocus: rpcNode,
-                      useStyle3: false,
                       readOnly: true,
-                      maxLengths: 2,
                     ),
                     _buildField(
                       title: s.g_token_m_key_17,
@@ -458,70 +457,53 @@ class _WalletChainAddState extends ConsumerState<WalletChainAdd> {
                       hintText: s.g_token_m_key_17,
                       errorMsg: rpcErrorMessage,
                       nextFocus: browserNode,
-                      useStyle3: false,
+                      keyboardType: TextInputType.url,
                     ),
                     // 区块浏览器 URL（可选，EIP-3085 blockExplorerUrls）
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        LoginTitle(
-                          title: s.g_key_block_explorer_optional,
-                          must: false,
-                        ),
-                        SizedBox(height: AppSpacing.space2),
-                        AppTextField(
-                          variant: AppTextFieldVariant.filled,
-                          controller: browserController,
-                          focusNode: browserNode,
-                          hint: 'https://…',
-                          maxLines: 1,
-                          height: AppTouch.target,
-                          errorMessage: browserErrorMessage,
-                          onEditingComplete: () =>
-                              FocusScope.of(context).unfocus(),
-                          onChanged: (_) {},
-                        ),
-                        SizedBox(height: AppSpacing.space4),
-                      ],
+                    _buildField(
+                      title: s.g_key_block_explorer_optional,
+                      controller: browserController,
+                      focusNode: browserNode,
+                      hintText: 'https://…',
+                      errorMsg: browserErrorMessage,
+                      keyboardType: TextInputType.url,
                     ),
-                    SizedBox(height: AppSpacing.space2),
                     if (errorMessage.isNotEmpty)
                       Container(
+                        width: double.infinity,
                         padding: EdgeInsets.all(AppSpacing.space8),
-                        alignment: Alignment.center,
-                        color: AppColorTokens.of(context).dangerBg,
+                        decoration: BoxDecoration(
+                          color: c.dangerBg,
+                          borderRadius: AppRadius.brLg,
+                        ),
                         child: Text(
                           errorMessage,
-                          style: AppTypography.body.copyWith(
-                            color: AppColorTokens.of(context).danger,
+                          style: AppTypography.subheadline.copyWith(
+                            color: AppContrast.ensure(
+                              c.danger,
+                              [c.dangerBg],
+                              darken:
+                                  Theme.of(context).brightness !=
+                                  Brightness.dark,
+                            ),
                           ),
                         ),
                       ),
-                    SizedBox(height: 74.0),
                   ],
                 ),
               ),
             ),
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: Container(
-                color: bgColor,
-                child: Column(
-                  children: [
-                    Divider(height: 0.5, endIndent: 0, indent: 0),
-                    Container(
-                      margin: EdgeInsets.all(AppSpacing.space8),
-                      height: AppTouch.target,
-                      child: AppButton(
-                        label: s.g_key_159,
-                        onPressed: addChain,
-                        loading: load == Load.loading,
-                      ),
-                    ),
-                  ],
-                ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.space8,
+                AppSpacing.space4,
+                AppSpacing.space8,
+                AppSpacing.space8,
+              ),
+              child: AppButton(
+                label: s.g_key_159,
+                onPressed: addChain,
+                loading: load == Load.loading,
               ),
             ),
           ],

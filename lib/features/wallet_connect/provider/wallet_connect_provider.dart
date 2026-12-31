@@ -1,3 +1,4 @@
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:n42_wallet/core/app/app_globals.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
@@ -51,8 +52,11 @@ class WalletConnectProvider
     }
   }
 
+  CompleteMetric? _finishPair;
+
   @override
   void dispose() {
+    _finishPair?.call(ProductResult.cancelled);
     invalidateSigningInitialization();
     WidgetsBinding.instance.removeObserver(this);
     cancelReconnectTimer();
@@ -91,8 +95,13 @@ class WalletConnectProvider
           );
           return;
         }
+        _finishPair?.call(ProductResult.cancelled);
+        final finishPair = _finishPair = LocalAnalytics.instance.start(
+          ProductMetric.wcPair,
+        );
         final paired = await pair(params);
         if (!paired || walletConnectState == WalletConnectState.error) {
+          finishPair(ProductResult.failed);
           return;
         }
       case WalletConnectState.connectOK:
@@ -103,6 +112,7 @@ class WalletConnectProvider
           );
           return;
         }
+        final completePair = _finishPair;
         final args = actionData as wallet_connect.SessionProposalEvent;
         try {
           AppLogger.d('WalletConnect', 'approveSession namespace: $namespace');
@@ -117,6 +127,7 @@ class WalletConnectProvider
                   'WalletConnect',
                   'approveSession OK topic=${value.topic}',
                 );
+                completePair?.call(ProductResult.success);
                 dAppTopic = value.topic;
                 viewStateDeal(WalletConnectState.connect);
               })
@@ -130,12 +141,14 @@ class WalletConnectProvider
           viewStateDeal(WalletConnectState.disconnect);
         }
       case WalletConnectState.disconnect:
+        _finishPair?.call(ProductResult.cancelled);
         invalidateSigningInitialization();
         cleanData();
       case WalletConnectState.transactionOK:
       case WalletConnectState.messageSignOK:
         showAlertWidget();
       case WalletConnectState.error:
+        _finishPair?.call(ProductResult.failed);
         errorMessage = (params as String?) ?? 'Unknown error';
       case WalletConnectState.selectChain:
       case WalletConnectState.connect:

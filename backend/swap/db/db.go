@@ -1,6 +1,7 @@
 package db
 
 import (
+	"errors"
 	"fmt"
 	"time"
 
@@ -27,8 +28,13 @@ CREATE TABLE IF NOT EXISTS dex_orders (
     created_at   BIGINT       NOT NULL,
     updated_at   BIGINT       NOT NULL
 );
+ALTER TABLE dex_orders ADD COLUMN IF NOT EXISTS swap_data TEXT NOT NULL DEFAULT '';
+CREATE UNIQUE INDEX IF NOT EXISTS idx_dex_wallet_transaction ON dex_orders(chain,tx_hash)
+ WHERE swap_data<>'' AND tx_hash IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_dex_orders_user
     ON dex_orders(user_uuid, created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_dex_orders_pending ON dex_orders(id) WHERE status=1;
 
 CREATE TABLE IF NOT EXISTS dex_limit_orders (
     id           BIGSERIAL    PRIMARY KEY,
@@ -96,6 +102,7 @@ func New(dsn string) (*DB, error) {
 
 // Order 对应数据库行（导出供 handlers / monitor 使用）
 type Order struct {
+	SwapData  string `db:"swap_data"`
 	ID        int64  `db:"id"`
 	OrderID   string `db:"order_id"`
 	UserUUID  string `db:"user_uuid"`
@@ -184,7 +191,9 @@ func (d *DB) CancelLimitOrder(orderID, userUUID string) error {
 func (d *DB) ListActiveLimitOrders() ([]*LimitOrder, error) {
 	var orders []*LimitOrder
 	err := d.db.Select(&orders, `
-		SELECT * FROM dex_limit_orders
+		SELECT id, order_id, user_uuid, chain, token_in, token_out, symbol_in, symbol_out,
+          amount_in, limit_price, expires_at, COALESCE(tx_hash,'') AS tx_hash, status, created_at, updated_at
+        FROM dex_limit_orders
 		WHERE status = 0
 		ORDER BY created_at ASC
 		LIMIT 5000`)
@@ -202,7 +211,9 @@ func (d *DB) ListUserLimitOrders(userUUID string, page, size int) ([]*LimitOrder
 	offset := (page - 1) * size
 	var orders []*LimitOrder
 	err := d.db.Select(&orders, `
-		SELECT * FROM dex_limit_orders
+		SELECT id, order_id, user_uuid, chain, token_in, token_out, symbol_in, symbol_out,
+          amount_in, limit_price, expires_at, COALESCE(tx_hash,'') AS tx_hash, status, created_at, updated_at
+        FROM dex_limit_orders
 		WHERE user_uuid=$1
 		ORDER BY created_at DESC
 		LIMIT $2 OFFSET $3`,
@@ -258,16 +269,39 @@ func (d *DB) InsertOrder(
 	return err
 }
 
-// UpdateTxHash 设置 txHash 并将 status 改为 committed(1)
-func (d *DB) UpdateTxHash(orderID, txHash string) error {
-	now := time.Now().Unix()
-	_, err := d.db.Exec(`
-		UPDATE dex_orders
-		SET tx_hash=$1, status=1, updated_at=$2
-		WHERE order_id=$3`,
-		txHash, now, orderID,
-	)
+func (d *DB) SaveWalletQuote(o Order) error {
+	_, err := d.db.Exec(`INSERT INTO dex_orders
+ (order_id,user_uuid,chain,token_in,token_out,symbol_in,symbol_out,amount_in,amount_out,source,swap_data,status,created_at,updated_at)
+ VALUES ($1,$2,'ETH',$3,$4,$5,$6,$7,$8,'Uniswap V3',$9,0,$10,$10)`,
+		o.OrderID, o.UserUUID, o.TokenIn, o.TokenOut, o.SymbolIn, o.SymbolOut, o.AmountIn, o.AmountOut, o.SwapData, o.CreatedAt)
 	return err
+}
+
+var ErrAlreadyCommitted = errors.New("order already committed")
+
+// UpdateTxHash binds the first submission only, even across concurrent requests.
+func (d *DB) UpdateTxHash(orderID, txHash string) error {
+	result, err := d.db.Exec(`
+ UPDATE dex_orders SET tx_hash=$1, status=1, updated_at=$2
+ WHERE order_id=$3 AND status=0 AND COALESCE(tx_hash,'')=''`, txHash, time.Now().Unix(), orderID)
+	if err != nil {
+		return err
+	}
+	n, err := result.RowsAffected()
+	if err == nil && n == 0 {
+		return ErrAlreadyCommitted
+	}
+	return err
+}
+
+const ReceiptBatchSize = 16
+
+func (d *DB) PendingAfter(id int64) ([]Order, error) {
+	var orders []Order
+	err := d.db.Select(&orders, `SELECT id,order_id,chain,tx_hash FROM dex_orders
+ WHERE status=1 AND id>$1 AND tx_hash IS NOT NULL AND tx_hash<>''
+ ORDER BY id LIMIT $2`, id, ReceiptBatchSize)
+	return orders, err
 }
 
 // UpdateStatus 更新订单状态（2=confirmed / 3=failed）
@@ -276,7 +310,7 @@ func (d *DB) UpdateStatus(orderID string, status int) error {
 	_, err := d.db.Exec(`
 		UPDATE dex_orders
 		SET status=$1, updated_at=$2
-		WHERE order_id=$3`,
+		WHERE order_id=$3 AND status=1`,
 		status, now, orderID,
 	)
 	return err
@@ -286,7 +320,9 @@ func (d *DB) UpdateStatus(orderID string, status int) error {
 func (d *DB) GetOrder(orderID string) (*Order, error) {
 	var o Order
 	if err := d.db.Get(&o,
-		`SELECT * FROM dex_orders WHERE order_id=$1`, orderID); err != nil {
+		`SELECT id, order_id, user_uuid, chain, token_in, token_out, symbol_in, symbol_out,
+          amount_in, amount_out, source, swap_data, COALESCE(tx_hash,'') AS tx_hash, status, created_at, updated_at
+        FROM dex_orders WHERE order_id=$1`, orderID); err != nil {
 		return nil, err
 	}
 	return &o, nil
@@ -303,7 +339,9 @@ func (d *DB) ListOrders(userUUID string, page, size int) ([]*Order, error) {
 	offset := (page - 1) * size
 	var orders []*Order
 	err := d.db.Select(&orders, `
-		SELECT * FROM dex_orders
+		SELECT id, order_id, user_uuid, chain, token_in, token_out, symbol_in, symbol_out,
+          amount_in, amount_out, source, COALESCE(tx_hash,'') AS tx_hash, status, created_at, updated_at
+        FROM dex_orders
 		WHERE user_uuid=$1
 		ORDER BY created_at DESC
 		LIMIT $2 OFFSET $3`,

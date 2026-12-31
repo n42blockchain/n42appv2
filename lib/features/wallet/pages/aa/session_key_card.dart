@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 
 import 'session_key_models.dart';
 import 'session_key_sheets.dart';
@@ -36,26 +37,23 @@ class SessionKeyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final permColor = sessionKeyPermissionColor(context, keyData.permission);
-
     return Padding(
-      padding: EdgeInsets.only(bottom: AppSpacing.space4),
+      padding: EdgeInsets.only(bottom: AppSpacing.space6),
       child: AppCard(
-        padding: EdgeInsets.all(AppSpacing.space4),
+        padding: EdgeInsets.all(AppSpacing.space8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildHeader(context, permColor),
+            _buildHeader(context),
             SizedBox(height: AppSpacing.space4),
             _buildAddressRow(context),
-            SizedBox(height: AppSpacing.space4),
-            _buildChipsRow(context, permColor),
+            _buildFacts(context),
             if (keyData.spendingLimit != null && keyData.isActive) ...[
-              SizedBox(height: AppSpacing.space4),
+              SizedBox(height: AppSpacing.space6),
               _buildSpendingProgress(context),
             ],
             if (showActions && keyData.isActive) ...[
-              SizedBox(height: AppSpacing.space4),
+              SizedBox(height: AppSpacing.space6),
               _buildActionButtons(context),
             ],
           ],
@@ -66,63 +64,53 @@ class SessionKeyCard extends StatelessWidget {
 
   // ── Private section builders ──────────────────────────────────────────────
 
-  Widget _buildHeader(BuildContext context, Color permColor) {
+  Widget _buildHeader(BuildContext context) {
+    final c = AppColorTokens.of(context);
     return Row(
       children: [
-        _buildDappIcon(permColor),
-        SizedBox(width: AppSpacing.space4),
+        _buildDappIcon(context),
+        SizedBox(width: AppSpacing.space6),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 keyData.label,
-                style: AppTypography.body.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColorTokens.of(context).textPrimary,
-                ),
+                style: AppTypography.headline.copyWith(color: c.textPrimary),
               ),
               if (keyData.dappName != null)
                 Text(
                   keyData.dappName!,
-                  style: AppTypography.caption.copyWith(
-                    color: AppColorTokens.of(context).textSubtitle,
+                  style: AppTypography.footnote.copyWith(
+                    color: c.textSecondary,
                   ),
                 ),
             ],
           ),
         ),
+        SizedBox(width: AppSpacing.space4),
         _buildStatusChip(context),
       ],
     );
   }
 
-  Widget _buildDappIcon(Color permColor) {
-    return Container(
-      width: AppSpacing.space12,
-      height: AppSpacing.space12,
-      decoration: BoxDecoration(
-        color: permColor.withAlpha(25),
-        borderRadius: AppRadius.brMd,
+  Widget _buildDappIcon(BuildContext context) {
+    final fallback = SectionIcon(
+      sessionKeyPermissionIcon(keyData.permission),
+      tone: keyData.permission == SessionKeyPermission.full
+          ? AppColorTokens.of(context).danger
+          : null,
+    );
+    if (keyData.dappIcon == null) return fallback;
+    return ClipOval(
+      child: Image.network(
+        keyData.dappIcon!,
+        width: 40,
+        height: 40,
+        cacheWidth: (40 * MediaQuery.devicePixelRatioOf(context)).round(),
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => fallback,
       ),
-      child: keyData.dappIcon != null
-          ? ClipRRect(
-              borderRadius: AppRadius.brMd,
-              child: Image.network(
-                keyData.dappIcon!,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Icon(
-                  sessionKeyPermissionIcon(keyData.permission),
-                  size: 14.0,
-                  color: permColor,
-                ),
-              ),
-            )
-          : Icon(
-              sessionKeyPermissionIcon(keyData.permission),
-              size: 14.0,
-              color: permColor,
-            ),
     );
   }
 
@@ -150,110 +138,85 @@ class SessionKeyCard extends StatelessWidget {
           ),
         );
       },
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space4,
-          vertical: AppSpacing.space2,
-        ),
-        decoration: BoxDecoration(
-          color: AppColorTokens.of(context).bgBase,
-          borderRadius: AppRadius.brSm,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.key, size: AppSpacing.space4, color: subtitleColor),
-            SizedBox(width: AppSpacing.space2),
-            Text(
-              keyData.shortAddress,
-              style: AppTypography.caption.copyWith(
-                fontFamily: 'monospace',
-                color: AppColorTokens.of(context).textPrimary,
-              ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            keyData.shortAddress,
+            style: AppTypography.subheadline.copyWith(
+              color: AppColorTokens.of(context).textPrimary,
             ),
-            SizedBox(width: AppSpacing.space2),
-            Icon(Icons.copy, size: AppSpacing.space4, color: subtitleColor),
-          ],
-        ),
+          ),
+          SizedBox(width: AppSpacing.space4),
+          Icon(Icons.copy, size: 16, color: subtitleColor),
+        ],
       ),
     );
   }
 
-  Widget _buildChipsRow(BuildContext context, Color permColor) {
-    return Wrap(
+  Widget _buildFacts(BuildContext context) {
+    final c = AppColorTokens.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpacing.space2,
-      runSpacing: AppSpacing.space2,
       children: [
-        _buildChip(
+        _buildFact(
           context,
           Icons.security,
           sessionKeyPermissionLabel(context, keyData.permission),
-          permColor,
         ),
-        _buildChip(
+        _buildFact(
           context,
           Icons.swap_horiz,
-          '${keyData.transactionCount ?? 0} txns',
-          null,
+          S
+              .of(context)
+              .miningV3Transactions('${keyData.transactionCount ?? 0}'),
         ),
         if (keyData.isActive)
-          _buildChip(
+          _buildFact(
             context,
             Icons.timer,
-            sessionKeyFormatRemainingTime(keyData.remainingTime),
-            keyData.remainingTime.inDays < 3
-                ? AppColorTokens.of(context).warning
-                : null,
+            keyData.remainingTime == Duration.zero
+                ? S.of(context).g_key_aa_expired
+                : sessionKeyFormatRemainingTime(keyData.remainingTime),
+            color: keyData.remainingTime.inDays < 3 ? c.warning : null,
           ),
         if (keyData.spendingLimit != null && keyData.spendingToken != null)
-          _buildChip(
+          _buildFact(
             context,
-            Icons.account_balance_wallet,
+            Icons.account_balance_wallet_outlined,
             '≤ ${sessionKeyFormatBigInt(keyData.spendingLimit!, 18)} ${keyData.spendingToken}',
-            null,
           ),
       ],
     );
   }
 
-  Widget _buildChip(
+  Widget _buildFact(
     BuildContext context,
     IconData icon,
-    String label,
+    String label, {
     Color? color,
-  ) {
+  }) {
     final c = AppColorTokens.of(context);
-    final chipColor = color ?? c.textSubtitle;
-    final foreground = color == null
-        ? chipColor
-        : c.textOnTintOf(chipColor, alpha: 0.12);
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space2,
-        vertical: AppSpacing.space2,
-      ),
-      decoration: BoxDecoration(
-        color: chipColor.withValues(alpha: 0.12),
-        borderRadius: AppRadius.brPill,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: AppSpacing.space4, color: foreground),
-          SizedBox(width: AppSpacing.space2),
-          Text(
+    final foreground = color == null ? c.textSecondary : c.textOnTintOf(color);
+    return Row(
+      children: [
+        Icon(icon, size: 16, color: foreground),
+        SizedBox(width: AppSpacing.space4),
+        Expanded(
+          child: Text(
             label,
-            style: AppTypography.captionSm.copyWith(color: foreground),
+            style: AppTypography.footnote.copyWith(color: foreground),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   Widget _buildSpendingProgress(BuildContext context) {
     final pct = keyData.usagePercentage;
     final c = AppColorTokens.of(context);
-    final color = pct > 0.8 ? c.warning : c.success;
+    final color = pct > 0.8 ? c.warning : c.brandFill;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -264,16 +227,16 @@ class SessionKeyCard extends StatelessWidget {
               child: Text(
                 S.of(context).g_key_aa_spending_limit,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.caption.copyWith(
+                style: AppTypography.footnote.copyWith(
                   color: AppColorTokens.of(context).textSubtitle,
                 ),
               ),
             ),
             Text(
               '${(pct * 100).toStringAsFixed(1)}%',
-              style: AppTypography.caption.copyWith(
+              style: AppTypography.footnote.copyWith(
                 fontWeight: FontWeight.w600,
-                color: color,
+                color: pct > 0.8 ? c.textOnTintOf(c.warning) : c.textPrimary,
               ),
             ),
           ],
@@ -312,7 +275,7 @@ class SessionKeyCard extends StatelessWidget {
           child: AppButton(
             label: s.g_key_aa_revoke,
             icon: Icons.block,
-            variant: AppButtonVariant.danger,
+            variant: AppButtonVariant.secondary,
             onPressed: () => _confirmRevoke(context),
           ),
         ),

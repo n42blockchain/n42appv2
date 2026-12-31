@@ -54,186 +54,178 @@ class _GoogleAuthSetupPageState extends State<GoogleAuthSetupPage> {
 
   @override
   Widget build(BuildContext context) {
-    final Color mainText = AppColorTokens.of(context).textPrimary;
-    final Color subtitleColor = AppColorTokens.of(context).textSubtitle;
-    final Color itemBg = AppColorTokens.of(context).bgSurface;
-    final Color mainBlue = AppColorTokens.of(context).brand;
-    // Brand / danger text shades that reach 4.5:1 on the page background.
-    final Color linkColor = AppColorTokens.of(context).brandOnTint;
-    final Color errorColor = AppContrast.ensure(
-      AppColorTokens.of(context).danger,
-      [AppColorTokens.of(context).bgBase],
-      darken: Theme.of(context).brightness != Brightness.dark,
-    );
-
+    final s = S.of(context);
+    final c = AppColorTokens.of(context);
     return Scaffold(
-      appBar: AppBarWidget(text: S.of(context).g_google_auth_key1),
+      appBar: AppBarWidget(text: s.g_google_auth_key1),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(AppSpacing.space8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: AppSpacing.space4),
-              // 说明文字
-              Text(
-                S.of(context).g_google_auth_key2,
-                style: AppTypography.body.copyWith(color: mainText),
-              ),
-              SizedBox(height: AppSpacing.space8),
-              // QR 码
-              Center(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: AppRadius.brMd,
-                  ),
-                  padding: EdgeInsets.all(AppSpacing.space4),
-                  child: QrImageView(
-                    data: _otpAuthUri,
-                    version: QrVersions.auto,
-                    size: 200.0,
-                    backgroundColor: Colors.white,
-                  ),
-                ),
-              ),
-              SizedBox(height: AppSpacing.space4),
-              // 手动输入密钥折叠区
-              // 44pt row with visible ink (was a 20pt GestureDetector).
-              Material(
-                type: MaterialType.transparency,
-                child: InkWell(
-                  onTap: () => setState(() => _showManualKey = !_showManualKey),
-                  borderRadius: AppRadius.brSm,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: AppTouch.target),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            S.of(context).g_google_auth_key3,
-                            style: AppTypography.bodySm.copyWith(
-                              color: linkColor,
-                            ),
-                          ),
-                        ),
-                        Icon(
-                          _showManualKey
-                              ? Icons.keyboard_arrow_up
-                              : Icons.keyboard_arrow_down,
-                          color: mainBlue,
-                          size: AppSpacing.space8,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              if (_showManualKey) ...[
-                SizedBox(height: AppSpacing.space4),
-                // Ink on the fill's own Material so the press stays visible;
-                // the row is at least 44pt tall (was 36pt).
-                Material(
-                  color: itemBg,
-                  borderRadius: AppRadius.brSm,
-                  child: InkWell(
-                    onTap: () {
-                      Clipboard.setData(ClipboardData(text: _secret));
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(S.of(context).copy),
-                          duration: const Duration(seconds: 1),
-                        ),
-                      );
-                    },
-                    borderRadius: AppRadius.brSm,
-                    child: Container(
-                      width: double.infinity,
-                      constraints: BoxConstraints(minHeight: AppTouch.target),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: AppSpacing.space6,
-                        vertical: AppSpacing.space4,
-                      ),
-                      child: Row(
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(AppSpacing.space8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppCard(
+                      padding: EdgeInsets.all(AppSpacing.space8),
+                      child: Column(
                         children: [
-                          Expanded(
-                            child: Text(
-                              _secret,
-                              style: AppTypography.bodySm.copyWith(
-                                color: mainText,
-                                fontFamily: 'monospace',
-                              ),
+                          Text(
+                            s.g_google_auth_key2,
+                            textAlign: TextAlign.center,
+                            style: AppTypography.body.copyWith(
+                              color: c.textPrimary,
                             ),
                           ),
-                          Icon(Icons.copy, color: subtitleColor, size: 18.0),
+                          SizedBox(height: AppSpacing.space8),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: AppRadius.brLg,
+                            ),
+                            padding: EdgeInsets.all(AppSpacing.space6),
+                            child: QrImageView(
+                              data: _otpAuthUri,
+                              version: QrVersions.auto,
+                              size: 200.0,
+                              backgroundColor: Colors.white,
+                            ),
+                          ),
+                          SizedBox(height: AppSpacing.space4),
+                          _buildManualKey(s, c),
                         ],
                       ),
                     ),
-                  ),
-                ),
-              ],
-              SizedBox(height: AppSpacing.space12),
-              // 验证码输入
-              Text(
-                S.of(context).g_google_auth_key4,
-                style: AppTypography.bodySm.copyWith(color: subtitleColor),
-              ),
-              SizedBox(height: AppSpacing.space4),
-              Container(
-                decoration: BoxDecoration(
-                  color: itemBg,
-                  borderRadius: AppRadius.brSm,
-                ),
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
-                child: AppTextField(
-                  variant: AppTextFieldVariant.flat,
-                  counterText: '',
-                  hint: '000000',
-                  hintStyle: AppTypography.headline.copyWith(
-                    color: subtitleColor,
-                    fontWeight: FontWeight.w400,
-                  ),
-                  controller: _codeController,
-                  keyboardType: TextInputType.number,
-                  maxLength: 6,
-                  style: AppTypography.headline.copyWith(
-                    color: mainText,
-                    fontWeight: FontWeight.w400,
-                  ),
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  onChanged: (_) {
-                    if (_errorMessage.isNotEmpty) {
-                      setState(() => _errorMessage = '');
-                    }
-                  },
-                  onSubmitted: (_) => _verify(),
+                    SizedBox(height: AppSpacing.space12),
+                    Text(
+                      s.g_google_auth_key4,
+                      style: AppTypography.bodySm.copyWith(
+                        color: c.textSecondary,
+                      ),
+                    ),
+                    SizedBox(height: AppSpacing.space4),
+                    _buildCodeField(c),
+                  ],
                 ),
               ),
-              if (_errorMessage.isNotEmpty) ...[
-                SizedBox(height: AppSpacing.space2),
-                Text(
-                  _errorMessage,
-                  style: AppTypography.caption.copyWith(color: errorColor),
-                ),
-              ],
-              SizedBox(height: AppSpacing.space16),
-              // 确认按钮
-              // minHeight (not a fixed height) so 130% text is not clipped.
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  minWidth: double.infinity,
-                  minHeight: AppTouch.target,
-                ),
-                child: AppButton(
-                  label: S.of(context).g_key_78,
-                  onPressed: _verify,
-                ),
-              ),
-              SizedBox(height: AppSpacing.space12),
-            ],
-          ),
+            ),
+            Padding(
+              padding: EdgeInsets.all(AppSpacing.space8),
+              child: AppButton(label: s.g_key_78, onPressed: _verify),
+            ),
+          ],
         ),
       ),
+    );
+  }
+
+  Widget _buildManualKey(S s, AppColorTokens c) {
+    return Material(
+      type: MaterialType.transparency,
+      child: Column(
+        children: [
+          InkWell(
+            onTap: () => setState(() => _showManualKey = !_showManualKey),
+            borderRadius: AppRadius.brMd,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: AppTouch.target),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      s.g_google_auth_key3,
+                      style: AppTypography.bodySm.copyWith(
+                        color: c.brandOnTint,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    _showManualKey
+                        ? Icons.keyboard_arrow_up
+                        : Icons.keyboard_arrow_down,
+                    color: c.brandOnTint,
+                    size: 20,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_showManualKey)
+            Ink(
+              decoration: BoxDecoration(
+                color: c.disabledBg,
+                borderRadius: AppRadius.brLg,
+              ),
+              child: InkWell(
+                onTap: () {
+                  Clipboard.setData(ClipboardData(text: _secret));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(s.copy),
+                      duration: const Duration(seconds: 1),
+                    ),
+                  );
+                },
+                borderRadius: AppRadius.brLg,
+                child: Padding(
+                  padding: EdgeInsets.all(AppSpacing.space6),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _secret,
+                          style: AppTypography.bodySm.copyWith(
+                            color: c.textPrimary,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                      ),
+                      Icon(Icons.copy, color: c.textSecondary, size: 20),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCodeField(AppColorTokens c) {
+    OutlineInputBorder border([Color? color]) => OutlineInputBorder(
+      borderRadius: AppRadius.brLg,
+      borderSide: color == null ? BorderSide.none : BorderSide(color: color),
+    );
+    // Wide digits: the code is read in groups from another screen.
+    final digits = AppTypography.titleLg.copyWith(letterSpacing: 8);
+    return TextField(
+      controller: _codeController,
+      keyboardType: TextInputType.number,
+      textAlign: TextAlign.center,
+      maxLength: 6,
+      style: digits.copyWith(color: c.textPrimary),
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: c.bgSurface,
+        counterText: '',
+        hintText: '000000',
+        hintStyle: digits.copyWith(color: c.textTertiary),
+        errorText: _errorMessage.isEmpty ? null : _errorMessage,
+        errorMaxLines: 3,
+        errorStyle: AppTypography.footnote.copyWith(
+          color: c.textOnTintOf(c.danger),
+        ),
+        enabledBorder: border(),
+        focusedBorder: border(c.brand),
+        errorBorder: border(c.danger),
+        focusedErrorBorder: border(c.danger),
+      ),
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      onChanged: (_) {
+        if (_errorMessage.isNotEmpty) setState(() => _errorMessage = '');
+      },
+      onSubmitted: (_) => _verify(),
     );
   }
 }

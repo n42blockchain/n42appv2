@@ -1,11 +1,9 @@
 import 'package:n42_wallet/core/app/app_globals.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/enums/load.dart';
-import 'package:n42_wallet/features/component/pages/scan_page.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 import 'package:n42_wallet/features/sqlite/app_database.dart';
 import 'package:n42_wallet/features/wallet/data/transaction_record_dao.dart';
-import 'package:n42_wallet/features/utils/data_utils.dart';
 import 'package:n42_wallet/features/utils/regular.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/api/chain_api/sui_api.dart';
@@ -23,7 +21,6 @@ import 'package:n42_wallet/features/wallet/pages/send/wallet_base_send.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
-import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
@@ -32,14 +29,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/transaction_providers.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
+import 'package:n42_wallet/features/wallet/pages/send/send_form.dart';
 import 'package:n42_wallet/features/wallet/pages/send/send_utils.dart';
 import 'package:n42_wallet/features/wallet/pages/send/sui_amount_utils.dart';
 import 'package:n42_wallet/features/wallet/services/recent_address_service.dart';
 import 'package:n42_wallet/features/wallet/widgets/non_evm_fee_selector.dart';
-import 'package:n42_wallet/features/wallet/pages/send/send_form_widgets.dart';
 
 part 'wallet_chain_send_sui_logic.dart';
-part 'wallet_chain_send_sui_widgets.dart';
 
 class WalletChainSendSui extends ConsumerStatefulWidget {
   final CoinModel coinModel;
@@ -81,11 +77,11 @@ class WalletChainSendSui extends ConsumerStatefulWidget {
 }
 
 class _WalletChainSendSuiState extends ConsumerState<WalletChainSendSui>
-    with _SuiSendLogicMixin, _SuiSendWidgetsMixin {
+    with _SuiSendLogicMixin {
   @override
   void initState() {
     super.initState();
-    valueTextEditingController.text = "";
+    valueTextEditingController.text = "0";
     if (widget.initialToAddress?.isNotEmpty == true) {
       toTextEditingController.text = widget.initialToAddress!;
     }
@@ -103,80 +99,65 @@ class _WalletChainSendSuiState extends ConsumerState<WalletChainSendSui>
     super.dispose();
   }
 
-  Widget coinTypeWidget() {
-    return Column(
-      children: [
-        RecentAddressBar(
-          coinType: widget.coinModel.config.coinType,
-          onSelected: (addr) {
-            toTextEditingController.text = addr;
-            toAddressCheck(addr);
-          },
-        ),
-        toWidget(),
-        amountWidget(),
-        noteWidget(),
-        minerFeeWidget(),
-        errorMessageWidget(),
-        const SizedBox(height: 100),
-      ],
-    );
-  }
-
-  Widget errorMessageWidget() {
-    return SendErrorWidget(
-      message: errorMessage,
-      onRetry: () async {
-        if (mounted) setState(() => errorMessage = '');
-        await initData();
-      },
-    );
-  }
-
-  Widget sendButtonWidget() {
-    final isLoading = load == Load.loading;
-    return Positioned(
-      left: 0,
-      right: 0,
-      bottom: 0,
-      child: Column(
-        children: [
-          Divider(height: 0.5, indent: 0, endIndent: 0),
-          Container(
-            padding: EdgeInsets.all(AppSpacing.space8),
-            // Grows past the design height so the 44pt button is never clipped.
-            constraints: BoxConstraints(minHeight: 74.0),
-            color: AppColorTokens.of(context).bgBase,
-            child: AppButton(
-              label: S.of(context).g_key_48,
-              onPressed: sendTransaction,
-              loading: isLoading,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBarWidget(
-        text: "${S.of(context).g_key_37} ${widget.coinModel.config.miniName}",
-      ),
-      body: SafeArea(
-        child: GestureDetector(
-          onTap: closeKeyboard,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: SingleChildScrollView(child: coinTypeWidget()),
-              ),
-              sendButtonWidget(),
-            ],
+    return SendFormScaffold(
+      title: widget.coinModel.config.miniName,
+      onDismissKeyboard: closeKeyboard,
+      onSend: sendTransaction,
+      loading: load == Load.loading,
+      children: [
+        SendRecipientField(
+          coinType: widget.coinModel.config.coinType,
+          controller: toTextEditingController,
+          focusNode: toNode,
+          errorMessage: toErrorMessage,
+          onAddress: toAddressCheck,
+          onEditingComplete: () {
+            FocusScope.of(context).requestFocus(valueNode);
+            toAddressCheck(toTextEditingController.text.trim());
+          },
+        ),
+        SendAmountCard(
+          coinModel: widget.coinModel,
+          controller: valueTextEditingController,
+          focusNode: valueNode,
+          errorMessage: amountErrorMessage,
+          onChanged: (value) => amountCheck(value: value),
+          onEditingComplete: () {
+            amountCheck();
+            FocusScope.of(context).requestFocus(toNode);
+          },
+          onMax: maxTag,
+        ),
+        if (widget.coinModel.config.blockchainType ==
+                BlockchainType.Ethereum.name &&
+            !widget.coinModel.config.isContract)
+          SendNoteField(
+            controller: noteTextEditingController,
+            focusNode: noteNode,
+            nextFocusNode: toNode,
+            errorMessage: noteErrorMessage,
+            onChanged: (value) {
+              noteErrorMessage = value.length > 100
+                  ? S.of(context).nicknameMessage(100)
+                  : '';
+              setState(() {});
+            },
+          ),
+        SendCostCard(
+          coinModel: widget.coinModel,
+          chainModel: chainModel,
+          fee: NonEvmFeeCompact(
+            feeText: sendFeeText(widget.coinModel, chainModel, totalGasPrice),
+            fiatText: sendFeeFiat(widget.coinModel, chainModel, totalGasPrice),
           ),
         ),
-      ),
+        SendErrorWidget(
+          message: errorMessage,
+          margin: EdgeInsets.only(top: AppSpacing.space6),
+        ),
+      ],
     );
   }
 }

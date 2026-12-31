@@ -2,78 +2,68 @@ part of 'transaction_detail_eth.dart';
 
 /// UI section widgets for [_TransactionDetailEthState].
 extension _TransactionDetailEthSections on _TransactionDetailEthState {
-  Widget buildErrorWidget() {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        AppTapArea(
-          onTap: init,
-          tooltip: S.of(context).g_key_bridge_refresh,
-          child: SizedBox(
-            width: AppTouch.target,
-            height: AppTouch.target,
-            child: Icon(Icons.refresh, color: AppColorTokens.of(context).brand),
-          ),
-        ),
-        buildErrorMessageWidget(),
-      ],
-    );
-  }
-
   Widget buildTxDataWidget() {
+    final s = S.of(context);
+    if (load == Load.loading) return const TxDetailSkeleton();
     if (transactionInfo == null) {
       return AppEmptyState(
         icon: Icons.receipt_long_outlined,
-        title: S.of(context).g_key_132,
+        title: s.g_key_132,
       );
     }
-    final s = S.of(context);
-    final divider = Divider(
-      height: 1,
-      color: AppColorTokens.of(context).brandSubtle,
-    );
+    final coinType = widget.coinModel.config.coinType;
+    final unknown =
+        transactionInfoReceipt == null &&
+        (_receiptLookupFailed || transactionInfo?['blockHash'] != null);
 
     return SingleChildScrollView(
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
       child: Column(
         children: [
-          buildItemWidget(
-            s.g_key_wallet_k37,
-            transactionInfo?['hash'] ?? "",
-            copy: true,
-          ),
-          divider,
-          buildItemWidget(
-            s.g_key_wallet_k33,
-            transactionInfoReceipt == null &&
-                    (_receiptLookupFailed ||
-                        transactionInfo?['blockHash'] != null)
+          TxSummary(
+            amount: value,
+            status: unknown
                 ? s.g_ui_unknown_status
-                : _txDisplayText(s, resultStr),
+                : txDisplayText(s, resultStr),
+            outcome: unknown
+                ? TxOutcome.unknown
+                : switch (resultStr) {
+                    'Success' => TxOutcome.success,
+                    'Failed' => TxOutcome.failed,
+                    _ => TxOutcome.pending,
+                  },
+            hint: txDisplayText(s, errorMessage),
           ),
-          divider,
-          buildItemWidget(
-            s.g_key_wallet_k54,
-            transactionInfo?['blockHash'] ?? "",
-            copy: true,
+          TxFactCard(
+            rows: [
+              txAddressFact(
+                context,
+                s.g_key_75,
+                transactionInfo?['from'],
+                coinType: coinType,
+              ),
+              txAddressFact(context, s.g_key_38, trm.to1, coinType: coinType),
+              txFact(context, s.g_key_wallet_k58, trm.message),
+            ],
           ),
-          divider,
-          buildAddressItemWidget(s.g_key_75, transactionInfo?['from'] ?? ""),
-          divider,
-          buildAddressItemWidget(s.g_key_38, trm.to1),
-          divider,
-          buildItemWidget(s.g_key_wallet_k55, value),
-          divider,
-          buildItemWidget(s.g_key_t_15, gasPrice),
-          divider,
-          buildItemWidget(s.g_key_101, gasLimit),
-          divider,
-          buildItemWidget(s.g_key_wallet_k56, nonce),
-          divider,
-          buildItemWidget(s.g_key_wallet_k58, trm.message ?? ""),
-          divider,
-          buildErrorMessageWidget(),
-          if (_canReplace) buildReplaceActions(),
-          SizedBox(height: AppSpacing.space16),
+          TxFactCard(
+            rows: [
+              txFact(context, s.g_key_t_15, gasPrice),
+              txFact(context, s.g_key_101, gasLimit),
+              txFact(context, s.g_key_wallet_k56, nonce),
+            ],
+          ),
+          TxFactCard(
+            rows: [
+              txCopyFact(context, s.g_key_wallet_k37, transactionInfo?['hash']),
+              txCopyFact(
+                context,
+                s.g_key_wallet_k54,
+                transactionInfo?['blockHash'],
+              ),
+            ],
+          ),
+          SizedBox(height: AppSpacing.space12),
         ],
       ),
     );
@@ -123,137 +113,4 @@ extension _TransactionDetailEthSections on _TransactionDetailEthState {
     );
     if (ok == true) await _replaceTx(isCancel);
   }
-
-  Widget buildSearchWidget() {
-    void searchAction() {
-      closeKeyboard();
-      init();
-    }
-
-    return Padding(
-      padding: EdgeInsets.all(AppSpacing.space8),
-      child: AppSearchBar(
-        controller: searchEditingController,
-        hint: S.of(context).search,
-        keyboardType: TextInputType.text,
-        onSubmitted: (_) => searchAction(),
-        onSearch: searchAction,
-      ),
-    );
-  }
-
-  Widget buildErrorMessageWidget() {
-    if (errorMessage.isEmpty) return const SizedBox.shrink();
-
-    return Container(
-      margin: EdgeInsets.only(
-        top: AppSpacing.space4,
-        left: AppSpacing.space8,
-        right: AppSpacing.space8,
-      ),
-      padding: EdgeInsets.all(AppSpacing.space8),
-      width: double.infinity,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        borderRadius: AppRadius.brMd,
-        color: AppColorTokens.of(context).dangerBg,
-      ),
-      child: Text(
-        _txDisplayText(S.of(context), errorMessage),
-        style: AppTypography.body.copyWith(
-          color: AppColorTokens.of(context).danger,
-        ),
-        textAlign: TextAlign.center,
-      ),
-    );
-  }
-
-  Widget buildItemWidget(String title, String value, {bool copy = false}) {
-    final Color accent = AppColorTokens.of(context).brand;
-
-    return _itemContainer(
-      title: title,
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              value,
-              // Text-safe brand shade (system blue is 4.0:1 as text).
-              style: AppTypography.body.copyWith(
-                color: AppColorTokens.of(context).brandOnTint,
-              ),
-            ),
-          ),
-          if (copy)
-            AppTapArea(
-              tooltip: S.of(context).g_key_119,
-              onTap: () {
-                ToastUtils.init(context);
-                Clipboard.setData(ClipboardData(text: value));
-                ToastUtils.showFtToast(
-                  child: successViewV1(S.of(context).copy),
-                  duration: 3,
-                );
-              },
-              child: Container(
-                height: AppSpacing.space12,
-                width: AppSpacing.space12,
-                padding: EdgeInsets.all(AppSpacing.space2),
-                child: Icon(Icons.copy, color: accent),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget buildAddressItemWidget(String title, String address) {
-    if (address.isEmpty) return const SizedBox.shrink();
-
-    return _itemContainer(
-      title: title,
-      child: EnsAddressDisplay(
-        address: address,
-        coinType: widget.coinModel.coin['coinType'] ?? 'ETH',
-        style: EnsDisplayStyle.full,
-        showAvatar: true,
-        showCopy: true,
-        fontSize: AppTypography.body.fontSize,
-      ),
-    );
-  }
-
-  Widget _itemContainer({required String title, required Widget child}) {
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-      alignment: Alignment.centerLeft,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: AppTypography.body.copyWith(
-              color: AppColorTokens.of(context).textPrimary,
-            ),
-          ),
-          SizedBox(height: AppSpacing.space4),
-          child,
-        ],
-      ),
-    );
-  }
 }
-
-/// Localizes the fixed English status / error strings set by the page logic
-/// at display time; server-provided messages pass through unchanged.
-String _txDisplayText(S s, String value) => switch (value) {
-  'Pending' => s.g_key_t_2,
-  'Success' => s.g_key_191,
-  'Failed' => s.g_key_dex_status_failed,
-  'Not found' => s.g_ui3_tx_not_found,
-  'Invalid transaction hash' => s.g_ui3_invalid_tx_hash,
-  'Receipt lookup failed' => s.g_ui3_receipt_lookup_failed,
-  'Invalid transaction receipt' => s.g_ui3_invalid_tx_receipt,
-  _ => value,
-};

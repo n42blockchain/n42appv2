@@ -7,6 +7,8 @@ import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../integration_test/flows/reorder_drag.dart';
+
 /// Pins the index contract of [ReorderableListView.onReorderItem].
 ///
 /// Flutter 3.41 deprecated `onReorder` in favour of `onReorderItem`. The two
@@ -36,6 +38,49 @@ void main() {
     next.insert(newIndex, moved);
     return next;
   }
+
+  testWidgets('device drag keeps the source visible in a long chain list', (
+    tester,
+  ) async {
+    final original = List.generate(63, (i) => 'chain-$i');
+    var items = [...original];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (_, update) => ReorderableListView.builder(
+              buildDefaultDragHandles: false,
+              itemCount: items.length,
+              onReorderItem: (from, to) =>
+                  update(() => items = applyReorder(items, from, to)),
+              itemBuilder: (_, i) => ListTile(
+                key: ValueKey(items[i]),
+                title: Text(items[i]),
+                trailing: ReorderableDragStartListener(
+                  index: i,
+                  child: const Icon(Icons.drag_handle_rounded),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await dragItemDownTwo(
+      tester,
+      itemKey: original.first,
+      dragIcon: Icons.drag_handle_rounded,
+      thirdItemKey: original[2],
+    );
+    expect(items, applyReorder(original, 0, 2));
+    await dragItemToTop(
+      tester,
+      itemKey: original.first,
+      dragIcon: Icons.drag_handle_rounded,
+      topItemKey: original[1],
+    );
+    expect(items, original);
+  });
 
   /// Same mutation but with the legacy `onReorder` compensation left in.
   List<String> applyReorderWithLegacyCompensation(

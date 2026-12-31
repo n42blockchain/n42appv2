@@ -80,63 +80,26 @@ class _KeystonePairPageState extends State<KeystonePairPage> {
         child: Column(
           children: [
             Padding(
-              padding: EdgeInsets.all(AppSpacing.space4),
-              child: _KeystoneInfoCard(
+              padding: EdgeInsets.all(AppSpacing.space8),
+              child: SectionNote(
+                s.g_key_hw_keystone_scan_xpub_hint,
                 icon: Icons.qr_code_scanner,
-                message: s.g_key_hw_keystone_scan_xpub_hint,
               ),
             ),
             Expanded(
               child: Stack(
                 children: [
                   MobileScanner(controller: _controller, onDetect: _onDetected),
+                  _ScanOverlayPainter.buildOverlay(context),
                   // 多帧动画 QR 接收进度
                   if (_scanSession.expectedPartCount != null && !_isProcessing)
-                    Positioned(
-                      top: AppSpacing.space4,
-                      left: 0,
-                      right: 0,
-                      child: Center(
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppSpacing.space4,
-                            vertical: AppSpacing.space2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withAlpha(160),
-                            borderRadius: AppRadius.brMd,
-                          ),
-                          child: Text(
-                            '${_scanSession.receivedPartCount} / '
-                            '${_scanSession.expectedPartCount}',
-                            style: AppTypography.body.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                    _ScanProgressPill(session: _scanSession),
                   if (_error != null)
                     Positioned(
-                      bottom: 20.0,
+                      bottom: AppSpacing.space12,
                       left: AppSpacing.space8,
                       right: AppSpacing.space8,
-                      child: Container(
-                        padding: EdgeInsets.all(AppSpacing.space4),
-                        decoration: BoxDecoration(
-                          color: AppColorTokens.of(context).danger
-                              .withAlpha(220),
-                          borderRadius: AppRadius.brMd,
-                        ),
-                        child: Text(
-                          _error!,
-                          style: AppTypography.caption.copyWith(
-                            color: Colors.white,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
+                      child: _KeystoneScanErrorCard(error: _error!),
                     ),
                   if (_isProcessing)
                     const Center(

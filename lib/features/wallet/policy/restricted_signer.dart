@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:crypto/crypto.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:wallet/wallet.dart' show EthereumAddress;
@@ -160,65 +161,87 @@ final class RestrictedSigner {
       throw ArgumentError('Invalid request ID');
     }
     // This callback belongs to the host, not the caller. Re-read policy after UI.
-    if (!await _approve(tx)) throw StateError('Human approval required');
-    final reservation = await _db.transaction((db) async {
-      final rows = await db.query(
-        'signing_policies',
-        where: 'scope = ?',
-        whereArgs: [scope],
-      );
-      if (rows.length != 1 || rows.single['frozen'] != 0) {
-        throw StateError('Policy unavailable');
-      }
-      final p = SigningPolicy.fromJson(
-        jsonDecode(rows.single['active'] as String) as Map<String, dynamic>,
-      );
-      final now = _now();
-      if (now < 0 ||
-          now >= p.expiresAt ||
-          tx.chainId != p.chainId ||
-          tx.account != _address(p.account) ||
-          tx.asset != p.asset.toLowerCase() ||
-          !p.recipients.contains(tx.recipient) ||
-          tx.units > p.perTransfer ||
-          tx.gasLimit * tx.gasPrice > p.maxFee) {
-        throw StateError('Policy denied');
-      }
-      // Duplicate protection covers all history, including expired windows.
-      for (final key in ['request', 'nonce']) {
-        final existing = await db.query(
-          'signing_reservations',
-          columns: ['at'],
-          where: 'scope = ? AND $key = ?',
-          whereArgs: [scope, key == 'request' ? requestId : '${tx.nonce}'],
-          limit: 1,
-        );
-        if (existing.isNotEmpty) {
-          throw StateError('Already reserved; reconcile without signing again');
-        }
-      }
-      final reservations = await db.query(
-        'signing_reservations',
-        columns: ['at', 'amount'],
-        where: 'scope = ? AND at > ?',
-        whereArgs: [scope, now - p.periodSeconds],
-      );
-      var spent = BigInt.zero;
-      for (final r in reservations) {
-        if ((r['at'] as int) > now) throw StateError('Clock rollback');
-        spent += BigInt.parse(r['amount'] as String);
-      }
-      if (spent + tx.units > p.perPeriod) throw StateError('Period limit');
-      await db.insert('signing_reservations', {
-        'scope': scope,
-        'request': requestId,
-        'digest': tx.digest,
-        'amount': '${tx.units}',
-        'at': now,
-        'nonce': '${tx.nonce}',
-      });
-      return (policy: rows.single['active'], at: now, expiresAt: p.expiresAt);
-    });
+    final allowed = await LocalAnalytics.instance.measure(
+      ProductMetric.approvalReview,
+      () => _approve(tx),
+      outcome: (ok) => ok ? ProductResult.success : ProductResult.rejected,
+    );
+    if (!allowed) throw StateError('Human approval required');
+    final finishPolicy = LocalAnalytics.instance.start(
+      ProductMetric.policyCheck,
+    );
+    final reservation = await _db
+        .transaction((db) async {
+          final rows = await db.query(
+            'signing_policies',
+            where: 'scope = ?',
+            whereArgs: [scope],
+          );
+          if (rows.length != 1 || rows.single['frozen'] != 0) {
+            throw StateError('Policy unavailable');
+          }
+          final p = SigningPolicy.fromJson(
+            jsonDecode(rows.single['active'] as String) as Map<String, dynamic>,
+          );
+          final now = _now();
+          if (now < 0 ||
+              now >= p.expiresAt ||
+              tx.chainId != p.chainId ||
+              tx.account != _address(p.account) ||
+              tx.asset != p.asset.toLowerCase() ||
+              !p.recipients.contains(tx.recipient) ||
+              tx.units > p.perTransfer ||
+              tx.gasLimit * tx.gasPrice > p.maxFee) {
+            throw StateError('Policy denied');
+          }
+          // Duplicate protection covers all history, including expired windows.
+          for (final key in ['request', 'nonce']) {
+            final existing = await db.query(
+              'signing_reservations',
+              columns: ['at'],
+              where: 'scope = ? AND $key = ?',
+              whereArgs: [scope, key == 'request' ? requestId : '${tx.nonce}'],
+              limit: 1,
+            );
+            if (existing.isNotEmpty) {
+              throw StateError(
+                'Already reserved; reconcile without signing again',
+              );
+            }
+          }
+          final reservations = await db.query(
+            'signing_reservations',
+            columns: ['at', 'amount'],
+            where: 'scope = ? AND at > ?',
+            whereArgs: [scope, now - p.periodSeconds],
+          );
+          var spent = BigInt.zero;
+          for (final r in reservations) {
+            if ((r['at'] as int) > now) throw StateError('Clock rollback');
+            spent += BigInt.parse(r['amount'] as String);
+          }
+          if (spent + tx.units > p.perPeriod) throw StateError('Period limit');
+          await db.insert('signing_reservations', {
+            'scope': scope,
+            'request': requestId,
+            'digest': tx.digest,
+            'amount': '${tx.units}',
+            'at': now,
+            'nonce': '${tx.nonce}',
+          });
+          return (
+            policy: rows.single['active'],
+            at: now,
+            expiresAt: p.expiresAt,
+          );
+        })
+        .onError((Object error, StackTrace stack) {
+          finishPolicy(
+            error is StateError ? ProductResult.rejected : ProductResult.failed,
+          );
+          Error.throwWithStackTrace(error, stack);
+        });
+    finishPolicy(ProductResult.success);
     // Reservation is committed before external signing. No await between this
     // point and starting the host signer; it receives the exact approved object.
     final signature = await _sign(tx);

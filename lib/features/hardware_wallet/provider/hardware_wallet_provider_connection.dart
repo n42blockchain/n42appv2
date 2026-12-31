@@ -120,6 +120,15 @@ mixin _HardwareWalletConnectionMixin on ChangeNotifier {
   /// 失败则设置 error 状态并返回 null。
   Future<HardwareWalletDevice?> _connectWith(
     Future<HardwareWalletDevice> Function() action,
+  ) => LocalAnalytics.instance.measure(
+    ProductMetric.hardwareConnect,
+    () => _measuredConnectWith(action),
+    outcome: (device) =>
+        device != null ? ProductResult.success : ProductResult.failed,
+  );
+
+  Future<HardwareWalletDevice?> _measuredConnectWith(
+    Future<HardwareWalletDevice> Function() action,
   ) async {
     _errorMessage = null;
     _connectionState = HardwareWalletConnectionState.connecting;

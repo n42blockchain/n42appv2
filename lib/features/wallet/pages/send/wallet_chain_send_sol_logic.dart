@@ -8,7 +8,6 @@ mixin _SolSendLogicMixin on ConsumerState<WalletChainSendSol> {
   CoinModel? chainModel;
 
   late final Regular _regular = Regular();
-  late final DataUtils dataUtils = DataUtils();
 
   final TextEditingController toTextEditingController = TextEditingController();
   final TextEditingController valueTextEditingController =
@@ -349,12 +348,6 @@ mixin _SolSendLogicMixin on ConsumerState<WalletChainSendSol> {
     }
   }
 
-  void scanQR() => performScanQR(
-    context,
-    controller: toTextEditingController,
-    onAddress: toAddressCheck,
-  );
-
   Future<void> maxTag() async {
     if (_isContract) {
       valueTextEditingController.text = widget.coinModel.balanceStringAll();
@@ -376,16 +369,5 @@ mixin _SolSendLogicMixin on ConsumerState<WalletChainSendSol> {
 
   void closeKeyboard() {
     FocusScope.of(context).unfocus();
-  }
-
-  void searchToAddressWidget() {
-    showAddressPickerSheet(
-      context,
-      coinModel: widget.coinModel,
-      onAddressSelected: (addr) {
-        toTextEditingController.text = addr;
-        toAddressCheck(addr);
-      },
-    );
   }
 }

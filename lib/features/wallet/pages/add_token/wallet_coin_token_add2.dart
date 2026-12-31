@@ -1,12 +1,15 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:n42_wallet/core/enums/load.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
+import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
+import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
-import 'package:n42_wallet/features/widgets/empty.dart';
-import 'package:n42_wallet/features/widgets/image_network.dart';
+import 'package:n42_wallet/features/wallet/pages/add_token/token_list_widgets.dart';
+import 'package:n42_wallet/features/wallet/widgets/transaction_rows_skeleton.dart';
+import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/services.dart';
@@ -45,10 +48,11 @@ class _WalletCoinTokenAdd2State extends ConsumerState<WalletCoinTokenAdd2> {
   String addSymbol = '';
   bool removeSymbol = false;
 
-  Color _themeColor(AppThemeKeys key) =>
-      AppColorTokens.resolve(context, key.name);
-
-  double _sw(double v) => (v) * 0.5;
+  Timer? _searchDebounce;
+  // Whether coinlistSeach (query applied) is on screen.
+  bool _filtering = false;
+  // Why the list could not be loaded; null when it was.
+  String? _loadError;
 
   @override
   void initState() {
@@ -59,6 +63,7 @@ class _WalletCoinTokenAdd2State extends ConsumerState<WalletCoinTokenAdd2> {
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     inputEditingController.dispose();
     super.dispose();
   }
@@ -132,48 +137,61 @@ class _WalletCoinTokenAdd2State extends ConsumerState<WalletCoinTokenAdd2> {
     }
   }
 
-  Future<void> seachCoin() async {
-    if (inputEditingController.text.isNotEmpty) {
-      try {
-        final inputStr = inputEditingController.text.toLowerCase();
-        coinlistSeach = coinlist.where((m) {
-          final fullname = m['fullname'].toString().toLowerCase();
-          final symbol = m['coin_name'].toString().toLowerCase();
-          return fullname.contains(inputStr) || symbol.contains(inputStr);
-        }).toList();
-      } catch (e) {
-        ToastUtils.show(e.toString());
-      }
+  void _onSearchChanged(String text) {
+    _searchDebounce?.cancel();
+    if (text.isEmpty) {
+      seachCoin();
+      return;
     }
-    setState(() {});
+    _searchDebounce = Timer(const Duration(milliseconds: 300), seachCoin);
+  }
+
+  void seachCoin() {
+    _searchDebounce?.cancel();
+    final query = inputEditingController.text.trim().toLowerCase();
+    setState(() {
+      _filtering = query.isNotEmpty;
+      if (!_filtering) return;
+      coinlistSeach = coinlist.where((m) {
+        return m['fullname'].toString().toLowerCase().contains(query) ||
+            m['coin_name'].toString().toLowerCase().contains(query);
+      }).toList();
+    });
   }
 
   Future<void> getTokenList() async {
-    setState(() => load = Load.loading);
+    setState(() {
+      load = Load.loading;
+      _loadError = null;
+    });
     try {
       final chainDataApi = widget.chainDataApi ?? ChainDataApi();
-      String fullname = widget.coinModel.coin['name'];
+      String fullname = widget.coinModel.config.name;
       if (fullname == 'AmazeToken') fullname = 'Amaze Chain';
 
       final coinsData = await chainDataApi.getTokenListFullname(fullname);
+      if (!mounted) return;
       if (coinsData.error) {
-        ToastUtils.show(coinsData.data);
+        _loadError = coinsData.data?.toString() ?? '';
         return;
       }
 
-      coinlist = [];
+      final tokens = <dynamic>[];
       for (final Map<String, dynamic> r in coinsData.data) {
         if (r['contract'] == '') continue;
         r['isAdd'] = checkSymbol(r['contract'].toString().toUpperCase());
         r['edit'] = false;
         if (r['isAdd'] as bool) {
-          coinlist.insert(0, r);
+          tokens.insert(0, r);
         } else {
-          coinlist.add(r);
+          tokens.add(r);
         }
       }
+      coinlist = tokens;
+      if (_filtering) seachCoin();
     } catch (e) {
-      ToastUtils.show(e.toString());
+      AppLogger.w('WalletCoinTokenAdd2', 'token list failed: $e');
+      _loadError = '';
     } finally {
       if (mounted) {
         setState(() => load = Load.finish);
@@ -203,38 +221,28 @@ class _WalletCoinTokenAdd2State extends ConsumerState<WalletCoinTokenAdd2> {
         if (!didPop) _pageBack();
       },
       child: Scaffold(
-        backgroundColor: _themeColor(AppThemeKeys.backGroundColor),
-        appBar: AppBar(
-          title: Text(
-            S.of(context).g_key_9,
-            style: AppTypography.headline.copyWith(
-              color: _themeColor(AppThemeKeys.mainTextColor),
-            ),
-          ),
-          actions: [
-            if (load == Load.loading)
-              Container(
-                alignment: Alignment.center,
-                margin: EdgeInsets.only(right: _sw(30.0)),
-                child: SizedBox(
-                  height: _sw(40.0),
-                  width: _sw(40.0),
-                  child: const CircularProgressIndicator(),
-                ),
-              ),
-          ],
-        ),
+        appBar: AppBarWidget(text: S.of(context).g_key_9),
         body: SafeArea(
           // Tapping outside a field closes the keyboard; not a button, so no
           // ink splash or button semantics on the whole page.
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: closeKeyboard,
-            child: Container(
-              padding: EdgeInsets.all(_sw(30.0)),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.space8,
+                AppSpacing.space4,
+                AppSpacing.space8,
+                0,
+              ),
               child: Column(
                 children: [
-                  _buildSearchBar(),
+                  TokenSearchField(
+                    controller: inputEditingController,
+                    onChanged: _onSearchChanged,
+                    onSubmitted: seachCoin,
+                  ),
+                  SizedBox(height: AppSpacing.space8),
                   Expanded(child: _buildCoinList()),
                 ],
               ),
@@ -245,149 +253,66 @@ class _WalletCoinTokenAdd2State extends ConsumerState<WalletCoinTokenAdd2> {
     );
   }
 
-  Widget _buildSearchBar() {
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space4,
-      ),
-      child: AppSearchBar(
-        hint: S.of(context).g_key_163,
-        hintStyle: AppTypography.headline.copyWith(
-          color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
-          fontWeight: FontWeight.w400,
-        ),
-        controller: inputEditingController,
-        style: AppTypography.headline.copyWith(
-          color: _themeColor(AppThemeKeys.mainTextColor),
-          fontWeight: FontWeight.w400,
-        ),
-        minHeight: _sw(100.0),
-        onSubmitted: (_) => seachCoin(),
-        onSearch: () {
-          closeKeyboard();
-          seachCoin();
-        },
-      ),
-    );
-  }
-
-  Widget _buildCoinListView(List<dynamic> items) {
-    return ListView.separated(
-      itemCount: items.length,
-      itemBuilder: (_, index) => _buildCoinItem(items[index]),
-      separatorBuilder: (context, index) =>
-          Divider(height: _sw(1.0), indent: 0, endIndent: 0),
-    );
-  }
-
   Widget _buildCoinList() {
-    final isSearching = inputEditingController.text.isNotEmpty;
-
-    if (!isSearching) {
-      return RefreshIndicator(
-        onRefresh: () async {
-          if (load == Load.finish) await getTokenList();
-        },
-        backgroundColor: _themeColor(AppThemeKeys.mainButtonBgColor),
-        color: _themeColor(AppThemeKeys.mainButtonTextColor),
-        displacement: _sw(72.0),
-        child: _buildCoinListView(coinlist),
+    final s = S.of(context);
+    if (load == Load.loading && coinlist.isEmpty) {
+      return const SingleChildScrollView(
+        physics: NeverScrollableScrollPhysics(),
+        child: TransactionRowsSkeleton(rows: 8),
+      );
+    }
+    if (_loadError != null && coinlist.isEmpty) {
+      return SingleChildScrollView(
+        child: AppEmptyState(
+          icon: Icons.cloud_off_outlined,
+          title: s.g_key_5,
+          message: _loadError!.isEmpty ? s.g_key_error_19 : _loadError,
+          action: AppButton(
+            label: s.g_key_retry,
+            variant: AppButtonVariant.secondary,
+            expand: false,
+            onPressed: getTokenList,
+          ),
+        ),
       );
     }
 
-    if (coinlistSeach.isEmpty) return const EmptyView();
-    return _buildCoinListView(coinlistSeach);
+    final items = _filtering ? coinlistSeach : coinlist;
+    if (items.isEmpty) {
+      return AppEmptyState(
+        icon: _filtering ? Icons.search_off_rounded : Icons.toll_outlined,
+        title: _filtering ? s.g_market_no_results : s.g_key_132,
+      );
+    }
+    final list = ListView.builder(
+      physics: const AlwaysScrollableScrollPhysics(),
+      itemCount: items.length,
+      itemBuilder: (_, index) => _buildCoinItem(items[index]),
+    );
+    if (_filtering) return list;
+    return RefreshIndicator(
+      onRefresh: () async {
+        if (load == Load.finish) await getTokenList();
+      },
+      child: list,
+    );
   }
 
   Widget _buildCoinItem(Map<String, dynamic> rowValue) {
     final coinName = rowValue['coin_name'].toString();
-    String icon = 'https://api.n42.world/market/v1/r/coinImage/$coinName.png';
-    if (rowValue['fullname'] == 'LoveCoin') icon = rowValue['icon'];
-
-    final imgWidget = rowValue['fullname'] == 'N42'
-        ? Image.asset('assets/img/ast.png')
-        : ImageNetWork(
-            imageUrl: icon,
-            placeholder: 'assets/img/list_default.png',
-          );
-
-    final bool isEditing = rowValue['edit'] == true;
-    final bool isAdded = rowValue['isAdd'] == true;
-
-    return Container(
-      padding: EdgeInsets.only(
-        left: _sw(20.0),
-        top: _sw(20.0),
-        bottom: _sw(20.0),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: _sw(50.0),
-            height: _sw(50.0),
-            margin: EdgeInsets.only(right: _sw(30.0)),
-            child: imgWidget,
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  rowValue['fullname'],
-                  style: AppTypography.headline.copyWith(
-                    color: _themeColor(AppThemeKeys.mainTextColor),
-                    height: 1.3,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                Text(
-                  '$coinName  ',
-                  style: AppTypography.bodySm.copyWith(
-                    color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
-                    height: 1.3,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          _buildActionButton(rowValue, isEditing, isAdded),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildActionButton(
-    Map<String, dynamic> rowValue,
-    bool isEditing,
-    bool isAdded,
-  ) {
-    if (isEditing) {
-      return Container(
-        padding: EdgeInsets.all(_sw(19.0)),
-        width: _sw(78.0),
-        height: _sw(78.0),
-        child: const CircularProgressIndicator(),
-      );
-    }
-
-    // 39-40pt visual; AppTapArea grows the hit area to 44pt and labels it.
-    return AppTapArea(
-      onTap: () => isAdded ? removeCoin(rowValue) : addCoin(rowValue),
-      tooltip: isAdded
-          ? S.of(context).g_alert_remove
-          : S.of(context).g_key_token_discovery_add,
-      customBorder: const CircleBorder(),
-      child: Container(
-        padding: EdgeInsets.all(_sw(isAdded ? 20.0 : 19.0)),
-        width: _sw(isAdded ? 80.0 : 78.0),
-        height: _sw(isAdded ? 80.0 : 78.0),
-        child: Icon(
-          isAdded ? Icons.remove : Icons.add,
-          color: _themeColor(AppThemeKeys.mainButtonBgColor),
-        ),
+    final isAdded = rowValue['isAdd'] == true;
+    return TokenListRow(
+      iconUrl: switch (rowValue['fullname']) {
+        'LoveCoin' => rowValue['icon']?.toString() ?? '',
+        'N42' => 'assets/img/ast.png',
+        _ => 'https://api.n42.world/market/v1/r/coinImage/$coinName.png',
+      },
+      name: (rowValue['fullname'] ?? coinName).toString(),
+      detail: coinName,
+      trailing: TokenToggleButton(
+        added: isAdded,
+        busy: rowValue['edit'] == true,
+        onTap: () => isAdded ? removeCoin(rowValue) : addCoin(rowValue),
       ),
     );
   }

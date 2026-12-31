@@ -1,0 +1,11 @@
+**
+!docs/plans/analytics/events.csv
+!backend/analytics/server.py
+!backend/analytics/contract.py
+!backend/analytics/collector.py
+!backend/analytics/dashboard.py
+!backend/analytics/admin.css
+!backend/analytics/admin.js
+!backend/analytics/index.html
+!backend/ai-proxy/server.py
+!scripts/wallet_service_check.py

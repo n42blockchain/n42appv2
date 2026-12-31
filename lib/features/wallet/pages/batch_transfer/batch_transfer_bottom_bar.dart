@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/wallet/pages/send/send_form.dart';
 import 'package:n42_wallet/features/wallet/provider/batch_transfer_provider.dart';
 
 // ─── BottomBar ────────────────────────────────────────────────────────────────
@@ -16,6 +17,7 @@ class BatchBottomBar extends StatelessWidget {
   final BatchTransferProvider provider;
   final String tokenSymbol;
   final String chainSymbol;
+  final bool exceedsBalance;
   final String Function(BigInt) formatGasFee;
   final VoidCallback onProceed;
 
@@ -24,130 +26,112 @@ class BatchBottomBar extends StatelessWidget {
     required this.provider,
     required this.tokenSymbol,
     required this.chainSymbol,
+    this.exceedsBalance = false,
     required this.formatGasFee,
     required this.onProceed,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        boxShadow: [
-          BoxShadow(
-            color: AppColorTokens.shadow.withValues(alpha: 0.06),
-            blurRadius: 8,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
+    final s = S.of(context);
+    final c = AppColorTokens.of(context);
+    return ColoredBox(
+      color: c.bgSurface,
       child: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (provider.items.isNotEmpty) ...[
-              _summaryRow(
-                context,
-                label: '${S.of(context).g_key_batch_recipients}:',
-                value: '${provider.recipientCount}',
-              ),
-              SizedBox(height: AppSpacing.space2),
-              _summaryRow(
-                context,
-                label: '${S.of(context).g_key_batch_total_amount}:',
-                value:
-                    '${provider.formatAmount(provider.totalAmount)} $tokenSymbol',
-              ),
-              if (provider.gasEstimate != null) ...[
-                SizedBox(height: AppSpacing.space2),
+        top: false,
+        minimum: EdgeInsets.only(bottom: AppSpacing.space8),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.space8,
+            AppSpacing.space6,
+            AppSpacing.space8,
+            0,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (provider.items.isNotEmpty) ...[
                 _summaryRow(
                   context,
-                  label: '${S.of(context).g_key_aa_estimated_gas}:',
-                  value: formatGasFee(provider.gasEstimate!.totalFee),
+                  label: s.g_key_batch_total_amount,
+                  value:
+                      '${provider.formatAmount(provider.totalAmount)} $tokenSymbol',
+                  lead: true,
+                ),
+                _summaryRow(
+                  context,
+                  label: s.g_key_batch_recipients,
+                  value: '${provider.recipientCount}',
+                ),
+                if (provider.gasEstimate != null)
+                  _summaryRow(
+                    context,
+                    label: s.g_key_aa_estimated_gas,
+                    value: formatGasFee(provider.gasEstimate!.totalFee),
+                  ),
+                SizedBox(height: AppSpacing.space6),
+              ],
+              // Imported rows skip the check made when adding one by hand.
+              if (exceedsBalance)
+                SendErrorWidget(
+                  message: s.g_key_batch_insufficient_balance(tokenSymbol),
+                  margin: EdgeInsets.only(bottom: AppSpacing.space6),
+                ),
+              if (provider.errorMessage != null)
+                SendErrorWidget(
+                  message: provider.errorMessage!,
+                  margin: EdgeInsets.only(bottom: AppSpacing.space6),
+                ),
+
+              if (provider.state ==
+                  BatchTransferState.awaitingConfirmation) ...[
+                Text(S.of(context).g_key_bridge_tx_pending),
+                if (provider.txHash != null) SelectableText(provider.txHash!),
+                AppButton(
+                  label: S.of(context).g_key_bridge_refresh,
+                  onPressed: () => provider.recoverPending(),
+                  icon: Icons.refresh,
+                  variant: AppButtonVariant.text,
+                  expand: false,
                 ),
               ],
-              SizedBox(height: AppSpacing.space4),
-            ],
-
-            if (provider.errorMessage != null) ...[
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.all(AppSpacing.space4),
-                decoration: BoxDecoration(
-                  color: AppColorTokens.of(context).danger.withAlpha(20),
-                  borderRadius: AppRadius.brSm,
-                ),
-                // Red text on the red tint is ~3.3:1: icon carries the hue,
-                // the message uses the primary text color.
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.error_outline,
-                      size: 16,
-                      color: AppColorTokens.of(context).danger,
-                    ),
-                    SizedBox(width: AppSpacing.space2),
+              Row(
+                children: [
+                  if (provider.items.isNotEmpty) ...[
                     Expanded(
-                      child: Text(
-                        provider.errorMessage!,
-                        style: AppTypography.caption.copyWith(
-                          color: AppColorTokens.of(context).textPrimary,
-                        ),
+                      flex: 2,
+                      child: AppButton(
+                        label: S.of(context).g_key_batch_clear_all,
+                        onPressed:
+                            provider.state == BatchTransferState.broadcasting ||
+                                provider.state ==
+                                    BatchTransferState.awaitingConfirmation
+                            ? null
+                            : () => _confirmClear(context),
+                        variant: AppButtonVariant.secondary,
                       ),
                     ),
+                    SizedBox(width: AppSpacing.space4),
                   ],
-                ),
-              ),
-              SizedBox(height: AppSpacing.space4),
-            ],
-
-            if (provider.state == BatchTransferState.awaitingConfirmation) ...[
-              Text(S.of(context).g_key_bridge_tx_pending),
-              if (provider.txHash != null) SelectableText(provider.txHash!),
-              AppButton(
-                label: S.of(context).g_key_bridge_refresh,
-                onPressed: () => provider.recoverPending(),
-                icon: Icons.refresh,
-                variant: AppButtonVariant.text,
-                expand: false,
-              ),
-            ],
-            Row(
-              children: [
-                if (provider.items.isNotEmpty) ...[
                   Expanded(
+                    flex: 3,
                     child: AppButton(
-                      label: S.of(context).g_key_batch_clear_all,
+                      label: S.of(context).g_key_batch_continue,
                       onPressed:
-                          provider.state == BatchTransferState.broadcasting ||
+                          provider.items.isEmpty ||
+                              provider.state ==
+                                  BatchTransferState.broadcasting ||
                               provider.state ==
                                   BatchTransferState.awaitingConfirmation
                           ? null
-                          : () => _confirmClear(context),
-                      variant: AppButtonVariant.secondary,
+                          : onProceed,
+                      child: BatchButtonContent(provider: provider),
                     ),
                   ),
-                  SizedBox(width: AppSpacing.space4),
                 ],
-                Expanded(
-                  flex: 2,
-                  child: AppButton(
-                    label: S.of(context).g_key_batch_continue,
-                    onPressed:
-                        provider.items.isEmpty ||
-                            provider.state == BatchTransferState.broadcasting ||
-                            provider.state ==
-                                BatchTransferState.awaitingConfirmation
-                        ? null
-                        : onProceed,
-                    child: BatchButtonContent(provider: provider),
-                  ),
-                ),
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -169,24 +153,30 @@ class BatchBottomBar extends StatelessWidget {
     BuildContext context, {
     required String label,
     required String value,
+    bool lead = false,
   }) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: AppTypography.caption.copyWith(
-            color: AppColorTokens.of(context).textSubtitle,
+    final c = AppColorTokens.of(context);
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.space2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Text(
+            label,
+            style: AppTypography.footnote.copyWith(color: c.textSecondary),
           ),
-        ),
-        Text(
-          value,
-          style: AppTypography.caption.copyWith(
-            fontWeight: FontWeight.w600,
-            color: AppColorTokens.of(context).textPrimary,
+          SizedBox(width: AppSpacing.space6),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: (lead ? AppTypography.headline : AppTypography.footnote)
+                  .copyWith(color: c.textPrimary),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

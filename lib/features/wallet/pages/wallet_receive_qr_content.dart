@@ -1,206 +1,168 @@
 part of 'wallet_receive_qr.dart';
 
+const double _qrSize = 264;
+
 extension _WalletReceiveQrContent on _WalletReceiveQrState {
-  Widget buildChainSelector(
-    List<CoinModel> chains,
-    Color blueColor,
-    Color mainText,
-  ) {
-    // 过滤掉地址为空的链（通常代表还未初始化）
-    final available = chains.where(_WalletReceiveQrState._hasAddress).toList();
+  Widget buildChainSelector() {
+    // The provider mutates its list in place, so watch the usable chains only.
+    ref.watch(
+      wapBridgeProvider.select(
+        (wallet) => wallet.coinModels
+            .where(_WalletReceiveQrState._hasAddress)
+            .map((cm) => cm.config.coinType)
+            .join(','),
+      ),
+    );
+    final available = ref
+        .read(wapBridgeProvider)
+        .coinModels
+        .where(_WalletReceiveQrState._hasAddress)
+        .toList();
     if (available.length <= 1) return const SizedBox.shrink();
 
-    final colors = AppColorTokens.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    // The row is a full touch target high; each chip keeps its 72-px visual.
-    return SizedBox(
-      height: AppTouch.target,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.space12),
-        itemCount: available.length,
-        separatorBuilder: (context, index) =>
-            SizedBox(width: AppSpacing.space6),
-        itemBuilder: (_, i) {
-          final cm = available[i];
-          final ct = cm.config.coinType;
-          final chipColor = _kChainColors[ct] ?? blueColor;
-          final isSelected = ct == coinType;
-
-          return InkWell(
-            onTap: () => _switchChain(cm),
-            borderRadius: AppRadius.brPill,
-            child: Center(
-              child: AnimatedContainer(
-                duration: AppMotion.fast,
-                height: 36.0,
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? chipColor.withValues(alpha: 0.12)
-                      : Colors.transparent,
-                  border: Border.all(
-                    color: isSelected
-                        ? chipColor
-                        : mainText.withValues(alpha: 0.2),
-                    width: isSelected ? 1.5 : 1.0,
-                  ),
-                  borderRadius: AppRadius.brPill,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ImageNetWork(
-                      imageUrl: cm.config.icon,
-                      width: AppSpacing.space8,
-                      height: AppSpacing.space8,
-                      placeholder: 'assets/img/list_default.png',
-                    ),
-                    SizedBox(width: AppSpacing.space2),
-                    Text(
-                      ct,
-                      style: AppTypography.caption.copyWith(
-                        // Raw chain colors (e.g. BNB yellow) are < 2:1 as
-                        // text; keep the hue and reach 4.5:1 on the tint.
-                        color: isSelected
-                            ? AppContrast.textOnTint(
-                                chipColor,
-                                [colors.bgBase],
-                                dark: isDark,
-                                alpha: 0.12,
-                              )
-                            : mainText,
-                        fontWeight: isSelected
-                            ? FontWeight.w600
-                            : FontWeight.w400,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.space6),
+      child: SizedBox(
+        height: AppTouch.target,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+          itemCount: available.length,
+          separatorBuilder: (_, _) => SizedBox(width: AppSpacing.space4),
+          itemBuilder: (_, i) {
+            final cm = available[i];
+            return AppFilterChip(
+              label: cm.config.coinType,
+              selected: cm.config.coinType == coinType,
+              onSelected: (_) => _switchChain(cm),
+            );
+          },
+        ),
       ),
     );
   }
 
-  Widget buildQrCard({required Color bgColor, required Color mainText}) {
-    return Container(
-      color: bgColor,
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space12,
-        vertical: AppSpacing.space6,
-      ),
+  Widget buildQrCard() {
+    final c = AppColorTokens.of(context);
+    final s = S.of(context);
+    final secondary = AppTypography.subheadline.copyWith(
+      color: c.textSecondary,
+    );
+    return AppCard(
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               ImageNetWork(
                 imageUrl: logoUrl,
-                width: 30.0,
-                height: 30.0,
+                width: AppSpacing.space12,
+                height: AppSpacing.space12,
                 placeholder: 'assets/img/list_default.png',
               ),
               SizedBox(width: AppSpacing.space4),
-              Expanded(
+              Flexible(
                 child: Text(
-                  coinType,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                  style: AppTypography.title.copyWith(color: mainText),
+                  network.isEmpty ? coinType : network,
+                  style: AppTypography.headline.copyWith(color: c.textPrimary),
                 ),
               ),
             ],
           ),
-          SizedBox(height: AppSpacing.space12),
-
-          Container(
-            width: 180.0,
-            height: 180.0,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(
-                width: 1.0,
-                color: AppColorTokens.of(context).border,
+          SizedBox(height: AppSpacing.space6),
+          SizedBox.square(dimension: _qrSize, child: _buildQr()),
+          SizedBox(height: AppSpacing.space6),
+          if (_amount.isNotEmpty && qrData.isNotEmpty) ...[
+            Text(
+              s.g_key_receive_request_line(_amount, symbol, network),
+              textAlign: TextAlign.center,
+              style: AppTypography.headline.copyWith(color: c.textPrimary),
+            ),
+            SizedBox(height: AppSpacing.space4),
+          ],
+          FutureBuilder<String?>(
+            key: ValueKey('$coinType:$address'),
+            future: _ensName,
+            builder: (_, snapshot) => snapshot.data?.isNotEmpty == true
+                ? Text(snapshot.data!, style: secondary)
+                : const SizedBox.shrink(),
+          ),
+          if (address.isNotEmpty)
+            SegmentedAddress(address, textAlign: TextAlign.center),
+          SizedBox(height: AppSpacing.space6),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.warning_amber_rounded,
+                size: AppSpacing.space8,
+                color: c.warning,
               ),
-              borderRadius: AppRadius.brXl,
-            ),
-            child: QrImageView(
-              padding: EdgeInsets.all(AppSpacing.space4),
-              data: qrData,
-              version: QrVersions.auto,
-            ),
+              SizedBox(width: AppSpacing.space4),
+              Expanded(
+                child: Text(
+                  s.g_app_share_key_1,
+                  style: AppTypography.footnote.copyWith(
+                    color: c.textSecondary,
+                  ),
+                ),
+              ),
+            ],
           ),
-          SizedBox(height: AppSpacing.space6),
-
-          EnsAddressDisplay(
-            address: address,
-            coinType: coinType,
-            style: EnsDisplayStyle.full,
-            showAvatar: true,
-            showCopy: false,
-            fontSize: AppTypography.captionSm.fontSize,
-          ),
-          SizedBox(height: AppSpacing.space6),
-
-          Text(
-            S.of(context).g_app_share_key_1,
-            style: AppTypography.caption.copyWith(
-              color: mainText.withValues(alpha: 0.55),
-            ),
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: AppSpacing.space6),
         ],
       ),
     );
   }
 
-  Widget buildInteractionArea({required Color mainText}) {
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space16,
-        vertical: AppSpacing.space6,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppButton(
-            label: S.of(context).g_key_119,
-            icon: Icons.copy_outlined,
-            onPressed: copyAddress,
+  /// Never paints a code without content: an empty QR still scans.
+  Widget _buildQr() {
+    final c = AppColorTokens.of(context);
+    final s = S.of(context);
+    if (qrData.isNotEmpty) {
+      return Semantics(
+        label: s.g_key_receive_payment_request,
+        child: ClipRRect(
+          borderRadius: AppRadius.brLg,
+          child: QrImageView(
+            backgroundColor: Colors.white,
+            padding: EdgeInsets.all(AppSpacing.space8),
+            data: qrData,
+            version: QrVersions.auto,
           ),
-          SizedBox(height: AppSpacing.space6),
-
-          AppButton(
-            label: S.of(context).g_key_share_link,
-            icon: Icons.link_rounded,
-            variant: AppButtonVariant.secondary,
-            onPressed: shareLink,
-          ),
-          SizedBox(height: AppSpacing.space8),
-
-          Text(
-            '${S.of(context).g_key_44} ($symbol)',
-            style: AppTypography.body.copyWith(
-              color: mainText,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          SizedBox(height: AppSpacing.space4),
-
-          _buildAmountField(),
-        ],
-      ),
+        ),
+      );
+    }
+    if (_deriving) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: c.disabledBg,
+          borderRadius: AppRadius.brLg,
+        ),
+      );
+    }
+    if (address.isEmpty) {
+      return AppEmptyState(
+        icon: Icons.qr_code_2,
+        title: s.g_key_5,
+        action: AppButton(
+          label: s.g_key_retry,
+          variant: AppButtonVariant.secondary,
+          expand: false,
+          onPressed: _hydrateMissingAddress,
+        ),
+      );
+    }
+    return AppEmptyState(
+      icon: Icons.qr_code_2,
+      title: _amount.isEmpty ? s.g_key_ens_unavailable : s.g_ui3_invalid_amount,
     );
   }
 
-  Widget _buildAmountField() {
+  Widget buildAmountField() {
     return AppTextField(
       controller: amountCtrl,
+      label: '${S.of(context).g_key_44} ($symbol)',
       hint: '0.0',
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: [
@@ -209,13 +171,44 @@ extension _WalletReceiveQrContent on _WalletReceiveQrState {
           (_selectedTokenModel ?? _selectedChainModel).config.decimals,
         ),
       ],
-      suffix: amountCtrl.text.isNotEmpty
+      suffix: _amount.isNotEmpty
           ? IconButton(
               tooltip: S.of(context).g_a11y_clear,
               icon: const Icon(Icons.clear, size: 18),
               onPressed: amountCtrl.clear,
             )
           : null,
+    );
+  }
+
+  Widget buildActions() {
+    final s = S.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        AppSpacing.space4,
+        AppSpacing.space8,
+        AppSpacing.space8,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: AppButton(
+              label: s.g_key_share_link,
+              variant: AppButtonVariant.secondary,
+              onPressed: qrData.isEmpty ? null : shareLink,
+            ),
+          ),
+          SizedBox(width: AppSpacing.space6),
+          Expanded(
+            child: AppButton(
+              label: s.g_key_119,
+              icon: Icons.copy_outlined,
+              onPressed: address.isEmpty ? null : copyAddress,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

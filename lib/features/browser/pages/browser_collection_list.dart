@@ -2,6 +2,7 @@ import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/features/browser/api/browser_api.dart';
 import 'package:n42_wallet/features/browser/models/browser_collection_model.dart';
 import 'package:n42_wallet/features/browser/pages/browser_collection_info.dart';
+import 'package:n42_wallet/features/browser/pages/browser_list_states.dart';
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
@@ -25,6 +26,7 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
   int pageNum = 1;
   bool lastPage = false;
   Load loading = Load.finish;
+  bool _failed = false;
   int _requestId = 0;
 
   @override
@@ -48,6 +50,7 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
     if (loading == Load.loading || (!replace && lastPage)) return;
     final requestId = ++_requestId;
     loading = Load.loading;
+    _failed = false;
     if (mounted) {
       setState(() {});
     }
@@ -68,6 +71,7 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
       collectionList.addAll(cList);
     } catch (e) {
       AppLogger.w('BrowserCollection', 'load failed: $e');
+      _failed = true;
     } finally {
       if (mounted) {
         loading = Load.finish;
@@ -111,28 +115,6 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
     }
   }
 
-  /// Cached site initial per URL so list rebuilds don't re-parse every URI.
-  static final Map<String, String> _siteLetterCache = {};
-
-  String _siteLetter(String? url, String? name) {
-    final trimmedName = (name ?? '').trim();
-    final fallback = trimmedName.isEmpty
-        ? '?'
-        : trimmedName.substring(0, 1).toUpperCase();
-    if (url == null || url.isEmpty) return fallback;
-    return _siteLetterCache.putIfAbsent(url, () {
-      final host =
-          Uri.tryParse(url)?.host.replaceFirst(RegExp(r'^www\.'), '') ?? '';
-      return host.isEmpty ? fallback : host.substring(0, 1).toUpperCase();
-    });
-  }
-
-  TextStyle _subtitleStyle(BuildContext context) {
-    return AppTypography.bodySm.copyWith(
-      color: AppColorTokens.of(context).textSubtitle,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -143,7 +125,14 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
           backgroundColor: AppColorTokens.of(context).bgSurface,
           color: AppColorTokens.of(context).brandFill,
           displacement: 36.0,
-          child: collectionList.isEmpty ? noDataWidget() : listWidget(),
+          child: collectionList.isEmpty
+              ? BrowserListPlaceholder(
+                  loading: loading == Load.loading,
+                  failed: _failed,
+                  icon: Icons.bookmark_border_rounded,
+                  onRetry: refreshCollectionList,
+                )
+              : listWidget(),
         ),
       ),
     );
@@ -162,51 +151,31 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
         return false;
       },
       child: ListView.builder(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space8,
-          vertical: AppSpacing.space4,
-        ),
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
         itemCount: collectionList.length + 1,
         itemBuilder: (context, int index) {
           if (index == collectionList.length) {
-            final isLoadingMore =
-                loading == Load.loading && collectionList.isNotEmpty;
-            return Padding(
-              padding: EdgeInsets.symmetric(vertical: AppSpacing.space8),
-              child: Container(
-                alignment: Alignment.center,
-                child: lastPage
-                    ? Text(
-                        S.of(context).g_key_105,
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 1,
-                        style: _subtitleStyle(context),
-                      )
-                    : Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          if (isLoadingMore)
-                            Container(
-                              margin: EdgeInsets.only(right: AppSpacing.space2),
-                              height: 20.0,
-                              width: 20.0,
-                              child: const CircularProgressIndicator(),
-                            ),
-                          Text(
-                            S.of(context).g_key_106,
-                            overflow: TextOverflow.ellipsis,
-                            maxLines: 1,
-                            style: _subtitleStyle(context),
-                          ),
-                        ],
-                      ),
-              ),
+            return BrowserListFooter(
+              lastPage: lastPage,
+              loading: loading == Load.loading,
             );
           }
           return _bookmarkCard(collectionList[index], index);
         },
       ),
     );
+  }
+
+  String _siteLetter(String? url, String? name) {
+    final trimmedName = (name ?? '').trim();
+    final fallback = trimmedName.isEmpty
+        ? '?'
+        : trimmedName.substring(0, 1).toUpperCase();
+    if (url == null || url.isEmpty) return fallback;
+    final host =
+        Uri.tryParse(url)?.host.replaceFirst(RegExp(r'^www\.'), '') ?? '';
+    return host.isEmpty ? fallback : host.substring(0, 1).toUpperCase();
   }
 
   Widget _bookmarkCard(BrowserCollectionModel bcm, int index) {
@@ -338,18 +307,6 @@ class _BrowserCollectionListState extends State<BrowserCollectionList> {
         ),
         alignment: Alignment.center,
         child: Icon(icon, size: 18.0, color: tokens.brandOnTint),
-      ),
-    );
-  }
-
-  Widget noDataWidget() {
-    return AppEmptyState(
-      icon: Icons.bookmark_border_rounded,
-      title: S.of(context).g_key_132,
-      action: AppButton(
-        label: S.of(context).g_key_retry,
-        expand: false,
-        onPressed: () => refreshCollectionList(),
       ),
     );
   }

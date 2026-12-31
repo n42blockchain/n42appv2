@@ -8,7 +8,6 @@ import 'package:n42_wallet/features/mining_v1/utils/mining_plugin_utils.dart';
 import 'package:n42_wallet/features/mining_v1/utils/mining_utils.dart';
 import 'package:n42_wallet/features/mining_v1/widgets/item_mining_node.dart';
 import 'package:n42_wallet/core/storage/sp_util.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/widgets/sheet_bottom.dart';
@@ -254,10 +253,7 @@ class _MiningSettingsState extends State<MiningSettings> {
         decoration: BoxDecoration(
           borderRadius: AppRadius.brMd,
           border: Border.all(
-            color: AppColorTokens.resolve(
-              context,
-              AppThemeKeys.itemBorderColor.name,
-            ),
+            color: AppColorTokens.of(context).border,
             width: 0.5,
           ),
         ),
@@ -337,7 +333,7 @@ class _MiningSettingsState extends State<MiningSettings> {
       ),
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
+        borderRadius: AppRadius.brXl,
       ),
       child: child,
     );

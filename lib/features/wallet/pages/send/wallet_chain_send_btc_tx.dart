@@ -236,6 +236,7 @@ mixin _BtcSendTxMixin on _BtcSendLogicMixin {
 
   @override
   Future<void> maxTag() async {
+    _amountDebounce?.cancel();
     price = widget.coinModel.balance.toInt();
     await getUTXO(allUTXO: true);
     if (!mounted || errorMessage.isNotEmpty || !utxoLastPage) return;
@@ -327,16 +328,5 @@ mixin _BtcSendTxMixin on _BtcSendLogicMixin {
 
   void closeKeyboard() {
     FocusScope.of(context).unfocus();
-  }
-
-  void searchToAddressWidget() {
-    showAddressPickerSheet(
-      context,
-      coinModel: widget.coinModel,
-      onAddressSelected: (addr) {
-        toTextEditingController.text = addr;
-        toAddressCheck(addr);
-      },
-    );
   }
 }

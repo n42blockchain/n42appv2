@@ -1,6 +1,8 @@
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
+
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:n42_wallet/core/app/app_globals.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
@@ -138,6 +140,15 @@ class TransactionRecordItemProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Pending transfers are followed app-wide (result toast, balance refresh),
+  /// but not while nobody can see the app; the next tick catches up.
+  bool get _inBackground => switch (WidgetsBinding.instance.lifecycleState) {
+    AppLifecycleState.hidden ||
+    AppLifecycleState.paused ||
+    AppLifecycleState.detached => true,
+    _ => false,
+  };
+
   void timerStart() {
     if (_disposed || (_timer != null && _timer!.isActive)) return;
     // Keep this latch local to the timer: a replaced timer must not unlock or
@@ -145,6 +156,7 @@ class TransactionRecordItemProvider with ChangeNotifier {
     var running = false;
     _timer = Timer.periodic(const Duration(seconds: 10), (timer) async {
       if (running || _disposed || !identical(timer, _timer)) return;
+      if (_inBackground) return;
       running = true;
       final session = _session;
       try {
@@ -175,6 +187,7 @@ class TransactionRecordItemProvider with ChangeNotifier {
     var running = false;
     _timerBtc = Timer.periodic(const Duration(seconds: 180), (timer) async {
       if (running || _disposed || !identical(timer, _timerBtc)) return;
+      if (_inBackground) return;
       running = true;
       final session = _session;
       try {
@@ -205,6 +218,7 @@ class TransactionRecordItemProvider with ChangeNotifier {
   Future<void> checkUndoneTr(TransationRecordModel trm) async {
     final session = _session;
     if (!_isCurrent(session) || trm.userUuid != _userUuid()) return;
+    final finish = LocalAnalytics.instance.start(ProductMetric.txFinality);
     final (resolved, reason) = await _resolve(trm);
     if (!_isCurrent(session) || trm.userUuid != _userUuid()) return;
 
@@ -217,6 +231,9 @@ class TransactionRecordItemProvider with ChangeNotifier {
     if (resolved == 2 && reason != null) candidate.errorMessage = reason;
     final updated = await db.updateTransationRecordTxhash(candidate);
     if (!_isCurrent(session) || updated == 0) return;
+    if (trm.state != resolved && (resolved == 1 || resolved == 2)) {
+      finish(resolved == 1 ? ProductResult.success : ProductResult.failed);
+    }
     trm.state = resolved;
     if (resolved == 2 && reason != null) trm.errorMessage = reason;
 
@@ -245,6 +262,7 @@ class TransactionRecordItemProvider with ChangeNotifier {
   ) async {
     final session = _session;
     if (!_isCurrent(session) || trm.userUuid != _userUuid()) return null;
+    final finish = LocalAnalytics.instance.start(ProductMetric.txFinality);
     final (resolved, reason) = await _resolve(trm);
     if (!_isCurrent(session) || trm.userUuid != _userUuid()) return null;
 
@@ -255,6 +273,9 @@ class TransactionRecordItemProvider with ChangeNotifier {
     if (resolved == 2 && reason != null) candidate.errorMessage = reason;
     final updated = await db.updateTransationRecordTxhash(candidate);
     if (!_isCurrent(session) || updated == 0) return null;
+    if (trm.state != resolved && (resolved == 1 || resolved == 2)) {
+      finish(resolved == 1 ? ProductResult.success : ProductResult.failed);
+    }
     trm.state = resolved;
     if (resolved == 2 && reason != null) trm.errorMessage = reason;
     return trm;
@@ -264,15 +285,20 @@ class TransactionRecordItemProvider with ChangeNotifier {
   Future<void> checkUndoneTrBtc(BtcTransactionRecodeModel trm) async {
     final session = _session;
     if (!_isCurrent(session) || trm.userUuid != _userUuid()) return;
+    final finish = LocalAnalytics.instance.start(ProductMetric.txFinality);
     final int confirmations = await _resolver.resolveBtcConfirmations(trm);
     if (!_isCurrent(session) || trm.userUuid != _userUuid()) return;
+    final wasPending = trm.state == 0;
     if (confirmations < 0) return; // 查询失败
 
     // 主网记录实际确认数；测试网只需判断是否达标（resolveBtc 已返回 0 或 6）
     if (trm.isTest != 1) trm.confirmations = confirmations;
     if (confirmations >= 6) trm.state = 1;
-    await db.updateBtcTransactionRecord(trm);
+    final updated = await db.updateBtcTransactionRecord(trm);
     if (!_isCurrent(session)) return;
+    if (wasPending && confirmations >= 6 && updated > 0) {
+      finish(ProductResult.success);
+    }
 
     // 未达标则本轮保留在列表继续轮询
     if (trm.state != 1) return;
@@ -300,15 +326,20 @@ class TransactionRecordItemProvider with ChangeNotifier {
   ) async {
     final session = _session;
     if (!_isCurrent(session) || trm.userUuid != _userUuid()) return null;
+    final finish = LocalAnalytics.instance.start(ProductMetric.txFinality);
     final int confirmations = await _resolver.resolveBtcConfirmations(trm);
     if (!_isCurrent(session) || trm.userUuid != _userUuid()) return null;
+    final wasPending = trm.state == 0;
     if (confirmations < 0) return null; // 查询失败
 
     if (trm.isTest == 1) {
       if (confirmations >= 6) {
         trm.state = 1;
-        await db.updateBtcTransactionRecord(trm);
+        final updated = await db.updateBtcTransactionRecord(trm);
         if (!_isCurrent(session)) return null;
+        if (wasPending && confirmations >= 6 && updated > 0) {
+          finish(ProductResult.success);
+        }
       }
       return trm;
     }
@@ -317,8 +348,11 @@ class TransactionRecordItemProvider with ChangeNotifier {
     if (trm.confirmations >= 6) {
       trm.state = 1;
     }
-    await db.updateBtcTransactionRecord(trm);
+    final updated = await db.updateBtcTransactionRecord(trm);
     if (!_isCurrent(session)) return null;
+    if (wasPending && confirmations >= 6 && updated > 0) {
+      finish(ProductResult.success);
+    }
     return trm;
   }
 

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 
 import 'session_key_models.dart';
 
@@ -14,63 +15,42 @@ class KeyDetailsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          S.of(context).g_key_aa_session_details,
-          style: AppTypography.headline.copyWith(
-            fontWeight: FontWeight.w600,
-            color: AppColorTokens.of(context).textPrimary,
-          ),
-        ),
-        SizedBox(height: AppSpacing.space4),
-        _row(context, S.of(context).g_key_aa_label, keyData.label),
-        _row(
-          context,
-          S.of(context).g_key_aa_permission,
-          _permLabel(context, keyData.permission),
-        ),
-        _row(context, S.of(context).g_key_aa_created, _date(keyData.createdAt)),
-        _row(context, S.of(context).g_key_aa_expires, _date(keyData.expiresAt)),
-        _row(
-          context,
-          S.of(context).g_key_aa_transactions,
-          '${keyData.transactionCount ?? 0}',
-        ),
-        if (keyData.spendingToken != null && keyData.spendingLimit != null)
-          _row(
-            context,
-            S.of(context).g_key_aa_spending_limit,
-            '${_formatBigInt(keyData.spendingLimit!, 18)} ${keyData.spendingToken}',
-          ),
-        SizedBox(height: AppSpacing.space6),
-      ],
-    );
-  }
-
-  Widget _row(BuildContext context, String label, String value) {
+    final s = S.of(context);
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      padding: EdgeInsets.all(AppSpacing.space8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            label,
-            style: AppTypography.caption.copyWith(
-              color: AppColorTokens.of(context).textSubtitle,
-            ),
-          ),
-          Flexible(
-            child: Text(
-              value,
-              style: AppTypography.caption.copyWith(
-                fontWeight: FontWeight.w500,
-                color: AppColorTokens.of(context).textPrimary,
+          SectionTitle(s.g_key_aa_session_details),
+          SectionGroup(
+            indent: AppSpacing.space8,
+            children: [
+              FactRow(label: s.g_key_aa_label, value: keyData.label),
+              FactRow(
+                label: s.g_key_aa_permission,
+                value: _permLabel(context, keyData.permission),
               ),
-              textAlign: TextAlign.end,
-            ),
+              FactRow(
+                label: s.g_key_aa_created,
+                value: _date(keyData.createdAt),
+              ),
+              FactRow(
+                label: s.g_key_aa_expires,
+                value: _date(keyData.expiresAt),
+              ),
+              FactRow(
+                label: s.g_key_aa_transactions,
+                value: '${keyData.transactionCount ?? 0}',
+              ),
+              if (keyData.spendingToken != null &&
+                  keyData.spendingLimit != null)
+                FactRow(
+                  label: s.g_key_aa_spending_limit,
+                  value:
+                      '${_formatBigInt(keyData.spendingLimit!, 18)} ${keyData.spendingToken}',
+                ),
+            ],
           ),
         ],
       ),

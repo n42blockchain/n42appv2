@@ -7,11 +7,11 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/features/mining_v2/pages/mining_node_detail_page.dart';
 import 'package:n42_wallet/features/mining_v2/provider/mining_v2_provider.dart';
+import 'package:n42_wallet/features/wallet/widgets/wallet_board.dart'
+    show heroGradient;
 
-/// Mining Status Widget
-///
-/// Displays mining status card and balance card side by side.
-/// Shows mining active/inactive status with play/pause controls.
+/// The one hero panel of the mining page: status, balance and, for a staked
+/// wallet, pause / start and the node details.
 class MiningStatusWidget extends StatelessWidget {
   final MiningV2Provider mpValue;
 
@@ -19,263 +19,121 @@ class MiningStatusWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
+    final c = AppColorTokens.of(context);
     final isActive = mpValue.miningStatus;
-    final c = AppColorTokens.of(context);
-    final statusColor = isActive ? c.success : c.danger;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final staked = mpValue.depositsEnable == true;
+    const primary = AppColorTokens.onOverlayPrimary;
+    const secondary = AppColorTokens.onOverlaySecondary;
+    final balance = staked
+        ? (mpValue.beaconUnknown ? '—' : '${mpValue.balanceInBeacon}')
+        : mpValue.walletNBalance?.toStringAsFixed(2) ?? '—';
 
-    return Container(
-      margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-      child: Row(
-        children: [
-          Expanded(
-            child: _buildStatusCard(context, isActive, statusColor, isDark),
-          ),
-          SizedBox(width: AppSpacing.space4),
-          Expanded(child: _buildBalanceCard(context, isDark)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatusCard(
-    BuildContext context,
-    bool isActive,
-    Color statusColor,
-    bool isDark,
-  ) {
-    final c = AppColorTokens.of(context);
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
+    return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: isActive
-            ? LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: isDark
-                    ? [const Color(0xFF0D2A18), const Color(0xFF0D2A18)]
-                    : [const Color(0xFFEDEFF2), const Color(0xFFEDEFF2)],
-              )
-            : null,
-        color: isActive ? null : AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-        border: Border.all(
-          color: isActive
-              ? statusColor.withValues(alpha: 0.25)
-              : (isDark
-                    ? Colors.white.withValues(alpha: 0.06)
-                    : Colors.black.withValues(alpha: 0.04)),
-          width: 1,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: heroGradient(c),
         ),
-        boxShadow: isActive
-            ? [
-                BoxShadow(
-                  color: statusColor.withValues(alpha: 0.12),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ]
-            : null,
+        borderRadius: AppRadius.brXl,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              _buildIconBox(
-                18.0,
-                statusColor.withValues(alpha: 0.15),
+      child: Padding(
+        padding: EdgeInsets.all(AppSpacing.space8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
                 Icon(
                   isActive
                       ? Icons.verified_outlined
                       : Icons.pause_circle_outline,
-                  size: 10.0,
-                  color: statusColor,
+                  size: 22,
+                  color: primary,
                 ),
-              ),
-              SizedBox(width: AppSpacing.space2),
-              Expanded(
-                child: Text(
-                  S.of(context).g_mining_key_5,
-                  style: AppTypography.caption.copyWith(
-                    color: AppColorTokens.of(context).textSubtitle,
-                    fontWeight: FontWeight.w500,
+                SizedBox(width: AppSpacing.space4),
+                Expanded(
+                  child: Text(
+                    isActive ? s.g_key_193 : s.g_mining_key_47,
+                    style: AppTypography.bodyStrong.copyWith(color: primary),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
+                if (mpValue.wsConnected)
+                  Text(
+                    s.g_mining_node_key3,
+                    style: AppTypography.footnote.copyWith(color: secondary),
+                  ),
+                if (staked)
+                  AppTapArea(
+                    tooltip: s.g_key_aa_details,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const MiningNodeDetailPage(),
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.arrow_forward_ios,
+                      size: 20,
+                      color: secondary,
+                    ),
+                  ),
+              ],
+            ),
+            SizedBox(height: AppSpacing.space8),
+            Text(
+              s.g_key_29,
+              style: AppTypography.footnote.copyWith(color: secondary),
+            ),
+            SizedBox(height: AppSpacing.space2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    balance,
+                    style: AppTypography.hero.copyWith(color: primary),
+                  ),
+                  SizedBox(width: AppSpacing.space4),
+                  Text(
+                    CoinType.N.name,
+                    style: AppTypography.titleLg.copyWith(color: secondary),
+                  ),
+                ],
               ),
-              if (mpValue.depositsEnable == true) ...[
-                AppTapArea(
-                  tooltip: isActive
-                      ? S.of(context).miningV3Pause
-                      : S.of(context).g_key_wallet_c4,
-                  onTap: () {
+            ),
+            if (staked) ...[
+              SizedBox(height: AppSpacing.space12),
+              Theme(
+                data: Theme.of(context).copyWith(
+                  filledButtonTheme: FilledButtonThemeData(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: primary,
+                      foregroundColor: c.brandFill,
+                    ),
+                  ),
+                ),
+                child: AppButton(
+                  label: isActive ? s.miningV3Pause : s.g_key_wallet_c4,
+                  icon: isActive
+                      ? Icons.pause_circle_outline
+                      : Icons.play_circle_outline,
+                  onPressed: () {
                     if (isActive) {
                       mpValue.disconnectWebSocket();
                     } else {
                       mpValue.checkAddressMiningStatus();
                     }
                   },
-                  child: SizedBox(
-                    width: 18.0,
-                    height: 18.0,
-                    child: Icon(
-                      isActive
-                          ? Icons.pause_circle_outline
-                          : Icons.play_circle_outline,
-                      size: 18.0,
-                      color: isActive ? c.danger : c.success,
-                    ),
-                  ),
-                ),
-                AppTapArea(
-                  tooltip: S.of(context).g_key_aa_details,
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const MiningNodeDetailPage(),
-                      ),
-                    );
-                  },
-                  child: Padding(
-                    padding: EdgeInsets.only(left: 2.0),
-                    child: Icon(
-                      Icons.arrow_forward_ios,
-                      size: 20,
-                      color: AppColorTokens.of(context).textSubtitle,
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-          SizedBox(height: AppSpacing.space4),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  isActive ? S.current.g_key_193 : S.current.g_mining_key_47,
-                  style: AppTypography.body.copyWith(
-                    color: statusColor,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              if (mpValue.wsConnected)
-                Container(
-                  width: AppSpacing.space2,
-                  height: AppSpacing.space2,
-                  margin: EdgeInsets.only(right: AppSpacing.space2),
-                  decoration: BoxDecoration(
-                    color: c.success,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              Container(
-                width: AppSpacing.space4,
-                height: AppSpacing.space4,
-                margin: EdgeInsets.only(right: AppSpacing.space2),
-                decoration: BoxDecoration(
-                  color: statusColor,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: statusColor.withValues(alpha: 0.5),
-                      blurRadius: 8,
-                      spreadRadius: 2,
-                    ),
-                  ],
                 ),
               ),
             ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBalanceCard(BuildContext context, bool isDark) {
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-        border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.06)
-              : Colors.black.withValues(alpha: 0.04),
-          width: 1,
+          ],
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              _buildIconBox(
-                18.0,
-                AppColorTokens.of(context).brand.withValues(alpha: 0.15),
-                Icon(
-                  Icons.account_balance_wallet_outlined,
-                  size: 10.0,
-                  color: AppColorTokens.of(context).brand,
-                ),
-              ),
-              SizedBox(width: AppSpacing.space2),
-              Expanded(
-                child: Text(
-                  S.of(context).g_key_29,
-                  style: AppTypography.caption.copyWith(
-                    color: AppColorTokens.of(context).textSubtitle,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: AppSpacing.space4),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Flexible(
-                child: Text(
-                  mpValue.depositsEnable ?? false
-                      ? '${mpValue.balanceInBeacon}'
-                      : mpValue.walletNBalance.toStringAsFixed(2),
-                  style: AppTypography.body.copyWith(
-                    color: AppColorTokens.of(context).textPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              Text(
-                CoinType.N.name,
-                style: AppTypography.caption.copyWith(
-                  color: AppColorTokens.of(context).textPrimary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildIconBox(double size, Color bgColor, Widget icon) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(color: bgColor, borderRadius: AppRadius.brSm),
-      child: icon,
     );
   }
 }

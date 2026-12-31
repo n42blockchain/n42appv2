@@ -13,12 +13,20 @@ void main() {
   Future<S> mount(
     WidgetTester tester, {
     required ValueChanged<BatchOperation> onAdd,
+    int? decimals = 6,
   }) async {
     tester.view.physicalSize = const Size(430, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      wrapForTest(Scaffold(body: AddOperationSheet(onAdd: onAdd))),
+      wrapForTest(
+        Scaffold(
+          body: AddOperationSheet(
+            onAdd: onAdd,
+            loadDecimals: (_) async => decimals,
+          ),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
@@ -79,7 +87,52 @@ void main() {
     expect(added?.type, BatchOperationType.transfer);
     expect(added?.tokenSymbol, 'USDT');
     expect(added?.tokenAddress, _token);
-    expect(added?.amount, BigInt.from(1500000000000000000));
+    // USDT has 6 decimals here; 18 would send a trillion times too much.
+    expect(added?.amount, BigInt.from(1500000));
+    expect(added?.decimals, 6);
     expect(tester.takeException(), isNull);
   });
+
+  for (final (name, decimals, amount) in [
+    ('unreadable decimals', null, '1.5'),
+    ('more fraction digits than the token has', 6, '1.1234567'),
+  ]) {
+    testWidgets('$name: the token transfer is refused', (tester) async {
+      BatchOperation? added;
+      final l10n = await mount(
+        tester,
+        onAdd: (operation) => added = operation,
+        decimals: decimals,
+      );
+      await tester.enterText(find.byType(TextField).first, _recipient);
+      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('USDT').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).at(1), _token);
+      await tester.enterText(find.byType(TextField).last, amount);
+      await tester.tap(find.text(l10n.g_key_159));
+      await tester.pumpAndSettle();
+
+      expect(added, isNull);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final (text, wei) in [
+    ('0.0000001', '100000000000'),
+    ('123456789.123456789123456789', '123456789123456789123456789'),
+  ]) {
+    testWidgets('native amount $text is converted exactly', (tester) async {
+      BatchOperation? added;
+      final l10n = await mount(tester, onAdd: (operation) => added = operation);
+      await tester.enterText(find.byType(TextField).first, _recipient);
+      await tester.enterText(find.byType(TextField).last, text);
+      await tester.tap(find.text(l10n.g_key_159));
+      await tester.pumpAndSettle();
+
+      expect(added?.amount, BigInt.parse(wei));
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

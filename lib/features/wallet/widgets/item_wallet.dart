@@ -1,5 +1,6 @@
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
-import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/wallet/utils/validation/address_validator.dart';
+import 'package:n42_wallet/features/wallet/widgets/wallet_flow_widgets.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:flutter/material.dart';
 
@@ -18,84 +19,27 @@ class ItemWallet extends StatelessWidget {
     super.key,
   });
 
-  Widget _buildImage() {
-    if (coinType == CoinType.N.name) {
-      return Image.asset(
-        'assets/img/ast.png',
-        width: 26.0,
-        height: 26.0,
-        fit: BoxFit.cover,
-      );
-    }
-    return ImageNetWork(
-      imageUrl: iconPath,
-      width: 26.0,
-      height: 26.0,
-      placeholder: "assets/img/list_default.png",
-    );
-  }
-
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space2,
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: AppRadius.brSm,
-          child: Ink(
-            decoration: BoxDecoration(
-              color: AppColorTokens.of(context).bgSurface,
-              borderRadius: AppRadius.brSm,
-            ),
-            padding: EdgeInsets.symmetric(
-              vertical: AppSpacing.space6,
-              horizontal: AppSpacing.space8,
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildImage(),
-                SizedBox(width: AppSpacing.space6),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        coinType,
-                        style: AppTypography.body.copyWith(
-                          color: AppColorTokens.of(context).textSubtitle,
-                        ),
-                      ),
-                      SizedBox(height: AppSpacing.space2),
-                      Text(
-                        coinAddress,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.body.copyWith(
-                          color: AppColorTokens.of(context).textPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(width: AppSpacing.space6),
-                Icon(
-                  Icons.arrow_forward_ios_sharp,
-                  size: 20,
-                  color: AppColorTokens.of(context).textPrimary,
-                ),
-              ],
-            ),
+  Widget build(BuildContext context) => WalletRow(
+    leading: coinType == CoinType.N.name
+        ? Image.asset(
+            'assets/img/ast.png',
+            width: 36,
+            height: 36,
+            cacheWidth: 108,
+          )
+        : ImageNetWork(
+            imageUrl: iconPath,
+            width: 36,
+            height: 36,
+            placeholder: 'assets/img/list_default.png',
           ),
-        ),
-      ),
-    );
-  }
+    title: fullName.isEmpty ? coinType : fullName,
+    // Both ends stay visible; the full address is on the next page.
+    subtitle: coinAddress.isEmpty
+        ? '—'
+        : AddressValidator.getAddressPreview(coinAddress),
+    value: coinType,
+    onTap: onTap,
+  );
 }

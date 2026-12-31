@@ -5,6 +5,7 @@
 
 import 'dart:async';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,10 +15,13 @@ import 'package:n42_wallet/core/market/crypto_news_service.dart';
 import 'package:n42_wallet/core/market/fear_greed_service.dart';
 import 'package:n42_wallet/core/storage/sp_util.dart';
 import 'package:n42_wallet/features/widgets/app_home_top_bar.dart';
+import 'package:n42_wallet/features/wallet/widgets/transaction_rows_skeleton.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/api/market_api.dart';
 import 'package:n42_wallet/features/wallet/api/market_api_payload_utils.dart';
 import 'package:n42_wallet/features/wallet/pages/market/market_coin_info.dart';
+import 'package:n42_wallet/features/wallet/pages/market/market_coin_info_helpers.dart'
+    show fmtPct;
 import 'package:n42_wallet/features/wallet/pages/market/market_price_format_utils.dart';
 import 'package:n42_wallet/features/wallet/pages/market/price_alert_sheet.dart';
 import 'package:n42_wallet/features/wallet/services/coin_price_alert_service.dart';
@@ -97,8 +101,6 @@ class _MarketPageState extends ConsumerState<MarketPage>
   Map<String, CoinPriceAlertConfig> _priceAlerts = {};
   int _alertsGeneration = 0;
 
-  // Price alert polling timer
-
   // Fear & Greed
   FearGreedData? _fearGreed;
 
@@ -111,7 +113,6 @@ class _MarketPageState extends ConsumerState<MarketPage>
   void initState() {
     super.initState();
     _tabController = TabController(length: 4, vsync: this);
-    _tabController.addListener(_onTabChanged);
     if (!widget._loadInitialData) return;
     _loadTrending();
     _loadWatchlist();
@@ -126,15 +127,10 @@ class _MarketPageState extends ConsumerState<MarketPage>
 
   @override
   void dispose() {
-    _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
     _searchCtrl.dispose();
     _debounce?.cancel();
     super.dispose();
-  }
-
-  void _onTabChanged() {
-    setState(() {});
   }
 
   // ─── Fear & Greed + News loaders ────────────────────────────────────────
@@ -207,20 +203,6 @@ class _MarketPageState extends ConsumerState<MarketPage>
     );
     if (changed == true) await _loadAlerts();
   }
-
-  /// Parse a numeric price from a dynamic value (num or String).
-  double _parsePrice(dynamic v) =>
-      (v is num) ? v.toDouble() : double.tryParse(v?.toString() ?? '') ?? 0.0;
-
-  /// Parse the price from a trending coin's nested data structure.
-  double _parseTrendingPrice(Map<String, dynamic> coin) =>
-      double.tryParse(
-        (coin['data']?['price'] ?? '')
-            .toString()
-            .replaceAll(r'$', '')
-            .replaceAll(',', ''),
-      ) ??
-      0.0;
 
   // ─── Data loaders ───────────────────────────────────────────────────────────
 
@@ -316,6 +298,7 @@ class _MarketPageState extends ConsumerState<MarketPage>
         return;
       }
       setState(() => _searchLoading = true);
+      final finish = LocalAnalytics.instance.start(ProductMetric.marketSearch);
       try {
         final injectedSearch = widget.searchLoader;
         final result = injectedSearch != null
@@ -329,6 +312,9 @@ class _MarketPageState extends ConsumerState<MarketPage>
               activeQuery: _activeSearchQuery,
             )) {
           setState(() {
+            finish(
+              result.isEmpty ? ProductResult.empty : ProductResult.success,
+            );
             _searchResults = result;
             _searchLoading = false;
             _searchError = null;
@@ -345,9 +331,12 @@ class _MarketPageState extends ConsumerState<MarketPage>
             )) {
           setState(() {
             _searchLoading = false;
+            finish(ProductResult.failed);
             _searchError = e.toString();
           });
         }
+      } finally {
+        finish(ProductResult.cancelled);
       }
     });
   }
@@ -384,7 +373,6 @@ class _MarketPageState extends ConsumerState<MarketPage>
       AppLogger.w('MarketPage', 'failed to load watchlist: $e');
       if (!mounted || requestId != _watchlistGeneration) return;
       setState(() {
-        _watchlistCoins = [];
         _watchlistLoading = false;
         _watchlistError = e.toString();
       });
@@ -401,10 +389,10 @@ class _MarketPageState extends ConsumerState<MarketPage>
       updated.add(lower);
     }
     final normalized = normalizeMarketWatchlistSymbols(updated);
-    await SPUtil().saveMarketWatchlist(normalized);
-    if (!mounted) return;
+    // Shown before it is stored: a second tap must build on this change.
     setState(() => _watchlistSymbols = normalized);
-    await _loadWatchlist();
+    await SPUtil().saveMarketWatchlist(normalized);
+    if (mounted) await _loadWatchlist();
   }
 
   // ─── Navigation ─────────────────────────────────────────────────────────────
@@ -437,31 +425,24 @@ class _MarketPageState extends ConsumerState<MarketPage>
         'coin': (coin['symbol'] ?? '').toString().toLowerCase(),
         'name': coin['name'] ?? '',
         'image': coin['large'] ?? coin['thumb'] ?? '',
-        'price': _parseTrendingPrice(coin),
-        'price_change_per_24h': _parseTrendingPct(coin),
+        'price': source.priceOf(coin),
+        'price_change_per_24h': source.changeOf(coin),
       },
       _CoinSource.search => {
         'coin_gecko_id': coin['id'] ?? '',
         'coin': (coin['symbol'] ?? '').toString().toLowerCase(),
         'name': coin['name'] ?? '',
         'image': coin['large'] ?? coin['thumb'] ?? '',
-        'price': 0.0,
-        'price_change_per_24h': 0.0,
       },
       _CoinSource.watchlist => {
         'coin_gecko_id': coin['coin_gecko_id'] ?? '',
         'coin': coin['coin'] ?? '',
         'name': coin['name'] ?? '',
         'image': coin['image'] ?? '',
-        'price': _parsePrice(coin['price']),
-        'price_change_per_24h': _parsePrice(coin['price_change_per_24h']),
+        'price': source.priceOf(coin),
+        'price_change_per_24h': source.changeOf(coin),
       },
     };
-  }
-
-  double _parseTrendingPct(Map<String, dynamic> coin) {
-    final pct = coin['data']?['price_change_percentage_24h']?['usd'] ?? 0.0;
-    return pct is num ? pct.toDouble() : 0.0;
   }
 
   String? _trendingUpdatedLabel() => _updatedLabelFor(_trendingUpdatedAt);
@@ -493,6 +474,7 @@ class _MarketPageState extends ConsumerState<MarketPage>
               controller: _tabController,
               children: [
                 _TrendingTab(
+                  fearGreed: _fearGreed,
                   coins: _trending,
                   loading: _trendingLoading,
                   error: _trendingError,
@@ -513,14 +495,14 @@ class _MarketPageState extends ConsumerState<MarketPage>
                           c['coin_gecko_id']?.toString() ?? '',
                           (c['coin'] ?? '').toString().toLowerCase(),
                           c['name']?.toString() ?? '',
-                          _parsePrice(c['price']),
+                          _CoinSource.watchlist.priceOf(c) ?? 0,
                         )
                       : _openAlertSheet(
                           ctx,
                           c['id']?.toString() ?? '',
                           (c['symbol'] ?? '').toString().toLowerCase(),
                           c['name']?.toString() ?? '',
-                          _parseTrendingPrice(c),
+                          _CoinSource.trending.priceOf(c) ?? 0,
                         ),
                   onRefresh: _loadTrending,
                 ),
@@ -544,7 +526,13 @@ class _MarketPageState extends ConsumerState<MarketPage>
                   ),
                 ),
                 _WatchlistTab(
-                  coins: _watchlistCoins,
+                  coins: _watchlistCoins
+                      .where(
+                        (c) => _watchlistSymbols.contains(
+                          (c['coin'] ?? '').toString().toLowerCase(),
+                        ),
+                      )
+                      .toList(),
                   symbols: _watchlistSymbols,
                   loading: _watchlistLoading,
                   error: _watchlistError,
@@ -557,7 +545,7 @@ class _MarketPageState extends ConsumerState<MarketPage>
                     c['coin_gecko_id']?.toString() ?? '',
                     (c['coin'] ?? '').toString().toLowerCase(),
                     c['name']?.toString() ?? '',
-                    _parsePrice(c['price']),
+                    _CoinSource.watchlist.priceOf(c) ?? 0,
                   ),
                   onRefresh: _loadWatchlist,
                 ),
@@ -576,7 +564,6 @@ class _MarketPageState extends ConsumerState<MarketPage>
   }
 
   Widget _buildHeader(BuildContext context) {
-    final tokens = AppColorTokens.of(context);
     final tabLabels = [
       S.of(context).g_market_trending,
       S.of(context).g_market_search,
@@ -598,7 +585,9 @@ class _MarketPageState extends ConsumerState<MarketPage>
             fit: BoxFit.scaleDown,
             child: Text(
               S.of(context).g_home_market,
-              style: AppTypography.headline.copyWith(color: tokens.textPrimary),
+              style: AppTypography.headline.copyWith(
+                color: AppColorTokens.of(context).textPrimary,
+              ),
             ),
           ),
           onLeftImageClick: () {
@@ -606,76 +595,25 @@ class _MarketPageState extends ConsumerState<MarketPage>
           },
           onLeftImageUri: "assets/img/menu.png",
         ),
-        if (_fearGreed != null)
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.space8,
-              AppSpacing.space4,
-              AppSpacing.space8,
-              0,
-            ),
-            child: _FearGreedStrip(data: _fearGreed!),
-          ),
         Padding(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.space8,
-            AppSpacing.space4,
-            AppSpacing.space8,
-            AppSpacing.space2,
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.space8,
+            vertical: AppSpacing.space4,
           ),
-          child: SegmentedButton<int>(
-            showSelectedIcon: false,
-            segments: List<ButtonSegment<int>>.generate(4, (i) {
-              final selected = i == _tabController.index;
-              return ButtonSegment<int>(
-                value: i,
-                label: Text(
-                  tabLabels[i],
-                  key: ValueKey<String>(tabKeys[i]),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.caption.copyWith(
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+          child: AnimatedBuilder(
+            animation: _tabController,
+            builder: (context, _) => Wrap(
+              spacing: AppSpacing.space4,
+              runSpacing: AppSpacing.space4,
+              children: [
+                for (var i = 0; i < tabLabels.length; i++)
+                  AppFilterChip(
+                    key: ValueKey<String>(tabKeys[i]),
+                    label: tabLabels[i],
+                    selected: i == _tabController.index,
+                    onSelected: (_) => _tabController.animateTo(i),
                   ),
-                ),
-              );
-            }),
-            selected: {_tabController.index},
-            onSelectionChanged: (values) {
-              if (values.isEmpty) return;
-              final next = values.first;
-              if (next != _tabController.index) {
-                _tabController.animateTo(next);
-              }
-            },
-            style: ButtonStyle(
-              visualDensity: VisualDensity.compact,
-              tapTargetSize: MaterialTapTargetSize.padded,
-              padding: WidgetStateProperty.all(
-                EdgeInsets.symmetric(
-                  horizontal: AppSpacing.space2,
-                  vertical: AppSpacing.space4,
-                ),
-              ),
-              backgroundColor: WidgetStateProperty.resolveWith((states) {
-                return states.contains(WidgetState.selected)
-                    ? tokens.brandFill
-                    : tokens.bgSurface;
-              }),
-              foregroundColor: WidgetStateProperty.resolveWith((states) {
-                return states.contains(WidgetState.selected)
-                    ? tokens.onBrandFill
-                    : tokens.textSubtitle;
-              }),
-              // V3: no outline; fill color separates the selected tab.
-              side: WidgetStateProperty.all(BorderSide.none),
-              shape: WidgetStateProperty.all(
-                RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-              ),
-              overlayColor: WidgetStateProperty.all(
-                tokens.brand.withValues(alpha: 0.08),
-              ),
+              ],
             ),
           ),
         ),
@@ -686,4 +624,33 @@ class _MarketPageState extends ConsumerState<MarketPage>
 
 // ─── Source enum ─────────────────────────────────────────────────────────────
 
-enum _CoinSource { trending, search, watchlist }
+enum _CoinSource {
+  trending,
+  search,
+  watchlist;
+
+  /// Null when this source does not know the price.
+  double? priceOf(Map<String, dynamic> coin) {
+    final value = switch (this) {
+      trending => _number(
+        coin['data']?['price']
+            ?.toString()
+            .replaceAll(r'$', '')
+            .replaceAll(',', ''),
+      ),
+      search => null,
+      watchlist => _number(coin['price']),
+    };
+    return value != null && value > 0 ? value : null;
+  }
+
+  /// 24h change in percent, null when unknown.
+  double? changeOf(Map<String, dynamic> coin) => switch (this) {
+    trending => _number(coin['data']?['price_change_percentage_24h']?['usd']),
+    search => null,
+    watchlist => _number(coin['price_change_per_24h']),
+  };
+
+  static double? _number(dynamic v) =>
+      v is num ? v.toDouble() : double.tryParse(v?.toString() ?? '');
+}

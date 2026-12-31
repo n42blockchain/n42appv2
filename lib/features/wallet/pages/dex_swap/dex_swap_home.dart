@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart'
     show currentUserProvider;
 import 'package:n42_wallet/features/wallet/pages/dex_swap/dex_execution_guard.dart';
@@ -15,6 +16,8 @@ import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
 import 'package:n42_wallet/features/wallet/api/dex_swap_api.dart';
+import 'package:n42_wallet/features/wallet/api/dex_session.dart';
+import 'package:n42_wallet/features/wallet/n42_wallet_bridge.dart';
 import 'package:n42_wallet/features/wallet/api/market_api.dart';
 import 'package:n42_wallet/features/wallet/api/sender/chain_sender.dart';
 import 'package:n42_wallet/features/wallet/api/sender/sender_factory.dart';
@@ -45,8 +48,9 @@ import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
 class DexSwapHome extends ConsumerStatefulWidget {
-  const DexSwapHome({super.key, this.api, this.senderForChain});
+  const DexSwapHome({super.key, this.api, this.senderForChain, this.marketApi});
   final DexSwapApi? api;
+  final MarketApi? marketApi;
   final ChainSender Function(String chain)? senderForChain;
 
   @override
@@ -55,6 +59,78 @@ class DexSwapHome extends ConsumerStatefulWidget {
 
 class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
   late final DexSwapApi _dexApi = widget.api ?? DexSwapApi();
+  DexSession? _session;
+  Object? _sessionOwner;
+  bool _loggingIn = false;
+  bool get _walletPair =>
+      widget.api == null &&
+      _chain == 'ETH' &&
+      !_useSmartAccount &&
+      DexSession.supports(_tokenIn?.address, _tokenOut?.address);
+  void _endSession() {
+    unawaited(_session?.close());
+    _session = null;
+    _sessionOwner = null;
+    _loggingIn = false;
+  }
+
+  Future<void> _login() async {
+    if (_loggingIn || !_walletPair || !_assertExecutableAccount()) return;
+    _endSession();
+    final session = DexSession(_userAddr);
+    _session = session;
+    _sessionOwner = _executionKey;
+    bool current() =>
+        mounted &&
+        identical(_session, session) &&
+        _sessionOwner == _executionKey &&
+        _walletPair;
+    setState(() => _loggingIn = true);
+    try {
+      await session.login((message) async {
+        if (!current()) return null;
+        final s = S.of(context);
+        final confirm = await showDialog<bool>(
+          context: context,
+          builder: (d) => AlertDialog(
+            title: Text(s.g_key_earn_dex_swap),
+            content: SingleChildScrollView(child: SelectableText(message)),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(d, false),
+                child: Text(s.g_key_79),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(d, true),
+                child: Text(s.g_key_msgsign_btn),
+              ),
+            ],
+          ),
+        );
+        if (confirm != true || !current()) return null;
+        final bridge = N42WalletBridge();
+        bool matches() =>
+            current() &&
+            bridge.walletAddress?.toLowerCase() == session.wallet.toLowerCase();
+        if (!matches()) throw StateError('wallet changed');
+        final signature = await bridge.signMessage(message);
+        if (!matches() || signature == null) {
+          throw StateError('signing unavailable');
+        }
+        return signature;
+      });
+      if (current() && session.active) _tryFetchQuote();
+    } catch (_) {
+      if (current()) {
+        setState(() => _errorMsg = S.of(context).g_ui3_idhub_sign_failed);
+      }
+    } finally {
+      if (mounted && identical(_session, session)) {
+        setState(() => _loggingIn = false);
+      }
+    }
+  }
+
   ChainSender _sender(String chain) =>
       widget.senderForChain?.call(chain) ??
       SenderFactory.instance.getSender(chain);
@@ -71,7 +147,8 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
   // ── Quote state ───────────────────────────────────────────────────────────
   DexQuoteModel? _quote;
   Load _quoteLoad = Load.finish;
-  int _quoteSecsLeft = 0;
+  // Ticks every second; a notifier keeps the rest of the page from rebuilding.
+  final ValueNotifier<int> _quoteSecsLeft = ValueNotifier(0);
   DateTime? _quoteExpiresAt;
 
   // ── Slippage (baked into quote calldata — must re-fetch on change) ────────
@@ -90,11 +167,15 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
   Load _swapLoad = Load.finish;
   String _errorMsg = '';
 
+  /// The last error came from fetching a quote, so asking again is safe.
+  bool _quoteFailed = false;
+
   // ── Price chart state ─────────────────────────────────────────────────────
   bool _showChart = false;
   List<double> _chartPrices = [];
   bool _chartLoading = false;
   int _chartPeriodDays = 1;
+  int _chartRequestId = 0;
 
   // ── Mode: Market swap vs Limit order ────────────────────────────────────────
   bool _isLimitMode = false;
@@ -159,8 +240,10 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
 
   @override
   void dispose() {
+    _endSession();
     _debounce?.cancel();
     _expiryTicker?.cancel();
+    _quoteSecsLeft.dispose();
     _amountCtrl.dispose();
     super.dispose();
   }
@@ -192,8 +275,9 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
       _quoteLoad = Load.finish;
       _needsApproval = false;
       _errorMsg = '';
-      _quoteSecsLeft = 0;
+      _quoteFailed = false;
     });
+    _quoteSecsLeft.value = 0;
   }
 
   // ── Chain / amount change ─────────────────────────────────────────────────
@@ -210,14 +294,15 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
   }
 
   void _onChainChanged(String chain) {
+    _endSession();
     _clearQuote();
     setState(() {
       _chain = chain;
       _tokenIn = null;
       _tokenOut = null;
-      _chartPrices = [];
       _useSmartAccount = false;
     });
+    if (_showChart) _fetchPriceChart();
     _amountCtrl.clear();
   }
 
@@ -247,23 +332,28 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
   /// Fetch price history for [_tokenIn] from CoinGecko.
   /// Silently clears chart if the token is unknown or the request fails.
   Future<void> _fetchPriceChart() async {
+    final requestId = ++_chartRequestId;
     final geckoId = kDexSymbolToGeckoId[_tokenIn?.symbol.toUpperCase()];
-    if (geckoId == null) {
-      setState(() => _chartPrices = []);
-      return;
-    }
-    setState(() => _chartLoading = true);
+    setState(() {
+      _chartPrices = [];
+      _chartLoading = geckoId != null;
+    });
+    if (geckoId == null) return;
+    List<double> prices;
     try {
-      final data = await MarketApi().getMarketChart(
+      final data = await (widget.marketApi ?? MarketApi()).getMarketChart(
         geckoId,
         days: _chartPeriodDays,
       );
-      if (mounted) setState(() => _chartPrices = data['prices'] ?? []);
+      prices = data['prices'] ?? [];
     } catch (_) {
-      if (mounted) setState(() => _chartPrices = []);
-    } finally {
-      if (mounted) setState(() => _chartLoading = false);
+      prices = [];
     }
+    if (!mounted || requestId != _chartRequestId) return;
+    setState(() {
+      _chartPrices = prices;
+      _chartLoading = false;
+    });
   }
 
   // ── Quote fetching ────────────────────────────────────────────────────────
@@ -285,6 +375,22 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
       setState(() => _errorMsg = S.of(context).g_dex_execution_invalid);
       return;
     }
+    if (_walletPair &&
+        (_session?.active != true || _sessionOwner != _executionKey)) {
+      return;
+    }
+    if (_walletPair &&
+        (_slippageBps > 100 ||
+            !DexSession.validUnits(_tokenIn!.address, _tokenIn!.decimals) ||
+            !DexSession.validUnits(_tokenOut!.address, _tokenOut!.decimals))) {
+      final s = S.of(context);
+      setState(
+        () => _errorMsg = _slippageBps > 100
+            ? '${s.g_key_dex_slippage_label} ≤ 1%'
+            : s.g_dex_execution_invalid,
+      );
+      return;
+    }
     final BigInt amountWei = dexToWei(amountHuman, _tokenIn!.decimals);
     if (amountWei == BigInt.zero) return;
 
@@ -297,7 +403,10 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
     );
     setState(() => _quoteLoad = Load.loading);
 
-    final MessageModel res = await _dexApi.getQuote(
+    final finish = LocalAnalytics.instance.start(ProductMetric.swapQuote);
+    final api = _walletPair ? _session! : _dexApi;
+    final MessageModel res = await api.getQuote(
+      uuid: ref.read(currentUserProvider)?.uuid,
       chain: _chain,
       tokenIn: _tokenIn!.address,
       tokenOut: _tokenOut!.address,
@@ -308,12 +417,15 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
     if (!mounted ||
         requestId != _quoteRequestId ||
         accountKey != _executionKey) {
+      finish(ProductResult.cancelled);
       return;
     }
 
     if (res.error) {
+      finish(ProductResult.failed);
       setState(() {
         _quoteLoad = Load.finish;
+        _quoteFailed = true;
         _errorMsg =
             res.data?.toString() ?? S.of(context).g_key_dex_quote_failed;
       });
@@ -341,8 +453,10 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
         amountIn: amountWei,
       );
     } catch (_) {
+      finish(ProductResult.failed);
       setState(() {
         _quoteLoad = Load.finish;
+        _quoteFailed = true;
         _errorMsg = S.of(context).g_key_dex_quote_failed;
       });
       return;
@@ -353,6 +467,7 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
     if (!mounted ||
         requestId != _quoteRequestId ||
         accountKey != _executionKey) {
+      finish(ProductResult.cancelled);
       return;
     }
 
@@ -362,8 +477,13 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
       _quoteAccountKey = accountKey;
       _quoteExpiresAt = expiresAt;
       _needsApproval = needsApprove;
-      _quoteSecsLeft = kDexQuoteTtlSeconds;
     });
+    finish(
+      DateTime.now().isBefore(expiresAt)
+          ? ProductResult.success
+          : ProductResult.unknown,
+    );
+    _quoteSecsLeft.value = kDexQuoteTtlSeconds;
     _startExpiryTimer(amountHuman);
   }
 
@@ -376,18 +496,27 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
         _expiryTicker?.cancel();
         return;
       }
-      setState(
-        () => _quoteSecsLeft =
-            (_quoteExpiresAt?.difference(DateTime.now()).inSeconds ?? 0).clamp(
-              0,
-              kDexQuoteTtlSeconds,
-            ),
-      );
-      if (_quoteSecsLeft <= 0) {
+      _quoteSecsLeft.value =
+          (_quoteExpiresAt?.difference(DateTime.now()).inSeconds ?? 0).clamp(
+            0,
+            kDexQuoteTtlSeconds,
+          );
+      // Covered or in the background: keep the expired quote (it can no longer
+      // be executed) and refresh once the page is visible again.
+      if (_quoteSecsLeft.value <= 0 && _isVisible) {
         _expiryTicker?.cancel();
         _fetchQuote(amountHuman);
       }
     });
+  }
+
+  @visibleForTesting
+  void expireQuoteForTesting() => _quoteExpiresAt = DateTime.now();
+
+  bool get _isVisible {
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    return (ModalRoute.of(context)?.isCurrent ?? true) &&
+        (lifecycle == null || lifecycle == AppLifecycleState.resumed);
   }
 
   // ── ERC-20 approval check ─────────────────────────────────────────────────
@@ -620,13 +749,15 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
         !_assertExecutableAccount()) {
       return;
     }
+    final finish = LocalAnalytics.instance.start(ProductMetric.swap);
     try {
-      await _swap(confirmedQuote);
+      await _swap(confirmedQuote, finish);
     } catch (e) {
       if (mounted) {
         setState(() => _errorMsg = S.of(context).g_dex_execution_invalid);
       }
     } finally {
+      finish(ProductResult.unknown);
       if (mounted) {
         setState(() => _swapLoad = Load.finish);
         if (_quote != null) _startExpiryTimer(_amountCtrl.text.trim());
@@ -634,7 +765,10 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
     }
   }
 
-  Future<void> _swap(DexQuoteModel confirmedQuote) async {
+  Future<void> _swap(
+    DexQuoteModel confirmedQuote,
+    CompleteMetric finish,
+  ) async {
     if (!mounted || _swapLoad == Load.loading || _approveLoad == Load.loading) {
       return;
     }
@@ -672,6 +806,23 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
       _errorMsg = '';
     });
 
+    final session = _walletPair ? _session : null;
+    if (_walletPair) {
+      final ready =
+          session != null &&
+          _sessionOwner == executionKey &&
+          await session.preflight(q.orderId);
+      if (!mounted) return;
+      if (!ready || !_isCurrentQuote(q) || !identical(session, _session)) {
+        _clearQuote();
+        setState(() {
+          _swapLoad = Load.finish;
+          _quoteFailed = true;
+          _errorMsg = S.of(context).g_audit_quote_changed;
+        });
+        return;
+      }
+    }
     String txHash;
 
     // Smart account path: attach the verified native value to the call.
@@ -728,6 +879,8 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
       }
       txHash = swapResult.txHash ?? '';
     }
+    // A hash acknowledges submission, not execution or settlement.
+    if (txHash.isNotEmpty) finish(ProductResult.pending);
     // A broadcast quote must never become executable again if recording fails.
     if (mounted && identical(_quote, q)) {
       _clearQuote();
@@ -741,7 +894,11 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
     }
     var recorded = false;
     try {
-      final result = await _dexApi.commit(executionUserId, q.orderId, txHash);
+      final result = await (session ?? _dexApi).commit(
+        executionUserId,
+        q.orderId,
+        txHash,
+      );
       recorded = !result.error;
     } catch (_) {
       // The broadcast succeeded; a history-service error must not invite resend.
@@ -799,10 +956,7 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
     if (!mounted) return;
     if (result != null) {
       _clearQuote();
-      setState(() {
-        _tokenIn = result;
-        _chartPrices = [];
-      });
+      setState(() => _tokenIn = result);
       _onAmountChanged();
       if (_showChart) _fetchPriceChart();
     }
@@ -827,6 +981,7 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
       _tokenOut = tmp;
     });
     _onAmountChanged();
+    if (_showChart) _fetchPriceChart();
   }
 
   // ── Address display ───────────────────────────────────────────────────────
@@ -854,9 +1009,8 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
   /// (real, interactive) direction-flip button centred on it.
   Widget _buildExchangeCard(BuildContext context) {
     final s = S.of(context);
-    final c = AppColorTokens.of(context);
     return AppCard(
-      padding: EdgeInsets.all(AppSpacing.space6),
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -867,31 +1021,7 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
             onTokenTap: _selectTokenIn,
             embedded: true,
           ),
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Divider(
-                    height: 1,
-                    color: c.brandSubtle,
-                    thickness: 0.5,
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-                  child: DexSwapArrow(onTap: _swapTokenDirection),
-                ),
-                Expanded(
-                  child: Divider(
-                    height: 1,
-                    color: c.brandSubtle,
-                    thickness: 0.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          DexDirectionDivider(onTap: _swapTokenDirection),
           DexTokenCard(
             label: s.g_swap_key_4,
             token: _tokenOut,
@@ -911,7 +1041,6 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
     final colors = AppColorTokens.of(context);
     return SizedBox(
       width: double.infinity,
-      height: AppTouch.target,
       child: SegmentedButton<bool>(
         showSelectedIcon: false,
         segments: [
@@ -923,32 +1052,37 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
           if (values.isEmpty) return;
           final newMode = values.first;
           if (newMode == _isLimitMode) return;
+          _debounce?.cancel();
           _clearQuote();
           setState(() => _isLimitMode = newMode);
+          // The typed amount is still there when the market form returns.
+          if (!newMode) _tryFetchQuote();
         },
         style: ButtonStyle(
           visualDensity: VisualDensity.compact,
-          // SegmentedButton ignores `minimumSize`: each segment is sized by
-          // its internal TextButton. With `shrinkWrap` inside a fixed-height
-          // SizedBox the border was drawn taller than the segment background,
-          // leaving a visible grey strip at the bottom. `padded` insets the
-          // border to the real segment height so the background fills it.
+          // `padded` keeps each segment at the full touch height.
           tapTargetSize: MaterialTapTargetSize.padded,
-          backgroundColor: WidgetStateProperty.resolveWith((states) {
-            return states.contains(WidgetState.selected)
-                ? colors.brandFill
-                : colors.bgSurface;
-          }),
-          foregroundColor: WidgetStateProperty.resolveWith((states) {
-            return states.contains(WidgetState.selected)
-                ? colors.onBrandFill
-                : colors.textSubtitle;
-          }),
-          // V3: no outline. Selected/unselected are separated by fill color
-          // (brandFill vs bgSurface), not by a stroke.
+          // Tint, not fill: the only filled accent on the page is the action.
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? colors.brandSubtle
+                : colors.disabledBg,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? colors.brandOnTint
+                : colors.textSecondary,
+          ),
+          textStyle: WidgetStateProperty.resolveWith(
+            (states) => AppTypography.subheadline.copyWith(
+              fontWeight: states.contains(WidgetState.selected)
+                  ? FontWeight.w600
+                  : FontWeight.w500,
+            ),
+          ),
           side: WidgetStateProperty.all(BorderSide.none),
           shape: WidgetStateProperty.all(
-            RoundedRectangleBorder(borderRadius: AppRadius.brMd),
+            RoundedRectangleBorder(borderRadius: AppRadius.brLg),
           ),
         ),
       ),
@@ -959,40 +1093,97 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
 
   Widget _buildSmartAccountToggle() {
     final c = AppColorTokens.of(context);
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space2),
-      child: Row(
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                S.of(context).g_dex_use_smart_account,
+                style: AppTypography.bodySm.copyWith(color: c.textPrimary),
+              ),
+              if (_useSmartAccount)
+                Text(
+                  S.of(context).g_dex_smart_account_fees,
+                  style: AppTypography.footnote.copyWith(
+                    color: c.textSecondary,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        SizedBox(width: AppSpacing.space4),
+        SizedBox(
+          // Was 28pt, which clipped the switch's 48pt touch target.
+          height: AppTouch.minTarget,
+          child: Switch.adaptive(
+            value: _useSmartAccount,
+            onChanged: _approveLoad == Load.loading || _swapLoad == Load.loading
+                ? null
+                : (v) {
+                    _clearQuote();
+                    _endSession();
+                    setState(() => _useSmartAccount = v);
+                    _tryFetchQuote();
+                  },
+            activeTrackColor: c.brandFill,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Slippage, fee account and paying address: set once, so below the amounts.
+  Widget _buildSettingsCard(S s) {
+    final c = AppColorTokens.of(context);
+    return AppCard(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space4,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(
-            Icons.local_gas_station_outlined,
-            size: 18,
-            color: _useSmartAccount ? c.success : c.textTertiary,
+          DexSlippageRow(
+            slippageOptions: _walletPair
+                ? const [10, 50, 100]
+                : _slippageOptions,
+            selectedBps: _slippageBps,
+            onChanged: _onSlippageChanged,
           ),
-          SizedBox(width: AppSpacing.space2),
-          Text(
-            S.of(context).g_dex_use_smart_account,
-            style: AppTypography.bodySm.copyWith(
-              fontWeight: FontWeight.w500,
-              color: _useSmartAccount ? c.success : c.textSubtitle,
+          if (_canUseSmartAccount) _buildSmartAccountToggle(),
+          if (_userAddr.isNotEmpty)
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    s.g_dex_spending_account,
+                    style: AppTypography.bodySm.copyWith(
+                      color: c.textSecondary,
+                    ),
+                  ),
+                ),
+                SizedBox(width: AppSpacing.space4),
+                Text(
+                  _shortAddress(_userAddr),
+                  style: AppTypography.bodySm.copyWith(
+                    color: c.textPrimary,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                AppTapArea(
+                  onTap: () => _copyAddress(_userAddr),
+                  tooltip: s.g_key_119,
+                  customBorder: const CircleBorder(),
+                  child: Icon(
+                    Icons.copy_outlined,
+                    size: 16,
+                    color: c.textSecondary,
+                  ),
+                ),
+              ],
             ),
-          ),
-          const Spacer(),
-          SizedBox(
-            // Was 28pt, which clipped the switch's 48pt touch target.
-            height: AppTouch.minTarget,
-            child: Switch.adaptive(
-              value: _useSmartAccount,
-              onChanged:
-                  _approveLoad == Load.loading || _swapLoad == Load.loading
-                  ? null
-                  : (v) {
-                      _clearQuote();
-                      setState(() => _useSmartAccount = v);
-                      _tryFetchQuote();
-                    },
-              activeTrackColor: c.success,
-            ),
-          ),
         ],
       ),
     );
@@ -1000,6 +1191,9 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
 
   void _accountChanged() {
     if (!mounted) return;
+    if (_sessionOwner != null && _sessionOwner != _executionKey) {
+      setState(_endSession);
+    }
     if (_requestAccountKey != null && _requestAccountKey != _executionKey) {
       _clearQuote();
       _tryFetchQuote();
@@ -1012,7 +1206,10 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
   Widget build(BuildContext context) {
     ref.listen(wapBridgeProvider, (_, _) => _accountChanged());
     ref.listen(currentUserProvider, (_, _) => _accountChanged());
-    ref.watch(wapBridgeProvider);
+    // Prices and balances also notify; only the paying account matters here.
+    ref.watch(
+      wapBridgeProvider.select((_) => (_userAddr, _canUseSmartAccount)),
+    );
     final s = S.of(context);
     return Scaffold(
       appBar: AppBarWidget(
@@ -1029,7 +1226,11 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
               MaterialPageRoute(
                 builder: (_) => _isLimitMode
                     ? DexLimitOrdersPage(api: _dexApi)
-                    : const DexSwapHistory(),
+                    : DexSwapHistory(
+                        api: _walletPair && _session?.active == true
+                            ? _session
+                            : null,
+                      ),
               ),
             ),
           ),
@@ -1064,10 +1265,9 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
                   : SingleChildScrollView(
                       padding: EdgeInsets.all(AppSpacing.space8),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           if (_showChart) ...[
-                            SizedBox(height: AppSpacing.space4),
                             DexPriceChart(
                               tokenInSymbol: _tokenIn?.symbol,
                               chartPrices: _chartPrices,
@@ -1078,88 +1278,45 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
                                 _fetchPriceChart();
                               },
                             ),
+                            SizedBox(height: AppSpacing.space6),
                           ],
-                          SizedBox(height: AppSpacing.space4),
-                          DexSlippageRow(
-                            slippageOptions: _slippageOptions,
-                            selectedBps: _slippageBps,
-                            onChanged: _onSlippageChanged,
-                          ),
-                          if (_canUseSmartAccount) ...[
-                            SizedBox(height: AppSpacing.space4),
-                            _buildSmartAccountToggle(),
-                            if (_useSmartAccount)
-                              Text(
-                                s.g_dex_smart_account_fees,
-                                style: AppTypography.caption,
-                              ),
-                          ],
-                          if (_userAddr.isNotEmpty)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              child: Row(
-                                children: [
-                                  Text(
-                                    '${s.g_dex_spending_account}:',
-                                    style: AppTypography.caption.copyWith(
-                                      color: AppColorTokens.of(context)
-                                          .textSubtitle,
-                                    ),
-                                  ),
-                                  SizedBox(width: AppSpacing.space2),
-                                  Flexible(
-                                    child: Text(
-                                      _shortAddress(_userAddr),
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppTypography.caption.copyWith(
-                                        color: AppColorTokens.of(context)
-                                            .textPrimary,
-                                        fontFeatures: const [
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  AppTapArea(
-                                    onTap: () => _copyAddress(_userAddr),
-                                    tooltip: s.g_key_119,
-                                    customBorder: const CircleBorder(),
-                                    child: Padding(
-                                      padding: EdgeInsets.all(
-                                        AppSpacing.space2,
-                                      ),
-                                      child: Icon(
-                                        Icons.copy_outlined,
-                                        size: 14.0,
-                                        color: AppColorTokens.of(context).brand,
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                          _buildExchangeCard(context),
+                          if (_walletPair && _session?.active != true)
+                            FilledButton.icon(
+                              onPressed: _loggingIn ? null : _login,
+                              icon: const Icon(Icons.lock_outline),
+                              label: Text(
+                                '${s.g_ui3_idhub_sign_in} · WETH / USDC',
                               ),
                             ),
-                          SizedBox(height: AppSpacing.space6),
-                          _buildExchangeCard(context),
                           if (_errorMsg.isNotEmpty) ...[
-                            SizedBox(height: AppSpacing.space4),
-                            DexErrorBanner(message: _errorMsg),
+                            SizedBox(height: AppSpacing.space6),
+                            DexErrorBanner(
+                              message: _errorMsg,
+                              onRetry: _quoteFailed ? _tryFetchQuote : null,
+                            ),
                           ],
                           if (_quoteLoad == Load.loading) ...[
                             SizedBox(height: AppSpacing.space6),
-                            const Center(child: CircularProgressIndicator()),
+                            const DexQuoteSkeleton(),
                           ],
-                          if (_quote != null) ...[
+                          if (_quote case final quote?) ...[
                             SizedBox(height: AppSpacing.space6),
-                            DexQuoteCard(
-                              quote: _quote!,
-                              secsLeft: _quoteSecsLeft,
-                              needsApproval: _needsApproval,
-                              exactApprove: _exactApprove,
-                              tokenInSymbol: _tokenIn?.symbol ?? '',
-                              onExactApproveChanged: (exact) =>
-                                  setState(() => _exactApprove = exact),
+                            ValueListenableBuilder(
+                              valueListenable: _quoteSecsLeft,
+                              builder: (_, secsLeft, _) => DexQuoteCard(
+                                quote: quote,
+                                secsLeft: secsLeft,
+                                needsApproval: _needsApproval,
+                                exactApprove: _exactApprove,
+                                tokenInSymbol: _tokenIn?.symbol ?? '',
+                                onExactApproveChanged: (exact) =>
+                                    setState(() => _exactApprove = exact),
+                              ),
                             ),
                           ],
+                          SizedBox(height: AppSpacing.space6),
+                          _buildSettingsCard(s),
                         ],
                       ),
                     ),
@@ -1174,15 +1331,7 @@ class _DexSwapHomeState extends ConsumerState<DexSwapHome> {
                   AppSpacing.space8,
                   AppSpacing.space4,
                 ),
-                decoration: BoxDecoration(
-                  color: AppColorTokens.of(context).bgBase,
-                  border: Border(
-                    top: BorderSide(
-                      color: AppColorTokens.of(context).brandSubtle,
-                      width: 0.5,
-                    ),
-                  ),
-                ),
+                color: AppColorTokens.of(context).bgBase,
                 child: DexActionButtons(
                   quote: _quote,
                   needsApproval: _needsApproval,

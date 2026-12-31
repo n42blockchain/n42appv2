@@ -1996,10 +1996,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "सुरक्षित नसलेल्या कोणत्याही मेलबॉक्स, नोटपॅड, नेटवर्क डिस्क किंवा चॅट सॉफ्टवेअरमध्ये जतन करू नका.",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "कृपया नेटवर्क ट्रान्समिशन वापरा",
+      "हे नेटवर्कवरून पाठवू नका",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "कृपया ते नेटवर्क टूल्सद्वारे प्रसारित करण्याचे सुनिश्चित करा, एकदा हॅकर्सने ते प्राप्त केले की, यामुळे कधीही भरून न येणारे आर्थिक नुकसान होईल",
+      "हे नेटवर्क साधनांद्वारे कधीही पाठवू नका. हॅकर्सना मिळाल्यास नुकसान भरून काढता येणार नाही.",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage(
       "जतन करण्यासाठी साधने वापरा",
@@ -2073,13 +2073,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "नवीन डिव्हाइस कनेक्ट करा",
     ),
     "g_key_hw_connect_new_keystone": MessageLookupByLibrary.simpleMessage(
-      "कीस्टोन (QR) सह एअर-गॅप",
+      "Keystone कनेक्ट करा (QR)",
     ),
     "g_key_hw_connect_new_ledger": MessageLookupByLibrary.simpleMessage(
-      "लेजर कनेक्ट करा (ब्लूटूथ)",
+      "Ledger कनेक्ट करा (Bluetooth)",
     ),
     "g_key_hw_connect_new_trezor": MessageLookupByLibrary.simpleMessage(
-      "Trezor (USB) कनेक्ट करा",
+      "Trezor कनेक्ट करा (USB)",
     ),
     "g_key_hw_connected": MessageLookupByLibrary.simpleMessage("जोडलेले"),
     "g_key_hw_connecting": MessageLookupByLibrary.simpleMessage(
@@ -2093,7 +2093,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_hw_go_back": MessageLookupByLibrary.simpleMessage("परत जा"),
     "g_key_hw_import_failed": m24,
     "g_key_hw_keystone_connect_title": MessageLookupByLibrary.simpleMessage(
-      "कीस्टोन कनेक्ट करा",
+      "Keystone कनेक्ट करा",
     ),
     "g_key_hw_keystone_scan_request_hint": MessageLookupByLibrary.simpleMessage(
       "व्यवहारावर स्वाक्षरी करण्यासाठी हा QR कोड तुमच्या कीस्टोन डिव्हाइसने स्कॅन करा",
@@ -2103,7 +2103,7 @@ class MessageLookup extends MessageLookupByLibrary {
           "तुमचा कॅमेरा तुमच्या कीस्टोन डिव्हाइसवर प्रदर्शित होणाऱ्या QR कोडकडे निर्देशित करा",
         ),
     "g_key_hw_keystone_scan_response_title":
-        MessageLookupByLibrary.simpleMessage("कीस्टोन स्वाक्षरी स्कॅन करा"),
+        MessageLookupByLibrary.simpleMessage("Keystone स्वाक्षरी स्कॅन करा"),
     "g_key_hw_keystone_scan_xpub_hint": MessageLookupByLibrary.simpleMessage(
       "खाती आयात करण्यासाठी तुमच्या कीस्टोन डिव्हाइसवरून QR कोड स्कॅन करा",
     ),
@@ -2223,6 +2223,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "कोणतेही सक्रिय पाकीट नाही",
+    ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "ऑफ-चेन गुण",
     ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage("रेफरल"),
     "g_key_loyalty_rewards": MessageLookupByLibrary.simpleMessage("बक्षिसे"),

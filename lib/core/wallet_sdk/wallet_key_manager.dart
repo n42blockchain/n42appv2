@@ -257,8 +257,8 @@ class WalletKeyManager {
       );
       // Native returns address as either String or Map (iOS returns addressMap)
       final address = _extractPrimaryAddress(map['address']);
-      final pk = (map['privateKey'] as String?) ?? '';
-      if (address.isEmpty) {
+      final pk = _normalizedNonEmptyString(map['privateKey']);
+      if (address.isEmpty || pk.isEmpty) {
         throw WalletException(
           message: 'Invalid keystore or wrong passphrase',
           code: 'KEYSTORE_IMPORT_FAILED',

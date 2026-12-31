@@ -63,7 +63,9 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.text('Ethereum'), findsOneWidget);
     expect(find.text('BNB Chain'), findsOneWidget);
-    expect(find.text('...'), findsNWidgets(6));
+    // One state per card: no loading marker next to "Unavailable".
+    expect(find.text('...'), findsNothing);
+    expect(find.text('—'), findsNWidgets(6));
     expect(find.text(S.current.g_key_ens_unavailable), findsNWidgets(6));
   });
 
@@ -78,7 +80,9 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.text('Ethereum'), findsOneWidget);
     expect(find.text('BNB Chain'), findsOneWidget);
-    expect(find.text('...'), findsNWidgets(6));
+    // One state per card: no loading marker next to "Unavailable".
+    expect(find.text('...'), findsNothing);
+    expect(find.text('—'), findsNWidgets(6));
     expect(find.text(S.current.g_key_ens_unavailable), findsNWidgets(6));
   });
 }

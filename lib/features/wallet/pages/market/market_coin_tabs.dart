@@ -6,6 +6,7 @@
 part of 'market_page.dart';
 
 class _TrendingTab extends StatelessWidget {
+  final FearGreedData? fearGreed;
   final List<Map<String, dynamic>> coins;
   final bool loading;
   final String? error;
@@ -21,6 +22,7 @@ class _TrendingTab extends StatelessWidget {
   final Future<void> Function() onRefresh;
 
   const _TrendingTab({
+    required this.fearGreed,
     required this.coins,
     required this.loading,
     this.error,
@@ -36,13 +38,7 @@ class _TrendingTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (loading) {
-      return ListView.builder(
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: 6,
-        itemBuilder: (_, _) => const _CoinTileSkeleton(),
-      );
-    }
+    if (loading && coins.isEmpty) return const _RowsSkeleton();
     if (coins.isEmpty) {
       return _EmptyState(
         icon: Icons.trending_up_rounded,
@@ -58,30 +54,19 @@ class _TrendingTab extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: ListView.builder(
-        padding: EdgeInsets.only(bottom: 58.0),
-        itemCount: coins.length + (updatedLabel == null ? 0 : 1),
+        padding: EdgeInsets.only(bottom: AppSpacing.space16),
+        itemCount: coins.length + 1,
         itemBuilder: (_, i) {
-          if (updatedLabel != null && i == 0) {
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.space8,
-                AppSpacing.space4,
-                AppSpacing.space8,
-                AppSpacing.space2,
-              ),
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  updatedLabel!,
-                  style: AppTypography.captionSm.copyWith(
-                    color: AppColorTokens.of(context).textSecondary,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ),
+          if (i == 0) {
+            return _ListHeader(
+              updatedLabel: updatedLabel,
+              error: error,
+              child: fearGreed == null
+                  ? null
+                  : _FearGreedStrip(data: fearGreed!),
             );
           }
-          final coin = coins[updatedLabel == null ? i : i - 1];
+          final coin = coins[i - 1];
           final symbol = isFallback
               ? (coin['coin'] ?? '').toString().toLowerCase()
               : (coin['symbol'] ?? '').toString().toLowerCase();
@@ -134,6 +119,8 @@ class _SearchTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = AppColorTokens.of(context);
+
     return Column(
       children: [
         Padding(
@@ -143,11 +130,27 @@ class _SearchTab extends StatelessWidget {
             AppSpacing.space8,
             AppSpacing.space2,
           ),
-          child: AppSearchBar(
+          child: AppTextField(
             key: const ValueKey<String>('market_search_input'),
             controller: controller,
             onChanged: onChanged,
             hint: S.of(context).g_market_search_hint,
+            prefix: Icon(Icons.search, color: tokens.textSecondary, size: 20),
+            suffix: controller.text.isNotEmpty
+                ? AppTapArea(
+                    tooltip: MaterialLocalizations.of(context)
+                        .clearButtonTooltip,
+                    onTap: () {
+                      controller.clear();
+                      onChanged('');
+                    },
+                    child: Icon(
+                      Icons.clear,
+                      color: tokens.textSecondary,
+                      size: 20,
+                    ),
+                  )
+                : null,
           ),
         ),
         Expanded(child: _buildBody(context)),
@@ -157,11 +160,7 @@ class _SearchTab extends StatelessWidget {
 
   Widget _buildBody(BuildContext context) {
     if (loading) {
-      return ListView.builder(
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: 4,
-        itemBuilder: (_, _) => const _CoinTileSkeleton(),
-      );
+      return const _RowsSkeleton();
     }
     if (controller.text.trim().isEmpty) {
       return _EmptyState(
@@ -184,7 +183,7 @@ class _SearchTab extends StatelessWidget {
       );
     }
     return ListView.builder(
-      padding: EdgeInsets.only(bottom: 58.0),
+      padding: EdgeInsets.only(bottom: AppSpacing.space16),
       itemCount: results.length,
       itemBuilder: (_, i) {
         final coin = results[i];
@@ -233,13 +232,7 @@ class _WatchlistTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (loading) {
-      return ListView.builder(
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: 5,
-        itemBuilder: (_, _) => const _CoinTileSkeleton(),
-      );
-    }
+    if (loading && coins.isEmpty) return const _RowsSkeleton();
     if (error != null && coins.isEmpty) {
       return _EmptyState(
         icon: Icons.star_outline_rounded,
@@ -257,30 +250,13 @@ class _WatchlistTab extends StatelessWidget {
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: ListView.builder(
-        padding: EdgeInsets.only(bottom: 58.0),
-        itemCount: coins.length + (updatedLabel == null ? 0 : 1),
+        padding: EdgeInsets.only(bottom: AppSpacing.space16),
+        itemCount: coins.length + 1,
         itemBuilder: (_, i) {
-          if (updatedLabel != null && i == 0) {
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.space8,
-                AppSpacing.space4,
-                AppSpacing.space8,
-                AppSpacing.space2,
-              ),
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  updatedLabel!,
-                  style: AppTypography.captionSm.copyWith(
-                    color: AppColorTokens.of(context).textSecondary,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ),
-            );
+          if (i == 0) {
+            return _ListHeader(updatedLabel: updatedLabel, error: error);
           }
-          final coin = coins[updatedLabel == null ? i : i - 1];
+          final coin = coins[i - 1];
           final symbol = (coin['coin'] ?? '').toString().toLowerCase();
           final coinId = coin['coin_gecko_id']?.toString() ?? '';
           return _CoinTile(

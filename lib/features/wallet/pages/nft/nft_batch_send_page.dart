@@ -18,6 +18,7 @@ import 'package:n42_wallet/features/wallet/pages/nft/nft_batch_transfer_utils.da
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart'
     show getPathWithIndex;
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
 class NftBatchSendPage extends StatefulWidget {
@@ -180,53 +181,55 @@ class _NftBatchSendPageState extends State<NftBatchSendPage> {
     final tokens = AppColorTokens.of(context);
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_ui3_batch_nft_transfer),
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: AppSpacing.space6),
-                _buildAddressField(tokens),
-                SizedBox(height: AppSpacing.space4),
-                _buildProgress(tokens),
-                SizedBox(height: AppSpacing.space4),
-                Expanded(child: _buildList(tokens)),
-                SizedBox(height: AppSpacing.space4),
-                _buildPrimaryButton(),
-                SizedBox(height: AppSpacing.space6),
-              ],
+      bottomNavigationBar: PageActionBar(child: _buildPrimaryButton()),
+      body: Form(
+        key: _formKey,
+        child: Column(
+          children: [
+            Padding(
+              padding: EdgeInsets.all(AppSpacing.space8),
+              child: Column(
+                children: [
+                  _buildAddressField(tokens),
+                  SizedBox(height: AppSpacing.space8),
+                  _buildProgress(tokens),
+                ],
+              ),
             ),
-          ),
+            Expanded(child: _buildList(tokens)),
+          ],
         ),
       ),
     );
   }
 
   Widget _buildAddressField(AppColorTokens tokens) {
-    return AppTextField(
-      variant: AppTextFieldVariant.standard,
-      label: S.of(context).g_key_38,
-      hint: S.of(context).g_key_41,
-      suffix: IconButton(
-        tooltip: S.of(context).g_key_166,
-        icon: Icon(Icons.paste, color: tokens.brand),
-        onPressed: _sending || _allSucceeded
-            ? null
-            : () async {
-                final data = await Clipboard.getData(Clipboard.kTextPlain);
-                if (!mounted) return;
-                final text = data?.text?.trim();
-                if (text != null && text.isNotEmpty) {
-                  _addressCtrl.text = text;
-                }
-              },
-      ),
+    return TextFormField(
       controller: _addressCtrl,
       enabled: !_sending && !_allSucceeded,
-      style: AppTypography.bodySm.copyWith(color: tokens.textPrimary),
+      minLines: 1,
+      maxLines: 4,
+      keyboardType: TextInputType.text,
+      decoration: sectionFieldDecoration(
+        context,
+        label: S.of(context).g_key_38,
+        hint: S.of(context).g_key_41,
+        suffix: IconButton(
+          tooltip: S.of(context).g_key_166,
+          icon: Icon(Icons.paste, color: tokens.brand),
+          onPressed: _sending || _allSucceeded
+              ? null
+              : () async {
+                  final data = await Clipboard.getData(Clipboard.kTextPlain);
+                  if (!mounted) return;
+                  final text = data?.text?.trim();
+                  if (text != null && text.isNotEmpty) {
+                    _addressCtrl.text = text;
+                  }
+                },
+        ),
+      ),
+      style: AppTypography.body.copyWith(color: tokens.textPrimary),
       validator: (value) {
         if (value == null || value.trim().isEmpty) {
           return S.of(context).g_key_41;
@@ -238,25 +241,31 @@ class _NftBatchSendPageState extends State<NftBatchSendPage> {
 
   Widget _buildProgress(AppColorTokens tokens) {
     final total = _items.length;
-    final text = total == 0
-        ? '0 selected'
-        : '$_successCount/$total submitted'
-              '${_failedCount > 0 ? ' • $_failedCount failed' : ''}';
-    return Row(
+    final style = AppTypography.footnote.copyWith(color: tokens.textSecondary);
+    return Column(
       children: [
-        Expanded(
-          child: LinearProgressIndicator(
-            value: total == 0 ? 0 : _successCount / total,
-            minHeight: AppSpacing.space2,
-            color: tokens.brand,
-            backgroundColor: tokens.textSubtitle.withAlpha(35),
+        Row(
+          children: [
+            Expanded(child: Text(S.of(context).g_key_nft_41, style: style)),
+            Text('$_successCount/$total', style: style),
+          ],
+        ),
+        SizedBox(height: AppSpacing.space2),
+        LinearProgressIndicator(
+          value: total == 0 ? 0 : _successCount / total,
+          minHeight: 4,
+          borderRadius: AppRadius.brPill,
+          color: tokens.brand,
+          backgroundColor: tokens.disabledBg,
+        ),
+        if (_failedCount > 0) ...[
+          SizedBox(height: AppSpacing.space6),
+          SectionNote(
+            '${S.of(context).g_key_175}: $_failedCount',
+            tone: tokens.danger,
+            icon: Icons.error_outline,
           ),
-        ),
-        SizedBox(width: AppSpacing.space4),
-        Text(
-          text,
-          style: AppTypography.caption.copyWith(color: tokens.textSubtitle),
-        ),
+        ],
       ],
     );
   }
@@ -264,23 +273,48 @@ class _NftBatchSendPageState extends State<NftBatchSendPage> {
   Widget _buildList(AppColorTokens tokens) {
     if (_items.isEmpty) {
       return Center(
-        child: Text(
-          S.of(context).g_key_nft_no_items,
-          style: AppTypography.body.copyWith(color: tokens.textSubtitle),
+        child: SingleChildScrollView(
+          child: AppEmptyState(
+            icon: Icons.collections_outlined,
+            title: S.of(context).g_key_nft_no_items,
+          ),
         ),
       );
     }
-    return ListView.separated(
+    final last = _items.length - 1;
+    return ListView.builder(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        0,
+        AppSpacing.space8,
+        AppSpacing.space8,
+      ),
       itemCount: _items.length,
-      separatorBuilder: (context, index) =>
-          Divider(color: tokens.textSubtitle.withAlpha(30)),
-      itemBuilder: (context, index) => _buildItem(_items[index], tokens),
+      itemBuilder: (context, index) => Material(
+        color: tokens.bgSurface,
+        borderRadius: BorderRadius.vertical(
+          top: index == 0 ? Radius.circular(AppRadius.xl) : Radius.zero,
+          bottom: index == last ? Radius.circular(AppRadius.xl) : Radius.zero,
+        ),
+        child: Column(
+          children: [
+            _buildItem(_items[index], tokens),
+            if (index != last)
+              Divider(
+                height: 1,
+                thickness: 0.5,
+                indent: 72,
+                color: tokens.border,
+              ),
+          ],
+        ),
+      ),
     );
   }
 
   Widget _buildItem(_NftBatchItem item, AppColorTokens tokens) {
     final statusColor = switch (item.status) {
-      _NftBatchStatus.pending => tokens.textSubtitle,
+      _NftBatchStatus.pending => tokens.textTertiary,
       _NftBatchStatus.sending => tokens.brand,
       _NftBatchStatus.success => tokens.success,
       _NftBatchStatus.failed => tokens.danger,
@@ -291,45 +325,34 @@ class _NftBatchSendPageState extends State<NftBatchSendPage> {
       _NftBatchStatus.success => Icons.check_circle,
       _NftBatchStatus.failed => Icons.error,
     };
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
+    return SectionRow(
       leading: ClipRRect(
-        borderRadius: AppRadius.brSm,
-        child: SizedBox(
-          width: AppSpacing.space12,
-          height: AppSpacing.space12,
+        borderRadius: AppRadius.brMd,
+        child: SizedBox.square(
+          dimension: 44,
           child: item.nft.imageUrl?.isNotEmpty == true
               ? Image.network(
                   item.nft.imageUrl!,
                   fit: BoxFit.cover,
+                  cacheWidth: (44 * MediaQuery.devicePixelRatioOf(context))
+                      .round(),
                   errorBuilder: (context, error, stackTrace) =>
                       _buildThumbFallback(tokens),
                 )
               : _buildThumbFallback(tokens),
         ),
       ),
-      title: Text(
-        item.nft.name,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: AppTypography.bodySm.copyWith(color: tokens.textPrimary),
-      ),
-      subtitle: Text(
-        item.error ?? '#${item.nft.tokenId}',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: AppTypography.captionSm.copyWith(
-          color: item.error == null ? tokens.textSubtitle : tokens.danger,
-        ),
-      ),
+      title: item.nft.name,
+      detail: item.error,
+      subtitle: '#${item.nft.tokenId}',
       trailing: Icon(statusIcon, color: statusColor),
     );
   }
 
   Widget _buildThumbFallback(AppColorTokens tokens) {
-    return Container(
-      color: tokens.brand.withAlpha(20),
-      child: Icon(Icons.image_outlined, color: tokens.brand),
+    return ColoredBox(
+      color: tokens.disabledBg,
+      child: Icon(Icons.image_outlined, color: tokens.textTertiary),
     );
   }
 

@@ -6,6 +6,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:n42_wallet/features/bridge/api/lifi_api.dart';
 import 'package:n42_wallet/features/bridge/models/bridge_models.dart';
@@ -58,7 +59,13 @@ class BridgeProvider extends ChangeNotifier
     ++_quoteGeneration;
     _quoteResponse = null;
     __selectedRoute = null;
-    if (_state == BridgeState.loadingQuotes) _state = BridgeState.idle;
+    if (_state == BridgeState.loadingQuotes ||
+        // A changed input makes the previous quote error obsolete; a failed
+        // chain list stays reported until it is loaded.
+        (_state == BridgeState.error && _chains.isNotEmpty)) {
+      _state = BridgeState.idle;
+      _clearError();
+    }
   }
 
   /// 状态变化通知回调：仅在 completed / failed 时触发。

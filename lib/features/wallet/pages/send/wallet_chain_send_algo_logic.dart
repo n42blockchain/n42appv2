@@ -230,7 +230,10 @@ mixin _AlgoSendLogicMixin on ConsumerState<WalletChainSendAlgo> {
     });
     closeKeyboard();
     amountCheck();
-    if (amountErrorMessage != "") return;
+    if (amountErrorMessage != "") {
+      _finishLoading();
+      return;
+    }
 
     final String? toAddr = await toAddressCheck(toTextEditingController.text);
     if (!mounted) return;
@@ -410,18 +413,6 @@ mixin _AlgoSendLogicMixin on ConsumerState<WalletChainSendAlgo> {
     }
   }
 
-  void scanQR() async {
-    final String? scanValue = await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => ScanPage()),
-    );
-    if (!mounted) return;
-    if (scanValue != null) {
-      toTextEditingController.text = scanValue;
-      toAddressCheck(scanValue);
-    }
-  }
-
   Future<void> maxTag() async {
     if (gasLimitLoad == Load.loading) return;
     if (widget.coinModel.config.isContract) {
@@ -444,16 +435,5 @@ mixin _AlgoSendLogicMixin on ConsumerState<WalletChainSendAlgo> {
 
   void closeKeyboard() {
     FocusScope.of(context).unfocus();
-  }
-
-  void searchToAddressWidget() {
-    showAddressPickerSheet(
-      context,
-      coinModel: widget.coinModel,
-      onAddressSelected: (addr) {
-        toTextEditingController.text = addr;
-        toAddressCheck(addr);
-      },
-    );
   }
 }

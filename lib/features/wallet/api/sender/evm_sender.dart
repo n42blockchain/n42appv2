@@ -3,6 +3,7 @@
 // Apache License 2.0 and MIT License.
 // See LICENSE file in the project root for full license information.
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:n42_wallet/core/security/rpc_endpoint_policy.dart';
 
 import 'dart:convert';
@@ -202,17 +203,41 @@ class EvmSender implements ChainSender {
 
     // 同一地址的发送串行化：nonce 从查询（pending tag）到广播之间没有
     // 互斥，快速双击/自动重试会拿到同一 nonce 各自签名广播（双花）。
+    final start = LocalAnalytics.instance.capture();
     return TransferSerializer.run(
       '${params.coinType}:${params.fromAddress}',
-      () => _sendSerialized(params, mnemonic, signerIsCurrent),
+      () async {
+        CompleteMetric? signing;
+        CompleteMetric? submitting;
+        try {
+          final result = await _sendSerialized(
+            params,
+            mnemonic,
+            signerIsCurrent,
+            onSign: () => signing = start(ProductMetric.txSign),
+            onSigned: () => signing?.call(ProductResult.success),
+            onSubmit: () => submitting = start(ProductMetric.txSubmit),
+          );
+          if (result.success && (result.txHash?.isNotEmpty ?? false)) {
+            submitting?.call(ProductResult.success);
+          }
+          return result;
+        } finally {
+          signing?.call(ProductResult.failed);
+          submitting?.call(ProductResult.unknown);
+        }
+      },
     );
   }
 
   Future<SendResult> _sendSerialized(
     SendParams params,
     String? mnemonic,
-    bool Function() signerIsCurrent,
-  ) async {
+    bool Function() signerIsCurrent, {
+    required void Function() onSign,
+    required void Function() onSigned,
+    required void Function() onSubmit,
+  }) async {
     final coinType = params.coinType;
     final chainConfig = params.chainConfig ?? _defaultChainConfig;
     // CoinModel stores baseInfo itself, while other callers may pass a full
@@ -424,12 +449,10 @@ class EvmSender implements ChainSender {
     if (coinType == CoinType.OP.name || coinType == CoinType.BOBA.name) {
       gasLimit = (gasLimit * 3 + 1) ~/ 2;
     }
-    // Apply the safety buffer here (once) so the balance check below reserves
-    // exactly what will be signed. Previously the ×1.2 buffer lived only in
-    // _sign, so a MAX native send (value = balance - fee at 1.0×) signed a tx
-    // whose fee ceiling was 1.2× fee and got rejected by the node for
-    // insufficient funds.
-    gasLimit = (gasLimit * 6 + 4) ~/ 5;
+    // Reserve exactly the limit that will be signed, including for Max.
+    gasLimit = coinType == CoinType.N.name && !isContract && !hasCalldata
+        ? n42TransferGasLimit(estimatedGas).toInt()
+        : (gasLimit * 6 + 4) ~/ 5;
 
     var totalGasPrice = gasPrice * BigInt.from(gasLimit);
     if (L1DataFee.appliesTo(chainId)) {
@@ -488,6 +511,7 @@ class EvmSender implements ChainSender {
       }
     }
 
+    onSign();
     final signResult = await _sign(
       coinType: coinType,
       path: params.path,
@@ -525,6 +549,7 @@ class EvmSender implements ChainSender {
       );
     }
 
+    onSigned();
     final persist = params.beforeBroadcast;
     final localHash = persist == null
         ? null
@@ -543,6 +568,7 @@ class EvmSender implements ChainSender {
       return const SendResult.fail('Wallet changed before broadcast');
     }
 
+    onSubmit();
     // MEV 保护：高风险交易（DEX swap/授权/大额转账）在支持的链（当前仅主网
     // ETH，见 MevProtectionService.supportedChains）上优先经 Flashbots
     // Protect 私有交易池广播，绕开公开 mempool 防三明治/抢跑攻击；失败

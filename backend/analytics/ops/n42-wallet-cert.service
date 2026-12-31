@@ -1,0 +1,11 @@
+[Unit]
+Description=Renew N42 wallet intake IP certificate and reload nginx
+After=docker.service nginx.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+Environment=DOCKER_API_VERSION=1.43
+ExecStart=/usr/bin/docker run --rm --name n42-wallet-certbot -v /etc/n42-wallet/acme:/etc/letsencrypt -v /var/www/html/.well-known/acme-challenge:/web/.well-known/acme-challenge certbot/certbot@sha256:c23159d30afdd9c97960578aa4654f5901de6cae394958f894074dedd55e599d renew --cert-name n42-wallet --no-random-sleep-on-renew --quiet
+ExecStartPost=/usr/sbin/nginx -t
+ExecStartPost=/usr/bin/systemctl reload nginx

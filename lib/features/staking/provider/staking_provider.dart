@@ -38,6 +38,8 @@ class StakingProvider extends ChangeNotifier {
 
   // APY 信息
   double _currentApy = 0;
+  bool _apyIsLive = false;
+  bool _positionsIncomplete = false;
 
   // Getters
   StakingState get state => _state;
@@ -47,6 +49,13 @@ class StakingProvider extends ChangeNotifier {
   Validator? get selectedValidator => _selectedValidator;
   List<StakingPosition> get positions => _positions;
   double get currentApy => _currentApy;
+
+  /// False while [currentApy] is only the protocol's built-in reference value.
+  bool get apyIsLive => _apyIsLive;
+
+  /// True when a lookup behind [positions] failed, so an empty list does not
+  /// mean that nothing is staked.
+  bool get positionsIncomplete => _positionsIncomplete;
 
   /// 获取所有支持的协议
   List<StakingProtocol> get supportedProtocols => StakingProtocols.all;
@@ -77,6 +86,7 @@ class StakingProvider extends ChangeNotifier {
     _selectedValidator = null;
     _validators = [];
     _currentApy = protocol.apy;
+    _apyIsLive = false;
     notifyListeners();
   }
 
@@ -129,6 +139,12 @@ class StakingProvider extends ChangeNotifier {
           throw UnsupportedError('DOT staking is not yet supported');
       }
 
+      // The APIs quote validators from a fixed base rate; derive them from the
+      // live rate instead, or leave them unknown (0).
+      _validators = [
+        for (final v in _validators)
+          v.withApy(_apyIsLive ? _currentApy * (1 - v.commission / 100) : 0),
+      ];
       _state = StakingState.loaded;
     } catch (e) {
       _state = StakingState.error;
@@ -145,12 +161,14 @@ class StakingProvider extends ChangeNotifier {
   ) async {
     _state = StakingState.loading;
     _errorMessage = null;
+    _positionsIncomplete = false;
     notifyListeners();
 
     try {
       switch (chainType) {
         case StakingChainType.ethereum:
           final result = await _ethApi.getStakingPosition(address);
+          _positionsIncomplete = result.error;
           _positions = (!result.error && result.data != null)
               ? [result.data as StakingPosition]
               : [];
@@ -222,6 +240,7 @@ class StakingProvider extends ChangeNotifier {
   ) async {
     _state = StakingState.loading;
     _errorMessage = null;
+    _positionsIncomplete = false;
     notifyListeners();
 
     List<StakingPosition> allPositions = [];
@@ -236,6 +255,7 @@ class StakingProvider extends ChangeNotifier {
         switch (chainType) {
           case StakingChainType.ethereum:
             final result = await _ethApi.getStakingPosition(address);
+            if (result.error) _positionsIncomplete = true;
             if (!result.error && result.data != null) {
               allPositions.add(result.data as StakingPosition);
             }
@@ -280,6 +300,7 @@ class StakingProvider extends ChangeNotifier {
 
   /// 从 API 结果中提取列表数据，失败时返回空列表
   List<T> _extractList<T>(MessageModel result) {
+    if (result.error && T == StakingPosition) _positionsIncomplete = true;
     if (!result.error && result.data != null) {
       return result.data as List<T>;
     }
@@ -295,6 +316,7 @@ class StakingProvider extends ChangeNotifier {
     } else {
       _currentApy = result.data as double;
     }
+    _apyIsLive = true;
   }
 
   /// 从 API 结果中提取交易响应，统一处理成功/失败逻辑
@@ -468,6 +490,8 @@ class StakingProvider extends ChangeNotifier {
     _validators = [];
     _positions = [];
     _currentApy = 0;
+    _apyIsLive = false;
+    _positionsIncomplete = false;
     notifyListeners();
   }
 }

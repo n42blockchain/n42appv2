@@ -15,6 +15,7 @@ import (
 )
 
 type handler struct {
+	ledger        *postgresStore
 	chain         loyaltyChain
 	store         store
 	auth          authVerifier
@@ -29,6 +30,7 @@ func (h *handler) router() *gin.Engine {
 	r := gin.New()
 	r.Use(gin.Recovery())
 	r.Use(func(c *gin.Context) {
+		c.Header("Cache-Control", "no-store")
 		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 64<<10)
 		c.Next()
 	})
@@ -41,6 +43,12 @@ func (h *handler) router() *gin.Engine {
 	v1.GET("/referral/list", h.referrals)
 	v1.GET("/leaderboard", h.leaderboard)
 	v1.POST("/check-in", h.checkIn)
+	if h.ledger != nil {
+		v1.POST("/auth/challenge", h.challenge)
+		v1.POST("/auth/verify", h.verifyProof)
+		v1.POST("/auth/logout", h.logout)
+		return r
+	}
 	internal := v1.Group("/internal")
 	internal.Use(h.requireInternalToken)
 	internal.POST("/award-task", h.awardTask)
@@ -51,6 +59,10 @@ func (h *handler) router() *gin.Engine {
 func (h *handler) account(c *gin.Context) {
 	wallet, ok := h.authorizeWallet(c, c.Query("wallet"))
 	if !ok {
+		return
+	}
+	if h.ledger != nil {
+		h.ledgerAccount(c, wallet.Hex())
 		return
 	}
 	account, err := h.chain.Account(c.Request.Context(), wallet)
@@ -91,6 +103,22 @@ func (h *handler) account(c *gin.Context) {
 func (h *handler) tasks(c *gin.Context) {
 	wallet, ok := h.authorizeWallet(c, c.Query("wallet"))
 	if !ok {
+		return
+	}
+	if h.ledger != nil {
+		var done bool
+		ctx := c.Request.Context()
+		err := h.ledger.db.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM loyalty_history WHERE request_id='daily:'||$1::text||':'||to_char(now() AT TIME ZONE 'UTC','YYYY-MM-DD'))`, wallet.Hex()).Scan(&done)
+		if err != nil {
+			h.serverError(c, err)
+			return
+		}
+		items, err := h.store.Tasks(ctx, done)
+		if err != nil {
+			h.serverError(c, err)
+			return
+		}
+		c.JSON(200, envelope(items))
 		return
 	}
 	checked, err := h.chain.CheckedInToday(c.Request.Context(), wallet)
@@ -163,6 +191,11 @@ func (h *handler) leaderboard(c *gin.Context) {
 		h.serverError(c, err)
 		return
 	}
+	if h.ledger != nil {
+		for i := range items {
+			items[i].Address = "—"
+		}
+	}
 	c.JSON(http.StatusOK, envelope(items))
 }
 
@@ -176,6 +209,19 @@ func (h *handler) checkIn(c *gin.Context) {
 	}
 	wallet, ok := h.authorizeWallet(c, body.Wallet)
 	if !ok {
+		return
+	}
+	if h.ledger != nil {
+		points, err := h.ledger.checkInOffchain(c.Request.Context(), wallet.Hex())
+		if err != nil {
+			h.serverError(c, err)
+			return
+		}
+		if points == 0 {
+			c.JSON(409, errorEnvelope("already checked in today"))
+			return
+		}
+		c.JSON(200, envelope(gin.H{"points_earned": points, "ledger": "offchain"}))
 		return
 	}
 	checked, err := h.chain.CheckedInToday(c.Request.Context(), wallet)
@@ -322,6 +368,23 @@ func (h *handler) authorizeWallet(c *gin.Context, rawWallet string) (common.Addr
 	if !common.IsHexAddress(rawWallet) {
 		c.JSON(http.StatusBadRequest, errorEnvelope("invalid wallet"))
 		return common.Address{}, false
+	}
+	if h.ledger != nil {
+		wallet := common.HexToAddress(rawWallet)
+		var valid bool
+		hash := sessionHash(c)
+		if hash != nil {
+			err := h.ledger.db.QueryRowContext(c.Request.Context(), "SELECT EXISTS(SELECT 1 FROM loyalty_sessions WHERE token_hash=$1 AND wallet=$2 AND expires>now())", hash, wallet.Hex()).Scan(&valid)
+			if err != nil {
+				h.serverError(c, err)
+				return common.Address{}, false
+			}
+		}
+		if !valid {
+			c.JSON(401, errorEnvelope("unauthorized"))
+			return common.Address{}, false
+		}
+		return wallet, true
 	}
 	identity, err := h.auth.Verify(c.Request.Context(), c.GetHeader("UUID"), c.GetHeader("Token"))
 	if err != nil || !common.IsHexAddress(identity.Wallet) || !strings.EqualFold(common.HexToAddress(identity.Wallet).Hex(), common.HexToAddress(rawWallet).Hex()) {

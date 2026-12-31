@@ -2073,10 +2073,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Usihifadhi kwenye kisanduku cha barua, notepad, diski ya mtandao au programu ya gumzo ambayo si salama.",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "Tafadhali tumia usambazaji wa mtandao",
+      "Usiitume kupitia mtandao",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "Tafadhali hakikisha unaisambaza kupitia zana za mtandao, Mara tu wavamizi wataipata, itasababisha hasara zisizoweza kurekebishwa za kiuchumi.",
+      "Kamwe usiitume kwa zana za mtandao. Wadukuzi wakiipata, hasara haiwezi kurejeshwa.",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage(
       "Tumia zana kuhifadhi",
@@ -2160,10 +2160,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "Unganisha Kifaa Kipya",
     ),
     "g_key_hw_connect_new_keystone": MessageLookupByLibrary.simpleMessage(
-      "Pengo la hewa kwa Keystone (QR)",
+      "Unganisha Keystone (QR)",
     ),
     "g_key_hw_connect_new_ledger": MessageLookupByLibrary.simpleMessage(
-      "Unganisha Leja (Bluetooth)",
+      "Unganisha Ledger (Bluetooth)",
     ),
     "g_key_hw_connect_new_trezor": MessageLookupByLibrary.simpleMessage(
       "Unganisha Trezor (USB)",
@@ -2188,9 +2188,7 @@ class MessageLookup extends MessageLookupByLibrary {
           "Elekeza kamera yako kwenye msimbo wa QR unaoonyeshwa kwenye kifaa chako cha Keystone",
         ),
     "g_key_hw_keystone_scan_response_title":
-        MessageLookupByLibrary.simpleMessage(
-          "Changanua Sahihi ya Jiwe la Msingi",
-        ),
+        MessageLookupByLibrary.simpleMessage("Changanua sahihi ya Keystone"),
     "g_key_hw_keystone_scan_xpub_hint": MessageLookupByLibrary.simpleMessage(
       "Changanua msimbo wa QR kutoka kwa kifaa chako cha Keystone ili kuleta akaunti",
     ),
@@ -2316,6 +2314,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "Hakuna pochi inayotumika",
+    ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "Pointi nje ya mnyororo",
     ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage("Mialiko"),
     "g_key_loyalty_rewards": MessageLookupByLibrary.simpleMessage("Zawadi"),

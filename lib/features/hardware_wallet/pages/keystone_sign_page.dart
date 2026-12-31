@@ -13,6 +13,7 @@ import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/hardware_wallet/service/keystone_service.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 part 'keystone_pair_page.dart';
@@ -75,7 +76,7 @@ class _KeystoneSignPageState extends State<KeystoneSignPage> {
 
   _SignStep _step = _SignStep.showRequest;
   late String _requestUr;
-  late String _currentQrFrame;
+  late final ValueNotifier<String> _currentQrFrame;
   Timer? _frameTimer;
   KeystoneScanSession _scanSession = KeystoneScanSession();
   bool _isScanning = false;
@@ -92,14 +93,13 @@ class _KeystoneSignPageState extends State<KeystoneSignPage> {
       derivationPath: widget.derivationPath,
       fromAddress: widget.fromAddress,
     );
-    _currentQrFrame = _requestUr;
+    _currentQrFrame = ValueNotifier(_requestUr);
     // 大额 payload（长 calldata 等）单帧 QR 放不下：fountain 分帧轮播
     final urEncoder = _keystoneService.createUrEncoder(_requestUr);
     if (!urEncoder.isSinglePart) {
-      _currentQrFrame = urEncoder.nextPart().toUpperCase();
+      _currentQrFrame.value = urEncoder.nextPart().toUpperCase();
       _frameTimer = Timer.periodic(_frameInterval, (_) {
-        if (!mounted || _step != _SignStep.showRequest) return;
-        setState(() => _currentQrFrame = urEncoder.nextPart().toUpperCase());
+        _currentQrFrame.value = urEncoder.nextPart().toUpperCase();
       });
     }
   }
@@ -107,11 +107,13 @@ class _KeystoneSignPageState extends State<KeystoneSignPage> {
   @override
   void dispose() {
     _frameTimer?.cancel();
+    _currentQrFrame.dispose();
     _scannerController?.dispose();
     super.dispose();
   }
 
   void _proceedToScan() {
+    _frameTimer?.cancel();
     setState(() {
       _step = _SignStep.scanResponse;
       _scanError = null;
@@ -187,8 +189,7 @@ class _KeystoneSignPageState extends State<KeystoneSignPage> {
           _step == _SignStep.showRequest
               ? s.g_key_hw_keystone_connect_title
               : s.g_key_hw_keystone_scan_response_title,
-          style: AppTypography.body.copyWith(
-            fontWeight: FontWeight.w600,
+          style: AppTypography.headline.copyWith(
             color: AppColorTokens.of(context).textPrimary,
           ),
         ),
@@ -213,56 +214,56 @@ class _KeystoneSignPageState extends State<KeystoneSignPage> {
   // ==================== Step 1: show request QR ====================
 
   Widget _buildRequestStep(BuildContext context, S s) {
-    return Padding(
-      padding: EdgeInsets.all(AppSpacing.space8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _KeystoneInfoCard(
+    return Column(
+      children: [
+        Padding(
+          padding: EdgeInsets.all(AppSpacing.space8),
+          child: SectionNote(
+            s.g_key_hw_keystone_scan_request_hint,
             icon: Icons.qr_code_scanner,
-            message: s.g_key_hw_keystone_scan_request_hint,
           ),
-          SizedBox(height: AppSpacing.space6),
-          Expanded(child: Center(child: _buildQrCode())),
-          SizedBox(height: AppSpacing.space6),
-          AppButton(
+        ),
+        Expanded(
+          child: Padding(
+            padding: AppSpacing.pageHorizontal,
+            child: Center(child: _buildQrCode()),
+          ),
+        ),
+        PageActionBar(
+          child: AppButton(
             label: s.g_key_hw_keystone_tap_to_scan,
             onPressed: _proceedToScan,
           ),
-          SizedBox(height: AppSpacing.space6),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
+  /// As large as the page allows, so the device reads dense codes easily.
   Widget _buildQrCode() {
     return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
+      constraints: const BoxConstraints(maxWidth: 340, maxHeight: 340),
+      padding: EdgeInsets.all(AppSpacing.space6),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: AppRadius.brMd,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(30),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        borderRadius: AppRadius.brXl,
       ),
-      child: QrImageView(
-        data: _currentQrFrame,
-        version: QrVersions.auto,
-        size: 140.0,
-        backgroundColor: Colors.white,
-        eyeStyle: const QrEyeStyle(
-          eyeShape: QrEyeShape.square,
-          color: Colors.black,
+      child: ValueListenableBuilder(
+        valueListenable: _currentQrFrame,
+        builder: (context, frame, _) => QrImageView(
+          data: frame,
+          version: QrVersions.auto,
+          backgroundColor: Colors.white,
+          eyeStyle: const QrEyeStyle(
+            eyeShape: QrEyeShape.square,
+            color: Colors.black,
+          ),
+          dataModuleStyle: const QrDataModuleStyle(
+            dataModuleShape: QrDataModuleShape.square,
+            color: Colors.black,
+          ),
+          errorCorrectionLevel: QrErrorCorrectLevel.M,
         ),
-        dataModuleStyle: const QrDataModuleStyle(
-          dataModuleShape: QrDataModuleShape.square,
-          color: Colors.black,
-        ),
-        errorCorrectionLevel: QrErrorCorrectLevel.M,
       ),
     );
   }
@@ -273,10 +274,10 @@ class _KeystoneSignPageState extends State<KeystoneSignPage> {
     return Column(
       children: [
         Padding(
-          padding: EdgeInsets.all(AppSpacing.space4),
-          child: _KeystoneInfoCard(
-            icon: Icons.camera_alt,
-            message: s.g_key_hw_keystone_scan_response_hint,
+          padding: EdgeInsets.all(AppSpacing.space8),
+          child: SectionNote(
+            s.g_key_hw_keystone_scan_response_hint,
+            icon: Icons.camera_alt_outlined,
           ),
         ),
         Expanded(
@@ -292,34 +293,10 @@ class _KeystoneSignPageState extends State<KeystoneSignPage> {
               _ScanOverlayPainter.buildOverlay(context),
               // 多帧动画 QR 接收进度
               if (_scanSession.expectedPartCount != null && !_isScanning)
-                Positioned(
-                  top: AppSpacing.space4,
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: AppSpacing.space4,
-                        vertical: AppSpacing.space2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withAlpha(160),
-                        borderRadius: AppRadius.brMd,
-                      ),
-                      child: Text(
-                        '${_scanSession.receivedPartCount} / '
-                        '${_scanSession.expectedPartCount}',
-                        style: AppTypography.body.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                _ScanProgressPill(session: _scanSession),
               if (_scanError != null)
                 Positioned(
-                  bottom: 60.0,
+                  bottom: AppSpacing.space12,
                   left: AppSpacing.space8,
                   right: AppSpacing.space8,
                   child: _KeystoneScanErrorCard(

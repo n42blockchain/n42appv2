@@ -105,6 +105,19 @@ class Validator {
     required this.uptime,
   });
 
+  Validator withApy(double apy) => Validator(
+    address: address,
+    name: name,
+    description: description,
+    logoUri: logoUri,
+    commission: commission,
+    apy: apy,
+    totalStaked: totalStaked,
+    delegatorCount: delegatorCount,
+    isActive: isActive,
+    uptime: uptime,
+  );
+
   factory Validator.fromJson(Map<String, dynamic> json) {
     return Validator(
       address: json['address'] ?? '',

@@ -1,0 +1,135 @@
+name: n42-wallet
+
+x-runtime: &runtime
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: ["/tmp:size=16m,mode=1777"]
+  pids_limit: 128
+  logging:
+    driver: local
+    options:
+      max-size: 5m
+      max-file: "2"
+
+x-analytics: &analytics
+  <<: *runtime
+  image: n42-wallet-analytics:${N42_TAG:-local}
+  volumes: [reports:/data]
+  mem_limit: 256m
+
+services:
+  collector:
+    <<: *analytics
+    build:
+      context: ..
+      dockerfile: backend/Python.Dockerfile
+      target: analytics
+    ports: ["127.0.0.1:8743:8743"]
+    networks: [intake]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import http.client as h;c=h.HTTPConnection('127.0.0.1',8743,timeout=3);c.request('GET','/v1/analytics/reports');assert c.getresponse().status==405"]
+      interval: 30s
+      start_period: 10s
+      timeout: 5s
+
+  dashboard:
+    <<: *analytics
+    command: ["python", "-m", "backend.analytics.dashboard"]
+    depends_on:
+      collector:
+        condition: service_healthy
+    secrets: [admin]
+    ports: ["127.0.0.1:8742:8742"]
+    networks: [management]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u;u.urlopen('http://127.0.0.1:8742/',timeout=3).close()"]
+      interval: 30s
+      start_period: 10s
+      timeout: 5s
+
+  ai-proxy:
+    <<: *runtime
+    profiles: [ai]
+    image: n42-wallet-ai:${N42_TAG:-local}
+    build:
+      context: ..
+      dockerfile: backend/Python.Dockerfile
+      target: ai
+    env_file: ${N42_CONFIG:-${HOME}/.config/n42/wallet-backend}/ai-proxy.env
+    environment: {PORT: "8099", AI_USAGE_DB: /data/usage.sqlite}
+    ports: ["127.0.0.1:8099:8099"]
+    volumes: [ai-usage:/data]
+    networks: [ai]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u;u.urlopen('http://127.0.0.1:8099/health',timeout=3).close()"]
+      interval: 30s
+      start_period: 10s
+      timeout: 5s
+
+  social-auth:
+    <<: *runtime
+    profiles: [social]
+    image: n42-wallet-social-auth:${N42_TAG:-local}
+    build: {context: social-auth, dockerfile: ../Go.Dockerfile}
+    env_file: ${N42_CONFIG:-${HOME}/.config/n42/wallet-backend}/social-auth.env
+    environment: {PORT: "8090"}
+    ports: ["127.0.0.1:8090:8090"]
+    networks: [social]
+
+  livekit-jwt:
+    <<: *runtime
+    profiles: [rtc]
+    image: n42-wallet-livekit-jwt:${N42_TAG:-local}
+    build: {context: livekit-jwt, dockerfile: ../Go.Dockerfile}
+    env_file: ${N42_CONFIG:-${HOME}/.config/n42/wallet-backend}/livekit-jwt.env
+    environment: {PORT: "8080"}
+    ports: ["127.0.0.1:8091:8080"]
+    networks: [rtc]
+
+  loyalty:
+    <<: *runtime
+    profiles: [loyalty]
+    image: n42-wallet-loyalty:${N42_TAG:-local}
+    build: {context: loyalty, dockerfile: ../Go.Dockerfile}
+    env_file: ${N42_CONFIG:-${HOME}/.config/n42/wallet-backend}/loyalty.env
+    environment: {PORT: "8080", GIN_MODE: release}
+    ports: ["127.0.0.1:8092:8080"]
+    networks: [loyalty]
+
+  swap-catalog:
+    <<: *runtime
+    profiles: [catalog]
+    image: n42-wallet-swap:${N42_TAG:-local}
+    build: {context: swap, dockerfile: ../Go.Dockerfile}
+    environment: {PORT: "8080", GIN_MODE: release, N42_SWAP_CATALOG_ONLY: "1"}
+    ports: ["127.0.0.1:18093:8080"]
+    mem_limit: 192m
+    networks: [catalog]
+
+  swap:
+    <<: *runtime
+    profiles: [swap]
+    image: n42-wallet-swap:${N42_TAG:-local}
+    build: {context: swap, dockerfile: ../Go.Dockerfile}
+    env_file: ${N42_CONFIG:-${HOME}/.config/n42/wallet-backend}/swap.env
+    environment: {PORT: "8080", GIN_MODE: release}
+    ports: ["127.0.0.1:8093:8080"]
+    networks: [swap]
+
+secrets:
+  admin:
+    file: ${N42_CONFIG:-${HOME}/.config/n42/wallet-backend}/admin
+volumes:
+  reports:
+  ai-usage:
+networks:
+  ai: {}
+  intake: {}
+  management: {}
+  social: {}
+  rtc: {}
+  loyalty: {}
+  swap: {}
+  catalog: {}

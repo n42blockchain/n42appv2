@@ -97,7 +97,7 @@ App 的 `dex_swap_api.dart` 已接通这些接口。
 `pro_image_editor` / `flutter_new_badger` / `local_auth_android` /
 `qr_code_scanner_plus 2.2.0` 共 8 项。SDK 升级需要的代码适配见本节末尾。
 
-**TrustWallet WalletCore（trust core）已是最新 4.7.0**——`ios/Podfile` 与
+**（2026-07 记录，现状见下方复核）TrustWallet WalletCore 当时已是最新 4.7.0**——`ios/Podfile` 与
 `android/app/build.gradle.kts` 双端一致（2026-06-30 发布），无需动作。
 
 **已摘除**：`bitcoin_base`（5 文件死代码孤岛，真实 BTC 路径走
@@ -105,21 +105,26 @@ App 的 `dex_swap_api.dart` 已接通这些接口。
 `flutter_face_core_basic`（全仓零 Dart 引用；安全设置里的"人脸解锁"走的是
 `local_auth` 系统生物识别，与 Regula SDK 无关）及孤儿资源 `assets/face/`。
 
-### 仍未升级项（全部有据）
+### 2026-12-24 复核（Flutter 3.47.8 / Dart 3.13.7）
 
-| 依赖 | 当前 | 最新 | 阻塞原因 |
-|---|---|---|---|
-| `device_info_plus` | 12.4.0 | 13.2.0 | **win32 分裂**：13.1+ 要 win32 ^6，而 `reown_core 1.3.8`（WalletConnect，已是最新）把 `package_info_plus` 钉在 <10，后者要 win32 ^5 |
-| `package_info_plus` | 9.0.1 | 10.2.1 | 同上，`reown_core` 直接封顶 |
-| `share_plus` | 12.0.2 | 13.3.0 | 同上（13.1+ 要 win32 ^6）|
-| `chewie` | 1.13.1 | 1.14.1 | 1.14.1 经 `wakelock_plus 1.6.1` 要 `package_info_plus ^10`，同 win32 链 |
-| `xml` | 6.6.1 | 7.0.1 | `simple_html_css 5.0.0`（已是最新）钉 `xml ^6.5.0` |
-| `intl` | 0.20.2 | 0.20.3 | `flutter_localizations` 随 SDK 精确锁定 |
-| `flutter_callkit_incoming` | 3.0.0 | 3.1.3 | **故意钉死**：3.1.x 移除 `CallKitParams.textAccept/textDecline` 且重命名 `Event` 枚举，`packages/n42_chat/.../voip/call_notification_service.dart` 报 19 处错误。解钉须先改 chat voip 代码 |
-| `webview_flutter_wkwebview` | 3.24.0 | 3.26.0 | 仓内 fork（`packages/webview_flutter_wkwebview`，经 pubspec_overrides 生效），升级等于 rebase 这个 fork |
+以下替代 2026-07 的旧表：`device_info_plus`、`package_info_plus`、`share_plus`、
+`chewie`、`xml`、`flutter_callkit_incoming` 当时的阻塞已解除，均已升级。
+宿主与 chat 其余依赖都在约束允许的最高版本；`flutter_local_notifications` 跨大版本到 23.x。
 
-win32 一族（前 4 项）要么等 `reown_core` 放开 `package_info_plus <10`，要么放弃
-WalletConnect——没有第三条路，别再试。
+| 依赖 | 当前 | 最新 | 为什么还不升 | 解除条件 |
+|---|---|---|---|---|
+| `matrix`（chat） | 16.0.4 | 21.0.0 | 跨 5 个大版本，ID 从 `String` 改为 `RoomId` / `UserId` 等类型，数据层大面积改动；同时涉及加密库与本地密钥存储 | 单独立项，用真机旧账号数据验证升级后历史消息仍能解密 |
+| `vodozemac` / `flutter_vodozemac`（chat） | 0.9.2 | 0.10.0 | 与 `matrix` 配套，不能单独升 | 同上 |
+| `flutter_edge_ai_mediapipe`（chat） | 1.4.0 | 2.0.0 | 2.0 删除了端侧大模型用的 `MediaPipeEngine`，要换引擎并改用 `.litertlm` 模型 | 确定新模型文件及分发方式 |
+| `google_mlkit_*` 4 个 | 0.12–0.17 | 1.0.3 | 仓内 `packages/google_mlkit_translation`、`google_mlkit_commons` 带自有原生修复 | 把修复移植到 1.0.3 并在 iOS / Android 真机验证 |
+| `openmls` 系列（`rust/n42_mls`） | 0.9 | 0.10 | 大版本，影响群组加密状态的序列化 | 用旧状态数据做兼容测试 |
+| TypeScript（`chrome-extension`） | 6.0.x | 7.x | `typescript-eslint` 要求 `<6.1.0` | 等上游支持 |
+| WalletCore | 4.10.0 | 4.11.2 | 决定地址派生与签名结果；Android 包下载需有效 GitHub PAT，本机无法构建验证 | 有 PAT 后逐链对比地址与签名向量 |
+| Gradle wrapper | 9.6.0 | 9.9.4 | 本机没有完整的 Android 构建环境 | 能构建 APK 时再升 |
+| `intl`、`analyzer`、`test` 等 | — | — | 版本由 Flutter SDK 锁定 | 随 SDK 升级 |
+
+n42_chat 是 git 依赖，宿主重新解析时 pub 会把它记成 `0.0.0` 并丢掉它的传递依赖。
+开发期用本地 path override；提交前确认 `pubspec.lock` 里它的版本是 `0.1.0`。
 
 ### Flutter 3.44 升级适配（已完成）
 

@@ -40,30 +40,44 @@ class SwapAstGetWidget extends StatelessWidget {
       children: [
         Text(
           S.of(context).g_swap_key_4,
-          style: AppTypography.body.copyWith(color: textColor),
+          style: AppTypography.footnote.copyWith(
+            color: AppColorTokens.of(context).textSecondary,
+          ),
         ),
-        SizedBox(
-          height: 50.0,
-          width: double.infinity,
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 50),
           child: Row(
             children: [
               Expanded(
-                child: AppTextField(
-                  variant: AppTextFieldVariant.flat,
-                  hint: S.of(context).g_key_44,
-                  hintStyle: AppTypography.displayLg.copyWith(
-                    color: AppColorTokens.of(context).textTertiary,
+                child: TextField(
+                  style: AppTypography.displayLg.copyWith(
+                    color: textColor,
+                    fontWeight: FontWeight.w600,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
-                  isCollapsed: true,
-                  contentPadding: EdgeInsets.symmetric(
-                    vertical: AppSpacing.space2,
-                  ),
-                  style: AppTypography.displayLg.copyWith(color: textColor),
                   controller: getController,
                   focusNode: getNode,
                   textInputAction: TextInputAction.next,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: S.of(context).g_key_44,
+                    hintStyle: AppTypography.displayLg.copyWith(
+                      color: AppColorTokens.of(context).textTertiary,
+                    ),
+                    // Clear every state: the global theme installs underline
+                    // borders that otherwise leak into these borderless fields.
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    errorBorder: InputBorder.none,
+                    focusedErrorBorder: InputBorder.none,
+                    isCollapsed: true,
+                    contentPadding: EdgeInsets.symmetric(
+                      vertical: AppSpacing.space2,
+                    ),
                   ),
                   maxLines: 1,
                   onChanged: onGetChanged,
@@ -77,7 +91,7 @@ class SwapAstGetWidget extends StatelessWidget {
             ],
           ),
         ),
-        _buildBalanceRow(context, textColor),
+        _buildBalanceRow(context),
       ],
     );
 
@@ -136,22 +150,24 @@ class SwapAstGetWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildBalanceRow(BuildContext context, Color textColor) {
+  Widget _buildBalanceRow(BuildContext context) {
     return Row(
       children: [
         Flexible(
           child: Text(
-            "${S.of(context).g_key_29}: ${getCoinModel?.balanceDoubleAll()} ${CoinType.N.name}",
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.bodySm.copyWith(color: textColor),
+            "${S.of(context).g_key_29}: ${getCoinModel?.balanceDoubleAll() ?? '—'} ${CoinType.N.name}",
+            style: AppTypography.footnote.copyWith(
+              color: AppColorTokens.of(context).textSecondary,
+            ),
           ),
         ),
-        if (getLoad == Load.loading)
-          SizedBox(
-            width: AppSpacing.space6,
-            height: AppSpacing.space6,
-            child: const CircularProgressIndicator(),
+        if (getLoad == Load.loading) ...[
+          SizedBox(width: AppSpacing.space4),
+          const SizedBox.square(
+            dimension: 12,
+            child: CircularProgressIndicator(strokeWidth: 2),
           ),
+        ],
       ],
     );
   }

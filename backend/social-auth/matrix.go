@@ -10,12 +10,14 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 )
 
 // issueMatrixAccount 把第三方身份映射为一个稳定的 Matrix 账号并返回登录态。
 // 无状态设计:localpart 与 password 都由 identity 确定性派生,后端不存库——
 //   - localpart = s_<provider>_<sha256(provider:uid)[:24]>
 //   - password  = HMAC-SHA256(MATRIX_PASSWORD_SECRET, provider:uid)
+//
 // 首次用 Synapse shared-secret registration 创建(注册即返回登录态);
 // 已存在则回退到密码登录。
 func issueMatrixAccount(cfg *Config, id *ProviderIdentity) (*MatrixCredomain, error) {
@@ -23,25 +25,23 @@ func issueMatrixAccount(cfg *Config, id *ProviderIdentity) (*MatrixCredomain, er
 	password := derivePassword(cfg, id)
 
 	creds, err := matrixRegisterSharedSecret(cfg, localpart, password)
-	if err == nil {
-		return withIdentity(creds, id), nil
+	if err != nil {
+		if !isUserInUse(err) {
+			return nil, err
+		}
+		creds, err = matrixPasswordLogin(cfg, localpart, password)
+		if err != nil {
+			return nil, fmt.Errorf("existing account login failed: %w", err)
+		}
 	}
-	// 用户已存在 → 密码登录。其余错误直接上抛。
-	if !isUserInUse(err) {
-		return nil, err
+	user, server, ok := strings.Cut(creds.MatrixUserID, ":")
+	if !ok || user != "@"+localpart || server == "" || strings.TrimSpace(creds.MatrixAccessToken) == "" || strings.TrimSpace(creds.MatrixDeviceID) == "" {
+		return nil, fmt.Errorf("incomplete or mismatched Matrix account")
 	}
-	creds, lerr := matrixPasswordLogin(cfg, localpart, password)
-	if lerr != nil {
-		return nil, fmt.Errorf("register said in-use but login failed: %w", lerr)
-	}
-	return withIdentity(creds, id), nil
-}
-
-func withIdentity(c *MatrixCredomain, id *ProviderIdentity) *MatrixCredomain {
-	c.Provider = id.Provider
-	c.Email = id.Email
-	c.Username = id.Username
-	return c
+	creds.Provider = id.Provider
+	creds.Email = id.Email
+	creds.Username = id.Username
+	return creds, nil
 }
 
 // deriveLocalpart 生成合法 Matrix localpart([a-z0-9._=/-])。

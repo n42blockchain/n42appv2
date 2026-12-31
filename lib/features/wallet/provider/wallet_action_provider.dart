@@ -1,3 +1,5 @@
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
+
 import 'dart:convert';
 
 import 'package:n42_wallet/core/app/app_globals.dart';
@@ -256,6 +258,14 @@ class WalletActionProvider extends ChangeNotifier
   int walletIndex = -1; //钱包索引
   Future<void> setWalletIndex(int index) async {
     if (index == walletIndex) return;
+    // Reject stale selections before changing the active wallet or consent.
+    if (index < 0 || index >= walletInfoLsit.length) {
+      LocalAnalytics.instance.start(ProductMetric.walletSwitch)(
+        ProductResult.rejected,
+      );
+      throw RangeError.index(index, walletInfoLsit);
+    }
+    LocalAnalytics.instance.reset();
     removeConRefreshMap(walletIndex);
     walletIndex = index;
     await saveWalletInfo(walletInfoLsit[walletIndex], walletIndex);
@@ -364,6 +374,9 @@ class WalletActionProvider extends ChangeNotifier
   }
 
   bool Function()? _coinModelsOriginIsCurrent;
+
+  bool get hasCurrentCoinModels =>
+      !isDisposed && !buildwallet && _coinModelsOriginIsCurrent?.call() == true;
 
   /// Capture only a completed model build belonging to the selected wallet.
   ({List<CoinModel> models, bool Function() isCurrent})

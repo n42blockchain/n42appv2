@@ -1,4 +1,3 @@
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
@@ -54,20 +53,14 @@ class ItemMiningNode extends StatelessWidget {
                   Text(
                     nodeAddress,
                     style: AppTypography.body.copyWith(
-                      color: AppColorTokens.resolve(
-                        context,
-                        AppThemeKeys.mainGreyColor.name,
-                      ),
+                      color: AppColorTokens.of(context).textSecondary,
                     ),
                   ),
                   SizedBox(height: AppSpacing.space4),
                   Text(
                     socketUrl,
                     style: AppTypography.body.copyWith(
-                      color: AppColorTokens.resolve(
-                        context,
-                        AppThemeKeys.mainGreyColor.name,
-                      ),
+                      color: AppColorTokens.of(context).textSecondary,
                     ),
                   ),
                 ],

@@ -3,11 +3,10 @@ import 'package:flutter/services.dart';
 
 import 'package:n42_wallet/features/mining_v2/pages/key_management/mining_output_tip.dart';
 import 'package:n42_wallet/core/storage/sp_util.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
+import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
-import 'package:n42_wallet/features/widgets/container_widget.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:n42_wallet/features/mining/presentation/providers/mining_providers.dart';
@@ -23,6 +22,9 @@ class _MiningKeyListState extends ConsumerState<MiningKeyList> {
   Map<String, dynamic>? miningData;
   List<dynamic> miningList = [];
   List<String> miningKeyList = [];
+  bool _loading = true;
+  bool _failed = false;
+
   @override
   void initState() {
     super.initState();
@@ -30,13 +32,29 @@ class _MiningKeyListState extends ConsumerState<MiningKeyList> {
   }
 
   Future<void> getMiningData() async {
-    miningData = await SPUtil().getMiningData();
-    if (miningData != null) {
-      miningList = miningData!.values.toList();
-      miningKeyList = miningData!.keys.toList();
+    try {
+      final data = await SPUtil().getMiningData();
+      if (!mounted) return;
+      setState(() {
+        miningData = data;
+        miningList = data?.values.toList() ?? [];
+        miningKeyList = data?.keys.toList() ?? [];
+        _loading = false;
+        _failed = false;
+      });
+    } catch (e) {
+      AppLogger.w('MiningKeyList', 'could not read the key list: $e');
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _failed = true;
+      });
     }
-    if (!mounted) return;
-    setState(() {});
+  }
+
+  void _retry() {
+    setState(() => _loading = true);
+    getMiningData();
   }
 
   Future<void> removeKey(int index) async {
@@ -59,117 +77,155 @@ class _MiningKeyListState extends ConsumerState<MiningKeyList> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_mining_key_81),
-      body: SafeArea(
-        child: ListView.builder(
-          padding: EdgeInsets.all(AppSpacing.space8),
-          itemBuilder: (BuildContext context, index) {
-            Map<String, dynamic> keyValue =
-                miningList[index] as Map<String, dynamic>;
-            bool isMining = keyValue['isMining'] ?? false;
-            return containerStyle1(
-              context,
-              padding: EdgeInsets.all(AppSpacing.space8),
-              margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              miningKeyList[index],
-                              style: AppTypography.headline.copyWith(
-                                color: AppColorTokens.of(context).textItem,
-                              ),
-                            ),
-                            Text(
-                              isMining
-                                  ? S.of(context).g_key_193
-                                  : S.of(context).g_mining_key_102,
-                              style: AppTypography.body.copyWith(
-                                color: AppColorTokens.resolve(
-                                  context,
-                                  isMining
-                                      ? AppThemeKeys.rightTextColor.name
-                                      : AppThemeKeys.errorTextColor.name,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+      body: SafeArea(child: _buildBody(context)),
+    );
+  }
+
+  Widget _buildBody(BuildContext context) {
+    final s = S.of(context);
+    if (_loading) return const _KeyListSkeleton();
+    if (_failed) {
+      return AppEmptyState(
+        icon: Icons.error_outline_rounded,
+        title: s.g_key_5,
+        action: AppButton(label: s.g_key_retry, onPressed: _retry),
+      );
+    }
+    if (miningList.isEmpty) {
+      return AppEmptyState(icon: Icons.key_off_outlined, title: s.g_key_132);
+    }
+    return ListView.separated(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      itemCount: miningList.length,
+      separatorBuilder: (_, _) => SizedBox(height: AppSpacing.space6),
+      itemBuilder: _buildKey,
+    );
+  }
+
+  Widget _buildKey(BuildContext context, int index) {
+    final s = S.of(context);
+    final c = AppColorTokens.of(context);
+    final keyValue = miningList[index] as Map<String, dynamic>;
+    final bool isMining = keyValue['isMining'] ?? false;
+    final publicKey = keyValue['keypart']['publicKey'];
+    return AppCard(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.space8,
+        AppSpacing.space6,
+        AppSpacing.space2,
+        AppSpacing.space6,
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AppBadge(
+                      label: isMining ? s.g_key_193 : s.g_mining_key_102,
+                      tone: isMining
+                          ? AppBadgeTone.success
+                          : AppBadgeTone.warning,
+                      dot: true,
+                    ),
+                    SizedBox(height: AppSpacing.space4),
+                    Text(
+                      miningKeyList[index],
+                      style: AppTypography.bodyStrong.copyWith(
+                        color: c.textPrimary,
                       ),
-                      const SizedBox(width: 10),
-                      if (!isMining)
-                        AppTapArea(
-                          tooltip: S.of(context).g_key_113,
-                          onTap: () => removeKey(index),
-                          child: Icon(
-                            Icons.delete_forever_outlined,
-                            color: AppColorTokens.of(context).danger,
-                            size: 20.0,
-                          ),
-                        ),
-                      if (isMining)
-                        AppTapArea(
-                          tooltip: S.of(context).g_a11y_export_key,
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  MiningOutputTip(value: keyValue['keypart']),
-                            ),
-                          ),
-                          child: Icon(
-                            Icons.output_outlined,
-                            color: AppColorTokens.of(context).brand,
-                            size: 20.0,
-                          ),
-                        ),
-                    ],
-                  ),
-                  Divider(
-                    height: 10.0,
-                    color: AppColorTokens.of(context).brandSubtle,
-                    indent: 0,
-                    endIndent: 0,
-                  ),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'PublicKey:${keyValue['keypart']['publicKey']}',
-                          style: AppTypography.headline.copyWith(
-                            color: AppColorTokens.of(context).textItem,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      AppTapArea(
-                        tooltip: S.of(context).g_key_119,
-                        onTap: () {
-                          Clipboard.setData(
-                            ClipboardData(
-                              text: keyValue['keypart']['publicKey'],
-                            ),
-                          );
-                          ToastUtils.show(S.of(context).copy);
-                        },
-                        child: Icon(
-                          Icons.copy,
-                          color: AppColorTokens.of(context).brand,
-                          size: 20.0,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
-            );
-          },
-          itemCount: miningList.length,
-        ),
+              if (!isMining)
+                AppTapArea(
+                  tooltip: s.g_key_113,
+                  onTap: () => removeKey(index),
+                  child: Icon(
+                    Icons.delete_forever_outlined,
+                    color: c.danger,
+                    size: 20.0,
+                  ),
+                ),
+              if (isMining)
+                AppTapArea(
+                  tooltip: s.g_a11y_export_key,
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          MiningOutputTip(value: keyValue['keypart']),
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.output_outlined,
+                    color: c.brand,
+                    size: 20.0,
+                  ),
+                ),
+            ],
+          ),
+          SizedBox(height: AppSpacing.space4),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'PublicKey:$publicKey',
+                  style: AppTypography.footnote.copyWith(
+                    color: c.textSecondary,
+                  ),
+                ),
+              ),
+              AppTapArea(
+                tooltip: s.g_key_119,
+                onTap: () {
+                  Clipboard.setData(ClipboardData(text: publicKey));
+                  ToastUtils.show(S.of(context).copy);
+                },
+                child: Icon(Icons.copy, color: c.brand, size: 20.0),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Two still cards in the shape of the list.
+class _KeyListSkeleton extends StatelessWidget {
+  const _KeyListSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColorTokens.of(context);
+    Widget bar(double width) => Container(
+      width: width,
+      height: 14,
+      margin: EdgeInsets.symmetric(vertical: AppSpacing.space2),
+      decoration: BoxDecoration(
+        color: c.disabledBg,
+        borderRadius: AppRadius.brSm,
+      ),
+    );
+    return Padding(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      child: Column(
+        children: [
+          for (var i = 0; i < 2; i++) ...[
+            AppCard(
+              padding: EdgeInsets.all(AppSpacing.space8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [bar(72), bar(double.infinity), bar(200)],
+              ),
+            ),
+            SizedBox(height: AppSpacing.space6),
+          ],
+        ],
       ),
     );
   }

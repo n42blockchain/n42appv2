@@ -4,10 +4,10 @@ import '../app_color_tokens.dart';
 import '../app_radius.dart';
 import '../app_spacing.dart';
 
-/// 统一卡片：`bgSurface` + `radiusXl` + 标准内距 + `elevCard` 分层。
+/// Shared card: `bgSurface`, `radiusXl` and the standard inset.
 ///
-/// 遵循 `docs/DESIGN_SYSTEM.md` §1.6：亮色用 `y2/blur8/black8%` 阴影、
-/// 无边框；深色少用阴影，靠 1px 边框分层（即 elevCard 的暗色档）。
+/// V4 (`docs/UI_V4_PLAN.md` §3): cards separate from the page by surface tone,
+/// never by a shadow; dark mode adds a 1px border where the tones are close.
 /// 替代各 feature 自造的 card 容器（见 §2.2）。可点时传 [onTap]，自带按压态。
 class AppCard extends StatelessWidget {
   const AppCard({
@@ -23,12 +23,12 @@ class AppCard extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final VoidCallback? onTap;
 
-  /// 是否描边。默认交给 [elevated] 按主题决定：亮色不描边、深色描边。
-  /// 传 true/false 可强制覆盖。
+  /// Forces the border on or off. By default dark mode has one and light mode
+  /// does not.
   final bool? bordered;
 
-  /// 是否按 elevCard 规范呈现立体感（默认 true）。
-  /// 亮色：去边框 + `y2/blur8/black8%` 阴影；深色：1px 边框、无阴影。
+  /// False marks a card that sits on another surface of the same tone, which
+  /// needs a border in both themes.
   final bool elevated;
 
   @override
@@ -36,7 +36,6 @@ class AppCard extends StatelessWidget {
     final c = AppColorTokens.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final showBorder = bordered ?? (isDark || !elevated);
-    final showShadow = elevated && !isDark && bordered != true;
     final inner = Padding(
       padding: padding ?? AppSpacing.cardInset,
       child: child,
@@ -46,15 +45,6 @@ class AppCard extends StatelessWidget {
       color: c.bgSurface,
       borderRadius: AppRadius.brXl,
       border: showBorder ? Border.all(color: c.border) : null,
-      boxShadow: showShadow
-          ? [
-              BoxShadow(
-                color: AppColorTokens.shadow.withValues(alpha: 0.08),
-                offset: const Offset(0, 2),
-                blurRadius: 8,
-              ),
-            ]
-          : null,
     );
 
     if (onTap == null) {

@@ -19,7 +19,6 @@ import 'package:n42_wallet/features/mining_v1/widgets/task_value_bar.dart';
 import 'package:n42_wallet/features/utils/data_utils.dart';
 import 'package:n42_wallet/core/utils/event_bus.dart';
 import 'package:n42_wallet/core/storage/sp_util.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/api/market_api.dart';
 import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
@@ -123,7 +122,9 @@ class _TodayMiningPageState extends State<TodayMiningPage>
                         SizedBox(width: AppSpacing.space4),
                         miningDataBroad(
                           S.of(context).g_mining_key_14,
-                          "\$${NumberFormat("#,##0.0#", "en_US").format((astPrice * totalValue))}",
+                          astPrice == 0
+                              ? "—"
+                              : "\$${NumberFormat("#,##0.0#", "en_US").format((astPrice * totalValue))}",
                           imagePath: "assets/mining/broad_bg_2.png",
                           tipsText: S.of(context).g_mining_key_15,
                           showTips: true,

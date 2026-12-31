@@ -4,12 +4,10 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:n42_wallet/core/design_system/widgets/app_text_field.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/pages/send/wallet_chain_send_btc.dart';
 import 'package:n42_wallet/features/wallet/pages/send/wallet_base_send.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
-import 'package:n42_wallet/generated/l10n.dart';
 
 import '../../../../helpers/widget_test_helpers.dart';
 
@@ -169,6 +167,58 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('an amount typed after Max is sent instead of everything', (
+    tester,
+  ) async {
+    final state = await mount(tester);
+    await state.maxTag();
+    await tester.pumpAndSettle();
+    expect(state.price, 99999300);
+
+    final amountField = find.byWidgetPredicate(
+      (widget) =>
+          widget is TextField &&
+          widget.controller == state.valueTextEditingController,
+    );
+    await tester.enterText(amountField, '0.01');
+    state.toTextEditingController.text = recipient;
+    // Sent before the debounce has read the field.
+    await tester.tap(find.widgetWithText(FilledButton, 'Send'));
+    await tester.pumpAndSettle();
+
+    final review = tester.widget<WalletBaseSend>(find.byType(WalletBaseSend));
+    expect(review.btcTransactionRecodeModel!.price, 1000000);
+    expect(find.text('0.01 BTC'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a scanned address without an amount leaves the amount open', (
+    tester,
+  ) async {
+    Future<TextField> amount(String? toAmount) async {
+      await tester.pumpWidget(
+        wrapForTest(
+          WalletChainSendBtc(
+            makeCoin(),
+            key: UniqueKey(),
+            toAddress: recipient,
+            toAmount: toAmount,
+          ),
+          overrides: [
+            wapBridgeProvider.overrideWith((ref) => _OfflineWalletProvider()),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      return tester.widgetList<TextField>(find.byType(TextField)).elementAt(1);
+    }
+
+    expect((await amount(null)).enabled, isTrue);
+    expect(find.text('Max'), findsOneWidget);
+    expect((await amount('0.5')).enabled, isFalse);
+    expect(find.text('Max'), findsNothing);
+  });
+
   testWidgets('BTC amount field validates after its debounce interval', (
     tester,
   ) async {
@@ -217,7 +267,6 @@ void main() {
       ..toTextEditingController.text = recipient;
 
     expect(find.text('Failed to get data'), findsOneWidget);
-    expect(find.byTooltip(S.current.g_key_retry), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Send'));
     await tester.pumpAndSettle();
 
@@ -239,30 +288,6 @@ void main() {
     expect(state.toErrorMessage, isNotEmpty);
     await state.toAddressCheck('invalid-address');
     expect(state.toErrorMessage, isNotEmpty);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('BTC recipient uses one shared action that opens picker sheet', (
-    tester,
-  ) async {
-    await mount(tester);
-    final context = tester.element(find.byType(WalletChainSendBtc));
-    final s = S.of(context);
-
-    final toField = tester
-        .widgetList<AppTextField>(find.byType(AppTextField))
-        .first;
-    expect(toField.actions?.length ?? 0, 1);
-    expect(find.byIcon(Icons.qr_code_scanner), findsNothing);
-    expect(find.byIcon(Icons.paste_outlined), findsNothing);
-    expect(find.byIcon(Icons.menu_book_outlined), findsNothing);
-
-    await tester.tap(find.byIcon(Icons.person_add_alt_1_rounded));
-    await tester.pumpAndSettle();
-    expect(find.text(s.g_key_4), findsOneWidget);
-    expect(find.text(s.g_key_166), findsOneWidget);
-    // Sheet title and address-book row share the same localized label.
-    expect(find.text(s.g_key_108), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
 }

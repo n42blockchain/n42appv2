@@ -20,6 +20,7 @@ import 'package:n42_wallet/features/wallet/pages/wallet_manage/wallet_manage_fla
 import 'package:n42_wallet/features/wallet/widgets/item_wallet.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/wallet/widgets/wallet_flow_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 
@@ -144,272 +145,196 @@ class _WalletManageState extends ConsumerState<WalletManage> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBarWidget(
-        text: S.of(context).g_key_wallet_manage,
-        actions: [
-          if (showDelete)
-            InkWell(
-              onTap: deleteWalletAlert,
-              child: Container(
-                alignment: Alignment.center,
-                height: AppTouch.scaled(100),
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-                child: Text(
-                  S.of(context).g_key_113,
-                  style: AppTypography.body.copyWith(
-                    color: AppColorTokens.of(context).textPrimary,
-                  ),
-                ),
-              ),
-            ),
-        ],
+  Future<void> _editName() async {
+    final res = await Navigator.push<WalletInfo>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EditWallet(
+          walletInfo: walletInfo!,
+          walletIndex: widget.walletIndex,
+        ),
       ),
-      body: walletInfo == null
-          ? AppEmptyState(
-              icon: Icons.account_balance_wallet_outlined,
-              title: S.of(context).g_key_132,
-            )
-          : Stack(
-              children: [
-                Positioned.fill(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _walletName(
-                          context,
-                          '${S.of(context).g_key_nft_2}: ',
-                          walletInfo!.walletName ?? '',
-                        ),
-                        if (walletHasUserPassword(walletInfo!))
-                          _itemWidget(S.of(context).g_key_206, () async {
-                            final info = await Navigator.push<WalletInfo>(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => EditWalletPassword(
-                                  walletInfo!,
-                                  widget.walletIndex,
-                                ),
-                              ),
-                            );
-                            if (!mounted || info == null) return;
-                            setState(() => walletInfo = info);
-                          }),
-                        if (walletCanBackupFromManage(walletInfo!))
-                          _itemWidget(S.of(context).g_key_wallet_c38, () async {
-                            if (!walletHasBackupableMnemonic(walletInfo!)) {
-                              ToastUtils.show(
-                                S.of(context).g_ui3_backup_phrase_unavailable,
-                              );
-                              return;
-                            }
-                            initEventBus();
-                            await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    BackupOne(walletInfo!, widget.walletIndex),
-                              ),
-                            );
-                          }),
-                        if (!walletInfo!.watchOnly &&
-                            (walletInfo!.timestamp?.isNotEmpty ?? false) &&
-                            (walletInfo!.walletUuid?.isNotEmpty ?? false))
-                          _itemWidget('Falcon-512', () async {
-                            final ownerUuid = walletInfo!.walletUuid!;
-                            await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => FalconPage(
-                                  isOwnerCurrent: () =>
-                                      AppGlobals.walletStorageUuid == ownerUuid,
-
-                                  walletScope:
-                                      '${walletInfo!.walletUuid ?? ''}:${walletInfo!.timestamp}',
-                                ),
-                              ),
-                            );
-                          }),
-                        _buildCoinList(context),
-                        // Room for the bottom bar: 48pt button + padding.
-                        SizedBox(
-                          height:
-                              kMinInteractiveDimension +
-                              AppSpacing.space8 * 2 +
-                              MediaQuery.paddingOf(context).bottom,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                if (showMainWallet)
-                  Positioned(
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    // No fixed height: a 148px box clamped the button to
-                    // 42pt (32pt at 320pt width).
-                    child: Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.all(AppSpacing.space8),
-                      color: AppColorTokens.of(context).bgBase,
-                      child: SafeArea(
-                        top: false,
-                        child: AppButton(
-                          label: S.of(context).g_key_15,
-                          onPressed: () async {
-                            final mm = ref
-                                .read(wapBridgeProvider)
-                                .setMainWallet(widget.walletIndex);
-                            if (!context.mounted) return;
-                            if (mm.error) {
-                              ToastUtils.show(mm.data);
-                            } else {
-                              Navigator.pop(context, true);
-                            }
-                          },
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
     );
+    if (!mounted || res == null) return;
+    setState(() => walletInfo = res);
   }
 
-  BoxDecoration get _tileDecoration => BoxDecoration(
-    color: AppColorTokens.of(context).bgSurface,
-    borderRadius: AppRadius.brSm,
-  );
+  Future<void> _editPassword() async {
+    final info = await Navigator.push<WalletInfo>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EditWalletPassword(walletInfo!, widget.walletIndex),
+      ),
+    );
+    if (!mounted || info == null) return;
+    setState(() => walletInfo = info);
+  }
 
-  EdgeInsets get _tileMargin => EdgeInsets.symmetric(
-    horizontal: AppSpacing.space8,
-    vertical: AppSpacing.space2,
-  );
-
-  EdgeInsets get _tilePadding => EdgeInsets.symmetric(
-    vertical: AppSpacing.space4,
-    horizontal: AppSpacing.space8,
-  );
-
-  Widget _walletName(BuildContext context, String title, String value) {
-    final mainText = AppColorTokens.of(context).textPrimary;
-
-    return _tile(
-      onTap: () async {
-        final res = await Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => EditWallet(
-              walletInfo: walletInfo!,
-              walletIndex: widget.walletIndex,
-            ),
-          ),
-        );
-        if (!mounted || res == null) return;
-        walletInfo = res;
-        setState(() {});
-      },
-      child: Row(
-        children: [
-          Text(title, style: AppTypography.headline.copyWith(color: mainText)),
-          Expanded(
-            child: Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.body.copyWith(color: mainText),
-              textAlign: TextAlign.right,
-            ),
-          ),
-          SizedBox(width: AppSpacing.space4),
-          Icon(Icons.arrow_forward_ios_sharp, size: 20, color: mainText),
-        ],
+  Future<void> _backup() async {
+    if (!walletHasBackupableMnemonic(walletInfo!)) {
+      ToastUtils.show(S.of(context).g_ui3_backup_phrase_unavailable);
+      return;
+    }
+    initEventBus();
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => BackupOne(walletInfo!, widget.walletIndex),
       ),
     );
   }
 
-  Widget _itemWidget(String title, VoidCallback onTap) {
-    final mainText = AppColorTokens.of(context).textPrimary;
-
-    return _tile(
-      onTap: onTap,
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: AppTypography.headline.copyWith(color: mainText),
-            ),
-          ),
-          SizedBox(width: AppSpacing.space2),
-          Icon(Icons.arrow_forward_ios_sharp, size: 20, color: mainText),
-        ],
-      ),
-    );
-  }
-
-  /// Settings tile: painted with [Ink] so the pressed state shows on the
-  /// filled background, and at least 44pt tall on its own (the margins
-  /// around it are not part of the hit area).
-  Widget _tile({required VoidCallback onTap, required Widget child}) {
-    return Padding(
-      padding: _tileMargin,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppRadius.brSm,
-        child: Ink(
-          padding: _tilePadding,
-          decoration: _tileDecoration,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: AppTouch.minTarget - _tilePadding.vertical,
-            ),
-            child: child,
-          ),
+  Future<void> _openFalcon() async {
+    final ownerUuid = walletInfo!.walletUuid!;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => FalconPage(
+          isOwnerCurrent: () => AppGlobals.walletStorageUuid == ownerUuid,
+          walletScope:
+              '${walletInfo!.walletUuid ?? ''}:${walletInfo!.timestamp}',
         ),
       ),
     );
   }
 
-  Widget _buildCoinList(BuildContext context) {
-    if (coinList == null) {
-      return AppEmptyState(
-        icon: Icons.account_balance_wallet_outlined,
-        title: S.of(context).g_key_132,
-      );
-    }
-    return ListView.builder(
-      itemCount: coinList!.length,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemBuilder: (context, index) {
-        final model = coinList![index];
-        return ItemWallet(
-          iconPath: model.config.icon,
-          coinAddress: model.address ?? '',
-          coinType: model.config.miniName,
-          fullName: model.config.name,
-          onTap: () async {
-            final isEdit = await Navigator.push<bool>(
-              context,
-              MaterialPageRoute(
-                builder: (_) => OneCoinWalletManage(
-                  walletInfo: widget.walletInfo,
-                  model: model,
-                  walletIndex: widget.walletIndex,
-                ),
-              ),
-            );
-            if (!mounted || isEdit == null) return;
-            await initData();
-          },
-        );
-      },
+  Future<void> _openCoin(CoinModel model) async {
+    final isEdit = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => OneCoinWalletManage(
+          walletInfo: widget.walletInfo,
+          model: model,
+          walletIndex: widget.walletIndex,
+        ),
+      ),
     );
+    if (!mounted || isEdit == null) return;
+    await initData();
+  }
+
+  void _setMain() {
+    final mm = ref.read(wapBridgeProvider).setMainWallet(widget.walletIndex);
+    if (mm.error) {
+      ToastUtils.show(mm.data);
+    } else {
+      Navigator.pop(context, true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context);
+    final wallet = walletInfo;
+    return Scaffold(
+      appBar: AppBarWidget(text: s.g_key_wallet_manage),
+      body: SafeArea(
+        child: wallet == null
+            ? AppEmptyState(
+                icon: Icons.account_balance_wallet_outlined,
+                title: s.g_key_132,
+              )
+            : Column(
+                children: [
+                  Expanded(
+                    child: CustomScrollView(slivers: _slivers(s, wallet)),
+                  ),
+                  if (showMainWallet)
+                    WalletFlowActions(
+                      children: [
+                        AppButton(label: s.g_key_15, onPressed: _setMain),
+                      ],
+                    ),
+                ],
+              ),
+      ),
+    );
+  }
+
+  List<Widget> _slivers(S s, WalletInfo wallet) {
+    final coins = coinList;
+    Widget box(Widget child) => SliverPadding(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      sliver: SliverToBoxAdapter(child: child),
+    );
+    return [
+      box(
+        WalletRowGroup(
+          children: [
+            WalletRow(
+              title: s.g_key_nft_2,
+              value: wallet.walletName ?? '',
+              onTap: _editName,
+            ),
+            if (walletHasUserPassword(wallet))
+              WalletRow(title: s.g_key_206, onTap: _editPassword),
+            if (walletCanBackupFromManage(wallet))
+              WalletRow(title: s.g_key_wallet_c38, onTap: _backup),
+            if (!wallet.watchOnly &&
+                (wallet.timestamp?.isNotEmpty ?? false) &&
+                (wallet.walletUuid?.isNotEmpty ?? false))
+              WalletRow(title: 'Falcon-512', onTap: _openFalcon),
+          ],
+        ),
+      ),
+      if (coins == null)
+        box(const WalletRowsSkeleton())
+      else if (coins.isNotEmpty) ...[
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.space8,
+            AppSpacing.space4,
+            AppSpacing.space8,
+            0,
+          ),
+          sliver: SliverToBoxAdapter(child: WalletGroupLabel(s.g_key_address)),
+        ),
+        SliverPadding(
+          padding: AppSpacing.pageHorizontal,
+          sliver: DecoratedSliver(
+            decoration: BoxDecoration(
+              color: AppColorTokens.of(context).bgSurface,
+              borderRadius: AppRadius.brXl,
+            ),
+            sliver: SliverList.separated(
+              itemCount: coins.length,
+              separatorBuilder: (context, _) => Divider(
+                height: 1,
+                thickness: 0.5,
+                indent: AppSpacing.space8,
+                endIndent: AppSpacing.space8,
+                color: AppColorTokens.of(context).border,
+              ),
+              itemBuilder: (_, index) => ItemWallet(
+                iconPath: coins[index].config.icon,
+                coinAddress: coins[index].address ?? '',
+                coinType: coins[index].config.miniName,
+                fullName: coins[index].config.name,
+                onTap: () => _openCoin(coins[index]),
+              ),
+            ),
+          ),
+        ),
+      ],
+      if (showDelete)
+        box(
+          Padding(
+            padding: EdgeInsets.only(top: AppSpacing.space4),
+            child: WalletRowGroup(
+              children: [
+                WalletRow(
+                  title: s.g_key_113,
+                  danger: true,
+                  leading: Icon(
+                    Icons.delete_outline_rounded,
+                    color: AppColorTokens.of(context).danger,
+                  ),
+                  onTap: deleteWalletAlert,
+                ),
+              ],
+            ),
+          ),
+        ),
+    ];
   }
 }

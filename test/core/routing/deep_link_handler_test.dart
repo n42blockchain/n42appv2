@@ -1,3 +1,5 @@
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
+
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -54,6 +56,8 @@ void main() {
     });
 
     test('should handle stream events after startListening', () async {
+      final metrics = LocalAnalytics.instance..enabled = true;
+      addTearDown(metrics.reset);
       handler.startListening();
 
       final data = DeepLinkData(
@@ -64,6 +68,8 @@ void main() {
       fakeService.emitDeepLink(data);
       await Future.delayed(Duration.zero);
 
+      expect(metrics.snapshot.keys.single.$1, ProductMetric.deepLink);
+      expect(metrics.snapshot.keys.single.$2, ProductResult.success);
       expect(navigatedData.length, 1);
       expect(navigatedData.first.type, DeepLinkType.chat);
     });

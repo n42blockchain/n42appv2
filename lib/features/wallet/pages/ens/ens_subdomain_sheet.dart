@@ -156,7 +156,7 @@ class _EnsCreateSubdomainSheetState extends State<EnsCreateSubdomainSheet> {
       child: SafeArea(
         top: false,
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(AppSpacing.space6),
+          padding: EdgeInsets.all(AppSpacing.space8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -216,39 +216,50 @@ class _EnsCreateSubdomainSheetState extends State<EnsCreateSubdomainSheet> {
         '$label.${widget.parentName}',
         style: AppTypography.bodySm.copyWith(
           fontWeight: FontWeight.w600,
-          color: widget.domainChain.color,
+          color: AppColorTokens.of(context)
+              .textOnTintOf(widget.domainChain.color),
         ),
       ),
     );
   }
 
   Widget _buildLabelField(BuildContext context) {
-    return AppTextField(
-      variant: AppTextFieldVariant.standard,
-      label: S.of(context).g_key_ens_subdomain_label,
-      hint: S.of(context).g_key_ens_subdomain_label_hint,
-      errorText: _labelError,
-      suffixText: '.${widget.parentName}',
-      suffixStyle: AppTypography.caption.copyWith(
-        color: widget.domainChain.color,
-        fontWeight: FontWeight.w500,
-      ),
+    return TextField(
       controller: _labelController,
       autofocus: true,
       textInputAction: TextInputAction.next,
       onChanged: (_) => setState(() => _labelError = null),
+      decoration: InputDecoration(
+        labelText: S.of(context).g_key_ens_subdomain_label,
+        hintText: S.of(context).g_key_ens_subdomain_label_hint,
+        errorText: _labelError,
+        border: OutlineInputBorder(
+          borderRadius: AppRadius.brLg,
+          borderSide: BorderSide(color: AppColorTokens.of(context).border),
+        ),
+        suffixText: '.${widget.parentName}',
+        suffixStyle: AppTypography.caption.copyWith(
+          color: widget.domainChain.color,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
     );
   }
 
   Widget _buildOwnerField(BuildContext context) {
-    return AppTextField(
-      variant: AppTextFieldVariant.standard,
-      label: S.of(context).g_key_ens_subdomain_owner,
-      hint: S.of(context).g_key_ens_subdomain_owner_hint,
-      errorText: _ownerError,
+    return TextField(
       controller: _ownerController,
       onChanged: (_) => setState(() => _ownerError = null),
-      style: AppTypography.caption,
+      decoration: InputDecoration(
+        labelText: S.of(context).g_key_ens_subdomain_owner,
+        hintText: S.of(context).g_key_ens_subdomain_owner_hint,
+        errorText: _ownerError,
+        border: OutlineInputBorder(
+          borderRadius: AppRadius.brLg,
+          borderSide: BorderSide(color: AppColorTokens.of(context).border),
+        ),
+      ),
+      style: AppTypography.subheadline,
     );
   }
 

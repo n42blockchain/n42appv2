@@ -17,8 +17,10 @@ CACHE = ROOT / 'build/mlkit-resources-cache'
 def fetch_verified(name, expected, attempts=5):
     """Return the verified zip bytes, reusing a checksum-matched local cache."""
     cached = CACHE / f'{name}.bundle.zip'
-    if cached.is_file() and hashlib.sha256(cached.read_bytes()).hexdigest() == expected:
-        return cached.read_bytes()
+    if cached.is_file():
+        data = cached.read_bytes()
+        if hashlib.sha256(data).hexdigest() == expected:
+            return data
     url = f'https://github.com/d-date/google-mlkit-swiftpm/releases/download/9.0.2/{name}.bundle.zip'
     last_error = None
     for attempt in range(attempts):
@@ -28,7 +30,10 @@ def fetch_verified(name, expected, attempts=5):
             if hashlib.sha256(data).hexdigest() != expected:
                 raise ValueError(f'Checksum mismatch: {name}')
             CACHE.mkdir(parents=True, exist_ok=True)
-            CACHE.joinpath(f'{name}.bundle.zip').write_bytes(data)
+            with tempfile.TemporaryDirectory(dir=CACHE) as folder:
+                staged = Path(folder) / cached.name
+                staged.write_bytes(data)
+                staged.replace(cached)
             return data
         except (urllib.error.URLError, OSError) as error:
             last_error = error

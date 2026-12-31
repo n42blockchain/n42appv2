@@ -39,10 +39,13 @@ class WalletTopBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return AppHomeTopBar(
       leftActionKey: const ValueKey<String>('wallet_open_drawer'),
-      titleChild: _WalletTitleButton(
-        walletName: walletName,
-        isWatchOnly: isWatchOnly,
-        onTap: onTitleTap,
+      titleChild: Align(
+        alignment: Alignment.centerLeft,
+        child: _WalletTitleButton(
+          walletName: walletName,
+          isWatchOnly: isWatchOnly,
+          onTap: onTitleTap,
+        ),
       ),
       onLeftImageClick: onMenuTap,
       leftIconData: Icons.menu_rounded,
@@ -135,8 +138,8 @@ class _QrCodeMenu extends StatelessWidget {
       tooltip: '${S.of(context).g_key_4} / ${S.of(context).g_key_33}',
       icon: Icon(
         Icons.qr_code_rounded,
-        size: 22.0,
-        color: AppColorTokens.of(context).brand,
+        size: 24.0,
+        color: AppColorTokens.of(context).textPrimary,
       ),
       offset: Offset(0, 40.0),
       shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
@@ -261,7 +264,7 @@ class _WalletConnectButton extends ConsumerWidget {
                           )
                         : Image.asset(
                             "assets/wallet/WalletConnect.png",
-                            color: AppColorTokens.of(context).brand,
+                            color: AppColorTokens.of(context).textPrimary,
                           ),
                   ),
                   if (sessionCount > 0)

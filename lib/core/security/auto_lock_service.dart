@@ -3,6 +3,7 @@
 // Apache License 2.0 and MIT License.
 // See LICENSE file in the project root for full license information.
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:n42_wallet/core/storage/sp_util.dart';
 
@@ -34,7 +35,10 @@ class AutoLockService {
 
   /// Called when the app is sent to the background.
   void onBackground() {
-    if (enabled.value) locked.value = true;
+    if (enabled.value && !locked.value) {
+      LocalAnalytics.instance.lock();
+      locked.value = true;
+    }
   }
 
   void unlock() => locked.value = false;

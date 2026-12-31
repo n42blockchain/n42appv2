@@ -126,24 +126,12 @@ class _WalletCoinListHeaderState extends State<WalletCoinListHeader>
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space6,
+        horizontal: AppSpacing.space8,
         vertical: AppSpacing.space2,
       ),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgBase,
-        borderRadius: BorderRadius.only(
-          topRight: Radius.circular(AppRadius.xl),
-          topLeft: Radius.circular(AppRadius.xl),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColorTokens.shadow.withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
+      color: AppColorTokens.of(context).bgBase,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _TopRow(
             networkLabel: _networkLabel(context),
@@ -220,7 +208,10 @@ class _TopRow extends StatelessWidget {
             S.of(context).g_token_m_key_11,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.headline.copyWith(color: colors.textPrimary),
+            style: AppTypography.title.copyWith(
+              color: colors.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
         _HeaderIconButton(
@@ -241,9 +232,9 @@ class _TopRow extends StatelessWidget {
     final network = TextButton(
       onPressed: onChangeNetwork,
       style: TextButton.styleFrom(
-        backgroundColor: colors.brandSubtle,
+        backgroundColor: colors.disabledBg,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
+        shape: const StadiumBorder(),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -253,12 +244,12 @@ class _TopRow extends StatelessWidget {
               networkLabel,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppTypography.bodySm.copyWith(color: colors.brandOnTint),
+              style: AppTypography.bodySm.copyWith(color: colors.textPrimary),
             ),
           ),
           Icon(
             Icons.keyboard_arrow_down_rounded,
-            color: colors.brandOnTint,
+            color: colors.textSecondary,
             size: 20,
           ),
         ],
@@ -316,7 +307,7 @@ class _HeaderIconButton extends StatelessWidget {
             height: _headerControlHeight(context),
             child: Icon(
               icon,
-              size: 20.0,
+              size: 22.0,
               color: AppColorTokens.of(context).brand,
             ),
           ),
@@ -341,7 +332,7 @@ class _MoreMenu extends StatelessWidget {
         tooltip: S.of(context).g_key_m_7,
         icon: Icon(
           Icons.more_horiz_rounded,
-          size: 20.0,
+          size: 22.0,
           color: AppColorTokens.of(context).brand,
         ),
         shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
@@ -392,14 +383,37 @@ class _TokenSearchField extends StatelessWidget {
     final colors = AppColorTokens.of(context);
     return SizedBox(
       height: _searchFieldHeight(context),
-      child: AppSearchBar(
-        hint: S.of(context).g_token_m_key_12,
-        hintStyle: AppTypography.body.copyWith(color: colors.textSubtitle),
+      child: TextField(
         controller: controller,
         focusNode: focusNode,
         onChanged: onChanged,
-        onClose: onClose,
+        textInputAction: TextInputAction.search,
         style: AppTypography.body.copyWith(color: colors.textPrimary),
+        decoration: InputDecoration(
+          hintText: S.of(context).g_token_m_key_12,
+          hintStyle: AppTypography.body.copyWith(color: colors.textSubtitle),
+          prefixIcon: Icon(Icons.search_rounded, color: colors.brand),
+          suffixIcon: IconButton(
+            tooltip: S.of(context).g_key_79,
+            onPressed: onClose,
+            icon: Icon(Icons.close_rounded, color: colors.brand),
+          ),
+          filled: true,
+          fillColor: colors.bgSurface,
+          contentPadding: EdgeInsets.zero,
+          border: OutlineInputBorder(
+            borderRadius: AppRadius.brMd,
+            borderSide: BorderSide.none,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: AppRadius.brMd,
+            borderSide: BorderSide.none,
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: AppRadius.brMd,
+            borderSide: BorderSide.none,
+          ),
+        ),
       ),
     );
   }

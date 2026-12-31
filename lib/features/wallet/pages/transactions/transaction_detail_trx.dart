@@ -1,26 +1,20 @@
-import 'dart:async';
-
 import 'package:n42_wallet/shared/utils/in_app_browser.dart';
 import 'package:n42_wallet/features/wallet/utils/browser/browser_txhash.dart';
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/features/sqlite/app_database.dart';
 import 'package:n42_wallet/features/wallet/data/transaction_record_dao.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/api/transaction_api.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/transation_record_model.dart';
 import 'package:n42_wallet/shared/domain/entities/message_model.dart';
+import 'package:n42_wallet/features/wallet/pages/transactions/transaction_detail_widgets.dart';
 import 'package:n42_wallet/features/wallet/pages/transactions/transaction_record_helpers.dart';
+import 'package:n42_wallet/features/wallet/pages/transactions/visible_polling.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
-import 'package:n42_wallet/features/widgets/empty.dart';
-import 'package:n42_wallet/features/widgets/prompt_widget.dart';
-import 'package:n42_wallet/features/wallet/widgets/ens_address_display.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
 
@@ -59,7 +53,8 @@ bool shouldContinueTrxDetailPolling({
   return latestTransactionInfo['confirmed'] != true;
 }
 
-class _TransactionDetailTrxState extends State<TransactionDetailTrx> {
+class _TransactionDetailTrxState extends State<TransactionDetailTrx>
+    with VisiblePolling {
   late final TransactionApi transactionApi = TransactionApi();
   late final AppDatabase db = AppDatabase();
 
@@ -68,7 +63,7 @@ class _TransactionDetailTrxState extends State<TransactionDetailTrx> {
   String errorMessage = "";
   TransationRecordModel trm = TransationRecordModel();
   late String _txHash;
-  Timer? _pollingTimer;
+  int _requestGeneration = 0;
   late String _explorerUrl;
 
   @override
@@ -86,7 +81,6 @@ class _TransactionDetailTrxState extends State<TransactionDetailTrx> {
 
   @override
   void dispose() {
-    _pollingTimer?.cancel();
     searchEditingController.dispose();
     super.dispose();
   }
@@ -98,7 +92,8 @@ class _TransactionDetailTrxState extends State<TransactionDetailTrx> {
   bool owner = true;
 
   Future<void> init() async {
-    _stopPolling();
+    final generation = ++_requestGeneration;
+    cancelPoll();
     transactionInfo = null;
     resultStr = "Pending";
     errorMessage = "";
@@ -112,6 +107,7 @@ class _TransactionDetailTrxState extends State<TransactionDetailTrx> {
           );
     if (_txHash.isEmpty) {
       owner = false;
+      if (mounted) setState(() => load = Load.finish);
       return;
     }
     if (mounted) setState(() => load = Load.loading);
@@ -123,6 +119,7 @@ class _TransactionDetailTrxState extends State<TransactionDetailTrx> {
             widget.coinModel.address,
           )
         : await recordLoader(_txHash, widget.coinModel.address.toString());
+    if (!mounted || generation != _requestGeneration) return;
     if (trModelList.isNotEmpty) {
       trm = trModelList[0];
     } else {
@@ -130,11 +127,12 @@ class _TransactionDetailTrxState extends State<TransactionDetailTrx> {
     }
 
     final ok = await getTransactionByHash();
-    if (!mounted) return;
+    if (!mounted || generation != _requestGeneration) return;
     setState(() => load = ok ? Load.finish : Load.error);
   }
 
   Future<bool> getTransactionByHash() async {
+    final generation = _requestGeneration;
     final previousTransactionInfo = transactionInfo;
     final lookup = widget.transactionLookupForTesting;
     final rData = lookup == null
@@ -143,6 +141,8 @@ class _TransactionDetailTrxState extends State<TransactionDetailTrx> {
             isTest: widget.coinModel.isTest,
           )
         : await lookup(_txHash, isTest: widget.coinModel.isTest);
+    // The page was closed or another hash was searched meanwhile.
+    if (!mounted || generation != _requestGeneration) return false;
     if (rData.error) {
       errorMessage = rData.data.toString();
       if (shouldContinueTrxDetailPolling(
@@ -180,21 +180,30 @@ class _TransactionDetailTrxState extends State<TransactionDetailTrx> {
     trm.gasPriceValue = BigInt.from(transactionInfo?['cost']?['fee'] ?? 0);
 
     final confirmed = transactionInfo?['confirmed'] == true;
-    resultStr = confirmed ? "Success" : "Pending";
+    // A confirmed transaction can still have reverted or run out of energy.
+    final contractResult = transactionInfo?['contractRet']?.toString() ?? '';
+    final reverted = contractResult.isNotEmpty && contractResult != 'SUCCESS';
+    resultStr = !confirmed
+        ? "Pending"
+        : reverted
+        ? "Failed"
+        : "Success";
+    if (confirmed && reverted) errorMessage = contractResult;
     if (shouldContinueTrxDetailPolling(
       requestError: false,
       latestTransactionInfo: transactionInfo,
       previousTransactionInfo: previousTransactionInfo,
     )) {
       _startPolling();
-    } else {
-      _stopPolling();
     }
 
-    final unit = widget.coinModel.coin['unit'];
-    final decimals = widget.coinModel.coin['decimals'];
+    final unit = widget.coinModel.config.unit;
+    final decimals = widget.coinModel.config.decimals;
     value = '${toEther(trm.price.toString(), decimals)} $unit';
-    gasPrice = '${toEther(trm.gasPrice.toString(), decimals)} $unit';
+    // The network fee is always paid in TRX (6 decimals), also for tokens.
+    gasPrice = transactionInfo?['cost']?['fee'] == null
+        ? '—'
+        : '${toEther(trm.gasPriceValue.toString(), 6)} TRX';
     owner =
         trm.from1.toLowerCase() ==
         (transactionInfo?['ownerAddress'] ?? transactionInfo?['from'] ?? "")
@@ -204,16 +213,11 @@ class _TransactionDetailTrxState extends State<TransactionDetailTrx> {
   }
 
   void _startPolling() {
-    _pollingTimer?.cancel();
-    _pollingTimer = Timer(const Duration(seconds: 3), () async {
+    schedulePoll(const Duration(seconds: 3), () async {
+      final generation = _requestGeneration;
       await getTransactionByHash();
-      if (mounted) setState(() {});
+      if (mounted && generation == _requestGeneration) setState(() {});
     });
-  }
-
-  void _stopPolling() {
-    _pollingTimer?.cancel();
-    _pollingTimer = null;
   }
 
   void closeKeyboard() {
@@ -243,57 +247,64 @@ class _TransactionDetailTrxState extends State<TransactionDetailTrx> {
     return SafeArea(
       child: Column(
         children: [
-          searchWidget(),
-          Expanded(child: load == Load.error ? errorWidget() : txDataWidget()),
+          TxHashSearchField(
+            controller: searchEditingController,
+            onSearch: _searchAndReload,
+          ),
+          Expanded(
+            child: load == Load.error
+                ? TxLookupError(
+                    reason: txDisplayText(S.of(context), errorMessage),
+                    onRetry: init,
+                  )
+                : txDataWidget(),
+          ),
         ],
       ),
     );
   }
 
-  Widget errorWidget() {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        InkWell(
-          onTap: init,
-          child: Container(
-            height: AppTouch.scaled(80),
-            width: AppTouch.scaled(80),
-            padding: EdgeInsets.all(AppSpacing.space2),
-            child: Icon(Icons.refresh, color: AppColorTokens.of(context).brand),
-          ),
-        ),
-        errorMessageWidget(),
-      ],
-    );
-  }
-
-  Widget _divider() => Divider(height: 0.5, indent: 0, endIndent: 0);
-
   Widget txDataWidget() {
-    if (transactionInfo == null) {
-      return const IntrinsicHeight(child: Center(child: EmptyView()));
-    }
     final s = S.of(context);
+    if (load == Load.loading) return const TxDetailSkeleton();
+    if (transactionInfo == null) {
+      return AppEmptyState(icon: Icons.search_rounded, title: s.g_key_132);
+    }
     final info = transactionInfo!;
+    final coinType = widget.coinModel.config.coinType;
     return SingleChildScrollView(
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
       child: Column(
         children: [
-          itemWidget(s.g_key_wallet_k37, info['hash'] ?? "", copy: true),
-          _divider(),
-          itemWidget(s.g_key_wallet_k33, _txDisplayText(s, resultStr)),
-          _divider(),
-          itemWidget(s.g_key_wallet_k54, info['block'].toString(), copy: true),
-          _divider(),
-          addressItemWidget(s.g_key_75, info['ownerAddress'] ?? ""),
-          _divider(),
-          addressItemWidget(s.g_key_38, trm.to1),
-          _divider(),
-          itemWidget(s.g_key_wallet_k55, value),
-          _divider(),
-          itemWidget(s.g_key_t_15, gasPrice),
-          errorMessageWidget(),
-          SizedBox(height: 70.0),
+          TxSummary(
+            amount: value,
+            status: txDisplayText(s, resultStr),
+            outcome: switch (resultStr) {
+              'Success' => TxOutcome.success,
+              'Failed' => TxOutcome.failed,
+              _ => TxOutcome.pending,
+            },
+            hint: txDisplayText(s, errorMessage),
+          ),
+          TxFactCard(
+            rows: [
+              txAddressFact(
+                context,
+                s.g_key_75,
+                info['ownerAddress']?.toString(),
+                coinType: coinType,
+              ),
+              txAddressFact(context, s.g_key_38, trm.to1, coinType: coinType),
+            ],
+          ),
+          TxFactCard(
+            rows: [
+              txFact(context, s.g_key_t_15, gasPrice),
+              txFact(context, s.g_key_wallet_k54, info['block']?.toString()),
+              txCopyFact(context, s.g_key_wallet_k37, info['hash']?.toString()),
+            ],
+          ),
+          SizedBox(height: AppSpacing.space12),
         ],
       ),
     );
@@ -303,139 +314,4 @@ class _TransactionDetailTrxState extends State<TransactionDetailTrx> {
     closeKeyboard();
     init();
   }
-
-  Widget searchWidget() {
-    return Padding(
-      padding: EdgeInsets.all(AppSpacing.space8),
-      child: AppSearchBar(
-        hint: S.of(context).search,
-        style: AppTypography.bodySm.copyWith(
-          color: AppColorTokens.of(context).textPrimary,
-        ),
-        controller: searchEditingController,
-        onEditingComplete: _searchAndReload,
-        onSubmitted: (_) => _searchAndReload(),
-        onSearch: _searchAndReload,
-      ),
-    );
-  }
-
-  Widget errorMessageWidget() {
-    if (errorMessage.isEmpty) return const SizedBox.shrink();
-    return Container(
-      margin: EdgeInsets.only(
-        top: 10.0,
-        left: AppSpacing.space8,
-        right: AppSpacing.space8,
-      ),
-      padding: EdgeInsets.all(AppSpacing.space8),
-      width: double.infinity,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        borderRadius: AppRadius.brMd,
-        color: AppColorTokens.resolve(context, AppThemeKeys.errorBgColor2.name),
-      ),
-      child: Text(
-        _txDisplayText(S.of(context), errorMessage),
-        style: AppTypography.body.copyWith(
-          color: AppColorTokens.of(context).danger,
-        ),
-        textAlign: TextAlign.center,
-      ),
-    );
-  }
-
-  Widget itemWidget(String title, String value, {bool copy = false}) {
-    final blueColor = AppColorTokens.of(context).brand;
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-      alignment: Alignment.centerLeft,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: AppTypography.body.copyWith(
-              color: AppColorTokens.of(context).textPrimary,
-            ),
-          ),
-          SizedBox(height: AppSpacing.space4),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  value,
-                  // Text-safe brand shade (system blue is 4.0:1 as text).
-                  style: AppTypography.body.copyWith(
-                    color: AppColorTokens.of(context).brandOnTint,
-                  ),
-                ),
-              ),
-              if (copy)
-                AppTapArea(
-                  tooltip: S.of(context).g_key_119,
-                  onTap: () {
-                    ToastUtils.init(context);
-                    Clipboard.setData(ClipboardData(text: value));
-                    ToastUtils.showFtToast(
-                      child: successViewV1(S.of(context).copy),
-                      duration: 3,
-                    );
-                  },
-                  child: SizedBox(
-                    height: AppSpacing.space12,
-                    width: AppSpacing.space12,
-                    child: Icon(Icons.copy, color: blueColor),
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// 地址显示组件（支持 ENS）
-  Widget addressItemWidget(String title, String address) {
-    if (address.isEmpty) return const SizedBox.shrink();
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-      alignment: Alignment.centerLeft,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: AppTypography.body.copyWith(
-              color: AppColorTokens.of(context).textPrimary,
-            ),
-          ),
-          SizedBox(height: AppSpacing.space4),
-          EnsAddressDisplay(
-            address: address,
-            coinType: widget.coinModel.coin['coinType'] ?? 'TRX',
-            style: EnsDisplayStyle.full,
-            showAvatar: true,
-            showCopy: true,
-            fontSize: AppTypography.body.fontSize,
-          ),
-        ],
-      ),
-    );
-  }
 }
-
-/// Localizes the fixed English status / error strings set by the page logic
-/// at display time; server-provided messages pass through unchanged.
-String _txDisplayText(S s, String value) => switch (value) {
-  'Pending' => s.g_key_t_2,
-  'Success' => s.g_key_191,
-  'Failed' => s.g_key_dex_status_failed,
-  'Not found' => s.g_ui3_tx_not_found,
-  'Invalid transaction hash' => s.g_ui3_invalid_tx_hash,
-  'Receipt lookup failed' => s.g_ui3_receipt_lookup_failed,
-  'Invalid transaction receipt' => s.g_ui3_invalid_tx_receipt,
-  _ => value,
-};

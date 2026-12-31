@@ -142,6 +142,12 @@ void main() {
 
     expect(secureStorage.walletInfoWrites, 0);
     expect(toasts, contains(S.current.g_key_21));
+    expect(
+      tester
+          .widgetList<TextField>(find.byType(TextField))
+          .map((field) => field.decoration?.errorText),
+      contains(S.current.g_key_21),
+    );
     expect(find.byType(BackupThree), findsOneWidget);
   });
 
@@ -168,6 +174,12 @@ void main() {
 
     expect(secureStorage.walletInfoWrites, 0);
     expect(toasts, contains(S.current.rest_Choose_password));
+    expect(
+      tester
+          .widgetList<TextField>(find.byType(TextField))
+          .map((field) => field.decoration?.errorText),
+      contains(S.current.rest_Choose_password),
+    );
     expect(find.byType(BackupThree), findsOneWidget);
   });
 
@@ -182,6 +194,12 @@ void main() {
 
     expect(secureStorage.walletInfoWrites, 0);
     expect(toasts, contains(S.current.g_key_25));
+    expect(
+      tester
+          .widgetList<TextField>(find.byType(TextField))
+          .map((field) => field.decoration?.errorText),
+      contains(S.current.g_key_25),
+    );
     expect(find.byType(BackupThree), findsOneWidget);
   });
 

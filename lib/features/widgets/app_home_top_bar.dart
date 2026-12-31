@@ -129,7 +129,7 @@ class _AppHomeTopBarState extends ConsumerState<AppHomeTopBar> {
         child: Image.asset(
           widget.onLeftImageUri ?? "",
           width: 22.0,
-          color: AppColorTokens.of(context).brand,
+          color: AppColorTokens.of(context).textPrimary,
         ),
       ),
     );

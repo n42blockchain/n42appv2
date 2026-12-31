@@ -14,7 +14,6 @@ import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/features/sqlite/app_database.dart';
 import 'package:n42_wallet/features/wallet/data/transaction_record_dao.dart';
-import 'package:n42_wallet/features/utils/data_utils.dart';
 import 'package:n42_wallet/features/utils/regular.dart';
 import 'package:n42_wallet/features/wallet/api/sender/chain_sender.dart';
 import 'package:n42_wallet/features/wallet/api/sender/cosmos_sender.dart';
@@ -23,6 +22,7 @@ import 'package:n42_wallet/features/wallet/api/coin_wallet_ops.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/models/transation_record_model.dart';
+import 'package:n42_wallet/features/wallet/pages/send/send_form.dart';
 import 'package:n42_wallet/features/wallet/pages/send/send_utils.dart';
 import 'package:n42_wallet/features/wallet/pages/send/wallet_base_send.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
@@ -30,11 +30,9 @@ import 'package:n42_wallet/features/wallet/services/recent_address_service.dart'
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
 import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
 import 'package:n42_wallet/features/wallet/widgets/non_evm_fee_selector.dart';
-import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
 import 'package:n42_wallet/features/wallet/utils/decimal_amount.dart';
-import 'package:n42_wallet/features/wallet/pages/send/send_form_widgets.dart';
 
 part 'wallet_chain_send_memo_logic.dart';
 part 'wallet_chain_send_memo_widgets.dart';
@@ -83,7 +81,7 @@ class _WalletChainSendMemoState extends ConsumerState<WalletChainSendMemo>
   @override
   void initState() {
     super.initState();
-    valueCtrl.text = '';
+    valueCtrl.text = '0';
     if (_isEgldNative) {
       for (final controller in [toCtrl, valueCtrl, memoCtrl]) {
         controller.addListener(_invalidateEgldQuote);
@@ -105,24 +103,49 @@ class _WalletChainSendMemoState extends ConsumerState<WalletChainSendMemo>
 
   @override
   Widget build(BuildContext context) {
-    final miniName = (widget.coinModel.config.miniName).toUpperCase();
-    return Scaffold(
-      appBar: AppBarWidget(text: '${S.of(context).g_key_37} $miniName'),
-      body: SafeArea(
-        child: GestureDetector(
-          onTap: closeKeyboard,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                // Bar height: 44pt button + 16pt padding each side + divider.
-                bottom: AppTouch.target + AppSpacing.space8 * 2 + 1,
-                child: SingleChildScrollView(child: buildForm()),
-              ),
-              buildSendButton(),
-            ],
-          ),
+    return SendFormScaffold(
+      title: widget.coinModel.config.miniName.toUpperCase(),
+      onDismissKeyboard: closeKeyboard,
+      onSend: sendTransaction,
+      loading: load == Load.loading,
+      children: [
+        SendRecipientField(
+          coinType: widget.coinModel.config.coinType,
+          controller: toCtrl,
+          focusNode: toNode,
+          errorMessage: toError,
+          onAddress: toAddressCheck,
+          onEditingComplete: () {
+            FocusScope.of(context).requestFocus(valueNode);
+            toAddressCheck(toCtrl.text.trim());
+          },
         ),
-      ),
+        SendAmountCard(
+          coinModel: widget.coinModel,
+          controller: valueCtrl,
+          focusNode: valueNode,
+          errorMessage: amountError,
+          onChanged: (value) => amountCheck(value: value),
+          onEditingComplete: () {
+            amountCheck();
+            FocusScope.of(context).requestFocus(toNode);
+          },
+          onMax: maxTag,
+        ),
+        SendExtraField(
+          label: S.of(context).g_key_send_memo_label,
+          hintText: S.of(context).g_key_send_memo_hint,
+          controller: memoCtrl,
+          focusNode: memoNode,
+          maxLines: 2,
+          onEditingComplete: closeKeyboard,
+        ),
+        costCard(),
+        SendErrorWidget(
+          message: errorMessage,
+          margin: EdgeInsets.only(top: AppSpacing.space6),
+        ),
+      ],
     );
   }
 }

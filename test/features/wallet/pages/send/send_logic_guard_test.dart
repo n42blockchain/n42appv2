@@ -13,6 +13,7 @@ import 'package:n42_wallet/features/utils/regular.dart';
 import 'package:n42_wallet/features/wallet/api/chain_data_api.dart';
 import 'package:n42_wallet/features/wallet/api/sender/chain_sender.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
+import 'package:n42_wallet/features/wallet/models/gas_estimate_model.dart';
 import 'package:n42_wallet/features/wallet/models/transation_record_model.dart';
 import 'package:n42_wallet/features/wallet/pages/send/wallet_chain_send_logic.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
@@ -120,12 +121,21 @@ class _SendHarnessState extends ConsumerState<_SendHarness>
   @override
   void closeKeyboard() => dismissals++;
 
+  bool useRpc = false;
+
   @override
   Future<dynamic> estimateGasEthLocal({
-    bool checkAddress = true,
+    String? resolvedRecipient,
     String? amountOverride,
     bool dismissKeyboard = true,
   }) async {
+    if (useRpc) {
+      return super.estimateGasEthLocal(
+        resolvedRecipient: resolvedRecipient,
+        amountOverride: amountOverride,
+        dismissKeyboard: dismissKeyboard,
+      );
+    }
     estimates++;
     lastEstimateAmountOverride = amountOverride;
     lastEstimateDismissKeyboard = dismissKeyboard;
@@ -446,6 +456,63 @@ void main() {
     },
   );
 
+  testWidgets('N42 Max and fee settings follow the recipient estimate', (
+    tester,
+  ) async {
+    final state = await mount(tester, decimals: 18);
+    state.useRpc = true;
+    state.coinModel.coin['coinType'] = 'N';
+    state.gasPrice = BigInt.one;
+    state.gasEstimate = GasEstimateModel.fromFeeHistory(
+      baseFeeHistory: [BigInt.one],
+      rewardHistory: [],
+      gasLimit: BigInt.from(50000),
+      supportsEIP1559: false,
+      chainSymbol: 'N',
+      decimals: 18,
+      unit: 'N',
+    );
+    final previous = HttpOverrides.current;
+    await tester.runAsync(() async {
+      HttpOverrides.global = null;
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      try {
+        final fresh = state.resolvedAddress!;
+        final requests = <Map>[];
+        server.listen((request) async {
+          final body =
+              jsonDecode(await utf8.decoder.bind(request).join()) as Map;
+          final tx = (body['params'] as List).first as Map;
+          requests.add(tx);
+          final createsAccount = tx['value'] != '0x0' && tx['to'] == fresh;
+          request.response.headers.contentType = ContentType.json;
+          request.response.write(
+            jsonEncode({
+              'jsonrpc': '2.0',
+              'id': body['id'],
+              'result': createsAccount ? '0x31f38' : '0x5208',
+            }),
+          );
+          await request.response.close();
+        });
+        state.coinModel.coin['service'] = 'http://127.0.0.1:${server.port}';
+        await state.maxTag();
+        expect(requests.single['value'], '0x1');
+        expect(state.gas, BigInt.from(208692));
+        expect(state.gasEstimate!.gasLimit, state.gas);
+        expect(state.transferValue, state.coinModel.balance - state.gas);
+        state.resolvedAddress = '0x4444444444444444444444444444444444444444';
+        await state.maxTag();
+        expect(state.gas, BigInt.from(21420));
+        expect(state.gasEstimate!.gasLimit, state.gas);
+        expect(state.transferValue, state.coinModel.balance - state.gas);
+      } finally {
+        await server.close(force: true);
+        HttpOverrides.global = previous;
+      }
+    });
+  });
+
   testWidgets('native Max preserves an amount edited during fee estimation', (
     tester,
   ) async {
@@ -705,6 +772,23 @@ void main() {
     expect(state.amountErrorMessage, isNotEmpty);
     expect(state.addressChecks, 0);
     expect(state.estimates, 0);
+  });
+
+  testWidgets('N42 refreshes a stale high fee before rejecting the amount', (
+    tester,
+  ) async {
+    final state = await mount(tester);
+    state.coinModel.coin['coinType'] = 'N';
+    state.totalGasPrice = BigInt.from(208692);
+    state.valueTextEditingController.text = '9.95';
+    state.amountCheck();
+    state.estimatedFee = BigInt.from(21420);
+    final operation = state.sendTransaction();
+    await tester.pumpAndSettle();
+    expect(state.confirmationRecord?.gasPrice, BigInt.from(21420));
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    await operation;
   });
 
   testWidgets('increased fee is revalidated before native confirmation', (

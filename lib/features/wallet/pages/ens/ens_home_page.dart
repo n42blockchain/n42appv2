@@ -5,9 +5,9 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/wallet/pages/ens/ens_search_page.dart';
 import 'package:n42_wallet/shared/utils/in_app_browser.dart';
 import 'package:n42_wallet/features/wallet/services/ens_expiry_reminder_service.dart';
@@ -79,15 +79,13 @@ class _EnsHomePageState extends State<EnsHomePage>
           child: _buildContent(),
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _hasWalletAddress ? navigateToSearch : _showUnsupportedSnack,
-        backgroundColor: AppColorTokens.of(context).brandFill,
-        icon: Icon(Icons.search, color: AppColorTokens.of(context).onBrandFill),
-        label: Text(
-          S.of(context).g_key_ens_search,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: AppColorTokens.of(context).onBrandFill),
+      bottomNavigationBar: PageActionBar(
+        child: AppButton(
+          label: S.of(context).g_key_ens_search,
+          icon: Icons.search,
+          onPressed: _hasWalletAddress
+              ? navigateToSearch
+              : _showUnsupportedSnack,
         ),
       ),
     );
@@ -95,26 +93,13 @@ class _EnsHomePageState extends State<EnsHomePage>
 
   Widget _buildContent() {
     return ListView(
-      padding: EdgeInsets.all(AppSpacing.space6),
+      padding: EdgeInsets.all(AppSpacing.space8),
       children: [
-        ListTile(
-          title: const Text('Ethereum · .eth'),
-          subtitle: const Text('app.ens.domains'),
-          trailing: const Icon(Icons.open_in_new),
-          onTap: openDashboard,
-        ),
-        SizedBox(height: AppSpacing.space4),
-
-        // 顶部说明卡片
-        buildHeaderCard(),
-        SizedBox(height: AppSpacing.space6),
-
-        // 功能快捷入口
-        buildQuickActions(),
-        SizedBox(height: AppSpacing.space6),
-
-        // 已拥有的域名列表
+        buildHeader(),
+        SizedBox(height: AppSpacing.space12),
         buildOwnedNamesSection(),
+        SizedBox(height: AppSpacing.space12),
+        buildQuickActions(),
       ],
     );
   }

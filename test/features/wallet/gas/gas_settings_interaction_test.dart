@@ -121,6 +121,23 @@ void main() {
     });
   }
 
+  testWidgets('leaving without confirming keeps the caller speed', (
+    tester,
+  ) async {
+    final original = _estimate();
+    Object? result = 'unset';
+    await open(
+      tester,
+      GasSettingsPage(gasEstimate: original),
+      (value) => result = value,
+    );
+    await tap(tester, find.text(_speedLabel(GasSpeed.fast.index)).first);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(result, isNull);
+    expect(original.selectedSpeed, GasSpeed.standard);
+  });
+
   testWidgets(
     'EIP-1559 custom fees return exact Wei values and preserve presets',
     (tester) async {

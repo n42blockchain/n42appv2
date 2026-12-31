@@ -10,7 +10,7 @@ mixin _FullNodePageWidgets on State<FullNodePage> {
       children: [
         _buildPayMethodv2(
           "assets/mining/pay_wallet.png",
-          "${S.current.g_mining_key_42}: ${_state.astBalance ?? 0} ${CoinType.N.name}",
+          "${S.current.g_mining_key_42}: ${_state.astBalance ?? '—'} ${CoinType.N.name}",
           errTips: S.current.g_mining_key_43,
           isSelected: _state._payMethod == 0,
           onTap: () {
@@ -18,8 +18,9 @@ mixin _FullNodePageWidgets on State<FullNodePage> {
               _state._payMethod = 0;
             });
           },
+          // An unread balance is unknown, not too small.
           isEnough:
-              _state.astBalance != null && _state.astBalance! > widget.astNum,
+              _state.astBalance == null || _state.astBalance! > widget.astNum,
         ),
       ],
     );
@@ -90,7 +91,7 @@ mixin _FullNodePageWidgets on State<FullNodePage> {
                   if (!isEnough)
                     Text(
                       errTips ?? '',
-                      style: AppTypography.captionSm.copyWith(
+                      style: AppTypography.footnote.copyWith(
                         color: AppColorTokens.of(context).danger,
                       ),
                     ),
@@ -122,7 +123,11 @@ mixin _FullNodePageWidgets on State<FullNodePage> {
         ),
       ),
       child: isSelected
-          ? Icon(Icons.check, size: AppSpacing.space6, color: Colors.white)
+          ? Icon(
+              Icons.check,
+              size: AppSpacing.space6,
+              color: AppColorTokens.of(context).bgBase,
+            )
           : null,
     );
   }

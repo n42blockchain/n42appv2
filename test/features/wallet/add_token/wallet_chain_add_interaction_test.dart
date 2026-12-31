@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/pages/add_token/wallet_chain_add.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -137,8 +138,8 @@ void main() {
     await open(tester);
     await draft(tester, chainId: '0');
     await submit(tester);
-    await tester.ensureVisible(find.widgetWithText(ActionChip, 'CELO'));
-    await tester.tap(find.widgetWithText(ActionChip, 'CELO'));
+    await tester.ensureVisible(find.widgetWithText(AppFilterChip, 'CELO'));
+    await tester.tap(find.widgetWithText(AppFilterChip, 'CELO'));
     await tester.pumpAndSettle();
     expect(List.generate(6, (i) => value(tester, i)), [
       'CELO',

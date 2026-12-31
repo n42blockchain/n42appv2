@@ -14,7 +14,7 @@ import 'package:n42_wallet/features/wallet/utils/wallet_backup_crypto.dart';
 import 'package:n42_wallet/features/wallet/utils/wallet_backup_payload.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/features/widgets/container_widget.dart';
+import 'package:n42_wallet/features/wallet/widgets/wallet_flow_widgets.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// 将选中的钱包加密后备份到 iCloud Drive / Google Drive。
@@ -133,106 +133,53 @@ class _ExportCloudBackupState extends ConsumerState<ExportCloudBackup> {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
     final wallets = _wallets;
-
-    return Scaffold(
-      appBar: AppBarWidget(text: S.of(context).g_ui_backup_export),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Positioned.fill(child: _buildBody(wallets)),
-            Positioned(bottom: 0, left: 0, right: 0, child: _buildBottomBar()),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBody(List<WalletInfo> wallets) {
-    return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space4,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 警告
-          _buildWarningBanner(),
-          SizedBox(height: AppSpacing.space8),
-
-          // 钱包列表选择
-          _label(S.of(context).g_ui_backup_select_wallets),
-          SizedBox(height: AppSpacing.space4),
-          ...List.generate(wallets.length, (i) => _walletTile(wallets[i], i)),
-          SizedBox(height: AppSpacing.space8),
-
-          // 密码
-          _label(S.of(context).g_ui_backup_password),
-          _buildPasswordField(
-            controller: _passwordController,
-            hintText: S.of(context).g_ui_backup_password_hint,
-          ),
-
-          // 确认密码
-          _label(S.of(context).g_ui_confirm_password),
-          _buildPasswordField(
-            controller: _confirmController,
-            hintText: S.of(context).g_ui_backup_password_repeat,
-          ),
-
-          // 错误
-          if (_error.isNotEmpty) ...[
-            Container(
-              padding: EdgeInsets.all(AppSpacing.space4),
-              decoration: BoxDecoration(
-                color: AppColorTokens.of(context).dangerBg,
-                borderRadius: AppRadius.brSm,
-              ),
-              child: Text(
-                _error,
-                style: AppTypography.bodySm.copyWith(
-                  color: AppColorTokens.of(context).danger,
-                ),
-              ),
-            ),
-            SizedBox(height: AppSpacing.space4),
-          ],
-
-          // Room for the bottom bar: 48pt button + padding.
-          SizedBox(height: kMinInteractiveDimension + AppSpacing.space8 * 2),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildWarningBanner() => Container(
-    padding: EdgeInsets.all(AppSpacing.space6),
-    decoration: BoxDecoration(
-      color: const Color(0xFFFFF3CD),
-      borderRadius: AppRadius.brMd,
-      border: Border.all(color: const Color(0xFFFFD700), width: 1),
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Icon(
-          Icons.warning_amber_rounded,
-          color: Color(0xFFD4A017),
-          size: 20,
-        ),
-        SizedBox(width: AppSpacing.space4),
-        Expanded(
-          child: Text(
-            S.of(context).g_ui_backup_warning,
-            style: AppTypography.caption.copyWith(
-              color: const Color(0xFF856404),
-            ),
-          ),
+    return WalletFlowPage(
+      appBar: AppBarWidget(text: s.g_ui_backup_export),
+      actions: [
+        AppButton(
+          label: s.g_ui_backup_create_save,
+          onPressed: _export,
+          loading: _load == Load.loading,
         ),
       ],
-    ),
-  );
+      children: [
+        WalletNotice(s.g_ui_backup_warning, tone: WalletNoticeTone.warning),
+        SizedBox(height: AppSpacing.space12),
+        if (wallets.isEmpty)
+          AppEmptyState(
+            icon: Icons.account_balance_wallet_outlined,
+            title: s.g_key_132,
+          )
+        else
+          WalletRowGroup(
+            label: s.g_ui_backup_select_wallets,
+            children: [
+              for (final (i, wallet) in wallets.indexed) _walletTile(wallet, i),
+            ],
+          ),
+        SizedBox(height: AppSpacing.space12),
+        WalletFormField(
+          label: s.g_ui_backup_password,
+          hint: s.g_ui_backup_password_hint,
+          secret: true,
+          controller: _passwordController,
+        ),
+        SizedBox(height: AppSpacing.space6),
+        WalletFormField(
+          label: s.g_ui_confirm_password,
+          hint: s.g_ui_backup_password_repeat,
+          secret: true,
+          controller: _confirmController,
+        ),
+        if (_error.isNotEmpty) ...[
+          SizedBox(height: AppSpacing.space8),
+          WalletNotice(_error, tone: WalletNoticeTone.danger),
+        ],
+      ],
+    );
+  }
 
   void _toggleSelection(int index) {
     setState(() {
@@ -243,110 +190,18 @@ class _ExportCloudBackupState extends ConsumerState<ExportCloudBackup> {
   }
 
   Widget _walletTile(WalletInfo wallet, int index) {
-    final isSelected = _selectedIndexes.contains(index);
-    return containerStyle1(
-      context,
-      margin: EdgeInsets.only(bottom: AppSpacing.space4),
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space4,
+    final (icon, kind) = walletKind(context, wallet);
+    return MergeSemantics(
+      child: WalletRow(
+        leading: WalletRowIcon(icon),
+        title: wallet.walletName ?? S.of(context).g_ui_wallet_number(index + 1),
+        subtitle: kind,
+        trailing: Checkbox(
+          value: _selectedIndexes.contains(index),
+          onChanged: (_) => _toggleSelection(index),
+        ),
+        onTap: () => _toggleSelection(index),
       ),
-      child: Row(
-        children: [
-          // 备份类型图标
-          Container(
-            width: AppSpacing.space12,
-            height: AppSpacing.space12,
-            decoration: BoxDecoration(
-              color: AppColorTokens.of(context).brand.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              wallet.hasMnemonic ? Icons.vpn_key : Icons.key,
-              size: AppSpacing.space6,
-              color: AppColorTokens.of(context).brand,
-            ),
-          ),
-          SizedBox(width: AppSpacing.space4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  wallet.walletName ??
-                      S.of(context).g_ui_wallet_number(index + 1),
-                  style: AppTypography.body.copyWith(
-                    color: AppColorTokens.of(context).textPrimary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                Text(
-                  wallet.hasMnemonic
-                      ? S.of(context).g_ui_mnemonic_wallet
-                      : S.of(context).g_ui_private_key_wallet,
-                  style: AppTypography.caption.copyWith(
-                    color: AppColorTokens.of(context).textSubtitle,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Checkbox(
-            value: isSelected,
-            activeColor: AppColorTokens.of(context).brand,
-            onChanged: (_) => _toggleSelection(index),
-          ),
-        ],
-      ),
-      onTap: () => _toggleSelection(index),
     );
   }
-
-  Widget _buildPasswordField({
-    required TextEditingController controller,
-    required String hintText,
-  }) => containerStyle1(
-    context,
-    height: 60.0,
-    padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-    margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-    child: AppTextField(
-      variant: AppTextFieldVariant.password,
-      obscure: true,
-      passwordToggle: true,
-      hint: hintText,
-      controller: controller,
-      maxLines: 1,
-      style: AppTypography.bodySm.copyWith(
-        color: AppColorTokens.of(context).textPrimary,
-      ),
-    ),
-  );
-
-  Widget _label(String text) => Text(
-    text,
-    style: AppTypography.headline.copyWith(
-      color: AppColorTokens.of(context).textPrimary,
-      fontWeight: FontWeight.w600,
-    ),
-  );
-
-  Widget _buildBottomBar() => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Divider(height: 0.5),
-      // No fixed height: a 148px box clamped the button to 42pt (32pt at
-      // 320pt width).
-      Container(
-        padding: EdgeInsets.all(AppSpacing.space8),
-        width: double.infinity,
-        color: AppColorTokens.of(context).bgBase,
-        child: AppButton(
-          label: S.of(context).g_ui_backup_create_save,
-          onPressed: () => _export(),
-          loading: _load == Load.loading,
-        ),
-      ),
-    ],
-  );
 }

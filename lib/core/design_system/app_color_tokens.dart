@@ -119,15 +119,6 @@ class AppColorTokens {
   // ── 中性分层 ──
   Color get bgBase => _key(AppThemeKeys.backGroundColor);
   Color get bgSurface => _key(AppThemeKeys.itemBgColor);
-
-  /// 表单字段填充色（itemBgColor2）。
-  Color get bgField => _key(AppThemeKeys.itemBgColor2);
-
-  /// 表单字段描边色（itemBorderColor）。
-  Color get fieldBorder => _key(AppThemeKeys.itemBorderColor);
-
-  /// 输入框提示文字色（hintTextColor）。
-  Color get hint => _key(AppThemeKeys.hintTextColor);
   Color get bgElevated => _apple
       ? _system(CupertinoColors.secondarySystemGroupedBackground)
       : _tone(const Color(0xFFFFFFFF), const Color(0xFF222222));

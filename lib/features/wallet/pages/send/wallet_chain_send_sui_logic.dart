@@ -8,7 +8,6 @@ mixin _SuiSendLogicMixin on ConsumerState<WalletChainSendSui> {
   CoinModel? chainModel;
 
   late final Regular regular = Regular();
-  late final DataUtils dataUtils = DataUtils();
   late final ChainDataApi chainDataApi = ChainDataApi();
 
   final NumberFormat oCcy = NumberFormat("#,##0.00########", "en_US");
@@ -556,12 +555,22 @@ mixin _SuiSendLogicMixin on ConsumerState<WalletChainSendSui> {
   /// Same choice as the memo chains: the earlier send keeps state 0 and is
   /// still checked; it only stops blocking new sends from this address.
   Future<void> _offerDismissPending(TransationRecordModel trModel) async {
-    final confirmed = await AppDialog.show(
-      context,
-      title: S.current.g_memo_pending_unknown_title,
-      message: S.current.g_memo_pending_unknown_body,
-      cancelText: S.current.g_memo_pending_keep_waiting,
-      confirmText: S.current.g_memo_pending_dismiss,
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(S.current.g_memo_pending_unknown_title),
+        content: Text(S.current.g_memo_pending_unknown_body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(S.current.g_memo_pending_keep_waiting),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(S.current.g_memo_pending_dismiss),
+          ),
+        ],
+      ),
     );
     if (confirmed != true || !mounted) return;
     try {
@@ -599,18 +608,6 @@ mixin _SuiSendLogicMixin on ConsumerState<WalletChainSendSui> {
     return true;
   }
 
-  void scanQR() async {
-    final String? scanValue = await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => ScanPage()),
-    );
-    if (!mounted) return;
-    if (scanValue != null) {
-      toTextEditingController.text = scanValue;
-      toAddressCheck(scanValue);
-    }
-  }
-
   Future<void> maxTag() async {
     if (gasLimitLoad == Load.loading) return;
     if (widget.coinModel.config.isContract) {
@@ -633,16 +630,5 @@ mixin _SuiSendLogicMixin on ConsumerState<WalletChainSendSui> {
 
   void closeKeyboard() {
     FocusScope.of(context).unfocus();
-  }
-
-  void searchToAddressWidget() {
-    showAddressPickerSheet(
-      context,
-      coinModel: widget.coinModel,
-      onAddressSelected: (addr) {
-        toTextEditingController.text = addr;
-        toAddressCheck(addr);
-      },
-    );
   }
 }

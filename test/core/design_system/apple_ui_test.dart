@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/widgets/button_widget.dart';
+import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 
 import '../../helpers/widget_test_helpers.dart';
@@ -222,17 +223,17 @@ void main() {
             Builder(
               builder: (context) => ListView(
                 children: [
-                  AppTextField(
-                    variant: AppTextFieldVariant.filled,
+                  textFieldStyle2(
+                    context,
                     controller: address,
-                    hint: 'Address',
+                    hintText: 'Address',
                   ),
                   const SizedBox(height: 16),
-                  AppTextField(
-                    variant: AppTextFieldVariant.filled,
+                  textFieldStyle3(
+                    context,
                     controller: password,
                     obscure: true,
-                    hint: 'Password',
+                    hintText: 'Password',
                   ),
                 ],
               ),

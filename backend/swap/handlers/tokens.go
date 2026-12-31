@@ -4,11 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/ethereum/go-ethereum/common"
 	"github.com/gin-gonic/gin"
 
 	"github.com/n42/n42appv2/backend/swap/models"
@@ -199,6 +201,7 @@ var uniswapChainID = map[string]int{
 	"POLYGON": 137,
 	"ARB":     42161,
 	"OP":      10,
+	"BASE":    8453,
 }
 
 // fetchUniswapTokenList 从 Uniswap Token List 获取代币列表
@@ -218,6 +221,9 @@ func fetchUniswapTokenList(ctx context.Context, chain string) ([]models.TokenInf
 	}
 	defer resp.Body.Close()
 
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("token list response %d", resp.StatusCode)
+	}
 	var tl struct {
 		Tokens []struct {
 			ChainID  int    `json:"chainId"`
@@ -228,13 +234,14 @@ func fetchUniswapTokenList(ctx context.Context, chain string) ([]models.TokenInf
 			LogoURI  string `json:"logoURI"`
 		} `json:"tokens"`
 	}
-	if err = json.NewDecoder(resp.Body).Decode(&tl); err != nil {
+	if err = json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(&tl); err != nil {
 		return nil, err
 	}
 
 	var result []models.TokenInfo
 	for _, t := range tl.Tokens {
-		if t.ChainID != chainID {
+		if t.ChainID != chainID || !common.IsHexAddress(t.Address) || common.HexToAddress(t.Address) == (common.Address{}) ||
+			t.Decimals < 0 || t.Decimals > 255 || t.Symbol == "" {
 			continue
 		}
 		result = append(result, models.TokenInfo{
@@ -338,7 +345,67 @@ func GetTokens(c *gin.Context) {
 		return
 	}
 
-	tokens := getTokensForChain(c.Request.Context(), chain)
+	respondTokens(c, getTokensForChain(c.Request.Context(), chain))
+}
+
+// The standalone catalog uses only the wallet's three pinned Solana mints
+// and the Uniswap list. Never return an unverified fallback as a live list.
+var catalogs sync.Map
+
+func CatalogTokens(c *gin.Context) {
+	chain := strings.ToUpper(c.Query("chain"))
+	if chain == "SOL" {
+		var pinned []models.TokenInfo
+		for _, token := range popularTokens[chain] {
+			switch token.Address {
+			case "So11111111111111111111111111111111111111112",
+				"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+				"Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB":
+				pinned = append(pinned, token)
+			}
+		}
+		respondTokens(c, pinned)
+		return
+	}
+	if _, ok := uniswapChainID[chain]; !ok {
+		c.JSON(http.StatusBadRequest, models.Fail("unsupported chain"))
+		return
+	}
+	tokens := catalogList(c.Request.Context(), chain)
+	if len(tokens) == 0 {
+		c.JSON(http.StatusServiceUnavailable, models.Fail("token list unavailable"))
+		return
+	}
+	respondTokens(c, tokens)
+}
+
+type chainCatalog struct {
+	sync.Mutex
+	tokens []models.TokenInfo
+	retry  time.Time
+}
+
+func catalogList(ctx context.Context, chain string) []models.TokenInfo {
+	value, _ := catalogs.LoadOrStore(chain, &chainCatalog{})
+	list := value.(*chainCatalog)
+	list.Lock()
+	defer list.Unlock()
+	if time.Now().Before(list.retry) {
+		return list.tokens
+	}
+	tokens, err := fetchUniswapTokenList(ctx, chain)
+	if err != nil || len(tokens) == 0 {
+		list.tokens = nil
+		if ctx.Err() == nil {
+			list.retry = time.Now().Add(30 * time.Second)
+		}
+		return nil
+	}
+	list.tokens, list.retry = tokens, time.Now().Add(cacheTTL)
+	return tokens
+}
+
+func respondTokens(c *gin.Context, tokens []models.TokenInfo) {
 	if len(tokens) == 0 {
 		c.JSON(http.StatusOK, models.OK([]models.TokenInfo{}))
 		return
@@ -347,7 +414,7 @@ func GetTokens(c *gin.Context) {
 	// 可选搜索过滤
 	q := strings.ToLower(c.Query("q"))
 	if q != "" {
-		var filtered []models.TokenInfo
+		filtered := make([]models.TokenInfo, 0)
 		for _, t := range tokens {
 			if strings.Contains(strings.ToLower(t.Symbol), q) ||
 				strings.Contains(strings.ToLower(t.Name), q) ||

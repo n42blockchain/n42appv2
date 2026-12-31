@@ -8,6 +8,7 @@ import 'package:n42_wallet/core/providers/service_providers.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/main.dart' show globalProviderContainer;
+import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
 class MiningOutputPk extends StatefulWidget {
@@ -153,23 +154,19 @@ class _MiningOutputPkState extends State<MiningOutputPk> {
                     ),
                   ),
                   SizedBox(height: AppSpacing.space2),
-                  AppTextField(
-                    variant: AppTextFieldVariant.filled,
+                  textFieldStyle3(
+                    context,
                     controller: _pwdController,
                     focusNode: _pwdFocus,
-                    hint: S.of(context).g_mining_key_98(8),
+                    hintText: S.of(context).g_mining_key_98(8),
                     textInputAction: TextInputAction.next,
                     errorMessage: pwdErrorMessage,
                     onEditingComplete: () {
                       FocusScope.of(context).requestFocus(_confirmFocus);
                     },
                     obscure: obscure,
-                    actions: [
-                      AppFieldAction(
-                        child: _buildObscureToggle(),
-                        onTap: _toggleObscure,
-                      ),
-                    ],
+                    rightWidget1: _buildObscureToggle(),
+                    rightOnTap1: _toggleObscure,
                   ),
                   SizedBox(height: AppSpacing.space12),
                   Text(
@@ -179,23 +176,19 @@ class _MiningOutputPkState extends State<MiningOutputPk> {
                     ),
                   ),
                   SizedBox(height: AppSpacing.space2),
-                  AppTextField(
-                    variant: AppTextFieldVariant.filled,
+                  textFieldStyle3(
+                    context,
                     controller: _confirmController,
                     focusNode: _confirmFocus,
-                    hint: S.of(context).rest_Confirm_password,
+                    hintText: S.of(context).rest_Confirm_password,
                     textInputAction: TextInputAction.done,
                     errorMessage: confirmErrorMessage,
                     onEditingComplete: () {
                       FocusScope.of(context).unfocus();
                     },
                     obscure: obscure,
-                    actions: [
-                      AppFieldAction(
-                        child: _buildObscureToggle(),
-                        onTap: _toggleObscure,
-                      ),
-                    ],
+                    rightWidget1: _buildObscureToggle(),
+                    rightOnTap1: _toggleObscure,
                   ),
                 ],
 
@@ -211,7 +204,7 @@ class _MiningOutputPkState extends State<MiningOutputPk> {
                     padding: EdgeInsets.all(AppSpacing.space8),
                     decoration: BoxDecoration(
                       color: AppColorTokens.of(context).bgSurface,
-                      borderRadius: AppRadius.brMd,
+                      borderRadius: AppRadius.brXl,
                     ),
                     width: double.infinity,
                     child: Text(

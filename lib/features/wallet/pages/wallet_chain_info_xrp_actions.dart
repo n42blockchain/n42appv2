@@ -114,11 +114,10 @@ mixin WalletChainInfoXrpActionsMixin<T extends ConsumerStatefulWidget>
                   child: Image.asset(asset, color: color),
                 ),
                 SizedBox(width: 10.0),
-                Text(
-                  label,
-                  style: AppTypography.headline.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.w400,
+                Flexible(
+                  child: Text(
+                    label,
+                    style: AppTypography.body.copyWith(color: color),
                   ),
                 ),
               ],
@@ -166,70 +165,48 @@ mixin WalletChainInfoXrpActionsMixin<T extends ConsumerStatefulWidget>
     final NumberFormat oCcy = NumberFormat('#,##0.####', 'en_US');
     final decimals = coinModel.coin['decimals'];
     final other = coinModel.other;
-    // Reserve data arrives with account/server state. Before it loads (or if
-    // the request failed), still explain the reserve formula instead of
-    // silently ignoring the tap.
+    // Reserve data arrives with account/server state; before that there is
+    // nothing to show (tapping early used to throw on null).
+    if (other == null) return;
+
     final List<Widget> childs = [
-      if (other == null)
-        _xmlInfoWidget(
-          S.of(context).g_key_xml_4,
-          '',
-          S.of(context).g_key_xml_44,
-        ),
-      if (other != null) ...[
-        _xmlInfoWidget(
-          S.of(context).g_key_xml_1,
-          '${toEther(other.reserveBase.toString(), decimals)} ${CoinType.XRP.name}'
-          ' (${oCcy.format(other.reserveBase)} drops)',
-          S
-              .of(context)
-              .g_key_xml_11(
-                toEther(other.reserveBase.toString(), decimals),
-                oCcy.format(other.reserveBase),
-              ),
-        ),
-        _xmlInfoWidget(
-          S.of(context).g_key_xml_2,
-          '${toEther(other.reserveInc.toString(), decimals)} ${CoinType.XRP.name}'
-          ' (${oCcy.format(other.reserveInc)} drops)',
-          S
-              .of(context)
-              .g_key_xml_22(
-                toEther(other.reserveInc.toString(), decimals),
-                oCcy.format(other.reserveInc),
-              ),
-        ),
-        _xmlInfoWidget(
-          S.of(context).g_key_xml_3,
-          other.ownerCount.toString(),
-          S
-              .of(context)
-              .g_key_xml_33(
-                other.ownerCount,
-                oCcy.format(
-                  toEther(other.reserveInc.toString(), decimals).toDouble() *
-                      other.ownerCount,
-                ),
-              ),
-        ),
-        _xmlInfoWidget(
-          S.of(context).g_key_xml_4,
-          '',
-          S.of(context).g_key_xml_44,
-        ),
-      ],
+      _xmlInfoWidget(
+        S.of(context).g_key_xml_1,
+        '${toEther(other.reserveBase.toString(), decimals)} ${CoinType.XRP.name}'
+        ' (${oCcy.format(other.reserveBase)} drops)',
+        S
+            .of(context)
+            .g_key_xml_11(
+              toEther(other.reserveBase.toString(), decimals),
+              oCcy.format(other.reserveBase),
+            ),
+      ),
+      _xmlInfoWidget(
+        S.of(context).g_key_xml_2,
+        '${toEther(other.reserveInc.toString(), decimals)} ${CoinType.XRP.name}'
+        ' (${oCcy.format(other.reserveInc)} drops)',
+        S
+            .of(context)
+            .g_key_xml_22(
+              toEther(other.reserveInc.toString(), decimals),
+              oCcy.format(other.reserveInc),
+            ),
+      ),
+      _xmlInfoWidget(
+        S.of(context).g_key_xml_3,
+        other.ownerCount.toString(),
+        S
+            .of(context)
+            .g_key_xml_33(
+              other.ownerCount,
+              toEther(other.reserveInc.toString(), decimals).toDouble() *
+                  other.ownerCount,
+            ),
+      ),
+      _xmlInfoWidget(S.of(context).g_key_xml_4, '', S.of(context).g_key_xml_44),
     ];
 
-    sheetBottom(
-      context,
-      '',
-      ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.7,
-        ),
-        child: SingleChildScrollView(child: Column(children: childs)),
-      ),
-    );
+    sheetBottom(context, '', Column(children: childs));
   }
 
   Future<void> navigateToReceive() async {
@@ -238,7 +215,9 @@ mixin WalletChainInfoXrpActionsMixin<T extends ConsumerStatefulWidget>
       MaterialPageRoute(
         builder: (context) => WalletReceiveQr(
           chainCoinModel ?? coinModel,
-          tokenCoinModel: chainCoinModel == null ? null : coinModel,
+          tokenCoinModel: chainCoinModel == null && !coinModel.config.isContract
+              ? null
+              : coinModel,
           allowChainSelection: false,
         ),
       ),
@@ -263,7 +242,14 @@ mixin WalletChainInfoXrpActionsMixin<T extends ConsumerStatefulWidget>
           children: [
             SizedBox(width: 20.0, height: 20.0, child: icon),
             SizedBox(width: AppSpacing.space4),
-            Text(label, style: AppTypography.body.copyWith(color: _blue)),
+            Flexible(
+              child: Text(
+                label,
+                style: AppTypography.body.copyWith(
+                  color: AppColorTokens.of(context).textPrimary,
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -271,36 +257,28 @@ mixin WalletChainInfoXrpActionsMixin<T extends ConsumerStatefulWidget>
   }
 
   Widget _xmlInfoWidget(String title, String value, String description) {
-    final hasValue = value.isNotEmpty;
     return Container(
       margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Expanded(
                 child: Text(
-                  hasValue ? '$title:' : title,
+                  '$title:',
                   style: AppTypography.body.copyWith(
-                    color: hasValue
-                        ? AppColorTokens.of(context).textSubtitle
-                        : AppColorTokens.of(context).textPrimary,
-                    fontWeight: hasValue ? null : FontWeight.w600,
+                    color: AppColorTokens.of(context).textSubtitle,
                   ),
                 ),
               ),
-              if (hasValue) ...[
-                SizedBox(width: AppSpacing.space4),
-                Expanded(
-                  child: Text(
-                    value,
-                    style: AppTypography.body.copyWith(
-                      color: AppColorTokens.of(context).textItem,
-                    ),
+              Expanded(
+                child: Text(
+                  value,
+                  style: AppTypography.body.copyWith(
+                    color: AppColorTokens.of(context).textItem,
                   ),
                 ),
-              ],
+              ),
             ],
           ),
           SizedBox(height: AppSpacing.space2),

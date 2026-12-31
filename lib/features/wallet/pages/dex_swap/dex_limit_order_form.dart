@@ -215,7 +215,7 @@ class _DexLimitOrderFormState extends State<_LimitOrderForm> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _buildExchangeCard(context),
-                SizedBox(height: AppSpacing.space4),
+                SizedBox(height: AppSpacing.space8),
                 _buildInput(
                   controller: _priceCtrl,
                   label: _tokenIn != null && _tokenOut != null
@@ -229,7 +229,7 @@ class _DexLimitOrderFormState extends State<_LimitOrderForm> {
                     decimal: true,
                   ),
                 ),
-                SizedBox(height: AppSpacing.space4),
+                SizedBox(height: AppSpacing.space8),
                 _buildExpiryRow(),
                 if (_errorMsg.isNotEmpty) ...[
                   SizedBox(height: AppSpacing.space4),
@@ -247,21 +247,11 @@ class _DexLimitOrderFormState extends State<_LimitOrderForm> {
             AppSpacing.space8,
             AppSpacing.space4,
           ),
-          decoration: BoxDecoration(
-            color: colors.bgBase,
-            border: Border(
-              top: BorderSide(color: colors.brandSubtle, width: 0.5),
-            ),
-          ),
-          child: SizedBox(
-            height: AppTouch.target,
-            width: double.infinity,
-            child: AppButton(
-              label: s.g_ui_order_place,
-              variant: AppButtonVariant.primary,
-              loading: _submitLoad == Load.loading,
-              onPressed: _canSubmit ? _submit : null,
-            ),
+          color: colors.bgBase,
+          child: AppButton(
+            label: s.g_ui_order_place,
+            loading: _submitLoad == Load.loading,
+            onPressed: _canSubmit ? _submit : null,
           ),
         ),
       ],
@@ -271,9 +261,8 @@ class _DexLimitOrderFormState extends State<_LimitOrderForm> {
   /// Pay/get share one card, matching the market swap form.
   Widget _buildExchangeCard(BuildContext context) {
     final s = S.of(context);
-    final colors = AppColorTokens.of(context);
     return AppCard(
-      padding: EdgeInsets.all(AppSpacing.space6),
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -285,31 +274,7 @@ class _DexLimitOrderFormState extends State<_LimitOrderForm> {
             embedded: true,
             enabled: _submitLoad != Load.loading,
           ),
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Divider(
-                    height: 1,
-                    color: colors.brandSubtle,
-                    thickness: 0.5,
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-                  child: DexSwapArrow(onTap: _swapDirection),
-                ),
-                Expanded(
-                  child: Divider(
-                    height: 1,
-                    color: colors.brandSubtle,
-                    thickness: 0.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
+          DexDirectionDivider(onTap: _swapDirection),
           DexTokenCard(
             label: s.g_swap_key_4,
             token: _tokenOut,
@@ -339,31 +304,31 @@ class _DexLimitOrderFormState extends State<_LimitOrderForm> {
   }
 
   Widget _buildExpiryRow() {
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      crossAxisAlignment: WrapCrossAlignment.center,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           S.of(context).g_ui_expires_in,
-          style: AppTypography.caption.copyWith(
-            color: AppColorTokens.of(context).textSubtitle,
-            fontWeight: FontWeight.w400,
+          style: AppTypography.footnote.copyWith(
+            color: AppColorTokens.of(context).textSecondary,
           ),
         ),
-        ..._expiryOptions.entries.map(
-          (e) => Padding(
-            padding: const EdgeInsets.only(left: 6),
-            child: AppFilterChip(
-              label: e.value >= 604800
-                  ? S.of(context).g_ui_days('${e.value ~/ 86400}')
-                  : S.of(context).g_ui_hours('${e.value ~/ 3600}'),
-              selected: _expiresIn == e.value,
-              onSelected: _submitLoad == Load.loading
-                  ? null
-                  : (_) => setState(() => _expiresIn = e.value),
-            ),
-          ),
+        SizedBox(height: AppSpacing.space4),
+        Wrap(
+          spacing: AppSpacing.space4,
+          runSpacing: AppSpacing.space4,
+          children: [
+            for (final e in _expiryOptions.entries)
+              AppFilterChip(
+                label: e.value >= 604800
+                    ? S.of(context).g_ui_days('${e.value ~/ 86400}')
+                    : S.of(context).g_ui_hours('${e.value ~/ 3600}'),
+                selected: _expiresIn == e.value,
+                onSelected: _submitLoad == Load.loading
+                    ? null
+                    : (_) => setState(() => _expiresIn = e.value),
+              ),
+          ],
         ),
       ],
     );

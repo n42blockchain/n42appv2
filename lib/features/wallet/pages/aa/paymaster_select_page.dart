@@ -12,6 +12,7 @@ import 'package:n42_wallet/features/wallet/aa/core/aa_config.dart';
 import 'package:n42_wallet/features/wallet/aa/paymaster/paymaster_service.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/paymaster_option_card.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 
 /// Paymaster 选择页面
 ///
@@ -136,7 +137,6 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
           IconButton(
             icon: Icon(
               Icons.refresh,
-              size: 14.0,
               color: AppColorTokens.of(context).textPrimary,
             ),
             onPressed: _loadPaymasterOptions,
@@ -165,83 +165,43 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
   // ── Info section ──────────────────────────────────────────────────────────
 
   Widget _buildInfoSection() {
-    final blueColor = AppColorTokens.of(context).brand;
-    final supportedChains = PaymasterService.supportedChainSymbols;
-    final isCurrentChainSupported = AAConfig.isChainSupported(_resolvedSymbol);
+    final s = S.of(context);
+    final c = AppColorTokens.of(context);
+    final supported = AAConfig.isChainSupported(_resolvedSymbol);
+    final tone = supported ? c.success : c.danger;
 
     return Padding(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      child: AppCard(
-        padding: EdgeInsets.all(AppSpacing.space4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.local_gas_station, size: 14.0, color: blueColor),
-                SizedBox(width: AppSpacing.space4),
-                Flexible(
-                  child: Text(
-                    S.of(context).g_key_aa_gas_payment_options,
-                    style: AppTypography.body.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: AppColorTokens.of(context).textPrimary,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: AppSpacing.space2),
-            Text(
-              S.of(context).g_key_aa_paymaster_description,
-              style: AppTypography.caption.copyWith(
-                color: AppColorTokens.of(context).textSubtitle,
+      padding: EdgeInsets.all(AppSpacing.space8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionTitle(s.g_key_aa_gas_payment_options),
+          Text(
+            s.g_key_aa_paymaster_description,
+            style: AppTypography.subheadline.copyWith(color: c.textSecondary),
+          ),
+          SizedBox(height: AppSpacing.space4),
+          Row(
+            children: [
+              Icon(
+                supported ? Icons.check_circle : Icons.cancel,
+                size: 20,
+                color: tone,
               ),
-            ),
-            SizedBox(height: AppSpacing.space4),
-            // Chain coverage row
-            Row(
-              children: [
-                Icon(
-                  isCurrentChainSupported ? Icons.check_circle : Icons.cancel,
-                  size: 10.0,
-                  color: isCurrentChainSupported
-                      ? AppColorTokens.of(context).success
-                      : AppColorTokens.of(context).danger,
-                ),
-                SizedBox(width: AppSpacing.space2),
-                Flexible(
-                  child: Text(
-                    '${S.of(context).g_key_aa_paymaster_coverage}: '
-                    '${supportedChains.length} ${S.of(context).g_key_aa_paymaster_chains_supported}',
-                    style: AppTypography.caption.copyWith(
-                      color: AppColorTokens.of(context).textSubtitle,
-                    ),
-                    overflow: TextOverflow.ellipsis,
+              SizedBox(width: AppSpacing.space4),
+              Expanded(
+                child: Text(
+                  '${s.g_key_aa_paymaster_coverage}: '
+                  '${PaymasterService.supportedChainSymbols.length} '
+                  '${s.g_key_aa_paymaster_chains_supported}',
+                  style: AppTypography.footnote.copyWith(
+                    color: c.textSecondary,
                   ),
                 ),
-                Flexible(
-                  child: Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: AppSpacing.space2,
-                    runSpacing: AppSpacing.space2,
-                    children: [
-                      for (final sym in supportedChains.take(5))
-                        AppBadge(
-                          label: sym,
-                          tone:
-                              sym.toUpperCase() == _resolvedSymbol.toUpperCase()
-                              ? AppBadgeTone.brand
-                              : AppBadgeTone.neutral,
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -249,19 +209,14 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
   // ── States ────────────────────────────────────────────────────────────────
 
   Widget _buildLoading() {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const CircularProgressIndicator(),
-          SizedBox(height: AppSpacing.space4),
-          Text(
-            S.of(context).g_key_aa_paymaster_checking,
-            style: AppTypography.caption.copyWith(
-              color: AppColorTokens.of(context).textSubtitle,
-            ),
-          ),
-        ],
+    return Padding(
+      padding: AppSpacing.pageHorizontal,
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: Semantics(
+          label: S.of(context).g_key_aa_paymaster_checking,
+          child: const SectionSkeleton(rows: 4),
+        ),
       ),
     );
   }
@@ -279,118 +234,42 @@ class _PaymasterSelectPageState extends State<PaymasterSelectPage> {
   }
 
   Widget _buildOptionsList() {
-    return ListView.builder(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
-      itemCount: _availableOptions.length,
-      itemBuilder: (context, index) {
-        final option = _availableOptions[index];
-        final isSelected = _optionsMatch(option, _selectedOption);
-        return Padding(
-          padding: EdgeInsets.only(bottom: 6.0),
-          child: PaymasterOptionCard(
-            option: option,
-            isSelected: isSelected,
-            onTap: () => _onOptionSelected(option),
-          ),
-        );
-      },
+    return SingleChildScrollView(
+      padding: AppSpacing.pageHorizontal,
+      child: SectionGroup(
+        children: [
+          for (final option in _availableOptions)
+            PaymasterOptionCard(
+              option: option,
+              isSelected: _optionsMatch(option, _selectedOption),
+              onTap: () => _onOptionSelected(option),
+            ),
+        ],
+      ),
     );
   }
 
   // ── Confirm button ────────────────────────────────────────────────────────
 
   Widget _buildConfirmButton() {
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        boxShadow: [
-          BoxShadow(
-            color: AppColorTokens.shadow.withValues(alpha: 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        child: Column(
-          children: [
-            _buildSelectedPreview(),
-            SizedBox(height: AppSpacing.space4),
-            AppButton(label: S.of(context).g_key_78, onPressed: _confirm),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSelectedPreview() {
-    final color = _getSelectedColor();
-    return AppCard(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      child: Row(
+    final c = AppColorTokens.of(context);
+    return PageActionBar(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: AppSpacing.space6,
-            height: AppSpacing.space6,
-            decoration: BoxDecoration(
-              color: color.withAlpha(25),
-              borderRadius: AppRadius.brMd,
-            ),
-            child: Icon(
-              _getSelectedIcon(),
-              size: AppSpacing.space6,
-              color: color,
-            ),
+          Text(
+            '${S.of(context).g_key_aa_selected}: ${_getSelectedTitle()}',
+            textAlign: TextAlign.center,
+            style: AppTypography.footnote.copyWith(color: c.textSecondary),
           ),
-          SizedBox(width: AppSpacing.space4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  S.of(context).g_key_aa_selected,
-                  style: AppTypography.captionSm.copyWith(
-                    color: AppColorTokens.of(context).textSubtitle,
-                  ),
-                ),
-                Text(
-                  _getSelectedTitle(),
-                  style: AppTypography.bodySm.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppColorTokens.of(context).textPrimary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (_selectedOption.type == PaymasterType.sponsored)
-            _buildFreeBadge(),
+          SizedBox(height: AppSpacing.space4),
+          AppButton(label: S.of(context).g_key_78, onPressed: _confirm),
         ],
       ),
-    );
-  }
-
-  Widget _buildFreeBadge() {
-    return AppBadge(
-      label: S.of(context).g_key_aa_free,
-      tone: AppBadgeTone.success,
     );
   }
 
   // ── Helpers ───────────────────────────────────────────────────────────────
-
-  Color _getSelectedColor() => switch (_selectedOption.type) {
-    PaymasterType.none => AppColorTokens.of(context).brand,
-    PaymasterType.sponsored => AppColorTokens.of(context).success,
-    PaymasterType.erc20 => AppColorTokens.of(context).info,
-  };
-
-  IconData _getSelectedIcon() => switch (_selectedOption.type) {
-    PaymasterType.none => Icons.account_balance_wallet,
-    PaymasterType.sponsored => Icons.card_giftcard,
-    PaymasterType.erc20 => Icons.token,
-  };
 
   String _getSelectedTitle() => switch (_selectedOption.type) {
     PaymasterType.none => S.of(context).g_key_aa_pay_with_eth,

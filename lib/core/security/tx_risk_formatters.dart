@@ -58,9 +58,11 @@ String txRiskFormatAmount(String hex64) {
 /// Format hex wei value (e.g. "0x38d7ea4c68000") to human-readable ETH.
 String txRiskFormatHexWei(String hexValue) {
   try {
-    final clean = hexValue.startsWith('0x') ? hexValue.substring(2) : hexValue;
+    // Signing reads a value without 0x as decimal.
+    final hex = hexValue.toLowerCase().startsWith('0x');
+    final clean = hex ? hexValue.substring(2) : hexValue;
     if (clean.isEmpty || clean == '0') return '0 ETH';
-    final wei = BigInt.parse(clean, radix: 16);
+    final wei = BigInt.parse(clean, radix: hex ? 16 : 10);
     if (wei == BigInt.zero) return '0 ETH';
     // 1 ETH = 10^18 wei — show up to 6 decimal places
     final divisor = BigInt.from(10).pow(18);

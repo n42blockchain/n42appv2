@@ -30,4 +30,30 @@ void main() {
 
     service.dispose();
   });
+
+  testWidgets('a failed load says so and offers a retry', (tester) async {
+    var fail = true;
+    final service = AirdropService(
+      client: MockClient(
+        (_) async => fail
+            ? http.Response('', 503)
+            : http.Response('{"code":200,"data":[]}', 200),
+      ),
+      baseUrl: 'https://test',
+    );
+
+    await tester.pumpWidget(
+      wrapForTest(AirdropHomePage(walletAddress: '', service: service)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('No verified campaigns available'), findsNothing);
+    expect(find.textContaining('HTTP 503'), findsOneWidget);
+
+    fail = false;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.text('No verified campaigns available'), findsOneWidget);
+
+    service.dispose();
+  });
 }

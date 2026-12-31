@@ -17,6 +17,7 @@ import 'package:n42_wallet/features/home/setting/setting_sys_language.dart';
 import 'package:n42_wallet/features/home/setting/setting_theme.dart';
 import 'package:n42_wallet/features/wallet/pages/manage_chains_page.dart';
 import 'package:n42_wallet/features/home/setting/about_app.dart';
+import 'package:n42_wallet/features/home/widgets/setting_group.dart';
 
 import 'package:n42_wallet/core/constants/language_constants.dart';
 import 'package:n42_wallet/core/providers/core_providers.dart';
@@ -41,245 +42,174 @@ class ProfileHomePage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_key_94),
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            // 顶部用户信息
-            SliverToBoxAdapter(child: _buildUserHeader(context, ref)),
-
-            // 钱包管理区域
-            SliverToBoxAdapter(child: _buildWalletSection(context)),
-
-            // 安全设置
-            SliverToBoxAdapter(child: _buildSecuritySection(context)),
-
-            // 通用设置
-            SliverToBoxAdapter(child: _buildGeneralSection(context, ref)),
-
-            // 关于与支持
-            SliverToBoxAdapter(child: _buildAboutSection(context)),
-
-            // 底部间距
-            SliverToBoxAdapter(child: SizedBox(height: 50.0)),
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.space8,
+            AppSpacing.space6,
+            AppSpacing.space8,
+            AppSpacing.space16,
+          ),
+          children: [
+            _buildWalletSection(context),
+            SizedBox(height: AppSpacing.space12),
+            _buildSecuritySection(context),
+            SizedBox(height: AppSpacing.space12),
+            _buildGeneralSection(context, ref),
+            SizedBox(height: AppSpacing.space12),
+            _buildAboutSection(context),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildUserHeader(BuildContext context, WidgetRef ref) {
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space8),
-      child: Row(
-        children: [
-          // 用户头像
-          Container(
-            width: 40.0,
-            height: 40.0,
-            decoration: BoxDecoration(
-              color: AppColorTokens.of(context).brandSubtle,
-              borderRadius: AppRadius.brLg,
-            ),
-            child: Icon(
-              Icons.person,
-              color: AppColorTokens.of(context).brand,
-              size: AppSpacing.space12,
-            ),
+  Widget _buildWalletSection(BuildContext context) {
+    return SettingGroup(
+      title: S.of(context).g_key_6,
+      children: [
+        SettingRow(
+          title: S.of(context).g_audit_wallet_management,
+          subtitle: S.of(context).g_audit_manage_wallets,
+          icon: Icons.account_balance_wallet_outlined,
+          onTap: () => _navigateToWalletManagement(context),
+        ),
+        SettingRow(
+          title: S.of(context).g_audit_hardware,
+          subtitle: 'Ledger · Keystone · Trezor',
+          icon: Icons.usb,
+          onTap: () => _navigateToHardwareWallet(context),
+        ),
+        SettingRow(
+          title: S.of(context).g_key_108,
+          subtitle: S.of(context).g_audit_saved_addresses,
+          icon: Icons.contacts_outlined,
+          onTap: () => _navigateToAddressBook(context),
+        ),
+        SettingRow(
+          title: S.of(context).g_key_tran_1,
+          subtitle: S.of(context).g_audit_activity_local,
+          icon: Icons.history,
+          onTap: () => _navigateToTransactionHistory(context),
+        ),
+        SettingRow(
+          title: S.of(context).g_portfolio_title,
+          subtitle: S.of(context).g_portfolio_all_holdings,
+          icon: Icons.pie_chart_outline,
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const PortfolioPage()),
           ),
-          SizedBox(width: AppSpacing.space4),
-
-          // 用户信息
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  S.of(context).g_key_6,
-                  style: AppTypography.title.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppColorTokens.of(context).textPrimary,
-                  ),
-                ),
-                SizedBox(height: AppSpacing.space2),
-                Text(
-                  S.of(context).g_audit_manage_settings,
-                  style: AppTypography.bodySm.copyWith(
-                    color: AppColorTokens.of(context).textSubtitle,
-                  ),
-                ),
-              ],
-            ),
+        ),
+        SettingRow(
+          title: S.of(context).g_audit_gas,
+          subtitle: S.of(context).g_audit_gas_desc,
+          icon: Icons.local_gas_station_outlined,
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const GasTrackerPage()),
           ),
-        ],
-      ),
+        ),
+        SettingRow(
+          title: S.of(context).g_audit_batch,
+          subtitle: S.of(context).g_audit_batch_desc,
+          icon: Icons.playlist_add_check,
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const BatchTransferSelectPage()),
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _buildWalletSection(BuildContext context) {
-    return _buildSection(context, S.of(context).g_key_6, [
-      _buildMenuItem(
-        context,
-        S.of(context).g_audit_wallet_management,
-        S.of(context).g_audit_manage_wallets,
-        Icons.account_balance_wallet,
-        AppColorTokens.of(context).brand,
-        () => _navigateToWalletManagement(context),
-      ),
-      _buildMenuItem(
-        context,
-        S.of(context).g_audit_hardware,
-        'Ledger · Keystone · Trezor',
-        Icons.usb,
-        AppColorTokens.of(context).info,
-        () => _navigateToHardwareWallet(context),
-      ),
-      _buildMenuItem(
-        context,
-        S.of(context).g_key_108,
-        S.of(context).g_audit_saved_addresses,
-        Icons.contacts,
-        AppColorTokens.of(context).success,
-        () => _navigateToAddressBook(context),
-      ),
-      _buildMenuItem(
-        context,
-        S.of(context).g_key_tran_1,
-        S.of(context).g_audit_activity_local,
-        Icons.history,
-        AppColorTokens.of(context).warning,
-        () => _navigateToTransactionHistory(context),
-      ),
-      _buildMenuItem(
-        context,
-        S.of(context).g_portfolio_title,
-        S.of(context).g_portfolio_all_holdings,
-        Icons.pie_chart_outline,
-        AppColorTokens.of(context).brand,
-        () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const PortfolioPage()),
-        ),
-      ),
-      _buildMenuItem(
-        context,
-        S.of(context).g_audit_gas,
-        S.of(context).g_audit_gas_desc,
-        Icons.local_gas_station_outlined,
-        AppColorTokens.of(context).warning,
-        () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const GasTrackerPage()),
-        ),
-      ),
-      _buildMenuItem(
-        context,
-        S.of(context).g_audit_batch,
-        S.of(context).g_audit_batch_desc,
-        Icons.playlist_add_check,
-        AppColorTokens.of(context).brand,
-        () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const BatchTransferSelectPage()),
-        ),
-      ),
-    ]);
-  }
-
   Widget _buildSecuritySection(BuildContext context) {
-    return _buildSection(context, S.of(context).s_key_11, [
-      _buildMenuItem(
-        context,
-        'WalletConnect',
-        S.of(context).g_audit_connections_desc,
-        Icons.link,
-        AppColorTokens.of(context).brand,
-        () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const WcSessionListPage()),
+    return SettingGroup(
+      title: S.of(context).s_key_11,
+      children: [
+        SettingRow(
+          title: 'WalletConnect',
+          subtitle: S.of(context).g_audit_connections_desc,
+          icon: Icons.link,
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const WcSessionListPage()),
+          ),
         ),
-      ),
 
-      _buildMenuItem(
-        context,
-        S.of(context).s_key_11,
-        S.of(context).g_audit_protect_wallet,
-        Icons.security,
-        AppColorTokens.of(context).danger,
-        () => _navigateToSecuritySettings(context),
-      ),
-      _buildMenuItem(
-        context,
-        S.of(context).g_key_wallet_c38,
-        S.of(context).g_audit_encrypted_backup,
-        Icons.backup,
-        AppColorTokens.of(context).warning,
-        () => _navigateToBackupWallet(context),
-      ),
-      _buildMenuItem(
-        context,
-        S.of(context).g_audit_biometrics,
-        S.of(context).g_audit_biometrics_desc,
-        Icons.fingerprint,
-        AppColorTokens.of(context).success,
-        () => _navigateToBiometricSettings(context),
-      ),
-    ]);
+        SettingRow(
+          title: S.of(context).s_key_11,
+          subtitle: S.of(context).g_audit_protect_wallet,
+          icon: Icons.shield_outlined,
+          onTap: () => _navigateToSecuritySettings(context),
+        ),
+        SettingRow(
+          title: S.of(context).g_key_wallet_c38,
+          subtitle: S.of(context).g_audit_encrypted_backup,
+          icon: Icons.backup_outlined,
+          onTap: () => _navigateToBackupWallet(context),
+        ),
+        SettingRow(
+          title: S.of(context).g_audit_biometrics,
+          subtitle: S.of(context).g_audit_biometrics_desc,
+          icon: Icons.fingerprint,
+          onTap: () => _navigateToBiometricSettings(context),
+        ),
+      ],
+    );
   }
 
   Widget _buildGeneralSection(BuildContext context, WidgetRef ref) {
-    return _buildSection(context, S.of(context).g_key_94, [
-      _buildMenuItem(
-        context,
-        S.of(context).s_key_4,
-        S.of(context).g_audit_display_language,
-        Icons.language,
-        AppColorTokens.of(context).brand,
-        () => _navigateToLanguageSettings(context, ref),
-        trailing: Text(
-          getLanguageByCode(languageCodeFromLocale(ref.watch(localeProvider)))
-              .name,
-          style: AppTypography.bodySm.copyWith(
-            color: AppColorTokens.of(context).textSubtitle,
-          ),
+    return SettingGroup(
+      title: S.of(context).g_key_94,
+      children: [
+        SettingRow(
+          title: S.of(context).s_key_4,
+          subtitle: S.of(context).g_audit_display_language,
+          icon: Icons.language,
+          onTap: () => _navigateToLanguageSettings(context, ref),
+          value: getLanguageByCode(
+            languageCodeFromLocale(ref.watch(localeProvider)),
+          ).name,
         ),
-      ),
-      _buildCurrencyRow(context),
-      _buildMenuItem(
-        context,
-        S.of(context).g_key_126,
-        S.of(context).g_audit_theme_desc,
-        Icons.palette,
-        AppColorTokens.of(context).warning,
-        () => _navigateToThemeSettings(context),
-      ),
-      _buildMenuItem(
-        context,
-        S.of(context).g_mining_key84,
-        S.of(context).g_audit_network_desc,
-        Icons.wifi,
-        AppColorTokens.of(context).info,
-        () => _navigateToNetworkSettings(context),
-      ),
-    ]);
+        SettingRow(
+          icon: Icons.attach_money,
+          title: S.of(context).g_audit_currency,
+          subtitle: S.of(context).g_audit_currency_usd,
+          value: 'USD',
+        ),
+        SettingRow(
+          title: S.of(context).g_key_126,
+          subtitle: S.of(context).g_audit_theme_desc,
+          icon: Icons.palette_outlined,
+          onTap: () => _navigateToThemeSettings(context),
+        ),
+        SettingRow(
+          title: S.of(context).g_mining_key84,
+          subtitle: S.of(context).g_audit_network_desc,
+          icon: Icons.wifi,
+          onTap: () => _navigateToNetworkSettings(context),
+        ),
+      ],
+    );
   }
 
   Widget _buildAboutSection(BuildContext context) {
-    return _buildSection(context, S.of(context).g_key_m_6, [
-      _buildMenuItem(
-        context,
-        S.of(context).g_audit_rate,
-        S.of(context).g_audit_rate_desc,
-        Icons.star_outline,
-        AppColorTokens.of(context).warning,
-        () => _rateApp(context),
-      ),
-      _buildMenuItem(
-        context,
-        S.of(context).g_key_m_6,
-        S.of(context).g_audit_about_desc,
-        Icons.info_outline,
-        AppColorTokens.of(context).textTertiary,
-        () => _navigateToAbout(context),
-      ),
-    ]);
+    return SettingGroup(
+      title: S.of(context).g_key_m_6,
+      children: [
+        SettingRow(
+          title: S.of(context).g_audit_rate,
+          subtitle: S.of(context).g_audit_rate_desc,
+          icon: Icons.star_outline,
+          onTap: () => _rateApp(context),
+        ),
+        SettingRow(
+          title: S.of(context).g_key_m_6,
+          subtitle: S.of(context).g_audit_about_desc,
+          icon: Icons.info_outline,
+          onTap: () => _navigateToAbout(context),
+        ),
+      ],
+    );
   }
 }

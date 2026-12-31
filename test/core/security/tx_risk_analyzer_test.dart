@@ -47,6 +47,15 @@ void main() {
         expect(result.fields.any((f) => f.label == 'Value'), isTrue);
       });
 
+      test('a value without 0x is decimal, as signing reads it', () {
+        final result = TxRiskAnalyzer.analyze(
+          calldata: null,
+          ethValue: '1500000000000000000',
+        );
+        final value = result.fields.singleWhere((f) => f.label == 'Value');
+        expect(value.value, '1.5 ETH');
+      });
+
       test('native transfer with 0x0 value does not show Value field', () {
         final result = TxRiskAnalyzer.analyze(calldata: null, ethValue: '0x0');
         expect(result.fields.any((f) => f.label == 'Value'), isFalse);

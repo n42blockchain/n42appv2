@@ -22,6 +22,7 @@ class AboutApp extends StatefulWidget {
 class _AboutAppState extends State<AboutApp> {
   String? appVersion;
   int developerModeClickNum = 0;
+  bool versionChecked = false;
   bool findNewVersion = false;
   VersionInfoModel? versionInfo;
 
@@ -53,11 +54,12 @@ class _AboutAppState extends State<AboutApp> {
       if (versionInfo == null) return;
 
       final serverCode = versionInfo!.versionCode;
-      final localCode = int.tryParse(packageInfo.buildNumber) ?? 0;
-      if (serverCode != null && serverCode > localCode) {
-        findNewVersion = true;
-        if (mounted) setState(() {});
-      }
+      final localCode = int.tryParse(packageInfo.buildNumber);
+      if (!mounted || serverCode == null || localCode == null) return;
+      setState(() {
+        versionChecked = true;
+        findNewVersion = serverCode > localCode;
+      });
     } catch (e) {
       AppLogger.w('AboutApp', 'failed to check app version: $e');
     }
@@ -335,7 +337,7 @@ class _AboutAppState extends State<AboutApp> {
                   ),
                 ),
               SizedBox(width: AppSpacing.space4),
-              _buildNewVersionIndicator(),
+              if (versionChecked) _buildNewVersionIndicator(),
             ],
           ),
         ],

@@ -8,6 +8,13 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
   set addrType(String? value);
   String? get pk;
   int get pathIndex;
+
+  /// Path of the address on the page. One that is picked but not saved doesn't
+  /// count.
+  String get _savedPath => getPathWithIndex(
+    coinPath ?? "",
+    widget.walletInfo.coinInfo![widget.model.config.coinType]['pathIndex'] ?? 0,
+  );
   List<dynamic> get pathList;
   Load get load;
   set load(Load value);
@@ -18,21 +25,6 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
   Future<void> jumpExportKeystoreDescPage({String? password});
   void showChangeAddress();
 
-  BoxDecoration get _sectionDecoration => BoxDecoration(
-    color: AppColorTokens.of(context).bgSurface,
-    borderRadius: AppRadius.brMd,
-  );
-
-  EdgeInsets get _sectionPadding => EdgeInsets.symmetric(
-    vertical: AppSpacing.space8,
-    horizontal: AppSpacing.space8,
-  );
-
-  EdgeInsets get _sectionMargin => EdgeInsets.symmetric(
-    horizontal: AppSpacing.space8,
-    vertical: AppSpacing.space4,
-  );
-
   bool get _hasMnemonic =>
       !widget.walletInfo.watchOnly && widget.walletInfo.privateKey == null;
 
@@ -41,22 +33,16 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
   Widget _buildWalletInfo() {
     final isBtc =
         widget.model.config.blockchainType == BlockchainType.Bitcoin.name;
-    final pathCount = isBtc
-        ? (widget.model.coin['path'] as Map<String, dynamic>).length
-        : 1;
+    final pathCount = isBtc ? (widget.model.config.pathMap?.length ?? 1) : 1;
 
-    return Container(
-      width: MediaQuery.of(context).size.width,
-      decoration: _sectionDecoration,
-      padding: _sectionPadding,
-      margin: _sectionMargin,
+    return AppCard(
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildCoinNameRow(),
-          Divider(height: AppSpacing.space12),
+          SizedBox(height: AppSpacing.space6),
           _buildAddressLabelRow(pathCount),
-          SizedBox(height: AppSpacing.space4),
           EnsAddressDisplay(
             address: widget.model.address ?? "",
             coinType: _coinTypeForEns,
@@ -66,11 +52,6 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
             fontSize: AppTypography.body.fontSize,
           ),
           _buildPublicKeyRow(),
-          if (_hasMnemonic) ...[
-            Divider(height: AppSpacing.space12),
-            _buildPathRow(),
-            _buildPathList(),
-          ],
         ],
       ),
     );
@@ -82,179 +63,143 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
   }
 
   Widget _buildCoinNameRow() {
+    final c = AppColorTokens.of(context);
+    final config = widget.model.config;
     return Row(
       children: [
-        Text(
-          widget.model.config.name,
-          style: AppTypography.title.copyWith(
-            color: AppColorTokens.of(context).textPrimary,
+        config.miniName == CoinType.N.name
+            ? Image.asset('assets/img/ast.png', width: 40, cacheWidth: 120)
+            : ImageNetWork(
+                imageUrl: config.icon,
+                width: 40,
+                height: 40,
+                placeholder: 'assets/img/list_default.png',
+              ),
+        SizedBox(width: AppSpacing.space6),
+        Flexible(
+          child: Text(
+            config.name,
+            style: AppTypography.titleLg.copyWith(
+              color: c.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
         Text(
-          " (${widget.model.config.miniName})",
-          style: AppTypography.body.copyWith(
-            color: AppColorTokens.of(context).textSubtitle,
-          ),
+          " (${config.miniName})",
+          style: AppTypography.bodySm.copyWith(color: c.textSecondary),
         ),
       ],
     );
   }
 
   Widget _buildAddressLabelRow(int pathCount) {
+    final c = AppColorTokens.of(context);
     return Row(
       children: [
         Expanded(
           child: Text(
-            "${S.of(context).g_key_address}: ",
-            style: AppTypography.headline.copyWith(
-              color: AppColorTokens.of(context).textPrimary,
-            ),
+            S.of(context).g_key_address,
+            style: AppTypography.bodySm.copyWith(color: c.textSecondary),
           ),
         ),
         if (pathCount > 1)
           AppTapArea(
             onTap: showChangeAddress,
-            child: Container(
-              margin: EdgeInsets.only(right: 10.0),
-              child: Row(
-                children: [
-                  Text(
-                    widget.model.addrType,
-                    style: AppTypography.body.copyWith(
-                      color: AppColorTokens.of(context).brand,
-                    ),
-                  ),
-                  Icon(
-                    Icons.keyboard_arrow_down_outlined,
-                    size: 20.0,
-                    color: AppColorTokens.of(context).brand,
-                  ),
-                ],
-              ),
+            borderRadius: AppRadius.brMd,
+            child: Row(
+              children: [
+                Text(
+                  widget.model.addrType,
+                  style: AppTypography.bodySm.copyWith(color: c.brandOnTint),
+                ),
+                Icon(
+                  Icons.keyboard_arrow_down_outlined,
+                  size: 20,
+                  color: c.brandOnTint,
+                ),
+              ],
             ),
           ),
       ],
     );
   }
 
-  Widget _buildPathRow() {
+  Widget _buildPathSection() {
+    final c = AppColorTokens.of(context);
     final coinInfo = widget.walletInfo.coinInfo![widget.model.config.coinType];
     final displayPath = coinPath == null
         ? ""
         : getPathWithIndex(coinPath!, coinInfo['pathIndex'] ?? 0);
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Flexible(
-          child: Text(
-            "${S.of(context).g_key_wallet_k53}:",
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.headline.copyWith(
-              color: AppColorTokens.of(context).textPrimary,
+        Row(
+          children: [
+            SizedBox(width: AppSpacing.space8),
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  text: '${S.of(context).g_key_wallet_k53}  ',
+                  children: [
+                    WidgetSpan(
+                      alignment: PlaceholderAlignment.baseline,
+                      baseline: TextBaseline.alphabetic,
+                      child: Text(
+                        "($displayPath)",
+                        style: AppTypography.footnote.copyWith(
+                          color: c.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                style: AppTypography.footnote.copyWith(color: c.textSecondary),
+              ),
             ),
-          ),
+            AppTapArea(
+              onTap: addPath,
+              tooltip: S.of(context).g_a11y_add_path,
+              customBorder: const CircleBorder(),
+              child: Icon(Icons.add_circle_outline, color: c.brand),
+            ),
+          ],
         ),
-        Expanded(
-          child: Text(
-            "($displayPath)",
-            style: AppTypography.body.copyWith(
-              color: AppColorTokens.of(context).textPrimary,
-            ),
-          ),
-        ),
-        AppTapArea(
-          onTap: addPath,
-          tooltip: S.of(context).g_a11y_add_path,
-          customBorder: const CircleBorder(),
-          child: Container(
-            height: AppSpacing.space12,
-            width: AppSpacing.space12,
-            padding: EdgeInsets.all(AppSpacing.space2),
-            child: Icon(
-              Icons.add_circle_outline,
-              color: AppColorTokens.of(context).brand,
-              size: 20.0,
-            ),
-          ),
+        WalletRowGroup(
+          children: [
+            for (final (i, value) in pathList.indexed)
+              _buildPathItem(
+                i,
+                value as int,
+                getPathWithIndex(
+                  widget.model.config.pathForAddrType(widget.model.addrType)!,
+                  value,
+                ),
+              ),
+          ],
         ),
       ],
     );
   }
 
-  Widget _buildPathList() {
-    final visibleCount = pathList.length > 4 ? 4 : pathList.length;
-    return SizedBox(
-      // Rows are AppTouch.scaled(100) tall plus a 1px divider.
-      height: (AppTouch.scaled(100) + 0.5) * visibleCount,
-      child: ListView.separated(
-        itemCount: pathList.length,
-        separatorBuilder: (_, _) => Divider(height: 0.5),
-        itemBuilder: (context, int index) {
-          final pIndex = pathList[index] as int;
-          final path = getPathWithIndex(
-            widget.model.config.pathForAddrType(widget.model.addrType)!,
-            pIndex,
-          );
-          return _buildPathItem(index, pIndex, path);
-        },
-      ),
-    );
-  }
-
   Widget _buildPathItem(int index, int pIndex, String path) {
+    final c = AppColorTokens.of(context);
     final isSelected = pIndex == pathIndex;
-
-    return Container(
-      alignment: Alignment.centerLeft,
-      height: AppTouch.scaled(100),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          AppTapArea(
-            onTap: isSelected ? null : () => chagePath(index),
-            semanticLabel: path,
-            child: Container(
-              margin: EdgeInsets.only(right: AppSpacing.space2),
-              height: AppSpacing.space12,
-              width: AppSpacing.space12,
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? AppColorTokens.of(context).brandFill
-                    : AppColorTokens.of(context).disabledBg,
-                borderRadius: AppRadius.brSm,
-              ),
-              child: isSelected
-                  ? Icon(
-                      Icons.check,
-                      color: AppColorTokens.of(context).onBrandFill,
-                      size: 20.0,
-                    )
-                  : null,
-            ),
-          ),
-          Expanded(
-            child: Text(
-              path,
-              style: AppTypography.body.copyWith(
-                color: AppColorTokens.of(context).textSubtitle,
-              ),
-            ),
-          ),
-          if (pIndex != 0 && !isSelected)
-            AppTapArea(
-              onTap: () => removePath(index),
-              tooltip: S.of(context).g_alert_remove,
-              customBorder: const CircleBorder(),
-              child: Container(
-                padding: EdgeInsets.all(10.0),
-                child: Icon(
-                  Icons.remove,
-                  color: AppColorTokens.of(context).textPrimary,
-                  size: 20.0,
-                ),
-              ),
-            ),
-        ],
+    return Semantics(
+      selected: isSelected,
+      child: WalletRow(
+        title: path,
+        onTap: isSelected ? null : () => chagePath(index),
+        trailing: isSelected
+            ? Icon(Icons.check, color: c.brand)
+            : pIndex != 0
+            ? AppTapArea(
+                onTap: () => removePath(index),
+                tooltip: S.of(context).g_alert_remove,
+                customBorder: const CircleBorder(),
+                child: Icon(Icons.remove, size: 20, color: c.textSecondary),
+              )
+            : const SizedBox.shrink(),
       ),
     );
   }
@@ -270,9 +215,10 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
     return Padding(
       padding: EdgeInsets.only(top: AppSpacing.space4),
       child: Row(
+        spacing: AppSpacing.space4,
         children: [
           Text(
-            "${S.of(context).g_key_pubkey}: ",
+            S.of(context).g_key_pubkey,
             style: AppTypography.bodySm.copyWith(
               color: AppColorTokens.of(context).textSubtitle,
             ),
@@ -310,37 +256,14 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
 
   // ── Sign message entry ──────────────────────────────────────────────────────
 
-  Widget _buildSignMessageEntry() {
-    // The section is painted with Ink so the pressed state shows on it.
-    return Padding(
-      padding: _sectionMargin,
-      child: InkWell(
+  Widget _buildSignMessageEntry() => WalletRowGroup(
+    children: [
+      WalletRow(
+        title: S.of(context).g_key_msgsign_title,
         onTap: _onSignMessageTap,
-        borderRadius: AppRadius.brMd,
-        child: Ink(
-          width: MediaQuery.of(context).size.width,
-          decoration: _sectionDecoration,
-          padding: _sectionPadding,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                S.of(context).g_key_msgsign_title,
-                style: AppTypography.headline.copyWith(
-                  color: AppColorTokens.of(context).textPrimary,
-                ),
-              ),
-              Icon(
-                Icons.chevron_right,
-                size: 20.0,
-                color: AppColorTokens.of(context).textSubtitle,
-              ),
-            ],
-          ),
-        ),
       ),
-    );
-  }
+    ],
+  );
 
   void _onSignMessageTap() {
     if (widget.walletInfo.watchOnly) return;
@@ -350,7 +273,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
         builder: (_) => MessageSignPage(
           walletInfo: widget.walletInfo,
           model: widget.model,
-          path: getPathWithIndex(coinPath ?? "", pathIndex),
+          path: _savedPath,
           mnemonic: mnemonic,
           pk: pk,
         ),
@@ -360,64 +283,31 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
 
   // ── Export section ──────────────────────────────────────────────────────────
 
-  Widget _buildExport() {
-    return Container(
-      width: MediaQuery.of(context).size.width,
-      decoration: _sectionDecoration,
-      padding: _sectionPadding,
-      margin: _sectionMargin,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            S.of(context).g_key_181,
-            style: AppTypography.headline.copyWith(
-              color: AppColorTokens.of(context).textPrimary,
-            ),
+  Widget _buildExport() => WalletRowGroup(
+    label: S.of(context).g_key_181,
+    children: [
+      WalletRow(
+        title: S.of(context).g_key_ex_keystore,
+        trailing: load == Load.loading
+            ? const SizedBox.square(
+                dimension: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : null,
+        onTap: _onExportKeystoreTap,
+      ),
+      if (widget.walletInfo.password != "")
+        WalletRow(
+          title: S.of(context).g_key_ex_keystore_19,
+          trailing: Icon(
+            Icons.content_copy_outlined,
+            size: 20,
+            color: AppColorTokens.of(context).textTertiary,
           ),
-          Divider(height: AppSpacing.space12),
-          _buildExportKeystoreRow(),
-          Divider(height: AppSpacing.space12),
-          if (widget.walletInfo.password != "") _buildExportPrivateKeyRow(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildExportKeystoreRow() {
-    // AppTapArea: 44pt minimum and ink drawn above the section fill.
-    return AppTapArea(
-      onTap: _onExportKeystoreTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            if (load == Load.loading)
-              SizedBox(
-                height: 20.0,
-                width: 20.0,
-                child: CircularProgressIndicator(),
-              ),
-            Flexible(
-              child: Text(
-                S.of(context).g_key_ex_keystore,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.body.copyWith(
-                  color: AppColorTokens.of(context).textPrimary,
-                ),
-              ),
-            ),
-            Icon(
-              Icons.arrow_forward_ios_sharp,
-              size: 20.0,
-              color: AppColorTokens.of(context).textSubtitle,
-            ),
-          ],
+          onTap: _onExportPrivateKeyTap,
         ),
-      ),
-    );
-  }
+    ],
+  );
 
   Future<void> _onExportKeystoreTap() async {
     try {
@@ -500,117 +390,42 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
     TextEditingController controller,
     TextEditingController controller2,
   ) {
-    final itemBg = AppColorTokens.of(context).bgSurface;
-    return Container(
-      decoration: BoxDecoration(borderRadius: AppRadius.brMd, color: itemBg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: EdgeInsets.all(AppSpacing.space8),
-            alignment: Alignment.center,
-            width: double.infinity,
-            child: Text(
-              S.of(context).g_key_21,
-              style: AppTypography.headline.copyWith(
-                color: AppColorTokens.of(context).textPrimary,
-                fontWeight: FontWeight.w400,
-              ),
+    final s = S.of(context);
+    final c = AppColorTokens.of(context);
+    return Material(
+      color: c.bgElevated,
+      borderRadius: AppRadius.brLg,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.all(AppSpacing.space8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              s.g_key_21,
+              style: AppTypography.headline.copyWith(color: c.textPrimary),
               textAlign: TextAlign.center,
             ),
-          ),
-          _buildPasswordField(controller, S.of(context).rest_Choose_password),
-          Container(
-            margin: EdgeInsets.only(top: 10.0, bottom: AppSpacing.space8),
-            child: _buildPasswordField(
-              controller2,
-              S.of(context).repeatPassword,
+            SizedBox(height: AppSpacing.space6),
+            WalletFormField(
+              controller: controller,
+              hint: s.rest_Choose_password,
+              secret: true,
             ),
-          ),
-          Divider(height: 0.5),
-          SizedBox(
-            height: AppTouch.scaled(80),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _buildDialogButton(
-                  S.of(context).g_key_79,
-                  AppColorTokens.of(context).textPrimary,
-                  () => Navigator.of(context).pop(false),
-                ),
-                Container(
-                  color: AppColorTokens.of(context).brandSubtle,
-                  width: 0.5,
-                ),
-                _buildDialogButton(
-                  S.of(context).g_key_78,
-                  AppColorTokens.of(context).brand,
-                  () => Navigator.of(context).pop(true),
-                ),
-              ],
+            SizedBox(height: AppSpacing.space4),
+            WalletFormField(
+              controller: controller2,
+              hint: s.repeatPassword,
+              secret: true,
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPasswordField(TextEditingController ctrl, String hint) {
-    return Container(
-      height: 40.0,
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-      decoration: BoxDecoration(color: AppColorTokens.of(context).bgSurface),
-      child: AppTextField(
-        variant: AppTextFieldVariant.password,
-        obscure: true,
-        passwordToggle: true,
-        hint: hint,
-        controller: ctrl,
-        maxLines: 1,
-      ),
-    );
-  }
-
-  Widget _buildDialogButton(String text, Color color, VoidCallback onTap) {
-    // Transparent Material: the dialog card fill would hide the ink.
-    return Expanded(
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          onTap: onTap,
-          child: Container(
-            alignment: Alignment.center,
-            child: Text(
-              text,
-              style: AppTypography.headline.copyWith(
-                color: color,
-                fontWeight: FontWeight.w400,
-              ),
+            SizedBox(height: AppSpacing.space8),
+            AppButton(
+              label: s.g_key_78,
+              onPressed: () => Navigator.of(context).pop(true),
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildExportPrivateKeyRow() {
-    return AppTapArea(
-      onTap: _onExportPrivateKeyTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Flexible(
-              child: Text(
-                S.of(context).g_key_ex_keystore_19,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.body.copyWith(
-                  color: AppColorTokens.of(context).textPrimary,
-                ),
-              ),
+            AppButton(
+              label: s.g_key_79,
+              variant: AppButtonVariant.text,
+              onPressed: () => Navigator.of(context).pop(false),
             ),
           ],
         ),
@@ -641,7 +456,7 @@ mixin _OneCoinWalletManageWidgetsMixin on ConsumerState<OneCoinWalletManage> {
     final pk = await Trustdart().getPrivateKey(
       mnemonic ?? "",
       widget.model.config.coinType,
-      coinPath ?? "",
+      _savedPath,
     );
     if (!mounted) return;
     try {

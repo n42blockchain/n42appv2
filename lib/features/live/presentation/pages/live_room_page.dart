@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:go_router/go_router.dart';
@@ -20,7 +21,18 @@ import '../widgets/live_top_bar.dart';
 
 /// 观看端直播间（全屏竖屏）。主播视频铺底 + 顶部栏 + 右侧操作 + 透明弹幕 + 输入框。
 class LiveRoomPage extends StatefulWidget {
-  const LiveRoomPage({super.key, required this.roomId});
+  const LiveRoomPage({
+    super.key,
+    required this.roomId,
+    @visibleForTesting this.chatServiceForTesting,
+    @visibleForTesting this.videoServiceForTesting,
+  });
+
+  @visibleForTesting
+  final LiveChatService? chatServiceForTesting;
+
+  @visibleForTesting
+  final LiveVideoService? videoServiceForTesting;
 
   /// Matrix room id；同时用于推导 LiveKit 房间名（`buildLiveKitRoomName`）。
   final String roomId;
@@ -30,12 +42,15 @@ class LiveRoomPage extends StatefulWidget {
 }
 
 class _LiveRoomPageState extends State<LiveRoomPage> {
-  final LiveVideoService _video = LiveVideoService();
-  final LiveChatService _chat = LiveChatService();
+  late final LiveVideoService _video =
+      widget.videoServiceForTesting ?? LiveVideoService();
+  late final LiveChatService _chat =
+      widget.chatServiceForTesting ?? LiveChatService();
   final LikeBurstController _likes = LikeBurstController();
   Stream<List<LiveDanmu>>? _danmu;
   Stream<String>? _enter;
   StreamSubscription<bool>? _liveSub;
+  CompleteMetric? _finishPlay;
   bool _joining = true;
   bool _ended = false;
   String? _error;
@@ -47,19 +62,39 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
   }
 
   Future<void> _join() async {
+    _finishPlay?.call(ProductResult.cancelled);
+    final finish = _finishPlay = LocalAnalytics.instance.start(
+      ProductMetric.livePlay,
+    );
     final chatFuture = _joinChat();
     try {
       await _video.joinAsViewer(widget.roomId);
     } catch (e) {
+      finish(ProductResult.failed);
       if (mounted) setState(() => _error = '$e');
     }
     await chatFuture;
+    // Left while joining: dispose() asked to leave before the join had
+    // finished, so leave again and start no subscription.
+    if (!mounted) {
+      await _chat.leave(widget.roomId);
+      return;
+    }
     // 死房判定：**持续**订阅（非一次性判定）——主播中途下播/崩溃、或网络
     // 抖动导致的瞬时误判都能自愈刷新，而不是永久锁死在进房那一刻的状态。
     _liveSub = _chat.watchIsRoomLive(widget.roomId).listen((live) {
       if (mounted) setState(() => _ended = !live);
     });
-    if (mounted) setState(() => _joining = false);
+    setState(() => _joining = false);
+  }
+
+  void _retry() {
+    _liveSub?.cancel();
+    setState(() {
+      _joining = true;
+      _error = null;
+    });
+    _join();
   }
 
   Future<void> _joinChat() async {
@@ -88,6 +123,7 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
 
   @override
   void dispose() {
+    _finishPlay?.call(ProductResult.cancelled);
     _likes.dispose();
     _liveSub?.cancel();
     // 用 dispose()（非 leave()）：若 _join() 里的 joinAsViewer 仍在进行中
@@ -108,7 +144,11 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
         fit: StackFit.expand,
         children: [
           // 视频层（双击点赞）
-          GestureDetector(onDoubleTap: _likes.burst, child: _buildVideoLayer()),
+          GestureDetector(
+            // Off on the error view: waiting for a second tap delays Retry.
+            onDoubleTap: _error == null ? _likes.burst : null,
+            child: _buildVideoLayer(),
+          ),
 
           // 点赞飘心层
           LikeBurstLayer(controller: _likes),
@@ -195,7 +235,13 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
   }
 
   Widget _buildVideoLayer() {
-    if (_error != null) return _ErrorView(message: _error!);
+    if (_error != null) {
+      return _ErrorView(
+        message: _error!,
+        // One join at a time: chat may still be connecting.
+        onRetry: _joining ? null : _retry,
+      );
+    }
     if (_joining) {
       return const ColoredBox(
         color: Colors.black,
@@ -203,7 +249,13 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
       );
     }
     if (_ended) return const _EndedView();
-    return LivePlayerView(videoService: _video);
+    final finish = _finishPlay;
+    return LivePlayerView(
+      videoService: _video,
+      onTrackReady: () {
+        if (mounted) finish?.call(ProductResult.success);
+      },
+    );
   }
 }
 
@@ -239,8 +291,9 @@ class _EndedView extends StatelessWidget {
 }
 
 class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.message});
+  const _ErrorView({required this.message, required this.onRetry});
   final String message;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -249,12 +302,31 @@ class _ErrorView extends StatelessWidget {
       child: Center(
         child: Padding(
           padding: EdgeInsets.all(AppSpacing.space12),
-          child: Text(
-            S.of(context).g_live_enter_room_failed(message),
-            textAlign: TextAlign.center,
-            style: AppTypography.body.copyWith(
-              color: AppColorTokens.onOverlaySecondary,
-            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.videocam_off_outlined,
+                color: AppColorTokens.onOverlaySecondary,
+                size: 48,
+              ),
+              SizedBox(height: AppSpacing.space6),
+              Text(
+                S.of(context).g_live_enter_room_failed(message),
+                textAlign: TextAlign.center,
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.bodySm.copyWith(
+                  color: AppColorTokens.onOverlaySecondary,
+                ),
+              ),
+              SizedBox(height: AppSpacing.space8),
+              AppButton(
+                label: S.of(context).g_key_retry,
+                expand: false,
+                onPressed: onRetry,
+              ),
+            ],
           ),
         ),
       ),

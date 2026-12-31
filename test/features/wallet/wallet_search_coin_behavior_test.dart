@@ -90,26 +90,18 @@ void main() {
     expect(tester.takeException(), isNull);
   }
 
-  testWidgets('search field uses the standard border in every input state', (
+  testWidgets('search field stays borderless in every input state', (
     tester,
   ) async {
     await mount(tester);
 
     final deco = tester.widget<TextField>(find.byType(TextField)).decoration!;
-    final context = tester.element(find.byType(TextField));
-    final c = AppColorTokens.of(context);
-    expect((deco.border! as OutlineInputBorder).borderSide.color, c.border);
-    expect(
-      (deco.enabledBorder! as OutlineInputBorder).borderSide.color,
-      c.border,
-    );
-    for (final border in [deco.errorBorder, deco.focusedErrorBorder]) {
-      expect((border! as OutlineInputBorder).borderSide.color, c.danger);
-    }
-    expect(
-      (deco.focusedBorder! as OutlineInputBorder).borderSide.color,
-      c.brand,
-    );
+    expect(deco.border, InputBorder.none);
+    expect(deco.enabledBorder, InputBorder.none);
+    expect(deco.focusedBorder, InputBorder.none);
+    expect(deco.errorBorder, InputBorder.none);
+    expect(deco.focusedErrorBorder, InputBorder.none);
+    expect(deco.disabledBorder, InputBorder.none);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -132,7 +124,7 @@ void main() {
       expect(find.text('BTC'), findsNothing);
       expect(tester.takeException(), isNull);
 
-      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.tap(find.byIcon(Icons.cancel));
       await tester.pumpAndSettle();
       expect(find.text('BTC'), findsOneWidget);
       expect(find.byType(EmptyView), findsNothing);
@@ -154,7 +146,7 @@ void main() {
       expect(history.entries, ['eth']);
       expect(find.text('ETH'), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.tap(find.byIcon(Icons.cancel));
       await tester.pumpAndSettle();
       await tester.tap(find.text(S.current.g_key_batch_clear_all));
       await tester.pumpAndSettle();

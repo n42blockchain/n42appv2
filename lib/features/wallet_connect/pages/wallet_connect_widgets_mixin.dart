@@ -3,7 +3,10 @@ import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/security/dapp_security_service.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
+import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet_connect/provider/wallet_connect_provider.dart';
+import 'package:n42_wallet/features/wallet_connect/widgets/tx_risk_banner_widget.dart';
+import 'package:n42_wallet/features/wallet_connect/widgets/wallet_connect_alert_widget.dart';
 import 'package:n42_wallet/shared/utils/wallet_connect_uri.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/widgets/dapp_security_badge.dart';
@@ -40,41 +43,35 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
             itemBuilder: (context, int index) {
               final cm = connectV2.coinModels[index];
-              final iconWidget = cm.coin['coinType'] == CoinType.N.name
+              final iconWidget = cm.config.coinType == CoinType.N.name
                   ? Image.asset("assets/img/ast.png")
                   : ImageNetWork(
-                      imageUrl: cm.coin['icon'],
+                      imageUrl: cm.config.icon,
                       placeholder: "assets/img/list_default.png",
                     );
-              return SizedBox(
-                height: 60.0,
-                width: double.infinity,
+              return ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 64),
                 child: Row(
                   children: [
-                    Container(
-                      height: 30.0,
-                      width: 30.0,
-                      margin: EdgeInsets.only(right: AppSpacing.space2),
-                      child: iconWidget,
+                    ClipOval(
+                      child: SizedBox.square(dimension: 36, child: iconWidget),
                     ),
+                    SizedBox(width: AppSpacing.space6),
                     Expanded(
                       child: Text(
-                        cm.coin['name'],
-                        style: AppTypography.headline.copyWith(
-                          fontWeight: FontWeight.w400,
-                          color: mainText,
-                        ),
-                        textAlign: TextAlign.end,
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 1,
+                        cm.config.name,
+                        style: AppTypography.body.copyWith(color: mainText),
                       ),
                     ),
                   ],
                 ),
               );
             },
-            separatorBuilder: (context, int index) =>
-                Divider(height: 0.5, endIndent: 0, indent: 1, color: divider),
+            separatorBuilder: (context, int index) => Divider(
+              height: 0.5,
+              indent: 36 + AppSpacing.space6,
+              color: divider,
+            ),
             itemCount: connectV2.coinModels.length,
           ),
         ),
@@ -209,13 +206,16 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
 
   Widget transactionOKWidget(WalletConnectProvider connectV2) {
     final data = connectV2.actionDataMap;
+    final amount = data == null ? null : walletConnectCallAmount(data);
     return _actionDetailWidget(
       items: [
         (S.of(context).g_mining_key84, data?['network'] ?? ""),
+        if (amount != null) (S.of(context).g_key_44, amount),
         (S.of(context).g_key_75, data?['from'] ?? ""),
         (S.of(context).g_key_38, data?['to'] ?? ""),
         (S.of(context).g_ui3_data, data?['data'] ?? ""),
       ],
+      request: data,
       button: _stateButton(
         connectV2,
         readyState: WalletConnectState.transactionOK,
@@ -234,6 +234,7 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
         (S.of(context).g_key_address, data?['from'] ?? ""),
         (S.of(context).g_ui3_data, data?['data'] ?? ""),
       ],
+      request: data,
       button: _stateButton(
         connectV2,
         readyState: WalletConnectState.messageSignOK,
@@ -247,15 +248,21 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
   /// Shared layout for transaction / message sign detail views.
   Widget _actionDetailWidget({
     required List<(String, String)> items,
+    required Map<String, dynamic>? request,
     required Widget button,
   }) {
+    final risk = request == null ? null : walletConnectRiskAnalysis(request);
     return Column(
       children: [
-        for (int i = 0; i < items.length; i++) ...[
-          keyValueItem(items[i].$1, items[i].$2),
-          sectionDivider(),
-        ],
-        const Spacer(),
+        // Scrolls, so the request is never cut off and the buttons stay put.
+        Expanded(
+          child: ListView(
+            children: [
+              if (risk != null) TxRiskBannerWidget(analysis: risk),
+              for (final item in items) keyValueItem(item.$1, item.$2),
+            ],
+          ),
+        ),
         button,
       ],
     );
@@ -284,23 +291,16 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
   Widget errorWidget(WalletConnectProvider connectV2) {
     return Column(
       children: [
-        Container(
-          margin: EdgeInsets.all(30.0),
-          padding: EdgeInsets.all(30.0),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: _themeColor(AppThemeKeys.errorBgColor),
-            borderRadius: BorderRadius.circular(AppSpacing.space2),
-          ),
-          child: Text(
-            connectV2.errorMessage,
-            style: AppTypography.bodySm.copyWith(
-              color: _themeColor(AppThemeKeys.errorTextColor),
+        Expanded(
+          child: Center(
+            child: SingleChildScrollView(
+              child: AppEmptyState(
+                icon: Icons.error_outline,
+                title: connectV2.errorMessage,
+              ),
             ),
-            textAlign: TextAlign.center,
           ),
         ),
-        const Spacer(),
         bottomBar(
           child: actionButton(S.of(context).g_key_nft_220, () {
             connectV2.cleanDataLogout();
@@ -316,15 +316,12 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
   /// Standard bottom action bar container used across all states.
   Widget bottomBar({required Widget child}) {
     return Container(
-      // minHeight, not height: the fixed box squeezed the 44pt buttons to
-      // 37.5pt on 320pt screens.
-      constraints: BoxConstraints(minHeight: 75.0),
       width: double.infinity,
-      padding: EdgeInsets.only(
-        bottom: 18.0,
-        top: AppSpacing.space6,
-        left: AppSpacing.space8,
-        right: AppSpacing.space8,
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.space8,
+        AppSpacing.space6,
+        AppSpacing.space8,
+        AppSpacing.space8,
       ),
       color: _themeColor(AppThemeKeys.backGroundColor),
       child: child,
@@ -352,63 +349,38 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
     );
   }
 
-  Widget sectionDivider() {
-    return Divider(
-      height: 0.5,
-      indent: AppSpacing.space8,
-      endIndent: AppSpacing.space8,
-      color: AppColorTokens.of(context).brandSubtle,
-    );
-  }
-
   Widget actionButton(
     String title,
     VoidCallback onTap, {
     AppButtonVariant variant = AppButtonVariant.primary,
   }) {
-    return SizedBox(
-      width: double.infinity,
-      height: AppTouch.target,
-      child: AppButton(label: title, onPressed: onTap, variant: variant),
-    );
+    return AppButton(label: title, onPressed: onTap, variant: variant);
   }
 
   Widget buttonLoadingWidget(String title) {
-    return bottomBar(
-      child: Container(
-        height: AppTouch.target,
-        width: double.infinity,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: _themeColor(AppThemeKeys.mainButtonBgColor3),
-          borderRadius: BorderRadius.circular(AppSpacing.space2),
-        ),
-        child: Text(
-          title,
-          style: AppTypography.headline.copyWith(
-            fontWeight: FontWeight.w400,
-            color: _themeColor(AppThemeKeys.mainButtonTextColor),
-          ),
-        ),
-      ),
-    );
+    return bottomBar(child: AppButton(label: title));
   }
 
   Widget keyValueItem(String title, String value) {
-    final textColor = _themeColor(AppThemeKeys.mainTextColor);
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space8),
+    final c = AppColorTokens.of(context);
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space4,
+      ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: AppTypography.body.copyWith(color: textColor)),
-          SizedBox(width: 10.0),
+          Text(
+            title,
+            style: AppTypography.bodySm.copyWith(color: c.textSecondary),
+          ),
+          SizedBox(width: AppSpacing.space6),
           Expanded(
             child: Text(
               value,
-              style: AppTypography.body.copyWith(color: textColor),
-              maxLines: 5,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.right,
+              style: AppTypography.bodySm.copyWith(color: c.textPrimary),
+              textAlign: TextAlign.end,
             ),
           ),
         ],
@@ -487,34 +459,30 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
 
     return Container(
       width: double.infinity,
-      margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
       padding: EdgeInsets.all(AppSpacing.space8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           if (iconUrl != "")
-            SizedBox(
-              height: 45.0,
-              width: 45.0,
-              child: ImageNetWork(
-                imageUrl: iconUrl,
-                placeholder: "assets/wallet/WalletConnect.png",
+            Padding(
+              padding: EdgeInsets.only(bottom: AppSpacing.space6),
+              child: ClipOval(
+                child: ImageNetWork(
+                  imageUrl: iconUrl,
+                  height: 56,
+                  width: 56,
+                  placeholder: "assets/wallet/WalletConnect.png",
+                ),
               ),
             ),
           if (dAppName != "")
-            SizedBox(
-              height: 30.0,
-              width: double.infinity,
-              child: Text(
-                dAppName,
-                style: AppTypography.title.copyWith(
-                  color: _themeColor(AppThemeKeys.mainTextColor),
-                  fontWeight: FontWeight.w600,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
+            Text(
+              dAppName,
+              style: AppTypography.titleLg.copyWith(
+                color: _themeColor(AppThemeKeys.mainTextColor),
+                fontWeight: FontWeight.w600,
               ),
+              textAlign: TextAlign.center,
             ),
           if (dAppDesc != "")
             Container(
@@ -539,26 +507,27 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
                   MaterialPageRoute(builder: (_) => BrowserPage(dAppWebUrl)),
                 );
               },
-              child: SizedBox(
-                // 44pt link row (was 30pt@375, 25.6pt@320).
-                height: AppTouch.target,
-                width: double.infinity,
-                child: Text(
-                  dAppWebUrl,
-                  style: AppTypography.bodySm.copyWith(
-                    // brandOnTint: >= 4.5:1 (plain brand is ~4.0:1).
-                    color: AppColorTokens.of(context).brandOnTint,
-                    decoration: TextDecoration.underline,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: AppTouch.target),
+                child: Center(
+                  heightFactor: 1,
+                  // Whole host: a cut-off domain can be spoofed.
+                  child: Text(
+                    Uri.tryParse(dAppWebUrl)?.host.isNotEmpty == true
+                        ? Uri.parse(dAppWebUrl).host
+                        : dAppWebUrl,
+                    style: AppTypography.body.copyWith(
+                      // brandOnTint: >= 4.5:1 (plain brand is ~4.0:1).
+                      color: AppColorTokens.of(context).brandOnTint,
+                    ),
+                    textAlign: TextAlign.center,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
                 ),
               ),
             ),
           if (dAppWebUrl.isNotEmpty)
             Padding(
-              padding: EdgeInsets.only(top: 6.0),
+              padding: EdgeInsets.only(top: AppSpacing.space2),
               child: DAppSecurityBadge(
                 info: DAppSecurityService.check(dAppWebUrl),
                 showReason: false,
@@ -571,8 +540,10 @@ mixin WalletConnectWidgetsMixin<T extends StatefulWidget> on State<T> {
 
   Widget buildTitleWidget(String title) {
     return Container(
-      height: 50.0,
-      margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space4,
+      ),
       width: double.infinity,
       alignment: Alignment.centerLeft,
       child: Text(

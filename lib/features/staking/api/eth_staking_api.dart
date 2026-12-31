@@ -63,19 +63,13 @@ class EthStakingApi {
         header: _headers,
       );
 
-      // APY 是百分比形式，无数据时使用默认值
-      final apy = (response is Map && response['data'] != null)
-          ? (response['data']['smaApr'] ?? 4.0).toDouble()
-          : 4.0;
-
-      return MessageModel()
-        ..error = false
-        ..data = apy;
+      // Percentage. Without a figure this is an error: a made-up default would
+      // be shown to users as the live rate.
+      final apr = response is Map ? (response['data']?['smaApr']) : null;
+      if (apr is! num) return MessageModel.error();
+      return MessageModel()..data = apr.toDouble();
     } catch (e) {
-      // 返回默认 APY
-      return MessageModel()
-        ..error = false
-        ..data = 4.0;
+      return MessageModel.error()..data = e.toString();
     }
   }
 

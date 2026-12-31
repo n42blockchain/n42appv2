@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:n42_wallet/core/app/app_globals.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/enums/load.dart';
@@ -35,6 +36,29 @@ mixin WalletChainInfoSyncMixin<T extends ConsumerStatefulWidget>
   List<dynamic> get transactionList;
   Load get load;
   set load(Load v);
+
+  /// Remote history request state, so an empty list can say why it is empty.
+  bool historySyncing = false;
+  bool historyFailed = false;
+  int _historyRequest = 0;
+
+  @protected
+  Future<MessageModel> fetchRemoteHistory(CoinModel coinModel) {
+    final config = coinModel.config;
+    final addr = coinModel.address.toString();
+    return config.contract == ''
+        ? TransactionApi().getTransactionList(
+            config.coinType,
+            addr,
+            isTest: coinModel.isTest,
+          )
+        : TransactionApi().getContractTransactionList(
+            config.coinType,
+            addr,
+            config.contract,
+            isTest: coinModel.isTest,
+          );
+  }
 
   Future<void> getTransactionData(Load loadType) async {
     if (load != Load.finish) return;
@@ -91,19 +115,21 @@ mixin WalletChainInfoSyncMixin<T extends ConsumerStatefulWidget>
   Future<void> getTransactionDataNetwork(Load loadType) async {
     final coinModel = getCoinModel();
     final config = coinModel.config;
-    final addr = coinModel.address.toString();
-    final coinKey = config.coinType;
-    final contract = config.contract;
+    final address = coinModel.address;
+    final isTest = coinModel.isTest;
+    final request = ++_historyRequest;
+    setState(() => historySyncing = true);
 
-    final api = TransactionApi();
-    final MessageModel mm = contract == ''
-        ? await api.getTransactionList(coinKey, addr, isTest: coinModel.isTest)
-        : await api.getContractTransactionList(
-            coinKey,
-            addr,
-            contract,
-            isTest: coinModel.isTest,
-          );
+    final MessageModel mm = await fetchRemoteHistory(coinModel);
+    if (!mounted || request != _historyRequest) return;
+    // The coin object is shared and mutable: after a network switch these rows
+    // belong to the previous network and must not be saved under the new one.
+    final current = coinModel.isTest == isTest && coinModel.address == address;
+    setState(() {
+      historySyncing = false;
+      historyFailed = mm.error;
+    });
+    if (!current) return;
 
     if (mm.error == false) {
       final blockchainType = config.blockchainType;

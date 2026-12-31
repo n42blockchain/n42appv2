@@ -427,18 +427,6 @@ mixin _XrpSendLogicMixin on ConsumerState<WalletChainSendXrp> {
     return true;
   }
 
-  void scanQR() async {
-    final String? scanValue = await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => ScanPage()),
-    );
-    if (!mounted) return;
-    if (scanValue != null) {
-      toTextEditingController.text = scanValue;
-      toAddressCheck(scanValue);
-    }
-  }
-
   Future<void> maxTag() async {
     if (gasLimitLoad == Load.loading) return;
     transferValue = maxTransferableAmount(
@@ -456,16 +444,5 @@ mixin _XrpSendLogicMixin on ConsumerState<WalletChainSendXrp> {
 
   void closeKeyboard() {
     FocusScope.of(context).unfocus();
-  }
-
-  void searchToAddressWidget() {
-    showAddressPickerSheet(
-      context,
-      coinModel: widget.coinModel,
-      onAddressSelected: (addr) {
-        toTextEditingController.text = addr;
-        toAddressCheck(addr);
-      },
-    );
   }
 }

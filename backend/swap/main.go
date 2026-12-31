@@ -3,10 +3,12 @@ package main
 import (
 	"context"
 	"log"
+	"math/big"
 	"net/http"
 	"os"
 	"time"
 
+	"github.com/ethereum/go-ethereum/ethclient"
 	"github.com/n42/n42appv2/backend/swap/db"
 	"github.com/n42/n42appv2/backend/swap/handlers"
 	"github.com/n42/n42appv2/backend/swap/monitor"
@@ -16,7 +18,34 @@ import (
 func main() {
 	// ─── 环境变量 ────────────────────────────────────────────────────────
 	port := getEnv("PORT", "8080")
+	if os.Getenv("N42_SWAP_CATALOG_ONLY") == "1" {
+		server := &http.Server{Addr: ":" + port, Handler: catalogRouter(),
+			ReadHeaderTimeout: 5 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: time.Minute}
+		log.Fatal(server.ListenAndServe())
+	}
 	dbDSN := mustEnv("DB_DSN")
+	if os.Getenv("N42_SWAP_ETH_ONLY") == "1" {
+		rpcURL := mustEnv("ETH_RPC")
+		database, err := db.New(dbDSN)
+		if err != nil {
+			log.Fatal("swap database unavailable")
+		}
+		rpc, err := ethclient.Dial(rpcURL)
+		if err != nil {
+			log.Fatal("ETH RPC unavailable")
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		id, err := rpc.ChainID(ctx)
+		cancel()
+		if err != nil || id.Cmp(big.NewInt(1)) != 0 {
+			log.Fatal("expected Ethereum mainnet")
+		}
+		urls := map[string]string{"ETH": rpcURL}
+		go monitor.Run(context.Background(), database, urls)
+		handler := ethRouter(database, &ethBackend{rpc, services.NewUniswapAdapter(urls)}, 1)
+		server := http.Server{Addr: ":" + port, Handler: handler, ReadTimeout: 10 * time.Second, WriteTimeout: 20 * time.Second, IdleTimeout: time.Minute}
+		log.Fatal(server.ListenAndServe())
+	}
 	inchAPIKey := mustEnv("INCH_API_KEY")
 
 	rpcURLs := map[string]string{
@@ -41,11 +70,11 @@ func main() {
 	aggregator := services.NewAggregator(uniswap, inch, jupiter)
 
 	// ─── 监控器 ──────────────────────────────────────────────────────────
-	mon := monitor.New(database, rpcURLs)
+	go monitor.Run(context.Background(), database, rpcURLs)
 
 	// ─── HTTP 处理器 ─────────────────────────────────────────────────────
 	quoteHandler := handlers.NewQuoteHandler(aggregator, database)
-	commitHandler := handlers.NewCommitHandler(database, mon)
+	commitHandler := handlers.NewCommitHandler(database)
 	historyHandler := handlers.NewHistoryHandler(database)
 	limitHandler := handlers.NewLimitHandler(database)
 

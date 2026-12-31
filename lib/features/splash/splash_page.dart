@@ -23,8 +23,6 @@ class _SplashPageState extends State<SplashPage>
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
   late Animation<double> _scaleAnimation;
-  bool _isLoading = true;
-  String _loadingText = 'Starting...';
 
   // 每次启动随机选一条文字变体
   final SplashVariant _variant = pickRandomVariant();
@@ -62,22 +60,14 @@ class _SplashPageState extends State<SplashPage>
 
   Future<void> _initialize() async {
     try {
-      final minDuration = Future.delayed(const Duration(milliseconds: 800));
+      // Long enough for the entrance animation, which ends at 400 ms.
+      final minDuration = Future.delayed(const Duration(milliseconds: 400));
 
       if (widget.onInit != null) {
-        if (mounted) setState(() => _loadingText = 'Loading...');
         await widget.onInit!();
       }
 
       await minDuration;
-      if (!mounted) return;
-
-      setState(() {
-        _loadingText = 'Ready';
-        _isLoading = false;
-      });
-
-      await Future.delayed(const Duration(milliseconds: 200));
       if (!mounted) return;
       widget.onComplete();
     } catch (e) {
@@ -159,7 +149,7 @@ class _SplashPageState extends State<SplashPage>
       child: ClipRRect(
         borderRadius: logoRadius,
         child: Image.asset(
-          'assets/logo/logo.png',
+          'assets/home/about/about_logo.png',
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) {
             return Container(
@@ -195,7 +185,6 @@ class _SplashPageState extends State<SplashPage>
   }
 
   Widget _buildLoadingIndicator() {
-    if (!_isLoading) return const SizedBox.shrink();
     final indicatorSize = 20.0;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -217,13 +206,6 @@ class _SplashPageState extends State<SplashPage>
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          _loadingText,
-          style: AppTypography.caption.copyWith(
-            color: Colors.white.withValues(alpha: 0.6),
-          ),
-        ),
-        SizedBox(height: AppSpacing.space16),
         Text(
           '\u00a9 2021-2026 N42 Inc.',
           style: AppTypography.caption.copyWith(

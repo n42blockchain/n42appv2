@@ -16,8 +16,6 @@ final packetId = 'packet_${'a' * 64}';
 class MockPreferences extends Mock implements SharedPreferences {}
 
 Finder key(String name) => find.byKey(ValueKey('packet_$name'));
-Finder field(String name) =>
-    find.descendant(of: key(name), matching: find.byType(TextField));
 
 http.Response response(http.Request request) {
   final body = request.method == 'POST'
@@ -161,7 +159,7 @@ void main() {
         findsOneWidget,
       );
       await reveal(tester, key('id'));
-      expect(tester.widget<TextField>(field('id')).controller!.text, packetId);
+      expect(tester.widget<TextField>(key('id')).controller!.text, packetId);
       await reveal(tester, key('balance'));
       expect(
         find.text('Synthetic balance: 80 base units (test-usdc)'),
@@ -184,7 +182,7 @@ void main() {
       await tap(tester, 'create');
       await tester.pumpAndSettle();
       await reveal(tester, key('total'));
-      expect(tester.widget<TextField>(field('total')).enabled, isFalse);
+      expect(tester.widget<TextField>(key('total')).enabled, isFalse);
       await reveal(tester, key('create'));
       expect(tester.widget<FilledButton>(key('create')).onPressed, isNull);
       await tap(tester, 'retry');
@@ -568,7 +566,7 @@ void main() {
       expect(find.textContaining(designated), findsWidgets);
       await reveal(tester, key('recipient'));
       expect(
-        tester.widget<TextField>(field('recipient')).controller!.text,
+        tester.widget<TextField>(key('recipient')).controller!.text,
         designated,
       );
 
@@ -643,8 +641,8 @@ void main() {
       // is an account ID. The authoritative service rejects sender/self/member.
       await enter(tester, 'recipient', 'synthetic-test-accounta');
       await reveal(tester, key('slots'));
-      expect(tester.widget<TextField>(field('slots')).enabled, isFalse);
-      expect(tester.widget<TextField>(field('slots')).controller!.text, '1');
+      expect(tester.widget<TextField>(key('slots')).enabled, isFalse);
+      expect(tester.widget<TextField>(key('slots')).controller!.text, '1');
       await tap(tester, 'create');
       await tester.pumpAndSettle();
       expect(posts, hasLength(1));
@@ -689,10 +687,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(posts, hasLength(1));
         await reveal(tester, key('id'));
-        expect(
-          tester.widget<TextField>(field('id')).controller!.text,
-          packetId,
-        );
+        expect(tester.widget<TextField>(key('id')).controller!.text, packetId);
         await tap(tester, 'retry');
         await tester.pumpAndSettle();
         expect(posts.last.body, originalBody);

@@ -1,17 +1,15 @@
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/shared/utils/in_app_browser.dart';
 import 'package:n42_wallet/features/wallet/utils/browser/browser_txhash.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
-import 'package:n42_wallet/features/wallet/widgets/ens_address_display.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter/services.dart';
 
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/pages/transactions/btc_replace_actions.dart';
+import 'package:n42_wallet/features/wallet/pages/transactions/transaction_detail_widgets.dart';
 
-class TransactionDetailPage extends StatefulWidget {
+class TransactionDetailPage extends StatelessWidget {
   final String? time;
   final String? from;
   final String? to;
@@ -56,32 +54,21 @@ class TransactionDetailPage extends StatefulWidget {
     super.key,
   });
 
-  @override
-  State<TransactionDetailPage> createState() => _TransactionDetailPageState();
-}
-
-class _TransactionDetailPageState extends State<TransactionDetailPage> {
-  TextStyle _labelStyle() => AppTypography.body.copyWith(
-    color: AppColorTokens.of(context).textSubtitle,
-  );
-
-  EdgeInsets get _itemPadding => EdgeInsets.symmetric(
-    vertical: AppSpacing.space4,
-    horizontal: AppSpacing.space6,
-  );
-
-  Widget _divider() => Divider(height: 0.5, endIndent: 0, indent: 0);
+  /// [status] is already a localized label; it decides the badge look.
+  TxOutcome _outcome(S s) {
+    if (status == s.g_key_t_1) return TxOutcome.success;
+    if (status == s.g_key_t_2) return TxOutcome.pending;
+    if (status == s.g_key_t_3) return TxOutcome.failed;
+    return TxOutcome.unknown;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final explorerUrl = (widget.coinType != null && widget.txHash != null)
-        ? getBrowserTxHash(
-            widget.coinType!,
-            widget.txHash!,
-            isTest: widget.isTest,
-          )
+    final explorerUrl = (coinType != null && txHash != null)
+        ? getBrowserTxHash(coinType!, txHash!, isTest: isTest)
         : '';
     final s = S.of(context);
+    final ensType = coinType ?? 'ETH';
     return Scaffold(
       appBar: AppBarWidget(
         text: s.g_key_tran_4,
@@ -95,111 +82,44 @@ class _TransactionDetailPageState extends State<TransactionDetailPage> {
               ]
             : null,
       ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(AppSpacing.space8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildItem(s.g_key_wallet_k25, widget.time),
-            _buildItem(s.g_key_wallet_k33, widget.status),
-            if (widget.statusHint?.isNotEmpty == true)
-              Padding(
-                padding: _itemPadding,
-                child: Text(
-                  widget.statusHint!,
-                  style: AppTypography.bodySm.copyWith(
-                    color: AppColorTokens.of(context).warning,
-                  ),
-                ),
-              ),
-            _buildItem(s.g_key_wallet_k54, widget.blockNumber),
-            _buildAddressItem(s.g_key_75, widget.from),
-            _buildAddressItem(s.g_key_38, widget.to),
-            _buildItem(s.g_key_wallet_k55, widget.value),
-            _buildItem(s.g_key_t_7, widget.gas),
-            _buildItem(s.g_key_t_15, widget.gasPrice),
-            _buildItem(s.g_key_t_6, widget.gasUsed),
-            _buildItem(s.g_key_wallet_k37, widget.txHash, copy: true),
-            if (widget.btcReplaceAccount != null &&
-                (widget.txHash ?? '').isNotEmpty)
-              BtcReplaceActions(
-                coinModel: widget.btcReplaceAccount!,
-                txHash: widget.txHash!,
-                onReplaced: widget.onReplaced,
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAddressItem(String? title, String? address) {
-    if (address == null || address.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: _itemPadding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title ?? "", style: _labelStyle()),
-          SizedBox(height: AppSpacing.space4),
-          EnsAddressDisplay(
-            address: address,
-            coinType: widget.coinType ?? 'ETH',
-            style: EnsDisplayStyle.full,
-            showAvatar: true,
-            showCopy: true,
-            fontSize: AppTypography.body.fontSize,
-          ),
-          SizedBox(height: AppSpacing.space6),
-          _divider(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildItem(String? title, String? content, {bool copy = false}) {
-    if (content == null || content.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: _itemPadding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title ?? "", style: _labelStyle()),
-          SizedBox(height: AppSpacing.space4),
-          Row(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Text(
-                  content,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.body.copyWith(
-                    color: AppColorTokens.of(context).textPrimary,
-                  ),
-                ),
+              TxSummary(
+                amount: value ?? '',
+                status: status,
+                outcome: _outcome(s),
+                hint: statusHint,
               ),
-              if (copy)
-                AppTapArea(
-                  tooltip: S.of(context).g_key_119,
-                  onTap: () {
-                    Clipboard.setData(ClipboardData(text: content));
-                    ToastUtils.show(S.of(context).copy);
-                  },
-                  child: Container(
-                    margin: EdgeInsets.only(left: 10.0),
-                    width: AppSpacing.space12,
-                    height: AppSpacing.space12,
-                    child: Icon(
-                      Icons.copy,
-                      color: AppColorTokens.of(context).brand,
-                    ),
-                  ),
+              TxFactCard(
+                rows: [
+                  txAddressFact(context, s.g_key_75, from, coinType: ensType),
+                  txAddressFact(context, s.g_key_38, to, coinType: ensType),
+                ],
+              ),
+              TxFactCard(
+                rows: [
+                  txFact(context, s.g_key_wallet_k25, time),
+                  txFact(context, s.g_key_wallet_k54, blockNumber),
+                  txFact(context, s.g_key_t_7, gas),
+                  txFact(context, s.g_key_t_15, gasPrice),
+                  txFact(context, s.g_key_t_6, gasUsed),
+                  txCopyFact(context, s.g_key_wallet_k37, txHash),
+                ],
+              ),
+              if (btcReplaceAccount != null && (txHash ?? '').isNotEmpty)
+                BtcReplaceActions(
+                  coinModel: btcReplaceAccount!,
+                  txHash: txHash!,
+                  onReplaced: onReplaced,
                 ),
+              SizedBox(height: AppSpacing.space12),
             ],
           ),
-          SizedBox(height: AppSpacing.space6),
-          _divider(),
-        ],
+        ),
       ),
     );
   }

@@ -176,155 +176,68 @@ extension _HardwareWalletPageLogic on _HardwareWalletPageState {
   // ==================== Supported devices info ====================
 
   Widget _buildSupportedDevicesInfo(BuildContext context, S s) {
-    final c = AppColorTokens.of(context);
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: BoxDecoration(
-        color: c.bgSurface,
-        borderRadius: AppRadius.brXl,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.devices_other,
-                color: c.brand,
-                size: AppSpacing.space8,
-              ),
-              SizedBox(width: AppSpacing.space4),
-              Text(
-                s.g_key_hw_supported_devices,
-                style: AppTypography.headline.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: c.textPrimary,
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: AppSpacing.space6),
-          // Group devices by brand so the list scans instead of reading as a
-          // flat table.
-          _buildDeviceGroup(
-            context,
-            icon: Icons.bluetooth,
-            brand: 'Ledger',
-            devices: const [
-              ('Ledger Nano X', 'Bluetooth'),
-              ('Ledger Nano S Plus', 'Bluetooth'),
-              ('Ledger Stax', 'Bluetooth'),
-            ],
-          ),
-          SizedBox(height: AppSpacing.space4),
-          _buildDeviceGroup(
-            context,
-            icon: Icons.usb,
-            brand: 'Trezor',
-            devices: const [('Trezor Model T', 'USB'), ('Trezor One', 'USB')],
-          ),
-          SizedBox(height: AppSpacing.space4),
-          _buildDeviceGroup(
-            context,
-            icon: Icons.qr_code,
-            brand: 'Keystone',
-            devices: const [
-              ('Keystone Essential', 'QR (Air-gap)'),
-              ('Keystone Pro', 'QR (Air-gap)'),
-            ],
-          ),
-          SizedBox(height: AppSpacing.space6),
-          // Hint as a subtle info strip rather than loose grey text.
-          Container(
-            padding: EdgeInsets.all(AppSpacing.space4),
-            decoration: BoxDecoration(
-              color: c.brandSubtle,
-              borderRadius: AppRadius.brMd,
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.info_outline, color: c.brand, size: 14.0),
-                SizedBox(width: AppSpacing.space4),
-                Expanded(
-                  child: Text(
-                    s.g_key_hw_ble_hint,
-                    style: AppTypography.caption.copyWith(
-                      color: c.textSecondary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDeviceGroup(
-    BuildContext context, {
-    required IconData icon,
-    required String brand,
-    required List<(String, String)> devices,
-  }) {
-    final c = AppColorTokens.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
+        SectionTitle(s.g_key_hw_supported_devices),
+        SectionGroup(
           children: [
-            Icon(icon, color: c.brand, size: 14.0),
-            SizedBox(width: AppSpacing.space2),
-            Text(
-              brand,
-              style: AppTypography.caption.copyWith(
-                fontWeight: FontWeight.w700,
-                color: c.brand,
-              ),
-            ),
+            _buildDeviceGroup(context, Icons.bluetooth, 'Bluetooth', const [
+              'Ledger Nano X',
+              'Ledger Nano S Plus',
+              'Ledger Stax',
+            ]),
+            _buildDeviceGroup(context, Icons.usb, 'USB', const [
+              'Trezor Model T',
+              'Trezor One',
+            ]),
+            _buildDeviceGroup(context, Icons.qr_code, 'QR (Air-gap)', const [
+              'Keystone Essential',
+              'Keystone Pro',
+            ]),
           ],
         ),
-        SizedBox(height: AppSpacing.space2),
-        ...devices.map(
-          (device) => _buildDeviceInfoRow(context, device.$1, device.$2),
-        ),
+        SizedBox(height: AppSpacing.space6),
+        SectionNote(s.g_key_hw_ble_hint),
       ],
     );
   }
 
-  Widget _buildDeviceInfoRow(
+  Widget _buildDeviceGroup(
     BuildContext context,
-    String name,
+    IconData icon,
     String connection,
+    List<String> names,
   ) {
     final c = AppColorTokens.of(context);
     return Padding(
-      padding: EdgeInsets.only(bottom: AppSpacing.space2),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space6,
+      ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.check_circle, color: c.success, size: AppSpacing.space6),
-          SizedBox(width: AppSpacing.space4),
+          SectionIcon(icon, tone: c.textSecondary),
+          SizedBox(width: AppSpacing.space6),
           Expanded(
-            child: Text(
-              name,
-              overflow: TextOverflow.ellipsis,
-              style: AppTypography.bodySm.copyWith(color: c.textPrimary),
-            ),
-          ),
-          SizedBox(width: AppSpacing.space2),
-          Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space2,
-              vertical: AppSpacing.space2,
-            ),
-            decoration: BoxDecoration(
-              color: c.brandSubtle,
-              borderRadius: AppRadius.brSm,
-            ),
-            child: Text(
-              connection,
-              style: AppTypography.caption.copyWith(color: c.brand),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final name in names)
+                  Text(
+                    name,
+                    style: AppTypography.subheadline.copyWith(
+                      color: c.textPrimary,
+                    ),
+                  ),
+                Text(
+                  connection,
+                  style: AppTypography.footnote.copyWith(
+                    color: c.textSecondary,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

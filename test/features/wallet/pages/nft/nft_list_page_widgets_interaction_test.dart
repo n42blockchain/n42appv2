@@ -2,13 +2,26 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/pages/nft/nft_list_page.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
 import '../../../../helpers/widget_test_helpers.dart';
+
+/// Never answers, so the image stays on its placeholder without disk access.
+class _SilentCache extends Fake implements CacheManager {
+  @override
+  Stream<FileResponse> getFileStream(
+    String url, {
+    String? key,
+    Map<String, String>? headers,
+    bool withProgress = false,
+  }) => const Stream.empty();
+}
 
 Map<String, dynamic> _nft({
   required String name,
@@ -17,8 +30,10 @@ Map<String, dynamic> _nft({
   String collection = 'Gallery',
   String? animationUrl,
   int quantity = 1,
+  String? imageUrl,
   Map<String, dynamic>? floorPrice,
 }) => {
+  'image_url': imageUrl,
   'nft_id': 'ethereum.0xabc.$tokenId',
   'name': name,
   'token_id': tokenId,
@@ -162,6 +177,7 @@ void main() {
   final gallery = [
     _nft(
       name: 'Alpha Dragon',
+      imageUrl: 'https://assets.example/a.png',
       tokenId: '1',
       collection: 'Alpha',
       floorPrice: {
@@ -181,6 +197,7 @@ void main() {
   ];
 
   setUp(() {
+    CachedNetworkImageProvider.defaultCacheManager = _SilentCache();
     HttpOverrides.global = _NftHttpOverrides(gallery);
   });
 
@@ -219,7 +236,7 @@ void main() {
     expect(find.text('Alpha Dragon'), findsOneWidget);
     expect(find.text('Beta Movie'), findsNothing);
 
-    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.tap(find.byIcon(Icons.clear));
     await tester.pumpAndSettle();
     expect(find.text('Alpha Dragon'), findsOneWidget);
     expect(find.text('Beta Movie'), findsOneWidget);
@@ -265,6 +282,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(S.current.g_key_nft_gallery), findsOneWidget);
     expect(find.byIcon(Icons.check), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('grid images decode at cell size', (tester) async {
+    await pumpGallery(tester);
+
+    final image = tester.widget<CachedNetworkImage>(
+      find.byType(CachedNetworkImage),
+    );
+    final width = tester.getSize(find.byType(CachedNetworkImage)).width;
+    expect(image.memCacheWidth, width.ceil());
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('a filter change keeps the whole selection for the batch', (
+    tester,
+  ) async {
+    await pumpGallery(tester);
+    await tester.longPress(find.text('Alpha Dragon'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Beta Movie'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(S.current.g_key_nft_filter_video));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.send_outlined));
+    await tester.pumpAndSettle();
+
+    // The title said 2 selected, so both must reach the batch page.
+    expect(find.text('Alpha Dragon'), findsOneWidget);
+    expect(find.text('Beta Movie'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

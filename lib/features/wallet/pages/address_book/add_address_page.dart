@@ -11,14 +11,13 @@ import 'package:n42_wallet/features/wallet/pages/address_book/address_book_input
 import 'package:n42_wallet/features/wallet/pages/address_book/choose_coins_page.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
-import 'package:n42_wallet/features/widgets/container_widget.dart';
 import 'package:n42_wallet/features/widgets/image_network.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/wallet/widgets/wallet_flow_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:flutter/services.dart';
 
 class AddAddressPage extends ConsumerStatefulWidget {
   final String? initialAddress;
@@ -119,240 +118,112 @@ class _AddAddressPageState extends ConsumerState<AddAddressPage> {
     if (!_addressBook.isOwnerCurrent) {
       return Scaffold(
         appBar: AppBarWidget(text: S.of(context).g_key_108),
-        body: const SizedBox.shrink(),
+        body: AppEmptyState(
+          icon: Icons.lock_outline_rounded,
+          title: S.of(context).g_key_error_12,
+        ),
       );
     }
-    return Scaffold(
-      appBar: AppBarWidget(
-        text: S.of(context).g_key_112,
-        actions: [
-          AppTapArea(
-            onTap: handlerData,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-              child: Text(
-                S.of(context).g_key_115,
-                style: AppTypography.body.copyWith(
-                  color: AppColorTokens.of(context).brand,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-      // Scrollable so the fields stay reachable with the keyboard open.
-      body: SafeArea(
-        child: SingleChildScrollView(child: buildContentList(context)),
-      ),
-    );
-  }
-
-  Widget buildContentList(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space8,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildSelectItem(),
-          const SizedBox(height: 18),
-          Text(
-            S.of(context).address_Information,
-            style: AppTypography.body.copyWith(
-              color: AppColorTokens.of(context).textPrimary,
-            ),
-          ),
-          const SizedBox(height: 10),
-          _buildAddressView(context),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSelectItem() {
-    return GestureDetector(
-      onTap: () async {
-        final data = await Navigator.push<CoinModel>(
-          context,
-          MaterialPageRoute(builder: (_) => const ChooseCoinsPage()),
-        );
-        if (!mounted || data == null) return;
-        final selection = addressBookSelectionFromCoinMap(
-          Map<String, dynamic>.from(data.coin),
-        );
-        setState(() {
-          coinType = selection.coinType;
-          coinName = selection.coinName;
-          coinFullName = selection.coinFullName;
-          coinIcon = selection.coinIcon;
-          blockchainType = selection.blockchainType;
-        });
-      },
-      child: containerStyle1(
-        context,
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-        height: AppTouch.target,
-        child: Row(
+    final s = S.of(context);
+    return WalletFlowPage(
+      appBar: AppBarWidget(text: s.g_key_112),
+      actions: [AppButton(label: s.g_key_115, onPressed: handlerData)],
+      children: [
+        WalletRowGroup(
+          label: s.g_key_17,
           children: [
-            (coinType == CoinType.N.name)
-                ? Image.asset(
-                    'assets/img/ast.png',
-                    width: AppSpacing.space12,
-                    height: AppSpacing.space12,
-                    fit: BoxFit.cover,
-                  )
-                : ImageNetWork(
-                    imageUrl: coinIcon,
-                    width: AppSpacing.space12,
-                    height: AppSpacing.space12,
-                    placeholder: "assets/img/list_default.png",
-                  ),
-            SizedBox(width: AppSpacing.space6),
-            // Expanded + ellipsis: long chain names no longer overflow at
-            // 320pt / 130% text.
-            Expanded(
-              child: Text(
-                '$coinFullName ($coinName)',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.headline.copyWith(
-                  color: AppColorTokens.of(context).textPrimary,
-                  fontWeight: FontWeight.w400,
-                ),
+            WalletRow(
+              leading: SizedBox.square(
+                dimension: 36,
+                child: coinType == CoinType.N.name
+                    ? Image.asset('assets/img/ast.png', cacheWidth: 108)
+                    : ImageNetWork(
+                        imageUrl: coinIcon,
+                        width: 36,
+                        height: 36,
+                        placeholder: "assets/img/list_default.png",
+                      ),
               ),
-            ),
-            Icon(
-              Icons.arrow_forward_ios,
-              size: 20.0,
-              color: AppColorTokens.of(context).textSubtitle,
+              title: '$coinFullName ($coinName)',
+              onTap: _chooseCoin,
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildAddressView(BuildContext context) {
-    return containerStyle1(
-      context,
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-      child: Column(
-        children: [
-          scanItem(),
-          Divider(height: AppSpacing.space2, endIndent: 10.0, indent: 10.0),
-          name(),
-          Divider(height: AppSpacing.space2, endIndent: 10.0, indent: 10.0),
-          desc(),
-        ],
-      ),
-    );
-  }
-
-  /// Transparent box shadow used to disable default shadow in textFieldStyle2
-  static const _noShadow = BoxShadow(
-    color: Colors.transparent,
-    offset: Offset(0, 0),
-    blurRadius: 0,
-    spreadRadius: 0,
-  );
-
-  Widget scanItem() {
-    return AppTextField(
-      variant: AppTextFieldVariant.filled,
-      controller: addressController,
-      focusNode: addressFocusNode,
-      hint: S.of(context).please_input_address,
-      errorMessage: errorMessage,
-      onEditingComplete: () {
-        FocusScope.of(context).requestFocus(nameFocusNode);
-      },
-      boxShadow: _noShadow,
-      bgColor: AppColorTokens.of(context).bgSurface,
-      messageMargin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-      // Icon-only field action: the tooltip doubles as its spoken label.
-      actions: [
-        AppFieldAction(
-          child: Tooltip(
-            message: S.of(context).g_key_4,
-            child: Container(
-              width: 30.0,
-              height: 30.0,
-              padding: EdgeInsets.all(AppSpacing.space2),
-              child: Image.asset(
-                "assets/wallet/scan.png",
-                color: AppColorTokens.of(context).brand,
-                width: AppSpacing.space12,
-                height: AppSpacing.space12,
+        SizedBox(height: AppSpacing.space12),
+        WalletFormField(
+          label: s.g_key_address,
+          required: true,
+          controller: addressController,
+          focusNode: addressFocusNode,
+          hint: s.please_input_address,
+          error: errorMessage,
+          minLines: 1,
+          maxLines: 4,
+          textInputAction: TextInputAction.next,
+          onEditingComplete: nameFocusNode.requestFocus,
+          trailing: Row(
+            children: [
+              WalletFieldAction(
+                label: s.g_key_4,
+                icon: Icons.qr_code_scanner_rounded,
+                onTap: _scan,
               ),
-            ),
+              WalletFieldAction(label: s.g_key_166, onTap: _paste),
+            ],
           ),
-          onTap: () async {
-            final data = await Navigator.push<String>(
-              context,
-              MaterialPageRoute(builder: (_) => ScanPage()),
-            );
-            if (!mounted || data == null) return;
-            setState(
-              () => addressController.text = normalizeAddressBookInput(data),
-            );
-          },
         ),
-        AppFieldAction(
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-            height: 30.0,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              // Text-safe brand fill (white on plain brand is ~4.0:1).
-              color: AppColorTokens.of(context).brandFill,
-              borderRadius: BorderRadius.all(Radius.circular(60.0)),
-            ),
-            child: Text(
-              S.of(context).g_key_166,
-              style: AppTypography.bodySm.copyWith(
-                color: AppColorTokens.of(context).onBrandFill,
-              ),
-            ),
-          ),
-          onTap: () async {
-            final data = await Clipboard.getData(Clipboard.kTextPlain);
-            if (!mounted) return;
-            final text = data?.text;
-            if (text != null && text != "null") {
-              addressController.text = normalizeAddressBookInput(text);
-            }
-          },
+        SizedBox(height: AppSpacing.space6),
+        WalletFormField(
+          label: s.g_key_nft_2,
+          required: true,
+          controller: nameController,
+          focusNode: nameFocusNode,
+          textInputAction: TextInputAction.next,
+          onEditingComplete: descFocusNode.requestFocus,
+        ),
+        SizedBox(height: AppSpacing.space6),
+        WalletFormField(
+          label: s.descO,
+          controller: descController,
+          focusNode: descFocusNode,
+          textInputAction: TextInputAction.done,
+          onEditingComplete: descFocusNode.unfocus,
         ),
       ],
     );
   }
 
-  Widget name() {
-    return AppTextField(
-      variant: AppTextFieldVariant.filled,
-      controller: nameController,
-      focusNode: nameFocusNode,
-      hint: S.of(context).g_key_nft_2,
-      boxShadow: _noShadow,
-      bgColor: AppColorTokens.of(context).bgSurface,
-      onEditingComplete: () =>
-          FocusScope.of(context).requestFocus(descFocusNode),
+  Future<void> _chooseCoin() async {
+    final data = await Navigator.push<CoinModel>(
+      context,
+      MaterialPageRoute(builder: (_) => const ChooseCoinsPage()),
     );
+    if (!mounted || data == null) return;
+    final selection = addressBookSelectionFromCoinMap(
+      Map<String, dynamic>.from(data.coin),
+    );
+    setState(() {
+      coinType = selection.coinType;
+      coinName = selection.coinName;
+      coinFullName = selection.coinFullName;
+      coinIcon = selection.coinIcon;
+      blockchainType = selection.blockchainType;
+    });
   }
 
-  Widget desc() {
-    return AppTextField(
-      variant: AppTextFieldVariant.filled,
-      controller: descController,
-      focusNode: descFocusNode,
-      hint: S.of(context).descO,
-      boxShadow: _noShadow,
-      bgColor: AppColorTokens.of(context).bgSurface,
-      onEditingComplete: () =>
-          FocusScope.of(context).requestFocus(addressFocusNode),
+  Future<void> _scan() async {
+    final data = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => ScanPage()),
     );
+    if (!mounted || data == null) return;
+    addressController.text = normalizeAddressBookInput(data);
+  }
+
+  Future<void> _paste() async {
+    final text = await readClipboardText();
+    if (!mounted || text == null) return;
+    addressController.text = normalizeAddressBookInput(text);
   }
 
   void handlerData() async {

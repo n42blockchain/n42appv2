@@ -39,7 +39,7 @@ class _BatchTemplatesSheetState extends State<BatchTemplatesSheet> {
             maxHeight: MediaQuery.of(context).size.height * 0.7,
           ),
           child: Padding(
-            padding: EdgeInsets.all(AppSpacing.space6),
+            padding: EdgeInsets.all(AppSpacing.space8),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -120,7 +120,12 @@ class _TemplateItem extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(bottom: AppSpacing.space2),
       child: AppCard(
-        padding: EdgeInsets.all(AppSpacing.space4),
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.space8,
+          AppSpacing.space4,
+          AppSpacing.space4,
+          AppSpacing.space4,
+        ),
         child: Row(
           children: [
             Expanded(
@@ -129,8 +134,7 @@ class _TemplateItem extends StatelessWidget {
                 children: [
                   Text(
                     template.name,
-                    style: AppTypography.bodySm.copyWith(
-                      fontWeight: FontWeight.w600,
+                    style: AppTypography.headline.copyWith(
                       color: AppColorTokens.of(context).textPrimary,
                     ),
                   ),
@@ -139,8 +143,8 @@ class _TemplateItem extends StatelessWidget {
                     '${template.operations.length} '
                     '${S.of(context).g_key_aa_operations} · '
                     '${template.chainSymbol}',
-                    style: AppTypography.caption.copyWith(
-                      color: AppColorTokens.of(context).textSubtitle,
+                    style: AppTypography.footnote.copyWith(
+                      color: AppColorTokens.of(context).textSecondary,
                     ),
                   ),
                 ],

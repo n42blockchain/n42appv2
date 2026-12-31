@@ -2001,10 +2001,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "किसी भी मेलबॉक्स, नोटपैड, नेटवर्क डिस्क या चैट सॉफ़्टवेयर में सेव न करें जो सुरक्षित नहीं है।",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "कृपया नेटवर्क ट्रांसमिशन का उपयोग करें",
+      "इसे नेटवर्क से न भेजें",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "कृपया इसे नेटवर्क टूल के माध्यम से प्रसारित करना सुनिश्चित करें, एक बार हैकर्स इसे प्राप्त कर लेते हैं, तो इससे अपूरणीय आर्थिक क्षति होगी",
+      "इसे कभी भी नेटवर्क टूल से न भेजें। हैकर्स को मिल जाने पर नुकसान की भरपाई नहीं हो सकती।",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage(
       "बचाने के लिए टूल का उपयोग करें",
@@ -2078,13 +2078,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "नया डिवाइस कनेक्ट करें",
     ),
     "g_key_hw_connect_new_keystone": MessageLookupByLibrary.simpleMessage(
-      "कीस्टोन (क्यूआर) के साथ एयर-गैप",
+      "Keystone कनेक्ट करें (QR)",
     ),
     "g_key_hw_connect_new_ledger": MessageLookupByLibrary.simpleMessage(
-      "कनेक्ट लेजर (ब्लूटूथ)",
+      "Ledger कनेक्ट करें (Bluetooth)",
     ),
     "g_key_hw_connect_new_trezor": MessageLookupByLibrary.simpleMessage(
-      "ट्रेज़ोर कनेक्ट करें (यूएसबी)",
+      "Trezor कनेक्ट करें (USB)",
     ),
     "g_key_hw_connected": MessageLookupByLibrary.simpleMessage("जुड़ा हुआ"),
     "g_key_hw_connecting": MessageLookupByLibrary.simpleMessage(
@@ -2098,7 +2098,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_hw_go_back": MessageLookupByLibrary.simpleMessage("वापस जाओ"),
     "g_key_hw_import_failed": m24,
     "g_key_hw_keystone_connect_title": MessageLookupByLibrary.simpleMessage(
-      "कीस्टोन कनेक्ट करें",
+      "Keystone कनेक्ट करें",
     ),
     "g_key_hw_keystone_scan_request_hint": MessageLookupByLibrary.simpleMessage(
       "लेनदेन पर हस्ताक्षर करने के लिए इस क्यूआर कोड को अपने कीस्टोन डिवाइस से स्कैन करें",
@@ -2107,7 +2107,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "अपने कैमरे को अपने कीस्टोन डिवाइस पर प्रदर्शित क्यूआर कोड पर इंगित करें",
     ),
     "g_key_hw_keystone_scan_response_title":
-        MessageLookupByLibrary.simpleMessage("कीस्टोन हस्ताक्षर स्कैन करें"),
+        MessageLookupByLibrary.simpleMessage("Keystone हस्ताक्षर स्कैन करें"),
     "g_key_hw_keystone_scan_xpub_hint": MessageLookupByLibrary.simpleMessage(
       "खातों को आयात करने के लिए अपने कीस्टोन डिवाइस से क्यूआर कोड को स्कैन करें",
     ),
@@ -2151,7 +2151,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "ट्रेज़ोर से कनेक्ट करने में विफल. सुनिश्चित करें कि USB कनेक्ट है.",
     ),
     "g_key_hw_trezor_connect_title": MessageLookupByLibrary.simpleMessage(
-      "ट्रेज़ोर कनेक्ट करें",
+      "Trezor कनेक्ट करें",
     ),
     "g_key_hw_trezor_connected": MessageLookupByLibrary.simpleMessage(
       "ट्रेज़ोर सफलतापूर्वक कनेक्ट हुआ",
@@ -2231,6 +2231,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "कोई सक्रिय बटुआ नहीं",
+    ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "ऑफ़-चेन अंक",
     ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage("रेफरल"),
     "g_key_loyalty_rewards": MessageLookupByLibrary.simpleMessage("पुरस्कार"),
@@ -2374,7 +2377,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "उच्च जोखिम का पता चला",
     ),
     "g_key_security_goplus_powered_by": MessageLookupByLibrary.simpleMessage(
-      "गो प्लस",
+      "GoPlus",
     ),
     "g_key_security_goplus_safe": MessageLookupByLibrary.simpleMessage(
       "अनुबंध सत्यापित सुरक्षित",

@@ -2,10 +2,10 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/design_system/design_system.dart';
 import '../data/local_payment_client.dart';
 import '../data/local_payment_pending_store.dart';
-
-import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'local_lab_widgets.dart';
 
 enum _Operation { create, claim, refund }
 
@@ -533,20 +533,16 @@ class _LocalPacketLabPageState extends State<LocalPacketLabPage> {
     bool numeric = false,
     ValueChanged<String>? onChanged,
     bool? enabled,
-  }) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: AppTextField(
-      variant: AppTextFieldVariant.flat,
-      label: label,
-      key: ValueKey('packet_$name'),
-      controller: controller,
-      enabled: enabled ?? _canStart,
-      keyboardType: numeric ? TextInputType.number : TextInputType.text,
-      autocorrect: false,
-      onChanged:
-          onChanged ??
-          (name == 'asset' ? (_) => setState(() => _balance = null) : null),
-    ),
+  }) => TextField(
+    key: ValueKey('packet_$name'),
+    controller: controller,
+    enabled: enabled ?? _canStart,
+    keyboardType: numeric ? TextInputType.number : TextInputType.text,
+    autocorrect: false,
+    decoration: labInput(context, label),
+    onChanged:
+        onChanged ??
+        (name == 'asset' ? (_) => setState(() => _balance = null) : null),
   );
 
   @override
@@ -554,157 +550,168 @@ class _LocalPacketLabPageState extends State<LocalPacketLabPage> {
     appBar: AppBar(title: const Text('Local packet lab')),
     body: SafeArea(
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(AppSpacing.space8),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         children: [
-          Text(
-            'Local simulation / synthetic funds',
-            style: Theme.of(context).textTheme.titleLarge,
+          const LabNotice(
+            title: 'Local simulation / synthetic funds',
+            message: 'No real money, wallet or chain connection. Refund eligibility and expiry are checked by the local service.',
           ),
-          const Text(
-            'No real money, wallet or chain connection. Refund eligibility and expiry are checked by the local service.',
-          ),
-          const SizedBox(height: 16),
-          AppTextField(
-            variant: AppTextFieldVariant.flat,
-            label: 'Synthetic account token',
-            key: const ValueKey('packet_token'),
-            controller: _token,
-            obscure: true,
-            autocorrect: false,
-            enableSuggestions: false,
-          ),
-          FilledButton(
-            key: const ValueKey('packet_activate'),
-            onPressed: _activate,
-            child: Text(
-              _account == null
-                  ? 'Activate synthetic account'
-                  : 'Switch synthetic account',
-            ),
-          ),
-          Text(
-            _account == null
-                ? 'No synthetic account active'
-                : 'Synthetic account active',
-          ),
-          if (_pending != null) ...[
-            Text(
-              'Unconfirmed operation: ${_pending!.summary}',
-              key: const ValueKey('packet_pending'),
-            ),
-            const Text(
-              'Only the exact saved request can be retried. Other money actions are locked until a confirmed receipt.',
-            ),
-            OutlinedButton(
-              key: const ValueKey('packet_lookup'),
-              onPressed: _busy || _journalBlocked ? null : _checkOriginal,
-              child: const Text('Check original result'),
-            ),
-            FilledButton(
-              key: const ValueKey('packet_retry'),
-              onPressed: _busy || _journalBlocked || _cleanupFailed
-                  ? null
-                  : () => _run(_pending!),
-              child: const Text('Retry same operation'),
-            ),
-          ],
-          const SizedBox(height: 16),
-          _field('asset', 'Synthetic asset identifier', _asset),
-          OutlinedButton(
-            key: const ValueKey('packet_refresh'),
-            onPressed: _account != null && !_busy && !_journalBlocked
-                ? _refresh
-                : null,
-            child: const Text('Refresh synthetic balance'),
-          ),
-          Text(
-            'Synthetic balance: ${_balance ?? 'not loaded'}',
-            key: const ValueKey('packet_balance'),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Create an equal-share simulation packet',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          _field('room', 'Synthetic room', _room),
-          _field(
-            'recipient',
-            'Designated synthetic test account (optional; forces 1 slot)',
-            _recipient,
-            onChanged: (value) {
-              setState(() {
-                if (value.isNotEmpty) _slots.text = '1';
-              });
-            },
-          ),
-          _field('total', 'Total in whole base units', _total, numeric: true),
-          _field(
-            'slots',
-            'Number of equal shares',
-            _slots,
-            numeric: true,
-            enabled: _canStart && _recipient.text.isEmpty,
-          ),
-          _field(
-            'minutes',
-            'Expires in minutes (1–10080)',
-            _minutes,
-            numeric: true,
-          ),
-          FilledButton(
-            key: const ValueKey('packet_create'),
-            onPressed: _canStart ? _create : null,
-            child: const Text('Create simulated packet'),
-          ),
-          const SizedBox(height: 16),
-          _field('id', 'Local packet ID to claim or refund', _packet),
-          FilledButton(
-            key: const ValueKey('packet_claim'),
-            onPressed: _canStart ? () => _packetAction(_Operation.claim) : null,
-            child: const Text('Claim simulated packet'),
-          ),
-          OutlinedButton(
-            key: const ValueKey('packet_refund'),
-            onPressed: _canStart
-                ? () => _packetAction(_Operation.refund)
-                : null,
-            child: const Text('Request expired-packet refund'),
-          ),
-          if (_busy) const LinearProgressIndicator(),
-          if (_error != null)
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                _error!,
-                key: const ValueKey('packet_error'),
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+          LabPanel(
+            children: [
+              TextField(
+                key: const ValueKey('packet_token'),
+                controller: _token,
+                obscureText: true,
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration: labInput(context, 'Synthetic account token'),
               ),
-            ),
-          if (_receipt != null)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Simulated ${_receiptOperation!.name} receipt — synthetic funds only',
-                    ),
-                    SelectableText('Packet: $_receiptPacket'),
-                    if (_receipt!['id'] != null)
-                      SelectableText('Receipt: ${_receipt!['id']}'),
-                    Text('Asset: ${_receipt!['asset']}'),
-                    if (_receipt!['recipient'] != null)
-                      SelectableText(
-                        'Designated synthetic test account: ${_receipt!['recipient']}',
-                      ),
-                    Text(
-                      'Amount: ${_receipt!['amount'] ?? _receipt!['total']} base units',
-                    ),
-                  ],
+              FilledButton(
+                key: const ValueKey('packet_activate'),
+                style: _account == null ? null : labSecondaryButton(context),
+                onPressed: _activate,
+                child: Text(
+                  _account == null
+                      ? 'Activate synthetic account'
+                      : 'Switch synthetic account',
                 ),
               ),
+              LabNote(
+                _account == null
+                    ? 'No synthetic account active'
+                    : 'Synthetic account active',
+              ),
+            ],
+          ),
+          if (_pending != null)
+            LabPanel(
+              color: AppColorTokens.of(context).warning.withValues(alpha: 0.12),
+              children: [
+                Text(
+                  'Unconfirmed operation: ${_pending!.summary}',
+                  key: const ValueKey('packet_pending'),
+                ),
+                const LabNote(
+                  'Only the exact saved request can be retried. Other money actions are locked until a confirmed receipt.',
+                ),
+                OutlinedButton(
+                  key: const ValueKey('packet_lookup'),
+                  style: labSecondaryButton(context),
+                  onPressed: _busy || _journalBlocked ? null : _checkOriginal,
+                  child: const Text('Check original result'),
+                ),
+                FilledButton(
+                  key: const ValueKey('packet_retry'),
+                  onPressed: _busy || _journalBlocked || _cleanupFailed
+                      ? null
+                      : () => _run(_pending!),
+                  child: const Text('Retry same operation'),
+                ),
+              ],
+            ),
+          LabPanel(
+            children: [
+              _field('asset', 'Synthetic asset identifier', _asset),
+              Text(
+                'Synthetic balance: ${_balance ?? 'not loaded'}',
+                key: const ValueKey('packet_balance'),
+                style: AppTypography.headline.copyWith(
+                  color: AppColorTokens.of(context).textPrimary,
+                ),
+              ),
+              OutlinedButton(
+                key: const ValueKey('packet_refresh'),
+                style: labSecondaryButton(context),
+                onPressed: _account != null && !_busy && !_journalBlocked
+                    ? _refresh
+                    : null,
+                child: const Text('Refresh synthetic balance'),
+              ),
+            ],
+          ),
+          LabPanel(
+            children: [
+              const LabTitle('Create an equal-share simulation packet'),
+              _field('room', 'Synthetic room', _room),
+              _field(
+                'recipient',
+                'Designated synthetic test account (optional; forces 1 slot)',
+                _recipient,
+                onChanged: (value) {
+                  setState(() {
+                    if (value.isNotEmpty) _slots.text = '1';
+                  });
+                },
+              ),
+              _field(
+                'total',
+                'Total in whole base units',
+                _total,
+                numeric: true,
+              ),
+              _field(
+                'slots',
+                'Number of equal shares',
+                _slots,
+                numeric: true,
+                enabled: _canStart && _recipient.text.isEmpty,
+              ),
+              _field(
+                'minutes',
+                'Expires in minutes (1–10080)',
+                _minutes,
+                numeric: true,
+              ),
+              FilledButton(
+                key: const ValueKey('packet_create'),
+                onPressed: _canStart ? _create : null,
+                child: const Text('Create simulated packet'),
+              ),
+            ],
+          ),
+          LabPanel(
+            children: [
+              _field('id', 'Local packet ID to claim or refund', _packet),
+              FilledButton(
+                key: const ValueKey('packet_claim'),
+                style: labSecondaryButton(context),
+                onPressed: _canStart
+                    ? () => _packetAction(_Operation.claim)
+                    : null,
+                child: const Text('Claim simulated packet'),
+              ),
+              OutlinedButton(
+                key: const ValueKey('packet_refund'),
+                style: labSecondaryButton(context),
+                onPressed: _canStart
+                    ? () => _packetAction(_Operation.refund)
+                    : null,
+                child: const Text('Request expired-packet refund'),
+              ),
+              if (_busy) const LinearProgressIndicator(),
+            ],
+          ),
+          if (_error != null)
+            LabError(_error!, messageKey: const ValueKey('packet_error')),
+          if (_receipt != null)
+            LabPanel(
+              children: [
+                LabTitle(
+                  'Simulated ${_receiptOperation!.name} receipt — synthetic funds only',
+                ),
+                SelectableText('Packet: $_receiptPacket'),
+                if (_receipt!['id'] != null)
+                  SelectableText('Receipt: ${_receipt!['id']}'),
+                Text('Asset: ${_receipt!['asset']}'),
+                if (_receipt!['recipient'] != null)
+                  SelectableText(
+                    'Designated synthetic test account: ${_receipt!['recipient']}',
+                  ),
+                Text(
+                  'Amount: ${_receipt!['amount'] ?? _receipt!['total']} base units',
+                ),
+              ],
             ),
         ],
       ),

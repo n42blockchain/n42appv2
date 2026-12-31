@@ -3,6 +3,7 @@
 // Apache License 2.0 and MIT License.
 // See LICENSE file in the project root for full license information.
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -11,6 +12,7 @@ import 'package:n42_wallet/features/wallet/provider/legacy_wallet_adapter.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/staking/models/staking_models.dart';
+import 'package:n42_wallet/features/staking/pages/staking_ui_helpers.dart';
 import 'package:n42_wallet/features/staking/pages/validator_list_page.dart';
 import 'package:n42_wallet/features/staking/provider/staking_provider.dart';
 import 'package:n42_wallet/features/wallet/api/sender/chain_sender.dart';
@@ -27,6 +29,30 @@ part 'stake_page_logic.dart';
 part 'stake_page_forms.dart';
 part 'stake_page_sections.dart';
 part 'stake_page_widgets.dart';
+
+/// A truly borderless [InputDecoration].
+///
+/// The app-wide InputDecorationTheme sets `enabledBorder`/`focusedBorder` to
+/// an OutlineInputBorder, and those state-specific borders take precedence
+/// over `border` after `applyDefaults`. Setting only `border: InputBorder.none`
+/// is therefore not enough — every state border must be cleared explicitly,
+/// otherwise a rounded outline leaks into borderless amount fields.
+InputDecoration _borderlessInputDecoration({
+  required String hintText,
+  TextStyle? hintStyle,
+}) {
+  const none = InputBorder.none;
+  return InputDecoration(
+    hintText: hintText,
+    hintStyle: hintStyle,
+    border: none,
+    enabledBorder: none,
+    focusedBorder: none,
+    disabledBorder: none,
+    errorBorder: none,
+    focusedErrorBorder: none,
+  );
+}
 
 /// Stake 页面
 ///
@@ -72,7 +98,7 @@ class _StakePageState extends State<StakePage>
   @override
   bool _isLoading = false;
   @override
-  BigInt _balance = BigInt.zero;
+  BigInt? _balance;
   @override
   String _errorMessage = '';
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
@@ -86,9 +87,23 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(AppCard), findsNWidgets(2));
-        expect(find.text('154629.71451'), findsOneWidget);
-        expect(find.text('0.111856'), findsOneWidget);
-        expect(find.byType(FittedBox), findsNWidgets(2));
+        for (final (symbol, balance) in [
+          ('SHIB', '154629.71451'),
+          ('AAVE', '0.111856'),
+        ]) {
+          final label = find.text(balance);
+          expect(label, findsOneWidget);
+          final bounds = tester.getRect(label);
+          final card = tester.getRect(
+            find.ancestor(of: label, matching: find.byType(AppCard)),
+          );
+          expect(card.intersect(bounds), bounds);
+          expect(bounds.overlaps(tester.getRect(find.text(symbol))), isFalse);
+          expect(
+            tester.renderObject<RenderParagraph>(label).didExceedMaxLines,
+            isFalse,
+          );
+        }
         expect(find.text('Deselect all'), findsOneWidget);
         expect(
           tester.widget<Text>(find.text('Deselect all')).overflow,

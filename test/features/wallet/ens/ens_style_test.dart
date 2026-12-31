@@ -89,4 +89,15 @@ void main() {
       expect(find.byType(AppCard), findsOneWidget);
     }
   });
+
+  testWidgets('a failure after the commit marks the third step', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrapForTest(const EnsRegistrationSteps(currentStep: -1, failedStep: 3)),
+    );
+    // Commit and wait are done; only registration went wrong.
+    expect(find.byIcon(Icons.check), findsNWidgets(2));
+    expect(find.byIcon(Icons.close), findsOneWidget);
+  });
 }

@@ -23,12 +23,7 @@ Widget changeEmailCodeField({
   required ValueChanged<String> onChanged,
   required ValueChanged<String> onSubmitted,
 }) {
-  return AppTextField(
-    variant: AppTextFieldVariant.standard,
-    hint: '------',
-    hintStyle: TextStyle(color: subColor),
-    errorText: errorText,
-    counterText: '',
+  return TextField(
     controller: ctrl,
     focusNode: focus,
     keyboardType: TextInputType.number,
@@ -37,9 +32,15 @@ Widget changeEmailCodeField({
       FilteringTextInputFormatter.digitsOnly,
       LengthLimitingTextInputFormatter(6),
     ],
-    style: AppTypography.caption.copyWith(
-      fontWeight: FontWeight.w600,
-      color: textColor,
+    style: AppTypography.titleLg.copyWith(color: textColor, letterSpacing: 6),
+    decoration: changeEmailInputDeco(
+      hint: '------',
+      fillColor: fillColor,
+      accentColor: accentColor,
+      subColor: subColor,
+      dangerColor: dangerColor,
+      errorText: errorText,
+      counterText: '',
     ),
     onChanged: onChanged,
     onSubmitted: onSubmitted,
@@ -92,7 +93,7 @@ Widget changeEmailPrimaryButton({
 
 Widget changeEmailBackButton({
   required String label,
-  required VoidCallback onPressed,
+  required VoidCallback? onPressed,
   required Color subColor,
 }) {
   return Center(
@@ -101,6 +102,47 @@ Widget changeEmailBackButton({
       variant: AppButtonVariant.text,
       expand: false,
       onPressed: onPressed,
+    ),
+  );
+}
+
+InputDecoration changeEmailInputDeco({
+  required String hint,
+  required Color fillColor,
+  required Color accentColor,
+  required Color subColor,
+  required Color dangerColor,
+  String? errorText,
+  String? counterText,
+  Widget? suffixIcon,
+}) {
+  return InputDecoration(
+    hintText: hint,
+    hintStyle: TextStyle(color: subColor),
+    errorText: errorText,
+    counterText: counterText,
+    suffixIcon: suffixIcon,
+    filled: true,
+    fillColor: fillColor,
+    contentPadding: EdgeInsets.symmetric(
+      horizontal: AppSpacing.space8,
+      vertical: AppSpacing.space8,
+    ),
+    border: OutlineInputBorder(
+      borderRadius: AppRadius.brLg,
+      borderSide: BorderSide.none,
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: AppRadius.brLg,
+      borderSide: BorderSide(color: accentColor, width: 1),
+    ),
+    errorBorder: OutlineInputBorder(
+      borderRadius: AppRadius.brLg,
+      borderSide: BorderSide(color: dangerColor, width: 1),
+    ),
+    focusedErrorBorder: OutlineInputBorder(
+      borderRadius: AppRadius.brLg,
+      borderSide: BorderSide(color: dangerColor, width: 1),
     ),
   );
 }

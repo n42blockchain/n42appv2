@@ -7,7 +7,7 @@ import json
 import threading
 import tempfile
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 import urllib.error
 import urllib.request
 from server import Gateway, Handler, NoRedirect, valid_payload
@@ -68,6 +68,22 @@ class GatewayTests(unittest.TestCase):
         self.assertEqual(call[1], 'server-secret')
         self.assertEqual(call[2]['model'], 'openrouter/free')
         self.assertEqual(call[2]['provider'], {'data_collection': 'deny'})
+
+    def test_unrelated_fields_never_leave_gateway(self):
+        for message in [
+            {'role': 'user', 'content': 'hello', 'local_metadata': 'private'},
+            {'role': 'user', 'content': [{'type': 'text', 'text': 'hello', 'extra': 1}]},
+            {'role': 'user', 'content': [{'type': 'text', 'text': 'hello'},
+              {'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,/9j/', 'extra': 1}}]},
+        ]:
+            with self.subTest(message=message):
+                self.assertFalse(valid_payload({'messages': [message]}))
+
+    def test_quota_is_separate_for_each_matrix_account(self):
+        self.gateway.user_daily = 1
+        self.assertTrue(self.gateway.reserve('@a:example'))
+        self.assertTrue(self.gateway.reserve('@b:example'))
+        self.assertFalse(self.gateway.reserve('@a:example'))
 
     def test_invalid_identity_never_calls_provider(self):
         self.gateway.request = Mock(return_value={})
@@ -151,6 +167,8 @@ class GatewayTests(unittest.TestCase):
             with self.subTest(expected=expected, error=type(error).__name__):
                 self.gateway.request = Mock(side_effect=error)
                 status, response = self.gateway.complete('matrix-token', self.payload)
+                if isinstance(error, urllib.error.HTTPError):
+                    self.assertTrue(error.closed)
                 self.assertEqual(status, expected)
                 self.assertNotIn('secret', str(response))
 
@@ -181,10 +199,29 @@ class GatewayTests(unittest.TestCase):
                 self.assertTrue(self.gateway.slots.acquire(blocking=False))
                 self.gateway.slots.release()
 
+    def test_image_throttle_preserves_text_and_does_not_spend_another_slot(self):
+        image = {'messages': [{'role': 'user', 'content': [
+            {'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,/9j/'}}]}]}
+        identity = {'user_id': '@a:example'}
+        error = urllib.error.HTTPError('https://ai.example', 429, 'private', {'Retry-After': '70'}, None)
+        ok = {'choices': [{'message': {'content': 'ok'}}]}
+        self.gateway.user_daily = 3
+        self.gateway.request = Mock(side_effect=[identity, error, identity, identity, ok, identity, ok])
+        with patch('time.monotonic', return_value=100) as now:
+            status, body = self.gateway.complete('one', image)
+            self.assertEqual(status, 429)
+            self.assertEqual(body['error']['retry_after'], 70)
+            now.return_value = 115
+            self.assertEqual(self.gateway.complete('two', image)[1]['error']['retry_after'], 55)
+            self.assertEqual(self.gateway.complete('one', self.payload)[0], 200)
+            now.return_value = 171
+            self.assertEqual(self.gateway.complete('one', image)[0], 200)
+
     def test_upstream_rate_limit_is_reported_without_upstream_details(self):
         error = urllib.error.HTTPError('https://ai.example', 429, 'secret', {}, None)
         self.gateway.request = Mock(side_effect=[{'user_id': '@a:example'}, error])
         status, response = self.gateway.complete('token', self.payload)
+        self.assertTrue(error.closed)
         self.assertEqual(status, 429)
         self.assertNotIn('secret', str(response))
 

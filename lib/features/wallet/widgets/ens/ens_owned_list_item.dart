@@ -5,6 +5,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/services/ens_registration_service.dart';
@@ -18,124 +19,91 @@ class EnsOwnedListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isExpiringSoon = ownedEns.isExpiringSoon;
-    final isExpired = ownedEns.isExpired;
-
-    return AppCard(
+    final s = S.of(context);
+    final c = AppColorTokens.of(context);
+    final (icon, tone, text) = ownedEns.isExpired
+        ? (Icons.error_outline, c.danger, s.g_key_ens_expired)
+        : ownedEns.isExpiringSoon
+        ? (
+            Icons.warning_amber,
+            c.warning,
+            '${ownedEns.daysUntilExpiry} ${s.g_key_ens_days_left}',
+          )
+        : (
+            Icons.access_time,
+            c.textSecondary,
+            '${s.g_key_ens_expires}: ${ownedEns.formattedExpiresAt}',
+          );
+    return InkWell(
       onTap: onTap,
-      padding: EdgeInsets.all(AppSpacing.space4),
-      child: Row(
-        children: [
-          // 头像
-          _buildAvatar(context),
-          SizedBox(width: AppSpacing.space4),
-
-          // 域名信息
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      ownedEns.name,
-                      style: AppTypography.body.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: AppColorTokens.of(context).textPrimary,
-                      ),
-                    ),
-                    if (ownedEns.isPrimary) ...[
-                      SizedBox(width: AppSpacing.space2),
-                      AppBadge(
-                        label: S.of(context).g_key_ens_primary,
-                        tone: AppBadgeTone.success,
-                      ),
-                    ],
-                  ],
-                ),
-                SizedBox(height: AppSpacing.space2),
-                Row(
-                  children: [
-                    Icon(
-                      isExpired
-                          ? Icons.error_outline
-                          : isExpiringSoon
-                          ? Icons.warning_amber
-                          : Icons.access_time,
-                      size: AppSpacing.space4,
-                      color: isExpired
-                          ? AppColorTokens.of(context).danger
-                          : isExpiringSoon
-                          ? AppColorTokens.of(context).warning
-                          : AppColorTokens.of(context).textSubtitle,
-                    ),
-                    SizedBox(width: AppSpacing.space2),
-                    Flexible(
-                      child: Text(
-                        isExpired
-                            ? S.of(context).g_key_ens_expired
-                            : isExpiringSoon
-                            ? '${ownedEns.daysUntilExpiry} ${S.of(context).g_key_ens_days_left}'
-                            : ownedEns.formattedExpiresAt,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.caption.copyWith(
-                          color: isExpired
-                              ? AppColorTokens.of(context).danger
-                              : isExpiringSoon
-                              ? AppColorTokens.of(context).warning
-                              : AppColorTokens.of(context).textSubtitle,
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.space8,
+          vertical: AppSpacing.space6,
+        ),
+        child: Row(
+          children: [
+            _buildAvatar(context),
+            SizedBox(width: AppSpacing.space6),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: AppSpacing.space4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        ownedEns.name,
+                        style: AppTypography.headline.copyWith(
+                          color: c.textPrimary,
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                      if (ownedEns.isPrimary)
+                        AppBadge(
+                          label: s.g_key_ens_primary,
+                          tone: AppBadgeTone.success,
+                        ),
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.space2),
+                  Row(
+                    children: [
+                      Icon(icon, size: 16, color: tone),
+                      SizedBox(width: AppSpacing.space2),
+                      Expanded(
+                        child: Text(
+                          text,
+                          style: AppTypography.footnote.copyWith(
+                            color: ownedEns.isExpired || ownedEns.isExpiringSoon
+                                ? c.textPrimary
+                                : c.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-
-          // 箭头
-          Icon(
-            Icons.chevron_right,
-            size: 20,
-            color: AppColorTokens.of(context).textSubtitle,
-          ),
-        ],
+            Icon(Icons.chevron_right, size: 20, color: c.textTertiary),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildAvatar(BuildContext context) {
-    if (ownedEns.avatar != null) {
-      return ClipRRect(
-        borderRadius: AppRadius.brLg,
-        child: Image.network(
-          ownedEns.avatar!,
-          width: AppSpacing.space12,
-          height: AppSpacing.space12,
-          fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => _buildDefaultAvatar(context),
-        ),
-      );
-    }
-    return _buildDefaultAvatar(context);
-  }
-
-  Widget _buildDefaultAvatar(BuildContext context) {
-    return Container(
-      width: AppSpacing.space12,
-      height: AppSpacing.space12,
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).brand.withAlpha(30),
-        borderRadius: AppRadius.brLg,
-      ),
-      child: Center(
-        child: Text(
-          ownedEns.name.isNotEmpty ? ownedEns.name[0].toUpperCase() : 'E',
-          style: AppTypography.caption.copyWith(
-            fontWeight: FontWeight.w600,
-            color: AppColorTokens.of(context).brand,
-          ),
-        ),
+    final fallback = SectionIcon(Icons.language);
+    if (ownedEns.avatar == null) return fallback;
+    return ClipOval(
+      child: Image.network(
+        ownedEns.avatar!,
+        width: 40,
+        height: 40,
+        cacheWidth: (40 * MediaQuery.devicePixelRatioOf(context)).round(),
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => fallback,
       ),
     );
   }

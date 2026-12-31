@@ -46,27 +46,31 @@ class _TokenDiscoveryPageState extends ConsumerState<TokenDiscoveryPage> {
   List<DiscoveredToken> get _selected =>
       _tokens.where((t) => t.isSelected).toList();
 
-  Future<void> _addToken(DiscoveredToken token) async {
-    final wap = ref.read(wapBridgeProvider);
-    final chainData = wap.walletMap[token.coinType];
-    if (chainData == null) {
+  void _addToken(DiscoveredToken token) => _addTokens([token]);
+
+  void _addTokens(List<DiscoveredToken> tokens) {
+    final added = tokens.where(_addToWallet).toList();
+    if (added.length < tokens.length) {
       ToastUtils.show(S.of(context).g_key_3); // "Chain not found"
-      return;
     }
-    final baseInfo = chainData['baseInfo'] as Map<String, dynamic>?;
-    if (baseInfo == null) return;
-    wap.addWalletChainToken(token.toTokenMap(baseInfo));
+    if (added.isEmpty) return;
     setState(() {
-      _tokens.remove(token);
+      _tokens.removeWhere(added.contains);
       _anyAdded = true;
     });
-    ToastUtils.show(S.of(context).g_key_token_discovery_added);
+    if (added.length == tokens.length) {
+      ToastUtils.show(S.of(context).g_key_token_discovery_added);
+    }
   }
 
-  Future<void> _addSelected() async {
-    for (final token in _selected) {
-      await _addToken(token);
-    }
+  /// False when the wallet does not hold the token's chain.
+  bool _addToWallet(DiscoveredToken token) {
+    final wap = ref.read(wapBridgeProvider);
+    final chainData = wap.walletMap[token.coinType];
+    final baseInfo = chainData?['baseInfo'] as Map<String, dynamic>?;
+    if (baseInfo == null) return false;
+    wap.addWalletChainToken(token.toTokenMap(baseInfo));
+    return true;
   }
 
   Future<void> _ignoreToken(DiscoveredToken token) async {
@@ -84,85 +88,66 @@ class _TokenDiscoveryPageState extends ConsumerState<TokenDiscoveryPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBarWidget(
-        text: S.of(context).g_key_token_discovery_title,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
-          tooltip: S.of(context).g_key_nft_220,
-          onPressed: _popResult,
+    // A system back must report additions too, not only the app-bar button.
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _popResult();
+      },
+      child: Scaffold(
+        appBar: AppBarWidget(
+          text: S.of(context).g_key_token_discovery_title,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new_rounded),
+            tooltip: S.of(context).g_key_nft_220,
+            onPressed: _popResult,
+          ),
+        ),
+        body: SafeArea(
+          child: _tokens.isEmpty
+              ? AppEmptyState(
+                  icon: Icons.check_circle_outline_rounded,
+                  title: S.of(context).g_key_token_discovery_empty,
+                )
+              : Column(
+                  children: [
+                    Expanded(child: _buildList()),
+                    _buildBottomBar(),
+                  ],
+                ),
         ),
       ),
-      body: SafeArea(
-        child: _tokens.isEmpty
-            ? _buildEmpty()
-            : Column(
-                children: [
-                  Expanded(child: _buildList()),
-                  _buildBottomBar(),
-                ],
-              ),
-      ),
-    );
-  }
-
-  Widget _buildEmpty() {
-    return AppEmptyState(
-      icon: Icons.inventory_2_outlined,
-      title: S.of(context).g_key_token_discovery_empty,
     );
   }
 
   Widget _buildList() {
-    // Group by coinType.
+    // Group by coinType: a chain name followed by its tokens.
     final grouped = <String, List<DiscoveredToken>>{};
     for (final t in _tokens) {
       grouped.putIfAbsent(t.coinType, () => []).add(t);
     }
+    final rows = <Object>[
+      for (final MapEntry(:key, :value) in grouped.entries) ...[key, ...value],
+    ];
 
     return ListView.builder(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space4,
-      ),
-      itemCount: grouped.length,
-      itemBuilder: (context, index) {
-        final chainType = grouped.keys.elementAt(index);
-        final chainTokens = grouped[chainType]!;
-        return _buildChainSection(chainType, chainTokens);
-      },
-    );
-  }
-
-  Widget _buildChainSection(String chainType, List<DiscoveredToken> tokens) {
-    final c = AppColorTokens.of(context);
-    final selectedInChain = tokens.where((t) => t.isSelected).length;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+      itemCount: rows.length,
+      itemBuilder: (context, index) => switch (rows[index]) {
+        final DiscoveredToken token => _buildTokenRow(token),
+        final chain => Padding(
           padding: EdgeInsets.only(
-            top: AppSpacing.space4,
+            top: AppSpacing.space8,
             bottom: AppSpacing.space4,
           ),
-          child: Row(
-            children: [
-              AppBadge(label: chainType, tone: AppBadgeTone.neutral),
-              SizedBox(width: AppSpacing.space4),
-              Text(
-                '$selectedInChain/${tokens.length}',
-                style: AppTypography.caption.copyWith(color: c.textSecondary),
-              ),
-            ],
+          child: Text(
+            '$chain',
+            style: AppTypography.footnote.copyWith(
+              color: AppColorTokens.of(context).textSecondary,
+            ),
           ),
         ),
-        ...tokens.map(
-          (t) => Padding(
-            padding: EdgeInsets.only(bottom: AppSpacing.space4),
-            child: _buildTokenRow(t),
-          ),
-        ),
-      ],
+      },
     );
   }
 
@@ -170,156 +155,132 @@ class _TokenDiscoveryPageState extends ConsumerState<TokenDiscoveryPage> {
     final c = AppColorTokens.of(context);
     final s = S.of(context);
 
-    return AppCard(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space6,
-        vertical: AppSpacing.space4,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              // 20pt box, 44pt hit area; announced as a checkbox.
-              Semantics(
-                checked: token.isSelected,
-                label: token.displaySymbol,
-                child: AppTapArea(
-                  onTap: () =>
-                      setState(() => token.isSelected = !token.isSelected),
-                  borderRadius: AppRadius.brSm,
-                  child: Container(
-                    width: 20.0,
-                    height: 20.0,
-                    decoration: BoxDecoration(
-                      color: token.isSelected ? c.brandFill : c.disabledBg,
-                      borderRadius: AppRadius.brSm,
-                    ),
-                    child: token.isSelected
-                        ? Icon(
-                            Icons.check_rounded,
-                            color: c.onBrandFill,
-                            size: AppSpacing.space6,
-                          )
-                        : null,
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.space4),
+      child: AppCard(
+        padding: EdgeInsetsDirectional.only(
+          start: AppSpacing.space2,
+          top: AppSpacing.space6,
+          end: AppSpacing.space6,
+          bottom: AppSpacing.space2,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Announced as a checkbox with the token's name.
+            Semantics(
+              checked: token.isSelected,
+              label: token.displaySymbol,
+              child: AppTapArea(
+                onTap: () =>
+                    setState(() => token.isSelected = !token.isSelected),
+                customBorder: const CircleBorder(),
+                child: Icon(
+                  token.isSelected
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                  size: 24,
+                  color: token.isSelected ? c.brand : c.textSecondary,
+                ),
+              ),
+            ),
+            SizedBox(width: AppSpacing.space2),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // The balance moves below the symbol when both do not fit.
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: AppSpacing.space4,
+                    children: [
+                      Text(
+                        token.displaySymbol,
+                        style: AppTypography.headline.copyWith(
+                          color: c.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        token.humanBalance,
+                        style: AppTypography.headline.copyWith(
+                          color: c.textPrimary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ),
-              SizedBox(width: AppSpacing.space4),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      token.displaySymbol,
-                      style: AppTypography.headline.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: c.textPrimary,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    SizedBox(height: AppSpacing.space2),
-                    Text(
-                      token.displayName,
-                      style: AppTypography.caption.copyWith(
-                        color: c.textSubtitle,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(width: AppSpacing.space4),
-              // Balance scales down to fit instead of wrapping into two lines
-              // on long values (e.g. SHIB 154629.71451).
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    token.humanBalance,
-                    style: AppTypography.body.copyWith(
-                      fontWeight: FontWeight.w500,
-                      color: c.textPrimary,
+                  Text(
+                    token.displayName,
+                    style: AppTypography.footnote.copyWith(
+                      color: c.textSecondary,
                     ),
                     maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: AppSpacing.space8,
+                    children: [
+                      _textAction(
+                        s.g_key_token_discovery_ignore,
+                        c.textSecondary,
+                        () => _ignoreToken(token),
+                      ),
+                      _textAction(
+                        s.g_key_token_discovery_add,
+                        c.brandOnTint,
+                        () => _addToken(token),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AppButton(
-                  label: s.g_key_token_discovery_ignore,
-                  variant: AppButtonVariant.text,
-                  expand: false,
-                  onPressed: () => _ignoreToken(token),
-                ),
-                SizedBox(width: AppSpacing.space2),
-                AppButton(
-                  label: s.g_key_token_discovery_add,
-                  variant: AppButtonVariant.primary,
-                  expand: false,
-                  onPressed: () => _addToken(token),
-                ),
-              ],
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
+
+  Widget _textAction(String label, Color color, VoidCallback onTap) =>
+      AppTapArea(
+        onTap: onTap,
+        borderRadius: AppRadius.brSm,
+        child: Text(
+          label,
+          style: AppTypography.subheadline.copyWith(
+            color: color,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      );
 
   Widget _buildBottomBar() {
     final selectedCount = _selected.length;
     final allSelected = selectedCount == _tokens.length;
     final s = S.of(context);
-    final c = AppColorTokens.of(context);
 
-    return Container(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.space8,
-        AppSpacing.space4,
-        AppSpacing.space8,
-        AppSpacing.space4,
-      ),
-      decoration: BoxDecoration(
-        color: c.bgBase,
-        boxShadow: [
-          BoxShadow(
-            color: AppColorTokens.shadow.withValues(alpha: 0.08),
-            blurRadius: 8,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
+    return Padding(
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Row(
         children: [
-          Flexible(
-            child: AppButton(
-              label: allSelected
-                  ? s.g_key_token_discovery_deselect_all
-                  : s.g_key_token_discovery_select_all,
-              variant: AppButtonVariant.text,
-              expand: false,
-              onPressed: () => setState(() {
-                for (final t in _tokens) {
-                  t.isSelected = !allSelected;
-                }
-              }),
-            ),
+          _textAction(
+            allSelected
+                ? s.g_key_token_discovery_deselect_all
+                : s.g_key_token_discovery_select_all,
+            AppColorTokens.of(context).brandOnTint,
+            () => setState(() {
+              for (final t in _tokens) {
+                t.isSelected = !allSelected;
+              }
+            }),
           ),
-          SizedBox(width: AppSpacing.space4),
-          AppButton(
-            label: s.g_key_token_discovery_add_selected(selectedCount),
-            expand: false,
-            onPressed: selectedCount > 0 ? _addSelected : null,
+          SizedBox(width: AppSpacing.space8),
+          Expanded(
+            child: AppButton(
+              label: s.g_key_token_discovery_add_selected(selectedCount),
+              onPressed: selectedCount > 0 ? () => _addTokens(_selected) : null,
+            ),
           ),
         ],
       ),

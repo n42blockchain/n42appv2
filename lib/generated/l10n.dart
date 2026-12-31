@@ -3550,20 +3550,20 @@ class S {
     );
   }
 
-  /// `Please use network transmission`
+  /// `Do not send it over the network`
   String get g_key_ex_keystore_7 {
     return Intl.message(
-      'Please use network transmission',
+      'Do not send it over the network',
       name: 'g_key_ex_keystore_7',
       desc: '',
       args: [],
     );
   }
 
-  /// `Please be sure to transmit it through network tools, Once hackers obtain it, it will cause irreparable economic losses`
+  /// `Never send it through network tools. If hackers obtain it, the loss cannot be recovered.`
   String get g_key_ex_keystore_8 {
     return Intl.message(
-      'Please be sure to transmit it through network tools, Once hackers obtain it, it will cause irreparable economic losses',
+      'Never send it through network tools. If hackers obtain it, the loss cannot be recovered.',
       name: 'g_key_ex_keystore_8',
       desc: '',
       args: [],
@@ -12164,6 +12164,16 @@ class S {
     return Intl.message(
       'Distribute',
       name: 'g_key_airdrop_distribute',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Off-chain points`
+  String get g_key_loyalty_offchain {
+    return Intl.message(
+      'Off-chain points',
+      name: 'g_key_loyalty_offchain',
       desc: '',
       args: [],
     );

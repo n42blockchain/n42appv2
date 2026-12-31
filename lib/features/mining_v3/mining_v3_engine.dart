@@ -7,6 +7,7 @@
 
 import 'dart:async';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_mining/mobileverify.dart';
 
@@ -72,6 +73,7 @@ class MiningV3Engine extends ChangeNotifier {
   final PeriodicTimer _periodic;
   final DateTime Function() _now;
   final _activity = MiningV3Activity();
+  CompleteMetric? _finishReconnect;
   Future<void>? _refreshing;
   final String chain;
   final Duration refreshEvery;
@@ -108,11 +110,28 @@ class MiningV3Engine extends ChangeNotifier {
   Duration? get sessionDuration => _activity.duration(_now());
   DateTime? get sessionStartedAt => _activity.startedAt;
 
+  /// Everything a screen shows except the running clock. Equal keys mean
+  /// nothing but the time has moved on.
+  Object get viewKey => (
+    status.phase,
+    running,
+    pausedForBackground,
+    busy,
+    endpoint,
+    deviceIndex,
+    (verified, failed, certified, uncertified),
+    lastError,
+    sessionStartedAt,
+    lastVerified?.blockNumber,
+    Object.hashAll(log),
+  );
+
   /// Starts the miner against [baseUrl] with the device key, creating the
   /// key on first use.
   Future<void> start(String baseUrl) async {
     if (_busy || _stopRequested || _stopping != null) return;
     _busy = true;
+    final finish = LocalAnalytics.instance.start(ProductMetric.miningStart);
     final transition = _transitionDone = Completer<void>();
     startError = null;
     _notify();
@@ -128,6 +147,15 @@ class MiningV3Engine extends ChangeNotifier {
       transition.complete();
     }
     await refresh();
+    finish(
+      _disposed || _stopRequested
+          ? ProductResult.cancelled
+          : startError != null
+          ? ProductResult.failed
+          : running
+          ? ProductResult.success
+          : ProductResult.unknown,
+    );
   }
 
   Future<void> stop() =>
@@ -161,7 +189,18 @@ class MiningV3Engine extends ChangeNotifier {
       final next = await _api.minerStatus();
       if (_disposed) return;
       _activity.update(next, _now());
+      final previous = phase;
       status = next;
+      if (phase == MiningV3Phase.retrying && previous != phase) {
+        _finishReconnect ??= LocalAnalytics.instance.start(
+          ProductMetric.miningReconnect,
+        );
+      } else if (phase == MiningV3Phase.mining || !running) {
+        _finishReconnect?.call(
+          running ? ProductResult.success : ProductResult.cancelled,
+        );
+        _finishReconnect = null;
+      }
     } on Object catch (e) {
       startError ??= '$e';
     }
@@ -191,6 +230,7 @@ class MiningV3Engine extends ChangeNotifier {
   @override
   void dispose() {
     // The miner keeps running: it belongs to the service, not this UI.
+    _finishReconnect?.call(ProductResult.cancelled);
     _disposed = true;
     _timer?.cancel();
     super.dispose();

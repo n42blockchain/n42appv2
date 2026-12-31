@@ -6,73 +6,24 @@ part of 'aa_send_page.dart';
 /// Requires [_AASendLogicMixin] to be applied first so that
 /// state fields and logic methods are accessible.
 mixin _AASendWidgetsMixin on _AASendLogicMixin {
-  // ─── Theme helpers ──────────────────────────────────────────────────
-
-  Color get _mainText => AppColorTokens.of(context).textPrimary;
-  Color get _subText => AppColorTokens.of(context).textSubtitle;
-  Color get _itemBg => AppColorTokens.of(context).bgSurface;
-
-  TextStyle _sectionTitleStyle() => AppTypography.bodySm.copyWith(
-    fontWeight: FontWeight.w600,
-    color: _mainText,
-  );
-
   // ─── From Section ───────────────────────────────────────────────────
 
   Widget buildFromSection() {
-    final c = AppColorTokens.of(context);
-    return AppCard(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            S.of(context).g_wallet_sender_address,
-            style: AppTypography.caption.copyWith(color: _subText),
-          ),
-          SizedBox(height: AppSpacing.space2),
-          Row(
-            children: [
-              Container(
-                width: 22.0,
-                height: 22.0,
-                decoration: BoxDecoration(
-                  color: c.info.withAlpha(25),
-                  borderRadius: AppRadius.brMd,
-                ),
-                child: Icon(
-                  Icons.account_balance_wallet,
-                  size: AppSpacing.space6,
-                  color: c.info,
-                ),
-              ),
-              SizedBox(width: AppSpacing.space4),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.account.displayName,
-                      style: AppTypography.bodySm.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: _mainText,
-                      ),
-                    ),
-                    Text(
-                      widget.account.shortAddress,
-                      style: AppTypography.caption.copyWith(
-                        fontFamily: 'monospace',
-                        color: _subText,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const AppBadge(label: 'AA', tone: AppBadgeTone.success),
-            ],
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionTitle(S.of(context).g_wallet_sender_address),
+        SectionGroup(
+          children: [
+            SectionRow(
+              icon: smartAccountTypeIcon(widget.account.type),
+              title: widget.account.displayName,
+              subtitle: widget.account.shortAddress,
+              trailing: const AppBadge(label: 'AA', tone: AppBadgeTone.success),
+            ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -82,29 +33,25 @@ mixin _AASendWidgetsMixin on _AASendLogicMixin {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          S.of(context).g_wallet_receiver_address,
-          style: _sectionTitleStyle(),
-        ),
-        SizedBox(height: AppSpacing.space4),
+        SectionTitle(S.of(context).g_wallet_receiver_address),
         AppTextField(
           controller: toController,
           hint: S.of(context).g_key_41,
-          onChanged: (_) => estimateGas(),
+          onChanged: (_) => onInputChanged(),
           suffix: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
-                onPressed: () {
-                  // 扫码
-                },
+                onPressed: () => performScanQR(
+                  context,
+                  controller: toController,
+                  onAddress: (_) => onInputChanged(),
+                ),
                 tooltip: S.of(context).g_key_4,
                 icon: const Icon(Icons.qr_code_scanner),
               ),
               IconButton(
-                onPressed: () {
-                  // 地址簿
-                },
+                onPressed: pickFromAddressBook,
                 tooltip: S.of(context).g_key_108,
                 icon: const Icon(Icons.contacts_outlined),
               ),
@@ -121,89 +68,56 @@ mixin _AASendWidgetsMixin on _AASendLogicMixin {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Flexible(
+        SectionTitle(
+          S.of(context).g_key_44,
+          trailing: AppButton(
+            label: S.of(context).g_key_197,
+            variant: AppButtonVariant.text,
+            expand: false,
+            onPressed: () async {
+              final bal = nativeBalance;
+              if (bal == null || bal == BigInt.zero) return;
+              // MAX 须预留 UserOp gas prefund——填满额会被 bundler
+              // 以 AA21 didn't pay prefund 拒绝(接线复审 P1-5)。
+              await estimateGas();
+              if (!mounted) return;
+              final gasWei =
+                  (estimatedGas ?? BigInt.from(300000)) *
+                  (maxFeePerGas ?? BigInt.from(2000000000));
+              // 1.5x 安全系数
+              final reserve = gasWei * BigInt.from(3) ~/ BigInt.two;
+              final usable = bal - reserve;
+              if (usable <= BigInt.zero) return;
+              amountController.text = formatWei(usable);
+              estimateGas();
+            },
+          ),
+        ),
+        AppTextField(
+          controller: amountController,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          hint: '0.0',
+          onChanged: (_) => onInputChanged(),
+          suffix: Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.space6),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
               child: Text(
-                S.of(context).g_key_44,
-                overflow: TextOverflow.ellipsis,
-                style: _sectionTitleStyle(),
+                selectedToken,
+                style: AppTypography.headline.copyWith(
+                  color: AppColorTokens.of(context).textPrimary,
+                ),
               ),
             ),
-            Flexible(
-              child: Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      '${S.of(context).g_key_43}: ${formatNativeBalance()} $selectedToken',
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.caption.copyWith(color: _subText),
-                    ),
-                  ),
-                  AppButton(
-                    label: S.of(context).g_key_197,
-                    variant: AppButtonVariant.text,
-                    expand: false,
-                    onPressed: () async {
-                      final bal = nativeBalance;
-                      if (bal == null || bal == BigInt.zero) return;
-                      // MAX 须预留 UserOp gas prefund——填满额会被 bundler
-                      // 以 AA21 didn't pay prefund 拒绝(接线复审 P1-5)。
-                      await estimateGas();
-                      final gasWei =
-                          (estimatedGas ?? BigInt.from(300000)) *
-                          (maxFeePerGas ?? BigInt.from(2000000000));
-                      // 1.5x 安全系数
-                      final reserve = gasWei * BigInt.from(3) ~/ BigInt.two;
-                      final usable = bal - reserve;
-                      if (usable <= BigInt.zero) return;
-                      amountController.text = formatWei(usable);
-                      estimateGas();
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
         SizedBox(height: AppSpacing.space4),
-        Row(
-          children: [
-            Expanded(
-              child: AppTextField(
-                controller: amountController,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                hint: '0.0',
-                onChanged: (_) => estimateGas(),
-              ),
-            ),
-            SizedBox(width: AppSpacing.space4),
-            Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.space4,
-                vertical: AppSpacing.space4,
-              ),
-              decoration: BoxDecoration(
-                color: _itemBg,
-                borderRadius: AppRadius.brMd,
-              ),
-              child: Row(
-                children: [
-                  Text(
-                    selectedToken,
-                    style: AppTypography.body.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: _mainText,
-                    ),
-                  ),
-                  Icon(Icons.arrow_drop_down, color: _subText),
-                ],
-              ),
-            ),
-          ],
+        Text(
+          '${S.of(context).g_key_43}: ${formatNativeBalance()} $selectedToken',
+          style: AppTypography.footnote.copyWith(
+            color: AppColorTokens.of(context).textSecondary,
+          ),
         ),
       ],
     );
@@ -213,31 +127,25 @@ mixin _AASendWidgetsMixin on _AASendLogicMixin {
 
   Widget buildPaymasterSection() {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        SectionTitle(
+          S.of(context).g_key_aa_gas_payment,
+          trailing: AppButton(
+            label: S.of(context).g_key_aa_change,
+            variant: AppButtonVariant.text,
+            expand: false,
+            onPressed: selectPaymaster,
+          ),
+        ),
+        SectionGroup(
           children: [
-            Flexible(
-              child: Text(
-                S.of(context).g_key_aa_gas_payment,
-                overflow: TextOverflow.ellipsis,
-                style: _sectionTitleStyle(),
-              ),
-            ),
-            AppButton(
-              label: S.of(context).g_key_aa_change,
-              variant: AppButtonVariant.text,
-              expand: false,
-              onPressed: selectPaymaster,
+            PaymasterOptionCard(
+              option: selectedPaymaster,
+              isSelected: true,
+              onTap: selectPaymaster,
             ),
           ],
-        ),
-        SizedBox(height: AppSpacing.space4),
-        PaymasterOptionCard(
-          option: selectedPaymaster,
-          isSelected: true,
-          onTap: selectPaymaster,
         ),
       ],
     );
@@ -248,65 +156,17 @@ mixin _AASendWidgetsMixin on _AASendLogicMixin {
   Widget buildGasSection() {
     final isSponsored = selectedPaymaster.type == PaymasterType.sponsored;
 
-    return AppCard(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.local_gas_station,
-                      size: AppSpacing.space6,
-                      color: _subText,
-                    ),
-                    SizedBox(width: AppSpacing.space2),
-                    Flexible(
-                      child: Text(
-                        S.of(context).g_key_aa_estimated_gas,
-                        style: AppTypography.caption.copyWith(color: _subText),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              _buildGasValue(isSponsored),
-            ],
-          ),
-          if (isSponsored && estimatedGas != null) ...[
-            SizedBox(height: AppSpacing.space2),
-            GasSponsorshipBadge(
-              isSponsored: true,
-              savedAmount: formatGasCost(),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
+    final cost = estimatedGas == null
+        ? null
+        : formatAaGasCost(estimatedGas, maxFeePerGas) ?? '-';
 
-  Widget _buildGasValue(bool isSponsored) {
-    if (isEstimating) {
-      return SizedBox(
-        width: 10.0,
-        height: 10.0,
-        child: const CircularProgressIndicator(strokeWidth: 2),
-      );
-    }
-    if (estimatedGas != null) {
-      return Text(
-        isSponsored ? S.of(context).g_key_aa_free : formatGasCost(),
-        style: AppTypography.bodySm.copyWith(
-          fontWeight: FontWeight.w600,
-          color: isSponsored ? AppColorTokens.of(context).success : _mainText,
-        ),
-      );
-    }
-    return Text('-', style: AppTypography.bodySm.copyWith(color: _subText));
+    return AAGasEstimateCard(
+      title: S.of(context).g_key_aa_estimated_gas,
+      icon: Icons.local_gas_station_outlined,
+      isEstimating: isEstimating,
+      isSponsored: isSponsored,
+      cost: cost,
+    );
   }
 
   // ─── Send Button ────────────────────────────────────────────────────

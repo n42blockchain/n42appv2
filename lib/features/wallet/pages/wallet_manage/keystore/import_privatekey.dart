@@ -14,8 +14,7 @@ import 'package:n42_wallet/features/wallet/utils/chain/chain_url_registry.dart';
 import 'package:n42_wallet/features/wallet/widgets/choose_import_coin.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/features/widgets/container_widget.dart';
-import 'package:n42_wallet/features/widgets/image_network.dart';
+import 'package:n42_wallet/features/wallet/widgets/wallet_flow_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
@@ -107,7 +106,7 @@ class _ImportPrivatekeyState extends ConsumerState<ImportPrivatekey> {
         address.toString(),
       );
     } catch (e) {
-      AppLogger.w('ImportPrivateKey', 'verification failed: $e');
+      AppLogger.w('ImportPrivateKey', 'verification failed: ${e.runtimeType}');
       return false;
     }
   }
@@ -160,289 +159,116 @@ class _ImportPrivatekeyState extends ConsumerState<ImportPrivatekey> {
     super.dispose();
   }
 
+  Future<void> _paste() async {
+    final text = await readClipboardText();
+    if (!mounted || text == null) return;
+    _keystoreController.text = text;
+  }
+
+  Future<void> _onSubmit() async {
+    if (!mounted) return;
+    var completedWithExit = false;
+    final s = S.of(context);
+    final navigator = Navigator.of(context);
+    FocusScope.of(context).unfocus();
+    setState(() => load = Load.loading);
+    try {
+      String keystoreJson = _keystoreController.text.trim();
+      if (keystoreJson.isEmpty) {
+        _showError(s.g_key_210);
+        return;
+      }
+      final mm = await checkPraviteKey(keystoreJson);
+      if (!mounted) return;
+      if (mm.error) {
+        _showError(s.g_key_210);
+        return;
+      }
+      keystoreJson = mm.data;
+      final rm = await Trustdart().generateAddress(
+        _selectedCoinType,
+        selectChain['baseInfo']['path'][selectChain['addrType']],
+        selectChain['addrType'],
+        mnemonic: "",
+        pk: keystoreJson,
+        isImport: true,
+      );
+      if (!mounted) return;
+      final address = rm['legacy'];
+      if (address is String && address.trim().isNotEmpty) {
+        final ksjByte = hexToBytes(keystoreJson);
+        final base64Str = base64Encode(ksjByte);
+        final walletProvider = ref.read(wapBridgeProvider);
+        final beforeWalletCount = walletProvider.walletInfoLsit.length;
+        final findWalletInfo = walletProvider.findWallet(pk: base64Str);
+        if (findWalletInfo != null) {
+          _showError(s.g_key_214(findWalletInfo.walletName ?? ""));
+          return;
+        }
+        final wInfo = WalletInfo(
+          walletName: "",
+          password: "",
+          walletUuid: ref.read(wapBridgeProvider).userUUID,
+          mnemonic: "",
+          privateKey: base64Str,
+          coinInfo: {selectChain['baseInfo']['mKey']: selectChain},
+        );
+        errorMessage = "";
+        setState(() {});
+        await navigator.push(
+          MaterialPageRoute(
+            builder: (_) => CreatePassword(wInfo, createMetod: "PrivateKey"),
+          ),
+        );
+        if (!mounted) return;
+        final afterWalletCount = ref
+            .read(wapBridgeProvider)
+            .walletInfoLsit
+            .length;
+        if (afterWalletCount > beforeWalletCount) {
+          completedWithExit = true;
+          navigator.pop(true);
+        }
+      } else {
+        _showError(s.g_key_210);
+      }
+    } finally {
+      if (mounted && !completedWithExit) {
+        setState(() => load = Load.finish);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBarWidget(text: S.of(context).g_key_wallet_m22),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            S.of(context).g_key_209,
-                            style: AppTypography.headline.copyWith(
-                              color: AppColorTokens.of(context).textPrimary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        InkWell(
-                          onTap: () async {
-                            final data = await Clipboard.getData(
-                              Clipboard.kTextPlain,
-                            );
-                            if (!mounted) return;
-                            final text = data?.text;
-                            if (text != null && text != "null") {
-                              _keystoreController.text = text;
-                            }
-                          },
-                          borderRadius: AppRadius.brMd,
-                          // 30pt pill, 44pt hit area; Ink keeps the splash
-                          // visible on the filled pill.
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              minHeight: AppTouch.minTarget,
-                            ),
-                            child: Center(
-                              widthFactor: 1,
-                              heightFactor: 1,
-                              child: Ink(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.space4,
-                                ),
-                                height: 30.0,
-                                decoration: BoxDecoration(
-                                  color: AppColorTokens.of(context).brandFill,
-                                  borderRadius: AppRadius.brMd,
-                                ),
-                                child: Center(
-                                  widthFactor: 1,
-                                  child: Text(
-                                    S.of(context).g_key_166,
-                                    style: AppTypography.bodySm.copyWith(
-                                      color: AppColorTokens.of(context)
-                                          .onBrandFill,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    containerStyle1(
-                      context,
-                      height: 220.0,
-                      padding: EdgeInsets.all(AppSpacing.space6),
-                      margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-                      child: AppTextField(
-                        variant: AppTextFieldVariant.borderless,
-                        hint: S.of(context).g_key_209,
-                        controller: _keystoreController,
-                        maxLines: 30,
-                        style: AppTypography.bodySm.copyWith(
-                          color: AppColorTokens.of(context).textItem,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      S.of(context).g_key_17,
-                      style: AppTypography.headline.copyWith(
-                        color: AppColorTokens.of(context).textPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    containerStyle1(
-                      context,
-                      padding: EdgeInsets.all(AppSpacing.space4),
-                      margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: AppSpacing.space16,
-                            height: AppSpacing.space16,
-                            margin: EdgeInsets.only(right: AppSpacing.space4),
-                            child: ImageNetWork(
-                              imageUrl: selectChain['baseInfo']['icon'],
-                            ),
-                          ),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  selectChain['baseInfo']['name'],
-                                  style: AppTypography.body.copyWith(
-                                    color: AppColorTokens.of(context).textItem,
-                                  ),
-                                ),
-                                Text(
-                                  selectChain['baseInfo']['miniName'],
-                                  style: AppTypography.body.copyWith(
-                                    color: AppColorTokens.of(context).textItem,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Container(
-                            width: 20,
-                            height: 20,
-                            margin: EdgeInsets.only(left: AppSpacing.space4),
-                            child: Icon(
-                              Icons.arrow_forward_ios,
-                              color: AppColorTokens.of(context).textSubtitle,
-                              size: 20,
-                            ),
-                          ),
-                        ],
-                      ),
-                      onTap: () async {
-                        final rData =
-                            await Navigator.push<Map<String, dynamic>>(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) =>
-                                    ChooseImportCoin(selectChain: selectChain),
-                              ),
-                            );
-                        if (!mounted || rData == null) return;
-                        setState(() => selectChain = rData);
-                      },
-                    ),
-                    if (errorMessage != "")
-                      Container(
-                        alignment: Alignment.center,
-                        padding: EdgeInsets.all(AppSpacing.space8),
-                        margin: EdgeInsets.only(top: AppSpacing.space8),
-                        decoration: BoxDecoration(
-                          color: AppColorTokens.of(context).dangerBg,
-                          borderRadius: AppRadius.brSm,
-                        ),
-                        child: Text(
-                          errorMessage,
-                          style: AppTypography.bodySm.copyWith(
-                            color: AppColorTokens.of(context).danger,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    // Room for the bottom bar: 48pt button + padding.
-                    SizedBox(
-                      height: kMinInteractiveDimension + AppSpacing.space8 * 2,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: Column(
-                children: [
-                  Divider(height: 0.5, indent: 0, endIndent: 0),
-                  // No fixed height: a 148px box clamped the button to
-                  // 42pt (32pt at 320pt width).
-                  Container(
-                    padding: EdgeInsets.all(AppSpacing.space8),
-                    width: double.infinity,
-                    color: AppColorTokens.of(context).bgBase,
-                    child: AppButton(
-                      label: S.of(context).g_key_78,
-                      loading: load == Load.loading,
-                      onPressed: () async {
-                        if (!mounted) return;
-                        var completedWithExit = false;
-                        final s = S.of(context);
-                        final navigator = Navigator.of(context);
-                        FocusScope.of(context).unfocus();
-                        setState(() => load = Load.loading);
-                        try {
-                          String keystoreJson = _keystoreController.text.trim();
-                          if (keystoreJson.isEmpty) {
-                            _showError(s.g_key_210);
-                            return;
-                          }
-                          final mm = await checkPraviteKey(keystoreJson);
-                          if (!mounted) return;
-                          if (mm.error) {
-                            _showError(s.g_key_210);
-                            return;
-                          }
-                          keystoreJson = mm.data;
-                          final rm = await Trustdart().generateAddress(
-                            _selectedCoinType,
-                            selectChain['baseInfo']['path'][selectChain['addrType']],
-                            selectChain['addrType'],
-                            mnemonic: "",
-                            pk: keystoreJson,
-                            isImport: true,
-                          );
-                          if (!mounted) return;
-                          final address = rm['legacy'];
-                          if (address is String && address.trim().isNotEmpty) {
-                            final ksjByte = hexToBytes(keystoreJson);
-                            final base64Str = base64Encode(ksjByte);
-                            final walletProvider = ref.read(wapBridgeProvider);
-                            final beforeWalletCount =
-                                walletProvider.walletInfoLsit.length;
-                            final findWalletInfo = walletProvider.findWallet(
-                              pk: base64Str,
-                            );
-                            if (findWalletInfo != null) {
-                              _showError(
-                                s.g_key_214(findWalletInfo.walletName ?? ""),
-                              );
-                              return;
-                            }
-                            final wInfo = WalletInfo(
-                              walletName: "",
-                              password: "",
-                              walletUuid: ref.read(wapBridgeProvider).userUUID,
-                              mnemonic: "",
-                              privateKey: base64Str,
-                              coinInfo: {
-                                selectChain['baseInfo']['mKey']: selectChain,
-                              },
-                            );
-                            errorMessage = "";
-                            setState(() {});
-                            await navigator.push(
-                              MaterialPageRoute(
-                                builder: (_) => CreatePassword(
-                                  wInfo,
-                                  createMetod: "PrivateKey",
-                                ),
-                              ),
-                            );
-                            if (!mounted) return;
-                            final afterWalletCount = ref
-                                .read(wapBridgeProvider)
-                                .walletInfoLsit
-                                .length;
-                            if (afterWalletCount > beforeWalletCount) {
-                              completedWithExit = true;
-                              navigator.pop(true);
-                            }
-                          } else {
-                            _showError(s.g_key_210);
-                          }
-                        } finally {
-                          if (mounted && !completedWithExit) {
-                            setState(() => load = Load.finish);
-                          }
-                        }
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+    final s = S.of(context);
+    return WalletFlowPage(
+      appBar: AppBarWidget(text: s.g_key_wallet_m22),
+      actions: [
+        AppButton(
+          label: s.g_key_78,
+          loading: load == Load.loading,
+          onPressed: _onSubmit,
         ),
-      ),
+      ],
+      children: [
+        WalletFormField(
+          label: s.g_key_209,
+          controller: _keystoreController,
+          sensitive: true,
+          minLines: 4,
+          maxLines: 8,
+          error: errorMessage,
+          trailing: WalletFieldAction(label: s.g_key_166, onTap: _paste),
+        ),
+        SizedBox(height: AppSpacing.space12),
+        ImportChainRow(
+          selectChain: selectChain,
+          onChanged: (chain) => setState(() => selectChain = chain),
+        ),
+        SizedBox(height: AppSpacing.space8),
+        WalletNotice(s.g_key_wallet_c45, icon: Icons.visibility_off_outlined),
+      ],
     );
   }
 }

@@ -5,6 +5,8 @@
 //
 // Author: Jiang Yiwei
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -75,18 +77,22 @@ import 'package:n42_wallet/core/network/request_url.dart';
 late ProviderContainer globalProviderContainer;
 
 Future<void> main() async {
+  // Only pre-authorized in-process launches can observe this frame.
+  final finishReady = LocalAnalytics.instance.start(ProductMetric.appReady);
   WidgetsFlutterBinding.ensureInitialized();
 
   // iOS scenes can resize across displays independently of orientation.
   // An empty preference lets UIKit honor the supported orientations.
-  await SystemChrome.setPreferredOrientations(
-    Platform.isIOS
-        ? []
-        : [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown],
-  );
-
-  // _clearKeychainOnFreshInstall moved to _initDeferredServices (post-first-frame)
-  await Firebase.initializeApp();
+  // Neither platform call depends on the other, so they share one wait.
+  await Future.wait([
+    SystemChrome.setPreferredOrientations(
+      Platform.isIOS
+          ? []
+          : [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown],
+    ),
+    // _clearKeychainOnFreshInstall moved to _initDeferredServices (post-first-frame)
+    Firebase.initializeApp(),
+  ]);
 
   globalProviderContainer = ProviderContainer();
   await configureDependencies(
@@ -140,6 +146,9 @@ Future<void> main() async {
       child: const N42AppV2(),
     ),
   );
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    finishReady(ProductResult.success);
+  });
 }
 
 /// 首次安装后清除残留 Keychain 数据
@@ -238,11 +247,13 @@ class _N42AppV2State extends ConsumerState<N42AppV2>
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
+      LocalAnalytics.instance.pause();
       AutoLockService.instance.onBackground();
     }
     // 回前台补一次检查——限价单/价格到价"引导回 App 执行"以回前台为关键
     // 时点,否则要等 periodic 下一跳(最长 5 分钟,复审 P2)。
     if (state == AppLifecycleState.resumed) {
+      LocalAnalytics.instance.resume();
       unawaited(_priceAlertTick());
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _deepLinkHandler?.resumePending();

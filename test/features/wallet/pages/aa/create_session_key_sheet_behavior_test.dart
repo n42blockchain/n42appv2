@@ -89,11 +89,9 @@ void main() {
       expect(find.text(l10n.g_key_aa_session_risk_low), findsOneWidget);
 
       await tester.enterText(find.byType(TextField).first, '  Dex access  ');
-      await _scrollTo(
-        tester,
-        find.text(l10n.g_key_aa_session_amount_limit).last,
-      );
+      await _scrollTo(tester, find.text(l10n.g_ui3_approvals_unlimited));
       await tester.ensureVisible(find.byType(Checkbox).first);
+      await tester.pumpAndSettle();
       await tester.tap(find.byType(Checkbox).first);
       await tester.pumpAndSettle();
       expect(
@@ -230,5 +228,32 @@ void main() {
       isNull,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a limit above 9.22 is stored exactly', (tester) async {
+    final repository = _Repository();
+    when(() => repository.saveKey(any())).thenAnswer((_) async => true);
+    SessionKeyData? created;
+    final l10n = await openSheet(
+      tester,
+      repository: repository,
+      onCreated: (key) => created = key,
+    );
+    await _scrollTo(tester, find.text(l10n.g_ui3_approvals_unlimited));
+    await tester.ensureVisible(find.byType(Checkbox).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byType(TextField).last);
+    await tester.enterText(find.byType(TextField).last, '250');
+    await _scrollTo(tester, find.text(l10n.g_key_aa_session_confirm_risk));
+    await tester.ensureVisible(find.byType(Checkbox).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Checkbox).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FilledButton).last);
+    await tester.pumpAndSettle();
+
+    expect(created!.spendingLimit, BigInt.from(250) * BigInt.from(10).pow(18));
   });
 }

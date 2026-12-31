@@ -6,6 +6,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:http/http.dart' as http;
 import 'package:n42_wallet/core/config/proxy_config.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
@@ -105,7 +106,14 @@ class BundlerClient {
   /// Send a UserOperation to the bundler
   ///
   /// Returns the UserOperation hash if successful.
-  Future<String> sendUserOperation(UserOperation userOp) async {
+  Future<String> sendUserOperation(UserOperation userOp) =>
+      LocalAnalytics.instance.measure(
+        ProductMetric.aaSubmit,
+        () => _measuredSendUserOperation(userOp),
+        failure: ProductResult.unknown,
+      );
+
+  Future<String> _measuredSendUserOperation(UserOperation userOp) async {
     final result = await _rpcCall('eth_sendUserOperation', [
       userOp.toJson(version: _version),
       _entryPoint,
@@ -220,6 +228,21 @@ class BundlerClient {
   ///
   /// Polls for the receipt until it's available or timeout is reached.
   Future<UserOperationReceipt> waitForReceipt(
+    String userOpHash, {
+    Duration? timeout,
+    Duration? pollingInterval,
+  }) => LocalAnalytics.instance.measure(
+    ProductMetric.aaExecution,
+    () => _measuredWaitForReceipt(
+      userOpHash,
+      timeout: timeout,
+      pollingInterval: pollingInterval,
+    ),
+    outcome: (r) => r.success ? ProductResult.success : ProductResult.failed,
+    failure: ProductResult.unknown,
+  );
+
+  Future<UserOperationReceipt> _measuredWaitForReceipt(
     String userOpHash, {
     Duration? timeout,
     Duration? pollingInterval,

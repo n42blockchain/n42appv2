@@ -277,14 +277,21 @@ class _EnsManagementPageState extends State<EnsManagementPage> {
                     ),
                   ),
                   SizedBox(height: AppSpacing.space4),
-                  AppTextField(
-                    variant: AppTextFieldVariant.standard,
-                    label: S.of(ctx).g_key_ens_new_owner,
-                    hint: '0x...',
-                    errorText: validationError,
+                  TextField(
                     controller: controller,
                     onChanged: (_) =>
                         setDialogState(() => validationError = null),
+                    decoration: InputDecoration(
+                      labelText: S.of(ctx).g_key_ens_new_owner,
+                      hintText: '0x...',
+                      errorText: validationError,
+                      border: OutlineInputBorder(
+                        borderRadius: AppRadius.brMd,
+                        borderSide: BorderSide(
+                          color: AppColorTokens.of(ctx).border,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -340,7 +347,7 @@ class _EnsManagementPageState extends State<EnsManagementPage> {
         child: Stack(
           children: [
             SingleChildScrollView(
-              padding: EdgeInsets.all(AppSpacing.space6),
+              padding: EdgeInsets.all(AppSpacing.space8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

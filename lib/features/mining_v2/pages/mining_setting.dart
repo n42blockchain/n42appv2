@@ -5,7 +5,6 @@ import 'package:n42_wallet/features/mining_v2/pages/key_management/mining_key_li
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/features/widgets/container_widget.dart';
 
 class MiningSetting extends StatefulWidget {
   const MiningSetting({super.key});
@@ -17,13 +16,12 @@ class MiningSetting extends StatefulWidget {
 class _MiningSettingState extends State<MiningSetting> {
   @override
   Widget build(BuildContext context) {
+    final c = AppColorTokens.of(context);
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_key_94),
       bottomNavigationBar: SafeArea(
-        child: Container(
-          width: double.infinity,
-          height: AppTouch.target,
-          margin: EdgeInsets.all(AppSpacing.space8),
+        child: Padding(
+          padding: EdgeInsets.all(AppSpacing.space8),
           child: AppButton(
             label: S.of(context).g_mining_key_82,
             onPressed: () {
@@ -36,42 +34,29 @@ class _MiningSettingState extends State<MiningSetting> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.only(
-            left: AppSpacing.space8,
-            right: AppSpacing.space8,
-            //bottom: AppSpacing.space8,
-          ),
-          child: Column(
-            children: [
-              containerStyle1(
-                context,
-                padding: EdgeInsets.all(AppSpacing.space8),
-                child: Row(
-                  children: [
-                    Expanded(
-                      flex: 1,
-                      child: Text(
-                        //"验证者列表",
-                        S.of(context).g_mining_key_81,
-                        style: AppTypography.headline.copyWith(
-                          color: AppColorTokens.of(context).textItem,
-                        ),
-                      ),
-                    ),
-                    Icon(
-                      Icons.arrow_forward_ios,
-                      color: AppColorTokens.of(context).textSubtitle,
-                      size: 20.0,
-                    ),
-                  ],
+          padding: EdgeInsets.all(AppSpacing.space8),
+          child: AppCard(
+            padding: EdgeInsets.all(AppSpacing.space8),
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const MiningKeyList())),
+            child: Row(
+              children: [
+                Icon(Icons.key_outlined, size: 22, color: c.textSecondary),
+                SizedBox(width: AppSpacing.space6),
+                Expanded(
+                  child: Text(
+                    //"验证者列表",
+                    S.of(context).g_mining_key_81,
+                    style: AppTypography.body.copyWith(color: c.textPrimary),
+                  ),
                 ),
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const MiningKeyList()),
-                  );
-                },
-              ),
-            ],
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: c.textTertiary,
+                ),
+              ],
+            ),
           ),
         ),
       ),

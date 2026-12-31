@@ -222,13 +222,20 @@ class _CreatePredictionSheetState extends ConsumerState<CreatePredictionSheet> {
 
   Widget _field(TextEditingController controller, String hint) {
     final t = AppColorTokens.of(context);
-    return AppTextField(
-      variant: AppTextFieldVariant.standard,
-      hint: hint,
-      hintStyle: AppTypography.body.copyWith(color: t.textTertiary),
-      isDense: true,
+    return TextField(
       controller: controller,
       style: AppTypography.body.copyWith(color: t.textPrimary),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: AppTypography.body.copyWith(color: t.textTertiary),
+        isDense: true,
+        enabledBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: t.border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderSide: BorderSide(color: t.brand),
+        ),
+      ),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/features/mining_v1/models/mining_type.dart';
@@ -70,6 +71,20 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     return tester.state(find.byType(SummaryPage));
   }
+
+  testWidgets('leaving while the chart loads does not touch the page', (
+    tester,
+  ) async {
+    final errors = <Object>[];
+    final state = await mountSummary(tester);
+    await tester.pumpWidget(const SizedBox());
+    try {
+      (state as dynamic).generateBarTipData();
+    } catch (error) {
+      errors.add(error);
+    }
+    expect(errors, isEmpty);
+  });
 
   testWidgets('summary card fits a narrow mobile viewport', (tester) async {
     await mountSummary(tester, viewport: const Size(390, 844));

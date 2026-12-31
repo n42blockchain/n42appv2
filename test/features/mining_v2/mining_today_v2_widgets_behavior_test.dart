@@ -27,7 +27,7 @@ void main() {
 
     final context = tester.element(find.byType(MiningTodayV2));
     expect(find.text(S.of(context).g_mining_key_47), findsWidgets);
-    expect(find.text('12.35 N'), findsWidgets);
+    expect(find.text('12.35'), findsOneWidget);
     expect(find.text('1.250000 N'), findsOneWidget);
     expect(find.text('0.500000 N'), findsOneWidget);
     expect(find.text('\$11.0'), findsOneWidget);
@@ -55,7 +55,7 @@ void main() {
 
     final context = tester.element(find.byType(MiningTodayV2));
     expect(find.text(S.of(context).g_key_193), findsWidgets);
-    expect(find.text('8.125 N'), findsOneWidget);
+    expect(find.text('8.125'), findsOneWidget);
     expect(find.byIcon(Icons.verified_outlined), findsOneWidget);
     expect(find.byIcon(Icons.pause_circle_outline), findsOneWidget);
     final chart = tester.widget<ChartHistogram>(find.byType(ChartHistogram));

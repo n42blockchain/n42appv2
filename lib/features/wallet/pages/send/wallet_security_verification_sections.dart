@@ -8,6 +8,22 @@ TextStyle _inputTextStyle(BuildContext context) =>
 TextStyle _hintTextStyle(BuildContext context) =>
     AppTypography.body.copyWith(color: AppColorTokens.of(context).textSubtitle);
 
+/// Common InputDecoration with no borders.
+InputDecoration _noBorderDecoration(
+  BuildContext context,
+  String hintText, {
+  String? counterText,
+}) => InputDecoration(
+  hintText: hintText,
+  hintStyle: _hintTextStyle(context),
+  filled: false,
+  border: InputBorder.none,
+  enabledBorder: InputBorder.none,
+  errorBorder: InputBorder.none,
+  focusedBorder: InputBorder.none,
+  counterText: counterText,
+);
+
 class _WalletPasswordSection extends StatelessWidget {
   const _WalletPasswordSection({
     required this.showPasswordInput,
@@ -38,7 +54,7 @@ class _WalletPasswordSection extends StatelessWidget {
           SizedBox(height: AppSpacing.space2),
           if (showPasswordInput) ...[
             _buildInput(context),
-            _ErrorMessage(pwdErrorMessage),
+            SendFieldError(pwdErrorMessage),
           ] else
             _SetupPromptRow(
               message: S.of(context).g_lock_key24,
@@ -58,14 +74,15 @@ class _WalletPasswordSection extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: AppTextField(
-              variant: AppTextFieldVariant.standard,
-              hintStyle: _hintTextStyle(context),
-              hint: S.of(context).g_key_t_35,
+            child: TextField(
               style: _inputTextStyle(context),
-              obscure: obscure,
+              obscureText: obscure,
               controller: pwdController,
               textInputAction: TextInputAction.done,
+              decoration: _noBorderDecoration(
+                context,
+                S.of(context).g_key_t_35,
+              ),
               maxLines: 1,
               onEditingComplete: onEditingComplete,
             ),
@@ -116,7 +133,7 @@ class _FaceSection extends StatelessWidget {
           SizedBox(height: AppSpacing.space2),
           if (enabled) ...[
             _buildFaceRow(context),
-            _ErrorMessage(faceErrorMessage),
+            SendFieldError(faceErrorMessage),
           ] else
             _SetupPromptRow(
               message: S.of(context).g_lock_key8,
@@ -198,7 +215,7 @@ class _GoogleAuthSectionState extends State<_GoogleAuthSection> {
           SizedBox(height: AppSpacing.space2),
           if (widget.enabled) ...[
             _buildInput(context),
-            _ErrorMessage(widget.errorMessage),
+            SendFieldError(widget.errorMessage),
           ] else
             _SetupPromptRow(
               message: S.of(context).g_google_auth_key7,
@@ -237,19 +254,24 @@ class _GoogleAuthSectionState extends State<_GoogleAuthSection> {
                       ),
                     ],
                   )
-                : AppTextField(
-                    variant: AppTextFieldVariant.standard,
-                    counterText: '',
-                    hint: S.of(context).g_google_auth_key4,
-                    hintStyle: AppTypography.bodySm.copyWith(
-                      color: subtitleColor,
-                    ),
+                : TextField(
                     controller: _ctrl,
                     keyboardType: TextInputType.number,
                     maxLength: 6,
                     style: AppTypography.body.copyWith(
                       color: mainText,
                       letterSpacing: 4,
+                    ),
+                    decoration: InputDecoration(
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      counterText: '',
+                      hintText: S.of(context).g_google_auth_key4,
+                      hintStyle: AppTypography.bodySm.copyWith(
+                        color: subtitleColor,
+                      ),
                     ),
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     onSubmitted: widget.onVerify,
@@ -296,7 +318,7 @@ class _GestureSection extends StatelessWidget {
           SizedBox(height: AppSpacing.space2),
           if (enabled) ...[
             _buildGestureArea(context),
-            _ErrorMessage(gestureErrorMessage),
+            SendFieldError(gestureErrorMessage),
           ] else
             _SetupPromptRow(
               message: S.of(context).g_lock_key28,

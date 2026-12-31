@@ -26,7 +26,7 @@ The Flutter client discovers this service as
 | `PORT` | no | `8080` |
 | `TOKEN_TTL` | no | `15m` |
 
-Run tests with `go test ./...` and build with `docker build -t n42-livekit-jwt .`.
+Run tests with `go test ./...` and build with `docker build -f ../Go.Dockerfile -t n42-livekit-jwt .`.
 
 The Nginx route must proxy the exact path without adding a trailing slash:
 

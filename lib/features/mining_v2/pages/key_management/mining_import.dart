@@ -10,6 +10,7 @@ import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/widgets/text_field_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:n42_wallet/features/mining/presentation/providers/mining_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -40,7 +41,6 @@ class _MiningImportState extends ConsumerState<MiningImport> {
   @override
   void initState() {
     super.initState();
-    //_encryptedDataController.text='{"version":"1","timestamp":"2026-01-06T06:17:27.242127Z","kdf":{"name":"pbkdf2","params":{"iterations":150000,"dklen":32},"salt":"tsYiFXiXMvEYZooGWPgttA=="},"cipher":{"name":"aes-256-gcm","iv":"bS/oYySmQN06y8V6"},"ciphertext":"QTdTjLDB50YcTW+rBObQoKDBlvTYBIv6lNR4TgdHdSI4Mq4yvsrcgBgyIDCsTkMMthpz3QHO21yplLBtZQcz6K60arMrTWV0AkREiDxw3bH6/dsa5l+qTV7ridijom8dwSUGKSMYLEYzRAwSdx2L7HPoG8ImvQZZiwhm+sTzmLQ/TH47zpS7UzeMVrKLCmh2tTxuPzR0DO7LmQvLRz8JlaX29mvLmeIEKpLTTne9pC8QAySjc7LutjsBPSEekxRYUFTGNhykkn4ahAMZjbiFGVJTyvnly4VDPDA4BfILW+444HmQrVuy+BJX6z4g69r62HsFGic5TmwhVo66/Eh6PFLqR+OXsae7WfKezozrmCJsWrsVeyozu53kRK9rWFUMaZgDKX60ymzx4TyM1O4zCDCv1sN/luS3xinOtkm3wqMR79C4Xx5tMo3I46ODrUArrb8RRAOBHZbEewX3RynDfnqgnMY++q7NA0is","tag":"4UX62Xy5HPal1AtekQFQIQ=="}';
   }
 
   @override
@@ -285,8 +285,8 @@ class _MiningImportState extends ConsumerState<MiningImport> {
 
   /// 构建加密数据输入框
   Widget _buildEncryptedDataField() {
-    return AppTextField(
-      variant: AppTextFieldVariant.filled,
+    return textFieldStyle2(
+      context,
       controller: _encryptedDataController,
       focusNode: _encryptedDataFocusNode,
       textInputAction: TextInputAction.next,
@@ -297,14 +297,14 @@ class _MiningImportState extends ConsumerState<MiningImport> {
       maxLines: 20,
       height: 250.0,
       errorMessage: _encryptedDataErrorMessage,
-      hint: S.of(context).g_mining_key_112,
+      hintText: S.of(context).g_mining_key_112,
     );
   }
 
   /// 构建密码输入框
   Widget _buildPasswordField() {
-    return AppTextField(
-      variant: AppTextFieldVariant.filled,
+    return textFieldStyle3(
+      context,
       controller: _passwordController,
       focusNode: _passwordFocusNode,
       textInputAction: TextInputAction.done,
@@ -314,23 +314,19 @@ class _MiningImportState extends ConsumerState<MiningImport> {
       },
       height: AppTouch.target,
       errorMessage: _passwordErrorMessage,
-      hint: S.of(context).g_mining_key_98(_passwordLength),
+      hintText: S.of(context).g_mining_key_98(_passwordLength),
       obscure: obscure,
-      actions: [
-        AppFieldAction(
-          child: Container(
-            width: AppSpacing.space12,
-            height: AppSpacing.space12,
-            alignment: Alignment.center,
-            child: Image.asset(
-              'assets/login/${obscure ? "icon_denglu_yincang" : "icon_denglu_xianshi"}.png',
-              width: AppSpacing.space8,
-              color: AppColorTokens.of(context).brand,
-            ),
-          ),
-          onTap: () => setState(() => obscure = !obscure),
+      rightWidget1: Container(
+        width: AppSpacing.space12,
+        height: AppSpacing.space12,
+        alignment: Alignment.center,
+        child: Image.asset(
+          'assets/login/${obscure ? "icon_denglu_yincang" : "icon_denglu_xianshi"}.png',
+          width: AppSpacing.space8,
+          color: AppColorTokens.of(context).brand,
         ),
-      ],
+      ),
+      rightOnTap1: () => setState(() => obscure = !obscure),
     );
   }
 

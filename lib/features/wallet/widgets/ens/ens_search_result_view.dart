@@ -4,6 +4,7 @@
 // See LICENSE file in the project root for full license information.
 
 import 'package:flutter/material.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
 import 'package:n42_wallet/generated/l10n.dart';
@@ -66,7 +67,7 @@ class EnsSearchResultView extends StatelessWidget {
 
   Widget _buildInitialState(BuildContext context) {
     return SingleChildScrollView(
-      padding: EdgeInsets.all(AppSpacing.space6),
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Column(
         children: [
           SizedBox(height: AppSpacing.space16),
@@ -154,40 +155,57 @@ class EnsSearchResultView extends StatelessWidget {
   }
 
   Widget _buildAvailableState(BuildContext context) {
-    return SingleChildScrollView(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _buildAvailabilityCard(context, isAvailable: true),
-          SizedBox(height: AppSpacing.space6),
-          _buildYearsSelector(context),
-          SizedBox(height: AppSpacing.space6),
-          if (isLoadingPrice)
-            const Center(child: CircularProgressIndicator())
-          else if (priceInfo != null)
-            EnsPriceCard(price: priceInfo!)
-          else
-            AppButton(
-              label: S.of(context).g_swap_key_6,
-              icon: Icons.refresh,
-              variant: AppButtonVariant.text,
-              expand: false,
-              onPressed: onRetry,
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(AppSpacing.space8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildAvailabilityCard(context, isAvailable: true),
+                SizedBox(height: AppSpacing.space12),
+                _buildYearsSelector(context),
+                SizedBox(height: AppSpacing.space12),
+                if (isLoadingPrice)
+                  AppCard(
+                    padding: EdgeInsets.symmetric(vertical: 64),
+                    child: const Center(child: CircularProgressIndicator()),
+                  )
+                else if (priceInfo != null)
+                  EnsPriceCard(price: priceInfo!)
+                else
+                  AppCard(
+                    padding: EdgeInsets.zero,
+                    child: AppEmptyState(
+                      icon: Icons.cloud_off_outlined,
+                      title: S.of(context).g_key_error_14,
+                      action: AppButton(
+                        label: S.of(context).g_swap_key_6,
+                        icon: Icons.refresh,
+                        variant: AppButtonVariant.secondary,
+                        expand: false,
+                        onPressed: onRetry,
+                      ),
+                    ),
+                  ),
+              ],
             ),
-          SizedBox(height: AppSpacing.space8),
-          AppButton(
+          ),
+        ),
+        PageActionBar(
+          child: AppButton(
             label: S.of(context).g_key_ens_register_now,
             onPressed: onRegisterTap,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   Widget _buildUnavailableState(BuildContext context) {
     return SingleChildScrollView(
-      padding: EdgeInsets.all(AppSpacing.space6),
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -217,132 +235,60 @@ class EnsSearchResultView extends StatelessWidget {
     required bool isAvailable,
   }) {
     final c = AppColorTokens.of(context);
-    final statusColor = isAvailable ? c.success : c.danger;
-    return AppCard(
-      child: Row(
-        children: [
-          Container(
-            width: AppSpacing.space12,
-            height: AppSpacing.space12,
-            decoration: BoxDecoration(
-              color: statusColor.withValues(alpha: 0.12),
-              borderRadius: AppRadius.brMd,
-            ),
-            child: Icon(
-              isAvailable ? Icons.check_circle : Icons.cancel,
-              size: AppSpacing.space6,
-              color: c.textOnTintOf(statusColor),
-            ),
-          ),
-          SizedBox(width: AppSpacing.space4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '$searchQuery.eth',
-                  style: AppTypography.headline.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: c.textPrimary,
-                  ),
-                ),
-                SizedBox(height: AppSpacing.space2),
-                AppBadge(
-                  label: isAvailable
-                      ? S.of(context).g_key_ens_available
-                      : S.of(context).g_key_ens_unavailable,
-                  tone: isAvailable
-                      ? AppBadgeTone.success
-                      : AppBadgeTone.danger,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildUnavailableDetails(BuildContext context) {
-    return AppCard(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      child: Column(
-        children: [
-          if (availabilityResult!.ownerAddress != null)
-            _buildDetailRow(
-              context,
-              S.of(context).g_key_ens_owner,
-              _shortenAddress(availabilityResult!.ownerAddress!),
-            ),
-          if (availabilityResult!.expiresAt != null) ...[
-            if (availabilityResult!.ownerAddress != null)
-              Divider(height: AppSpacing.space6),
-            _buildDetailRow(
-              context,
-              S.of(context).g_key_ens_expires,
-              _formatDate(availabilityResult!.expiresAt!),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDetailRow(BuildContext context, String label, String value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
-          style: AppTypography.bodySm.copyWith(
-            color: _themeColor(
-              context,
-              AppThemeKeys.itemSubtitleTextColor.name,
-            ),
-          ),
+          '$searchQuery.eth',
+          style: AppTypography.displayLg.copyWith(color: c.textPrimary),
         ),
-        Text(
-          value,
-          style: AppTypography.bodySm.copyWith(
-            fontWeight: FontWeight.w500,
-            color: _themeColor(context, AppThemeKeys.mainTextColor.name),
-          ),
+        SizedBox(height: AppSpacing.space4),
+        AppBadge(
+          label: isAvailable
+              ? S.of(context).g_key_ens_available
+              : S.of(context).g_key_ens_unavailable,
+          tone: isAvailable ? AppBadgeTone.success : AppBadgeTone.danger,
+          icon: isAvailable ? Icons.check_circle : Icons.cancel,
         ),
       ],
     );
   }
 
-  Widget _buildYearsSelector(BuildContext context) {
-    final yearOptions = [1, 2, 3, 5];
+  Widget _buildUnavailableDetails(BuildContext context) {
+    return SectionGroup(
+      indent: AppSpacing.space8,
+      children: [
+        if (availabilityResult!.ownerAddress != null)
+          FactRow(
+            label: S.of(context).g_key_ens_owner,
+            value: _shortenAddress(availabilityResult!.ownerAddress!),
+          ),
+        if (availabilityResult!.expiresAt != null)
+          FactRow(
+            label: S.of(context).g_key_ens_expires,
+            value: _formatDate(availabilityResult!.expiresAt!),
+          ),
+      ],
+    );
+  }
 
+  Widget _buildYearsSelector(BuildContext context) {
+    final s = S.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          S.of(context).g_key_ens_registration_period,
-          style: AppTypography.bodySm.copyWith(
-            fontWeight: FontWeight.w600,
-            color: _themeColor(context, AppThemeKeys.mainTextColor.name),
-          ),
-        ),
-        SizedBox(height: AppSpacing.space4),
-        Row(
+        SectionTitle(s.g_key_ens_registration_period),
+        Wrap(
+          spacing: AppSpacing.space4,
+          runSpacing: AppSpacing.space4,
           children: [
-            for (var i = 0; i < yearOptions.length; i++) ...[
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    right: i == yearOptions.length - 1 ? 0 : AppSpacing.space2,
-                  ),
-                  child: AppFilterChip(
-                    label:
-                        '${yearOptions[i]} ${yearOptions[i] == 1 ? S.of(context).g_key_ens_year : S.of(context).g_key_ens_years}',
-                    selected: selectedYears == yearOptions[i],
-                    onSelected: (_) => onYearsChanged(yearOptions[i]),
-                  ),
-                ),
+            for (final years in const [1, 2, 3, 5])
+              AppFilterChip(
+                label:
+                    '$years ${years == 1 ? s.g_key_ens_year : s.g_key_ens_years}',
+                selected: selectedYears == years,
+                onSelected: (_) => onYearsChanged(years),
               ),
-            ],
           ],
         ),
       ],

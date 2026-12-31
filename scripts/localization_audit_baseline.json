@@ -8,37 +8,22 @@
       "aiAssistantModel": "Model",
       "authGoogleLabel": "Google",
       "authSsoLabel": "SSO",
-      "cache": "Cache",
-      "callInCallChat": "In-Call Chat",
-      "chatBingSearch": "Bing Search",
-      "chatMultiChoice": "Multi",
-      "chatMultiChoiceLabel": "Multi",
       "chatReportSpam": "Spam",
       "chatVideoTitle": "Video",
-      "commonGroupAdmin": "Admin",
       "commonWechat": "WeChat",
       "commonYuan": "CNY",
       "favoriteText": "Text",
       "gameBlockDrop": "Block Drop",
-      "groupAdmin": "Admin",
-      "groupDocuments": "Docs",
       "mediaEditorText": "Text",
-      "onChainNotificationsTitle": "On-chain Events",
       "profileAvatar": "Avatar",
-      "profileBindNftAvatar": "Bind NFT Avatar",
-      "profileBio": "Bio",
       "profileHomeServer": "Server",
       "profileOffline": "Offline",
       "profileOk": "OK",
       "profileOnline": "Online",
-      "profileStatusBubbleTea": "Bubble Tea",
       "profileStatusSelfie": "Selfie",
       "reportReasonSpam": "Spam",
       "roaming": "Roaming",
-      "tokenGateRuleErc1155": "Multi-Token (ERC-1155)",
       "tokenGateRuleErc721": "NFT (ERC-721)",
-      "tokenGateTitle": "Token Gate",
-      "tokenGateTokenStandard": "Token Standard",
       "video": "Video"
     },
     "de": {
@@ -105,15 +90,12 @@
       "commonMessages": "Messages",
       "commonSendMessage": "Message",
       "commonWechat": "WeChat",
-      "contactChatMomentsEtc": "Chat, Moments, Sports, etc.",
       "contactPhotos": "Photos",
-      "gameMatch3": "Match 3",
       "gameScore": "Score",
       "groupImages": "Images",
       "groupPoints": "Points",
       "groupTotal": "Total",
       "images": "Images",
-      "mainMessagesWithCount": "Messages({count})",
       "mediaAudio": "Audio",
       "mediaImages": "Images",
       "minutes15": "15 minutes",
@@ -134,8 +116,6 @@
       "aiAssistantModel": "Model",
       "authGoogleLabel": "Google",
       "authSsoLabel": "SSO",
-      "chatMultiChoice": "Multi",
-      "chatMultiChoiceLabel": "Multi",
       "chatReportSpam": "Spam",
       "chatVideo": "[Video]",
       "chatVideoTitle": "Video",
@@ -144,7 +124,6 @@
       "mediaAudio": "Audio",
       "profileAvatar": "Avatar",
       "profileStatus": "Status",
-      "profileStatusSelfie": "Selfie",
       "reportReasonSpam": "Spam",
       "settingsStatus": "Status",
       "tokenGateRuleErc1155": "Multi-Token (ERC-1155)",
@@ -192,7 +171,6 @@
       "authGoogleLabel": "Google",
       "chatReportSpam": "Spam",
       "commonWechat": "WeChat",
-      "profileBio": "Bio",
       "profileOk": "OK",
       "profileRegion": "Region",
       "profileStatusSelfie": "Selfie",
@@ -201,7 +179,6 @@
       "tokenGateRuleErc721": "NFT (ERC-721)"
     },
     "pt": {
-      "aiRewriteCasual": "Casual",
       "aiRewriteFormal": "Formal",
       "authGoogleLabel": "Google",
       "authSsoLabel": "SSO",
@@ -215,11 +192,9 @@
       "profileStatusSelfie": "Selfie",
       "redPacketStatsTotal": "total",
       "reportReasonSpam": "Spam",
-      "roaming": "Roaming",
       "tokenGateRuleErc721": "NFT (ERC-721)"
     },
     "pt_BR": {
-      "aiRewriteCasual": "Casual",
       "aiRewriteFormal": "Formal",
       "authGoogleLabel": "Google",
       "authSsoLabel": "SSO",
@@ -233,29 +208,19 @@
       "profileStatusSelfie": "Selfie",
       "redPacketStatsTotal": "total",
       "reportReasonSpam": "Spam",
-      "roaming": "Roaming",
       "tokenGateRuleErc721": "NFT (ERC-721)"
     },
     "sw": {
       "authAppleLabel": "Apple",
       "authGoogleLabel": "Google",
       "authSsoLabel": "SSO",
-      "chatLongitude": "Longitude",
       "chatVideo": "[Video]",
       "chatVideoTitle": "Video",
-      "commonUnfavorite": "Unfav",
       "commonWechat": "WeChat",
       "commonYuan": "CNY",
-      "gradients": "Gradients",
-      "profileAvatar": "Avatar",
-      "profilePoke": "Poke",
       "profileStatusSelfie": "Selfie",
-      "settingsAdvanced": "Advanced",
-      "storageSmartCleanup": "Smart Cleanup",
-      "tokenGateRuleErc1155": "Multi-Token (ERC-1155)",
       "tokenGateRuleErc721": "NFT (ERC-721)",
-      "video": "Video",
-      "voiceRoomLive": "LIVE"
+      "video": "Video"
     },
     "ta": {
       "authSsoLabel": "SSO",
@@ -280,17 +245,11 @@
       "tokenGateRuleErc721": "NFT (ERC-721)"
     },
     "uk": {
-      "aiRewrite": "AI Rewrite",
       "authGoogleLabel": "Google",
       "authSsoLabel": "SSO",
       "commonWechat": "WeChat",
       "commonYuan": "CNY",
-      "conversationPin": "Pin",
-      "nftPickerInfoTitle": "NFT Avatar — Verified On-Chain",
-      "nftPickerTabCustom": "Custom",
       "profileN42IdTitle": "N42 ID",
-      "profileStatusBubbleTea": "Bubble Tea",
-      "tokenGateRuleErc1155": "Multi-Token (ERC-1155)",
       "tokenGateRuleErc721": "NFT (ERC-721)"
     },
     "ur": {
@@ -308,20 +267,12 @@
     "zh": {
       "authAppleLabel": "Apple",
       "authGoogleLabel": "Google",
-      "authPasskeyLabel": "Passkey",
-      "authSsoLabel": "SSO",
-      "nftPickerTokenId": "Token ID",
-      "tokenGateRuleErc721": "NFT (ERC-721)",
-      "tokenGateTokenId": "Token ID (ERC-1155)"
+      "tokenGateRuleErc721": "NFT (ERC-721)"
     },
     "zh_TW": {
       "authAppleLabel": "Apple",
       "authGoogleLabel": "Google",
-      "authPasskeyLabel": "Passkey",
-      "authSsoLabel": "SSO",
-      "nftPickerTokenId": "Token ID",
-      "tokenGateRuleErc721": "NFT (ERC-721)",
-      "tokenGateTokenId": "Token ID (ERC-1155)"
+      "tokenGateRuleErc721": "NFT (ERC-721)"
     }
   },
   "wallet": {
@@ -335,29 +286,20 @@
     "bn": {
       "g_browser_key8": "URL",
       "g_google_auth_key1": "Google Authenticator",
+      "g_key_security_goplus_powered_by": "GoPlus",
       "g_key_uuid": "UUID",
       "g_market_ath": "ATH",
-      "g_market_atl": "ATL",
-      "g_token_m_key_2": "0~18 uint"
+      "g_market_atl": "ATL"
     },
     "cs": {
-      "g_audit_mainnet": "Mainnet",
-      "g_audit_testnet": "Testnet",
       "g_browser_key26": "DEX",
       "g_browser_key27": "DeFi",
       "g_browser_key28": "NFT",
       "g_browser_key8": "URL",
       "g_google_auth_key1": "Google Authenticator",
-      "g_key_147": "Testnet",
-      "g_key_148": "Mainnet",
       "g_key_163": "Symbol",
       "g_key_197": "Max",
-      "g_key_batch_export_csv": "Export CSV",
-      "g_key_btc_stake_step2_title": "Mint vBTC",
-      "g_key_earn_ledger": "Ledger",
       "g_key_ens_service": "Ethereum Name Service",
-      "g_key_ex_keystore_19": "Export PrivateKey",
-      "g_key_hw_connect_new_ledger": "Connect Ledger (Bluetooth)",
       "g_key_m_10": "Facebook",
       "g_key_m_14": "Reddit",
       "g_key_m_18": "Youtube",
@@ -365,20 +307,14 @@
       "g_key_nft_filter_video": "Video",
       "g_key_security_goplus_powered_by": "GoPlus",
       "g_key_stake_apy": "APY",
-      "g_key_stake_liquid_staking_label": "Liquid Staking",
       "g_key_uuid": "UUID",
-      "g_key_watch_wallet": "Watch Wallet",
       "g_market_ath": "ATH",
       "g_market_atl": "ATL",
       "g_market_fdv": "FDV",
-      "g_mining_key_63": "Pro",
       "g_portfolio_title": "Portfolio",
       "g_pred_minutes": "{n} min",
       "g_token_m_key_17": "RPC",
-      "g_token_m_key_2": "0~18 uint",
-      "g_ui_calldata_hex": "Calldata (hex)",
       "g_ui_limit_value": "Limit {value}",
-      "g_ui_mempool": "Mempool",
       "g_ui_token_value": "Token: {value}"
     },
     "de": {
@@ -395,8 +331,6 @@
       "g_key_airdrop_title": "Airdrops",
       "g_key_badge_live": "LIVE",
       "g_key_bridge_route": "Route",
-      "g_key_btc_stake_step2_title": "Mint vBTC",
-      "g_key_btc_stake_title": "BTC Self-Custody Staking",
       "g_key_earn_gas": "Gas",
       "g_key_ens_subdomains": "Subdomains",
       "g_key_gas_standard": "Standard",
@@ -427,7 +361,6 @@
       "g_ui_optional": "Optional",
       "g_ui_tags": "Tags",
       "g_ui_token_value": "Token: {value}",
-      "g_ui_wallet_number": "Wallet {value}",
       "g_xrp_optional": "(Optional)"
     },
     "es_ES": {
@@ -451,10 +384,8 @@
       "g_ui_days": "{value}d",
       "g_ui_gas_value": "Gas: {value}",
       "g_ui_hours": "{value}h",
-      "g_ui_memo": "Memo",
       "g_ui_mempool": "Mempool",
-      "g_ui_token_value": "Token: {value}",
-      "g_ui_volume_interest": "Vol: {volume} · OI: {interest}"
+      "g_ui_token_value": "Token: {value}"
     },
     "fr": {
       "g_audit_testnet": "Testnet",
@@ -492,7 +423,8 @@
       "g_ui_positions_count": "Positions ({value})"
     },
     "hi": {
-      "g_google_auth_key1": "Google Authenticator"
+      "g_google_auth_key1": "Google Authenticator",
+      "g_key_security_goplus_powered_by": "GoPlus"
     },
     "id": {
       "g_browser_key26": "DEX",
@@ -517,7 +449,6 @@
       "g_mining_key82": "Mineral",
       "g_mining_key_63": "Pro",
       "g_token_m_key_17": "RPC",
-      "g_ui_calldata_hex": "Calldata (hex)",
       "g_ui_gas_value": "Gas: {value}",
       "g_ui_memo": "Memo",
       "g_ui_mempool": "Mempool",
@@ -549,15 +480,14 @@
       "g_pred_no": "No",
       "g_token_m_key_17": "RPC",
       "g_ui_gas_value": "Gas: {value}",
-      "g_ui_memo": "Memo",
       "g_ui_mempool": "Mempool",
-      "g_ui_token_value": "Token: {value}",
-      "g_ui_volume_interest": "Vol: {volume} · OI: {interest}"
+      "g_ui_token_value": "Token: {value}"
     },
     "ja": {
       "g_browser_key27": "DeFi",
       "g_browser_key28": "NFT",
       "g_browser_key8": "URL",
+      "g_key_security_goplus_powered_by": "GoPlus",
       "g_key_uuid": "UUID",
       "g_market_ath": "ATH",
       "g_market_atl": "ATL",
@@ -567,6 +497,7 @@
     "ko": {
       "g_browser_key28": "NFT",
       "g_browser_key8": "URL",
+      "g_key_security_goplus_powered_by": "GoPlus",
       "g_key_uuid": "UUID",
       "g_market_ath": "ATH",
       "g_market_atl": "ATL",
@@ -585,8 +516,7 @@
       "g_key_uuid": "UUID",
       "g_market_ath": "ATH",
       "g_market_fdv": "FDV",
-      "g_token_m_key_17": "RPC",
-      "g_token_m_key_2": "0~18 uint"
+      "g_token_m_key_17": "RPC"
     },
     "pl": {
       "g_browser_key26": "DEX",
@@ -605,8 +535,6 @@
       "g_pred_minutes": "{n} min",
       "g_token_m_key_17": "RPC",
       "g_ui_limit_value": "Limit {value}",
-      "g_ui_memo": "Memo",
-      "g_ui_mempool": "Mempool",
       "g_ui_token_value": "Token: {value}"
     },
     "pt": {
@@ -621,6 +549,7 @@
       "g_key_m_14": "Reddit",
       "g_key_m_19": "Instagram",
       "g_key_nft_141": "Total",
+      "g_key_security_goplus_powered_by": "GoPlus",
       "g_key_stake_apy": "APY",
       "g_key_uuid": "UUID",
       "g_key_wallet_k56": "Nonce",
@@ -630,14 +559,11 @@
       "g_portfolio_pie_total": "Total",
       "g_pred_minutes": "{n} min",
       "g_token_m_key_17": "RPC",
-      "g_ui_calldata_hex": "Calldata (hex)",
       "g_ui_days": "{value}d",
       "g_ui_gas_value": "Gas: {value}",
       "g_ui_hours": "{value}h",
-      "g_ui_memo": "Memo",
       "g_ui_mempool": "Mempool",
-      "g_ui_token_value": "Token: {value}",
-      "g_ui_volume_interest": "Vol: {volume} · OI: {interest}"
+      "g_ui_token_value": "Token: {value}"
     },
     "pt_BR": {
       "g_browser_key27": "DeFi",
@@ -651,6 +577,7 @@
       "g_key_m_14": "Reddit",
       "g_key_m_19": "Instagram",
       "g_key_nft_141": "Total",
+      "g_key_security_goplus_powered_by": "GoPlus",
       "g_key_stake_apy": "APY",
       "g_key_uuid": "UUID",
       "g_key_wallet_k56": "Nonce",
@@ -660,19 +587,17 @@
       "g_portfolio_pie_total": "Total",
       "g_pred_minutes": "{n} min",
       "g_token_m_key_17": "RPC",
-      "g_ui_calldata_hex": "Calldata (hex)",
       "g_ui_days": "{value}d",
       "g_ui_gas_value": "Gas: {value}",
       "g_ui_hours": "{value}h",
-      "g_ui_memo": "Memo",
       "g_ui_mempool": "Mempool",
-      "g_ui_token_value": "Token: {value}",
-      "g_ui_volume_interest": "Vol: {volume} · OI: {interest}"
+      "g_ui_token_value": "Token: {value}"
     },
     "ru": {
       "g_browser_key26": "DEX",
       "g_browser_key27": "DeFi",
       "g_google_auth_key1": "Google Authenticator",
+      "g_key_security_goplus_powered_by": "GoPlus",
       "g_key_stake_apy": "APY",
       "g_key_uuid": "UUID"
     },
@@ -682,13 +607,6 @@
       "g_browser_key28": "NFT",
       "g_browser_key8": "URL",
       "g_google_auth_key1": "Google Authenticator",
-      "g_key_147": "Testnet",
-      "g_key_148": "Mainnet",
-      "g_key_197": "Max",
-      "g_key_aa_smart_wallet": "Smart Wallet",
-      "g_key_btc_stake_step2_title": "Mint vBTC",
-      "g_key_ens_advanced": "Advanced",
-      "g_key_keystore_22": "Keystore",
       "g_key_m_10": "Facebook",
       "g_key_m_11": "Twitter",
       "g_key_m_14": "Reddit",
@@ -698,15 +616,11 @@
       "g_key_nft_ordinals": "Ordinals",
       "g_key_security_goplus_powered_by": "GoPlus",
       "g_key_stake_apy": "APY",
-      "g_key_stake_title": "Staking",
       "g_key_uuid": "UUID",
       "g_key_wallet_k56": "Nonce",
       "g_market_ath": "ATH",
       "g_market_atl": "ATL",
       "g_market_fdv": "FDV",
-      "g_mining_key_61": "Advanced",
-      "g_mining_key_63": "Pro",
-      "g_portfolio_movers": "24h Movers",
       "g_token_m_key_17": "RPC",
       "g_ui_gas_value": "Gas: {value}"
     },
@@ -735,14 +649,13 @@
       "g_key_m_10": "Facebook",
       "g_key_m_18": "Youtube",
       "g_key_m_19": "Instagram",
+      "g_key_security_goplus_powered_by": "GoPlus",
       "g_key_stake_apy": "APY",
       "g_key_uuid": "UUID",
       "g_market_ath": "ATH",
       "g_market_atl": "ATL",
       "g_market_fdv": "FDV",
-      "g_mining_key_65": "MINS/DAY",
-      "g_token_m_key_17": "RPC",
-      "g_token_m_key_2": "0~18 uint"
+      "g_token_m_key_17": "RPC"
     },
     "tr": {
       "g_browser_key26": "DEX",
@@ -753,16 +666,13 @@
       "g_key_m_14": "Reddit",
       "g_key_security_goplus_powered_by": "GoPlus",
       "g_key_stake_apy": "APY",
-      "g_key_stake_title": "Staking",
       "g_key_uuid": "UUID",
       "g_market_ath": "ATH",
       "g_market_atl": "ATL",
       "g_market_fdv": "FDV",
       "g_token_m_key_17": "RPC",
-      "g_ui_calldata_hex": "Calldata (hex)",
       "g_ui_gas_value": "Gas: {value}",
       "g_ui_limit_value": "Limit {value}",
-      "g_ui_mempool": "Mempool",
       "g_ui_token_value": "Token: {value}"
     },
     "uk": {
@@ -771,9 +681,6 @@
       "g_browser_key28": "NFT",
       "g_browser_key8": "URL",
       "g_google_auth_key1": "Google Authenticator",
-      "g_key_147": "Testnet",
-      "g_key_aa_custom": "Custom",
-      "g_key_gas_custom": "Custom",
       "g_key_m_10": "Facebook",
       "g_key_m_11": "Twitter",
       "g_key_m_14": "Reddit",
@@ -782,19 +689,16 @@
       "g_key_security_goplus_powered_by": "GoPlus",
       "g_key_stake_apy": "APY",
       "g_key_uuid": "UUID",
-      "g_key_watch_wallet": "Watch Wallet",
       "g_market_ath": "ATH",
       "g_market_atl": "ATL",
       "g_market_fdv": "FDV",
-      "g_mining_key_63": "Pro",
-      "g_mining_key_68": "Pro Node",
-      "g_mining_node_key3": "WS Connected",
       "g_token_m_key_17": "RPC"
     },
     "ur": {
       "g_browser_key8": "URL",
       "g_google_auth_key1": "Google Authenticator",
       "g_key_m_14": "Reddit",
+      "g_key_security_goplus_powered_by": "GoPlus",
       "g_key_uuid": "UUID"
     },
     "vi": {
@@ -816,17 +720,26 @@
       "g_market_atl": "ATL",
       "g_market_fdv": "FDV",
       "g_token_m_key_17": "RPC",
-      "g_ui_calldata_hex": "Calldata (hex)",
       "g_ui_mempool": "Mempool",
       "g_ui_token_value": "Token: {value}"
     },
     "zh_TW": {
       "g_browser_key26": "DEX",
+      "g_browser_key27": "DeFi",
       "g_browser_key28": "NFT",
+      "g_key_earn_gas": "Gas",
       "g_key_m_10": "Facebook",
+      "g_key_m_11": "Twitter",
+      "g_key_m_14": "Reddit",
+      "g_key_m_16": "Telegram",
+      "g_key_m_17": "Discord",
       "g_key_m_18": "Youtube",
       "g_key_m_19": "Instagram",
-      "g_market_atl": "ATL",
+      "g_key_nft_ordinals": "Ordinals",
+      "g_key_security_goplus_powered_by": "GoPlus",
+      "g_key_t_7": "Gas",
+      "g_key_uuid": "UUID",
+      "g_key_wallet_k56": "Nonce",
       "g_market_fdv": "FDV",
       "g_token_m_key_17": "RPC"
     }

@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:n42_wallet/features/payments/data/local_payment_pending_store.dart';
 
 import 'package:n42_wallet/features/payments/data/local_payment_client.dart';
@@ -36,8 +37,6 @@ http.Response receipt(http.Request request) => http.Response(
 );
 
 Finder key(String name) => find.byKey(ValueKey('lab_$name'));
-Finder field(String name) =>
-    find.descendant(of: key(name), matching: find.byType(TextField));
 
 Future<void> reveal(WidgetTester tester, Finder finder) async {
   if (finder.evaluate().isEmpty) {
@@ -109,7 +108,7 @@ Future<LocalPaymentClient> open(
 
 Future<void> activate(WidgetTester tester) async {
   await reveal(tester, key('token'));
-  expect(tester.widget<TextField>(field('token')).controller!.text, isEmpty);
+  expect(tester.widget<TextField>(key('token')).controller!.text, isEmpty);
   await enter(tester, 'token', tokenA);
   await tap(tester, 'activate');
   await enter(tester, 'asset', 'test-usdc');
@@ -122,6 +121,8 @@ void main() {
   testWidgets(
     'busy transfer sends once, shows synthetic receipt and fresh balance',
     (tester) async {
+      final metrics = LocalAnalytics.instance..enabled = true;
+      addTearDown(metrics.reset);
       final pending = Completer<http.Response>();
       final requests = <http.Request>[];
       await open(tester, (request) async {
@@ -134,7 +135,7 @@ void main() {
       await tap(tester, 'transfer');
       expect(requests.where((r) => r.method == 'POST'), hasLength(1));
       expect(tester.widget<FilledButton>(key('transfer')).onPressed, isNull);
-      expect(tester.widget<TextField>(field('amount')).enabled, isFalse);
+      expect(tester.widget<TextField>(key('amount')).enabled, isFalse);
       final transfer = requests.single;
       expect(transfer.headers['Authorization'], 'Bearer $tokenA');
       expect(jsonDecode(transfer.body), {
@@ -159,6 +160,11 @@ void main() {
         findsOneWidget,
       );
       expect(requests.where((r) => r.method == 'GET'), hasLength(1));
+      metrics.pause();
+      expect(metrics.snapshot.keys.map((k) => (k.$1.name, k.$2.name)), [
+        ('payment', 'success'),
+      ]);
+      metrics.reset();
     },
   );
 
@@ -333,6 +339,8 @@ void main() {
   testWidgets(
     'check original result reads only and clears matching pending transfer',
     (tester) async {
+      final metrics = LocalAnalytics.instance..enabled = true;
+      addTearDown(metrics.reset);
       final requests = <http.Request>[];
       late http.Request original;
       await open(tester, (request) async {
@@ -361,7 +369,7 @@ void main() {
       await tap(tester, 'transfer');
       await tester.pumpAndSettle();
       await reveal(tester, key('amount'));
-      expect(tester.widget<TextField>(field('amount')).enabled, isFalse);
+      expect(tester.widget<TextField>(key('amount')).enabled, isFalse);
       await tap(tester, 'recover');
       await tester.pumpAndSettle();
       expect(requests.where((r) => r.method == 'POST'), hasLength(1));
@@ -371,6 +379,12 @@ void main() {
       await tap(tester, 'refresh');
       await tester.pumpAndSettle();
       expect(requests.where((r) => r.method == 'POST'), hasLength(1));
+      metrics.pause();
+      expect(metrics.snapshot.keys.map((k) => (k.$1.name, k.$2.name)), [
+        ('payment', 'unknown'),
+        ('paymentReconcile', 'success'),
+      ]);
+      metrics.reset();
     },
   );
 
@@ -416,7 +430,7 @@ void main() {
       await tap(tester, 'recover');
       await tester.pumpAndSettle();
       await reveal(tester, key('recipient'));
-      expect(tester.widget<TextField>(field('recipient')).enabled, isFalse);
+      expect(tester.widget<TextField>(key('recipient')).enabled, isFalse);
       await tap(tester, 'transfer');
       await tester.pumpAndSettle();
       expect(posts, hasLength(2));
@@ -480,8 +494,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       await reveal(tester, key('amount'));
-      expect(tester.widget<TextField>(field('amount')).controller!.text, '25');
-      expect(tester.widget<TextField>(field('amount')).enabled, isFalse);
+      expect(tester.widget<TextField>(key('amount')).controller!.text, '25');
+      expect(tester.widget<TextField>(key('amount')).enabled, isFalse);
       await tap(tester, 'recover');
       await tester.pumpAndSettle();
       expect(checks, hasLength(2));
@@ -508,8 +522,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(requests, 1);
     await reveal(tester, key('amount'));
-    expect(tester.widget<TextField>(field('amount')).enabled, isFalse);
-    expect(tester.widget<TextField>(field('amount')).controller!.text, '25');
+    expect(tester.widget<TextField>(key('amount')).enabled, isFalse);
+    expect(tester.widget<TextField>(key('amount')).controller!.text, '25');
   });
   testWidgets('page recreation recovers original durable key and parameters', (
     tester,
@@ -534,8 +548,8 @@ void main() {
     await tap(tester, 'activate');
     await tester.pumpAndSettle();
     await reveal(tester, key('recipient'));
-    expect(tester.widget<TextField>(field('recipient')).controller!.text, 'b');
-    expect(tester.widget<TextField>(field('recipient')).enabled, isFalse);
+    expect(tester.widget<TextField>(key('recipient')).controller!.text, 'b');
+    expect(tester.widget<TextField>(key('recipient')).enabled, isFalse);
     await tap(tester, 'transfer');
     await tester.pumpAndSettle();
     expect(posts, hasLength(2));
@@ -562,6 +576,8 @@ void main() {
   testWidgets('failed journal save prevents POST and locks payment actions', (
     tester,
   ) async {
+    final metrics = LocalAnalytics.instance..enabled = true;
+    addTearDown(metrics.reset);
     final preferences = MockPreferences();
     when(() => preferences.reload()).thenAnswer((_) async {});
     when(() => preferences.get(any())).thenReturn(null);
@@ -575,6 +591,8 @@ void main() {
     await activate(tester);
     await tap(tester, 'transfer');
     await tester.pumpAndSettle();
+    metrics.pause();
+    expect(metrics.snapshot.keys.single.$2, ProductResult.failed);
     expect(posts, 0);
     expect(tester.widget<FilledButton>(key('transfer')).onPressed, isNull);
     await reveal(tester, key('error'));

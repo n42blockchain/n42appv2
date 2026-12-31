@@ -1,0 +1,21 @@
+[Unit]
+Description=N42 anonymous report intake
+After=network.target
+
+[Service]
+User=n42-analytics
+Group=n42-analytics
+WorkingDirectory=/opt/n42-analytics
+StateDirectory=n42-analytics
+StateDirectoryMode=0700
+Environment=N42_COLLECTOR_DB=/var/lib/n42-analytics/reports.sqlite3
+ExecStart=/usr/bin/gunicorn --bind 127.0.0.1:8743 --workers 2 --timeout 15 "backend.analytics.collector:create_app()"
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

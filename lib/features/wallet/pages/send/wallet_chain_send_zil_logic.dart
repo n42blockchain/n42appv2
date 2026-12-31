@@ -10,9 +10,6 @@ mixin _ZilSendLogicMixin on ConsumerState<WalletChainSendZil> {
   Regular? _logicRegular;
   Regular get _regular => _logicRegular ??= Regular();
 
-  DataUtils? _logicDataUtils;
-  DataUtils get dataUtils => _logicDataUtils ??= DataUtils();
-
   final oCcy = NumberFormat("#,##0.00########", "en_US");
 
   final TextEditingController toTextEditingController = TextEditingController();
@@ -311,18 +308,6 @@ mixin _ZilSendLogicMixin on ConsumerState<WalletChainSendZil> {
     }
   }
 
-  Future<void> scanQR() async {
-    final scanValue = await Navigator.push<String>(
-      context,
-      MaterialPageRoute(builder: (_) => ScanPage()),
-    );
-    if (!mounted) return;
-    if (scanValue != null) {
-      toTextEditingController.text = scanValue;
-      toAddressCheck(scanValue);
-    }
-  }
-
   Future<void> maxTag() async {
     if (gasLimitLoad == Load.loading) return;
     if (widget.coinModel.config.isContract) {
@@ -344,16 +329,5 @@ mixin _ZilSendLogicMixin on ConsumerState<WalletChainSendZil> {
 
   void closeKeyboard() {
     FocusScope.of(context).unfocus();
-  }
-
-  void searchToAddressWidget() {
-    showAddressPickerSheet(
-      context,
-      coinModel: widget.coinModel,
-      onAddressSelected: (addr) {
-        toTextEditingController.text = addr;
-        toAddressCheck(addr);
-      },
-    );
   }
 }

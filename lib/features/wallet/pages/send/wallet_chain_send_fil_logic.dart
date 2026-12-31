@@ -355,17 +355,6 @@ mixin _FilSendLogicMixin on ConsumerState<WalletChainSendFil> {
     setState(() {});
   }
 
-  void searchToAddressWidget() {
-    showAddressPickerSheet(
-      context,
-      coinModel: widget.coinModel,
-      onAddressSelected: (addr) {
-        toTextEditingController.text = addr;
-        toAddressCheck(addr);
-      },
-    );
-  }
-
   void closeKeyboard() {
     FocusScope.of(context).unfocus();
   }

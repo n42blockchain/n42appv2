@@ -1580,10 +1580,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "안전하지 않은 이메일, 메모장, 네트워크 드라이브 또는 채팅 소프트웨어에 저장하지 마세요.",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "네트워크 전송을 사용하세요",
+      "네트워크로 전송하지 마세요",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "네트워크 도구를 통해 전송하세요. 해커가 획득하면 복구할 수 없는 경제적 손실이 발생합니다",
+      "네트워크 도구로 절대 전송하지 마세요. 해커가 입수하면 손실을 복구할 수 없습니다.",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage("도구를 사용하여 저장"),
     "g_key_ex_keystore_confirm_risk": MessageLookupByLibrary.simpleMessage(
@@ -1641,13 +1641,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "새 장치 연결",
     ),
     "g_key_hw_connect_new_keystone": MessageLookupByLibrary.simpleMessage(
-      "키스톤(QR)을 사용한 에어갭",
+      "Keystone 연결 (QR)",
     ),
     "g_key_hw_connect_new_ledger": MessageLookupByLibrary.simpleMessage(
-      "Connect Ledger(블루투스)",
+      "Ledger 연결 (Bluetooth)",
     ),
     "g_key_hw_connect_new_trezor": MessageLookupByLibrary.simpleMessage(
-      "Trezor(USB) 연결",
+      "Trezor 연결 (USB)",
     ),
     "g_key_hw_connected": MessageLookupByLibrary.simpleMessage("연결됨"),
     "g_key_hw_connecting": MessageLookupByLibrary.simpleMessage("연결 중..."),
@@ -1657,7 +1657,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_hw_go_back": MessageLookupByLibrary.simpleMessage("뒤로"),
     "g_key_hw_import_failed": m24,
     "g_key_hw_keystone_connect_title": MessageLookupByLibrary.simpleMessage(
-      "키스톤 연결",
+      "Keystone 연결",
     ),
     "g_key_hw_keystone_scan_request_hint": MessageLookupByLibrary.simpleMessage(
       "거래에 서명하려면 Keystone 장치로 이 QR 코드를 스캔하세요.",
@@ -1667,7 +1667,7 @@ class MessageLookup extends MessageLookupByLibrary {
           "Keystone 장치에 표시된 QR 코드를 카메라로 향하게 하세요.",
         ),
     "g_key_hw_keystone_scan_response_title":
-        MessageLookupByLibrary.simpleMessage("키스톤 서명 스캔"),
+        MessageLookupByLibrary.simpleMessage("Keystone 서명 스캔"),
     "g_key_hw_keystone_scan_xpub_hint": MessageLookupByLibrary.simpleMessage(
       "계정을 가져오려면 Keystone 장치에서 QR 코드를 스캔하세요.",
     ),
@@ -1774,6 +1774,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "사용 가능한 작업이 없습니다",
     ),
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage("활성 지갑 없음"),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage("오프체인 포인트"),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage("추천"),
     "g_key_loyalty_rewards": MessageLookupByLibrary.simpleMessage("보상"),
     "g_key_loyalty_tasks": MessageLookupByLibrary.simpleMessage("작업"),
@@ -1834,7 +1835,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_nft_burn_confirm": MessageLookupByLibrary.simpleMessage(
       "이 작업은 되돌릴 수 없습니다. NFT는 소각 주소로 전송됩니다.",
     ),
-    "g_key_nft_burn_title": MessageLookupByLibrary.simpleMessage("NFT 굽기"),
+    "g_key_nft_burn_title": MessageLookupByLibrary.simpleMessage("NFT 소각"),
     "g_key_nft_collection": MessageLookupByLibrary.simpleMessage("컬렉션"),
     "g_key_nft_contract": MessageLookupByLibrary.simpleMessage("계약"),
     "g_key_nft_description": MessageLookupByLibrary.simpleMessage("설명"),
@@ -1900,7 +1901,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "고위험 감지",
     ),
     "g_key_security_goplus_powered_by": MessageLookupByLibrary.simpleMessage(
-      "고플러스",
+      "GoPlus",
     ),
     "g_key_security_goplus_safe": MessageLookupByLibrary.simpleMessage(
       "계약 확인 안전",
@@ -3275,10 +3276,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_ui_min_balance_value": m114,
     "g_ui_mnemonic_wallet": MessageLookupByLibrary.simpleMessage("멘모닉 지갑"),
     "g_ui_mpc_intro": MessageLookupByLibrary.simpleMessage(
-      "소셜 계정으로 로그인하여 보안 MPC 지갑을 생성하세요. 개인 키는 암호화된 조각으로 분할되며, 시드 페이즈를 잃을 염려가 없습니다.",
+      "소셜 계정으로 로그인하여 보안 MPC 지갑을 생성하세요. 개인 키는 암호화된 조각으로 분할되며, 시드 문구를 잃을 염려가 없습니다.",
     ),
     "g_ui_mpc_no_phrase": MessageLookupByLibrary.simpleMessage(
-      "시드 페이즈가 필요 없습니다",
+      "시드 문구가 필요 없습니다",
     ),
     "g_ui_mpc_security": MessageLookupByLibrary.simpleMessage(
       "MPC-TSS 기반. 개인 키는 디바이스, 서버, 복구 백업에 분할되어 암호화된 3개의 조각으로 저장됩니다.",

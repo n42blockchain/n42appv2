@@ -246,4 +246,27 @@ void main() {
     expect(provider.importResults, isEmpty);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('an older load ending does not hide the newer one', (
+    tester,
+  ) async {
+    final provider = _FakeHardwareWalletProvider();
+    await mount(tester, provider);
+    final first = Completer<void>();
+    final second = Completer<void>();
+
+    provider.accountsLoadCompleter = first;
+    await tester.tap(find.text('BNB', findRichText: true));
+    await tester.pump();
+    provider.accountsLoadCompleter = second;
+    await tester.tap(find.text('ETH', findRichText: true));
+    await tester.pump();
+
+    first.complete();
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    second.complete();
+    await tester.pumpAndSettle();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
 }

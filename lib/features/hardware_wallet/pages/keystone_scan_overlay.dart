@@ -14,7 +14,7 @@ class _ScanOverlayPainter extends CustomPainter {
 
   /// 便捷构建方法：返回带遮罩的全屏 Widget
   static Widget buildOverlay(BuildContext context) {
-    final scanBoxSize = 130.0;
+    const scanBoxSize = 240.0;
     return CustomPaint(
       painter: _ScanOverlayPainter(
         scanBoxSize: scanBoxSize,
@@ -100,34 +100,33 @@ class _ScanOverlayPainter extends CustomPainter {
       old.scanBoxSize != scanBoxSize || old.borderColor != borderColor;
 }
 
-/// Keystone 通用信息卡片组件
-class _KeystoneInfoCard extends StatelessWidget {
-  final IconData icon;
-  final String message;
+/// Shows how many frames of an animated QR code have been read.
+class _ScanProgressPill extends StatelessWidget {
+  final KeystoneScanSession session;
 
-  const _KeystoneInfoCard({required this.icon, required this.message});
+  const _ScanProgressPill({required this.session});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: AppColorTokens.of(context).brand, size: 18.0),
-          SizedBox(width: AppSpacing.space4),
-          Expanded(
-            child: Text(
-              message,
-              style: AppTypography.caption.copyWith(
-                color: AppColorTokens.of(context).textPrimary,
-              ),
-            ),
+    return Positioned(
+      top: AppSpacing.space8,
+      left: 0,
+      right: 0,
+      child: Center(
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.space8,
+            vertical: AppSpacing.space4,
           ),
-        ],
+          decoration: BoxDecoration(
+            color: Colors.black.withAlpha(160),
+            borderRadius: AppRadius.brPill,
+          ),
+          child: Text(
+            '${session.receivedPartCount} / ${session.expectedPartCount}',
+            style: AppTypography.headline.copyWith(color: Colors.white),
+          ),
+        ),
       ),
     );
   }
@@ -136,47 +135,33 @@ class _KeystoneInfoCard extends StatelessWidget {
 /// Keystone 扫描错误卡片组件
 class _KeystoneScanErrorCard extends StatelessWidget {
   final String error;
-  final VoidCallback onRetry;
+  final VoidCallback? onRetry;
 
-  const _KeystoneScanErrorCard({required this.error, required this.onRetry});
+  const _KeystoneScanErrorCard({required this.error, this.onRetry});
 
   @override
   Widget build(BuildContext context) {
-    final s = S.of(context);
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).danger.withAlpha(230),
-        borderRadius: AppRadius.brMd,
-      ),
+    final c = AppColorTokens.of(context);
+    return AppCard(
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          Icon(Icons.error_outline, color: c.danger),
+          SizedBox(height: AppSpacing.space4),
           Text(
             error,
-            style: AppTypography.caption.copyWith(color: Colors.white),
+            style: AppTypography.subheadline.copyWith(color: c.textPrimary),
             textAlign: TextAlign.center,
           ),
-          SizedBox(height: AppSpacing.space4),
-          // 44pt hit area around the unchanged small pill.
-          AppTapArea(
-            onTap: onRetry,
-            borderRadius: AppRadius.brSm,
-            child: Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.space6,
-                vertical: AppSpacing.space2,
-              ),
-              decoration: BoxDecoration(
-                color: Colors.white24,
-                borderRadius: AppRadius.brSm,
-              ),
-              child: Text(
-                s.g_key_hw_load_more,
-                style: AppTypography.caption.copyWith(color: Colors.white),
-              ),
+          if (onRetry != null) ...[
+            SizedBox(height: AppSpacing.space6),
+            AppButton(
+              label: S.of(context).g_key_aa_retry,
+              variant: AppButtonVariant.secondary,
+              onPressed: onRetry,
             ),
-          ),
+          ],
         ],
       ),
     );

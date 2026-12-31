@@ -272,7 +272,8 @@ void main() {
       );
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
-      expect(find.text('No bookmarks added yet'), findsOneWidget);
+      // Hint plus error under the empty field.
+      expect(find.text('Please enter the Name'), findsNWidgets(2));
       expect(
         await tester.runAsync(() => database.query('browserCollection')),
         isEmpty,
@@ -280,7 +281,7 @@ void main() {
       await tester.enterText(find.byType(TextField).at(0), '  Favorite  ');
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
-      expect(find.text('No bookmarks added yet'), findsNWidgets(2));
+      expect(find.text('Please enter the URL'), findsNWidgets(2));
       await tester.enterText(
         find.byType(TextField).at(1),
         '  https://favorite.example  ',
@@ -387,6 +388,39 @@ void main() {
       );
     },
   );
+
+  testWidgets('a rejected edit leaves the listed bookmark untouched', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => BrowserApi().insertBrowserCollection(
+        'Kept name',
+        'https://kept.example',
+      ),
+    );
+    await openPage(tester, const BrowserCollectionList(type: 1));
+    await waitFor(tester, () => find.text('Kept name').evaluate().isNotEmpty);
+    await tester.tap(find.text('Kept name'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), '');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, -20));
+    await tester.pumpAndSettle();
+    expect(find.text('Kept name'), findsOneWidget);
+  });
+
+  testWidgets('a list that cannot be read is an error, not an empty list', (
+    tester,
+  ) async {
+    await tester.runAsync(() => database.execute('DROP TABLE browserHistory'));
+    await openPage(tester, const BrowserHistoryPage());
+    await waitFor(tester, () => find.text('Retry').evaluate().isNotEmpty);
+    expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.history), findsNothing);
+  });
 
   testWidgets('bookmark list deletion preserves the other persisted bookmark', (
     tester,

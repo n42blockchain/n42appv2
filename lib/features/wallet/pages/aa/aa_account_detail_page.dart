@@ -5,7 +5,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,7 +13,9 @@ import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/features/wallet/aa/aa.dart';
 import 'package:n42_wallet/features/wallet/pages/aa/aa_send_page.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/deployment_status_indicator.dart';
+import 'package:n42_wallet/features/wallet/widgets/aa/smart_account_card.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import 'package:n42_wallet/features/wallet/pages/aa/aa_account_explorer.dart';
@@ -135,12 +136,12 @@ class _AAAccountDetailPageState extends ConsumerState<AAAccountDetailPage>
       appBar: AppBarWidget(text: widget.account.displayName),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(AppSpacing.space6),
+          padding: EdgeInsets.all(AppSpacing.space8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               buildAccountCard(),
-              SizedBox(height: AppSpacing.space6),
+              SizedBox(height: AppSpacing.space12),
               buildQuickActions(
                 onSend: widget.account.state.canExecute
                     ? _navigateToSend
@@ -149,9 +150,9 @@ class _AAAccountDetailPageState extends ConsumerState<AAAccountDetailPage>
                 onCheckStatus: _checkAccountStatus,
                 isDeploying: _isDeploying,
               ),
-              SizedBox(height: AppSpacing.space6),
+              SizedBox(height: AppSpacing.space12),
               buildDetailsSection(),
-              SizedBox(height: AppSpacing.space6),
+              SizedBox(height: AppSpacing.space12),
               buildTransactionHistory(),
             ],
           ),

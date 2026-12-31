@@ -4,6 +4,7 @@ import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 
+/// The stake of a plan and when it unlocks.
 class NLevelWidget extends StatelessWidget {
   final int nNum;
 
@@ -11,86 +12,28 @@ class NLevelWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-        boxShadow: isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 16,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-        border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.06)
-              : Colors.black.withValues(alpha: 0.04),
-          width: 1,
-        ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            height: AppSpacing.space2,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColorTokens.of(context).brand,
-                  AppColorTokens.of(context).brand.withValues(alpha: 0.6),
-                ],
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-              ),
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(10.0),
-                topRight: Radius.circular(10.0),
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.all(AppSpacing.space8),
-            child: _buildBoard(context),
-          ),
-        ],
-      ),
+    return AppCard(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      child: NLevelSummary(nNum: nNum),
     );
   }
+}
 
-  Widget _buildBoard(BuildContext context) {
-    const String bigImage = "assets/mining/ast_50.png";
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+class NLevelSummary extends StatelessWidget {
+  final int nNum;
 
+  const NLevelSummary({super.key, required this.nNum});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColorTokens.of(context);
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Container(
-          width: 80.0,
-          height: 80.0,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                const Color(0xFF4FACFE).withValues(alpha: 0.12),
-                const Color(0xFF00F2FE).withValues(alpha: 0.08),
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: AppRadius.brMd,
-          ),
-          padding: EdgeInsets.all(AppSpacing.space4),
-          child: Image.asset(bigImage, fit: BoxFit.contain),
-        ),
-        SizedBox(width: AppSpacing.space6),
+        Image.asset("assets/mining/ast_50.png", width: 72, height: 72),
+        SizedBox(width: AppSpacing.space8),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Row(
                 crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -99,76 +42,26 @@ class NLevelWidget extends StatelessWidget {
                   Text(
                     "$nNum",
                     style: AppTypography.displayXl.copyWith(
-                      color: AppColorTokens.of(context).textPrimary,
+                      color: c.textPrimary,
                     ),
                   ),
                   SizedBox(width: AppSpacing.space2),
-                  Padding(
-                    padding: EdgeInsets.only(bottom: 2.0),
-                    child: Text(
-                      CoinType.N.name,
-                      style: AppTypography.caption.copyWith(
-                        color: AppColorTokens.of(context).textPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
+                  Text(
+                    CoinType.N.name,
+                    style: AppTypography.headline.copyWith(
+                      color: c.textSecondary,
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: AppSpacing.space4),
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppSpacing.space4,
-                  vertical: AppSpacing.space2,
-                ),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.06)
-                      : AppColorTokens.of(context).brand
-                            .withValues(alpha: 0.06),
-                  borderRadius: AppRadius.brSm,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: AppSpacing.space6,
-                      height: AppSpacing.space6,
-                      decoration: BoxDecoration(
-                        color: AppColorTokens.of(context).brandFill,
-                        borderRadius: AppRadius.brSm,
-                      ),
-                      child: Center(
-                        child: Image.asset(
-                          "assets/mining/lock.png",
-                          width: AppSpacing.space4,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                    SizedBox(width: AppSpacing.space2),
-                    Flexible(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            S.of(context).g_mining_unlock_period,
-                            style: AppTypography.captionSm.copyWith(
-                              color: AppColorTokens.of(context).textSubtitle,
-                            ),
-                          ),
-                          Text(
-                            S.of(context).g_mining_unlockable_anytime,
-                            style: AppTypography.captionSm.copyWith(
-                              color: AppColorTokens.of(context).textPrimary,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+              SizedBox(height: AppSpacing.space2),
+              Text(
+                S.of(context).g_mining_unlock_period,
+                style: AppTypography.footnote.copyWith(color: c.textSecondary),
+              ),
+              Text(
+                S.of(context).g_mining_unlockable_anytime,
+                style: AppTypography.footnote.copyWith(color: c.textPrimary),
               ),
             ],
           ),

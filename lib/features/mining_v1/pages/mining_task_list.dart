@@ -38,10 +38,7 @@ class _MiningTaskListState extends State<MiningTaskList> {
           top: AppSpacing.space8,
         ),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(AppSpacing.space4),
-            topRight: Radius.circular(AppSpacing.space4),
-          ),
+          borderRadius: AppRadius.brXl,
           color: AppColorTokens.of(context).bgSurface,
         ),
         child: Column(

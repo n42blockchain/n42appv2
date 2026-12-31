@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/aa/models/smart_account.dart';
+import 'package:n42_wallet/features/wallet/pages/aa/aa_batch_paymaster_sheet.dart';
+import 'package:n42_wallet/features/wallet/pages/aa/aa_batch_transaction_body.dart';
 import 'package:n42_wallet/features/wallet/pages/aa/aa_batch_transaction_page.dart';
 import 'package:n42_wallet/features/wallet/widgets/aa/batch_operation_item.dart';
+import 'package:n42_wallet/features/wallet/widgets/aa/paymaster_option_card.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -52,7 +55,7 @@ void main() {
       tester
           .widget<AppButton>(
             find.byWidgetPredicate(
-              (w) => w is AppButton && w.variant == AppButtonVariant.warning,
+              (w) => w is AppButton && w.variant == AppButtonVariant.primary,
             ),
           )
           .onPressed,
@@ -62,6 +65,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(l10n.g_key_aa_batch_templates), findsWidgets);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a sponsored batch is refused instead of charging the user', (
+    tester,
+  ) async {
+    final l10n = await openPage(tester);
+    AABatchTransactionBody body() =>
+        tester.widget(find.byType(AABatchTransactionBody));
+    body().onShowPaymaster();
+    await tester.pumpAndSettle();
+    tester
+        .widget<PaymasterSelectionSheet>(find.byType(PaymasterSelectionSheet))
+        .onSelect(PaymasterOption.sponsored);
+    await tester.pumpAndSettle();
+    expect(body().selectedPaymaster.type, PaymasterType.sponsored);
+
+    body().onSendBatch();
+    await tester.pump();
+    expect(find.text(l10n.g_key_aa_paymaster_unavailable), findsOneWidget);
+    expect(body().selectedPaymaster.type, PaymasterType.none);
   });
 
   testWidgets('custom operation without calldata stays out of batch', (

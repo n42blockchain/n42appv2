@@ -8,7 +8,6 @@ import 'package:n42_wallet/core/utils/app_logger.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 
 /// App Store / Google Play 内购商品 ID，按需在 App Store Connect 中配置
@@ -53,7 +52,14 @@ class _IapPageState extends State<IapPage> {
   }
 
   Future<void> _init() async {
-    final available = await _iap.isAvailable();
+    // A retry must show progress; a store error must end it.
+    if (!_loading) setState(() => _loading = true);
+    var available = false;
+    try {
+      available = await _iap.isAvailable();
+    } catch (e) {
+      AppLogger.w('IAP', 'store unavailable: $e');
+    }
     if (!mounted) return;
     if (!available) {
       setState(() {
@@ -68,8 +74,14 @@ class _IapPageState extends State<IapPage> {
 
   Future<void> _fetchProducts() async {
     setState(() => _loading = true);
-    final response = await _iap.queryProductDetails(_kProductIds);
-    AppLogger.w('IAP', 'product not found: $response');
+    final ProductDetailsResponse response;
+    try {
+      response = await _iap.queryProductDetails(_kProductIds);
+    } catch (e) {
+      AppLogger.w('IAP', 'product query failed: $e');
+      if (mounted) setState(() => _loading = false);
+      return;
+    }
     if (!mounted) return;
     setState(() {
       _products = response.productDetails
@@ -142,28 +154,28 @@ class _IapPageState extends State<IapPage> {
 
   /// 下拉刷新：不触发全屏 loading，由 RefreshIndicator 自身管理指示器
   Future<void> _refresh() async {
-    final available = await _iap.isAvailable();
-    if (!mounted) return;
-    setState(() => _available = available);
-    if (!available) return;
-    final response = await _iap.queryProductDetails(_kProductIds);
-    if (!mounted) return;
-    setState(() {
-      _products = response.productDetails
-        ..sort((a, b) => a.rawPrice.compareTo(b.rawPrice));
-    });
+    try {
+      final available = await _iap.isAvailable();
+      if (!mounted) return;
+      setState(() => _available = available);
+      if (!available) return;
+      final response = await _iap.queryProductDetails(_kProductIds);
+      if (!mounted) return;
+      setState(() {
+        _products = response.productDetails
+          ..sort((a, b) => a.rawPrice.compareTo(b.rawPrice));
+      });
+    } catch (e) {
+      // Keep the products already on screen.
+      AppLogger.w('IAP', 'refresh failed: $e');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = AppColorTokens.of(context).bgBase;
-    final textPrimary = AppColorTokens.of(context).textPrimary;
-    // mainTextColor3 (tertiary label) was 1.7:1 on white.
-    final textSecondary = AppColorTokens.of(context).textSecondary;
-
+    final c = AppColorTokens.of(context);
     return Scaffold(
-      backgroundColor: bg,
+      backgroundColor: c.bgBase,
       appBar: AppBarWidget(
         text: S.of(context).g_iap_title,
         actions: [
@@ -172,195 +184,140 @@ class _IapPageState extends State<IapPage> {
               onPressed: _restore,
               child: Text(
                 S.of(context).g_iap_restore,
-                style: AppTypography.bodySm.copyWith(
-                  color: AppColorTokens.resolve(
-                    context,
-                    AppThemeKeys.mainButtonBgColor.name,
-                  ),
-                ),
+                style: AppTypography.bodySm.copyWith(color: c.brandOnTint),
               ),
             ),
         ],
       ),
-      body: _buildBody(isDark, textPrimary, textSecondary),
+      body: _loading ? _buildSkeleton() : _buildBody(),
     );
   }
 
-  Widget _buildBody(bool isDark, Color textPrimary, Color textSecondary) {
-    if (_loading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    final Widget scrollable;
-    if (!_available) {
-      scrollable = LayoutBuilder(
-        builder: (context, constraints) => SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          child: SizedBox(
-            height: constraints.maxHeight,
-            child: _buildUnavailable(textPrimary, textSecondary),
-          ),
-        ),
-      );
-    } else if (_products.isEmpty) {
-      scrollable = LayoutBuilder(
-        builder: (context, constraints) => SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          child: SizedBox(
-            height: constraints.maxHeight,
-            child: _buildEmpty(textSecondary),
-          ),
-        ),
-      );
-    } else {
-      scrollable = ListView.separated(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space8,
-          vertical: AppSpacing.space6,
-        ),
-        itemCount: _products.length,
-        separatorBuilder: (context, index) =>
-            SizedBox(height: AppSpacing.space4),
-        itemBuilder: (context, index) => _buildProductCard(
-          _products[index],
-          isDark,
-          textPrimary,
-          textSecondary,
-        ),
-      );
-    }
-
+  Widget _buildBody() {
+    final c = AppColorTokens.of(context);
+    final s = S.of(context);
     return RefreshIndicator(
       onRefresh: _refresh,
-      backgroundColor: AppColorTokens.resolve(
-        context,
-        AppThemeKeys.mainButtonBgColor.name,
-      ),
-      color: AppColorTokens.resolve(
-        context,
-        AppThemeKeys.mainButtonTextColor.name,
-      ),
-      child: scrollable,
+      backgroundColor: c.brandFill,
+      color: c.onBrandFill,
+      child: !_available
+          ? _buildEmpty(
+              Icons.store_outlined,
+              s.g_iap_store_unavailable,
+              s.g_iap_check_network,
+              _init,
+            )
+          : _products.isEmpty
+          ? _buildEmpty(
+              Icons.inventory_2_outlined,
+              s.g_iap_no_products,
+              null,
+              _fetchProducts,
+            )
+          : ListView.separated(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.all(AppSpacing.space8),
+              itemCount: _products.length,
+              separatorBuilder: (_, _) => SizedBox(height: AppSpacing.space4),
+              itemBuilder: (_, index) => _buildProductCard(_products[index]),
+            ),
     );
   }
 
-  Widget _buildUnavailable(Color textPrimary, Color textSecondary) {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(AppSpacing.space16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.store_outlined, size: 60.0, color: textSecondary),
-            SizedBox(height: AppSpacing.space6),
-            Text(
-              S.of(context).g_iap_store_unavailable,
-              style: AppTypography.body.copyWith(
-                color: textPrimary,
-                fontWeight: FontWeight.w600,
-              ),
+  Widget _buildEmpty(
+    IconData icon,
+    String title,
+    String? description,
+    VoidCallback onRetry,
+  ) => LayoutBuilder(
+    builder: (context, constraints) => SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: constraints.maxHeight),
+        child: Center(
+          child: AppEmptyState(
+            icon: icon,
+            title: title,
+            message: description,
+            action: AppButton(
+              label: S.of(context).g_iap_retry,
+              expand: false,
+              onPressed: onRetry,
             ),
-            SizedBox(height: AppSpacing.space4),
-            Text(
-              S.of(context).g_iap_check_network,
-              style: AppTypography.caption.copyWith(color: textSecondary),
-            ),
-            SizedBox(height: AppSpacing.space12),
-            _RetryButton(onTap: _init),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmpty(Color textSecondary) {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(AppSpacing.space16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.inventory_2_outlined, size: 60.0, color: textSecondary),
-            SizedBox(height: AppSpacing.space6),
-            Text(
-              S.of(context).g_iap_no_products,
-              style: AppTypography.body.copyWith(color: textSecondary),
-            ),
-            SizedBox(height: AppSpacing.space12),
-            _RetryButton(onTap: _fetchProducts),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildProductCard(
-    ProductDetails product,
-    bool isDark,
-    Color textPrimary,
-    Color textSecondary,
-  ) {
-    final isPending = _pending.contains(product.id);
-    final cardBg = AppColorTokens.of(context).bgSurface;
-    final borderColor = isDark
-        ? Colors.white.withValues(alpha: 0.08)
-        : AppColorTokens.of(context).border.withValues(alpha: 0.15);
-
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space8),
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: AppRadius.brMd,
-        border: Border.all(color: borderColor),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
           ),
-        ],
+        ),
       ),
+    ),
+  );
+
+  Widget _buildSkeleton() {
+    final color = AppColorTokens.of(context).disabledBg;
+    Widget bar(double width) => Container(
+      width: width,
+      height: 12,
+      decoration: BoxDecoration(color: color, borderRadius: AppRadius.brSm),
+    );
+    return Semantics(
+      label: S.of(context).g_key_106,
+      child: ListView.separated(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: EdgeInsets.all(AppSpacing.space8),
+        itemCount: 5,
+        separatorBuilder: (_, _) => SizedBox(height: AppSpacing.space4),
+        itemBuilder: (_, _) => AppCard(
+          padding: EdgeInsets.all(AppSpacing.space8),
+          child: Row(
+            children: [
+              CircleAvatar(radius: 20, backgroundColor: color),
+              SizedBox(width: AppSpacing.space6),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  bar(72),
+                  SizedBox(height: AppSpacing.space4),
+                  bar(140),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProductCard(ProductDetails product) {
+    final c = AppColorTokens.of(context);
+    final isPending = _pending.contains(product.id);
+    return AppCard(
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Row(
         children: [
-          // 商品图标
-          Container(
-            width: 40.0,
-            height: 40.0,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF1565C0), Color(0xFF7B1FA2)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: AppRadius.brMd,
-            ),
-            child: Icon(
-              Icons.diamond_outlined,
-              color: Colors.white,
-              size: 22.0,
+          ClipOval(
+            child: Image.asset(
+              'assets/img/ast.png',
+              width: 40,
+              height: 40,
+              cacheWidth: 120,
             ),
           ),
           SizedBox(width: AppSpacing.space6),
-          // 商品信息
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   product.title,
-                  style: AppTypography.body.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: textPrimary,
+                  style: AppTypography.bodyStrong.copyWith(
+                    color: c.textPrimary,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
                 if (product.description.isNotEmpty) ...[
                   SizedBox(height: AppSpacing.space2),
                   Text(
                     product.description,
-                    style: AppTypography.caption.copyWith(color: textSecondary),
+                    style: AppTypography.footnote.copyWith(
+                      color: c.textSecondary,
+                    ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -369,107 +326,50 @@ class _IapPageState extends State<IapPage> {
             ),
           ),
           SizedBox(width: AppSpacing.space4),
-          // 价格 + 购买
-          // Transparent Material above the card fill so the press ink
-          // shows; Ink paints the gradient under the splash.
-          Material(
-            type: MaterialType.transparency,
-            child: InkWell(
-              onTap: isPending ? null : () => _buy(product),
-              borderRadius: AppRadius.brMd,
-              child: Ink(
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppSpacing.space6,
-                  vertical: AppSpacing.space4,
-                ),
-                decoration: BoxDecoration(
-                  gradient: isPending
-                      ? null
-                      : const LinearGradient(
-                          colors: [Color(0xFF1565C0), Color(0xFF7B1FA2)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                  color: isPending
-                      ? AppColorTokens.of(context).textTertiary
-                            .withValues(alpha: 0.3)
-                      : null,
-                  borderRadius: AppRadius.brMd,
-                ),
-                child: isPending
-                    ? SizedBox(
-                        width: 18.0,
-                        height: 18.0,
-                        child: const CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            product.price,
-                            style: AppTypography.caption.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
+          Semantics(
+            button: true,
+            label: S.of(context).g_iap_title,
+            child: Material(
+              color: isPending ? c.disabledBg : c.brandSubtle,
+              borderRadius: AppRadius.brPill,
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: isPending ? null : () => _buy(product),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: AppTouch.minTarget,
+                    minWidth: 72,
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.space6,
+                      vertical: AppSpacing.space4,
+                    ),
+                    child: Center(
+                      widthFactor: 1,
+                      heightFactor: 1,
+                      child: isPending
+                          ? SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: c.textSecondary,
+                              ),
+                            )
+                          : Text(
+                              product.price,
+                              style: AppTypography.bodySm.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: c.brandOnTint,
+                              ),
                             ),
-                          ),
-                          Text(
-                            S.of(context).g_iap_title,
-                            style: AppTypography.captionSm.copyWith(
-                              color: Colors.white.withValues(alpha: 0.85),
-                            ),
-                          ),
-                        ],
-                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _RetryButton extends StatelessWidget {
-  final VoidCallback onTap;
-  const _RetryButton({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    // InkWell + Ink for a visible pressed state; >= 44pt tall (38.8pt at
-    // 320pt width before).
-    return InkWell(
-      onTap: onTap,
-      borderRadius: AppRadius.brMd,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: AppTouch.minTarget),
-        child: Ink(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.space16,
-            vertical: AppSpacing.space6,
-          ),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF1565C0), Color(0xFF7B1FA2)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: AppRadius.brMd,
-          ),
-          child: Center(
-            widthFactor: 1,
-            heightFactor: 1,
-            child: Text(
-              S.of(context).g_iap_retry,
-              style: AppTypography.bodySm.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

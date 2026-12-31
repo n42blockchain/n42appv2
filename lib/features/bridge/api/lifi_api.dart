@@ -174,7 +174,7 @@ class LiFiApi implements BridgeApiClient {
         'fromAddress': request.fromAddress,
         'toAddress': request.toAddress,
         'options': {
-          'slippage': request.slippage ?? 0.5,
+          'slippage': slippageFraction(request.slippage ?? 0.5),
           'order': 'RECOMMENDED',
         },
       };

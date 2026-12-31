@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:n42_wallet/core/design_system/app_color_tokens.dart';
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/pages/send/wallet_chain_send_algo.dart';
@@ -85,37 +84,47 @@ void main() {
     return tester.widgetList<TextField>(find.byType(TextField)).toList();
   }
 
-  testWidgets('ALGO address and amount fields follow standard input style', (
+  testWidgets('ALGO To address field is vertically centered with no borders', (
     tester,
   ) async {
     final fields = await mountFields(tester);
     expect(fields.length, 2, reason: 'To address + Amount');
-    final c = AppColorTokens.of(
-      tester.element(find.byType(WalletChainSendAlgo)),
+    final to = fields.first;
+
+    // Text style must not carry a `height` (line-height) multiplier, which
+    // pushes the hint baseline upward inside a single-line field.
+    expect(to.style?.height, isNull, reason: 'To field style height');
+    // Non-outline decorator adds its own interactiveAdjustment; top keeps it
+    // from double-counting and pushing text downward.
+    expect(to.textAlignVertical, TextAlignVertical.top);
+
+    final deco = to.decoration!;
+    final hint = deco.hintStyle;
+    expect(hint, isNotNull, reason: 'explicit hintStyle needed for centering');
+    expect(hint!.height, isNull, reason: 'hintStyle height');
+    // A collapsed decorator shrinks to the text line height and paints the
+    // hint at the top of that small box, making it look above the row icons.
+    expect(
+      deco.isCollapsed,
+      isNot(true),
+      reason: 'To field must not be collapsed',
+    );
+    expect(
+      deco.isDense,
+      isNot(true),
+      reason: 'non-dense decorator centers text',
     );
 
-    for (final field in fields) {
-      final deco = field.decoration!;
-      expect((deco.border! as OutlineInputBorder).borderSide.color, c.border);
-      expect(
-        (deco.enabledBorder! as OutlineInputBorder).borderSide.color,
-        c.border,
-      );
-      expect(
-        (deco.focusedBorder! as OutlineInputBorder).borderSide.color,
-        c.brand,
-      );
-      expect(
-        (deco.errorBorder! as OutlineInputBorder).borderSide.color,
-        c.danger,
-      );
-      expect(
-        (deco.focusedErrorBorder! as OutlineInputBorder).borderSide.color,
-        c.danger,
-      );
-      expect(deco.hintStyle?.color, c.textTertiary);
-    }
+    // Every border state must be removed (regression for the visible frame).
+    expect(deco.border, InputBorder.none);
+    expect(deco.enabledBorder, InputBorder.none);
+    expect(deco.focusedBorder, InputBorder.none);
+    expect(deco.errorBorder, InputBorder.none);
+    expect(deco.focusedErrorBorder, InputBorder.none);
+    expect(deco.disabledBorder, InputBorder.none);
 
+    // Geometry regression: the hint must be centered in the field box,
+    // not painted at the top of a shrunken collapsed decorator.
     final fieldRect = tester.getRect(find.byType(TextField).first);
     final hintRect = tester.getRect(find.text('Wallet address'));
     final fieldCenter = (fieldRect.top + fieldRect.bottom) / 2;
@@ -125,6 +134,18 @@ void main() {
       lessThan(2.5),
       reason: 'hint center=$hintCenter field center=$fieldCenter',
     );
+  });
+
+  testWidgets('ALGO Amount field keeps all borders removed', (tester) async {
+    final fields = await mountFields(tester);
+    final amount = fields.last;
+    final deco = amount.decoration!;
+    expect(deco.border, InputBorder.none);
+    expect(deco.enabledBorder, InputBorder.none);
+    expect(deco.focusedBorder, InputBorder.none);
+    expect(deco.errorBorder, InputBorder.none);
+    expect(deco.focusedErrorBorder, InputBorder.none);
+    expect(deco.disabledBorder, InputBorder.none);
   });
 
   testWidgets('ALGO hides reserve rows when balance is zero', (tester) async {

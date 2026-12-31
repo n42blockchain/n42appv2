@@ -10,7 +10,6 @@ import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/mining/domain/entities/mining_entity.dart';
 import 'package:n42_wallet/features/mining/presentation/providers/mining_providers.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/features/component/enums/coin_type.dart';
 import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/features/mining_v2/provider/mining_v2_provider.dart';
@@ -34,8 +33,6 @@ class _MiningNodeDetailPageState extends ConsumerState<MiningNodeDetailPage>
   Widget build(BuildContext context) {
     final mpValue = ref.watch(miningBridgeProvider);
     final node = mpValue.fullNodeEntity;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_mining_node_key1),
       body: SafeArea(
@@ -44,21 +41,18 @@ class _MiningNodeDetailPageState extends ConsumerState<MiningNodeDetailPage>
             await mpValue.getBeaconValidator();
           },
           childWidget: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space8,
-              vertical: AppSpacing.space4,
-            ),
+            padding: EdgeInsets.all(AppSpacing.space8),
             child: node == null
                 ? _buildEmpty(context)
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _buildStatusHeader(context, mpValue, node, isDark),
-                      SizedBox(height: AppSpacing.space4),
-                      _buildTwoColumnCards(context, mpValue, node, isDark),
-                      SizedBox(height: AppSpacing.space4),
-                      _buildInfoList(context, mpValue, node, isDark),
-                      SizedBox(height: AppSpacing.space6),
+                      _buildStatusHeader(context, node),
+                      SizedBox(height: AppSpacing.space8),
+                      _buildFigures(context, mpValue, node),
+                      SizedBox(height: AppSpacing.space8),
+                      _buildInfoList(context, mpValue, node),
+                      SizedBox(height: AppSpacing.space12),
                       _buildRedemptionSection(context, mpValue),
                       SizedBox(height: AppSpacing.space16),
                     ],
@@ -69,89 +63,42 @@ class _MiningNodeDetailPageState extends ConsumerState<MiningNodeDetailPage>
     );
   }
 
-  Widget _buildStatusHeader(
-    BuildContext context,
-    MiningV2Provider mpValue,
-    FullNodeEntity node,
-    bool isDark,
-  ) {
-    final badgeColor = _statusColor(context, node.status);
+  Widget _buildStatusHeader(BuildContext context, FullNodeEntity node) {
+    final c = AppColorTokens.of(context);
     final pubKey = node.id;
     final shortKey = pubKey.length > 12
         ? '${pubKey.substring(0, 8)}...${pubKey.substring(pubKey.length - 6)}'
         : pubKey;
 
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space6),
-      decoration: _cardDecoration(context, isDark),
+    return AppCard(
+      padding: EdgeInsets.all(AppSpacing.space8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppSpacing.space4,
-                  vertical: AppSpacing.space2,
-                ),
-                decoration: BoxDecoration(
-                  color: badgeColor.withValues(alpha: 0.15),
-                  borderRadius: AppRadius.brMd,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: AppSpacing.space2,
-                      height: AppSpacing.space2,
-                      decoration: BoxDecoration(
-                        color: badgeColor,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    SizedBox(width: AppSpacing.space2),
-                    Text(
-                      _statusLabel(context, node.status),
-                      style: AppTypography.caption.copyWith(
-                        color: badgeColor,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
+              Expanded(
+                child: Text(
+                  node.name,
+                  style: AppTypography.headline.copyWith(color: c.textPrimary),
                 ),
               ),
-              const Spacer(),
-              Text(
-                node.name,
-                style: AppTypography.caption.copyWith(
-                  color: AppColorTokens.of(context).textSubtitle,
-                ),
+              AppBadge(
+                label: _statusLabel(context, node.status),
+                tone: _statusTone(node.status),
+                dot: true,
               ),
             ],
           ),
           SizedBox(height: AppSpacing.space4),
           Row(
             children: [
-              Flexible(
-                flex: 0,
-                child: Text(
-                  '${S.of(context).g_mining_node_key2}: ',
-                  style: AppTypography.caption.copyWith(
-                    color: AppColorTokens.of(context).textSubtitle,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
-                ),
-              ),
               Expanded(
                 child: Text(
-                  shortKey,
-                  style: AppTypography.caption.copyWith(
-                    color: AppColorTokens.of(context).textPrimary,
-                    fontWeight: FontWeight.w500,
+                  '${S.of(context).g_mining_node_key2}: $shortKey',
+                  style: AppTypography.footnote.copyWith(
+                    color: c.textSecondary,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               AppTapArea(
@@ -160,14 +107,7 @@ class _MiningNodeDetailPageState extends ConsumerState<MiningNodeDetailPage>
                   Clipboard.setData(ClipboardData(text: pubKey));
                   ToastUtils.show(S.of(context).copy);
                 },
-                child: Padding(
-                  padding: EdgeInsets.only(left: AppSpacing.space2),
-                  child: Icon(
-                    Icons.copy_outlined,
-                    size: AppSpacing.space8,
-                    color: AppColorTokens.of(context).brand,
-                  ),
-                ),
+                child: Icon(Icons.copy_outlined, size: 18, color: c.brand),
               ),
             ],
           ),
@@ -177,37 +117,9 @@ class _MiningNodeDetailPageState extends ConsumerState<MiningNodeDetailPage>
   }
 
   Widget _buildEmpty(BuildContext context) {
-    final subColor = AppColorTokens.of(context).textSubtitle;
-    return SizedBox(
-      height: 200.0,
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 48.0,
-              height: 48.0,
-              decoration: BoxDecoration(
-                color: subColor.withValues(alpha: 0.08),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.hub_outlined,
-                size: AppSpacing.space12,
-                color: subColor.withValues(alpha: 0.5),
-              ),
-            ),
-            SizedBox(height: AppSpacing.space4),
-            Text(
-              S.of(context).g_mining_key_47,
-              overflow: TextOverflow.ellipsis,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-              style: AppTypography.caption.copyWith(color: subColor),
-            ),
-          ],
-        ),
-      ),
+    return AppEmptyState(
+      icon: Icons.hub_outlined,
+      title: S.of(context).g_mining_key_47,
     );
   }
 }

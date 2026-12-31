@@ -1,11 +1,10 @@
-import 'package:n42_wallet/features/widgets/login_title.dart';
 import 'package:n42_wallet/core/utils/event_bus.dart';
 import 'package:n42_wallet/features/utils/regular.dart';
-import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/core/utils/toast_utils.dart';
 import 'package:n42_wallet/features/wallet/models/wallet_info.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/wallet/widgets/wallet_flow_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' hide Provider, Consumer;
 
@@ -30,8 +29,6 @@ class _BackupThreeState extends ConsumerState<BackupThree> {
   bool _submitting = false;
   String uPasswordErrorMessage = "";
   String uPasswordConfirmErrorMessage = "";
-  bool showPwd1 = true;
-  bool showPwd2 = true;
 
   @override
   void dispose() {
@@ -42,87 +39,30 @@ class _BackupThreeState extends ConsumerState<BackupThree> {
     super.dispose();
   }
 
-  Widget _buildPasswordField({
-    required TextEditingController controller,
-    required FocusNode focusNode,
-    required String hintText,
-    required String errorMessage,
-    required bool obscure,
-    required VoidCallback onToggleObscure,
-    required VoidCallback onEditingComplete,
-    TextInputAction textInputAction = TextInputAction.next,
-    EdgeInsetsGeometry? margin,
-  }) {
-    return Container(
-      constraints: BoxConstraints(minHeight: 54.0),
-      margin:
-          margin ??
-          EdgeInsets.only(top: AppSpacing.space2, bottom: AppSpacing.space4),
-      width: double.infinity,
-      child: AppTextField(
-        variant: AppTextFieldVariant.filled,
-        onEditingComplete: onEditingComplete,
-        height: 54.0,
-        controller: controller,
-        focusNode: focusNode,
-        hint: hintText,
-        keyboardType: TextInputType.visiblePassword,
-        textInputAction: textInputAction,
-        errorMessage: errorMessage,
-        hintStyle: AppTypography.body.copyWith(
-          color: AppColorTokens.resolve(
-            context,
-            AppThemeKeys.hintTextColor.name,
-          ),
-        ),
-        obscure: obscure,
-        actions: [
-          AppFieldAction(
-            child: Semantics(
-              button: true,
-              label: obscure
-                  ? S.of(context).g_a11y_show_password
-                  : S.of(context).g_a11y_hide_password,
-              child: Container(
-                width: AppSpacing.space12,
-                height: AppSpacing.space12,
-                alignment: Alignment.center,
-                child: Image.asset(
-                  'assets/login/${obscure ? "icon_denglu_yincang" : "icon_denglu_xianshi"}.png',
-                  width: AppSpacing.space8,
-                  color: AppColorTokens.of(context).brand,
-                ),
-              ),
-            ),
-            onTap: onToggleObscure,
-          ),
-        ],
-      ),
-    );
-  }
-
   Future<void> _onSubmit() async {
     if (_submitting) return;
     final password = _uPasswordController.text.trim();
     final rPassword = _uPasswordConfirmController.text.trim();
     if (password.isEmpty) {
-      uPasswordErrorMessage = S.of(context).g_key_21;
+      setState(() => uPasswordErrorMessage = S.of(context).g_key_21);
       ToastUtils.show(uPasswordErrorMessage);
       return;
     }
     if (!Regular().isPassword(password)) {
-      uPasswordErrorMessage = S.of(context).rest_Choose_password;
+      setState(
+        () => uPasswordErrorMessage = S.of(context).rest_Choose_password,
+      );
       ToastUtils.show(uPasswordErrorMessage);
       return;
     }
     setState(() => uPasswordErrorMessage = "");
     if (rPassword.isEmpty) {
-      uPasswordConfirmErrorMessage = S.of(context).g_key_21;
+      setState(() => uPasswordConfirmErrorMessage = S.of(context).g_key_21);
       ToastUtils.show(uPasswordConfirmErrorMessage);
       return;
     }
     if (password != rPassword) {
-      uPasswordConfirmErrorMessage = S.of(context).g_key_25;
+      setState(() => uPasswordConfirmErrorMessage = S.of(context).g_key_25);
       ToastUtils.show(uPasswordConfirmErrorMessage);
       return;
     }
@@ -154,83 +94,44 @@ class _BackupThreeState extends ConsumerState<BackupThree> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBarWidget(text: S.of(context).g_key_wallet_c37),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.all(AppSpacing.space8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    LoginTitle(
-                      title: S.of(context).login_password,
-                      color: AppColorTokens.of(context).textSecondary,
-                      must: true,
-                    ),
-                    _buildPasswordField(
-                      controller: _uPasswordController,
-                      focusNode: _uPasswordFocusNode,
-                      hintText: S.of(context).rest_Choose_password,
-                      errorMessage: uPasswordErrorMessage,
-                      obscure: showPwd1,
-                      onToggleObscure: () =>
-                          setState(() => showPwd1 = !showPwd1),
-                      onEditingComplete: () =>
-                          FocusScope.of(context)
-                              .requestFocus(_uPasswordConfirmFocusNode),
-                    ),
-                    LoginTitle(
-                      title: S.of(context).rest_Confirm_password,
-                      color: AppColorTokens.of(context).textSecondary,
-                      must: true,
-                    ),
-                    _buildPasswordField(
-                      controller: _uPasswordConfirmController,
-                      focusNode: _uPasswordConfirmFocusNode,
-                      hintText: S.of(context).repeatPassword,
-                      errorMessage: uPasswordConfirmErrorMessage,
-                      obscure: showPwd2,
-                      textInputAction: TextInputAction.done,
-                      onToggleObscure: () =>
-                          setState(() => showPwd2 = !showPwd2),
-                      onEditingComplete: () => FocusScope.of(context).unfocus(),
-                      margin: EdgeInsets.only(top: AppSpacing.space2),
-                    ),
-                    // Room for the bottom bar: 48pt button + padding.
-                    SizedBox(
-                      height: kMinInteractiveDimension + AppSpacing.space8 * 2,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: Column(
-                children: [
-                  const Divider(height: 1, indent: 0, endIndent: 0),
-                  // No fixed height: a 148px box clamped the button to
-                  // 42pt (32pt at 320pt width).
-                  Container(
-                    padding: EdgeInsets.all(AppSpacing.space8),
-                    width: double.infinity,
-                    child: AppButton(
-                      label: S.of(context).g_key_115,
-                      onPressed: _onSubmit,
-                      loading: _submitting,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+    final s = S.of(context);
+    return WalletFlowPage(
+      appBar: AppBarWidget(text: s.g_key_wallet_c38),
+      title: s.g_key_wallet_c37,
+      actions: [
+        AppButton(
+          label: s.g_key_115,
+          onPressed: _onSubmit,
+          loading: _submitting,
         ),
-      ),
+      ],
+      children: [
+        WalletFormField(
+          label: s.login_password,
+          required: true,
+          secret: true,
+          controller: _uPasswordController,
+          focusNode: _uPasswordFocusNode,
+          hint: s.rest_Choose_password,
+          error: uPasswordErrorMessage,
+          keyboardType: TextInputType.visiblePassword,
+          textInputAction: TextInputAction.next,
+          onEditingComplete: _uPasswordConfirmFocusNode.requestFocus,
+        ),
+        SizedBox(height: AppSpacing.space6),
+        WalletFormField(
+          label: s.rest_Confirm_password,
+          required: true,
+          secret: true,
+          controller: _uPasswordConfirmController,
+          focusNode: _uPasswordConfirmFocusNode,
+          hint: s.repeatPassword,
+          error: uPasswordConfirmErrorMessage,
+          keyboardType: TextInputType.visiblePassword,
+          textInputAction: TextInputAction.done,
+          onEditingComplete: () => FocusScope.of(context).unfocus(),
+        ),
+      ],
     );
   }
 }

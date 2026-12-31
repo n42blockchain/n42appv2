@@ -33,7 +33,7 @@ class EnsDomainCard extends StatelessWidget {
           SizedBox(height: AppSpacing.space4),
           Text(
             ownedEns.name,
-            style: AppTypography.title.copyWith(
+            style: AppTypography.titleLg.copyWith(
               fontWeight: FontWeight.w600,
               color: AppColorTokens.of(context).textPrimary,
             ),
@@ -49,8 +49,8 @@ class EnsDomainCard extends StatelessWidget {
           if (!isExpired)
             Text(
               '${ownedEns.daysUntilExpiry} ${S.of(context).g_key_ens_days_left}',
-              style: AppTypography.caption.copyWith(
-                color: AppColorTokens.of(context).textSubtitle,
+              style: AppTypography.footnote.copyWith(
+                color: AppColorTokens.of(context).textSecondary,
               ),
             ),
         ],
@@ -73,13 +73,13 @@ class _EnsAvatar extends StatelessWidget {
     );
     if (ownedEns.avatar == null) return defaultAvatar;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(20.0),
+      borderRadius: BorderRadius.circular(32),
       child: Image.network(
         ownedEns.avatar!,
-        width: 40.0,
-        height: 40.0,
+        width: 64.0,
+        height: 64.0,
         // Decode at display width, not full source resolution.
-        cacheWidth: (40.0 * MediaQuery.devicePixelRatioOf(context)).round(),
+        cacheWidth: (64.0 * MediaQuery.devicePixelRatioOf(context)).round(),
         fit: BoxFit.cover,
         errorBuilder: (_, _, _) => defaultAvatar,
       ),
@@ -96,18 +96,18 @@ class _DefaultAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 40.0,
-      height: 40.0,
+      width: 64.0,
+      height: 64.0,
       decoration: BoxDecoration(
         color: domainChain.color.withAlpha(30),
-        borderRadius: BorderRadius.circular(20.0),
+        borderRadius: BorderRadius.circular(32),
       ),
       child: Center(
         child: Text(
           ownedEns.name.substring(0, 1).toUpperCase(),
           style: AppTypography.title.copyWith(
             fontWeight: FontWeight.w600,
-            color: domainChain.color,
+            color: AppColorTokens.of(context).textOnTintOf(domainChain.color),
           ),
         ),
       ),
@@ -159,7 +159,7 @@ class _ChainBadgeRow extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: AppTypography.captionSm.copyWith(
+        style: AppTypography.caption.copyWith(
           color: AppColorTokens.of(context).textOnTintOf(color),
           fontWeight: FontWeight.w600,
         ),
@@ -181,7 +181,7 @@ class _ExpiryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final subtitleColor = AppColorTokens.of(context).textSubtitle;
+    final subtitleColor = AppColorTokens.of(context).textSecondary;
 
     IconData icon;
     Color color;
@@ -206,9 +206,14 @@ class _ExpiryRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(icon, size: 10.0, color: color),
+        Icon(icon, size: 16, color: color),
         SizedBox(width: AppSpacing.space2),
-        Text(label, style: AppTypography.caption.copyWith(color: color)),
+        Text(
+          label,
+          style: AppTypography.footnote.copyWith(
+            color: AppColorTokens.of(context).textPrimary,
+          ),
+        ),
       ],
     );
   }

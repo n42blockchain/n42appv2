@@ -2139,10 +2139,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "பாதுகாப்பாக இல்லாத எந்த அஞ்சல் பெட்டி, நோட்பேட், நெட்வொர்க் டிஸ்க் அல்லது அரட்டை மென்பொருளிலும் சேமிக்க வேண்டாம்.",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "நெட்வொர்க் டிரான்ஸ்மிஷனைப் பயன்படுத்தவும்",
+      "இதை நெட்வொர்க் வழியாக அனுப்ப வேண்டாம்",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "நெட்வொர்க் கருவிகள் மூலம் அதை அனுப்புவதை உறுதி செய்யவும், ஹேக்கர்கள் அதைப் பெற்றவுடன், அது ஈடுசெய்ய முடியாத பொருளாதார இழப்பை ஏற்படுத்தும்.",
+      "நெட்வொர்க் கருவிகள் மூலம் இதை ஒருபோதும் அனுப்ப வேண்டாம். ஹேக்கர்களுக்குக் கிடைத்தால் இழப்பை மீட்க முடியாது.",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage(
       "சேமிக்க கருவிகளைப் பயன்படுத்தவும்",
@@ -2230,13 +2230,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "புதிய சாதனத்தை இணைக்கவும்",
     ),
     "g_key_hw_connect_new_keystone": MessageLookupByLibrary.simpleMessage(
-      "கீஸ்டோனுடன் காற்று இடைவெளி (QR)",
+      "Keystone ஐ இணைக்கவும் (QR)",
     ),
     "g_key_hw_connect_new_ledger": MessageLookupByLibrary.simpleMessage(
-      "லெட்ஜரை இணைக்கவும் (புளூடூத்)",
+      "Ledger ஐ இணைக்கவும் (Bluetooth)",
     ),
     "g_key_hw_connect_new_trezor": MessageLookupByLibrary.simpleMessage(
-      "ட்ரெஸரை இணைக்கவும் (USB)",
+      "Trezor ஐ இணைக்கவும் (USB)",
     ),
     "g_key_hw_connected": MessageLookupByLibrary.simpleMessage(
       "இணைக்கப்பட்டது",
@@ -2252,7 +2252,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_hw_go_back": MessageLookupByLibrary.simpleMessage("திரும்பி செல்"),
     "g_key_hw_import_failed": m24,
     "g_key_hw_keystone_connect_title": MessageLookupByLibrary.simpleMessage(
-      "கீஸ்டோனை இணைக்கவும்",
+      "Keystone ஐ இணைக்கவும்",
     ),
     "g_key_hw_keystone_scan_request_hint": MessageLookupByLibrary.simpleMessage(
       "பரிவர்த்தனையில் கையொப்பமிட உங்கள் கீஸ்டோன் சாதனம் மூலம் இந்த QR குறியீட்டை ஸ்கேன் செய்யவும்",
@@ -2263,7 +2263,7 @@ class MessageLookup extends MessageLookupByLibrary {
         ),
     "g_key_hw_keystone_scan_response_title":
         MessageLookupByLibrary.simpleMessage(
-          "கீஸ்டோன் கையொப்பத்தை ஸ்கேன் செய்யவும்",
+          "Keystone கையொப்பத்தை ஸ்கேன் செய்யவும்",
         ),
     "g_key_hw_keystone_scan_xpub_hint": MessageLookupByLibrary.simpleMessage(
       "கணக்குகளை இறக்குமதி செய்ய உங்கள் கீஸ்டோன் சாதனத்திலிருந்து QR குறியீட்டை ஸ்கேன் செய்யவும்",
@@ -2390,6 +2390,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "செயல்பாட்டில் உள்ள பணப்பை இல்லை",
+    ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "பிளாக்செயினுக்கு வெளியே உள்ள புள்ளிகள்",
     ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage(
       "அழைப்புகள்",

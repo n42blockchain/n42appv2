@@ -255,9 +255,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Search for a coin'), findsOneWidget);
-      expect(find.byIcon(Icons.search), findsOneWidget);
-      expect(find.byIcon(Icons.search_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.search), findsNWidgets(2));
 
       await tester.tap(find.text(S.current.g_market_watchlist));
       await tester.pumpAndSettle();
@@ -345,7 +343,8 @@ void main() {
     expect(find.text(r'$67,890.12'), findsOneWidget);
     expect(find.text('-1.25%'), findsOneWidget);
     expect(find.byIcon(Icons.star_outline_rounded), findsOneWidget);
-    expect(find.text('🤑'), findsOneWidget);
+    expect(find.text('78'), findsOneWidget);
+    expect(find.text('Extreme Greed'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -495,5 +494,21 @@ void main() {
     expect(attempts, 2);
     expect(find.text('Solana'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an unknown price or change is a dash, not zero', (tester) async {
+    await tester.pumpWidget(
+      _marketAppWithTrendingLoader(
+        () async => const [
+          {'id': 'newcoin', 'symbol': 'new', 'name': 'New coin', 'data': {}},
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text('New coin'), findsOneWidget);
+    expect(find.text('+0.00%'), findsNothing);
+    expect(find.text('—'), findsNWidgets(2));
   });
 }

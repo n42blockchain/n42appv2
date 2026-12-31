@@ -1,3 +1,4 @@
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:n42_wallet/core/security/address_similarity.dart';
 
 import 'dart:async';
@@ -37,7 +38,6 @@ import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dar
 import 'package:n42_wallet/features/wallet/utils/decimal_amount.dart';
 import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
 import 'package:n42_wallet/generated/l10n.dart';
-import 'package:n42_wallet/core/design_system/design_system.dart';
 
 bool shouldBlockGasEstimateForAmountError({
   required String amountErrorMessage,
@@ -257,7 +257,7 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
   }
 
   Future<dynamic> estimateGasEthLocal({
-    bool checkAddress = true,
+    String? resolvedRecipient,
     String? amountOverride,
     bool dismissKeyboard = true,
   }) async {
@@ -269,9 +269,12 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
       return;
     }
     try {
-      String? toAddr;
-      if (checkAddress) {
-        // Max supplies its own zero-value estimate. An invalid value already
+      final address = toTextEditingController.text.trim();
+      final amount = valueTextEditingController.text;
+      final note = noteTextEditingController.text.trim();
+      String? toAddr = resolvedRecipient;
+      if (toAddr == null) {
+        // Max supplies its own estimate. An invalid value already
         // present in the input must not prevent it from calculating and
         // replacing that value with the transferable maximum.
         if (shouldBlockGasEstimateForAmountError(
@@ -280,13 +283,11 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
         )) {
           return;
         }
-        toAddr = await toAddressCheck(toTextEditingController.text.trim());
+        toAddr = await toAddressCheck(address);
         if (toAddr == null) return;
-      } else {
-        toAddr = toTextEditingController.text.trim();
       }
       if (toErrorMessage != '') return;
-      final price = amountOverride ?? valueTextEditingController.text;
+      final price = amountOverride ?? amount;
       if (price.isEmpty) return;
 
       final gaslimit = BigInt.from(
@@ -299,16 +300,27 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
         price: price,
         gasPrice: gasPrice,
         gaslimit: gaslimit,
+        data: isN42Native && note.isNotEmpty
+            ? bytesToHex(utf8.encode(note), include0x: true)
+            : '',
       );
 
-      if (!mounted) return false;
+      if (!mounted ||
+          address != toTextEditingController.text.trim() ||
+          amount != valueTextEditingController.text ||
+          note != noteTextEditingController.text.trim()) {
+        return false;
+      }
       if (ethMessage.error == false) {
         gas = ethMessage.data;
         if (_coinType == CoinType.BOBA.name || _coinType == CoinType.OP.name) {
           gas = gas * BigInt.from(3) ~/ BigInt.from(2);
         }
-        if (_blockchainType == BlockchainType.Ethereum.name && !_isContract) {
-          final note = noteTextEditingController.text.trim();
+        if (isN42Native) {
+          gas = n42TransferGasLimit(gas);
+          gasEstimate = gasEstimate?.withGasLimit(gas);
+        } else if (_blockchainType == BlockchainType.Ethereum.name &&
+            !_isContract) {
           if (note.isNotEmpty) {
             final noteHex = bytesToHex(utf8.encode(note));
             gas = gas + BigInt.from(noteHex.length * 8);
@@ -335,7 +347,7 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
   }
 
   /// 使用 Decimal 精确校验金额，避免浮点精度问题。
-  void amountCheck({String value = ''}) {
+  void amountCheck({String value = '', bool includeFee = true}) {
     if (value.isEmpty) value = valueTextEditingController.text;
     final int decimals = _decimals;
     final int minValue = decimals == 0 ? 1 : 0;
@@ -377,7 +389,7 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
     final isRipple = _blockchainType == BlockchainType.Ripple.name;
     // Ripple keeps a 10-unit reserve; the fee applies to everything except contract calls.
     final reserve = isRipple ? ethToWeiString('10', decimals) : BigInt.zero;
-    final chargesFee = isRipple || !_isContract;
+    final chargesFee = includeFee && (isRipple || !_isContract);
     final required =
         valueBi + (chargesFee ? totalGasPrice : BigInt.zero) + reserve;
     if (required > coinModel.balance) {
@@ -423,6 +435,8 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
     return legacy == null ? null : (legacy.gasPrice, legacy.gasPrice);
   }
 
+  bool get isN42Native => _coinType == CoinType.N.name && !_isContract;
+
   Future<void> maxTag() async {
     if (gasLimitLoad == Load.loading) return;
     _maxAmountText = null;
@@ -435,15 +449,15 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
       estimateGasEthLocal(amountOverride: maxAmount);
     } else if (_blockchainType == BlockchainType.Ethereum.name ||
         _blockchainType == BlockchainType.Tron.name) {
-      // 估算 MAX 的 gas 时不能先把余额全作为 value 发送给 RPC；部分节点会
-      // 在 estimateGas 阶段就做余额检查，从而返回 insufficient funds，导致
-      // 后续永远算不出 balance-fee。普通转账的 gas 与 value 无关，使用 0
-      // 作为估算值即可，最终发送仍使用下方精确的 balance-fee。
+      // Avoid probing with the full balance. On N42 only a nonzero value
+      // triggers the account creation charge for a fresh recipient.
       // Keep the amount field focused. A delayed Max calculation must not
       // overwrite text the user entered while the gas RPC request was pending.
       final amountBeforeEstimate = valueTextEditingController.text;
       final rOK = await estimateGasEthLocal(
-        amountOverride: '0',
+        amountOverride: isN42Native
+            ? bigIntToDecimalString(BigInt.one, _decimals)
+            : '0',
         dismissKeyboard: false,
       );
       if (rOK == true) {
@@ -485,9 +499,11 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
       ToastUtils.show('loading');
       return;
     }
-    if (amountErrorMessage != '') return;
+    if (!isN42Native && amountErrorMessage != '') return;
     closeKeyboard();
-    amountCheck();
+    // A previous recipient's account creation fee may no longer apply.
+    // Check the exact fee after the fresh estimate, before confirmation.
+    amountCheck(includeFee: !isN42Native);
     if (amountErrorMessage != '') return;
 
     setState(() => load = Load.loading);
@@ -521,16 +537,27 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
         recent.map((entry) => entry.address),
       );
       if (similar != null) {
-        final proceed = await AppDialog.show(
-          context,
-          title: S.of(context).g_ui3_similar_address_title,
-          message:
+        final proceed = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(S.of(context).g_ui3_similar_address_title),
+            content: Text(
               '${S.of(context).g_ui3_similar_address_body}\n\n'
               '${S.of(context).g_wallet_receiver_address}: $toAddr\n\n'
               '${S.of(context).g_key_coin_search_recent}: $similar\n\n'
               '${S.of(context).g_ui3_similar_address_note}',
-          cancelText: S.of(context).g_key_79,
-          confirmText: S.of(context).g_key_batch_continue,
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(S.of(context).g_key_79),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: Text(S.of(context).g_key_batch_continue),
+              ),
+            ],
+          ),
         );
         if (!mounted) return;
         if (proceed != true || !unchanged())
@@ -538,7 +565,10 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
       }
     }
 
-    final estimated = await estimateGasEthLocal(checkAddress: false);
+    final start = LocalAnalytics.instance.capture();
+    final estimate = start(ProductMetric.feeEstimate);
+    final estimated = await estimateGasEthLocal(resolvedRecipient: toAddr);
+    estimate(estimated == true ? ProductResult.success : ProductResult.failed);
     if (!mounted) return;
     if (estimated != true || !unchanged()) {
       return setState(() => load = Load.finish);
@@ -562,12 +592,14 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
     final chainUnit = (chainModel?.coin['unit'] ?? coinModel.coin['unit'])
         .toString()
         .toUpperCase();
+    final review = start(ProductMetric.transferReview);
     final check = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
         builder: (_) => buildWalletBaseSend(trModel, chainUnit),
       ),
     );
+    review(check == true ? ProductResult.success : ProductResult.cancelled);
     if (!mounted) return;
     if (check == true && unchanged()) {
       await signTx(trModel);
@@ -604,6 +636,17 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
 
   bool _signing = false;
   String? _preparedHash;
+  CompleteMetric? _finishTransfer;
+
+  void beginTransferMeasurement() {
+    _finishTransfer = LocalAnalytics.instance.start(ProductMetric.transfer);
+  }
+
+  void closeTransferMeasurement() {
+    _finishTransfer?.call(
+      _signing ? ProductResult.unknown : ProductResult.cancelled,
+    );
+  }
 
   Future<int> persistPreparedTransaction(TransationRecordModel record) =>
       AppDatabase().insertTransationRecord(record);
@@ -674,6 +717,13 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
         ),
       );
 
+      _finishTransfer?.call(
+        result.success && (result.txHash?.isNotEmpty ?? false)
+            ? ProductResult.success
+            : result.definitelyNotSubmitted || result.definitelyRejected
+            ? ProductResult.failed
+            : ProductResult.unknown,
+      );
       if (result.success || (_preparedHash != null && result.txHash != null)) {
         trModel.txHash = result.txHash ?? '';
         if (trModel.trId == 0) {
@@ -700,6 +750,7 @@ mixin SendLogicMixin<T extends StatefulWidget> on State<T> {
         ToastUtils.show(errorMessage);
       }
     } catch (e) {
+      _finishTransfer?.call(ProductResult.unknown);
       errorMessage = e.toString();
       if (mounted) ToastUtils.show(e.toString());
     } finally {
@@ -729,6 +780,7 @@ Future<MessageModel> _callGasEstimateApi({
   required String price,
   required BigInt gasPrice,
   required BigInt gaslimit,
+  required String data,
 }) async {
   final coinType = coinModel.config.coinType;
   const noLatestChains = {'OKT', 'MTR', 'METIS', 'VIC', 'BOBA', 'OP', 'GO'};
@@ -766,6 +818,7 @@ Future<MessageModel> _callGasEstimateApi({
     gaslimit,
     contract: contract,
     isTest: coinModel.isTest,
+    data: data,
     addLatest: !noLatestChains.contains(coinType),
   );
 }

@@ -4,6 +4,10 @@ pragma solidity ^0.8.24;
 import "../src/N42LoyaltyPoints.sol";
 
 contract LoyaltyCaller {
+    function redeem(N42LoyaltyPoints points, address account, bytes32 requestId) external {
+        points.spendFor(account, 10, keccak256("AI_PREVIEW"), requestId);
+    }
+
     function checkIn(N42LoyaltyPoints points, address account, bytes32 requestId) external {
         points.checkInFor(account, requestId);
     }
@@ -63,6 +67,23 @@ contract N42LoyaltyPointsTest {
         N42LoyaltyPoints.Account memory account = points.accountOf(USER);
         require(account.available == 30, "available");
         require(account.totalSpent == 20, "spent");
+    }
+
+    function testPreviewRedemptionIsSingleUseAndRevocable() public {
+        LoyaltyCaller caller = new LoyaltyCaller();
+        points.awardFor(USER, 50, keccak256("BONUS"), keccak256("award"));
+        points.setOperator(address(caller), true);
+        bytes32 request = keccak256("preview");
+        caller.redeem(points, USER, request);
+        try caller.redeem(points, USER, request) {
+            revert("duplicate redemption accepted");
+        } catch {}
+        points.setOperator(address(caller), false);
+        try caller.redeem(points, USER, keccak256("second")) {
+            revert("revoked operator accepted");
+        } catch {}
+        N42LoyaltyPoints.Account memory account = points.accountOf(USER);
+        require(account.available == 40 && account.totalSpent == 10, "incorrect redemption");
     }
 
     function testNonOperatorCannotAward() public {

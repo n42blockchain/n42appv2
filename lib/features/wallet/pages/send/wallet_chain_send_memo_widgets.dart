@@ -4,206 +4,32 @@ part of 'wallet_chain_send_memo.dart';
 ///
 /// Depends on [_MemoSendLogicMixin] for all shared state and business methods.
 mixin _MemoSendWidgetsMixin on _MemoSendLogicMixin {
-  Widget buildForm() {
-    return Column(
-      children: [
-        RecentAddressBar(
-          coinType: widget.coinModel.config.coinType,
-          onSelected: (addr) {
-            toCtrl.text = addr;
-            toAddressCheck(addr);
-          },
-        ),
-        buildToField(),
-        buildAmountField(),
-        buildMemoField(),
-        buildFeeRow(),
-        buildErrorMessage(),
-        const SizedBox(height: 100),
-      ],
-    );
-  }
-
-  Widget buildToField() {
-    return Container(
-      margin: EdgeInsets.all(AppSpacing.space8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            S.of(context).g_wallet_receiver_address,
-            style: AppTypography.body.copyWith(
-              color: AppColorTokens.of(context).textPrimary,
-            ),
-          ),
-          SizedBox(height: AppSpacing.space4),
-          AppTextField(
-            variant: AppTextFieldVariant.standard,
-            controller: toCtrl,
-            focusNode: toNode,
-            hint: S.of(context).g_key_155,
-            onEditingComplete: () {
-              FocusScope.of(context).requestFocus(valueNode);
-              toAddressCheck(toCtrl.text.trim());
-            },
-            maxLines: 3,
-            hintStyle: AppTypography.body.copyWith(
-              color: AppColorTokens.of(context).textTertiary,
-            ),
-            minHeight: 96.0,
-            errorMessage: toError,
-            // Icon-only field action: the tooltip doubles as its spoken label.
-            actions: [
-              SendFormActions.addressBook(
-                context: context,
-                onTap: showAddressPicker,
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget buildAmountField() {
-    final unit = (widget.coinModel.coin['unit'] as String? ?? '').toUpperCase();
-    return SendAmountField(
-      coinModel: widget.coinModel,
-      controller: valueCtrl,
-      focusNode: valueNode,
-      nextFocusNode: toNode,
-      amountErrorMessage: amountError,
-      balanceAmountText: '${widget.coinModel.balanceStringAll()} $unit',
-      onChanged: (v) => amountCheck(value: v),
-      onEditingComplete: () => amountCheck(),
-      onMaxTap: maxTag,
-    );
-  }
-
-  Widget buildMemoField() {
-    return Container(
-      margin: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space2,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            S.of(context).g_key_send_memo_label,
-            style: AppTypography.body.copyWith(
-              color: AppColorTokens.of(context).textPrimary,
-            ),
-          ),
-          SizedBox(height: AppSpacing.space4),
-          AppTextField(
-            variant: AppTextFieldVariant.standard,
-            controller: memoCtrl,
-            focusNode: memoNode,
-            hint: S.of(context).g_key_send_memo_hint,
-            onEditingComplete: () => FocusScope.of(context).unfocus(),
-            maxLines: 2,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget buildFeeRow() {
-    final coinType = widget.coinModel.config.coinType;
-    final isContract = widget.coinModel.config.isContract;
-    final int decimals = isContract
-        ? (chainModel?.coin['decimals'] as int? ?? 0)
-        : (widget.coinModel.coin['decimals'] as int? ?? 0);
-    final feeText =
+  Widget costCard() {
+    final unknown =
         (_isStellarNative && _currentStellarFunds == null) ||
-            (_isCardanoNative && _currentCardanoPlan == null) ||
-            (_isEgldNative && _currentEgldQuote == null) ||
-            (_isNearNative && !_hasNearQuote)
-        ? '—'
-        : '${toEther(totalGasPrice.toString(), decimals)} $coinType';
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (isContract)
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space8,
-              vertical: AppSpacing.space2,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Flexible(
-                  child: Text(
-                    S.of(context).g_key_29,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.body.copyWith(
-                      color: AppColorTokens.of(context).textSubtitle,
-                    ),
-                  ),
-                ),
-                Text(
-                  '${chainModel?.balanceDoubleAll() ?? 0} '
-                  '${(chainModel?.coin['unit'] ?? '').toString().toUpperCase()}',
-                  style: AppTypography.body.copyWith(
-                    color: AppColorTokens.of(context).brandFill,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        NonEvmFeeCompact(feeText: feeText, onTap: null),
-        if (_isStellarNative && _currentStellarFunds == null)
-          AppButton(
+        (_isCardanoNative && _currentCardanoPlan == null) ||
+        (_isEgldNative && _currentEgldQuote == null) ||
+        (_isNearNative && !_hasNearQuote);
+    return SendCostCard(
+      coinModel: widget.coinModel,
+      chainModel: chainModel,
+      fee: NonEvmFeeCompact(
+        feeText: unknown
+            ? '—'
+            : sendFeeText(widget.coinModel, chainModel, totalGasPrice),
+        fiatText: unknown
+            ? null
+            : sendFeeFiat(widget.coinModel, chainModel, totalGasPrice),
+      ),
+      rows: [
+        if (_isStellarNative)
+          TextButton.icon(
             key: const ValueKey('stellar-refresh-quote'),
-            variant: AppButtonVariant.text,
-            expand: false,
             onPressed: load == Load.loading ? null : loadBalance,
-            icon: Icons.refresh,
-            label: S.of(context).g_key_bridge_refresh,
+            icon: const Icon(Icons.refresh),
+            label: Text(S.of(context).g_key_bridge_refresh),
           ),
       ],
-    );
-  }
-
-  Widget buildErrorMessage() {
-    // On XLM the dedicated quote Refresh button already covers balance +
-    // quote reload when the quote is missing; avoid a duplicate Retry here.
-    return SendErrorWidget(
-      message: errorMessage,
-      onRetry: _isStellarNative && _currentStellarFunds == null
-          ? null
-          : () async {
-              if (mounted) setState(() => errorMessage = '');
-              await initData();
-            },
-    );
-  }
-
-  Widget buildSendButton() {
-    final isLoading = load == Load.loading;
-    return Positioned(
-      left: 0,
-      right: 0,
-      bottom: 0,
-      child: Column(
-        children: [
-          const Divider(height: 1, indent: 0, endIndent: 0),
-          Container(
-            padding: EdgeInsets.all(AppSpacing.space8),
-            // Grows past the design height so the 44pt button is never clipped.
-            constraints: BoxConstraints(minHeight: 74.0),
-            color: AppColorTokens.of(context).bgBase,
-            child: AppButton(
-              label: S.of(context).g_key_48,
-              onPressed: () => sendTransaction(),
-              loading: isLoading,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

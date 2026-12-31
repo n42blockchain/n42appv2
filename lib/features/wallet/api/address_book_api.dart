@@ -1,3 +1,4 @@
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:n42_wallet/features/sqlite/app_database.dart';
 import 'package:n42_wallet/features/wallet/models/address_book_model.dart';
 import 'package:sqflite/sqflite.dart';
@@ -26,7 +27,15 @@ class AddressBookApi {
   }
 
   ///保存数据
-  Future<int> saveAddressBookItem(AddressBookModel info) async {
+  Future<int> saveAddressBookItem(AddressBookModel info) =>
+      LocalAnalytics.instance.measure(
+        ProductMetric.addressBook,
+        () => _measuredSaveAddressBookItem(info),
+        outcome: (rows) =>
+            rows > 0 ? ProductResult.success : ProductResult.failed,
+      );
+
+  Future<int> _measuredSaveAddressBookItem(AddressBookModel info) async {
     Database db = await _database();
     var raw = await db.insert("AddressBook", {
       ...info.toJson(),
@@ -51,7 +60,15 @@ class AddressBookApi {
   }
 
   ///更新数据
-  Future<int> updateAddressBookItem(AddressBookModel info) async {
+  Future<int> updateAddressBookItem(AddressBookModel info) =>
+      LocalAnalytics.instance.measure(
+        ProductMetric.addressBook,
+        () => _measuredUpdateAddressBookItem(info),
+        outcome: (rows) =>
+            rows > 0 ? ProductResult.success : ProductResult.failed,
+      );
+
+  Future<int> _measuredUpdateAddressBookItem(AddressBookModel info) async {
     final db = await _database();
     var raw = await db.update(
       "AddressBook",
@@ -64,7 +81,15 @@ class AddressBookApi {
   }
 
   ///删除数据
-  Future<int> deleteAddressBookItem(AddressBookModel info) async {
+  Future<int> deleteAddressBookItem(AddressBookModel info) =>
+      LocalAnalytics.instance.measure(
+        ProductMetric.addressBook,
+        () => _measuredDeleteAddressBookItem(info),
+        outcome: (rows) =>
+            rows > 0 ? ProductResult.success : ProductResult.failed,
+      );
+
+  Future<int> _measuredDeleteAddressBookItem(AddressBookModel info) async {
     final db = await _database();
     var raw = await db.delete(
       "AddressBook",

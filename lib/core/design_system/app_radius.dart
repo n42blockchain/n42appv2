@@ -6,9 +6,9 @@ import 'package:flutter/widgets.dart';
 abstract final class AppRadius {
   static double get sm => 4; // ≈4dp 标签、徽章、小输入
   static double get md => 8; // ≈8dp 二级卡片、图片
-  static double get lg => 12; // ≈12dp 弹窗内卡片
-  static double get xl => 16; // ≈16dp 主卡片 / 按钮（标准）
-  static double get sheet => 20; // ≈20dp BottomSheet / Dialog 顶部
+  static double get lg => 14; // ≈14dp 按钮 / 输入框 / 弹窗内卡片
+  static double get xl => 20; // ≈20dp 主卡片（标准）
+  static double get sheet => 28; // ≈28dp BottomSheet / Dialog 顶部
   static const double pill = 999; // 胶囊按钮、头像角标
 
   static BorderRadius get brSm => BorderRadius.circular(sm);

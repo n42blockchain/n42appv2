@@ -18,10 +18,15 @@ class LendingPage extends StatefulWidget {
   final int chainId;
   final String walletAddress;
 
+  /// Test seam; production uses [AaveService.getReserves].
+  final Future<List<AaveReserve>> Function(int chainId, {bool throwOnError})
+  reservesLoader;
+
   const LendingPage({
     super.key,
     required this.chainId,
     required this.walletAddress,
+    this.reservesLoader = AaveService.getReserves,
   });
 
   @override
@@ -33,6 +38,7 @@ class _LendingPageState extends State<LendingPage>
   late TabController _tabController;
   List<AaveReserve> _reserves = [];
   bool _loading = true;
+  bool _failed = false;
 
   @override
   void initState() {
@@ -48,14 +54,24 @@ class _LendingPageState extends State<LendingPage>
   }
 
   Future<void> _loadReserves() async {
-    setState(() => _loading = true);
-    final reserves = await AaveService.getReserves(widget.chainId);
-    if (mounted) {
-      setState(() {
-        _reserves = reserves;
-        _loading = false;
-      });
+    // A refresh keeps the current rows on screen until the new ones arrive.
+    if (_reserves.isEmpty) setState(() => _loading = true);
+    var reserves = _reserves;
+    var failed = false;
+    try {
+      reserves = await widget.reservesLoader(
+        widget.chainId,
+        throwOnError: AaveService.isAvailable(widget.chainId),
+      );
+    } catch (_) {
+      failed = true;
     }
+    if (!mounted) return;
+    setState(() {
+      _reserves = reserves;
+      _failed = failed;
+      _loading = false;
+    });
   }
 
   @override
@@ -74,6 +90,7 @@ class _LendingPageState extends State<LendingPage>
         bottom: TabBar(
           controller: _tabController,
           indicatorColor: AppColorTokens.of(context).brand,
+          dividerColor: Colors.transparent,
           labelColor: AppColorTokens.of(context).textPrimary,
           unselectedLabelColor: AppColorTokens.of(context).textSubtitle,
           tabs: [
@@ -84,7 +101,7 @@ class _LendingPageState extends State<LendingPage>
       ),
       backgroundColor: AppColorTokens.of(context).bgBase,
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? _buildSkeleton()
           : TabBarView(
               controller: _tabController,
               children: [
@@ -96,6 +113,19 @@ class _LendingPageState extends State<LendingPage>
   }
 
   Widget _buildMarketList({required bool isSupply}) {
+    if (_reserves.isEmpty && _failed) {
+      return AppEmptyState(
+        icon: Icons.cloud_off_outlined,
+        title: S.of(context).g_key_5,
+        message: S.of(context).g_iap_check_network,
+        action: AppButton(
+          label: S.of(context).g_key_retry,
+          expand: false,
+          onPressed: _loadReserves,
+        ),
+      );
+    }
+
     if (_reserves.isEmpty) {
       return AppEmptyState(
         icon: Icons.info_outline,
@@ -108,7 +138,8 @@ class _LendingPageState extends State<LendingPage>
     return RefreshIndicator(
       onRefresh: _loadReserves,
       child: ListView.builder(
-        padding: EdgeInsets.all(AppSpacing.space4),
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
         itemCount: _reserves.length,
         itemBuilder: (context, index) {
           final reserve = _reserves[index];
@@ -119,83 +150,106 @@ class _LendingPageState extends State<LendingPage>
   }
 
   Widget _buildReserveCard(AaveReserve reserve, {required bool isSupply}) {
+    final c = AppColorTokens.of(context);
+    final s = S.of(context);
+    final note = AppTypography.footnote.copyWith(color: c.textSecondary);
     final apy = isSupply ? reserve.supplyApy : reserve.borrowApy;
-    final apyColor = isSupply
-        ? AppColorTokens.of(context)
-              .success // green for supply
-        : AppColorTokens.of(context).warning; // orange for borrow
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: AppSpacing.space2),
-      child: AppCard(
-        padding: EdgeInsets.zero,
-        child: ListTile(
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.space4,
-            vertical: AppSpacing.space2,
-          ),
-          leading: CircleAvatar(
-            backgroundColor: AppColorTokens.of(context).brand
-                .withValues(alpha: 0.1),
-            child: Text(
-              reserve.symbol.length > 3
-                  ? reserve.symbol.substring(0, 3)
-                  : reserve.symbol,
-              style: AppTypography.caption.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppColorTokens.of(context).brandOnTint,
-              ),
+    return InkWell(
+      onTap: () async {
+        final submitted = await Navigator.push<bool>(
+          context,
+          MaterialPageRoute(
+            builder: (_) => AaveActionPage(
+              reserve: reserve,
+              chainId: widget.chainId,
+              walletAddress: widget.walletAddress,
+              isSupply: isSupply,
             ),
           ),
-          title: Text(
-            reserve.symbol,
-            style: AppTypography.body.copyWith(
-              fontWeight: FontWeight.w600,
-              color: AppColorTokens.of(context).textPrimary,
-            ),
+        );
+        if (submitted == true) _loadReserves();
+      },
+      child: _row(
+        leading: Container(
+          width: 40,
+          height: 40,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: c.brandSubtle,
+            shape: BoxShape.circle,
           ),
-          subtitle: Text(
-            reserve.name,
-            style: AppTypography.caption.copyWith(
-              color: AppColorTokens.of(context).textSubtitle,
-            ),
+          child: Text(
+            reserve.symbol.characters.first,
+            style: AppTypography.headline.copyWith(color: c.brandOnTint),
           ),
-          trailing: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '${apy.toStringAsFixed(2)}%',
-                style: AppTypography.body.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: apyColor,
-                ),
-              ),
-              Text(
-                isSupply
-                    ? S.of(context).g_ui3_supply_apy
-                    : S.of(context).g_ui3_borrow_apr,
-                style: AppTypography.captionSm.copyWith(
-                  color: AppColorTokens.of(context).textSubtitle,
-                ),
-              ),
-            ],
-          ),
-          onTap: () async {
-            final submitted = await Navigator.push<bool>(
-              context,
-              MaterialPageRoute(
-                builder: (_) => AaveActionPage(
-                  reserve: reserve,
-                  chainId: widget.chainId,
-                  walletAddress: widget.walletAddress,
-                  isSupply: isSupply,
-                ),
-              ),
-            );
-            if (submitted == true) _loadReserves();
-          },
         ),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              reserve.symbol,
+              style: AppTypography.headline.copyWith(color: c.textPrimary),
+            ),
+            Text(reserve.name, style: note),
+          ],
+        ),
+        trailing: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              '${apy.toStringAsFixed(2)}%',
+              style: AppTypography.headline.copyWith(
+                color: isSupply
+                    ? c.textOnTintOf(c.success, alpha: 0)
+                    : c.textPrimary,
+              ),
+            ),
+            Text(
+              isSupply ? s.g_ui3_supply_apy : s.g_ui3_borrow_apr,
+              style: note,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _row({
+    required Widget leading,
+    required Widget body,
+    required Widget trailing,
+  }) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space6,
+      ),
+      child: Row(
+        children: [
+          leading,
+          SizedBox(width: AppSpacing.space6),
+          Expanded(child: body),
+          SizedBox(width: AppSpacing.space4),
+          trailing,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSkeleton() {
+    final fill = AppColorTokens.of(context).disabledBg;
+    Widget box(double width, double height) => Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(color: fill, borderRadius: AppRadius.brPill),
+    );
+    return ListView.builder(
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
+      itemCount: 8,
+      itemBuilder: (_, _) => _row(
+        leading: box(40, 40),
+        body: Align(alignment: Alignment.centerLeft, child: box(120, 16)),
+        trailing: box(56, 16),
       ),
     );
   }

@@ -10,14 +10,15 @@ import 'package:n42_wallet/generated/l10n.dart';
 
 class DexTokenSelect extends StatefulWidget {
   final String chain;
-  const DexTokenSelect({required this.chain, super.key});
+  final DexSwapApi? api;
+  const DexTokenSelect({required this.chain, this.api, super.key});
 
   @override
   State<DexTokenSelect> createState() => _DexTokenSelectState();
 }
 
 class _DexTokenSelectState extends State<DexTokenSelect> {
-  final DexSwapApi _api = DexSwapApi();
+  late final DexSwapApi _api = widget.api ?? DexSwapApi();
   final TextEditingController _searchCtrl = TextEditingController();
 
   List<DexTokenModel> _all = [];
@@ -80,8 +81,8 @@ class _DexTokenSelectState extends State<DexTokenSelect> {
         _loading = false;
         _usingFallback = false;
         _all = list;
-        _filtered = list;
       });
+      _onSearch(); // Text typed while the list was loading still applies.
     } catch (e) {
       if (!mounted) return;
       final fallback = DexFallbackTokens.forChain(widget.chain);
@@ -107,8 +108,8 @@ class _DexTokenSelectState extends State<DexTokenSelect> {
       _loading = false;
       _usingFallback = true;
       _all = fallback;
-      _filtered = fallback;
     });
+    _onSearch();
   }
 
   static final _evmHexRe = RegExp(r'^[0-9a-fA-F]{40}$');
@@ -200,15 +201,24 @@ class _DexTokenSelectState extends State<DexTokenSelect> {
               horizontal: AppSpacing.space8,
               vertical: AppSpacing.space4,
             ),
-            child: AppSearchBar(
-              hint: S.of(context).g_key_dex_search_hint,
-              hintStyle: AppTypography.body.copyWith(
-                color: AppColorTokens.of(context).textTertiary,
-              ),
+            child: AppTextField(
               controller: _searchCtrl,
-              style: AppTypography.body.copyWith(
-                color: AppColorTokens.of(context).textPrimary,
+              hint: S.of(context).g_key_dex_search_hint,
+              prefix: Icon(
+                Icons.search,
+                color: AppColorTokens.of(context).textSubtitle,
               ),
+              suffix: _searchCtrl.text.isNotEmpty
+                  ? IconButton(
+                      tooltip: MaterialLocalizations.of(context)
+                          .clearButtonTooltip,
+                      icon: Icon(
+                        Icons.clear,
+                        color: AppColorTokens.of(context).textSubtitle,
+                      ),
+                      onPressed: _searchCtrl.clear,
+                    )
+                  : null,
             ),
           ),
           if (_usingFallback) _buildFallbackBanner(),
@@ -220,6 +230,7 @@ class _DexTokenSelectState extends State<DexTokenSelect> {
 
   Widget _buildFallbackBanner() {
     final colors = AppColorTokens.of(context);
+    final warning = colors.textOnTintOf(colors.warning);
     return Container(
       width: double.infinity,
       margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
@@ -229,16 +240,16 @@ class _DexTokenSelectState extends State<DexTokenSelect> {
       ),
       decoration: BoxDecoration(
         color: colors.warning.withValues(alpha: 0.12),
-        borderRadius: AppRadius.brSm,
+        borderRadius: AppRadius.brLg,
       ),
       child: Row(
         children: [
-          Icon(Icons.cloud_off_rounded, size: 16, color: colors.warning),
+          Icon(Icons.cloud_off_rounded, size: 18, color: warning),
           SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Text(
               S.of(context).g_key_dex_tokens_offline,
-              style: AppTypography.caption.copyWith(color: colors.warning),
+              style: AppTypography.footnote.copyWith(color: warning),
             ),
           ),
         ],
@@ -248,7 +259,7 @@ class _DexTokenSelectState extends State<DexTokenSelect> {
 
   Widget _buildBody() {
     if (_loading || _remoteSearching) {
-      return const Center(child: CircularProgressIndicator());
+      return const _TokenListSkeleton();
     }
     if (_error.isNotEmpty) {
       return AppEmptyState(
@@ -264,15 +275,12 @@ class _DexTokenSelectState extends State<DexTokenSelect> {
     if (_filtered.isNotEmpty) return _buildList(_filtered);
     if (_remoteResults.isNotEmpty) return _buildList(_remoteResults);
 
-    final subtitleColor = AppColorTokens.of(context).textSubtitle;
     final message = _remoteError.isNotEmpty
         ? _remoteError
         : _searchCtrl.text.isEmpty
         ? S.of(context).g_key_dex_no_tokens
         : S.of(context).g_key_dex_no_tokens_found;
-    return Center(
-      child: Text(message, style: TextStyle(color: subtitleColor)),
-    );
+    return AppEmptyState(icon: Icons.search_off_outlined, title: message);
   }
 
   Widget _buildList(List<DexTokenModel> tokens) {
@@ -282,26 +290,29 @@ class _DexTokenSelectState extends State<DexTokenSelect> {
     return ListView.separated(
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
       itemCount: tokens.length,
-      separatorBuilder: (_, _) =>
-          Divider(height: 0.5, color: AppColorTokens.of(context).brandSubtle),
+      separatorBuilder: (_, _) => Divider(
+        height: 0.5,
+        indent: 36 + AppSpacing.space6,
+        color: AppColorTokens.of(context).border,
+      ),
       itemBuilder: (context, index) {
         final token = tokens[index];
         return InkWell(
           onTap: () => Navigator.pop(context, token),
           // Minimum (not fixed) height: two text lines grow at 130%.
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: AppTouch.scaled(110)),
+            constraints: const BoxConstraints(minHeight: 64),
             child: Row(
               children: [
-                SizedBox(
-                  width: 26.0,
-                  height: 26.0,
+                ClipOval(
                   child: ImageNetWork(
                     imageUrl: token.logoUri,
+                    width: 36,
+                    height: 36,
                     placeholder: 'assets/img/list_default.png',
                   ),
                 ),
-                SizedBox(width: AppSpacing.space4),
+                SizedBox(width: AppSpacing.space6),
                 Expanded(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -316,7 +327,7 @@ class _DexTokenSelectState extends State<DexTokenSelect> {
                       ),
                       Text(
                         token.name,
-                        style: AppTypography.caption.copyWith(
+                        style: AppTypography.footnote.copyWith(
                           color: subtitleText,
                         ),
                         maxLines: 1,
@@ -325,9 +336,10 @@ class _DexTokenSelectState extends State<DexTokenSelect> {
                     ],
                   ),
                 ),
+                SizedBox(width: AppSpacing.space4),
                 Text(
                   _shortenAddress(token.address),
-                  style: AppTypography.captionSm.copyWith(color: subtitleText),
+                  style: AppTypography.footnote.copyWith(color: subtitleText),
                 ),
               ],
             ),
@@ -340,5 +352,48 @@ class _DexTokenSelectState extends State<DexTokenSelect> {
   String _shortenAddress(String address) {
     if (address.length <= 10) return address;
     return '${address.substring(0, 6)}…${address.substring(address.length - 4)}';
+  }
+}
+
+/// Rows shaped like the token list while it loads.
+class _TokenListSkeleton extends StatelessWidget {
+  const _TokenListSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final color = AppColorTokens.of(context).disabledBg;
+    Widget bar(double width) => Container(
+      width: width,
+      height: 12,
+      decoration: BoxDecoration(color: color, borderRadius: AppRadius.brSm),
+    );
+    return Semantics(
+      label: S.of(context).g_key_106,
+      child: ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+        children: [
+          for (var i = 0; i < 6; i++)
+            SizedBox(
+              height: 64,
+              child: Row(
+                children: [
+                  CircleAvatar(radius: 18, backgroundColor: color),
+                  SizedBox(width: AppSpacing.space6),
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      bar(64),
+                      SizedBox(height: AppSpacing.space4),
+                      bar(120),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }

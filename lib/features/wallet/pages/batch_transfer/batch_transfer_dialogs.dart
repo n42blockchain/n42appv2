@@ -36,12 +36,18 @@ class BatchConfirmDialog extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${S.of(context).g_key_batch_recipients}: ${provider.recipientCount}',
-              style: AppTypography.body.copyWith(color: contentColor),
+              S.of(context).g_key_batch_total_amount,
+              style: AppTypography.footnote.copyWith(color: contentColor),
             ),
-            SizedBox(height: AppSpacing.space4),
             Text(
-              '${S.of(context).g_key_batch_total_amount}: ${provider.formatAmount(provider.totalAmount)} $tokenSymbol',
+              '${provider.formatAmount(provider.totalAmount)} $tokenSymbol',
+              style: AppTypography.titleLg.copyWith(
+                color: AppColorTokens.of(context).textPrimary,
+              ),
+            ),
+            SizedBox(height: AppSpacing.space6),
+            Text(
+              '${S.of(context).g_key_batch_recipients}: ${provider.recipientCount}',
               style: AppTypography.body.copyWith(color: contentColor),
             ),
             SizedBox(height: AppSpacing.space4),
@@ -68,7 +74,7 @@ class BatchConfirmDialog extends StatelessWidget {
                   Expanded(
                     child: Text(
                       S.of(context).importantNotice,
-                      style: AppTypography.caption.copyWith(
+                      style: AppTypography.footnote.copyWith(
                         color: contentColor,
                       ),
                     ),
@@ -103,8 +109,7 @@ class BatchResultSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mainText = AppColorTokens.of(context).textPrimary;
-    final subText = AppColorTokens.of(context).textSubtitle;
-    final blue = AppColorTokens.of(context).brand;
+    final subText = AppColorTokens.of(context).textSecondary;
     final success = AppColorTokens.of(context).success;
     final txHash = provider.txHash ?? '';
 
@@ -114,7 +119,7 @@ class BatchResultSheet extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.check_circle_rounded, color: success, size: 36.0),
+            Icon(Icons.check_circle_rounded, color: success, size: 48.0),
             SizedBox(height: AppSpacing.space4),
             Text(
               S.of(context).g_key_140,
@@ -159,7 +164,7 @@ class BatchResultSheet extends StatelessWidget {
                         icon: Icon(
                           Icons.copy_outlined,
                           size: AppSpacing.space8,
-                          color: blue,
+                          color: subText,
                         ),
                         onPressed: () {
                           Clipboard.setData(ClipboardData(text: txHash));
@@ -183,12 +188,12 @@ class BatchResultSheet extends StatelessWidget {
               label: S.of(context).g_key_batch_export_csv,
               onPressed: () => onExport(context),
               icon: Icons.file_download_outlined,
+              variant: AppButtonVariant.secondary,
             ),
             SizedBox(height: AppSpacing.space4),
             AppButton(
               label: S.of(context).g_key_batch_done,
               onPressed: () => Navigator.pop(context),
-              variant: AppButtonVariant.secondary,
             ),
           ],
         ),
@@ -230,7 +235,7 @@ class BatchHelpDialog extends StatelessWidget {
               ),
               child: Text(
                 'address,amount,memo\n0x123...,1.5,Note 1\n0xabc...,2.0,Note 2',
-                style: AppTypography.caption.copyWith(
+                style: AppTypography.footnote.copyWith(
                   fontFamily: 'monospace',
                   color: textColor,
                 ),
@@ -284,17 +289,17 @@ class _ResultRow extends StatelessWidget {
       children: [
         Text(
           '$label:',
-          style: AppTypography.caption.copyWith(color: labelColor),
+          style: AppTypography.footnote.copyWith(color: labelColor),
         ),
-        const Spacer(),
-        Flexible(
+        SizedBox(width: AppSpacing.space6),
+        Expanded(
           child: Text(
             value,
-            style: AppTypography.caption.copyWith(
+            textAlign: TextAlign.end,
+            style: AppTypography.footnote.copyWith(
               fontWeight: FontWeight.w600,
               color: valueColor,
             ),
-            overflow: TextOverflow.ellipsis,
           ),
         ),
         ?trailing,

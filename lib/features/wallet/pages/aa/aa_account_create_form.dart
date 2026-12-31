@@ -7,8 +7,8 @@ part of 'aa_account_create_page.dart';
 /// preview address, info banner, and create button.
 ///
 /// Requires [_AAAccountCreateHelpersMixin] to be applied first so that
-/// helper functions (_getTypeColor, _getTypeIcon, _getTypeDescription)
-/// are accessible within widget builders.
+/// _getTypeDescription
+/// is accessible within widget builders.
 mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
   final TextEditingController labelController = TextEditingController();
 
@@ -19,37 +19,13 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
   bool isCreating = false;
   String? addressError;
 
-  // ── Theme helpers ──────────────────────────────────────────────────────────
-
-  Color _themeColor(AppThemeKeys key) =>
-      AppColorTokens.resolve(context, key.name);
-
   // ── Section builders ───────────────────────────────────────────────────────
 
-  /// Shared section title style used by label, chain, and type selectors.
-  Widget _buildSectionTitle(String title) {
-    return Text(
-      title,
-      style: AppTypography.bodySm.copyWith(
-        fontWeight: FontWeight.w600,
-        color: _themeColor(AppThemeKeys.mainTextColor),
-      ),
-    );
-  }
-
   Widget _buildLabelInput() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionTitle(S.of(context).g_key_aa_account_name),
-        SizedBox(height: AppSpacing.space2),
-        AppTextField(
-          variant: AppTextFieldVariant.standard,
-          hint: S.of(context).g_key_aa_account_name_hint,
-          prefix: const Icon(Icons.label_outline),
-          controller: labelController,
-        ),
-      ],
+    return AppTextField(
+      controller: labelController,
+      label: S.of(context).g_key_aa_account_name,
+      hint: S.of(context).g_key_aa_account_name_hint,
     );
   }
 
@@ -59,11 +35,10 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle(S.of(context).g_key_aa_select_chain),
-        SizedBox(height: AppSpacing.space4),
+        SectionTitle(S.of(context).g_key_aa_select_chain),
         Wrap(
-          spacing: AppSpacing.space2,
-          runSpacing: AppSpacing.space2,
+          spacing: AppSpacing.space4,
+          runSpacing: AppSpacing.space4,
           children: chains.map((chain) {
             return AppFilterChip(
               label: chain,
@@ -89,9 +64,8 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionTitle(S.of(context).g_key_aa_account_type),
-        SizedBox(height: AppSpacing.space2),
-        ...types.map((type) => _buildTypeOption(type)),
+        SectionTitle(S.of(context).g_key_aa_account_type),
+        SectionGroup(children: types.map(_buildTypeOption).toList()),
       ],
     );
   }
@@ -103,129 +77,80 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
         type == SmartAccountType.simple7702Account ||
         type == SmartAccountType.safe ||
         type == SmartAccountType.biconomy;
-    final typeColor = _getTypeColor(type);
-    final c = AppColorTokens.of(context);
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: AppSpacing.space2),
-      child: AppCard(
+    final s = S.of(context);
+    return Semantics(
+      selected: isSelected,
+      child: SectionRow(
+        icon: smartAccountTypeIcon(type),
+        title: type.displayName,
+        subtitle: _getTypeDescription(type),
+        enabled: isAvailable,
         onTap: isAvailable
             ? () => (this as _AAAccountCreatePageState)._onTypeChanged(type)
             : null,
-        padding: EdgeInsets.all(AppSpacing.space4),
-        child: Opacity(
-          opacity: isAvailable ? 1.0 : 0.5,
-          child: Row(
-            children: [
-              Container(
-                width: AppSpacing.space6,
-                height: AppSpacing.space6,
-                decoration: BoxDecoration(
-                  color: typeColor.withAlpha(25),
-                  borderRadius: AppRadius.brMd,
-                ),
-                child: Icon(
-                  _getTypeIcon(type),
-                  size: AppSpacing.space6,
-                  color: typeColor,
-                ),
+        trailing: isAvailable
+            ? SizedBox.square(
+                dimension: 24,
+                child: isSelected
+                    ? Icon(
+                        Icons.check_circle,
+                        color: AppColorTokens.of(context).brandOnTint,
+                      )
+                    : null,
+              )
+            : AppBadge(
+                label: s.g_key_aa_coming_soon,
+                tone: AppBadgeTone.neutral,
               ),
-              SizedBox(width: AppSpacing.space4),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            type.displayName,
-                            style: AppTypography.bodySm.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: c.textPrimary,
-                            ),
-                          ),
-                        ),
-                        if (!isAvailable) ...[
-                          SizedBox(width: AppSpacing.space2),
-                          AppBadge(
-                            label: S.of(context).g_key_aa_coming_soon,
-                            tone: AppBadgeTone.neutral,
-                          ),
-                        ],
-                      ],
-                    ),
-                    SizedBox(height: AppSpacing.space2),
-                    Text(
-                      _getTypeDescription(type),
-                      style: AppTypography.caption.copyWith(
-                        color: c.textSubtitle,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (isSelected)
-                Icon(
-                  Icons.check_circle,
-                  size: AppSpacing.space6,
-                  color: c.brand,
-                ),
-            ],
-          ),
-        ),
       ),
     );
   }
 
   Widget _buildPreviewSection() {
-    return AppCard(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            S.of(context).g_key_aa_preview_address,
-            style: AppTypography.caption.copyWith(
-              fontWeight: FontWeight.w600,
-              color: _themeColor(AppThemeKeys.mainTextColor),
-            ),
+    final s = S.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionTitle(s.g_key_aa_preview_address),
+        AppCard(
+          padding: EdgeInsets.all(AppSpacing.space8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildPreviewAddressContent(),
+              SizedBox(height: AppSpacing.space4),
+              Text(
+                selectedType.isEIP7702
+                    ? s.g_key_aa_eip7702_desc
+                    : s.g_key_aa_counterfactual_note,
+                style: AppTypography.footnote.copyWith(
+                  color: AppColorTokens.of(context).textSecondary,
+                ),
+              ),
+            ],
           ),
-          SizedBox(height: AppSpacing.space2),
-          _buildPreviewAddressContent(),
-          SizedBox(height: AppSpacing.space2),
-          Text(
-            selectedType.isEIP7702
-                ? S.of(context).g_key_aa_eip7702_desc
-                : S.of(context).g_key_aa_counterfactual_note,
-            style: AppTypography.captionSm.copyWith(
-              fontWeight: FontWeight.w400,
-              color: _themeColor(AppThemeKeys.itemSubtitleTextColor),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   Widget _buildPreviewAddressContent() {
-    final subtitleColor = _themeColor(AppThemeKeys.itemSubtitleTextColor);
+    final subtitleColor = AppColorTokens.of(context).textSecondary;
     final accentColor = AppColorTokens.of(context).brandOnTint;
 
     if (isCalculating) {
       return Row(
         children: [
           SizedBox(
-            width: AppSpacing.space4,
-            height: AppSpacing.space4,
+            width: 20,
+            height: 20,
             child: const CircularProgressIndicator(strokeWidth: 2),
           ),
-          SizedBox(width: AppSpacing.space2),
+          SizedBox(width: AppSpacing.space4),
           Flexible(
             child: Text(
               S.of(context).g_key_aa_address_calculating,
-              style: AppTypography.caption.copyWith(color: subtitleColor),
-              overflow: TextOverflow.ellipsis,
+              style: AppTypography.subheadline.copyWith(color: subtitleColor),
             ),
           ),
         ],
@@ -237,14 +162,14 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
         children: [
           Icon(
             Icons.error_outline,
-            size: AppSpacing.space4,
+            size: 20,
             color: AppColorTokens.of(context).danger,
           ),
-          SizedBox(width: AppSpacing.space2),
+          SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Text(
               addressError!,
-              style: AppTypography.caption.copyWith(
+              style: AppTypography.subheadline.copyWith(
                 color: AppColorTokens.of(context).danger,
               ),
             ),
@@ -266,9 +191,8 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
           Expanded(
             child: Text(
               previewAddress!,
-              style: AppTypography.caption.copyWith(
-                fontFamily: 'monospace',
-                color: accentColor,
+              style: AppTypography.subheadline.copyWith(
+                color: AppColorTokens.of(context).textPrimary,
               ),
             ),
           ),
@@ -283,7 +207,7 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
               );
             },
             tooltip: S.of(context).g_key_119,
-            icon: Icon(Icons.copy, size: AppSpacing.space6, color: accentColor),
+            icon: Icon(Icons.copy, size: 20, color: accentColor),
           ),
         ],
       );
@@ -292,29 +216,11 @@ mixin _AAAccountCreateFormMixin on _AAAccountCreateHelpersMixin {
     return const SizedBox.shrink();
   }
 
-  Widget _buildInfoSection() {
-    final c = AppColorTokens.of(context);
-    return AppCard(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.info_outline, size: AppSpacing.space6, color: c.warning),
-          SizedBox(width: AppSpacing.space4),
-          Expanded(
-            child: Text(
-              selectedType.isEIP7702
-                  ? S.of(context).g_key_aa_eip7702_desc
-                  : S.of(context).g_key_aa_deployment_note,
-              style: AppTypography.caption.copyWith(
-                color: c.textOnTintOf(c.warning, alpha: 0.12),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _buildInfoSection() => SectionNote(
+    selectedType.isEIP7702
+        ? S.of(context).g_key_aa_eip7702_desc
+        : S.of(context).g_key_aa_deployment_note,
+  );
 
   Widget _buildCreateButton() {
     final canCreate = previewAddress != null && !isCalculating;

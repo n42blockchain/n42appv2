@@ -1,3 +1,5 @@
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -57,8 +59,17 @@ class _HomePageState extends ConsumerState<HomePage>
   StreamSubscription? _deviceLoginSubscription;
   bool _isDeviceLoginDialogShowing = false;
 
+  /// Tabs opened so far. Earn and Market load their own data when they mount,
+  /// so they wait for the first visit instead of fetching during startup.
+  /// Mining mounts right away: it learns the wallet from startup events.
+  final Set<int> _visitedTabs = {};
+
+  Widget _onFirstVisit(int index, Widget page) =>
+      _visitedTabs.contains(index) ? page : const SizedBox.shrink();
+
   /// Build pages list (不包含 Chat，Chat 作为独立页面跳转)
   List<Widget> _buildPages() {
+    final hasEarn = defaultTargetPlatform == TargetPlatform.android;
     final engine = ref.watch(miningEngineKindProvider);
     return [
       const KeyedSubtree(
@@ -73,19 +84,19 @@ class _HomePageState extends ConsumerState<HomePage>
           MiningEngineKind.v3 => const MiningV3Page(),
         },
       ),
-      if (defaultTargetPlatform == TargetPlatform.android)
-        const KeyedSubtree(
-          key: ValueKey<String>('home_content_earn'),
-          child: EarnPage(),
+      if (hasEarn)
+        KeyedSubtree(
+          key: const ValueKey<String>('home_content_earn'),
+          child: _onFirstVisit(2, const EarnPage()),
         ),
       // 行情页四合一（热门/搜索/自选/新闻），双平台一致。
       // 背景：正式发布的 iOS 版本即含 MarketPage（已过 App Store 审核），
       // 2026-05-14（74550da8）曾把它全平台误换成纯 NewsPage——提交名
       // 'restore news localization' 却换掉了整页；2026-07-03 恢复。
       // News 功能由页内 News tab 覆盖，勿再替换。
-      const KeyedSubtree(
-        key: ValueKey<String>('home_content_market'),
-        child: MarketPage(),
+      KeyedSubtree(
+        key: const ValueKey<String>('home_content_market'),
+        child: _onFirstVisit(hasEarn ? 3 : 2, const MarketPage()),
       ),
     ];
   }
@@ -100,6 +111,16 @@ class _HomePageState extends ConsumerState<HomePage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    ref.listenManual(homeTabIndexProvider, (_, index) {
+      final market = defaultTargetPlatform == TargetPlatform.android ? 3 : 2;
+      LocalAnalytics.instance.view(
+        index == 0
+            ? Surface.wallet
+            : index == market
+            ? Surface.market
+            : null,
+      );
+    });
     _listenDeviceLogin();
     initData();
   }
@@ -180,8 +201,10 @@ class _HomePageState extends ConsumerState<HomePage>
   @override
   Widget build(BuildContext context) {
     final homeCurrentIndex = ref.watch(homeTabIndexProvider);
+    final tabCount = defaultTargetPlatform == TargetPlatform.android ? 4 : 3;
+    final safeIndex = homeCurrentIndex.clamp(0, tabCount - 1);
+    _visitedTabs.add(safeIndex);
     final pages = _buildPages();
-    final safeIndex = homeCurrentIndex.clamp(0, pages.length - 1);
 
     return KeyedSubtree(
       key: const ValueKey<String>('home_page'),

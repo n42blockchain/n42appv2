@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,12 +15,14 @@ import '../../../../helpers/widget_test_helpers.dart';
 class _TokenApi extends ChainDataApi {
   _TokenApi(this.result);
 
-  final MessageModel result;
+  MessageModel result;
+  Completer<void>? gate;
   final List<String> requestedChains = [];
 
   @override
   Future<MessageModel> getTokenListFullname(String fullname) async {
     requestedChains.add(fullname);
+    await gate?.future;
     return result;
   }
 }
@@ -123,16 +127,16 @@ void main() {
     expect(find.text('N42'), findsNWidgets(2));
     expect(find.text('NATIVE'), findsNothing);
     expect(
-      tester.getTopLeft(find.text('OLD  ')).dy,
-      lessThan(tester.getTopLeft(find.text('NEW  ')).dy),
+      tester.getTopLeft(find.text('OLD')).dy,
+      lessThan(tester.getTopLeft(find.text('NEW')).dy),
     );
 
     await tester.enterText(find.byType(TextField), 'nEw');
-    await tester.tap(find.byTooltip(S.current.search));
+    await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
 
     expect(find.text('N42'), findsOneWidget);
-    expect(find.text('OLD  '), findsNothing);
+    expect(find.text('OLD'), findsNothing);
     expect(store.added, isEmpty);
     expect(store.removed, isEmpty);
     expect(tester.takeException(), isNull);
@@ -197,7 +201,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('API failure clears loading and reports the response', (
+  testWidgets('API failure explains itself on the page and can be retried', (
     tester,
   ) async {
     final api = _TokenApi(MessageModel.error()..data = 'token service offline');
@@ -205,10 +209,32 @@ void main() {
 
     expect(api.requestedChains, ['Ethereum']);
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(toasts, ['token service offline']);
+    expect(find.text('token service offline'), findsOneWidget);
     expect(store.added, isEmpty);
     expect(store.removed, isEmpty);
     expect(tester.takeException(), isNull);
-    await tester.pump(const Duration(seconds: 8));
+
+    api.result = MessageModel()
+      ..data = [_token(contract: 'new-contract', symbol: 'NEW')];
+    await tester.tap(find.text(S.current.g_key_retry));
+    await tester.pumpAndSettle();
+    expect(find.text('NEW'), findsOneWidget);
+  });
+
+  testWidgets('leaving while the list loads is harmless', (tester) async {
+    final api = _TokenApi(MessageModel.error()..data = 'late failure')
+      ..gate = Completer<void>();
+    await tester.pumpWidget(
+      wrapForTest(
+        WalletCoinTokenAdd2(_coin(), chainDataApi: api),
+        overrides: [wapBridgeProvider.overrideWith((ref) => store)],
+      ),
+    );
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox.shrink());
+    api.gate!.complete();
+    await tester.pump();
+    expect(toasts, isEmpty, reason: 'no message for a page that is gone');
+    expect(tester.takeException(), isNull);
   });
 }

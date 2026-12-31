@@ -28,7 +28,8 @@ class PredictionCard extends ConsumerWidget {
           item.status == MarketStatus.closed,
       orElse: () => markets.first,
     );
-    return _Card(market: market);
+    // Own layer: the countdown ticks every second above the video.
+    return RepaintBoundary(child: _Card(market: market));
   }
 }
 
@@ -109,8 +110,7 @@ class _CardState extends ConsumerState<_Card> {
       padding: AppSpacing.cardInset,
       decoration: BoxDecoration(
         color: AppColorTokens.overlay,
-        borderRadius: AppRadius.brLg,
-        border: Border.all(color: AppColorTokens.onOverlayBorder),
+        borderRadius: AppRadius.brXl,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -7,6 +7,7 @@ import 'package:date_format/date_format.dart' as dformat;
 import 'package:n42_wallet/core/app/app_globals.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/api/dex_swap_api.dart';
+import 'package:n42_wallet/features/wallet/api/dex_session.dart';
 import 'package:n42_wallet/features/wallet/models/dex/dex_history_model.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/features/widgets/base_list.dart';
@@ -41,6 +42,12 @@ class _DexSwapHistoryState extends State<DexSwapHistory> {
   bool _initialLoading = true;
   bool _loadFailed = false;
   bool _hasItems = false;
+
+  @override
+  void dispose() {
+    _refreshController.dispose();
+    super.dispose();
+  }
 
   static const _dateFormat = [
     dformat.yyyy,
@@ -85,6 +92,19 @@ class _DexSwapHistoryState extends State<DexSwapHistory> {
 
   @override
   Widget build(BuildContext context) {
+    final session = _api;
+    if (session is! DexSession) return _history(context);
+    return FutureBuilder<void>(
+      future: session.ended,
+      builder: (context, _) => session.active
+          ? _history(context)
+          : Scaffold(
+              appBar: AppBarWidget(text: S.of(context).g_key_dex_history_title),
+            ),
+    );
+  }
+
+  Widget _history(BuildContext context) {
     final tokens = AppColorTokens.of(context);
     return Scaffold(
       appBar: AppBarWidget(text: S.of(context).g_key_dex_history_title),
@@ -110,7 +130,7 @@ class _DexSwapHistoryState extends State<DexSwapHistory> {
                           .trim();
                   // No logged-in user: skip a request the backend would reject
                   // with code=400, and show the empty state instead.
-                  if (uuid.isEmpty) {
+                  if (uuid.isEmpty && _api is! DexSession) {
                     if (page == 1 && mounted) {
                       setState(() {
                         _loadFailed = false;
@@ -199,12 +219,14 @@ class _DexSwapHistoryState extends State<DexSwapHistory> {
     return Padding(
       padding: EdgeInsets.only(bottom: AppSpacing.space4),
       child: AppCard(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space6,
-          vertical: AppSpacing.space4,
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.space8,
+          AppSpacing.space6,
+          AppSpacing.space8,
+          item.txHash.isEmpty ? AppSpacing.space6 : AppSpacing.space2,
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
@@ -227,36 +249,37 @@ class _DexSwapHistoryState extends State<DexSwapHistory> {
               ],
             ),
             SizedBox(height: AppSpacing.space2),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
+            // The amount moves to its own line instead of breaking in two.
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.space4,
               children: [
-                Expanded(
-                  child: Text(
-                    '${s.g_key_dex_chain}: ${item.chain}\n${_formatTime(item.createdAt)}',
-                    style: AppTypography.caption.copyWith(
-                      color: tokens.textSubtitle,
-                    ),
+                Text(
+                  '${item.chain} · ${_formatTime(item.createdAt)}',
+                  style: AppTypography.footnote.copyWith(
+                    color: tokens.textSubtitle,
                   ),
                 ),
-                SizedBox(width: AppSpacing.space2),
                 Text(
-                  '+$amount $pairOut',
-                  textAlign: TextAlign.end,
+                  // Only a confirmed swap has added this amount.
+                  '${item.status == 2 ? '+' : ''}$amount $pairOut',
                   style: AppTypography.bodyStrong.copyWith(
-                    color: tokens.success,
+                    color: item.status == 2
+                        ? tokens.textOnTintOf(tokens.success)
+                        : tokens.textPrimary,
                   ),
                 ),
               ],
             ),
             if (item.txHash.isNotEmpty) ...[
-              SizedBox(height: AppSpacing.space2),
               Row(
                 children: [
                   Expanded(
                     child: Text(
                       'Tx  ${_shortHash(item.txHash)}',
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.captionSm.copyWith(
+                      style: AppTypography.footnote.copyWith(
                         color: tokens.textSubtitle,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
@@ -270,8 +293,8 @@ class _DexSwapHistoryState extends State<DexSwapHistory> {
                       padding: EdgeInsets.all(AppSpacing.space2),
                       child: Icon(
                         Icons.copy_outlined,
-                        size: 14.0,
-                        color: tokens.brand,
+                        size: 16.0,
+                        color: tokens.textSecondary,
                       ),
                     ),
                   ),

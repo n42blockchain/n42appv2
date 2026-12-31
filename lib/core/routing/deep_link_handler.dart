@@ -1,3 +1,5 @@
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
+
 import 'dart:async';
 
 import '../../features/identity/services/id_hub_bind_signer.dart';
@@ -111,9 +113,12 @@ class DeepLinkHandler {
   }
 
   Future<void> _navigate(DeepLinkData data) async {
+    final finish = LocalAnalytics.instance.start(ProductMetric.deepLink);
     try {
       await onNavigate?.call(data);
+      finish(ProductResult.success);
     } catch (error, stack) {
+      finish(ProductResult.failed);
       // Exception messages can contain the original URI / capability.
       AppLogger.e(
         'DeepLinkHandler',

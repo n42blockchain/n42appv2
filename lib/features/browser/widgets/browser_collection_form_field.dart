@@ -3,7 +3,10 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 
 /// Form field shared by the add/edit bookmark pages.
 ///
-/// 只承载书签表单的标签与错误文案，输入本体委托 `AppTextField`。
+/// The ambient `InputDecorationTheme` paints an `OutlineInputBorder` even when
+/// `border` / `focusedBorder` are set to `InputBorder.none` (via `enabledBorder`),
+/// which previously produced a nested double box and a left stub. This widget
+/// overrides every border state explicitly so each field is a single card.
 class BrowserCollectionFormField extends StatelessWidget {
   const BrowserCollectionFormField({
     super.key,
@@ -27,6 +30,11 @@ class BrowserCollectionFormField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = AppColorTokens.of(context);
+    final singleLine = maxLines == 1;
+    final enabledBorder = OutlineInputBorder(
+      borderRadius: AppRadius.brMd,
+      borderSide: BorderSide(color: tokens.brandSubtle),
+    );
 
     return Padding(
       padding: EdgeInsets.symmetric(
@@ -41,15 +49,40 @@ class BrowserCollectionFormField extends StatelessWidget {
             style: AppTypography.body.copyWith(color: tokens.textSubtitle),
           ),
           SizedBox(height: AppSpacing.space4),
-          AppTextField(
-            variant: AppTextFieldVariant.standard,
+          TextField(
             controller: controller,
             focusNode: focusNode,
-            hint: hintText,
             maxLines: maxLines,
             textInputAction: TextInputAction.next,
             keyboardType: TextInputType.text,
+            textAlignVertical: singleLine
+                ? TextAlignVertical.center
+                : TextAlignVertical.top,
             style: AppTypography.body.copyWith(color: tokens.textPrimary),
+            decoration: InputDecoration(
+              hintText: hintText,
+              filled: true,
+              fillColor: tokens.bgSurface,
+              border: enabledBorder,
+              enabledBorder: enabledBorder,
+              focusedBorder: OutlineInputBorder(
+                borderRadius: AppRadius.brMd,
+                borderSide: BorderSide(color: tokens.brand),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: AppRadius.brMd,
+                borderSide: BorderSide(color: tokens.danger),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: AppRadius.brMd,
+                borderSide: BorderSide(color: tokens.danger),
+              ),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.space4,
+                vertical: AppSpacing.space4,
+              ),
+              constraints: BoxConstraints(minHeight: singleLine ? 48.0 : 120.0),
+            ),
             onSubmitted: (_) {
               FocusScope.of(context).requestFocus(nextFocusNode);
             },

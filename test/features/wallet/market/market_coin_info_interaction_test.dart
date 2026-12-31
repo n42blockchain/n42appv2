@@ -5,7 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
+import 'package:n42_wallet/features/wallet/models/portfolio_trade.dart';
 import 'package:n42_wallet/features/wallet/pages/market/market_coin_info.dart';
+import 'package:n42_wallet/features/wallet/pages/market/market_coin_info_sections.dart';
+import 'package:n42_wallet/features/widgets/candlestick_chart.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/presentation/themes/theme_adapter.dart';
 import 'package:n42_wallet/shared/domain/entities/ohlc_point.dart';
@@ -281,5 +284,80 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('unknown 24h change is not shown as +0.00%', (tester) async {
+    await openInfo(tester, {'coin': '', 'name': 'From search'});
+
+    expect(find.text('—'), findsWidgets);
+    expect(find.textContaining('0.00%'), findsNothing);
+  });
+
+  testWidgets('moving the crosshair does not rebuild the candles', (
+    tester,
+  ) async {
+    await openInfo(tester, {
+      'coin': '',
+      'name': 'Sample asset',
+      'price': 12.5,
+      'kline_default': [for (var i = 0; i < 80; i++) 10.0 + i % 7],
+    });
+    final chart = find.byType(CandlestickChart);
+    await tester.ensureVisible(chart);
+    final before = tester.widget(chart);
+
+    final finger = await tester.startGesture(tester.getCenter(chart));
+    for (var i = 0; i < 5; i++) {
+      await finger.moveBy(const Offset(20, 0));
+      await tester.pump();
+    }
+    expect(find.textContaining('H 1'), findsOneWidget);
+    expect(identical(tester.widget(chart), before), isTrue);
+    await finger.up();
+    await tester.pump();
+    expect(find.textContaining('H 1'), findsNothing);
+  });
+
+  testWidgets('cost card without a market price does not claim a total loss', (
+    tester,
+  ) async {
+    Future<void> show(double? price) => tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const [S.delegate],
+        supportedLocales: S.delegate.supportedLocales,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => buildPnlCard(
+              context,
+              trades: [
+                PortfolioTrade(
+                  coinId: 'x',
+                  symbol: 'x',
+                  name: 'X',
+                  quantity: 2,
+                  buyPriceUsd: 100,
+                  buyTimeMs: 0,
+                ),
+              ],
+              coin: {'price': price},
+              onAddTrade: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await show(null);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('-100.00%'), findsNothing);
+    expect(
+      find.text('— ${S.current.g_wallet_prices_unavailable}'),
+      findsOneWidget,
+    );
+
+    // The loss carries its sign, not only a color.
+    await show(75);
+    await tester.pump();
+    expect(find.textContaining(r'-$50.00'), findsOneWidget);
   });
 }

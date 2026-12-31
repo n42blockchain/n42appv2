@@ -6,44 +6,26 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
       appBar: AppBarWidget(
         text: S.of(context).g_swap_key_33,
         actions: [
-          // 44pt hit area via AppTapArea; 20dp full-bleed PNG matches the
-          // visual weight of other wallet app-bar icons.
-          Center(
-            child: AppTapArea(
-              onTap: () {
-                closeKeyboard();
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => SwapAstTransactions(),
-                  ),
-                );
-              },
-              tooltip: S.of(context).g_key_tran_1,
-              customBorder: const CircleBorder(),
-              child: SizedBox(
-                height: 20.0,
-                width: 20.0,
-                child: Image.asset(
-                  'assets/wallet/swap/record.png',
-                  color: AppColorTokens.of(context).brand,
-                ),
-              ),
+          IconButton(
+            onPressed: () {
+              closeKeyboard();
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => SwapAstTransactions()),
+              );
+            },
+            tooltip: S.of(context).g_key_tran_1,
+            icon: Icon(
+              Icons.history,
+              color: AppColorTokens.of(context).textSecondary,
             ),
           ),
-          Center(
-            child: AppTapArea(
-              onTap: queryWidget,
-              tooltip: S.of(context).g_face_3,
-              customBorder: const CircleBorder(),
-              child: Container(
-                margin: EdgeInsets.only(right: AppSpacing.space4),
-                child: Image.asset(
-                  'assets/wallet/swap/doubt.png',
-                  color: AppColorTokens.of(context).brand,
-                  width: 20.0,
-                ),
-              ),
+          IconButton(
+            onPressed: queryWidget,
+            tooltip: S.of(context).g_swap_key_33,
+            icon: Icon(
+              Icons.help_outline,
+              color: AppColorTokens.of(context).textSecondary,
             ),
           ),
         ],
@@ -65,35 +47,41 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
                 displacement: 36.0,
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  child: Column(
-                    children: [
-                      _buildSwapCard(context),
-                      SwapAstPriceWidget(
-                        youPay: youPay,
-                        getCoinModel: getCoinModel,
-                      ),
-                      SwapAstPercentWidget(onPercentTap: percentTap),
-                      SwapAstMinerFeeWidget(
-                        payCoinModel: payCoinModel,
-                        totalGasPrice: totalGasPrice,
-                        gasPrice: gasPrice,
-                        gas: gas,
-                      ),
-                      SwapAstCheckWidget(
-                        readStatement: readStatement,
-                        onToggle: _toggleReadStatement,
-                      ),
-                      if (errorMessage.isNotEmpty) _errorWidget(context),
-                      SizedBox(height: AppSpacing.space8),
-                    ],
-                  ),
+                  padding: EdgeInsets.all(AppSpacing.space8),
+                  child: youPay == null
+                      ? _buildWithoutOffer(context)
+                      : Column(
+                          children: [
+                            _buildSwapCard(context),
+                            if (errorMessage.isNotEmpty) ...[
+                              SizedBox(height: AppSpacing.space6),
+                              _errorWidget(context),
+                            ],
+                            SizedBox(height: AppSpacing.space6),
+                            SwapAstMinerFeeWidget(
+                              payCoinModel: payCoinModel,
+                              totalGasPrice: totalGasPrice,
+                              gasPrice: gasPrice,
+                              gas: gas,
+                            ),
+                          ],
+                        ),
                 ),
               ),
             ),
-            SwapAstPreviewButton(
-              load: load,
-              onPreview: _onPreviewSwap,
-              onRetry: init,
+            if (youPay != null)
+              SwapAstCheckWidget(
+                readStatement: readStatement,
+                onToggle: _toggleReadStatement,
+              ),
+            ListenableBuilder(
+              listenable: payTextEditingController,
+              builder: (_, _) => SwapAstPreviewButton(
+                load: load,
+                enabled: readStatement && checkPayInput(),
+                onPreview: _onPreviewSwap,
+                onRetry: init,
+              ),
             ),
           ],
         ),
@@ -104,20 +92,13 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
   /// Pay and get share one card, separated by a divider and a static
   /// direction marker (the target token is fixed, so no flip affordance).
   Widget _buildSwapCard(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space8,
-      ),
-      // V3 card: light theme uses shadow instead of an outline.
-      child: AppCard(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.space8,
-          vertical: AppSpacing.space4,
-        ),
-        child: Column(
-          children: [
-            SwapAstPayWidget(
+    return AppCard(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      child: Column(
+        children: [
+          ListenableBuilder(
+            listenable: payTextEditingController,
+            builder: (_, _) => SwapAstPayWidget(
               payController: payTextEditingController,
               payNode: payNode,
               getNode: getNode,
@@ -134,17 +115,59 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
               onAddToken: init,
               onCloseKeyboard: closeKeyboard,
             ),
-            _buildDirectionDivider(context),
-            SwapAstGetWidget(
-              getController: getTextEditingController,
-              getNode: getNode,
-              payNode: payNode,
-              getCoinModel: getCoinModel,
-              getLoad: getLoad,
-              embedded: true,
-              onGetChanged: (v) => getInput(value: v),
-              onGetEditingComplete: getInput,
-            ),
+          ),
+          SizedBox(height: AppSpacing.space4),
+          SwapAstPercentWidget(onPercentTap: percentTap),
+          _buildDirectionDivider(context),
+          SwapAstGetWidget(
+            getController: getTextEditingController,
+            getNode: getNode,
+            payNode: payNode,
+            getCoinModel: getCoinModel,
+            getLoad: getLoad,
+            embedded: true,
+            onGetChanged: (v) => getInput(value: v),
+            onGetEditingComplete: getInput,
+          ),
+          SizedBox(height: AppSpacing.space4),
+          SwapAstPriceWidget(youPay: youPay, getCoinModel: getCoinModel),
+        ],
+      ),
+    );
+  }
+
+  /// No purchasable option yet: still loading, or the catalogue failed.
+  Widget _buildWithoutOffer(BuildContext context) {
+    if (load == Load.error) {
+      return Padding(
+        padding: EdgeInsets.only(top: AppSpacing.space16),
+        child: AppEmptyState(
+          icon: Icons.cloud_off_outlined,
+          title: S.of(context).g_key_5,
+          message: errorMessage.isEmpty ? null : errorMessage,
+        ),
+      );
+    }
+    final color = AppColorTokens.of(context).disabledBg;
+    Widget bar(double width, double height) => Container(
+      width: width,
+      height: height,
+      margin: EdgeInsets.symmetric(vertical: AppSpacing.space4),
+      decoration: BoxDecoration(color: color, borderRadius: AppRadius.brSm),
+    );
+    return Semantics(
+      label: S.of(context).g_key_106,
+      child: AppCard(
+        padding: EdgeInsets.all(AppSpacing.space8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < 2; i++) ...[
+              bar(72, 12),
+              bar(160, 32),
+              bar(120, 12),
+              if (i == 0) SizedBox(height: AppSpacing.space12),
+            ],
           ],
         ),
       ),
@@ -154,15 +177,23 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
   Widget _buildDirectionDivider(BuildContext context) {
     final tokens = AppColorTokens.of(context);
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space6),
       child: Row(
         children: [
-          Expanded(child: Divider(color: tokens.brandSubtle, height: 1)),
+          Expanded(
+            child: Divider(color: tokens.border, height: 1, thickness: 0.5),
+          ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-            child: Icon(Icons.south, size: 20.0, color: tokens.brand),
+            child: Icon(
+              Icons.arrow_downward_rounded,
+              size: 20.0,
+              color: tokens.textSecondary,
+            ),
           ),
-          Expanded(child: Divider(color: tokens.brandSubtle, height: 1)),
+          Expanded(
+            child: Divider(color: tokens.border, height: 1, thickness: 0.5),
+          ),
         ],
       ),
     );
@@ -170,32 +201,22 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
 
   Widget _errorWidget(BuildContext context) {
     final tokens = AppColorTokens.of(context);
+    final danger = tokens.textOnTintOf(tokens.danger);
     return Container(
-      margin: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space2,
-      ),
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space4,
-      ),
+      padding: EdgeInsets.all(AppSpacing.space6),
       decoration: BoxDecoration(
         color: tokens.dangerBg,
-        borderRadius: AppRadius.brMd,
+        borderRadius: AppRadius.brLg,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(
-            Icons.error_outline,
-            size: AppSpacing.space8,
-            color: tokens.danger,
-          ),
+          Icon(Icons.error_outline, size: 18, color: danger),
           SizedBox(width: AppSpacing.space4),
           Expanded(
             child: Text(
               errorMessage,
-              style: AppTypography.bodySm.copyWith(color: tokens.danger),
+              style: AppTypography.bodySm.copyWith(color: danger),
             ),
           ),
         ],
@@ -211,10 +232,8 @@ extension _SwapAstHomeBuild on _SwapAstHomeState {
     sheetBottom(
       context,
       "",
-      Container(
-        height: 100.0,
-        width: double.infinity,
-        alignment: Alignment.center,
+      Padding(
+        padding: EdgeInsets.all(AppSpacing.space8),
         child: Text(
           S.of(context).g_swap_key_21,
           style: AppTypography.body.copyWith(

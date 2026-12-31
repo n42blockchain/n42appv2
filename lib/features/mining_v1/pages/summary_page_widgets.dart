@@ -4,7 +4,8 @@ part of 'summary_page.dart';
 /// Provides extracted widget builder methods used in the build tree.
 mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
   Widget buildBarChart(BuildContext context) {
-    const defaultBlue = Color.fromRGBO(25, 118, 249, 0.1);
+    final c = AppColorTokens.of(context);
+    final defaultBlue = c.brandSubtle;
     final barWidth = 10.0;
 
     return ChartHistogram(
@@ -21,9 +22,9 @@ mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
             )
           : BarChartModel(
               bgColor: defaultBlue,
-              fgColor: const Color.fromRGBO(25, 118, 249, 1),
-              fgColorMax: const Color.fromRGBO(50, 215, 75, 1),
-              touchColor: Colors.yellowAccent,
+              fgColor: c.brand,
+              fgColorMax: c.brand,
+              touchColor: c.warning,
               width: barWidth,
               values: barValues,
             ),
@@ -46,7 +47,7 @@ mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
     return Container(
       decoration: BoxDecoration(
         color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
+        borderRadius: AppRadius.brXl,
       ),
       padding: EdgeInsets.symmetric(
         horizontal: AppSpacing.space8,
@@ -64,7 +65,9 @@ mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
           _buildSummaryRow(
             context,
             S.current.g_mining_key_20,
-            "\$${NumberFormat("#,##0.0#", "en_US").format((astPrice * totalValue))}",
+            astPrice == 0
+                ? "—"
+                : "\$${NumberFormat("#,##0.0#", "en_US").format((astPrice * totalValue))}",
           ),
           SizedBox(height: AppSpacing.space8),
           _buildSummaryRow(
@@ -82,9 +85,7 @@ mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
           _buildSummaryRow(
             context,
             S.current.g_mining_key_21,
-            lockTimeStr == null
-                ? "00/00/00"
-                : getYearAgoTime(lockTimeStr ?? ''),
+            lockTimeStr == null ? "—" : getYearAgoTime(lockTimeStr ?? ''),
           ),
           SizedBox(height: AppSpacing.space8),
           _buildUnlockRow(context),
@@ -99,13 +100,8 @@ mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
         Expanded(
           child: Text(
             label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             style: AppTypography.bodySm.copyWith(
-              color: AppColorTokens.resolve(
-                context,
-                AppThemeKeys.ff888888.name,
-              ),
+              color: AppColorTokens.of(context).textSecondary,
             ),
           ),
         ),
@@ -113,8 +109,6 @@ mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
         Expanded(
           child: Text(
             value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.end,
             style: AppTypography.bodySm.copyWith(
               color: AppColorTokens.of(context).textPrimary,
@@ -135,10 +129,7 @@ mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
             S.current.g_mining_key_7,
             overflow: TextOverflow.ellipsis,
             style: AppTypography.bodySm.copyWith(
-              color: AppColorTokens.resolve(
-                context,
-                AppThemeKeys.ff888888.name,
-              ),
+              color: AppColorTokens.of(context).textSecondary,
             ),
           ),
         ),
@@ -148,11 +139,8 @@ mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
             onTap: unLockAstMining,
             child: Container(
               decoration: BoxDecoration(
-                color: AppColorTokens.resolve(
-                  context,
-                  AppThemeKeys.mainButtonBgColor3.name,
-                ),
-                borderRadius: BorderRadius.circular(43.0),
+                color: AppColorTokens.of(context).brandSubtle,
+                borderRadius: AppRadius.brPill,
               ),
               padding: EdgeInsets.symmetric(
                 horizontal: AppSpacing.space4,
@@ -161,7 +149,7 @@ mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
               child: Text(
                 S.of(context).g_mining_key_50,
                 style: AppTypography.caption.copyWith(
-                  color: AppColorTokens.of(context).brand,
+                  color: AppColorTokens.of(context).brandOnTint,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -169,7 +157,7 @@ mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
           )
         else
           Text(
-            lockTimeStr ?? "00/00/00",
+            lockTimeStr ?? "—",
             style: AppTypography.bodySm.copyWith(
               color: AppColorTokens.of(context).textPrimary,
               fontWeight: FontWeight.w600,
@@ -182,7 +170,7 @@ mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
   Widget buildRewardHistory(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        borderRadius: AppRadius.brMd,
+        borderRadius: AppRadius.brXl,
         color: AppColorTokens.of(context).bgSurface,
       ),
       child: Column(
@@ -231,26 +219,18 @@ mixin _SummaryPageWidgetsMixin on State<SummaryPage>, _SummaryPageLogicMixin {
   }
 
   Widget _buildRewardHistoryHeader(BuildContext context) {
-    final headerStyle = AppTypography.body.copyWith(
-      color: AppColorTokens.resolve(context, AppThemeKeys.mainWhiteColor.name),
+    final headerStyle = AppTypography.footnote.copyWith(
+      color: AppColorTokens.of(context).textSecondary,
     );
 
     return Container(
-      height: 36.0,
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
       width: double.infinity,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.bottomLeft,
-          end: Alignment.topRight,
-          colors: [
-            Color.fromRGBO(135, 161, 255, 1),
-            Color.fromRGBO(60, 133, 255, 1),
-            Color.fromRGBO(25, 118, 249, 1),
-          ],
-        ),
+        color: AppColorTokens.of(context).disabledBg,
         borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(AppSpacing.space4),
-          topRight: Radius.circular(AppSpacing.space4),
+          topLeft: Radius.circular(AppRadius.xl),
+          topRight: Radius.circular(AppRadius.xl),
         ),
       ),
       child: Row(

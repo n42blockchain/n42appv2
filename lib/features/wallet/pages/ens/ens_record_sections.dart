@@ -32,23 +32,41 @@ class EnsAddressSection extends StatelessWidget {
             onSave: onSave,
           ),
           SizedBox(height: AppSpacing.space4),
-          AppTextField(
-            variant: AppTextFieldVariant.standard,
-            hint: '0x...',
-            prefix: const Icon(Icons.account_balance_wallet_outlined, size: 20),
-            suffix: controller.text.isNotEmpty
-                ? IconButton(
-                    tooltip: MaterialLocalizations.of(context)
-                        .clearButtonTooltip,
-                    icon: const Icon(Icons.clear, size: 18),
-                    onPressed: () {
-                      controller.clear();
-                      onChanged();
-                    },
-                  )
-                : null,
+          TextField(
             controller: controller,
-            style: AppTypography.caption.copyWith(fontFamily: 'monospace'),
+            // The whole address stays visible.
+            minLines: 1,
+            maxLines: 3,
+            keyboardType: TextInputType.text,
+            decoration: InputDecoration(
+              hintText: '0x...',
+              prefixIcon: const Icon(
+                Icons.account_balance_wallet_outlined,
+                size: 20,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: AppRadius.brLg,
+                borderSide: BorderSide(
+                  color: AppColorTokens.of(context).border,
+                ),
+              ),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.space4,
+                vertical: AppSpacing.space4,
+              ),
+              suffixIcon: controller.text.isNotEmpty
+                  ? IconButton(
+                      tooltip: MaterialLocalizations.of(context)
+                          .clearButtonTooltip,
+                      icon: const Icon(Icons.clear, size: 18),
+                      onPressed: () {
+                        controller.clear();
+                        onChanged();
+                      },
+                    )
+                  : null,
+            ),
+            style: AppTypography.subheadline,
             onChanged: (_) => onChanged(),
           ),
         ],
@@ -101,12 +119,18 @@ class _RecordField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(bottom: AppSpacing.space4),
-      child: AppTextField(
-        variant: AppTextFieldVariant.standard,
-        label: _labelFor(context, recordKey),
-        prefix: Icon(_iconFor(recordKey), size: 20),
+      child: TextField(
         controller: controller,
-        style: AppTypography.bodySm,
+        decoration: InputDecoration(
+          labelText: _labelFor(context, recordKey),
+          prefixIcon: Icon(_iconFor(recordKey), size: 20),
+          border: OutlineInputBorder(borderRadius: AppRadius.brLg),
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.space4,
+            vertical: AppSpacing.space4,
+          ),
+        ),
+        style: AppTypography.body,
       ),
     );
   }
@@ -141,7 +165,7 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      AppCard(padding: EdgeInsets.all(AppSpacing.space4), child: child);
+      AppCard(padding: EdgeInsets.all(AppSpacing.space8), child: child);
 }
 
 class _SectionHeader extends StatelessWidget {

@@ -95,9 +95,15 @@ void main() {
     state.amountCheck(value: '0.1');
     await tester.pump();
 
-    expect(find.text('2Gwei'), findsOneWidget);
+    // The total leads; the gas price and limit wait under "Details".
+    expect(find.text('0.000042 ETH'), findsOneWidget);
+    expect(find.text('2 Gwei'), findsNothing);
+    final details = find.text(S.current.g_key_aa_details);
+    await tester.ensureVisible(details);
+    await tester.tap(details);
+    await tester.pumpAndSettle();
+    expect(find.text('2 Gwei'), findsOneWidget);
     expect(find.text('21000'), findsOneWidget);
-    expect(find.text('0.000042ETH'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

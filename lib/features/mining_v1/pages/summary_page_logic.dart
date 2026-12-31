@@ -99,7 +99,7 @@ mixin _SummaryPageLogicMixin on State<SummaryPage> {
   }
 
   void generateBarTipData() {
-    if (barValues.length != 7) return;
+    if (!mounted || barValues.length != 7) return;
 
     final subtitleStyle = AppTypography.captionSm.copyWith(
       color: AppColorTokens.of(context).textSubtitle,

@@ -2033,10 +2033,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "নিরাপদ নয় এমন কোনো মেইলবক্স, নোটপ্যাড, নেটওয়ার্ক ডিস্ক বা চ্যাট সফ্টওয়্যারে সংরক্ষণ করবেন না।",
     ),
     "g_key_ex_keystore_7": MessageLookupByLibrary.simpleMessage(
-      "নেটওয়ার্ক ট্রান্সমিশন ব্যবহার করুন",
+      "নেটওয়ার্কের মাধ্যমে পাঠাবেন না",
     ),
     "g_key_ex_keystore_8": MessageLookupByLibrary.simpleMessage(
-      "দয়া করে নেটওয়ার্ক টুলের মাধ্যমে এটি প্রেরণ করতে ভুলবেন না, একবার হ্যাকাররা এটি পেয়ে গেলে, এটি অপূরণীয় অর্থনৈতিক ক্ষতির কারণ হবে",
+      "কখনও নেটওয়ার্ক টুলের মাধ্যমে পাঠাবেন না। হ্যাকাররা এটি পেলে ক্ষতি আর পূরণ করা যাবে না।",
     ),
     "g_key_ex_keystore_9": MessageLookupByLibrary.simpleMessage(
       "সংরক্ষণ করতে সরঞ্জাম ব্যবহার করুন",
@@ -2118,10 +2118,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "নতুন ডিভাইস সংযুক্ত করুন",
     ),
     "g_key_hw_connect_new_keystone": MessageLookupByLibrary.simpleMessage(
-      "কীস্টোন (QR) সহ এয়ার-গ্যাপ",
+      "Keystone সংযোগ করুন (QR)",
     ),
     "g_key_hw_connect_new_ledger": MessageLookupByLibrary.simpleMessage(
-      "কানেক্ট লেজার (ব্লুটুথ)",
+      "Ledger সংযোগ করুন (Bluetooth)",
     ),
     "g_key_hw_connect_new_trezor": MessageLookupByLibrary.simpleMessage(
       "Trezor সংযোগ করুন (USB)",
@@ -2138,7 +2138,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_hw_go_back": MessageLookupByLibrary.simpleMessage("ফিরে যান"),
     "g_key_hw_import_failed": m24,
     "g_key_hw_keystone_connect_title": MessageLookupByLibrary.simpleMessage(
-      "কীস্টোন সংযুক্ত করুন",
+      "Keystone সংযোগ করুন",
     ),
     "g_key_hw_keystone_scan_request_hint": MessageLookupByLibrary.simpleMessage(
       "লেনদেনে স্বাক্ষর করতে আপনার কীস্টোন ডিভাইস দিয়ে এই QR কোডটি স্ক্যান করুন",
@@ -2148,7 +2148,7 @@ class MessageLookup extends MessageLookupByLibrary {
           "আপনার কীস্টোন ডিভাইসে প্রদর্শিত QR কোডের দিকে আপনার ক্যামেরাটি নির্দেশ করুন",
         ),
     "g_key_hw_keystone_scan_response_title":
-        MessageLookupByLibrary.simpleMessage("কীস্টোন স্বাক্ষর স্ক্যান করুন"),
+        MessageLookupByLibrary.simpleMessage("Keystone স্বাক্ষর স্ক্যান করুন"),
     "g_key_hw_keystone_scan_xpub_hint": MessageLookupByLibrary.simpleMessage(
       "অ্যাকাউন্ট আমদানি করতে আপনার কীস্টোন ডিভাইস থেকে QR কোড স্ক্যান করুন",
     ),
@@ -2272,6 +2272,9 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "g_key_loyalty_no_wallet": MessageLookupByLibrary.simpleMessage(
       "কোনো সক্রিয় ওয়ালেট নেই",
+    ),
+    "g_key_loyalty_offchain": MessageLookupByLibrary.simpleMessage(
+      "অফ-চেইন পয়েন্ট",
     ),
     "g_key_loyalty_referral": MessageLookupByLibrary.simpleMessage("রেফারাল"),
     "g_key_loyalty_rewards": MessageLookupByLibrary.simpleMessage("পুরস্কার"),
@@ -2423,7 +2426,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "উচ্চ ঝুঁকি সনাক্ত করা হয়েছে",
     ),
     "g_key_security_goplus_powered_by": MessageLookupByLibrary.simpleMessage(
-      "গোপ্লাস",
+      "GoPlus",
     ),
     "g_key_security_goplus_safe": MessageLookupByLibrary.simpleMessage(
       "চুক্তি যাচাই করা নিরাপদ",

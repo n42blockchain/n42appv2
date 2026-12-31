@@ -11,6 +11,7 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/api/gas_tracker_api.dart';
 import 'package:n42_wallet/features/wallet/models/non_evm_fee_model.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
+import 'package:n42_wallet/features/wallet/widgets/info_row.dart';
 
 // ─── 紧凑费用行（用于发送页面，统一非 EVM 链的手续费展示）──────────────────
 
@@ -21,6 +22,9 @@ import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dar
 class NonEvmFeeCompact extends StatelessWidget {
   /// 格式化后的费用字符串，如 "0.000005 SOL" 或 "0.00001 BTC"
   final String feeText;
+
+  /// Fiat value of the fee, e.g. "≈ $0.12".
+  final String? fiatText;
 
   /// 标签，默认为 g_key_t_16（"Max gas fee"）
   final String? label;
@@ -43,6 +47,7 @@ class NonEvmFeeCompact extends StatelessWidget {
   const NonEvmFeeCompact({
     super.key,
     required this.feeText,
+    this.fiatText,
     this.label,
     this.speedLabel,
     this.estimatedTime,
@@ -53,109 +58,163 @@ class NonEvmFeeCompact extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final blueColor = AppColorTokens.of(context).brand;
-    final mainText = AppColorTokens.of(context).textPrimary;
-    final subtitleText = AppColorTokens.of(context).textSubtitle;
-    final itemBg = AppColorTokens.of(context).bgSurface;
-    final errorColor = AppColorTokens.of(context).danger;
+    final c = AppColorTokens.of(context);
+    final captionStyle = AppTypography.footnote.copyWith(
+      color: c.textSecondary,
+    );
+    final captions = [speedLabel, estimatedTime, rateText].whereType<String>();
 
-    final feeColor = hasError ? errorColor : mainText;
+    // The surrounding card paints the surface; this only carries the ink.
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: BoxConstraints(minHeight: AppTouch.target),
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.space8,
+            vertical: AppSpacing.space4,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                flex: 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      label ?? S.of(context).g_key_t_16,
+                      style: AppTypography.subheadline.copyWith(
+                        color: c.textSecondary,
+                      ),
+                    ),
+                    if (captions.isNotEmpty)
+                      Wrap(
+                        spacing: AppSpacing.space4,
+                        children: [
+                          for (final text in captions)
+                            Text(text, style: captionStyle),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+              SizedBox(width: AppSpacing.space4),
+              // 金额最多两行，超长省略号兜底；长按可查看完整数字。
+              Expanded(
+                flex: 3,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Tooltip(
+                      message: feeText,
+                      child: Text(
+                        feeText,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        style: AppTypography.headline.copyWith(
+                          color: hasError ? c.danger : c.textPrimary,
+                        ),
+                      ),
+                    ),
+                    if (fiatText != null) Text(fiatText!, style: captionStyle),
+                  ],
+                ),
+              ),
+              if (onTap != null) ...[
+                SizedBox(width: AppSpacing.space4),
+                Icon(
+                  Icons.edit_outlined,
+                  size: AppSpacing.space8,
+                  color: c.brand,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
-    // The card color sits on a Material so the press ink is visible.
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+/// One speed choice: what it costs and how long it takes.
+class FeeSpeedTile extends StatelessWidget {
+  const FeeSpeedTile({
+    super.key,
+    required this.label,
+    required this.estimatedSeconds,
+    required this.costText,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final int estimatedSeconds;
+  final String costText;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = AppColorTokens.of(context);
+    return Semantics(
+      selected: selected,
       child: Material(
-        color: itemBg,
-        borderRadius: AppRadius.brMd,
+        color: selected ? c.brandSubtle : Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppRadius.brMd,
           child: Padding(
             padding: EdgeInsets.symmetric(
               horizontal: AppSpacing.space8,
-              vertical: AppSpacing.space4,
+              vertical: AppSpacing.space6,
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // 左侧可收缩，避免长金额把速度标签挤出卡片。
-                Flexible(
-                  flex: 1,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                Icon(
+                  selected
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                  size: AppSpacing.space12,
+                  color: selected ? c.brand : c.textTertiary,
+                ),
+                SizedBox(width: AppSpacing.space6),
+                Expanded(
+                  flex: 2,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        Icons.local_gas_station,
-                        size: 20.0,
-                        color: blueColor,
+                      Text(
+                        label,
+                        style: AppTypography.headline.copyWith(
+                          color: c.textPrimary,
+                        ),
                       ),
-                      SizedBox(width: AppSpacing.space4),
-                      Flexible(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              speedLabel ?? label ?? S.of(context).g_key_t_16,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.body.copyWith(
-                                fontWeight: FontWeight.w500,
-                                color: mainText,
-                              ),
-                            ),
-                            if (estimatedTime != null || rateText != null)
-                              Text(
-                                [
-                                  estimatedTime,
-                                  rateText,
-                                ].whereType<String>().join('  '),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.caption.copyWith(
-                                  color: subtitleText,
-                                ),
-                              ),
-                          ],
+                      Text(
+                        GasTrackerApi.formatEstimatedTime(estimatedSeconds),
+                        style: AppTypography.footnote.copyWith(
+                          color: c.textSecondary,
                         ),
                       ),
                     ],
                   ),
                 ),
                 SizedBox(width: AppSpacing.space4),
-
-                // 金额最多两行，超长省略号兜底；长按可查看完整数字。
-                Flexible(
-                  flex: 2,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Flexible(
-                        child: Tooltip(
-                          message: feeText,
-                          child: Text(
-                            feeText,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.end,
-                            style: AppTypography.body.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: feeColor,
-                            ),
-                          ),
-                        ),
+                Expanded(
+                  flex: 3,
+                  child: Tooltip(
+                    message: costText,
+                    child: Text(
+                      costText,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: AppTypography.subheadline.copyWith(
+                        color: c.textPrimary,
                       ),
-                      if (onTap != null) ...[
-                        SizedBox(width: AppSpacing.space2),
-                        Icon(
-                          Icons.edit_outlined,
-                          size: AppSpacing.space8,
-                          color: blueColor,
-                        ),
-                      ],
-                    ],
+                    ),
                   ),
                 ),
               ],
@@ -165,6 +224,22 @@ class NonEvmFeeCompact extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Card holding the three speed choices.
+class FeeSpeedCard extends StatelessWidget {
+  const FeeSpeedCard({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: AppRadius.brXl,
+    child: AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(children: children),
+    ),
+  );
 }
 
 // ─── 三档速度选择器（用于 NonEvmGasSettingsPage 内部）──────────────────────
@@ -212,282 +287,48 @@ class _NonEvmFeeSelectorState extends State<NonEvmFeeSelector> {
     widget.onSpeedChanged(speed);
   }
 
+  String _costText(NonEvmFeeOption option) {
+    final amount = Decimal.parse(
+      toEther(option.fee.toString(), widget.feeModel.decimals).toString(),
+    );
+    return '$amount ${widget.feeModel.unit}';
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-      // Material (not a decoration) so the option ink stays visible.
-      child: Material(
-        color: AppColorTokens.of(context).bgSurface,
-        borderRadius: AppRadius.brMd,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 头部：Gas Fee + 当前总费用
-            _buildHeader(context),
-            // 速度按钮
-            _buildSpeedRow(context),
-            if (widget.showDetails) _buildDetails(context),
-            SizedBox(height: AppSpacing.space4),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context) {
-    final mainText = AppColorTokens.of(context).textPrimary;
-    final blueColor = AppColorTokens.of(context).brand;
-
-    final fee = widget.feeModel.currentOption.fee;
-    final decimals = widget.feeModel.decimals;
-    final unit = widget.feeModel.unit;
-    final formatted = Decimal.parse(
-      toEther(fee.toString(), decimals).toString(),
-    );
-    final feeText = '$formatted $unit';
-
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space8),
-      margin: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Row(
-              children: [
-                Icon(Icons.local_gas_station, size: 20.0, color: blueColor),
-                SizedBox(width: AppSpacing.space4),
-                Flexible(
-                  child: Text(
-                    S.of(context).g_key_t_16,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.body.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: mainText,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(width: AppSpacing.space4),
-          // 与转账页紧凑费用行一致：金额可换行、超长省略，长按看完整值。
-          Flexible(
-            child: Tooltip(
-              message: feeText,
-              child: Text(
-                feeText,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.end,
-                style: AppTypography.body.copyWith(color: mainText),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSpeedRow(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
-      child: Row(
-        children: [
-          _buildOption(
-            context,
-            NonEvmFeeSpeed.slow,
-            S.of(context).g_key_gas_slow,
-            Icons.snooze,
-          ),
-          SizedBox(width: AppSpacing.space4),
-          _buildOption(
-            context,
-            NonEvmFeeSpeed.standard,
-            S.of(context).g_key_gas_standard,
-            Icons.speed,
-          ),
-          SizedBox(width: AppSpacing.space4),
-          _buildOption(
-            context,
-            NonEvmFeeSpeed.fast,
-            S.of(context).g_key_gas_fast,
-            Icons.flash_on,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildOption(
-    BuildContext context,
-    NonEvmFeeSpeed speed,
-    String label,
-    IconData icon,
-  ) {
-    final isSelected = _selected == speed;
-    final blueColor = AppColorTokens.of(context).brand;
-    final mainText = AppColorTokens.of(context).textPrimary;
-    final subtitleText = AppColorTokens.of(context).textSubtitle;
-    final dividerColor = AppColorTokens.of(context).border;
-
-    final option = _getOption(speed);
-    final estimatedTime = GasTrackerApi.formatEstimatedTime(
-      option.estimatedSeconds,
-    );
-
-    return Expanded(
-      child: Semantics(
-        selected: isSelected,
-        child: InkWell(
-          onTap: () => _onTap(speed),
-          borderRadius: AppRadius.brMd,
-          child: Container(
-            padding: EdgeInsets.symmetric(
-              vertical: AppSpacing.space4,
-              horizontal: AppSpacing.space4,
-            ),
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? blueColor.withValues(alpha: 0.1)
-                  : Colors.transparent,
-              borderRadius: AppRadius.brMd,
-              border: Border.all(
-                color: isSelected ? blueColor : dividerColor,
-                width: isSelected ? 2 : 1,
-              ),
-            ),
-            child: Column(
-              children: [
-                Icon(
-                  icon,
-                  size: 18.0,
-                  color: isSelected
-                      ? AppColorTokens.of(context).brandOnTint
-                      : subtitleText,
-                ),
-                SizedBox(height: AppSpacing.space2),
-                Text(
-                  label,
-                  style: AppTypography.caption.copyWith(
-                    fontWeight: isSelected
-                        ? FontWeight.w600
-                        : FontWeight.normal,
-                    color: isSelected
-                        ? AppColorTokens.of(context).brandOnTint
-                        : mainText,
-                  ),
-                ),
-                SizedBox(height: AppSpacing.space2),
-                Text(
-                  estimatedTime,
-                  style: AppTypography.caption.copyWith(color: subtitleText),
-                ),
-                // 费率（BTC 专有）
-                if (option.feeRate != null)
-                  Text(
-                    '${option.feeRate} ${option.feeRateUnit ?? ''}',
-                    style: AppTypography.captionSm.copyWith(
-                      color: subtitleText,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDetails(BuildContext context) {
-    final option = widget.feeModel.currentOption;
-    final decimals = widget.feeModel.decimals;
-    final unit = widget.feeModel.unit;
-    final subtitleText = AppColorTokens.of(context).textSubtitle;
-    final mainText = AppColorTokens.of(context).textPrimary;
-    final blueColor = AppColorTokens.of(context).brand;
-    final bgColor = AppColorTokens.of(context).bgBase;
-
-    final feeFormatted = Decimal.parse(
-      toEther(option.fee.toString(), decimals).toString(),
-    );
-
-    return Container(
-      margin: EdgeInsets.all(AppSpacing.space8),
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(color: bgColor, borderRadius: AppRadius.brMd),
-      child: Column(
-        children: [
-          // 费率（仅 BTC 类）
-          if (option.feeRate != null) ...[
-            _detailRow(
-              context,
-              S.of(context).g_key_t_36, // "Gas Fee Rate"
-              '${option.feeRate} ${option.feeRateUnit ?? ''}',
-              mainText: mainText,
-              subtitleText: subtitleText,
-            ),
-            SizedBox(height: AppSpacing.space4),
-          ],
-          const Divider(height: 1),
-          SizedBox(height: AppSpacing.space4),
-          _detailRow(
-            context,
-            S.of(context).g_key_t_16, // "Max gas fee"
-            '$feeFormatted $unit',
-            isTotal: true,
-            mainText: blueColor,
-            subtitleText: subtitleText,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _detailRow(
-    BuildContext context,
-    String label,
-    String value, {
-    bool isTotal = false,
-    required Color mainText,
-    required Color subtitleText,
-  }) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final s = S.of(context);
+    final model = widget.feeModel;
+    final option = model.currentOption;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.bodySm.copyWith(color: subtitleText),
-          ),
+        FeeSpeedCard(
+          children: [
+            for (final (speed, label, value) in [
+              (NonEvmFeeSpeed.slow, s.g_key_gas_slow, model.slow),
+              (NonEvmFeeSpeed.standard, s.g_key_gas_standard, model.standard),
+              (NonEvmFeeSpeed.fast, s.g_key_gas_fast, model.fast),
+            ])
+              FeeSpeedTile(
+                label: label,
+                estimatedSeconds: value.estimatedSeconds,
+                costText: _costText(value),
+                selected: _selected == speed,
+                onTap: () => _onTap(speed),
+              ),
+          ],
         ),
-        SizedBox(width: AppSpacing.space4),
-        Flexible(
-          child: Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.end,
-            style: AppTypography.bodySm.copyWith(
-              fontWeight: isTotal ? FontWeight.w600 : FontWeight.normal,
-              color: mainText,
+        if (widget.showDetails && option.feeRate != null) ...[
+          SizedBox(height: AppSpacing.space8),
+          AppCard(
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
+            child: InfoRow(
+              label: s.g_key_t_17,
+              value: '${option.feeRate} ${option.feeRateUnit ?? 'sat/byte'}',
             ),
           ),
-        ),
+        ],
       ],
     );
-  }
-
-  NonEvmFeeOption _getOption(NonEvmFeeSpeed speed) {
-    switch (speed) {
-      case NonEvmFeeSpeed.slow:
-        return widget.feeModel.slow;
-      case NonEvmFeeSpeed.standard:
-        return widget.feeModel.standard;
-      case NonEvmFeeSpeed.fast:
-        return widget.feeModel.fast;
-    }
   }
 }

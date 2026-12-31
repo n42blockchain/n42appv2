@@ -12,85 +12,100 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
     Color.alphaBlend(hue.withAlpha(40), AppColorTokens.of(context).bgSurface),
   ], darken: Theme.of(context).brightness != Brightness.dark);
 
+  /// Names what the numbers are; when nothing loaded, says so and retries.
   Widget buildHeader() {
-    final blueColor = AppColorTokens.of(context).brand;
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.space4),
-      decoration: BoxDecoration(
-        color: AppColorTokens.of(context).brandSubtle,
-        borderRadius: AppRadius.brMd,
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.local_gas_station_rounded,
-            size: AppSpacing.space12,
-            color: blueColor,
-          ),
-          SizedBox(width: AppSpacing.space4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  S.of(context).g_key_gas_realtime_prices,
-                  style: AppTypography.body.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppColorTokens.of(context).textPrimary,
-                  ),
-                ),
-                SizedBox(height: AppSpacing.space2),
-                Text(
-                  S.of(context).g_key_gas_auto_refresh('15'),
-                  style: AppTypography.caption.copyWith(
-                    color: AppColorTokens.of(context).textSubtitle,
-                  ),
-                ),
-              ],
+    final c = AppColorTokens.of(context);
+    final s = S.of(context);
+    if (!_isLoading && _gasData.isEmpty) {
+      return AppCard(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.space8,
+          AppSpacing.space2,
+          AppSpacing.space4,
+          AppSpacing.space2,
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.cloud_off_outlined, color: c.textSecondary),
+            SizedBox(width: AppSpacing.space6),
+            Expanded(
+              child: Text(
+                s.g_key_5,
+                style: AppTypography.subheadline.copyWith(color: c.textPrimary),
+              ),
             ),
-          ),
-        ],
-      ),
+            TextButton(onPressed: _fetchAllGasData, child: Text(s.g_key_retry)),
+          ],
+        ),
+      );
+    }
+    return Text(
+      s.g_key_gas_auto_refresh('15'),
+      style: AppTypography.footnote.copyWith(color: c.textSecondary),
     );
   }
 
   Widget buildNetworkCard(NetworkConfig network) {
     final data = _gasData[network.symbol];
-    final history = _history[network.symbol] ?? [];
+    final history = _history[network.symbol] ?? const [];
     final hasAlert = _alertConfigs[network.symbol]?.enabled ?? false;
-    final subtitleColor = AppColorTokens.of(context).textSubtitle;
+    final c = AppColorTokens.of(context);
+    final footnote = AppTypography.footnote.copyWith(color: c.textSecondary);
+    final details = [
+      if (data?.baseFee != null)
+        '${S.of(context).g_key_gas_base_fee} ${data!.baseFee!.toStringAsFixed(2)}',
+      if (data?.priorityFee != null)
+        '${S.of(context).g_key_gas_priority_fee} ${data!.priorityFee!.toStringAsFixed(2)}',
+    ];
 
     return Padding(
-      padding: EdgeInsets.only(bottom: AppSpacing.space4),
+      padding: EdgeInsets.only(bottom: AppSpacing.space6),
       child: AppCard(
-        padding: EdgeInsets.all(AppSpacing.space4),
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.space8,
+          AppSpacing.space6,
+          AppSpacing.space4,
+          AppSpacing.space6,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                _NetworkIcon(network: network, size: 44, iconSize: 24),
-                SizedBox(width: AppSpacing.space4),
+                _NetworkIcon(network: network, size: 72, iconSize: 40),
+                SizedBox(width: AppSpacing.space6),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         network.name,
-                        style: AppTypography.body.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: AppColorTokens.of(context).textPrimary,
+                        style: AppTypography.headline.copyWith(
+                          color: c.textPrimary,
                         ),
                       ),
-                      Text(
-                        network.symbol,
-                        style: AppTypography.caption.copyWith(
-                          color: subtitleColor,
-                        ),
-                      ),
+                      buildNetworkStatus(data?.gasPrice),
                     ],
                   ),
                 ),
+                SizedBox(width: AppSpacing.space4),
+                if (data != null)
+                  Text(
+                    '${data.gasPrice.toStringAsFixed(2)} Gwei',
+                    style: AppTypography.headline.copyWith(
+                      color: c.textPrimary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  )
+                else if (_isLoading)
+                  _skeletonBar(AppTouch.target * 2, AppSpacing.space8)
+                else
+                  Text(
+                    '—',
+                    style: AppTypography.headline.copyWith(
+                      color: c.textSecondary,
+                    ),
+                  ),
                 AppTapArea(
                   onTap: () => _showAlertSheet(network),
                   tooltip: S.of(context).g_key_gas_alert,
@@ -98,48 +113,25 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
                     hasAlert
                         ? Icons.notifications_active
                         : Icons.notifications_none,
-                    size: 18.0,
-                    color: hasAlert ? network.color : subtitleColor,
+                    size: 20.0,
+                    color: hasAlert ? c.brand : c.textSecondary,
                   ),
                 ),
-                SizedBox(width: AppSpacing.space2),
-                buildNetworkStatus(data?.gasPrice),
               ],
             ),
-            SizedBox(height: AppSpacing.space4),
-            if (data != null) ...[
-              buildGasRow(
-                S.of(context).g_key_t_17,
-                '${data.gasPrice.toStringAsFixed(2)} Gwei',
-                network.color,
-              ),
-              if (data.baseFee != null)
-                buildGasRow(
-                  S.of(context).g_key_gas_base_fee,
-                  '${data.baseFee!.toStringAsFixed(2)} Gwei',
-                  network.color.withAlpha(180),
-                ),
-              if (data.priorityFee != null)
-                buildGasRow(
-                  S.of(context).g_key_gas_priority_fee,
-                  '${data.priorityFee!.toStringAsFixed(2)} Gwei',
-                  network.color.withAlpha(180),
-                ),
-            ] else
-              Center(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
-                  child: Text(
-                    _isLoading
-                        ? S.of(context).g_key_106
-                        : S.of(context).g_key_ens_unavailable,
-                    style: AppTypography.caption.copyWith(color: subtitleColor),
-                  ),
+            if (details.isNotEmpty)
+              Padding(
+                padding: EdgeInsets.only(top: AppSpacing.space4),
+                child: Wrap(
+                  spacing: AppSpacing.space6,
+                  children: [
+                    for (final detail in details) Text(detail, style: footnote),
+                  ],
                 ),
               ),
             if (history.length >= 3) ...[
               SizedBox(height: AppSpacing.space4),
-              buildSparkline(history, network),
+              buildSparkline(history),
             ],
             buildMempoolIndicator(network.symbol),
           ],
@@ -148,135 +140,79 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
     );
   }
 
-  Widget buildSparkline(List<double> history, NetworkConfig network) {
+  Widget _skeletonBar(double width, double height) => Container(
+    width: width,
+    height: height,
+    decoration: BoxDecoration(
+      color: AppColorTokens.of(context).disabledBg,
+      borderRadius: AppRadius.brSm,
+    ),
+  );
+
+  Widget buildSparkline(List<double> history) {
     final minY = history.reduce((a, b) => a < b ? a : b);
     final maxY = history.reduce((a, b) => a > b ? a : b);
     final padding = (maxY - minY) * 0.1 + 0.5;
-    final subtitleColor = AppColorTokens.of(context).textSubtitle;
+    final brand = AppColorTokens.of(context).brand;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Icon(Icons.show_chart, size: 14.0, color: subtitleColor),
-            SizedBox(width: AppSpacing.space2),
-            Flexible(
-              child: Text(
-                S.of(context).g_key_gas_price_trend,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.caption.copyWith(color: subtitleColor),
+    return Semantics(
+      label: S.of(context).g_key_gas_price_trend,
+      child: SizedBox(
+        height: 40.0,
+        child: LineChart(
+          LineChartData(
+            minY: minY - padding,
+            maxY: maxY + padding,
+            gridData: const FlGridData(show: false),
+            titlesData: const FlTitlesData(show: false),
+            borderData: FlBorderData(show: false),
+            lineTouchData: const LineTouchData(enabled: false),
+            lineBarsData: [
+              LineChartBarData(
+                spots: [
+                  for (final (i, value) in history.indexed)
+                    FlSpot(i.toDouble(), value),
+                ],
+                isCurved: true,
+                curveSmoothness: 0.3,
+                color: brand,
+                barWidth: 2,
+                dotData: const FlDotData(show: false),
               ),
-            ),
-            const Spacer(),
-            Text(
-              '${history.last.toStringAsFixed(1)} Gwei',
-              style: AppTypography.caption.copyWith(
-                fontWeight: FontWeight.w600,
-                color: _hueText(network.color),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
-        SizedBox(height: AppSpacing.space2),
-        SizedBox(
-          height: 40.0,
-          child: LineChart(
-            LineChartData(
-              minY: minY - padding,
-              maxY: maxY + padding,
-              gridData: const FlGridData(show: false),
-              titlesData: const FlTitlesData(show: false),
-              borderData: FlBorderData(show: false),
-              lineTouchData: const LineTouchData(enabled: false),
-              lineBarsData: [
-                LineChartBarData(
-                  spots: history
-                      .asMap()
-                      .entries
-                      .map((e) => FlSpot(e.key.toDouble(), e.value))
-                      .toList(),
-                  isCurved: true,
-                  curveSmoothness: 0.3,
-                  color: network.color,
-                  barWidth: 2,
-                  dotData: const FlDotData(show: false),
-                  belowBarData: BarAreaData(
-                    show: true,
-                    color: network.color.withAlpha(25),
-                  ),
-                ),
-              ],
-            ),
+      ),
+    );
+  }
+
+  /// The word carries the state; the dot only repeats it.
+  Widget buildNetworkStatus(double? gasPrice) {
+    final c = AppColorTokens.of(context);
+    final s = S.of(context);
+    if (gasPrice == null && _isLoading) {
+      return Padding(
+        padding: EdgeInsets.only(top: AppSpacing.space2),
+        child: _skeletonBar(AppTouch.target, AppSpacing.space6),
+      );
+    }
+    final (text, color) = switch (gasPrice) {
+      null => (s.g_key_ens_unavailable, c.textTertiary),
+      < 20 => (s.g_key_gas_network_idle, c.success),
+      < 50 => (s.g_key_gas_network_normal, c.warning),
+      _ => (s.g_key_gas_network_busy, c.danger),
+    };
+    return Row(
+      children: [
+        Icon(Icons.circle, size: AppSpacing.space4, color: color),
+        SizedBox(width: AppSpacing.space2),
+        Flexible(
+          child: Text(
+            text,
+            style: AppTypography.footnote.copyWith(color: c.textSecondary),
           ),
         ),
       ],
-    );
-  }
-
-  Widget buildGasRow(String label, String value, Color color) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: AppSpacing.space2),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            label,
-            style: AppTypography.caption.copyWith(
-              color: AppColorTokens.of(context).textSubtitle,
-            ),
-          ),
-          Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.space4,
-              vertical: AppSpacing.space2,
-            ),
-            decoration: BoxDecoration(
-              color: color.withAlpha(20),
-              borderRadius: AppRadius.brSm,
-            ),
-            child: Text(
-              value,
-              style: AppTypography.caption.copyWith(
-                fontWeight: FontWeight.w600,
-                color: _hueText(color),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget buildNetworkStatus(double? gasPrice) {
-    final c = AppColorTokens.of(context);
-    final (statusText, statusColor) = switch (gasPrice) {
-      null => ('...', c.textTertiary),
-      < 20 => (S.of(context).g_key_gas_network_idle, c.success),
-      < 50 => (S.of(context).g_key_gas_network_normal, c.warning),
-      _ => (S.of(context).g_key_gas_network_busy, c.danger),
-    };
-
-    return Container(
-      constraints: BoxConstraints(maxWidth: 70.0),
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space4,
-        vertical: AppSpacing.space2,
-      ),
-      decoration: BoxDecoration(
-        color: statusColor.withAlpha(20),
-        borderRadius: AppRadius.brMd,
-      ),
-      child: Text(
-        statusText,
-        style: AppTypography.caption.copyWith(
-          fontWeight: FontWeight.w600,
-          color: _hueText(statusColor),
-        ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        textAlign: TextAlign.center,
-      ),
     );
   }
 
@@ -284,84 +220,51 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
 
   Widget buildGasPredictionCard() {
     final c = AppColorTokens.of(context);
-    final textColor = c.textPrimary;
-
-    return AppCard(
-      padding: EdgeInsets.all(AppSpacing.space4),
+    final s = S.of(context);
+    final label = AppTypography.footnote.copyWith(color: c.textSecondary);
+    Widget cell(String name, double? value) => Expanded(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Row(
-            children: [
-              Icon(Icons.auto_graph, size: 18.0, color: c.warning),
-              SizedBox(width: AppSpacing.space2),
-              Text(
-                S.of(context).g_ui_gas_prediction,
-                style: AppTypography.bodyStrong.copyWith(color: textColor),
-              ),
-            ],
+          Text(name, style: label),
+          Text(
+            value?.toStringAsFixed(1) ?? '—',
+            style: AppTypography.subheadline.copyWith(color: c.textPrimary),
           ),
-          SizedBox(height: 6.0),
-          ..._gasPredictions.entries.map((entry) {
-            final symbol = entry.key;
-            final pred = entry.value;
-            return Padding(
-              padding: EdgeInsets.only(bottom: AppSpacing.space2),
-              child: Row(
-                children: [
-                  Text(
-                    symbol,
-                    style: AppTypography.caption.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: textColor,
-                    ),
-                  ),
-                  SizedBox(width: 6.0),
-                  if (pred.low != null)
-                    _predBadge(
-                      S.of(context).g_key_gas_slow,
-                      pred.low!,
-                      c.success,
-                    ),
-                  SizedBox(width: AppSpacing.space2),
-                  if (pred.medium != null)
-                    _predBadge(
-                      S.of(context).g_key_gas_standard,
-                      pred.medium!,
-                      c.warning,
-                    ),
-                  SizedBox(width: AppSpacing.space2),
-                  if (pred.high != null)
-                    _predBadge(
-                      S.of(context).g_key_gas_fast,
-                      pred.high!,
-                      c.danger,
-                    ),
-                ],
-              ),
-            );
-          }),
         ],
       ),
     );
-  }
 
-  Widget _predBadge(String label, double value, Color color) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space2,
-        vertical: 2.0,
-      ),
-      decoration: BoxDecoration(
-        color: color.withAlpha(20),
-        borderRadius: BorderRadius.circular(AppSpacing.space2),
-      ),
-      child: Text(
-        '$label: ${value.toStringAsFixed(1)}',
-        style: AppTypography.captionSm.copyWith(
-          fontWeight: FontWeight.w600,
-          color: _hueText(color),
-        ),
+    return AppCard(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${s.g_ui_gas_prediction} (Gwei)',
+            style: AppTypography.headline.copyWith(color: c.textPrimary),
+          ),
+          for (final MapEntry(key: symbol, value: pred)
+              in _gasPredictions.entries)
+            Padding(
+              padding: EdgeInsets.only(top: AppSpacing.space6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      symbol,
+                      style: AppTypography.subheadline.copyWith(
+                        color: c.textPrimary,
+                      ),
+                    ),
+                  ),
+                  cell(s.g_key_gas_slow, pred.low),
+                  cell(s.g_key_gas_standard, pred.medium),
+                  cell(s.g_key_gas_fast, pred.high),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -372,7 +275,7 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
     final data = _mempoolData[symbol];
     if (data == null) return const SizedBox.shrink();
 
-    final subtitleColor = AppColorTokens.of(context).textSubtitle;
+    final subtitleColor = AppColorTokens.of(context).textSecondary;
 
     return Padding(
       padding: EdgeInsets.only(top: AppSpacing.space2),
@@ -384,13 +287,13 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
             data.nodeOnly
                 ? '${S.of(context).g_ui_mempool} · ${S.of(context).g_mining_key83}'
                 : S.of(context).g_ui_mempool,
-            style: AppTypography.caption.copyWith(color: subtitleColor),
+            style: AppTypography.footnote.copyWith(color: subtitleColor),
           ),
           SizedBox(width: AppSpacing.space2),
           if (data.pendingCount != null)
             Text(
               '${_formatCount(data.pendingCount!)} ${S.of(context).g_key_t_2}',
-              style: AppTypography.caption.copyWith(
+              style: AppTypography.footnote.copyWith(
                 color: _hueText(data.congestionColor),
               ),
             ),
@@ -437,8 +340,8 @@ extension _GasTrackerCardBuilders on _GasTrackerPageState {
       padding: EdgeInsets.symmetric(horizontal: AppSpacing.space2),
       child: Text(
         S.of(context).g_key_gas_footer,
-        style: AppTypography.caption.copyWith(
-          color: AppColorTokens.of(context).textSubtitle,
+        style: AppTypography.footnote.copyWith(
+          color: AppColorTokens.of(context).textSecondary,
         ),
         textAlign: TextAlign.center,
       ),

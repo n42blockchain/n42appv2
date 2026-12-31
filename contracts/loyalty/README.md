@@ -42,3 +42,9 @@ forge create src/N42LoyaltyPoints.sol:N42LoyaltyPoints \
 ```
 
 Secrets belong in the deployment environment only and must not be committed.
+
+### Read-only deployment acceptance
+
+Set N42_RPC_URL, LOYALTY_CONTRACT_ADDRESS, LOYALTY_OWNER and LOYALTY_OPERATOR using the RPC endpoint and public addresses. Run `./verify_deployment.sh 1142` for testnet. Use 94 only to verify a separately approved mainnet deployment. No private key is required. The local Foundry build must use the same source and settings as the release. A nonzero operator balance does not establish sufficient runway.
+
+Before routing wallet traffic, verify the identity service maps a test account to its wallet. Run a controlled testnet check-in and reconcile the receipt, points and database history. Keep internal awards off the public gateway. If a check fails, leave the new route disabled. Pause writes and reconcile any pending transactions before changing operators.

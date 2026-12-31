@@ -1,3 +1,4 @@
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:dio/dio.dart';
 
 import '../../../core/config/app_config.dart';
@@ -97,6 +98,23 @@ class IdHubApi {
 
   /// Verify a signed challenge; on first login the hub provisions a root DID.
   Future<IdHubWalletLoginResult> verifyWalletLogin({
+    required String challengeId,
+    required String signature,
+    String signerType = 'eoa',
+    int? chainId,
+    String aud = 'wallet-api',
+  }) => LocalAnalytics.instance.measure(
+    ProductMetric.identityVerify,
+    () => _measuredVerifyWalletLogin(
+      challengeId: challengeId,
+      signature: signature,
+      signerType: signerType,
+      chainId: chainId,
+      aud: aud,
+    ),
+  );
+
+  Future<IdHubWalletLoginResult> _measuredVerifyWalletLogin({
     required String challengeId,
     required String signature,
     String signerType = 'eoa',

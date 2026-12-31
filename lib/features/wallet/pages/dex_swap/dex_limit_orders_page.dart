@@ -111,14 +111,16 @@ class _DexLimitOrdersPageState extends State<_LimitOrdersView> {
         onRefresh: _loadOrders,
         child: ListView.separated(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.all(AppSpacing.space6),
-          itemCount: _loading || _error != null || _orders.isEmpty
+          padding: EdgeInsets.all(AppSpacing.space8),
+          itemCount: _loading
+              ? 3
+              : _error != null || _orders.isEmpty
               ? 1
               : _orders.length,
           separatorBuilder: (_, _) => SizedBox(height: AppSpacing.space4),
           itemBuilder: (context, index) {
             if (_loading) {
-              return const Center(child: CircularProgressIndicator());
+              return const _OrderSkeleton();
             }
             if (_error != null) {
               return AppEmptyState(
@@ -156,7 +158,10 @@ class _DexLimitOrdersPageState extends State<_LimitOrdersView> {
     );
 
     return AppCard(
-      padding: EdgeInsets.all(AppSpacing.space4),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.space8,
+        vertical: AppSpacing.space6,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -262,6 +267,7 @@ class _DexLimitOrdersPageState extends State<_LimitOrdersView> {
             SizedBox(height: AppSpacing.space4),
             AppButton(
               label: S.of(context).g_key_stake_go_to_swap,
+              variant: AppButtonVariant.secondary,
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const DexSwapHome()),
@@ -280,12 +286,12 @@ class _DexLimitOrdersPageState extends State<_LimitOrdersView> {
     Color subColor,
   ) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 2.0),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space2),
       child: Row(
         children: [
           Text(
             label,
-            style: AppTypography.caption.copyWith(
+            style: AppTypography.bodySm.copyWith(
               color: subColor,
               fontWeight: FontWeight.w400,
             ),
@@ -295,7 +301,7 @@ class _DexLimitOrdersPageState extends State<_LimitOrdersView> {
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: AppTypography.caption.copyWith(
+              style: AppTypography.bodySm.copyWith(
                 color: textColor,
                 fontWeight: FontWeight.w400,
               ),
@@ -308,5 +314,35 @@ class _DexLimitOrdersPageState extends State<_LimitOrdersView> {
 
   String _formatDate(DateTime dt) {
     return '${dt.month}/${dt.day} ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+  }
+}
+
+class _OrderSkeleton extends StatelessWidget {
+  const _OrderSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final color = AppColorTokens.of(context).disabledBg;
+    return Semantics(
+      label: S.of(context).g_key_106,
+      child: AppCard(
+        padding: EdgeInsets.all(AppSpacing.space8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final width in const [140.0, 220.0, 180.0, 200.0])
+              Container(
+                width: width,
+                height: 14,
+                margin: EdgeInsets.symmetric(vertical: AppSpacing.space2),
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: AppRadius.brSm,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 }

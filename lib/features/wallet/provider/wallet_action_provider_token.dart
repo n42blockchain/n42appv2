@@ -280,7 +280,17 @@ extension WalletActionProviderToken on WalletActionProvider {
   }
 
   //添加主链币
-  Future<void> addWalletChain(Map<String, dynamic> chainMap) async {
+  Future<void> addWalletChain(Map<String, dynamic> chainMap) {
+    final base = chainMap['baseInfo'];
+    return LocalAnalytics.instance.measure(
+      base is Map && base['custom'] == true
+          ? ProductMetric.customNetwork
+          : ProductMetric.tokenDiscovery,
+      () => _addWalletChain(chainMap),
+    );
+  }
+
+  Future<void> _addWalletChain(Map<String, dynamic> chainMap) async {
     final base = chainMap['baseInfo'] as Map<String, dynamic>;
     final mKey = base['mKey'];
     final chains = walletMap;
@@ -365,6 +375,23 @@ extension WalletActionProviderToken on WalletActionProvider {
   /// Persist an approved token to the captured wallet and exact parent network.
   /// Existing manual import APIs retain their behavior. No signing is involved.
   Future<void> addConfirmedWalletToken({
+    required CoinModel parent,
+    required String contract,
+    required String symbol,
+    required int decimals,
+    required void Function() validateRequest,
+  }) => LocalAnalytics.instance.measure(
+    ProductMetric.tokenDiscovery,
+    () => _measuredAddConfirmedWalletToken(
+      parent: parent,
+      contract: contract,
+      symbol: symbol,
+      decimals: decimals,
+      validateRequest: validateRequest,
+    ),
+  );
+
+  Future<void> _measuredAddConfirmedWalletToken({
     required CoinModel parent,
     required String contract,
     required String symbol,

@@ -1,5 +1,6 @@
 // Copyright 2021-2026 N42 Inc. All rights reserved.
 
+import 'package:n42_wallet/core/analytics/local_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/core/security/phishing_detector.dart';
@@ -67,12 +68,15 @@ class _AirdropHomePageState extends State<AirdropHomePage> {
     }
     // 无 URL 处理器的设备上 launchUrl 会抛 PlatformException，未捕获会直接
     // 崩掉整页；失败与「打不开」走同一条提示。
+    final finish = LocalAnalytics.instance.start(ProductMetric.airdropClaim);
     bool opened;
     try {
       opened = await launchUrl(url, mode: LaunchMode.externalApplication);
     } catch (_) {
       opened = false;
     }
+    // A successful external launch provides no evidence of a claim.
+    finish(opened ? ProductResult.unknown : ProductResult.failed);
     if (!opened && mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(S.of(context).g_key_error_4)));
@@ -96,19 +100,11 @@ class _AirdropHomePageState extends State<AirdropHomePage> {
             ),
           ],
           bottom: TabBar(
+            dividerColor: Colors.transparent,
             tabs: [
-              Tab(
-                icon: const Icon(Icons.explore_outlined),
-                text: S.of(context).g_key_airdrop_discover,
-              ),
-              Tab(
-                icon: const Icon(Icons.public_rounded),
-                text: S.of(context).g_key_airdrop_sources,
-              ),
-              Tab(
-                icon: const Icon(Icons.send_rounded),
-                text: S.of(context).g_key_airdrop_distribute,
-              ),
+              Tab(text: S.of(context).g_key_airdrop_discover),
+              Tab(text: S.of(context).g_key_airdrop_sources),
+              Tab(text: S.of(context).g_key_airdrop_distribute),
             ],
           ),
         ),
@@ -124,30 +120,44 @@ class _AirdropHomePageState extends State<AirdropHomePage> {
   }
 
   Widget _buildDiscover(AppColorTokens colors) {
-    if (_loading) return const Center(child: CircularProgressIndicator());
-    if (_error != null && _campaigns.isEmpty) {
-      return _StatusView(
-        icon: Icons.cloud_off_rounded,
-        title: S.of(context).g_key_airdrop_no_airdrops,
-        detail: _error!,
-        actionLabel: S.of(context).g_key_retry,
-        onAction: _load,
-      );
-    }
+    if (_loading && _campaigns.isEmpty) return const _CampaignSkeleton();
     if (_campaigns.isEmpty) {
-      return _StatusView(
-        icon: Icons.inbox_outlined,
-        title: S.of(context).g_key_airdrop_no_airdrops,
-        detail: S.of(context).g_key_airdrop_sources_hint,
+      final s = S.of(context);
+      final failed = _error != null;
+      return RefreshIndicator(
+        onRefresh: _load,
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: AppEmptyState(
+                icon: failed ? Icons.cloud_off_rounded : Icons.inbox_outlined,
+                title: failed ? s.g_key_5 : s.g_key_airdrop_no_airdrops,
+                message: failed
+                    ? '${s.g_iap_check_network}\n$_error'
+                    : s.g_key_airdrop_sources_hint,
+                action: failed
+                    ? AppButton(
+                        label: s.g_key_retry,
+                        expand: false,
+                        onPressed: _load,
+                      )
+                    : null,
+              ),
+            ),
+          ],
+        ),
       );
     }
 
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView.separated(
-        padding: EdgeInsets.all(AppSpacing.space12),
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.all(AppSpacing.space8),
         itemCount: _campaigns.length + (_error == null ? 0 : 1),
-        separatorBuilder: (_, _) => SizedBox(height: AppSpacing.space8),
+        separatorBuilder: (_, _) => SizedBox(height: AppSpacing.space4),
         itemBuilder: (context, index) {
           if (_error != null && index == 0) {
             return _InlineWarning(message: _error!);
@@ -160,54 +170,59 @@ class _AirdropHomePageState extends State<AirdropHomePage> {
   }
 
   Widget _buildSources(AppColorTokens colors) {
-    return ListView.separated(
-      padding: EdgeInsets.all(AppSpacing.space12),
-      itemCount: AirdropService.sources.length + 1,
-      separatorBuilder: (_, _) => SizedBox(height: AppSpacing.space8),
-      itemBuilder: (context, index) {
-        if (index == 0) {
-          return _InlineWarning(
-            message: S.of(context).g_key_airdrop_thirdparty_warning,
-          );
-        }
-        final source = AirdropService.sources[index - 1];
-        return ListTile(
-          tileColor: colors.bgSurface,
-          shape: RoundedRectangleBorder(borderRadius: AppRadius.brMd),
-          leading: const Icon(Icons.open_in_new_rounded),
-          title: Text(source.name),
-          subtitle: Text(source.description),
-          trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: () => _open(source.url),
-        );
-      },
+    return ListView(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      children: [
+        _InlineWarning(message: S.of(context).g_key_airdrop_thirdparty_warning),
+        SizedBox(height: AppSpacing.space8),
+        AppCard(
+          padding: EdgeInsets.zero,
+          child: Material(
+            type: MaterialType.transparency,
+            borderRadius: AppRadius.brXl,
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (final source in AirdropService.sources)
+                  ListTile(
+                    minTileHeight: 64,
+                    title: Text(source.name),
+                    subtitle: Text('${source.description}\n${source.url.host}'),
+                    trailing: Icon(
+                      Icons.open_in_new_rounded,
+                      size: 20,
+                      color: colors.textSecondary,
+                    ),
+                    onTap: () => _open(source.url),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 
   Widget _buildDistribute(AppColorTokens colors) {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(AppSpacing.space16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.send_to_mobile_rounded, size: 56, color: colors.brand),
-            SizedBox(height: AppSpacing.space12),
-            Text(
-              S.of(context).g_key_batch_title,
-              style: AppTypography.headline.copyWith(color: colors.textPrimary),
+    final s = S.of(context);
+    return SafeArea(
+      child: Column(
+        children: [
+          Expanded(
+            child: Center(
+              child: SingleChildScrollView(
+                child: AppEmptyState(
+                  icon: Icons.send_to_mobile_rounded,
+                  title: s.g_key_batch_title,
+                  message: s.g_key_batch_send_multiple,
+                ),
+              ),
             ),
-            SizedBox(height: AppSpacing.space6),
-            Text(
-              S.of(context).g_key_batch_send_multiple,
-              textAlign: TextAlign.center,
-              style: AppTypography.body.copyWith(color: colors.textSubtitle),
-            ),
-            SizedBox(height: AppSpacing.space16),
-            AppButton(
-              icon: Icons.arrow_forward_rounded,
-              label: S.of(context).g_key_batch_select_token,
-              expand: false,
+          ),
+          Padding(
+            padding: EdgeInsets.all(AppSpacing.space8),
+            child: AppButton(
+              label: s.g_key_batch_select_token,
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -215,8 +230,8 @@ class _AirdropHomePageState extends State<AirdropHomePage> {
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -237,16 +252,17 @@ class _CampaignTile extends StatelessWidget {
       AirdropCampaignStatus.ended => S.of(context).g_key_airdrop_expired,
       AirdropCampaignStatus.unknown => S.of(context).g_key_airdrop_pending,
     };
+    final note = AppTypography.footnote.copyWith(color: colors.textSecondary);
     return Material(
       color: colors.bgSurface,
-      borderRadius: AppRadius.brMd,
+      borderRadius: AppRadius.brXl,
       child: InkWell(
-        borderRadius: AppRadius.brMd,
+        borderRadius: AppRadius.brXl,
         onTap: campaign.claimUrl == null
             ? null
             : () => onOpen(campaign.claimUrl!),
         child: Padding(
-          padding: EdgeInsets.all(AppSpacing.space12),
+          padding: EdgeInsets.all(AppSpacing.space8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -255,17 +271,19 @@ class _CampaignTile extends StatelessWidget {
                   Expanded(
                     child: Text(
                       campaign.name,
-                      style: AppTypography.bodyStrong.copyWith(
+                      style: AppTypography.headline.copyWith(
                         color: colors.textPrimary,
                       ),
                     ),
                   ),
-                  Text(
-                    status,
-                    // brandOnTint: >= 4.5:1 (plain brand is ~4.0:1 on white).
-                    style: AppTypography.caption.copyWith(
-                      color: colors.brandOnTint,
-                    ),
+                  SizedBox(width: AppSpacing.space4),
+                  AppBadge(
+                    label: status,
+                    tone: switch (campaign.status) {
+                      AirdropCampaignStatus.active => AppBadgeTone.success,
+                      AirdropCampaignStatus.upcoming => AppBadgeTone.brand,
+                      _ => AppBadgeTone.neutral,
+                    },
                   ),
                 ],
               ),
@@ -275,38 +293,60 @@ class _CampaignTile extends StatelessWidget {
                   campaign.description,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.bodySm.copyWith(
-                    color: colors.textSubtitle,
+                  style: AppTypography.subheadline.copyWith(
+                    color: colors.textSecondary,
                   ),
                 ),
               ],
-              SizedBox(height: AppSpacing.space8),
+              SizedBox(height: AppSpacing.space6),
               Row(
                 children: [
-                  Icon(
-                    Icons.source_outlined,
-                    size: 16,
-                    color: colors.textSubtitle,
-                  ),
-                  SizedBox(width: AppSpacing.space4),
                   Expanded(
                     child: Text(
-                      campaign.sourceName,
-                      style: AppTypography.caption.copyWith(
-                        color: colors.textSubtitle,
-                      ),
+                      [
+                        campaign.sourceName,
+                        ?campaign.symbol,
+                      ].where((v) => v.isNotEmpty).join(' · '),
+                      style: note,
                     ),
                   ),
-                  if (campaign.symbol != null)
-                    Text(campaign.symbol!, style: AppTypography.caption),
-                  if (campaign.canOpenClaim) ...[
-                    SizedBox(width: AppSpacing.space6),
-                    const Icon(Icons.open_in_new_rounded, size: 16),
-                  ],
+                  if (campaign.canOpenClaim)
+                    Icon(
+                      Icons.open_in_new_rounded,
+                      size: 20,
+                      color: colors.textSecondary,
+                    ),
                 ],
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CampaignSkeleton extends StatelessWidget {
+  const _CampaignSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final fill = AppColorTokens.of(context).disabledBg;
+    Widget bar(double width) => Container(
+      width: width,
+      height: 14,
+      margin: EdgeInsets.only(bottom: AppSpacing.space6),
+      decoration: BoxDecoration(color: fill, borderRadius: AppRadius.brPill),
+    );
+    return ListView.separated(
+      padding: EdgeInsets.all(AppSpacing.space8),
+      itemCount: 5,
+      separatorBuilder: (_, _) => SizedBox(height: AppSpacing.space4),
+      itemBuilder: (_, _) => AppCard(
+        padding: EdgeInsets.all(AppSpacing.space8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [bar(160), bar(double.infinity), bar(96)],
         ),
       ),
     );
@@ -330,39 +370,20 @@ class _InlineWarning extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.warning_amber_rounded, color: colors.warning),
-          SizedBox(width: AppSpacing.space8),
-          Expanded(child: Text(message)),
+          Icon(
+            Icons.warning_amber_rounded,
+            size: 20,
+            color: colors.textOnTintOf(colors.warning),
+          ),
+          SizedBox(width: AppSpacing.space4),
+          Expanded(
+            child: Text(
+              message,
+              style: AppTypography.footnote.copyWith(color: colors.textPrimary),
+            ),
+          ),
         ],
       ),
-    );
-  }
-}
-
-class _StatusView extends StatelessWidget {
-  const _StatusView({
-    required this.icon,
-    required this.title,
-    required this.detail,
-    this.actionLabel,
-    this.onAction,
-  });
-
-  final IconData icon;
-  final String title;
-  final String detail;
-  final String? actionLabel;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppEmptyState(
-      icon: icon,
-      title: title,
-      message: detail,
-      action: onAction != null && actionLabel != null
-          ? AppButton(label: actionLabel!, expand: false, onPressed: onAction)
-          : null,
     );
   }
 }

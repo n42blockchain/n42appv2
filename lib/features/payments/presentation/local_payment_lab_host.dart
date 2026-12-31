@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/design_system/design_system.dart';
 import '../data/local_payment_pending_store.dart';
 
 import '../data/local_payment_client.dart';
@@ -75,11 +76,14 @@ class _LocalPaymentLabHostState extends State<LocalPaymentLabHost> {
   Widget build(BuildContext context) {
     final client = _client;
     if (client == null) {
-      return const Scaffold(
-        body: SafeArea(
+      return Scaffold(
+        appBar: AppBar(),
+        body: const SafeArea(
           child: Center(
-            child: Text(
-              'Local payment lab is disabled or has an invalid endpoint.',
+            child: AppEmptyState(
+              icon: Icons.science_outlined,
+              title:
+                  'Local payment lab is disabled or has an invalid endpoint.',
             ),
           ),
         ),

@@ -5,6 +5,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:n42_wallet/features/widgets/section_parts.dart';
 import 'package:n42_wallet/generated/l10n.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/services/ens_registration_service.dart';
@@ -17,116 +18,66 @@ class EnsPriceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = S.of(context);
+    final c = AppColorTokens.of(context);
+    final note = AppTypography.subheadline.copyWith(color: c.textSecondary);
     return AppCard(
-      padding: EdgeInsets.all(AppSpacing.space4),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.space8),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            S.of(context).g_key_ens_price_breakdown,
-            style: AppTypography.bodySm.copyWith(
-              fontWeight: FontWeight.w600,
-              color: AppColorTokens.of(context).textPrimary,
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.space8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(s.g_key_ens_total, style: note),
+                Text(
+                  price.formattedTotalPrice,
+                  style: AppTypography.displayLg.copyWith(color: c.textPrimary),
+                ),
+                if (price.usdPrice != null)
+                  Text(
+                    '≈ \$${price.usdPrice!.toStringAsFixed(2)}',
+                    style: note,
+                  ),
+                // 名称长度定价提示
+                if (price.nameLength <= 4) ...[
+                  SizedBox(height: AppSpacing.space4),
+                  AppBadge(
+                    label: price.nameLength == 3
+                        ? s.g_key_ens_premium_name
+                        : s.g_key_ens_standard_name,
+                    tone: AppBadgeTone.warning,
+                    icon: Icons.info_outline,
+                  ),
+                ],
+              ],
             ),
           ),
-          SizedBox(height: AppSpacing.space4),
-
-          // 基础价格
-          _buildPriceRow(
-            context,
-            S.of(context).g_key_ens_base_price,
-            price.baseUnits != null
+          Divider(
+            height: AppSpacing.space12,
+            thickness: 0.5,
+            indent: AppSpacing.space8,
+            color: c.border,
+          ),
+          FactRow(
+            label: s.g_key_ens_base_price,
+            value: price.baseUnits != null
                 ? EnsPrice.usdc(price.baseUnits!)
                 : '${price.basePrice.toStringAsFixed(4)} ETH',
           ),
-          SizedBox(height: AppSpacing.space2),
-
           if (price.premiumUnits != null) ...[
             if (price.premiumUnits! > 0)
-              _buildPriceRow(context, '+', EnsPrice.usdc(price.premiumUnits!)),
+              FactRow(label: '+', value: EnsPrice.usdc(price.premiumUnits!)),
           ] else
-            _buildPriceRow(
-              context,
-              '${S.of(context).g_key_ens_annual_fee} x ${price.years}',
-              '${(price.annualPrice * price.years).toStringAsFixed(4)} ETH',
+            FactRow(
+              label: '${s.g_key_ens_annual_fee} x ${price.years}',
+              value:
+                  '${(price.annualPrice * price.years).toStringAsFixed(4)} ETH',
             ),
-
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.space4),
-            child: Divider(
-              color: AppColorTokens.of(context).textSubtitle.withAlpha(30),
-            ),
-          ),
-
-          // 总价
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Text(
-                  S.of(context).g_key_ens_total,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.body.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppColorTokens.of(context).textPrimary,
-                  ),
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    price.formattedTotalPrice,
-                    style: AppTypography.body.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: AppColorTokens.of(context).brand,
-                    ),
-                  ),
-                  if (price.usdPrice != null)
-                    Text(
-                      '≈ \$${price.usdPrice!.toStringAsFixed(2)}',
-                      style: AppTypography.caption.copyWith(
-                        color: AppColorTokens.of(context).textSubtitle,
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          ),
-
-          // 名称长度定价提示
-          if (price.nameLength <= 4) ...[
-            SizedBox(height: AppSpacing.space4),
-            AppBadge(
-              label: price.nameLength == 3
-                  ? S.of(context).g_key_ens_premium_name
-                  : S.of(context).g_key_ens_standard_name,
-              tone: AppBadgeTone.warning,
-              icon: Icons.info_outline,
-            ),
-          ],
         ],
       ),
-    );
-  }
-
-  Widget _buildPriceRow(BuildContext context, String label, String value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: AppTypography.caption.copyWith(
-            color: AppColorTokens.of(context).textSubtitle,
-          ),
-        ),
-        Text(
-          value,
-          style: AppTypography.caption.copyWith(
-            color: AppColorTokens.of(context).textPrimary,
-          ),
-        ),
-      ],
     );
   }
 }
