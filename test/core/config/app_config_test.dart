@@ -9,7 +9,7 @@ import 'package:n42_wallet/core/config/app_config.dart';
 
 void main() {
   group('AppConfig', () {
-    test('community check-in needs an explicit room and respects iOS', () {
+    test('group check-in is separate from wallet airdrops', () {
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       expect(AppConfig.checkInRoom(''), isNull);
@@ -18,7 +18,9 @@ void main() {
       expect(AppConfig.checkInRoom('!one:server'), '!one:server');
       expect(AppConfig.checkInRoom('!opaque'), '!opaque');
       debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-      expect(AppConfig.checkInRoom('!one:server'), isNull);
+      expect(AppConfig.pointsAirdropEnabled, isFalse);
+      expect(AppConfig.checkInRoom('*'), '*');
+      expect(AppConfig.checkInRoom('!one:server'), '!one:server');
     });
 
     // ── Constants ─────────────────────────────────────────────────────────

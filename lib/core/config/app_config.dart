@@ -59,11 +59,10 @@ class AppConfig {
   static bool get pointsAirdropEnabled =>
       kIsWeb || defaultTargetPlatform != TargetPlatform.iOS;
 
-  /// Only an explicit Matrix room can enable the Chat check-in pilot.
+  /// Non-transferable group check-ins are separate from wallet airdrops.
   static String? checkInRoom(String room) =>
-      pointsAirdropEnabled &&
-          room.length <= 255 &&
-          RegExp(r'^![^\s/?#]+$').hasMatch(room)
+      room == '*' ||
+          room.length <= 255 && RegExp(r'^![^\s/?#]+$').hasMatch(room)
       ? room
       : null;
 

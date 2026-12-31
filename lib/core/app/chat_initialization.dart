@@ -136,7 +136,7 @@ mixin ChatInitializationMixin<T extends ConsumerStatefulWidget>
       const envTenorApiKey = String.fromEnvironment('TENOR_API_KEY');
       const envFiatRampApiKey = String.fromEnvironment('FIATRAMP_API_KEY');
       final checkInRoom = AppConfig.checkInRoom(
-        const String.fromEnvironment('N42_CHAT_POINTS_ROOM'),
+        const String.fromEnvironment('N42_CHAT_POINTS_ROOM', defaultValue: '*'),
       );
       const envAiProxyUrl = String.fromEnvironment(
         'AI_PROXY_URL',
