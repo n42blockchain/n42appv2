@@ -180,6 +180,8 @@ dependencies {
         implementation("androidx.work:work-runtime:2.11.0")
         implementation("androidx.lifecycle:lifecycle-process:2.9.3")
         testImplementation("org.json:json:20260522")
+    } else {
+        implementation("com.google.android.play:app-update:2.1.0")
     }
     // n42_chat image OCR: the Flutter package includes Latin by default;
     // bundle the additional scripts used by chat image extraction.

@@ -9,7 +9,25 @@ class UpdateStatus {
   final bool enabled;
   final bool allowed;
   final int ready;
-  const UpdateStatus(this.channel, this.enabled, this.allowed, this.ready);
+  final bool requiredUpdate;
+  const UpdateStatus(
+    this.channel,
+    this.enabled,
+    this.allowed,
+    this.ready, {
+    this.requiredUpdate = false,
+  });
+
+  Future<bool> belowMinimum() async {
+    if (channel != 'website') return false;
+    try {
+      return await _channel.invokeMethod<bool>('minimum') == true;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
 
   static Future<UpdateStatus?> read() async {
     try {
@@ -20,6 +38,7 @@ class UpdateStatus {
         state['enabled'] == true,
         state['allowed'] == true,
         state['ready'] as int? ?? 0,
+        requiredUpdate: state['required'] == true,
       );
     } on PlatformException {
       return null;
@@ -31,6 +50,17 @@ class UpdateStatus {
   bool get usesStoreVersion => channel == 'play' || channel == 'appStore';
 
   Future<bool> openStore() async {
+    if (channel == 'play') {
+      try {
+        if (await _channel.invokeMethod<bool>('playUpdate') == true) {
+          return true;
+        }
+      } on PlatformException {
+        // Open the listing if the Play update service is unavailable.
+      } on MissingPluginException {
+        // Older native hosts only support the store link.
+      }
+    }
     final links = switch (channel) {
       'play' => ['https://play.google.com/store/apps/details?id=ai.n42.www'],
       'appStore' => ['https://apps.apple.com/app/id6738644072'],
@@ -149,7 +179,9 @@ class _UpdateSettingsState extends State<UpdateSettings>
                   zh ? '自动更新官网版' : 'Automatically update the website version',
                 ),
                 subtitle: Text(
-                  zh ? '每 12 小时在非计费网络下检查并下载。验证签名后，系统允许时会在后台安装，否则会在钱包中提示确认。' : 'Check every 12 hours on unmetered networks. Signed updates install in the background when Android allows it. Otherwise, confirm in the wallet.',
+                  zh
+                      ? '每 12 小时在非计费 Wi-Fi下检查并下载。验证签名后，系统允许时会在后台安装，否则会在钱包中提示确认。'
+                      : 'Check every 12 hours on unmetered Wi-Fi. Signed updates install in the background when Android allows it. Otherwise, confirm in the wallet.',
                 ),
               ),
               if (!status.allowed && (status.enabled || status.ready > 0)) ...[
@@ -161,6 +193,8 @@ class _UpdateSettingsState extends State<UpdateSettings>
                   child: Text(zh ? '打开安装权限设置' : 'Open install settings'),
                 ),
               ],
+              if (status.requiredUpdate)
+                Text(zh ? '需要升级钱包' : 'Wallet update required'),
               if (status.ready > 0) ...[
                 Text(
                   zh

@@ -33,6 +33,37 @@ void main() {
     });
   }
 
+  testWidgets('Play checks for an official in-app update', (tester) async {
+    final commands = <String>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      commands.add(call.method);
+      if (call.method == 'status') return {'channel': 'play'};
+      return true;
+    });
+    await tester.pumpWidget(const MaterialApp(home: UpdateSettings()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open Google Play'));
+    await tester.pumpAndSettle();
+    expect(commands, ['status', 'playUpdate', 'status']);
+  });
+
+  testWidgets('minimum check does not download without opt-in', (tester) async {
+    final commands = <String>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      commands.add(call.method);
+      if (call.method == 'status') {
+        return {'channel': 'website', 'required': true, 'ready': 42};
+      }
+      return true;
+    });
+    final state = await UpdateStatus.read();
+    expect(await state!.belowMinimum(), isTrue);
+    await tester.pumpWidget(const MaterialApp(home: UpdateSettings()));
+    await tester.pumpAndSettle();
+    expect(find.text('Wallet update required'), findsOneWidget);
+    expect(commands, ['status', 'minimum', 'status']);
+  });
+
   testWidgets('website waits for consent and never installs on resume', (
     tester,
   ) async {

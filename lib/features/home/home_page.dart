@@ -160,15 +160,19 @@ class _HomePageState extends ConsumerState<HomePage>
   }
 
   int _promptedBuild = 0;
+  bool _checkedMinimum = false;
 
   Future<void> _promptWebsiteUpdate() async {
     if (!AppConfig.isOpenAppUpdate || !mounted || !Platform.isAndroid) return;
     final status = await UpdateStatus.read();
+    if (!mounted || status == null || status.channel != 'website') return;
+    var mandatory = status.requiredUpdate;
+    if (!_checkedMinimum && !mandatory) {
+      _checkedMinimum = true;
+      mandatory = await status.belowMinimum();
+    }
     if (!mounted ||
-        status == null ||
-        status.channel != 'website' ||
-        !status.enabled ||
-        status.ready <= _promptedBuild ||
+        (!mandatory && (!status.enabled || status.ready <= _promptedBuild)) ||
         WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed ||
         ModalRoute.of(context)?.isCurrent != true) {
       return;
@@ -177,23 +181,36 @@ class _HomePageState extends ConsumerState<HomePage>
     final zh = Localizations.localeOf(context).languageCode == 'zh';
     final open = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(zh ? '钱包更新已就绪' : 'Wallet update ready'),
-        content: Text(
-          zh
-              ? '版本 ${status.ready} 已通过校验。请在自动更新页面确认安装。'
-              : 'Build ${status.ready} has been verified. Review it in Automatic updates.',
+      barrierDismissible: !mandatory,
+      builder: (context) => PopScope(
+        canPop: !mandatory,
+        child: AlertDialog(
+          title: Text(
+            mandatory
+                ? (zh ? '需要升级钱包' : 'Wallet update required')
+                : (zh ? '钱包更新已就绪' : 'Wallet update ready'),
+          ),
+          content: Text(
+            mandatory
+                ? (zh
+                      ? '当前版本低于最低支持版本。请前往自动更新页面升级。'
+                      : 'This build is no longer supported. Open Automatic updates to upgrade.')
+                : zh
+                ? '版本 ${status.ready} 已通过校验。请在自动更新页面确认安装。'
+                : 'Build ${status.ready} has been verified. Review it in Automatic updates.',
+          ),
+          actions: [
+            if (!mandatory)
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: Text(zh ? '稍后' : 'Later'),
+              ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(zh ? '查看更新' : 'Review update'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(zh ? '稍后' : 'Later'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(zh ? '查看更新' : 'Review update'),
-          ),
-        ],
       ),
     );
     if (open == true && mounted) await UpdateSettings.open(context);
