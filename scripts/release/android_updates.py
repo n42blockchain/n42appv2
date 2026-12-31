@@ -1,6 +1,9 @@
 """Verify signed website APKs and keep the website installer out of Play bundles."""
 import argparse
+import gzip
 import hashlib
+import mmap
+import struct
 import json
 import os
 from pathlib import Path
@@ -49,20 +52,86 @@ def release_code(badging):
     return code
 
 
+def make_delta(previous, apk, patch):
+    def start(data, entry):
+        name, extra = struct.unpack_from('<HH', data, entry.header_offset + 26)
+        return entry.header_offset + 30 + name + extra
+
+    with (previous.open('rb') as old, apk.open('rb') as new,
+          mmap.mmap(old.fileno(), 0, access=mmap.ACCESS_READ) as src,
+          mmap.mmap(new.fileno(), 0, access=mmap.ACCESS_READ) as dst,
+          zipfile.ZipFile(old) as base, zipfile.ZipFile(new) as target,
+          gzip.open(patch, 'wb', compresslevel=4) as out):
+        out.write(b'N42D1')
+        cursor = 0
+
+        def literal(end):
+            if end > cursor:
+                out.write(struct.pack('>ii', -1, end - cursor))
+                for i in range(cursor, end, 1024 * 1024):
+                    out.write(dst[i:min(end, i + 1024 * 1024)])
+
+        copies = 0
+        for entry in sorted(target.infolist(), key=lambda e: e.header_offset):
+            prior = base.NameToInfo.get(entry.filename)
+            length = entry.compress_size
+            if not prior or length < 4096 or prior.compress_size != length or prior.CRC != entry.CRC:
+                continue
+            a, b = start(src, prior), start(dst, entry)
+            if b < cursor or memoryview(src)[a:a+length] != memoryview(dst)[b:b+length]:
+                continue
+            literal(b)
+            out.write(struct.pack('>ii', a, length))
+            cursor = b + length
+            copies += 1
+            if copies == 8191:
+                break
+        literal(len(dst))
+
+
+def digest(path):
+    value = hashlib.sha256()
+    with path.open('rb') as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b''):
+            value.update(chunk)
+    return value.hexdigest()
+
+
+def certificates(apk):
+    output = subprocess.check_output([tool('apksigner'), 'verify', '--print-certs', apk], text=True)
+    keys = re.findall(r'^(?:V[0-9.]+ Signer:|Signer #\d+) certificate SHA-256 digest: ([0-9a-f]{64})$', output, re.M)
+    if not keys:
+        raise ValueError('Missing signer')
+    return sorted(keys)
+
+
 def stage(apk, directory):
-    subprocess.run([tool('apksigner'), 'verify', apk], check=True)
+    keys = certificates(apk)
     code = release_code(subprocess.check_output([tool('aapt2'), 'dump', 'badging', apk], text=True))
+    rollout = int(os.getenv('N42_UPDATE_ROLLOUT', '100'))
+    minimum = int(os.getenv('N42_UPDATE_MIN_CODE', '0'))
+    if not 0 <= rollout <= 100 or not 0 <= minimum <= code:
+        raise ValueError('Invalid rollout or minimum build')
     if not 0 < apk.stat().st_size <= 1610612736:
         raise ValueError('APK outside updater size limits')
     directory.mkdir(exist_ok=True, parents=True)
     target = directory / f'n42-{code}.apk'
     tmp = directory / 'upload.tmp'
     shutil.copyfile(apk, tmp)
-    digest = hashlib.sha256()
-    with tmp.open('rb') as source:
-        for chunk in iter(lambda: source.read(1024 * 1024), b''):
-            digest.update(chunk)
-    metadata = dict(code=code, size=tmp.stat().st_size, sha256=digest.hexdigest())
+    metadata = dict(code=code, size=tmp.stat().st_size, sha256=digest(tmp),
+                    rollout=rollout, minCode=minimum)
+    if os.getenv('N42_PREVIOUS_APK'):
+        previous = Path(os.environ['N42_PREVIOUS_APK'])
+        old = release_code(subprocess.check_output([tool('aapt2'), 'dump', 'badging', previous], text=True))
+        if old >= code or keys != certificates(previous):
+            raise ValueError('Expected an older release with the same signer')
+        patch = directory / 'delta.tmp'
+        make_delta(previous, tmp, patch)
+        if patch.stat().st_size < tmp.stat().st_size:
+            metadata['delta'] = dict(fromCode=old, size=patch.stat().st_size, sha256=digest(patch))
+            patch.replace(directory / f'n42-{old}-{code}.delta')
+        else:
+            patch.unlink()
     tmp.replace(target)
     tmp.write_text(json.dumps(metadata) + '\n')
     tmp.replace(directory / 'latest.json')

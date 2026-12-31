@@ -55,3 +55,26 @@ class UpdateRelease(unittest.TestCase):
             else:
                 with self.assertRaises(ValueError):
                     verify_play(buf)
+
+    def test_delta_matches_target_zip(self):
+        from scripts.release.android_updates import make_delta
+        import gzip
+        import struct
+        import tempfile
+        import zipfile
+        with tempfile.TemporaryDirectory() as folder:
+            old, new, patch = [pathlib.Path(folder) / n for n in ('old', 'new', 'patch')]
+            for path in (old, new):
+                with zipfile.ZipFile(path, 'w') as z:
+                    z.writestr('changed', path.name * len(path.name))
+                    z.writestr('same', bytes(range(256)) * 100)
+            make_delta(old, new, patch)
+            result = bytearray()
+            with gzip.open(patch) as data:
+                self.assertEqual(data.read(5), b'N42D1')
+                while header := data.read(8):
+                    offset, count = struct.unpack('>ii', header)
+                    result.extend(data.read(count) if offset == -1 else
+                                  old.read_bytes()[offset:offset + count])
+            self.assertEqual(result, new.read_bytes())
+            self.assertLess(patch.stat().st_size, new.stat().st_size)

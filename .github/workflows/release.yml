@@ -109,8 +109,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
+          shopt -s nullglob
           gh release upload "$RELEASE_TAG" build/app/outputs/flutter-apk/app-release.apk \
-            build/website/updates/android/latest.json build/website/updates/android/n42-*.apk
+            build/website/updates/android/latest.json build/website/updates/android/n42-*.apk build/website/updates/android/n42-*.delta
 
       - name: 上传到 Google Play (内部测试)
         uses: r0adkll/upload-google-play@v1
