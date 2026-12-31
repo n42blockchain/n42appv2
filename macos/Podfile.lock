@@ -237,7 +237,7 @@ PODS:
   - pdfx (1.0.0):
     - Flutter
     - FlutterMacOS
-  - photo_manager (3.12.0):
+  - photo_manager (3.13.0):
     - Flutter
     - FlutterMacOS
   - pro_image_editor (12.0.8):
@@ -503,7 +503,7 @@ SPEC CHECKSUMS:
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
   package_info_plus: f0052d280d17aa382b932f399edf32507174e870
   pdfx: 824a9108791a81e400da7d1a903ab73668365072
-  photo_manager: c303e4476f6c220274119f0212a7753e45edd4a2
+  photo_manager: 4612bc402f6b9e9c3d3363d0516c65bb2b209466
   pro_image_editor: e57a76b305fd8c2e06d57f92aec82b9c6a6e8d9f
   PromisesObjC: 752c3227f599e3467650e47ea36f433eeb10c273
   PromisesSwift: 217dea0fd5d2ad65222a109c48698add13cc1c5b
