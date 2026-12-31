@@ -8,6 +8,12 @@
 - 停止分发时用上一份清单替换当前清单。已经安装的用户须发布更高版本修复。清单回滚不能撤销已提交给系统的安装操作。
 - 旧版没有后台更新器，首次需要手动安装新版。Play 与官网安装证书不一致时不能覆盖安装。不要建议用户卸载钱包以解决签名冲突。
 
+## arm64 候选验证
+
+运行 `bash build_release.sh apk-arm64` 构建官网 arm64 候选包。脚本保护已有通用 APK 及其校验文件，候选包和清单写入 `build/website/candidates/arm64-v8a/`。候选构建只生成全量包，验证架构、钱包及 Chat 原生库、签名和应用权限。常规发版仍使用 `bash build_release.sh android`。
+
+候选包用于独立设备验证。发布前要确认旧版 OTA 兼容、架构选择、已登录账户恢复和真机升级。旧客户端仍按通用路径获取更新。
+
 ## 增量、灰度和最低版本
 
 - 构建示例为 `N42_PREVIOUS_APK=/path/to/previous.apk N42_UPDATE_ROLLOUT=10 N42_UPDATE_MIN_CODE=0 bash build_release.sh android`。旧包须为同签名、版本号更低的官网包。省略旧包路径时只生成全量包。

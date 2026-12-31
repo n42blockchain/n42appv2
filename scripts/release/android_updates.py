@@ -19,9 +19,12 @@ PERMISSIONS = ('android.permission.REQUEST_INSTALL_PACKAGES',
 def verify_arm64(apk):
     with zipfile.ZipFile(apk) as archive:
         libs = {name for name in archive.namelist() if name.startswith('lib/') and name.endswith('.so')}
-    expected = {'lib/arm64-v8a/libapp.so', 'lib/arm64-v8a/libflutter.so'}
+    expected = {'lib/arm64-v8a/' + name for name in (
+        'libapp.so', 'libflutter.so', 'libTrustWalletCore.so', 'libgojni.so',
+        'libsqlcipher.so', 'libn42_mls.so', 'libn42_pq.so', 'libvodozemac_bindings_dart.so',
+    )}
     if not expected <= libs or any(not name.startswith('lib/arm64-v8a/') for name in libs):
-        raise ValueError('Expected only arm64-v8a native libraries including Flutter and app')
+        raise ValueError('Expected only arm64-v8a libraries with the required wallet and Chat runtimes')
 
 
 def verify_play(bundle):
@@ -153,6 +156,8 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if args.arm64_candidate:
         verify_arm64(args.artifact)
+        if os.getenv('N42_PREVIOUS_APK'):
+            parser.error('Candidate builds require a full APK without a delta base')
         stage(args.artifact, Path('build/website/candidates/arm64-v8a'))
     elif args.artifact.suffix == '.aab':
         verify_play(args.artifact)

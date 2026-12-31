@@ -34,8 +34,11 @@ class Arm64Candidate(unittest.TestCase):
         from scripts.release.android_updates import verify_arm64
         import io
         import zipfile
-        names = ['lib/arm64-v8a/libapp.so', 'lib/arm64-v8a/libflutter.so']
-        for entries in (names, names[:1], names + ['lib/x86_64/libapp.so']):
+        names = ['lib/arm64-v8a/' + name for name in (
+            'libapp.so', 'libflutter.so', 'libTrustWalletCore.so', 'libgojni.so',
+            'libsqlcipher.so', 'libn42_mls.so', 'libn42_pq.so', 'libvodozemac_bindings_dart.so',
+        )]
+        for entries in (names, names[:2], names + ['lib/x86_64/libapp.so']):
             buf = io.BytesIO()
             with zipfile.ZipFile(buf, 'w') as archive:
                 for entry in entries:

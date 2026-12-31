@@ -43,12 +43,40 @@ build_apk() {
   python3 scripts/release/wallet_capability_manifest.py --artifact build/app/outputs/flutter-apk/app-release.apk --require-source build/release-evidence/wallet-source.json --output build/release-evidence/wallet-apk.json
   python3 scripts/release/android_updates.py build/app/outputs/flutter-apk/app-release.apk
 }
-build_arm64_candidate() {
+build_arm64_candidate() (
+  # Flutter writes both distributions to the same output paths. Preserve a
+  # prior universal build and keep rejected candidates out of release uploads.
+  local output=build/app/outputs
+  local saved
+  mkdir -p "$output"
+  saved=$(mktemp -d "$output/.arm64-XXXXXXXX")
+  local paths=(flutter-apk/app-release.apk flutter-apk/app-release.apk.sha1 apk/release)
+  local ready=0
+  restore_outputs() {
+    local path
+    for path in "${paths[@]}"; do
+      if [[ $ready == 1 && -e "$output/$path" ]]; then
+        mv "$output/$path" "$saved/new/$path"
+      fi
+      if [[ -e "$saved/old/$path" ]]; then
+        mv "$saved/old/$path" "$output/$path"
+      fi
+    done
+  }
+  mkdir -p "$saved"/{old,new}/{flutter-apk,apk}
+  trap restore_outputs EXIT
+  for path in "${paths[@]}"; do
+    if [[ -e "$output/$path" ]]; then
+      mv "$output/$path" "$saved/old/$path"
+    fi
+  done
+  ready=1
+  unset N42_PREVIOUS_APK
   N42_WEBSITE_APK=1 N42_WEBSITE_ARM64=1 flutter build apk --release --target-platform android-arm64 ${BUILD_ARGS[@]+"${BUILD_ARGS[@]}"}
   local apk=build/app/outputs/flutter-apk/app-release.apk
   python3 scripts/release/wallet_capability_manifest.py --artifact "$apk" --require-source build/release-evidence/wallet-source.json --output build/release-evidence/wallet-apk-arm64.json
   python3 scripts/release/android_updates.py --arm64-candidate "$apk"
-}
+)
 build_aab() {
   N42_WEBSITE_APK=0 flutter build appbundle --release ${BUILD_ARGS[@]+"${BUILD_ARGS[@]}"}
   python3 scripts/release/wallet_capability_manifest.py --artifact build/app/outputs/bundle/release/app-release.aab --require-source build/release-evidence/wallet-source.json --output build/release-evidence/wallet-aab.json

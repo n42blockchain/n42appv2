@@ -31,7 +31,7 @@ class ReleaseBuilderTest(unittest.TestCase):
             shutil.copy2(ROOT / name, self.root / name)
         # Fixture archives have no real Android signing block or binary manifest.
         (self.root / 'scripts/release/android_updates.py').write_text(
-            'import pathlib,sys; assert pathlib.Path(sys.argv[1]).is_file()')
+            'import pathlib,sys; assert pathlib.Path(sys.argv[-1]).is_file()')
         (self.root / 'scripts/build_ipa.sh').write_text(
             '#!/bin/bash\nexec flutter ipa-helper "$@"\n')
         (self.root / 'scripts/prepare_mlkit_resources.py').write_text(
@@ -86,6 +86,28 @@ if sys.argv[1:3] in [["build", "apk"], ["build", "appbundle"]]:
         installs = [line.strip() for line in workflow.splitlines() if 'flutter pub get' in line]
         self.assertEqual(installs, ['run: flutter pub get --enforce-lockfile'] * 2)
         self.assertIn('pod install --deployment', workflow)
+
+    def test_arm64_candidate_preserves_universal_apk_and_checksum(self):
+        apk = self.root / 'build/app/outputs/flutter-apk/app-release.apk'
+        apk.parent.mkdir(parents=True)
+        checksum = apk.with_suffix('.apk.sha1')
+        for fail in (False, True):
+            with self.subTest(fail=fail):
+                apk.write_bytes(b'universal')
+                checksum.write_bytes(b'original checksum')
+                self.env['FIXTURE_BAD_ASSET'] = '1' if fail else ''
+                result = self.run_build('apk-arm64')
+                self.assertEqual(result.returncode == 0, not fail, result.stderr)
+                self.assertEqual(apk.read_bytes(), b'universal')
+                self.assertEqual(checksum.read_bytes(), b'original checksum')
+        self.assertFalse((self.root / 'build/website/updates/android/latest.json').exists())
+
+    def test_arm64_candidate_does_not_leave_an_apk_at_the_release_path(self):
+        result = self.run_build('apk-arm64')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((self.root / 'build/app/outputs/flutter-apk/app-release.apk').exists())
+        self.assertIn(['build', 'apk', '--release', '--target-platform', 'android-arm64'],
+                      self.commands())
 
     def test_android_release_and_committed_version_are_preserved(self):
         before = self.pubspec.read_bytes()
