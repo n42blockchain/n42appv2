@@ -14,6 +14,14 @@ class WalletCorePins(unittest.TestCase):
         self.assertIn('13830ba664d5c7bf412de2979203b543f804165ac107a088e2fa11bdf7c1f7f1', gradle)
         self.assertIn('dependsOn(checkCore)', gradle)
 
+    def test_host_and_mining_use_one_evm_artifact(self):
+        host = (ROOT / 'android/app/build.gradle.kts').read_text()
+        plugin = ROOT / 'plugins/flutter_mining/android'
+        self.assertIn('compileOnly(project(":evm-module"))', host)
+        self.assertIn("implementation project(':evm-module')", (plugin / 'build.gradle').read_text())
+        self.assertTrue((plugin / 'libs/evm.aar').is_file())
+        self.assertFalse((ROOT / 'android/app/libs/evm.aar').exists())
+
     def test_ios_release(self):
         lock = (ROOT / 'ios/Podfile.lock').read_text()
         for name, module, digest in (

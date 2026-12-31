@@ -201,7 +201,7 @@ dependencies {
     // compileOnly：仅供编译期使用，运行时由 flutter_mining 插件的 mobile-sdk-release.aar 提供，避免 duplicate class 冲突
     compileOnly(files("libs/mobile-sdk-android.aar"))
     // compileOnly：仅供编译期，运行时由 flutter_mining 插件的 evm-module 提供
-    compileOnly(files("libs/evm.aar"))
+    compileOnly(project(":evm-module"))
     // MediaPipe LLM Inference — 本地 Gemma 推理（可选，未安装时 LocalLlmHandler 走 fallback）
     implementation("com.google.mediapipe:tasks-genai:0.10.35")
     // Chat virtual background publisher frame injection.
