@@ -1,0 +1,8 @@
+[Unit]
+Description=Encrypt a consistent Chat check-in snapshot
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/n42-community/backup/backup.sh
+TimeoutStartSec=5min
