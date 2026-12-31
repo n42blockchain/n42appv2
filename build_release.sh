@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 # Build release artifacts at the committed version; never upload or source .env.
-# Usage: ./build_release.sh [apk|aab|android|ipa|all] [--dart-define-from-file PATH]
+# Usage: ./build_release.sh [apk|apk-arm64|aab|android|ipa|all] [--dart-define-from-file PATH]
 set -euo pipefail
 
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET="${1:-all}"
 if [ "$#" -gt 0 ]; then shift; fi
 case "$TARGET" in
-  apk|aab|android|ipa|all) ;;
+  apk|apk-arm64|aab|android|ipa|all) ;;
   *) echo "Unknown release target: $TARGET" >&2; exit 64 ;;
 esac
+unset N42_WEBSITE_ARM64
 CONFIG_FILE=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -42,6 +43,12 @@ build_apk() {
   python3 scripts/release/wallet_capability_manifest.py --artifact build/app/outputs/flutter-apk/app-release.apk --require-source build/release-evidence/wallet-source.json --output build/release-evidence/wallet-apk.json
   python3 scripts/release/android_updates.py build/app/outputs/flutter-apk/app-release.apk
 }
+build_arm64_candidate() {
+  N42_WEBSITE_APK=1 N42_WEBSITE_ARM64=1 flutter build apk --release --target-platform android-arm64 ${BUILD_ARGS[@]+"${BUILD_ARGS[@]}"}
+  local apk=build/app/outputs/flutter-apk/app-release.apk
+  python3 scripts/release/wallet_capability_manifest.py --artifact "$apk" --require-source build/release-evidence/wallet-source.json --output build/release-evidence/wallet-apk-arm64.json
+  python3 scripts/release/android_updates.py --arm64-candidate "$apk"
+}
 build_aab() {
   N42_WEBSITE_APK=0 flutter build appbundle --release ${BUILD_ARGS[@]+"${BUILD_ARGS[@]}"}
   python3 scripts/release/wallet_capability_manifest.py --artifact build/app/outputs/bundle/release/app-release.aab --require-source build/release-evidence/wallet-source.json --output build/release-evidence/wallet-aab.json
@@ -54,6 +61,7 @@ build_ipa() {
 }
 case "$TARGET" in
   apk) build_apk ;;
+  apk-arm64) build_arm64_candidate ;;
   aab) build_aab ;;
   android) build_aab; build_apk ;;
   ipa) build_ipa ;;

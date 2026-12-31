@@ -40,6 +40,8 @@ fun escapeResValue(value: String): String {
 
 // Default builds, including direct Gradle invocations, are store-safe.
 val websiteApk = providers.environmentVariable("N42_WEBSITE_APK").orNull == "1"
+val arm64Candidate = providers.environmentVariable("N42_WEBSITE_ARM64").orNull == "1"
+require(!arm64Candidate || websiteApk) { "ARM64 candidate requires the website APK channel" }
 val distribution = if (websiteApk) "website" else "play"
 if (websiteApk) {
     tasks.matching { it.name.startsWith("bundle") && it.name.endsWith("Release") }.configureEach {
@@ -150,7 +152,11 @@ android {
             )
             ndk {
                 debugSymbolLevel = "FULL"
-                abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86_64", "x86")
+                if (arm64Candidate) {
+                    abiFilters += "arm64-v8a"
+                } else {
+                    abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86_64", "x86")
+                }
             }
         }
 

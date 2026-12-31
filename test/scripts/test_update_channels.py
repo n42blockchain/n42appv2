@@ -29,6 +29,24 @@ class UpdateChannels(unittest.TestCase):
         self.assertIn('N42_WEBSITE_APK=0 flutter build appbundle', build)
 
 
+class Arm64Candidate(unittest.TestCase):
+    def test_require_only_arm64_native_libraries(self):
+        from scripts.release.android_updates import verify_arm64
+        import io
+        import zipfile
+        names = ['lib/arm64-v8a/libapp.so', 'lib/arm64-v8a/libflutter.so']
+        for entries in (names, names[:1], names + ['lib/x86_64/libapp.so']):
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, 'w') as archive:
+                for entry in entries:
+                    archive.writestr(entry, b'fixture')
+            if entries == names:
+                verify_arm64(buf)
+            else:
+                with self.assertRaises(ValueError):
+                    verify_arm64(buf)
+
+
 class UpdateRelease(unittest.TestCase):
     def test_reject_other_flavors_and_debug(self):
         from scripts.release.android_updates import PERMISSIONS, release_code

@@ -16,6 +16,14 @@ PERMISSIONS = ('android.permission.REQUEST_INSTALL_PACKAGES',
                'android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION')
 
 
+def verify_arm64(apk):
+    with zipfile.ZipFile(apk) as archive:
+        libs = {name for name in archive.namelist() if name.startswith('lib/') and name.endswith('.so')}
+    expected = {'lib/arm64-v8a/libapp.so', 'lib/arm64-v8a/libflutter.so'}
+    if not expected <= libs or any(not name.startswith('lib/arm64-v8a/') for name in libs):
+        raise ValueError('Expected only arm64-v8a native libraries including Flutter and app')
+
+
 def verify_play(bundle):
     with zipfile.ZipFile(bundle) as archive:
         manifest = archive.read('base/manifest/AndroidManifest.xml')
@@ -141,8 +149,12 @@ def stage(apk, directory):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('artifact', type=Path)
+    parser.add_argument('--arm64-candidate', action='store_true')
     args = parser.parse_args()
-    if args.artifact.suffix == '.aab':
+    if args.arm64_candidate:
+        verify_arm64(args.artifact)
+        stage(args.artifact, Path('build/website/candidates/arm64-v8a'))
+    elif args.artifact.suffix == '.aab':
         verify_play(args.artifact)
     else:
         stage(args.artifact, Path('build/website/updates/android'))
