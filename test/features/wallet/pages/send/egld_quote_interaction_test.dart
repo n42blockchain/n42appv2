@@ -90,7 +90,7 @@ void main() {
     model.loadError = true;
     await state.maxTag();
     await tester.pump();
-    expect(state.valueCtrl.text, '0');
+    expect(state.valueCtrl.text, isEmpty);
     expect(state.errorMessage, isNotEmpty);
     expect(quotes.memo, isNull);
   });
@@ -109,7 +109,7 @@ void main() {
       quotes.gate!.complete();
       await pending;
       await tester.pump();
-      expect(state.valueCtrl.text, '0');
+      expect(state.valueCtrl.text, isEmpty);
       expect(find.text('—'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

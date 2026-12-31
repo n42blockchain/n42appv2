@@ -94,113 +94,15 @@ mixin _DotSendWidgetsMixin on _DotSendLogicMixin {
   }
 
   Widget amountWidget() {
-    final itemBg = AppColorTokens.of(context).bgSurface;
-
-    return Container(
-      margin: EdgeInsets.all(AppSpacing.space8),
-      child: AppCard(
-        child: Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.only(
-                left: AppSpacing.space8,
-                right: AppSpacing.space8,
-                top: AppSpacing.space8,
-              ),
-              child: Row(
-                children: [
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: 100.0),
-                    child: Text(
-                      S.of(context).g_key_44,
-                      style: AppTypography.body.copyWith(
-                        color: AppColorTokens.of(context).textPrimary,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  SizedBox(width: 10.0),
-                  Expanded(child: amountBalanceWidget()),
-                ],
-              ),
-            ),
-            Container(
-              margin: EdgeInsets.only(top: 10.0),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.all(
-                  Radius.circular(AppSpacing.space4),
-                ),
-                color: itemBg,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppTextField(
-                    variant: AppTextFieldVariant.standard,
-                    controller: valueTextEditingController,
-                    focusNode: valueNode,
-                    hint: S.of(context).g_key_44,
-                    hintStyle: AppTypography.displayLg.copyWith(
-                      color: AppColorTokens.of(context).textTertiary,
-                    ),
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    onChanged: (value) => amountCheck(value: value),
-                    onEditingComplete: () {
-                      amountCheck();
-                      FocusScope.of(context).requestFocus(toNode);
-                    },
-                    fontSize: AppTypography.displayLg.fontSize,
-                    textAlignVertical: TextAlignVertical.center,
-                    errorMessage: amountErrorMessage,
-                    actions: [
-                      SendFormActions.max(context: context, onTap: maxTag),
-                    ],
-                  ),
-                  Divider(
-                    height: 0.5,
-                    indent: AppSpacing.space8,
-                    endIndent: AppSpacing.space8,
-                  ),
-                  ownerAddress(),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget amountBalanceWidget() {
-    final String unit = widget.coinModel.coin['unit'].toString().toUpperCase();
-    return Text(
-      '${widget.coinModel.balanceStringAll()} $unit',
-      style: AppTypography.body.copyWith(
-        color: AppColorTokens.of(context).textPrimary,
-      ),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      textAlign: TextAlign.right,
-    );
-  }
-
-  Widget ownerAddress() {
-    final addr = dataUtils.addressFarmat(widget.coinModel.address.toString());
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        vertical: 10.0,
-        horizontal: AppSpacing.space8,
-      ),
-      child: Text(
-        addr,
-        style: AppTypography.headline.copyWith(
-          color: AppColorTokens.of(context).textSubtitle,
-        ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
+    return SendAmountField(
+      coinModel: widget.coinModel,
+      controller: valueTextEditingController,
+      focusNode: valueNode,
+      nextFocusNode: toNode,
+      amountErrorMessage: amountErrorMessage,
+      onChanged: (value) => amountCheck(value: value),
+      onEditingComplete: () => amountCheck(),
+      onMaxTap: maxTag,
     );
   }
 

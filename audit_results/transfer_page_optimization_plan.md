@@ -122,3 +122,65 @@
   - `SendFormActions.max`：胶囊外层水平内距改为 `AppSpacing.space8`（16pt），使胶囊距输入框右缘 16pt；锁定态锁图标尺寸由 12pt 改为 `AppSpacing.space12`（24pt）。
   - `SendFormActions.addressBook`：图标尺寸改为 `AppSpacing.space12`（24pt，44pt 命中区内），并加右侧 `AppSpacing.space4`（8pt）内距，使图标右缘约 18pt，与 Max 胶囊视觉对齐。
 - `send_form_style_test.dart` 补断言：地址簿图标 24pt、Max 文案距输入框右缘 ≥ 24pt；以 `hig_main_pages_screenshot_test.dart` 生成 `send-light.png` 视觉复核。
+
+---
+
+## 8. 全链转账页 Amount 统一（2026-12-30，按 N42/EVM 页规范推广）
+
+用户按 BTC 转账页截图要求「按照改好的以太坊链改一下，其它不同链的转账界面都要改一下」。
+
+- **抽取共享组件**：在 `send_form_widgets.dart` 新增 `SendAmountField`，封装 EVM 已验证的 Amount 结构：标题行 `Amount` + `Balance: x UNIT`（`g_ui_balance_value`，`footnote + textSubtitle`）、单层 `AppTextField.standard`（`hint: '0.00'`、`minHeight: 64`、`displayLg`、`textAlignVertical.center`）、`SendFormActions.max`、输入下方 `buildUsdEquivalent` + 单行 `From 0x…` 缩略地址。支持 `balance` / `balanceAmountText` 覆盖与 `locked` / `readOnly` / `enabled` / `textInputAction`。
+- **迁移 12 个非 EVM 链**：BTC、Memo 系（ADA/XLM/NEAR/EGLD 等）、ALGO、APT、DOT、FIL、SOL、SUI、TON、TRX、XRP、ZIL 的 `amountWidget()` / `buildAmountField()` 全部改为调用 `SendAmountField`，删除各自 `AppCard` / 自绘阴影容器、内嵌 `Divider`、`ownerAddress()`；ALGO 与 XRP 保留自定义多行 `amountBalanceWidget()` 作为 `balance` 覆盖，BTC 保留 satoshi 换算作为 `balanceAmountText`。
+- **输入占位统一**：12 个链页初始金额由预填 `'0'` 改为空串，让浅色 `0.00` 占位提示与 EVM 一致；各链 `amountCheck` 已有空值校验分支，不影响发送与 Max 逻辑。
+- **To 地址图标统一**：`send_utils.dart` 的 `buildSendIconBtn` 由 19pt（24pt 容器内 4pt padding，实际约 16pt）改为 24pt 图标 + 右侧 8pt 内距，与 EVM `SendFormActions.addressBook` 视觉一致。
+- **测试**：新增 `test/features/wallet/pages/send/send_amount_field_test.dart`；更新 `egld_quote_interaction_test.dart` 中 Max 失败后金额断言（`0` → `isEmpty`）。
+
+---
+
+## 9. 全链 To address 单按钮 + 弹出层统一（2026-12-30，按 EVM 页规范）
+
+用户反馈 BTC 转账页 To address 右侧三个按钮与以太坊页不一致，要求统一为一个按钮、点击弹出层。
+
+- **统一做法**：全部 13 个转账页（EVM + 12 个非 EVM 链）的 To 输入框 `actions` 收敛为单个 `SendFormActions.addressBook`（24pt 品牌色图标、44pt 命中区、Tooltip），点击调用 `showAddressPickerSheet` 弹出「地址簿 / 扫码 / 粘贴」三选项底部弹层。
+- **改造 6 个未收敛链页**：BTC、Memo 系、SOL、TON 移除「扫码 + 粘贴 + 地址簿」三图标；ALGO、FIL 移除「扫码 + 粘贴胶囊」两动作；FIL 在 `wallet_chain_send_fil_logic.dart` 新增 `searchToAddressWidget()` 复用 `showAddressPickerSheet`。其余 6 链（APT/DOT/SUI/TRX/XRP/ZIL）此前已是单按钮，保持不变。
+- **死代码清理**：删除 `send_utils.dart` 的 `buildSendIconBtn` / `performPasteAddress`、Memo/SOL/TON logic 的 `pasteAddress`、ALGO/FIL widgets 的 `_pastePill`，以及 ALGO/FIL 父库多余的 `flutter/services.dart` 导入。
+- **测试**：`btc_send_interaction_test.dart` 新增断言「To 仅 1 个 shared action、无旧三图标、点击打开包含地址簿/扫码/粘贴的弹出层」。
+- **验证**：`dart format` 通过；`flutter analyze --no-fatal-infos` → 0 error / 0 warning（849 条既有 info）；`flutter test` → **8719 passed / 129 skipped / 0 failed**。改动未提交。
+
+---
+
+## 10. XRP Reserved 叹号无响应 + 转账页导航残留按钮（2026-12-30，截图反馈）
+
+用户反馈两张截图：XRP 币详情 `Reserved: 0 XRP` 旁 info 图标点击无反应；Transfer XRP 导航右侧仍有地址簿按钮，要求横向排查同类问题一并修复。
+
+- **Reserved 叹号无响应根因**：`wallet_chain_info_xrp_actions.dart` 的 `showXMLLockAmountWidget()` 在 `coinModel.other == null`（预留账户数据尚未加载或 RPC 失败，此时页面显示 `Reserved: 0 XRP`）时直接 `return`，点击静默失效。改为无数据时仍弹出说明层（不报 `0 XRP`，详见 §11 修正）；有数据时保持原有 Base Reserve / Incremental Reserve / Owned Objects Count 明细不变。
+- **横向排查 info 图标**：全项目 18 个文件中的 `Icons.info*` 仅 `WalletChainInfoBoard`（带 Tooltip/可点击）与另外两处有点击回调；其余均为纯说明图标。带点击回调的 info 图标中仅 XRP 预留弹层存在静默早退，已修复。
+- **转账页导航残留按钮**：`wallet_chain_send_xrp.dart` 与 `wallet_chain_send_fil.dart` 的 `AppBarWidget.actions` 仍保留旧地址簿入口（与「To 输入框单按钮 + 弹出层」规范重复）；移除两处 actions 与多余 `address_book_list.dart` 导入。全项目 `assets/wallet/addressBook.png` 现仅由 `send_utils.dart` 的弹出层使用，13 个转账页导航右侧一致无多余按钮。
+- **测试**：新增 `wallet_chain_info_xrp_reserve_info_test.dart`（无预留数据/有预留数据两场景）；`xrp_send_interaction_test.dart`、`fil_send_interaction_test.dart` 各补「导航右侧无地址簿按钮」断言。
+- **验证**：`dart format` 通过；`flutter analyze --no-fatal-infos` → 0 error / 0 warning（850 条既有 info）；`flutter test` → **8723 passed / 129 skipped / 0 failed**。改动未提交。
+
+---
+
+## 11. XRP Reserved 弹层文案正确性与入口交互优化（2026-12-30）
+
+用户询问点击 Reserved 叹号弹出的说明是否正确、是否有必要保留叹号。核查结论：XRPL 预留公式 `Base Reserve + OwnerCount × Incremental Reserve` 与数值来源（`server_state` drops、`account_info.OwnerCount`）均正确，与 `XrpModel.getLockAmount` 及转账页 Max 计算同源；但无数据态展示 `0 XRP` 会误导（RPC 失败时并非预留为 0），且存在浮点尾巴与繁中机翻错误。叹号入口有必要保留（XRP 预留直接影响 Max 可转金额），故优化交互而非删除。
+
+- **无数据态**：`wallet_chain_info_xrp.dart` 中 `other == null` 时 Reserved 行显示 `—` 而非 `0 XRP`；`showXMLLockAmountWidget()` 无数据时只显示 `g_key_xml_4` 标题 + `g_key_xml_44` 公式，不再展示误导性的 `0 XRP`。
+- **数值格式化**：`g_key_xml_33` 的额外预留金额改用 `oCcy.format(...)`（`#,##0.####`），消除 `0.6000000000000001` 一类浮点尾巴。
+- **本地化**：修正 `intl_zh_TW.arb` 与 `messages_zh_TW.dart` 中 `drops` 被机翻为「下降」「掉落」、`Reserved` 译为「預訂的」等 5 处错误。
+- **入口交互**：`WalletChainInfoBoard` 将整个 `Reserved: x XRP` 行包进 `AppTapArea`（44pt 命中区，保留 20pt `Icons.info_outline`），Tooltip 由通用 `Details` 改为明确的 `g_key_xml_4`（"How to calculate total reserved amount"）。
+- **弹层排版**：`_xmlInfoWidget` 在 value 为空时不显示冒号与空白右列、标题加粗；弹层内容包 `ConstrainedBox(maxHeight: 70% 屏高) + SingleChildScrollView`，避免小屏溢出。
+- **测试**：`wallet_chain_info_xrp_reserve_info_test.dart` 更新无数据断言并新增 ownerCount=3 的 `0.6` 格式化断言；`wallet_chain_info_xrp_widget_test.dart` 新增「整行可点击 + Tooltip」与「无数据显示 — 而非 0 XRP」两用例。
+- **验证**：`dart format` 通过；`flutter analyze --no-fatal-infos` → 0 error / 0 warning（850 条既有 info）；`flutter test` → **8726 passed / 129 skipped / 0 failed**。改动未提交。
+
+---
+
+## 12. XLM Refresh 按钮按需显示 + 全链失败态页内重试（2026-12-30）
+
+用户询问 XLM 页常驻 Refresh 按钮的用途，并要求收缩为失败时显示、同时为其它所有转账页提供「不退出页面即可重新加载」的能力。
+
+- **XLM Refresh 收缩**：`wallet_chain_send_memo_widgets.dart` 的条件由 `if (_isStellarNative)` 改为 `if (_isStellarNative && _currentStellarFunds == null)`，即仅在 Stellar 报价未就绪/失败（Max gas fee 显示 `—`）时显示；报价成功后自动隐藏。XLM 页的 `buildErrorMessage()` 在同一条件下不再重复挂 Retry（下方 Refresh 已覆盖余额与报价重载）。
+- **共享错误条升级**：`SendErrorWidget` 从 `wallet_chain_send_gas.dart` 迁至 `send_form_widgets.dart`，新增可选 `onRetry`；非空时在错误条右侧渲染 44pt 命中区的 `Refresh` 图标 + `Retry` 文案（`g_key_retry`），无回调时外观与旧版一致。
+- **全链接入**：13 个转账页（EVM + 12 个非 EVM 链）统一委托 `SendErrorWidget(message: errorMessage, onRetry: ...)`，替换原有 11 处重复的红色 `Container` 与 Memo 页 `buildErrorMessage`、EVM 页旧调用。重试回调先 `setState(() => errorMessage = '')` 清掉旧错误，再调用各链已有的 `initData()` 重新拉取余额与手续费（13 个 `initData()` 均为纯数据重载，无一次性监听，重复调用安全）。
+- **测试**：新增 `send_error_retry_test.dart`（共享错误条空消息/有回调/无回调 + EVM 页点击 Retry 触发余额重载计数）；`stellar_quote_interaction_test.dart` 补「报价成功隐藏 Refresh、失败显示、恢复后隐藏」断言；`btc_send_interaction_test.dart`、`xrp_send_interaction_test.dart` 补失败态 Retry 入口断言。
+- **验证**：`dart format` 通过；`flutter analyze --no-fatal-infos` → 0 error / 0 warning（851 条既有 info）；`flutter test` → **8731 passed / 129 skipped / 0 failed**。改动未提交。

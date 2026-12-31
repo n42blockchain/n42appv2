@@ -21,7 +21,6 @@ import 'package:n42_wallet/features/wallet/utils/transaction/coin_gas.dart';
 import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -53,7 +52,7 @@ class _WalletChainSendAlgoState extends ConsumerState<WalletChainSendAlgo>
   @override
   void initState() {
     super.initState();
-    valueTextEditingController.text = "0";
+    valueTextEditingController.text = "";
     if (widget.initialToAddress?.isNotEmpty == true) {
       toTextEditingController.text = widget.initialToAddress!;
     }
@@ -95,25 +94,12 @@ class _WalletChainSendAlgoState extends ConsumerState<WalletChainSendAlgo>
   }
 
   Widget errorMessageWidget() {
-    if (errorMessage.isEmpty) return const SizedBox.shrink();
-    return Container(
-      margin: EdgeInsets.only(
-        top: 10.0,
-        left: AppSpacing.space8,
-        right: AppSpacing.space8,
-      ),
-      padding: EdgeInsets.all(AppSpacing.space8),
-      width: double.infinity,
-      decoration: BoxDecoration(
-        borderRadius: AppRadius.brSm,
-        color: AppColorTokens.of(context).dangerBg,
-      ),
-      child: Text(
-        errorMessage,
-        style: AppTypography.body.copyWith(
-          color: AppColorTokens.of(context).danger,
-        ),
-      ),
+    return SendErrorWidget(
+      message: errorMessage,
+      onRetry: () async {
+        if (mounted) setState(() => errorMessage = '');
+        await initData();
+      },
     );
   }
 

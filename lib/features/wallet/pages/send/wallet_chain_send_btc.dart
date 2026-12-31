@@ -71,10 +71,10 @@ class _WalletChainSendBtcState extends ConsumerState<WalletChainSendBtc>
   @override
   void initState() {
     super.initState();
-    valueTextEditingController.text = '0';
+    valueTextEditingController.text = '';
     if (widget.toAddress != null) {
       toTextEditingController.text = widget.toAddress!;
-      valueTextEditingController.text = widget.toAmount ?? '0';
+      valueTextEditingController.text = widget.toAmount ?? '';
       toTextFieldEnabel = false;
     }
     initData();

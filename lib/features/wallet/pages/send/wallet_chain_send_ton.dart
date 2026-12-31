@@ -53,7 +53,7 @@ class _WalletChainSendTonState extends ConsumerState<WalletChainSendTon>
   @override
   void initState() {
     super.initState();
-    valueTextEditingController.text = "0";
+    valueTextEditingController.text = "";
     if (widget.initialToAddress?.isNotEmpty == true) {
       toTextEditingController.text = widget.initialToAddress!;
     }

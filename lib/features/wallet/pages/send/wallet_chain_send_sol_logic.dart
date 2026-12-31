@@ -355,12 +355,6 @@ mixin _SolSendLogicMixin on ConsumerState<WalletChainSendSol> {
     onAddress: toAddressCheck,
   );
 
-  void pasteAddress() => performPasteAddress(
-    context,
-    controller: toTextEditingController,
-    onAddress: toAddressCheck,
-  );
-
   Future<void> maxTag() async {
     if (_isContract) {
       valueTextEditingController.text = widget.coinModel.balanceStringAll();

@@ -49,7 +49,7 @@ class _WalletChainSendTrxState extends ConsumerState<WalletChainSendTrx>
   @override
   void initState() {
     super.initState();
-    valueTextEditingController.text = "0";
+    valueTextEditingController.text = "";
     initData();
   }
 
@@ -85,29 +85,12 @@ class _WalletChainSendTrxState extends ConsumerState<WalletChainSendTrx>
   }
 
   Widget errorMessageWidget() {
-    if (errorMessage.isEmpty) return const SizedBox.shrink();
-
-    return Container(
-      margin: EdgeInsets.only(
-        top: AppSpacing.space4,
-        left: AppSpacing.space8,
-        right: AppSpacing.space8,
-      ),
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space8,
-      ),
-      width: double.infinity,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.all(Radius.circular(AppSpacing.space4)),
-        color: AppColorTokens.of(context).dangerBg,
-      ),
-      child: Text(
-        errorMessage,
-        style: AppTypography.body.copyWith(
-          color: AppColorTokens.of(context).danger,
-        ),
-      ),
+    return SendErrorWidget(
+      message: errorMessage,
+      onRetry: () async {
+        if (mounted) setState(() => errorMessage = '');
+        await initData();
+      },
     );
   }
 

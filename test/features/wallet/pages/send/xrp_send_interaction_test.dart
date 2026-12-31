@@ -4,6 +4,8 @@ import 'package:n42_wallet/core/enums/load.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/pages/send/wallet_chain_send_xrp.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
+import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
+import 'package:n42_wallet/generated/l10n.dart';
 
 import '../../../../helpers/widget_test_helpers.dart';
 
@@ -123,5 +125,20 @@ void main() {
 
     expect(state.transferValue, BigInt.zero);
     expect(state.valueTextEditingController.text, '0');
+  });
+
+  testWidgets('XRP transfer app bar has no trailing address book shortcut', (
+    tester,
+  ) async {
+    await mount(tester);
+    final appBar = tester.widget<AppBarWidget>(find.byType(AppBarWidget));
+    expect(appBar.actions, anyOf(isNull, isEmpty));
+  });
+
+  testWidgets('XRP error banner exposes in-page retry', (tester) async {
+    final state = await mount(tester);
+    state.errorMessage = 'Failed to get data';
+    await tester.pump();
+    expect(find.byTooltip(S.current.g_key_retry), findsOneWidget);
   });
 }

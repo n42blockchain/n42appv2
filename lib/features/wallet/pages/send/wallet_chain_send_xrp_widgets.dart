@@ -87,77 +87,16 @@ mixin _XrpSendWidgetsMixin on _XrpSendLogicMixin {
   }
 
   Widget amountWidget() {
-    final itemBgColor = AppColorTokens.of(context).bgSurface;
-    return Container(
-      margin: EdgeInsets.all(AppSpacing.space8),
-      child: AppCard(
-        child: Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.only(
-                left: AppSpacing.space8,
-                right: AppSpacing.space8,
-                top: AppSpacing.space8,
-              ),
-              child: Row(
-                children: [
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: 100.0),
-                    child: Text(
-                      S.of(context).g_key_44,
-                      style: AppTypography.body.copyWith(
-                        color: AppColorTokens.of(context).textPrimary,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  SizedBox(width: AppSpacing.space4),
-                  Expanded(child: amountBalanceWidget()),
-                ],
-              ),
-            ),
-            Container(
-              margin: EdgeInsets.only(top: 10.0),
-              decoration: BoxDecoration(
-                borderRadius: AppRadius.brMd,
-                color: itemBgColor,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppTextField(
-                    variant: AppTextFieldVariant.standard,
-                    controller: valueTextEditingController,
-                    focusNode: valueNode,
-                    hint: S.of(context).g_key_44,
-                    hintStyle: AppTypography.displayLg.copyWith(
-                      color: AppColorTokens.of(context).textTertiary,
-                    ),
-                    keyboardType: TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    onChanged: (value) {
-                      amountCheck(value: value);
-                    },
-                    onEditingComplete: () {
-                      amountCheck();
-                      FocusScope.of(context).requestFocus(toNode);
-                    },
-                    fontSize: AppTypography.displayLg.fontSize,
-                    textAlignVertical: TextAlignVertical.center,
-                    errorMessage: amountErrorMessage,
-                    actions: [
-                      SendFormActions.max(context: context, onTap: maxTag),
-                    ],
-                  ),
-                  Divider(height: 0.5, indent: 10.0, endIndent: 10.0),
-                  ownerAddress(),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+    return SendAmountField(
+      coinModel: widget.coinModel,
+      controller: valueTextEditingController,
+      focusNode: valueNode,
+      nextFocusNode: toNode,
+      amountErrorMessage: amountErrorMessage,
+      balance: amountBalanceWidget(),
+      onChanged: (value) => amountCheck(value: value),
+      onEditingComplete: () => amountCheck(),
+      onMaxTap: maxTag,
     );
   }
 
@@ -212,22 +151,6 @@ mixin _XrpSendWidgetsMixin on _XrpSendLogicMixin {
   }
 
   /// Returns the owner address row displayed below the amount input.
-  Widget ownerAddress() {
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space4,
-      ),
-      child: Text(
-        widget.coinModel.address.toString(),
-        style: AppTypography.body.copyWith(
-          color: AppColorTokens.of(context).textSubtitle,
-        ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-    );
-  }
 
   /// Displays the network fee for XRP / XRP token transfers.
   Widget minerFeeWidgetRippleXRP() {

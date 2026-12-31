@@ -80,36 +80,34 @@ class WalletChainInfoBoard extends StatelessWidget {
             if (xmlLockInfoTap != null)
               Padding(
                 padding: EdgeInsets.only(top: AppSpacing.space2),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    // No fixed 40-px box: it clipped the 22pt line (and more
-                    // at larger text sizes).
-                    Flexible(
-                      child: Text(
-                        "${S.of(context).g_key_xml_0}: ${lockAmountStr ?? ""} ",
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 1,
-                        style: AppTypography.body.copyWith(
-                          color: AppColorTokens.of(context).textPrimary,
+                // The whole "Reserved: x XRP" row opens the explanation, not
+                // just the 20pt info icon; tooltip names the topic explicitly.
+                child: AppTapArea(
+                  onTap: xmlLockInfoTap,
+                  tooltip: S.of(context).g_key_xml_4,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      // No fixed 40-px box: it clipped the 22pt line (and more
+                      // at larger text sizes).
+                      Flexible(
+                        child: Text(
+                          '${S.of(context).g_key_xml_0}: ${lockAmountStr ?? ""}',
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                          style: AppTypography.body.copyWith(
+                            color: AppColorTokens.of(context).textPrimary,
+                          ),
                         ),
                       ),
-                    ),
-                    AppTapArea(
-                      onTap: xmlLockInfoTap,
-                      tooltip: S.of(context).g_key_aa_details,
-                      child: Container(
-                        margin: EdgeInsets.only(left: AppSpacing.space8),
-                        width: 20.0,
-                        height: 20.0,
-                        child: Icon(
-                          Icons.info_outline,
-                          color: AppColorTokens.of(context).brand,
-                          size: 20.0,
-                        ),
+                      SizedBox(width: AppSpacing.space4),
+                      Icon(
+                        Icons.info_outline,
+                        color: AppColorTokens.of(context).brand,
+                        size: 20.0,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             SizedBox(height: AppSpacing.space8),

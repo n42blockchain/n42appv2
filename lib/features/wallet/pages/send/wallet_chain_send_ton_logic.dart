@@ -459,12 +459,6 @@ mixin _TonSendLogicMixin on ConsumerState<WalletChainSendTon> {
     onAddress: toAddressCheck,
   );
 
-  void pasteAddress() => performPasteAddress(
-    context,
-    controller: toTextEditingController,
-    onAddress: toAddressCheck,
-  );
-
   void searchToAddressWidget() {
     showAddressPickerSheet(
       context,

@@ -120,13 +120,13 @@ class MessageLookup extends MessageLookupByLibrary {
   static String m46(value) => "${value} 餘額不足。";
 
   static String m47(value, value1) =>
-      "每個 XRP 帳戶必須保留 ${value} XRP（${value1} 下降）作為基線，該基線不能被花費。";
+      "每個 XRP 帳戶都必須保留 ${value} XRP（${value1} drops）作為基礎儲備，這筆金額無法花費。";
 
   static String m48(value, value1) =>
-      "對於帳戶擁有的每個對象，${value} XRP（${value1} 掉落）都會加入到儲備中。";
+      "帳戶每持有一個物件，儲備金就會增加 ${value} XRP（${value1} drops）。";
 
   static String m49(value, value1) =>
-      "該帳戶擁有 ${value} 對象，這表示額外保留了 ${value1} XRP。";
+      "此帳戶持有 ${value} 個物件，因此額外預留 ${value1} XRP。";
 
   static String m50(message) => "進入直播間失敗\n${message}";
 
@@ -1985,16 +1985,16 @@ class MessageLookup extends MessageLookupByLibrary {
     "g_key_watch_wallet_desc": MessageLookupByLibrary.simpleMessage(
       "無需私鑰即可追蹤任何 EVM 位址",
     ),
-    "g_key_xml_0": MessageLookupByLibrary.simpleMessage("預訂的"),
+    "g_key_xml_0": MessageLookupByLibrary.simpleMessage("預留"),
     "g_key_xml_1": MessageLookupByLibrary.simpleMessage("基礎儲備"),
     "g_key_xml_11": m47,
     "g_key_xml_2": MessageLookupByLibrary.simpleMessage("增量儲備"),
     "g_key_xml_22": m48,
-    "g_key_xml_3": MessageLookupByLibrary.simpleMessage("擁有的對象計數"),
+    "g_key_xml_3": MessageLookupByLibrary.simpleMessage("持有物件數"),
     "g_key_xml_33": m49,
     "g_key_xml_4": MessageLookupByLibrary.simpleMessage("如何計算總預留金額"),
     "g_key_xml_44": MessageLookupByLibrary.simpleMessage(
-      "總儲備 = 基礎儲備 +（擁有物件數 × 增量儲備）",
+      "總儲備 = 基礎儲備 +（持有物件數 × 增量儲備）",
     ),
     "g_live_ended": MessageLookupByLibrary.simpleMessage("直播已結束"),
     "g_live_enter_room_failed": m50,

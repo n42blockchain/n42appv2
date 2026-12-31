@@ -49,7 +49,7 @@ class _WalletChainSendZilState extends ConsumerState<WalletChainSendZil>
   @override
   void initState() {
     super.initState();
-    valueTextEditingController.text = "0";
+    valueTextEditingController.text = "";
     initData();
   }
 

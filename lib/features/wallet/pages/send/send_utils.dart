@@ -30,29 +30,6 @@ BigInt maxTransferableAmount({
   return spendable > BigInt.zero ? spendable : BigInt.zero;
 }
 
-/// Small icon button for the address input field (scan / paste / address book).
-Widget buildSendIconBtn(BuildContext context, IconData icon) {
-  final button = Container(
-    width: AppSpacing.space12,
-    height: AppSpacing.space12,
-    padding: EdgeInsets.all(AppSpacing.space2),
-    child: Icon(icon, size: 19.0, color: AppColorTokens.of(context).brand),
-  );
-  // Icon-only field action: the tooltip doubles as its spoken label.
-  final String? label;
-  if (icon == Icons.qr_code_scanner) {
-    label = S.of(context).g_key_4;
-  } else if (icon == Icons.paste_outlined) {
-    label = S.of(context).g_key_166;
-  } else if (icon == Icons.menu_book_outlined) {
-    label = S.of(context).g_key_108;
-  } else {
-    label = null;
-  }
-  if (label == null) return button;
-  return Tooltip(message: label, child: button);
-}
-
 /// USD equivalent display below the amount input field.
 ///
 /// Returns empty placeholder when price or amount is invalid.
@@ -95,20 +72,6 @@ Future<void> performScanQR(
     final address = Eip681.resolveRecipient(scanValue);
     controller.text = address;
     onAddress(address);
-  }
-}
-
-/// Paste clipboard content into address field.
-Future<void> performPasteAddress(
-  BuildContext context, {
-  required TextEditingController controller,
-  required ValueChanged<String> onAddress,
-}) async {
-  final cd = await Clipboard.getData(Clipboard.kTextPlain);
-  if (!context.mounted) return;
-  if (cd?.text != null && cd!.text != 'null') {
-    controller.text = cd.text!;
-    onAddress(cd.text!);
   }
 }
 

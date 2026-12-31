@@ -15,6 +15,7 @@ import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/models/gas_estimate_model.dart';
 import 'package:n42_wallet/features/wallet/models/transation_record_model.dart';
 import 'package:n42_wallet/features/wallet/pages/send/scan_to_pay_utils.dart';
+import 'package:n42_wallet/features/wallet/pages/send/send_form_widgets.dart';
 import 'package:n42_wallet/features/wallet/pages/gas/gas_settings_page.dart';
 import 'package:n42_wallet/features/wallet/pages/send/send_utils.dart';
 import 'package:n42_wallet/features/wallet/pages/send/wallet_base_send.dart';
@@ -358,7 +359,13 @@ class _WalletChainSendState extends ConsumerState<WalletChainSend>
             },
           ),
         _buildMinerFee(),
-        SendErrorWidget(message: errorMessage),
+        SendErrorWidget(
+          message: errorMessage,
+          onRetry: () async {
+            if (mounted) setState(() => errorMessage = '');
+            await initData();
+          },
+        ),
         const SizedBox(height: 100),
       ],
     );

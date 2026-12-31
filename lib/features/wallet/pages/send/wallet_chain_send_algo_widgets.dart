@@ -9,27 +9,6 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
   /// Standard page margin
   EdgeInsets get _pageMargin => EdgeInsets.all(AppSpacing.space8);
 
-  /// Builds a pill-shaped action button (blue bg, white text, fully rounded)
-  /// Visual pill used inside [AppFieldAction]; hit target comes from the field.
-  Widget _pastePill(String label, AppColorTokens c) {
-    return Padding(
-      padding: EdgeInsets.only(left: AppSpacing.space2),
-      child: Container(
-        height: 30.0,
-        padding: EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-        decoration: BoxDecoration(
-          color: c.brandFill,
-          borderRadius: AppRadius.brPill,
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: AppTypography.bodySm.copyWith(color: c.onBrandFill),
-        ),
-      ),
-    );
-  }
-
   Widget algoAddToken() {
     final String contract = widget.coinModel.isTest
         ? widget.coinModel.config.contractTest
@@ -95,27 +74,11 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
               FocusScope.of(context).requestFocus(valueNode);
               toAddressCheck(toTextEditingController.text);
             },
+            // Icon-only field action: the tooltip doubles as its spoken label.
             actions: [
-              AppFieldAction(
-                child: Image.asset(
-                  'assets/wallet/scan.png',
-                  width: AppSpacing.space6,
-                  height: AppSpacing.space6,
-                  color: c.brand,
-                ),
-                onTap: scanQR,
-              ),
-              AppFieldAction(
-                child: _pastePill(S.of(context).g_key_166, c),
-                onTap: () async {
-                  final cd = await Clipboard.getData(Clipboard.kTextPlain);
-                  if (!mounted) return;
-                  if (cd?.text != null && cd!.text != 'null') {
-                    toTextEditingController.text = cd.text ?? '';
-                    setState(() {});
-                    toAddressCheck(cd.text ?? '');
-                  }
-                },
+              SendFormActions.addressBook(
+                context: context,
+                onTap: searchToAddressWidget,
               ),
             ],
           ),
@@ -125,68 +88,17 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
   }
 
   Widget amountWidget() {
-    final c = AppColorTokens.of(context);
-    return Container(
-      margin: _pageMargin,
-      child: Column(
-        children: [
-          Row(
-            children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 100.0),
-                child: Text(
-                  S.of(context).g_key_44,
-                  style: AppTypography.body.copyWith(color: c.textPrimary),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              SizedBox(width: AppSpacing.space4),
-              Expanded(child: amountBalanceWidget()),
-            ],
-          ),
-          SizedBox(height: AppSpacing.space4),
-          AppCard(
-            padding: EdgeInsets.zero,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppTextField(
-                  variant: AppTextFieldVariant.standard,
-                  hint: S.of(context).g_key_44,
-                  hintStyle: AppTypography.displayLg.copyWith(
-                    color: c.textTertiary,
-                  ),
-                  controller: valueTextEditingController,
-                  focusNode: valueNode,
-                  textInputAction: TextInputAction.next,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  maxLines: 1,
-                  fontSize: AppTypography.displayLg.fontSize,
-                  textAlignVertical: TextAlignVertical.center,
-                  errorMessage: amountErrorMessage,
-                  onChanged: (value) => amountCheck(value: value),
-                  onEditingComplete: () {
-                    amountCheck();
-                    FocusScope.of(context).requestFocus(toNode);
-                  },
-                  actions: [
-                    if (showMaxButton)
-                      SendFormActions.max(context: context, onTap: maxTag),
-                  ],
-                ),
-                Divider(
-                  height: 0.5,
-                  indent: AppSpacing.space4,
-                  endIndent: AppSpacing.space4,
-                ),
-                ownerAddress(),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return SendAmountField(
+      coinModel: widget.coinModel,
+      controller: valueTextEditingController,
+      focusNode: valueNode,
+      nextFocusNode: toNode,
+      amountErrorMessage: amountErrorMessage,
+      balance: amountBalanceWidget(),
+      textInputAction: TextInputAction.next,
+      onChanged: (value) => amountCheck(value: value),
+      onEditingComplete: () => amountCheck(),
+      onMaxTap: showMaxButton ? maxTag : null,
     );
   }
 
@@ -250,21 +162,6 @@ mixin _AlgoSendWidgetsMixin on _AlgoSendLogicMixin {
           ),
         ],
       ],
-    );
-  }
-
-  Widget ownerAddress() {
-    final vPad = 10.0;
-    return Padding(
-      padding: EdgeInsets.only(top: vPad, bottom: vPad, right: vPad),
-      child: Text(
-        widget.coinModel.address.toString(),
-        style: AppTypography.body.copyWith(
-          color: AppColorTokens.of(context).textSubtitle,
-        ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
     );
   }
 

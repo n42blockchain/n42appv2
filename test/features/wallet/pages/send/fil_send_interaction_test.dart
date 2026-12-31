@@ -5,6 +5,7 @@ import 'package:n42_wallet/core/design_system/app_color_tokens.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/pages/send/wallet_chain_send_fil.dart';
 import 'package:n42_wallet/features/wallet/presentation/providers/wallet_providers.dart';
+import 'package:n42_wallet/features/widgets/app_bar_widget.dart';
 
 import '../../../../helpers/widget_test_helpers.dart';
 
@@ -141,5 +142,13 @@ void main() {
     state.amountCheck(value: '2.950000000000000001');
     expect(state.amountErrorMessage, isNotEmpty);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('FIL transfer app bar has no trailing address book shortcut', (
+    tester,
+  ) async {
+    await mount(tester);
+    final appBar = tester.widget<AppBarWidget>(find.byType(AppBarWidget));
+    expect(appBar.actions, anyOf(isNull, isEmpty));
   });
 }

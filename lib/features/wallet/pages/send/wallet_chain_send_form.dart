@@ -4,7 +4,6 @@ import 'package:n42_wallet/core/design_system/design_system.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/widgets/ens/ens_resolve_status.dart';
 import 'package:n42_wallet/features/wallet/pages/send/send_form_widgets.dart';
-import 'package:n42_wallet/features/wallet/pages/send/send_utils.dart';
 import 'package:n42_wallet/features/wallet/pages/send/wallet_chain_send_ens.dart';
 import 'package:n42_wallet/features/wallet/services/ens_service.dart';
 import 'package:n42_wallet/generated/l10n.dart';
@@ -154,119 +153,17 @@ class SendAmountWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: _sectionMargin(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: EdgeInsets.only(bottom: AppSpacing.space2),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Flexible(
-                  child: Text(
-                    S.of(context).g_key_44,
-                    style: _labelStyle(context),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                SizedBox(width: AppSpacing.space4),
-                Flexible(child: _BalanceLabel(coinModel: coinModel)),
-              ],
-            ),
-          ),
-          AppTextField(
-            variant: AppTextFieldVariant.standard,
-            controller: controller,
-            focusNode: focusNode,
-            readOnly: isAmountLocked,
-            hint: '0.00',
-            hintStyle: AppTypography.displayLg.copyWith(
-              color: AppColorTokens.of(context).textTertiary,
-            ),
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            onChanged: onChanged,
-            onEditingComplete: () {
-              onEditingComplete();
-              FocusScope.of(context).requestFocus(nextFocusNode);
-            },
-            fontSize: AppTypography.displayLg.fontSize,
-            textAlignVertical: TextAlignVertical.center,
-            minHeight: 64.0,
-            errorMessage: amountErrorMessage,
-            actions: [
-              SendFormActions.max(
-                context: context,
-                onTap: isAmountLocked ? null : onMaxTap,
-                locked: isAmountLocked,
-              ),
-            ],
-          ),
-          _AmountMetaRow(coinModel: coinModel, amountText: controller.text),
-        ],
-      ),
-    );
-  }
-}
-
-String _shortAddress(String addr) {
-  if (addr.length <= 14) return addr;
-  return '${addr.substring(0, 6)}…${addr.substring(addr.length - 4)}';
-}
-
-class _BalanceLabel extends StatelessWidget {
-  const _BalanceLabel({required this.coinModel});
-
-  final CoinModel coinModel;
-
-  @override
-  Widget build(BuildContext context) {
-    final unit = coinModel.coin['unit'].toString().toUpperCase();
-    return Text(
-      S.of(context).g_ui_balance_value('${coinModel.balanceStringAll()} $unit'),
-      style: AppTypography.footnote.copyWith(
-        color: AppColorTokens.of(context).textSubtitle,
-      ),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      textAlign: TextAlign.right,
-    );
-  }
-}
-
-class _AmountMetaRow extends StatelessWidget {
-  const _AmountMetaRow({required this.coinModel, required this.amountText});
-
-  final CoinModel coinModel;
-  final String amountText;
-
-  @override
-  Widget build(BuildContext context) {
-    final addr = coinModel.address?.toString().trim() ?? '';
-    return Padding(
-      padding: EdgeInsets.only(top: AppSpacing.space2),
-      child: Row(
-        children: [
-          Expanded(
-            child: buildUsdEquivalent(
-              context,
-              amountText,
-              coinModel.coinPrice,
-              padding: EdgeInsets.zero,
-            ),
-          ),
-          if (addr.isNotEmpty)
-            Text(
-              '${S.of(context).g_key_75} ${_shortAddress(addr)}',
-              style: AppTypography.captionSm.copyWith(
-                color: AppColorTokens.of(context).textTertiary,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-        ],
-      ),
+    return SendAmountField(
+      coinModel: coinModel,
+      controller: controller,
+      focusNode: focusNode,
+      nextFocusNode: nextFocusNode,
+      amountErrorMessage: amountErrorMessage,
+      onChanged: onChanged,
+      onEditingComplete: onEditingComplete,
+      onMaxTap: onMaxTap,
+      readOnly: isAmountLocked,
+      locked: isAmountLocked,
     );
   }
 }

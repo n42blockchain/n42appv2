@@ -42,21 +42,10 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
               color: AppColorTokens.of(context).textTertiary,
             ),
             minHeight: 96.0,
+            // Icon-only field action: the tooltip doubles as its spoken label.
             actions: [
-              AppFieldAction(
-                child: buildSendIconBtn(context, Icons.qr_code_scanner),
-                onTap: scanQR,
-              ),
-              AppFieldAction(
-                child: buildSendIconBtn(context, Icons.paste_outlined),
-                onTap: () => performPasteAddress(
-                  context,
-                  controller: toTextEditingController,
-                  onAddress: toAddressCheck,
-                ),
-              ),
-              AppFieldAction(
-                child: buildSendIconBtn(context, Icons.menu_book_outlined),
+              SendFormActions.addressBook(
+                context: context,
                 onTap: searchToAddressWidget,
               ),
             ],
@@ -67,111 +56,27 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
   }
 
   Widget amountWidget() {
-    return Container(
-      margin: EdgeInsets.all(AppSpacing.space8),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: 100.0),
-                child: Text(
-                  S.of(context).g_key_44,
-                  style: AppTypography.body.copyWith(
-                    color: AppColorTokens.of(context).textPrimary,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              SizedBox(width: AppSpacing.space4),
-              Expanded(child: amountBalanceWidget()),
-            ],
-          ),
-          Container(
-            margin: EdgeInsets.only(top: 10.0),
-            child: AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppTextField(
-                    variant: AppTextFieldVariant.standard,
-                    controller: valueTextEditingController,
-                    focusNode: valueNode,
-                    hint: S.of(context).g_key_44,
-                    hintStyle: AppTypography.displayLg.copyWith(
-                      color: AppColorTokens.of(context).textTertiary,
-                    ),
-                    enabled: toTextFieldEnabel,
-                    maxLines: 1,
-                    onChanged: (value) {
-                      // Perf#5: debounce to avoid triggering UTXO/native calls
-                      // on every keystroke.
-                      _amountDebounce?.cancel();
-                      _amountDebounce = Timer(
-                        const Duration(milliseconds: 300),
-                        () => amountCheck(value: value),
-                      );
-                    },
-                    onEditingComplete: () {
-                      amountCheck();
-                      FocusScope.of(context).requestFocus(toNode);
-                    },
-                    fontSize: AppTypography.displayLg.fontSize,
-                    textAlignVertical: TextAlignVertical.center,
-                    errorMessage: amountErrorMessage,
-                    actions: [
-                      SendFormActions.max(
-                        context: context,
-                        onTap: toTextFieldEnabel ? maxTag : null,
-                      ),
-                    ],
-                  ),
-                  buildUsdEquivalent(
-                    context,
-                    valueTextEditingController.text,
-                    widget.coinModel.coinPrice,
-                  ),
-                  Divider(height: 0.5, indent: 10.0, endIndent: 10.0),
-                  ownerAddress(),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget amountBalanceWidget() {
-    final String unit = widget.coinModel.coin['unit'];
-    return Text(
-      '${dec.Decimal.parse(widget.coinModel.balanceDoubleAll().toString())} $unit',
-      style: AppTypography.body.copyWith(
-        color: AppColorTokens.of(context).textPrimary,
-      ),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      textAlign: TextAlign.right,
-    );
-  }
-
-  Widget ownerAddress() {
-    final String addr = dataUtils.addressFarmat(
-      widget.coinModel.address.toString(),
-    );
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        vertical: AppSpacing.space4,
-        horizontal: AppSpacing.space8,
-      ),
-      child: Text(
-        addr,
-        style: AppTypography.body.copyWith(
-          color: AppColorTokens.of(context).textSubtitle,
-        ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
+    return SendAmountField(
+      coinModel: widget.coinModel,
+      controller: valueTextEditingController,
+      focusNode: valueNode,
+      nextFocusNode: toNode,
+      amountErrorMessage: amountErrorMessage,
+      balanceAmountText:
+          '${dec.Decimal.parse(widget.coinModel.balanceDoubleAll().toString())} '
+          '${widget.coinModel.coin['unit']}',
+      enabled: toTextFieldEnabel,
+      onChanged: (value) {
+        // Perf#5: debounce to avoid triggering UTXO/native calls
+        // on every keystroke.
+        _amountDebounce?.cancel();
+        _amountDebounce = Timer(
+          const Duration(milliseconds: 300),
+          () => amountCheck(value: value),
+        );
+      },
+      onEditingComplete: () => amountCheck(),
+      onMaxTap: toTextFieldEnabel ? maxTag : null,
     );
   }
 
@@ -250,28 +155,12 @@ mixin _BtcSendWidgetsMixin on _BtcSendTxMixin {
   }
 
   Widget errorMessageWidget() {
-    if (errorMessage.isEmpty) return const SizedBox.shrink();
-    return Container(
-      margin: EdgeInsets.only(
-        top: 10.0,
-        left: AppSpacing.space8,
-        right: AppSpacing.space8,
-      ),
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space8,
-      ),
-      width: double.infinity,
-      decoration: BoxDecoration(
-        borderRadius: AppRadius.brMd,
-        color: AppColorTokens.of(context).dangerBg,
-      ),
-      child: Text(
-        errorMessage,
-        style: AppTypography.body.copyWith(
-          color: AppColorTokens.of(context).danger,
-        ),
-      ),
+    return SendErrorWidget(
+      message: errorMessage,
+      onRetry: () async {
+        if (mounted) setState(() => errorMessage = '');
+        await initData();
+      },
     );
   }
 

@@ -61,6 +61,8 @@ void main() {
       'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF',
       false,
     ));
+    // Refresh only appears while the Stellar quote is unavailable.
+    expect(find.byKey(const ValueKey('stellar-refresh-quote')), findsNothing);
     expect(tester.takeException(), isNull);
   });
   for (final problem in ['network', 'malformed', 'wrong account']) {
@@ -74,6 +76,10 @@ void main() {
       final state = await mount(tester, api);
       // A failed reserve/fee quote must not surface as a balance load error.
       expect(state.errorMessage, isEmpty);
+      expect(
+        find.byKey(const ValueKey('stellar-refresh-quote')),
+        findsOneWidget,
+      );
       state.maxTag();
       expect(state.amountError, isNotEmpty);
       state.amountCheck(value: '1');
@@ -91,6 +97,7 @@ void main() {
       state.maxTag();
       expect(state.valueCtrl.text, '6.99999');
       expect(state.amountError, isEmpty);
+      expect(find.byKey(const ValueKey('stellar-refresh-quote')), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }

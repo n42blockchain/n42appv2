@@ -14,7 +14,6 @@ import 'package:n42_wallet/features/wallet/api/coin_wallet_ops.dart';
 import 'package:n42_wallet/features/wallet/models/coin_model.dart';
 import 'package:n42_wallet/features/wallet/models/coin_config_view.dart';
 import 'package:n42_wallet/features/wallet/models/transation_record_model.dart';
-import 'package:n42_wallet/features/wallet/pages/address_book/address_book_list.dart';
 import 'package:n42_wallet/features/wallet/pages/send/wallet_base_send.dart';
 import 'package:n42_wallet/core/wallet_sdk/trustdart.dart';
 import 'package:n42_wallet/features/wallet/utils/chain/wallet_chain_registry.dart';
@@ -54,7 +53,7 @@ class _WalletChainSendXrpState extends ConsumerState<WalletChainSendXrp>
   @override
   void initState() {
     super.initState();
-    valueTextEditingController.text = "0";
+    valueTextEditingController.text = "";
     if (widget.initialToAddress?.isNotEmpty == true) {
       toTextEditingController.text = widget.initialToAddress!;
     }
@@ -73,28 +72,12 @@ class _WalletChainSendXrpState extends ConsumerState<WalletChainSendXrp>
   }
 
   Widget errorMessageWidget() {
-    if (errorMessage.isEmpty) return const SizedBox.shrink();
-    return Container(
-      margin: EdgeInsets.only(
-        top: 10.0,
-        left: AppSpacing.space8,
-        right: AppSpacing.space8,
-      ),
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space8,
-      ),
-      width: double.infinity,
-      decoration: BoxDecoration(
-        borderRadius: AppRadius.brMd,
-        color: AppColorTokens.of(context).dangerBg,
-      ),
-      child: Text(
-        errorMessage,
-        style: AppTypography.body.copyWith(
-          color: AppColorTokens.of(context).danger,
-        ),
-      ),
+    return SendErrorWidget(
+      message: errorMessage,
+      onRetry: () async {
+        if (mounted) setState(() => errorMessage = '');
+        await initData();
+      },
     );
   }
 
@@ -150,34 +133,6 @@ class _WalletChainSendXrpState extends ConsumerState<WalletChainSendXrp>
     return Scaffold(
       appBar: AppBarWidget(
         text: "${S.of(context).g_key_37} ${widget.coinModel.config.miniName}",
-        actions: [
-          AppTapArea(
-            tooltip: S.of(context).g_key_108,
-            onTap: () async {
-              final value = await Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => AddressBookList(
-                    coinName: widget.coinModel.config.coinType,
-                  ),
-                ),
-              );
-              if (!mounted) return;
-              if (value != null) {
-                toTextEditingController.text = value;
-              }
-            },
-            child: Container(
-              width: 20.0,
-              height: 20.0,
-              margin: EdgeInsets.only(right: AppSpacing.space8, left: 10.0),
-              child: Image.asset(
-                'assets/wallet/addressBook.png',
-                color: AppColorTokens.of(context).brand,
-              ),
-            ),
-          ),
-        ],
       ),
       body: SafeArea(
         child: GestureDetector(

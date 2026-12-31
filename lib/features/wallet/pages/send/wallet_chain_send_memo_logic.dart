@@ -935,12 +935,6 @@ mixin _MemoSendLogicMixin on ConsumerState<WalletChainSendMemo> {
   void scanQR() =>
       performScanQR(context, controller: toCtrl, onAddress: toAddressCheck);
 
-  void pasteAddress() => performPasteAddress(
-    context,
-    controller: toCtrl,
-    onAddress: toAddressCheck,
-  );
-
   void showAddressPicker() {
     showAddressPickerSheet(
       context,

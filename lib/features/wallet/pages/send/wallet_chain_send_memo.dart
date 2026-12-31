@@ -83,7 +83,7 @@ class _WalletChainSendMemoState extends ConsumerState<WalletChainSendMemo>
   @override
   void initState() {
     super.initState();
-    valueCtrl.text = '0';
+    valueCtrl.text = '';
     if (_isEgldNative) {
       for (final controller in [toCtrl, valueCtrl, memoCtrl]) {
         controller.addListener(_invalidateEgldQuote);

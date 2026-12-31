@@ -222,55 +222,6 @@ class AdvancedMinerFeeWidget extends StatelessWidget {
   }
 }
 
-/// 错误信息展示区块。
-class SendErrorWidget extends StatelessWidget {
-  const SendErrorWidget({super.key, required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    if (message.isEmpty) return const SizedBox.shrink();
-    return Container(
-      margin: EdgeInsets.only(
-        top: AppSpacing.space4,
-        left: AppSpacing.space8,
-        right: AppSpacing.space8,
-      ),
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.space8,
-        vertical: AppSpacing.space8,
-      ),
-      width: double.infinity,
-      decoration: BoxDecoration(
-        borderRadius: AppRadius.brMd,
-        color: AppColorTokens.of(context).dangerBg,
-      ),
-      // Red body text on the red tint measured about 2.6:1; the icon carries
-      // the error state and the message uses the primary label color.
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.error_outline,
-            size: AppTypography.body.fontSize,
-            color: AppColorTokens.of(context).danger,
-          ),
-          SizedBox(width: AppSpacing.space4),
-          Expanded(
-            child: Text(
-              message,
-              style: AppTypography.body.copyWith(
-                color: AppColorTokens.of(context).textPrimary,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 // ── 私有辅助 Widgets ──────────────────────────────────────────────────────────
 
 class _ChainBalanceRow extends StatelessWidget {

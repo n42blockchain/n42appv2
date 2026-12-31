@@ -314,8 +314,12 @@ class _WalletChainInfoXRPState extends ConsumerState<WalletChainInfoXRP>
                     '${widget.coinModel.balanceStringAll()} ${widget.coinModel.coin['unit'].toString().toUpperCase()}',
                 balanceDollarStr: '\$${widget.coinModel.valueString()}',
                 marketValueStr: '\$${widget.coinModel.coinPriceString()}',
-                lockAmountStr:
-                    '${toEther((widget.coinModel.other?.getLockAmount ?? 0).toString(), widget.coinModel.coin['decimals'])} ${CoinType.XRP.name}',
+                // A missing `other` means account/server_state has not loaded
+                // (or the RPC failed); showing "0 XRP" would falsely imply no
+                // reserve is required.
+                lockAmountStr: widget.coinModel.other == null
+                    ? '—'
+                    : '${toEther(widget.coinModel.other!.getLockAmount.toString(), widget.coinModel.coin['decimals'])} ${CoinType.XRP.name}',
                 xmlLockInfoTap: showXMLLockAmountWidget,
                 sendTap: () async => handleSend(),
                 receiveTap: () async => handleReceive(),

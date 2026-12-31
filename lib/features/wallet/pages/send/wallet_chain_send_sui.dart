@@ -85,7 +85,7 @@ class _WalletChainSendSuiState extends ConsumerState<WalletChainSendSui>
   @override
   void initState() {
     super.initState();
-    valueTextEditingController.text = "0";
+    valueTextEditingController.text = "";
     if (widget.initialToAddress?.isNotEmpty == true) {
       toTextEditingController.text = widget.initialToAddress!;
     }
@@ -124,25 +124,12 @@ class _WalletChainSendSuiState extends ConsumerState<WalletChainSendSui>
   }
 
   Widget errorMessageWidget() {
-    if (errorMessage.isEmpty) return const SizedBox.shrink();
-    return Container(
-      margin: EdgeInsets.only(
-        top: 10.0,
-        left: AppSpacing.space8,
-        right: AppSpacing.space8,
-      ),
-      padding: EdgeInsets.all(AppSpacing.space8),
-      width: double.infinity,
-      decoration: BoxDecoration(
-        borderRadius: AppRadius.brMd,
-        color: AppColorTokens.of(context).dangerBg,
-      ),
-      child: Text(
-        errorMessage,
-        style: AppTypography.body.copyWith(
-          color: AppColorTokens.of(context).danger,
-        ),
-      ),
+    return SendErrorWidget(
+      message: errorMessage,
+      onRetry: () async {
+        if (mounted) setState(() => errorMessage = '');
+        await initData();
+      },
     );
   }
 
