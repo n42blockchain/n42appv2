@@ -35,7 +35,12 @@ internal fun schedule(context: Context, enabled: Boolean) {
 
 class UpdateWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
   override fun doWork(): Result {
-    val updates = Updates(applicationContext)
+    val connectivity = applicationContext.getSystemService(android.net.ConnectivityManager::class.java)
+    val network = connectivity.activeNetwork ?: return Result.retry()
+    val caps = connectivity.getNetworkCapabilities(network) ?: return Result.retry()
+    if (!caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) ||
+        !caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED)) return Result.retry()
+    val updates = Updates(applicationContext, network)
     if (!updates.enabled) return Result.success()
     return try {
       synchronized(Updates.lock) {
@@ -75,6 +80,9 @@ class UpdateWorker(context: Context, params: WorkerParameters) : Worker(context,
           }
           session.fsync(out)
         }
+        val latest = updates.latest()
+        check(latest != null && latest.code == updates.prefs.getLong("ready", 0) &&
+          latest.sha256 == updates.prefs.getString("hash", ""))
         check(canInstall(updates))
         val result = Intent(applicationContext, InstallResult::class.java)
           .putExtra("version", updates.prefs.getLong("ready", 0))

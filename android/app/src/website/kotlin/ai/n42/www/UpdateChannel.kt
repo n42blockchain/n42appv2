@@ -24,8 +24,13 @@ internal object UpdateChannel {
                         "channel" to "website",
                         "enabled" to updates.enabled,
                         "allowed" to updates.allowed,
+                        "required" to (updates.ready && updates.prefs.getBoolean("required", false)),
                         "ready" to if (updates.ready) updates.prefs.getLong("ready", 0) else 0,
                     ))
+                    "minimum" -> io.execute {
+                        val required = runCatching { updates.latest()?.required == true }.getOrDefault(false)
+                        activity.runOnUiThread { result.success(required) }
+                    }
                     "configure" -> {
                         val enabled = call.arguments as Boolean
                         updates.prefs.edit().putBoolean("enabled", enabled).apply()
@@ -42,7 +47,7 @@ internal object UpdateChannel {
                     "check", "install" -> io.execute {
                         val install = call.method == "install"
                         val file = runCatching {
-                            if (install) checkNotNull(updates.cached()) else updates.prepare()
+                            if (install) checkNotNull(updates.confirm()) else updates.prepare()
                         }
                         activity.runOnUiThread {
                             try {
