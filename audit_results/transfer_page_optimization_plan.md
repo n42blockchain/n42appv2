@@ -115,3 +115,10 @@
   4. 输入行下新增 `_AmountMetaRow`：左 `buildUsdEquivalent`（复用 `send_utils.dart`，新增可选 `padding` 参数以对齐输入左缘，默认行为不变），右单行缩略 `From 0x8157…7e47cC`（`g_key_75` + `_shortAddress`，`captionSm + textTertiary`）。
 - **测试**：`send_form_style_test.dart` 新增 Amount 结构断言（hint / 64pt 高度 / 空初始金额 / Balance 文案 / 缩略 From / 无 `SelectableText` / USD 估值）。
 - **未改动（后续可选）**：To address 的扫码 / 粘贴快捷入口（页内已有 `scanQR`、`performPasteAddress`）；Max 胶囊样式保持全链一致。
+
+### 7.1 内嵌动作间距与图标尺寸修正（同日，用户截图反馈）
+- 问题：Max 胶囊宽度超过 44pt 命中区，`InputDecorator` 的 `contentPadding.right` 未作用于 `suffixIcon`，胶囊几乎贴到输入框右缘；`SendFormActions.addressBook` 误用间距令牌 `AppSpacing.space6`（12pt）作为图标尺寸，导致 To address 右侧图标偏小（其他链页为 19pt）。
+- 修正 `send_form_widgets.dart`（全链共享）：
+  - `SendFormActions.max`：胶囊外层水平内距改为 `AppSpacing.space8`（16pt），使胶囊距输入框右缘 16pt；锁定态锁图标尺寸由 12pt 改为 `AppSpacing.space12`（24pt）。
+  - `SendFormActions.addressBook`：图标尺寸改为 `AppSpacing.space12`（24pt，44pt 命中区内），并加右侧 `AppSpacing.space4`（8pt）内距，使图标右缘约 18pt，与 Max 胶囊视觉对齐。
+- `send_form_style_test.dart` 补断言：地址簿图标 24pt、Max 文案距输入框右缘 ≥ 24pt；以 `hig_main_pages_screenshot_test.dart` 生成 `send-light.png` 视觉复核。
