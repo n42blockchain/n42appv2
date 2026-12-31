@@ -129,12 +129,15 @@ jobs:
   # ==================== 构建并发布 iOS ====================
   release-ios:
     name: 发布 iOS
-    runs-on: macos-latest
+    runs-on: xcode-27
     needs: create-release
     environment: release
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
+
+      - name: Check iOS toolchain
+        run: bash scripts/check_ios_toolchain.sh
 
       - name: 设置 Flutter
         uses: subosito/flutter-action@v2
