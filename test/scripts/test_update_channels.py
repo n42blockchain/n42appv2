@@ -1,0 +1,57 @@
+import pathlib
+import unittest
+import xml.etree.ElementTree as ET
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+SRC = ROOT / 'android/app/src'
+ANDROID = '{http://schemas.android.com/apk/res/android}'
+
+
+class UpdateChannels(unittest.TestCase):
+    def test_play_excludes_installer(self):
+        manifest = ET.parse(SRC / 'play/AndroidManifest.xml')
+        removed = {p.get(ANDROID + 'name') for p in manifest.findall('uses-permission')
+                   if p.get('{http://schemas.android.com/tools}node') == 'remove'}
+        for permission in ['REQUEST_INSTALL_PACKAGES', 'UPDATE_PACKAGES_WITHOUT_USER_ACTION']:
+            self.assertIn('android.permission.' + permission, removed)
+        for source in ('play', 'main'):
+            for path in (SRC / source).rglob('*.kt'):
+                self.assertNotIn('PackageInstaller', path.read_text(), str(path))
+
+    def test_website_installer_is_private(self):
+        app = ET.parse(SRC / 'website/AndroidManifest.xml').find('application')
+        for component in ('receiver', 'provider'):
+            self.assertEqual(app.find(component).get(ANDROID + 'exported'), 'false')
+
+    def test_distribution_is_explicit(self):
+        build = (ROOT / 'build_release.sh').read_text()
+        self.assertIn('N42_WEBSITE_APK=1 flutter build apk', build)
+        self.assertIn('N42_WEBSITE_APK=0 flutter build appbundle', build)
+
+
+class UpdateRelease(unittest.TestCase):
+    def test_reject_other_flavors_and_debug(self):
+        from scripts.release.android_updates import PERMISSIONS, release_code
+        data = "package: name='ai.n42.www' versionCode='123'\n" + '\n'.join(
+            f"uses-permission: name='{name}'" for name in PERMISSIONS)
+        self.assertEqual(release_code(data), 123)
+        for bad in (data.replace('ai.n42.www', 'other'), data + '\napplication-debuggable',
+                    data.replace(PERMISSIONS[0], 'other')):
+            with self.assertRaises(ValueError):
+                release_code(bad)
+
+    def test_check_bundle_bytes(self):
+        from scripts.release.android_updates import PERMISSIONS, verify_play
+        import io
+        import zipfile
+        for manifest, dex in [(b'ok', b'ok'), (PERMISSIONS[0].encode(), b'ok'),
+                              (b'ok', b'n42-website-updates')]:
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, 'w') as archive:
+                archive.writestr('base/manifest/AndroidManifest.xml', manifest)
+                archive.writestr('base/dex/classes2.dex', dex)
+            if manifest == dex == b'ok':
+                verify_play(buf)
+            else:
+                with self.assertRaises(ValueError):
+                    verify_play(buf)
