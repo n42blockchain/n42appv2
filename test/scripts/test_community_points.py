@@ -17,9 +17,9 @@ class CommunityTest(unittest.TestCase):
                           lambda token, room: token if (token, room) in self.members else None)
 
     def call(self, path='award', token='alice', room='!one', **kwargs):
-        post = path in ('award', 'redeem')
+        post = path in ('award', 'redeem', 'check-in')
         data = dict(userId=token, roomId=room) | kwargs
-        if post:
+        if post and path != 'check-in':
             data.setdefault('actionType', 'dailyLogin')
             data.setdefault('amount', 10)
         raw = json.dumps(data).encode()
@@ -63,3 +63,20 @@ class CommunityTest(unittest.TestCase):
         self.assertEqual(self.call('balance')[0], 403)
         path.write_text('"!one"')
         self.assertEqual(self.call()[0], 503)
+
+    def test_all_rooms_requires_explicit_member_check_in(self):
+        path = Path(self.app.path).with_name('rooms.json')
+        path.write_text('{"all_groups":true}')
+        self.app.rooms = path
+        self.assertEqual(self.call('balance')[1]['availablePoints'], 0)
+        self.assertEqual(self.call()[0], 403)
+        self.assertEqual(self.call('check-in', amount=20)[0], 400)
+        self.assertEqual(self.call('check-in', userId='bob')[0], 403)
+        self.assertEqual(self.call('check-in', token='bob', room='!two')[0], 403)
+        self.assertEqual(self.call('check-in'), (201, {'credited': True}))
+        self.assertEqual(self.call('check-in'), (200, {'credited': False}))
+        self.assertEqual(self.call('balance')[1]['availablePoints'], 10)
+        self.assertEqual(self.call('balance', room='!two')[1]['availablePoints'], 0)
+        self.assertEqual(self.call('check-in', room='!two')[0], 201)
+        path.write_text('[]')
+        self.assertEqual(self.call('check-in')[0], 403)

@@ -49,7 +49,7 @@ class Points:
             return [json.dumps({} if data is None else data).encode()]
 
         name = env['PATH_INFO'].removeprefix('/api/points/')
-        post = name == 'award'
+        post = name in ('award', 'check-in')
         if not post and name not in ('balance', 'transactions', 'config', 'redemptions',
                                      'leaderboard', 'daily-count'):
             return reply(404)
@@ -69,15 +69,23 @@ class Points:
             if not isinstance(args, dict) or not isinstance(args.get('roomId'), str):
                 return reply(400)
             room = args['roomId']
+            if not room.startswith('!') or not 1 < len(room) <= 255 or any(c.isspace() or c in '/?#' for c in room):
+                return reply(400)
             rooms = self.rooms
+            all_groups = False
             if isinstance(rooms, Path):
                 try:
                     rooms = json.loads(rooms.read_text())
                 except ValueError:
                     return reply(503)
-                if not isinstance(rooms, list) or not all(isinstance(r, str) and r.startswith('!') for r in rooms):
+                all_groups = (isinstance(rooms, dict) and set(rooms) == {'all_groups'}
+                              and rooms['all_groups'] is True)
+                if not all_groups and (not isinstance(rooms, list) or
+                                       not all(isinstance(r, str) and r.startswith('!') for r in rooms)):
                     return reply(503)
-            if room not in rooms:
+            if all_groups and name == 'award':
+                return reply(403)
+            if not all_groups and room not in rooms:
                 return reply(403)
             user = self.member(token[7:], room)
             if not user or args.get('userId', user) != user:
@@ -92,7 +100,10 @@ class Points:
                 def query(sql, *rest):
                     return db.execute(sql, (room, user, *rest))
                 if post:
-                    if args.get('actionType') != 'dailyLogin' or args.get('amount') != POINTS:
+                    if name == 'check-in':
+                        if set(args) != {'userId', 'roomId'}:
+                            return reply(400)
+                    elif args.get('actionType') != 'dailyLogin' or args.get('amount') != POINTS:
                         return reply(400)
                     with db:
                         changed = query('INSERT INTO checkins(room,user,amount) VALUES(?,?,?) '
