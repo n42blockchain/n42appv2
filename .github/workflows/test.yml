@@ -139,6 +139,8 @@ jobs:
       - name: Run integration tests (iOS)
         run: |
           flutter test integration_test/ \
+            --dart-define=N42_E2E_INCLUDE_CHAT=false \
+            --dart-define=N42_E2E_CAMERA=false \
             --device-id "$IOS_SIMULATOR_ID" \
             --reporter expanded \
             --no-pub 2>&1 | tee ios-integration.log
@@ -199,7 +201,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: Nexus 6
-          script: bash -o pipefail -c "flutter test integration_test/ --no-pub --reporter expanded 2>&1 | tee android-integration.log"
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
+          script: bash scripts/run_ci_android_integration.sh
 
       - name: Preserve test results
         if: always()
@@ -235,6 +238,7 @@ jobs:
             printf '| iOS integration | %s |\n' "$IOS_RESULT"
             printf '| Android integration | %s |\n' "$ANDROID_RESULT"
             echo ""
+            echo "Simulator scope excludes authenticated Chat and iOS camera tests."
             echo "See job logs and uploaded artifacts for test counts and measured coverage."
           } >> "$GITHUB_STEP_SUMMARY"
           for result in "$UNIT_RESULT" "$WIDGET_RESULT" "$IOS_RESULT" "$ANDROID_RESULT"; do

@@ -93,6 +93,10 @@ void main() {
       expect(tester.takeException(), isNull);
       await binding.takeScreenshot('chat-extension-ios');
     },
+    skip: !const bool.fromEnvironment(
+      'N42_E2E_INCLUDE_CHAT',
+      defaultValue: true,
+    ),
     timeout: const Timeout(Duration(minutes: 5)),
   );
 }

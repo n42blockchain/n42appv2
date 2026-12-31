@@ -52,6 +52,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(tester.takeException(), isNull);
     },
+    skip: !const bool.fromEnvironment('N42_E2E_CAMERA', defaultValue: true),
     timeout: const Timeout(Duration(minutes: 3)),
   );
 }
