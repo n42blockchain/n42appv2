@@ -140,6 +140,15 @@ android {
         }
     }
 
+    if (arm64Candidate) {
+        // Flutter adds supported ABIs to the build type after Gradle configuration.
+        // Filter transitive AAR libraries at packaging time as well.
+        packaging.jniLibs.excludes += setOf(
+            "lib/armeabi-v7a/**", "lib/armeabi/**", "lib/x86/**", "lib/x86_64/**",
+            "lib/mips/**", "lib/mips64/**"
+        )
+    }
+
     buildTypes {
         getByName("release") {
             signingConfig = signingConfigs.getByName("release")
