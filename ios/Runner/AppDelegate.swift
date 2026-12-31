@@ -183,6 +183,17 @@ private final class N42GeometryView: UIView {
     }
 
     let messenger = engineBridge.applicationRegistrar.messenger()
+    // Update guidance only. Receipt environment never grants account rights.
+    FlutterMethodChannel(name: "ai.n42.www/updates", binaryMessenger: messenger)
+      .setMethodCallHandler { call, result in
+        guard call.method == "status" else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        let beta = Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+        result(["channel": beta ? "testFlight" : "appStore"])
+      }
+
     let appConfigChannel = FlutterMethodChannel(
       name: "ai.n42.www/app_config",
       binaryMessenger: messenger

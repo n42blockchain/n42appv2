@@ -1,3 +1,5 @@
+import 'update_settings.dart';
+
 import 'package:n42_wallet/features/payments/presentation/local_payment_lab_host.dart';
 import 'package:n42_wallet/core/config/app_config.dart';
 import 'package:n42_wallet/core/utils/app_logger.dart';
@@ -40,7 +42,8 @@ class _AboutAppState extends State<AboutApp> {
         appVersion = '${packageInfo.version} (${packageInfo.buildNumber})';
       });
 
-      if (AppConfig.isOpenAppUpdate) {
+      if (AppConfig.isOpenAppUpdate &&
+          (await UpdateStatus.read())?.usesStoreVersion == true) {
         await _checkAppLastVersion(packageInfo);
       }
     } catch (e) {
@@ -84,6 +87,19 @@ class _AboutAppState extends State<AboutApp> {
             children: [
               SizedBox(height: AppSpacing.space6),
               _buildVersion(),
+              if (AppConfig.isOpenAppUpdate &&
+                  (Theme.of(context).platform == TargetPlatform.android ||
+                      Theme.of(context).platform == TargetPlatform.iOS))
+                ListTile(
+                  leading: const Icon(Icons.system_update_alt),
+                  title: Text(
+                    Localizations.localeOf(context).languageCode == 'zh'
+                        ? '自动更新'
+                        : 'Automatic updates',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => UpdateSettings.open(context),
+                ),
               if (LocalPaymentLabHost.isEnabled)
                 _buildLabRow(
                   context,
@@ -378,7 +394,6 @@ class _AboutAppState extends State<AboutApp> {
             updateTitle: versionInfo!.updateTitle ?? '',
             introduction: versionInfo!.updateContent ?? '',
             isForce: versionInfo!.isForce == true ? 1 : 0,
-            downloadUrl: versionInfo!.downloadUrl,
           ),
         );
       },
